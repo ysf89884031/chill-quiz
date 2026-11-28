@@ -27,6 +27,7 @@ import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 SITE_URL = 'https://ysf89884031.github.io/chill-quiz/'
+SOURCE = {'url': SITE_URL}
 GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 KEY = '%04d' % random.randint(0, 9999)
 VERSION = {'site': '?'}
@@ -73,44 +74,97 @@ def read_version(site):
         return '?'
 
 
-def update_site(site):
-    """有網路就下載最新版；失敗時保留舊版"""
-    say('檢查網頁版本…')
+def has_site(d):
+    return os.path.isfile(os.path.join(d, 'index.html'))
+
+
+def apply_pending(site):
+    """上次在背景下載好的新版本，在這次啟動時套用"""
+    nxt = site + '.next'
+    if os.path.isfile(os.path.join(nxt, '.complete')):
+        old = site + '.old'
+        shutil.rmtree(old, ignore_errors=True)
+        if os.path.isdir(site):
+            os.replace(site, old)
+        os.replace(nxt, site)
+        os.remove(os.path.join(site, '.complete'))
+        shutil.rmtree(old, ignore_errors=True)
+        say('✓ 已套用新版本：' + read_version(site))
+    else:
+        shutil.rmtree(nxt, ignore_errors=True)
+
+
+def check_remote():
+    """讀取網站最新版的版本號與檔案清單；連不到網路時回傳 None"""
     try:
-        sw = fetch(SITE_URL + 'sw.js?t=%d' % time.time()).decode('utf-8')
+        sw = fetch(SOURCE['url'] + 'sw.js?t=%d' % time.time()).decode('utf-8')
+        ver = re.search(r"const VERSION = '([^']+)'", sw).group(1)
+        assets = [a for a in json.loads(re.search(r'const ASSETS = (\[.*?\]);', sw, re.S).group(1)) if a != './']
     except Exception:
-        if os.path.isfile(os.path.join(site, 'index.html')):
-            say('目前沒有網路，使用上次下載的版本：' + read_version(site))
-            return True
-        say('✗ 第一次使用需要連上網路，才能下載網頁。請連網後重新執行。')
-        return False
-    ver = re.search(r"const VERSION = '([^']+)'", sw).group(1)
-    if ver == read_version(site) and os.path.isfile(os.path.join(site, 'index.html')):
-        say('已經是最新版本：' + ver)
-        return True
-    assets = [a for a in json.loads(re.search(r'const ASSETS = (\[.*?\]);', sw, re.S).group(1)) if a != './']
-    say('下載新版本 %s（%d 個檔案）…' % (ver, len(assets)))
-    tmp = site + '.new'
+        return None
+    return ver, sw, assets
+
+
+def fetch_assets(dest, ver, sw, assets, quiet):
+    tmp = dest + '.part'
     shutil.rmtree(tmp, ignore_errors=True)
     try:
         for i, a in enumerate(assets, 1):
             p = os.path.join(tmp, *a.split('/'))
             os.makedirs(os.path.dirname(p), exist_ok=True)
             with open(p, 'wb') as f:
-                f.write(fetch(SITE_URL + urllib.parse.quote(a)))
-            if i % 10 == 0 or i == len(assets):
+                f.write(fetch(SOURCE['url'] + urllib.parse.quote(a), timeout=60))
+            if not quiet and (i % 10 == 0 or i == len(assets)):
                 say('  %d / %d' % (i, len(assets)))
         with open(os.path.join(tmp, 'sw.js'), 'w', encoding='utf-8') as f:
             f.write(sw)
     except Exception as e:
         shutil.rmtree(tmp, ignore_errors=True)
-        say('下載中斷（%s），繼續使用舊版本。' % e)
-        return os.path.isfile(os.path.join(site, 'index.html'))
-    shutil.rmtree(site, ignore_errors=True)
-    os.makedirs(os.path.dirname(site), exist_ok=True)
-    os.replace(tmp, site)
-    say('✓ 已更新到 ' + ver)
+        return str(e)
+    shutil.rmtree(dest, ignore_errors=True)
+    os.replace(tmp, dest)
+    return ''
+
+
+def first_download(site):
+    """第一次使用：電腦裡還沒有網頁，要先下載才能開始"""
+    say('第一次使用，下載網頁中…')
+    info = check_remote()
+    if not info:
+        say('✗ 第一次使用需要連上網路，才能下載網頁。請連網後重新執行。')
+        return False
+    ver, sw, assets = info
+    say('下載版本 %s（%d 個檔案）…' % (ver, len(assets)))
+    err = fetch_assets(site, ver, sw, assets, quiet=False)
+    if err:
+        say('✗ 下載中斷（%s），請確認網路後重新執行。' % err)
+        return False
+    say('✓ 下載完成')
     return True
+
+
+def background_update(site):
+    """背景檢查更新：不影響現在的使用，下載好的新版本下次啟動才套用"""
+    info = check_remote()
+    if not info:
+        say('（背景更新）目前連不到網路，這次使用電腦裡的版本。')
+        return
+    ver, sw, assets = info
+    if ver == read_version(site):
+        say('（背景更新）已經是最新版本。')
+        return
+    nxt = site + '.next'
+    if os.path.isfile(os.path.join(nxt, '.complete')) and read_version(nxt) == ver:
+        say('（背景更新）新版本 %s 已經下載好，下次啟動時套用。' % ver)
+        return
+    say('（背景更新）發現新版本 %s，背景下載中，不影響現在的使用…' % ver)
+    err = fetch_assets(nxt, ver, sw, assets, quiet=True)
+    if err:
+        shutil.rmtree(nxt, ignore_errors=True)
+        say('（背景更新）下載中斷，下次有網路時會再試一次。')
+        return
+    open(os.path.join(nxt, '.complete'), 'w').close()
+    say('（背景更新）✓ 新版本 %s 已下載完成，下次啟動連線程式時套用。' % ver)
 
 
 # ------------------------------------------------------------------ 網路位址
@@ -278,10 +332,17 @@ def main():
         site = find_repo_site()
         say('使用儲存庫裡的網頁：' + site)
     else:
+        if '--source' in sys.argv:                    # 測試用：改從其他網址下載
+            SOURCE['url'] = sys.argv[sys.argv.index('--source') + 1]
         site = cache_dir()
-        if not update_site(site):
-            input('按 Enter 結束…')
-            return
+        apply_pending(site)
+        if not has_site(site):
+            if not first_download(site):
+                input('按 Enter 結束…')
+                return
+        else:
+            say('使用電腦裡的版本：' + read_version(site))
+            threading.Thread(target=background_update, args=(site,), daemon=True).start()
     VERSION['site'] = read_version(site)
     httpd = None
     for port in range(8800, 8811):

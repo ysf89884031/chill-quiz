@@ -27,7 +27,7 @@
 - 規格決定與待辦在 `docs/規格.md`，開始新工作前先看。
 
 ## 手機主持人連線程式
-- `server/chill_server.py`（只用 Python 標準函式庫）：從 GitHub Pages 下載最新網頁到 `~/CHILL-quiz/site`、在 8800 埠提供網頁、用 WebSocket 轉傳投影畫面與手機的訊息。
+- `server/chill_server.py`（只用 Python 標準函式庫）：在 8800 埠提供網頁、用 WebSocket 轉傳投影畫面與手機的訊息。網頁存在 `~/CHILL-quiz/site`：第一次先下載；之後啟動立刻使用現有版本，背景下載新版到 `site.next`，下次啟動才套用（不可在活動中途換版）。
 - 修改 `server/` 推送後，GitHub Actions（`.github/workflows/server.yml`）會自動打包 Windows／Mac 執行檔放到 Releases 的 `server` 版本。
 - 本機測試：`python3 -I server/chill_server.py --no-browser --ip 127.0.0.2`，投影開 `http://localhost:8800/`，手機頁用 `/api/info` 回傳的 phone 網址。
 
