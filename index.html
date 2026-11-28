@@ -13,19 +13,24 @@
 <body>
 <div id="stage" data-screen="title">
   <div class="bg-glow" aria-hidden="true"></div>
+  <div class="bg-shade" aria-hidden="true"></div>
   <div class="decor" aria-hidden="true"><i></i><i></i><i></i></div>
-  <main id="screen" class="screen" aria-live="polite"></main>
-  <div id="scorebar" class="scorebar" hidden></div>
-  <div id="hints" class="hints" hidden></div>
+  <div id="safe" class="safe">
+    <main id="screen" class="screen" aria-live="polite"></main>
+    <div id="scorebar" class="scorebar" hidden></div>
+    <div id="hints" class="hints" hidden></div>
+    <div id="scores-full" class="scores-full" hidden></div>
+  </div>
   <div id="flash" class="flash" role="status" hidden></div>
-  <div id="scores-full" class="scores-full" hidden></div>
   <div id="overlay" class="overlay" hidden></div>
+  <div id="dock" class="dock" hidden></div>
 </div>
 <div id="blackout" class="blackout" hidden></div>
 
 <script src="js/version.js"></script>
 <script src="js/core.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/display.js"></script>
 <!-- CONTENT:START（由 tools/build.py 自動產生，請勿手動修改） -->
 <script src="themes/cold.js"></script>
 <script src="bank/cold.js"></script>

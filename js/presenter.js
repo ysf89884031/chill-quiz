@@ -14,7 +14,7 @@
   function render() {
     $('#where').textContent = `${SCREEN[S.screen] || S.screen}${S.theme ? '｜' + S.theme : ''}${S.q ? `｜Q${pad(S.q.no)} / ${pad(S.q.total)}` : ''}`;
     $('#btn-black').classList.toggle('on', S.blackout);
-    renderMain(); renderTimer(); renderTeams();
+    renderMain(); renderTimer(); renderTeams(); renderDisp();
     $('#undo').disabled = !S.canUndo;
     const next = document.querySelector('[data-cmd="next"]');
     next.textContent = S.q ? (S.q.revealed ? '下一題 →' : S.q.step + 1 >= S.q.reveal ? '公布答案 →' : '下一步 →') : S.screen === 'ranking' ? '揭曉下一名 →' : '下一步 →';
@@ -66,8 +66,24 @@
       </div>`).join('');
   }
 
+  function renderDisp() {
+    const d = S.display; if (!d) return;
+    $('#d-modes').innerHTML = Q.MODES.map(([k, n]) => `<button type="button" class="${d.mode === k ? 'on' : ''}" data-mode="${k}">${n}</button>`).join('');
+    $('#d-custom-row').hidden = d.mode !== 'custom';
+    const set = (id, v) => { const el = $(id); if (document.activeElement !== el) el.value = v; };
+    set('#d-custom', d.custom); set('#d-bright', d.bright); set('#d-fs', d.fs); set('#d-margin', d.margin);
+    $('#d-decor').checked = d.decor; $('#d-decor').disabled = d.mode === 'contrast';
+    $('#d-bright-v').textContent = (d.bright > 0 ? '+' : '') + d.bright; $('#d-fs-v').textContent = d.fs + '%'; $('#d-margin-v').textContent = d.margin + '%';
+  }
+  document.addEventListener('input', (e) => {
+    const k = e.target.dataset.disp; if (!k) return;
+    const v = k === 'decor' ? e.target.checked : k === 'custom' ? e.target.value : Number(e.target.value);
+    send('display', { [k]: v });
+  });
+
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.mode) return send('display', { mode: b.dataset.mode });
     if (b.dataset.cmd) return send(b.dataset.cmd);
     if (b.dataset.score != null) return send('score', { team: +b.dataset.score, sign: +b.dataset.sign });
     if (b.dataset.play) return send('play', b.dataset.play);

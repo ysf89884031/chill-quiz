@@ -92,6 +92,12 @@ def load_all():
         for c in COLOR_KEYS:
             if c not in t.get('colors', {}):
                 errors.append(f'{p}：colors 缺少 {c}')
+        if 'light' in t:
+            for c in COLOR_KEYS:
+                if c not in t['light']:
+                    errors.append(f'{p}：light 缺少 {c}')
+        else:
+            warnings.append(f'{p}：沒有 light（淺色配色），淺色模式會改用共用配色')
         check_media(p, t.get('cover'))
         themes[key] = t
     ids = {}

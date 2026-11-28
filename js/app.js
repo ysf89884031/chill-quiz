@@ -31,17 +31,81 @@
     stage.style.transform = `translate(-50%, -50%) scale(${s})`;
   };
   window.addEventListener('resize', fit); fit();
+  document.documentElement.style.setProperty('--fs', '1');
 
   /* ---------- 主題外觀 ---------- */
+  let curTheme = null;
   function applyTheme(t) {
+    curTheme = t || null;
     const root = document.documentElement;
-    const c = (t && t.colors) || {};
-    const map = { bg1: '--t-bg1', bg2: '--t-bg2', glow: '--t-glow', accent: '--t-accent', ice: '--t-ice', text: '--t-text', muted: '--t-muted', card: '--t-card', cardLine: '--t-line', correct: '--t-ok', wrong: '--t-bad' };
-    Object.values(map).forEach((v) => root.style.removeProperty(v));
-    if (t) Object.keys(map).forEach((k) => c[k] && root.style.setProperty(map[k], c[k]));
+    const pal = Q.palette(t, disp);
+    Object.keys(Q.PALETTE_VARS).forEach((k) => root.style.setProperty(Q.PALETTE_VARS[k], pal[k]));
     stage.dataset.theme = t ? t.key : '';
-    stage.dataset.decor = (t && t.decor) || '';
+    stage.dataset.decor = (t && t.decor && disp.decor && disp.mode !== 'contrast') ? t.decor : '';
+    stage.dataset.mode = disp.mode;
     Q.sound.theme(t);
+  }
+
+  /* ---------- 投影調整（按 V） ---------- */
+  let disp = Q.getDisplay();
+  function applyDisplay() {
+    const root = document.documentElement;
+    root.style.setProperty('--fs', String((+disp.fs || 100) / 100));
+    const b = +disp.bright || 0;
+    root.style.setProperty('--shade-color', b < 0 ? '#000' : '#fff');
+    root.style.setProperty('--shade-op', String(Math.min(0.8, Math.abs(b) / 100)));
+    const m = Math.max(0, Math.min(12, +disp.margin || 0)) / 100;
+    $('#safe').style.transform = m ? `scale(${1 - 2 * m})` : '';
+    applyTheme(curTheme);
+  }
+  function setDisp(patch) {
+    disp = Q.setDisplay(patch);
+    applyDisplay();
+    if (!$('#dock').hidden) renderDock();
+    broadcast();
+  }
+  // 範例畫面：用第一個主題的第一題，顯示公布答案後的樣子，方便檢查投影顏色
+  let sampleOn = false;
+  function showSample() {
+    const t = Q.themeList()[0]; const q = t && Q.active(t.key)[0];
+    if (!q) return;
+    sampleOn = true;
+    applyTheme(t);
+    stage.dataset.screen = 'q';
+    screenEl.innerHTML = `
+      <div class="qs">
+        <header class="q-head"><span class="q-pill">${esc(t.name)}</span><span class="q-no">Q01<small> / 10</small></span>
+          <span class="q-level l1">簡單</span><span class="q-level l2">中等</span><span class="q-level l3">困難</span><span class="grow"></span>
+          <span class="sample-tag">範例畫面｜按任意鍵返回</span></header>
+        <div class="q-body" id="qbody"></div>
+      </div>`;
+    const ctx = { flow: 'eliminate' }, ty = Q.types[q.type], body = $('#qbody');
+    ty.mount(body, q, ctx);
+    const rv = ty.plan(q, ctx).reveal; ty.step(body, q, ctx, rv, rv);
+    const bar = $('#scorebar'); bar.hidden = false;
+    const teams = G.teams.length ? G.teams : [0, 1, 2, 3].map((i) => ({ name: `第 ${i + 1} 組`, color: ['#FF6B6B', '#FFB443', '#3DD6C6', '#5B8CFF'][i], score: i * 2 }));
+    bar.innerHTML = teams.map((tm, i) => `<div class="sb-team" style="--c:${tm.color}"><span class="sb-key">${i + 1}</span><span class="sb-name">${esc(tm.name)}</span><b class="sb-score">${tm.score}</b></div>`).join('');
+  }
+  function endSample() { if (!sampleOn) return false; sampleOn = false; show(G.screen); return true; }
+
+  function openDock() { $('#dock').hidden = false; renderDock(); }
+  function closeDock() { $('#dock').hidden = true; $('#dock').innerHTML = ''; endSample(); }
+  function renderDock() {
+    const d = disp, el = $('#dock');
+    el.innerHTML = `
+      <div class="dock-box">
+        <header><h2>投影調整</h2><button type="button" class="btn small ghost" data-act="closedock">完成</button></header>
+        <p class="dock-tip">邊看投影邊調整，只會存在這台電腦。</p>
+        <div class="dock-row"><span>背景模式</span>
+          <div class="seg">${Q.MODES.map(([k, n]) => `<button type="button" class="${d.mode === k ? 'on' : ''}" data-mode="${k}">${n}</button>`).join('')}</div>
+        </div>
+        ${d.mode === 'custom' ? `<label class="dock-row"><span>背景顏色</span><input type="color" id="d-custom" value="${d.custom}" data-disp="custom"></label>` : ''}
+        <label class="dock-row"><span>背景亮度 <b>${d.bright > 0 ? '+' : ''}${d.bright}</b></span><input type="range" id="d-bright" min="-60" max="60" step="5" value="${d.bright}" data-disp="bright"></label>
+        <label class="dock-row"><span>文字大小 <b>${d.fs}%</b></span><input type="range" id="d-fs" min="80" max="130" step="5" value="${d.fs}" data-disp="fs"></label>
+        <label class="dock-row"><span>畫面邊界 <b>${d.margin}%</b></span><input type="range" id="d-margin" min="0" max="12" step="1" value="${d.margin}" data-disp="margin"></label>
+        <label class="dock-check"><input type="checkbox" id="d-decor" data-disp="decor" ${d.decor ? 'checked' : ''} ${d.mode === 'contrast' ? 'disabled' : ''}> 背景裝飾動畫${d.mode === 'contrast' ? '（高對比模式不顯示）' : ''}</label>
+        <div class="dock-foot"><button type="button" class="btn small ghost" data-act="dockreset">恢復預設</button><button type="button" class="btn small ghost" data-act="docksample">顯示範例題目</button></div>
+      </div>`;
   }
 
   /* ---------- 畫面切換 ---------- */
@@ -69,7 +133,7 @@
             <button class="btn big primary" data-act="start" type="button">開始</button>
             ${canResume ? '<button class="btn big ghost" data-act="resume" type="button">繼續上次的比賽</button>' : ''}
           </div>
-          <p class="title-sub">按 Enter 開始｜F 全螢幕｜O 設定${dual() ? '｜P 開啟主持人視窗' : ''}</p>
+          <p class="title-sub">按 Enter 開始｜F 全螢幕｜V 投影調整｜O 設定${dual() ? '｜P 開啟主持人視窗' : ''}</p>
         </div>
         <div class="corner-info">${esc(versionText())}　${esc(offline.text)}${updateReady ? '　<button class="link" data-act="update" type="button">套用新版本</button>' : ''}</div>`;
       if (updateReady) applyUpdate();
@@ -129,7 +193,7 @@
           <div class="theme-grid">${themes.map((t) => {
             const all = Q.active(t.key).length, n = Math.min(Q.effective(t.key).set.count, all);
             return `
-            <article class="theme-card" style="--c:${t.colors.glow};--c2:${t.colors.bg2}">
+            <article class="theme-card" style="--c:${t.colors.glow}">
               <div class="tc-top"><h2>${esc(t.name)}</h2><p>${esc(t.tagline || '')}</p></div>
               <div class="tc-meta"><span>題庫 ${all} 題</span><span>本次 ${n} 題</span>${G.pending[t.key] ? `<span>題組 #${G.pending[t.key].seed}</span>` : ''}</div>
               <div class="tc-act">
@@ -142,6 +206,7 @@
             <button type="button" class="btn primary" data-act="ranking">最終排名</button>
             <button type="button" class="btn ghost" data-act="teams">重新分組</button>
             <button type="button" class="btn ghost" data-act="settings">設定</button>
+            <button type="button" class="btn ghost" data-act="display">投影調整</button>
             ${dual() ? '<button type="button" class="btn ghost" data-act="presenter">主持人視窗</button>' : ''}
           </div>
         </div>`;
@@ -576,6 +641,7 @@
         <div class="set-grid">${secs}</div>
         <div class="ov-foot">
           <span class="muted">設定會自動儲存在這台電腦的瀏覽器</span>
+          <button type="button" class="btn small ghost" data-act="display">投影調整</button>
           <button type="button" class="btn small ghost" data-act="clearused">清除使用紀錄（${usedN} 題）</button>
           <button type="button" class="btn small ghost" data-act="resetset">全部恢復預設</button>
         </div>
@@ -634,7 +700,7 @@
     return {
       from: 'main', screen: G.screen, theme: t ? t.name : '', teams: G.teams, q: qInfo, next: nextInfo,
       timer: { on: !!T.total && G.screen === 'q', left: Math.ceil(T.left), total: T.total, running: T.running, done: T.done },
-      rank: { step: G.rankStep, n: G.teams.length }, blackout, canUndo: G.history.length > 0,
+      rank: { step: G.rankStep, n: G.teams.length }, blackout, display: disp, canUndo: G.history.length > 0,
       themes: Q.themeList().map((x) => ({ key: x.key, name: x.name }))
     };
   }
@@ -653,12 +719,15 @@
     if (cmd === 'menu') { menuArmed = Date.now(); return toMenu(); }
     if (cmd === 'ranking') { G.rankStep = 0; return show('ranking'); }
     if (cmd === 'play') return startRound(arg);
+    if (cmd === 'display') return setDisp(arg || {});
   }
 
   document.addEventListener('keydown', (e) => {
     const typing = e.target.closest('input, select, textarea');
     if (typing) { if (e.key === 'Enter' && G.screen === 'teams' && !overlay) { e.target.blur(); teamsDone(); } return; }
     if (overlay) { if (e.key === 'Escape') closeOverlay(); return; }
+    if (!$('#dock').hidden && e.key === 'Escape') return closeDock();
+    if (sampleOn && e.key.toLowerCase() !== 'v') { e.preventDefault(); endSample(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } return; }
     const k = e.key;
     const digit = /^Digit([1-6])$/.exec(e.code);
@@ -679,6 +748,7 @@
       case 'm': settings.global.sound.enabled = !settings.global.sound.enabled; Q.setSettings(settings); Q.sound.config(settings.global.sound); return flash(settings.global.sound.enabled ? '音效已開啟' : '音效已關閉');
       case 'q': case 'escape': return toMenu();
       case 'o': return openSettings(G.set ? G.set.theme : 'global');
+      case 'v': return $('#dock').hidden ? openDock() : closeDock();
     }
   });
 
@@ -686,6 +756,7 @@
     const b = e.target.closest('button'); if (!b) return;
     Q.sound.unlock();
     const d = b.dataset;
+    if (d.mode) return setDisp({ mode: d.mode });
     if (d.count) { setTeamCount(+d.count); Q.sound.play('option', +d.count); return show('teams'); }
     if (d.rand != null) { const i = +d.rand; G.teams[i].name = randomName(G.teams.map((t) => t.name)); Q.sound.play('option', i); return show('teams'); }
     if (d.play) return startRound(d.play);
@@ -706,8 +777,21 @@
       case 'clearused': Q.save('used', {}); return renderSettings();
       case 'resetset': if (b.dataset.armed) { Q.setSettings({}); settings = Q.getSettings(); Q.sound.config(settings.global.sound); return renderSettings(); } b.dataset.armed = 1; b.textContent = '再按一次確認恢復預設'; return;
       case 'update': return applyUpdate(true);
+      case 'display': if (overlay) closeOverlay(); return openDock();
+      case 'closedock': return closeDock();
+      case 'dockreset': return setDisp(Object.assign({}, Q.DISPLAY_DEFAULT));
+      case 'docksample': return showSample();
     }
   });
+  const onDisp = (e) => {
+    const k = e.target.dataset.disp; if (!k) return;
+    const v = k === 'decor' ? e.target.checked : k === 'custom' ? e.target.value : Number(e.target.value);
+    disp = Q.setDisplay({ [k]: v }); applyDisplay(); broadcast();
+    const lab = e.target.closest('.dock-row'); const b = lab && lab.querySelector('b');
+    if (b) b.textContent = k === 'bright' ? `${v > 0 ? '+' : ''}${v}` : `${v}%`;
+  };
+  document.addEventListener('input', onDisp);
+  document.addEventListener('change', (e) => { if (e.target.dataset.disp === 'decor') renderDock(); });
   document.addEventListener('change', (e) => {
     if (!overlay || overlay.kind !== 'settings') return;
     if (e.target.id === 'scope') { overlay.scope = e.target.value; return renderSettings(); }
@@ -766,5 +850,6 @@
 
   /* ---------- 啟動 ---------- */
   Q.sound.config(settings.global.sound);
+  applyDisplay();
   show('title');
 })();

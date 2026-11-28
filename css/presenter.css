@@ -56,3 +56,13 @@ button.on { background: #000; border-color: var(--bad); color: var(--bad); }
 .team .plus { border-color: var(--ok); color: var(--ok); }
 .team .minus { color: var(--bad); }
 .undo { width: 100%; }
+.disp { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.disp summary { font-weight: 900; cursor: pointer; }
+.disp[open] { display: grid; gap: 10px; }
+.disp label { display: grid; gap: 4px; }
+.disp label b { color: var(--ice); margin-left: 6px; }
+.disp label.chk { display: flex; align-items: center; gap: 8px; }
+.disp input[type="range"], .disp input[type="color"] { width: 100%; accent-color: var(--acc); }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.seg button { padding: 6px 0; font-size: 15px; }
+.seg button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
