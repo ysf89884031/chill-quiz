@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主持人畫面｜CHILL 益智問答</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/presenter.css">
+</head>
+<body>
+<header class="top">
+  <b class="brand">CHILL 主持人畫面</b>
+  <span id="where" class="where">連線中…</span>
+  <span class="grow"></span>
+  <button type="button" data-cmd="blackout" id="btn-black">黑畫面 (B)</button>
+  <button type="button" data-cmd="scores">投影分數 (S)</button>
+  <button type="button" data-cmd="menu">回選單 (Q)</button>
+  <button type="button" data-cmd="ranking">最終排名</button>
+</header>
+<main class="layout">
+  <section class="main" id="main"><p class="empty">等待投影畫面…</p></section>
+  <aside class="side">
+    <div class="nav">
+      <button type="button" class="prev" data-cmd="prev">← 上一題</button>
+      <button type="button" class="next" data-cmd="next">下一步 →</button>
+    </div>
+    <div class="timer-box" id="timer-box" hidden>
+      <div class="t-num" id="t-num">--</div>
+      <div class="t-btns"><button type="button" data-cmd="timer" id="t-toggle">開始倒數 (T)</button><button type="button" data-cmd="timerRestart">重新倒數 (R)</button></div>
+    </div>
+    <div class="teams" id="teams"></div>
+    <button type="button" class="undo" data-cmd="undo" id="undo">復原上一次計分 (Z)</button>
+  </aside>
+</main>
+<script src="js/version.js"></script>
+<script src="js/core.js"></script>
+<script src="js/presenter.js"></script>
+</body>
+</html>

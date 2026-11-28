@@ -1,0 +1,142 @@
+/* CHILL 益智問答：共用核心（題庫註冊、設定、儲存、隨機題組、視窗同步） */
+(function () {
+  const Q = (window.QUIZ = window.QUIZ || {});
+  Q.themes = {};
+  Q.bank = {};
+  Q.types = Q.types || {};
+  Q.BUILD = Q.BUILD || { version: 'dev', built: '' };
+
+  /* ---------- 題庫註冊 ---------- */
+  Q.registerTheme = (t) => { Q.themes[t.key] = t; };
+  Q.addQuestions = (key, list) => {
+    (Q.bank[key] = Q.bank[key] || []).push(...list.map((q) => Object.assign({ level: 1, status: 'on' }, q)));
+  };
+  Q.themeList = () => Object.values(Q.themes).sort((a, b) => (a.order || 99) - (b.order || 99));
+  Q.active = (key) => (Q.bank[key] || []).filter((q) => q.status !== 'off' && Q.types[q.type]);
+  Q.findQ = (id) => { for (const k in Q.bank) { const f = Q.bank[k].find((q) => q.id === id); if (f) return f; } return null; };
+  Q.LEVEL = { 1: '簡單', 2: '中等', 3: '困難' };
+
+  /* ---------- 預設設定 ---------- */
+  Q.DEFAULTS = {
+    countdown: { enabled: true, seconds: { 1: 15, 2: 20, 3: 25 }, autoReveal: false, lockReveal: false, tick: true },
+    reveal: { flow: 'direct' },                 // direct 直接公布｜stagger 選項逐一出現｜eliminate 先刪去錯誤選項
+    scoring: { mode: 'level', fixed: 1, level: { 1: 1, 2: 2, 3: 3 }, penalty: false, penaltyPoints: 1 },
+    set: { count: 10, mix: { 1: 50, 2: 30, 3: 20 }, excludeUsed: true, sortByLevel: true, shuffleOptions: false },
+    sound: { enabled: true, volume: 0.7 },
+    dual: { enabled: false },
+    display: { hints: true }
+  };
+  Q.THEME_SECTIONS = ['countdown', 'reveal', 'scoring', 'set'];   // 可依主題自訂的區塊
+
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const merge = (base, over) => {
+    const out = clone(base);
+    for (const k in over || {}) {
+      if (over[k] && typeof over[k] === 'object' && !Array.isArray(over[k]) && out[k] && typeof out[k] === 'object') out[k] = merge(out[k], over[k]);
+      else out[k] = over[k];
+    }
+    return out;
+  };
+  Q.clone = clone; Q.merge = merge;
+
+  /* ---------- 本機儲存（失敗時照常運作） ---------- */
+  const P = 'chillquiz.';
+  Q.load = (k, fb) => { try { const v = localStorage.getItem(P + k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } };
+  Q.save = (k, v) => { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) { /* 無法儲存時忽略 */ } };
+  Q.remove = (k) => { try { localStorage.removeItem(P + k); } catch (e) {} };
+
+  // settings = { global: {...}, themes: { cold: { countdown: {...} } } }
+  Q.getSettings = () => {
+    const s = Q.load('settings', {}) || {};
+    return { global: merge(Q.DEFAULTS, s.global || {}), themes: s.themes || {} };
+  };
+  Q.setSettings = (s) => Q.save('settings', s);
+  Q.effective = (themeKey) => {
+    const s = Q.getSettings();
+    let e = s.global;
+    const o = s.themes[themeKey] || {};
+    Q.THEME_SECTIONS.forEach((sec) => { if (o[sec]) e = merge(e, { [sec]: o[sec] }); });
+    return e;
+  };
+
+  /* ---------- 使用紀錄 ---------- */
+  Q.getUsed = () => Q.load('used', {}) || {};      // { id: '2026-11-28' }
+  Q.markUsed = (id) => { const u = Q.getUsed(); u[id] = new Date().toISOString().slice(0, 10); Q.save('used', u); };
+
+  /* ---------- 隨機題組（可重現：同一題組編號 + 同樣的題庫與排除條件 = 同一組題目） ---------- */
+  Q.rng = (seed) => {
+    let a = seed >>> 0;
+    return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  };
+  const shuffle = (arr, r) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  Q.shuffle = shuffle;
+
+  Q.makeSet = (themeKey, seed) => {
+    const cfg = Q.effective(themeKey).set;
+    seed = seed || Math.floor(1000 + Math.random() * 9000);
+    const r = Q.rng(seed);
+    const used = cfg.excludeUsed ? Q.getUsed() : {};
+    const all = Q.active(themeKey);
+    const n = Math.min(cfg.count, all.length);
+    // 依難度比例分配題數（最大餘數法）
+    const mix = cfg.mix || {}; const total = (mix[1] || 0) + (mix[2] || 0) + (mix[3] || 0) || 1;
+    const raw = [1, 2, 3].map((l) => (n * (mix[l] || 0)) / total);
+    const want = raw.map(Math.floor);
+    let rest = n - want.reduce((a, b) => a + b, 0);
+    raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (rest > 0) { want[i]++; rest--; } });
+    // 每個難度：先挑沒用過的，再挑最久沒用的
+    const pick = []; const left = [];
+    [1, 2, 3].forEach((l, i) => {
+      const pool = shuffle(all.filter((q) => q.level === l), r);
+      const fresh = pool.filter((q) => !used[q.id]);
+      const old = pool.filter((q) => used[q.id]).sort((a, b) => (used[a.id] < used[b.id] ? -1 : 1));
+      const ordered = fresh.concat(old);
+      pick.push(...ordered.slice(0, want[i]));
+      left.push(...ordered.slice(want[i]));
+    });
+    // 某難度不夠時，用其他題目補齊
+    if (pick.length < n) {
+      const fill = left.filter((q) => !used[q.id]).concat(left.filter((q) => used[q.id]));
+      pick.push(...fill.slice(0, n - pick.length));
+    }
+    let list = cfg.sortByLevel ? shuffle(pick, r).sort((a, b) => a.level - b.level) : shuffle(pick, r);
+    const perms = {};
+    list.forEach((q) => {
+      const t = Q.types[q.type];
+      if (cfg.shuffleOptions && t && t.shufflable) perms[q.id] = shuffle(q.options.map((_, i) => i), r);
+    });
+    return { theme: themeKey, seed, ids: list.map((q) => q.id), perms };
+  };
+
+  // 換掉題組中的某一題（同難度優先）
+  Q.swapInSet = (set, idx) => {
+    const cur = Q.findQ(set.ids[idx]);
+    const used = Q.effective(set.theme).set.excludeUsed ? Q.getUsed() : {};
+    const pool = Q.active(set.theme).filter((q) => !set.ids.includes(q.id));
+    const sameFresh = pool.filter((q) => q.level === cur.level && !used[q.id]);
+    const cand = sameFresh.length ? sameFresh : pool.filter((q) => q.level === cur.level).length ? pool.filter((q) => q.level === cur.level) : pool;
+    if (!cand.length) return false;
+    const nq = cand[Math.floor(Math.random() * cand.length)];
+    set.ids[idx] = nq.id;
+    delete set.perms[cur.id];
+    if (Q.effective(set.theme).set.shuffleOptions && Q.types[nq.type].shufflable) set.perms[nq.id] = shuffle(nq.options.map((_, i) => i), Math.random);
+    return true;
+  };
+
+  /* ---------- 視窗同步（投影畫面 ⇄ 主持人畫面） ---------- */
+  Q.channel = (onMsg) => {
+    let bc = null;
+    try { bc = new BroadcastChannel('chillquiz'); bc.onmessage = (e) => onMsg(e.data); } catch (e) { bc = null; }
+    const onStorage = (e) => { if (e.key === P + 'bus' && e.newValue) { try { onMsg(JSON.parse(e.newValue).m); } catch (err) {} } };
+    if (!bc) window.addEventListener('storage', onStorage);
+    return {
+      post(m) {
+        if (bc) { try { bc.postMessage(m); return; } catch (e) {} }
+        try { localStorage.setItem(P + 'bus', JSON.stringify({ m, t: Date.now() + Math.random() })); } catch (e) {}
+      }
+    };
+  };
+
+  Q.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  Q.pad = (n) => String(n).padStart(2, '0');
+})();

@@ -1,0 +1,9 @@
+{
+  "name": "CHILL 益智問答",
+  "short_name": "CHILL 問答",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#110E24",
+  "theme_color": "#110E24",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

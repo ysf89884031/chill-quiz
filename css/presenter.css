@@ -1,0 +1,58 @@
+/* 主持人畫面：給筆電螢幕看的操作介面 */
+:root { --bg: #14112A; --panel: #1E1A3C; --line: #37306A; --text: #F4F2FF; --muted: #A9A3CC; --ok: #4FE3A6; --bad: #FF7D93; --acc: #A993FF; --ice: #8FE6FF; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; font-size: 17px; line-height: 1.55; }
+button { font: inherit; color: inherit; cursor: pointer; border: 1.5px solid var(--line); background: var(--panel); border-radius: 10px; padding: 8px 14px; font-weight: 700; }
+button:hover { border-color: var(--acc); }
+button:disabled { opacity: .4; cursor: default; }
+button.on { background: #000; border-color: var(--bad); color: var(--bad); }
+:focus-visible { outline: 3px solid var(--ice); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.top { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { font-size: 18px; }
+.where { color: var(--ice); font-weight: 700; }
+.grow { flex: 1; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; padding: 20px; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+.main { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 24px 28px; display: grid; gap: 16px; align-content: start; min-width: 0; }
+.empty, .hint { color: var(--muted); margin: 0; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); }
+.q-meta span { padding: 2px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.q-meta .pill { background: var(--acc); color: #15112B; border-color: var(--acc); font-weight: 900; }
+.q-text { margin: 0; font-size: 30px; line-height: 1.35; font-weight: 900; }
+.opts { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.opts li { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); }
+.opts li b { display: inline-block; width: 28px; color: var(--muted); }
+.opts li.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, transparent); }
+.opts li.right b { color: var(--ok); }
+.answer { padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--ok) 14%, transparent); border: 1.5px solid var(--ok); }
+.answer small { display: block; color: var(--ok); font-weight: 700; }
+.answer b { font-size: 26px; }
+.answer span { display: block; color: var(--muted); }
+.status { margin: 0; font-weight: 700; color: var(--ice); }
+.status.done { color: var(--ok); }
+.upnext { padding: 12px 16px; border-radius: 12px; border: 1px dashed var(--line); color: var(--muted); }
+.upnext small { font-weight: 700; color: var(--acc); }
+.upnext p { margin: 2px 0; color: var(--text); font-size: 19px; }
+.theme-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.theme-btn { font-size: 20px; padding: 12px 20px; }
+
+.side { display: grid; gap: 16px; align-content: start; }
+.nav { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.nav button { font-size: 20px; padding: 18px 10px; }
+.nav .next { background: var(--text); color: var(--bg); border-color: var(--text); font-size: 24px; }
+.timer-box { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; justify-items: center; }
+.t-num { font-size: 72px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.t-num.urgent { color: var(--bad); }
+.t-btns { display: flex; gap: 8px; }
+.teams { display: grid; gap: 8px; }
+.team { display: grid; grid-template-columns: 34px 1fr auto 44px 44px; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--panel); border: 1.5px solid color-mix(in srgb, var(--c) 60%, transparent); }
+.team .key { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--c); color: #15112B; font-weight: 900; }
+.team .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.team .score { font-size: 24px; font-variant-numeric: tabular-nums; }
+.team button { padding: 4px 0; font-size: 22px; }
+.team .plus { border-color: var(--ok); color: var(--ok); }
+.team .minus { color: var(--bad); }
+.undo { width: 100%; }

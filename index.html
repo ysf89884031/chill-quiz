@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHILL 益智問答</title>
+<meta name="theme-color" content="#110E24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="stage" data-screen="title">
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="decor" aria-hidden="true"><i></i><i></i><i></i></div>
+  <main id="screen" class="screen" aria-live="polite"></main>
+  <div id="scorebar" class="scorebar" hidden></div>
+  <div id="hints" class="hints" hidden></div>
+  <div id="flash" class="flash" role="status" hidden></div>
+  <div id="scores-full" class="scores-full" hidden></div>
+  <div id="overlay" class="overlay" hidden></div>
+</div>
+<div id="blackout" class="blackout" hidden></div>
+
+<script src="js/version.js"></script>
+<script src="js/core.js"></script>
+<script src="js/sound.js"></script>
+<!-- CONTENT:START（由 tools/build.py 自動產生，請勿手動修改） -->
+<script src="themes/cold.js"></script>
+<script src="bank/cold.js"></script>
+<script src="js/types/mcq.js"></script>
+<!-- CONTENT:END -->
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,770 @@
+/* CHILL 益智問答：投影主畫面
+   流程：title → teams → loading → menu →（intro → q … → result）→ ranking */
+(function () {
+  const Q = window.QUIZ;
+  const $ = (s, el) => (el || document).querySelector(s);
+  const esc = Q.esc, pad = Q.pad;
+  const TEAM_COLORS = ['#FF6B6B', '#FFB443', '#3DD6C6', '#5B8CFF', '#C77DFF', '#8BE36B'];
+  const GENERIC_NAMES = ['答題特攻隊', '一題都不能錯', '搶答快手', '腦力全開', '分數收割機', '佛系答題', '神隊友', '冠軍預定', '靈感大爆發', '亂猜也會中'];
+
+  /* ---------- 狀態 ---------- */
+  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, rankStep: 0, history: [], pending: {} });
+  let G = fresh();
+  const saved = Q.load('game', null);
+  let settings = Q.getSettings();
+  let blackout = false, hintsOn = true, scoresFull = false, overlay = null;
+  let updateReady = false, offline = { text: '檢查離線狀態中…', ok: false };
+  const T = { total: 0, left: 0, running: false, done: false, last: 0, lastSec: null, raf: 0 };
+
+  const persist = () => Q.save('game', G);
+  const theme = () => (G.set ? Q.themes[G.set.theme] : null);
+  const eff = () => Q.effective(G.set ? G.set.theme : null);
+  const curQ = () => (G.set ? Q.findQ(G.set.ids[G.qi]) : null);
+  const ctxFor = (q) => ({ flow: eff().reveal.flow, perm: G.set && G.set.perms[q.id] });
+  const planFor = (q) => Q.types[q.type].plan(q, ctxFor(q));
+  const dual = () => settings.global.dual.enabled;
+
+  /* ---------- 舞台縮放（固定 1920×1080） ---------- */
+  const stage = $('#stage');
+  const fit = () => {
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  };
+  window.addEventListener('resize', fit); fit();
+
+  /* ---------- 主題外觀 ---------- */
+  function applyTheme(t) {
+    const root = document.documentElement;
+    const c = (t && t.colors) || {};
+    const map = { bg1: '--t-bg1', bg2: '--t-bg2', glow: '--t-glow', accent: '--t-accent', ice: '--t-ice', text: '--t-text', muted: '--t-muted', card: '--t-card', cardLine: '--t-line', correct: '--t-ok', wrong: '--t-bad' };
+    Object.values(map).forEach((v) => root.style.removeProperty(v));
+    if (t) Object.keys(map).forEach((k) => c[k] && root.style.setProperty(map[k], c[k]));
+    stage.dataset.theme = t ? t.key : '';
+    stage.dataset.decor = (t && t.decor) || '';
+    Q.sound.theme(t);
+  }
+
+  /* ---------- 畫面切換 ---------- */
+  const screenEl = $('#screen');
+  function show(screen) {
+    G.screen = screen;
+    stage.dataset.screen = screen;
+    screenEl.className = 'screen enter';
+    void screenEl.offsetWidth;
+    screenEl.className = 'screen';
+    RENDER[screen]();
+    renderScorebar(); renderHints(); persist(); broadcast();
+  }
+
+  const RENDER = {
+    title() {
+      applyTheme(null);
+      const canResume = saved && saved.teams && saved.teams.length && saved.screen !== 'title';
+      const themes = Q.themeList();
+      screenEl.innerHTML = `
+        <div class="title-wrap">
+          <div class="title-logo"><span class="logo-en">CHILL</span><span class="logo-tc">益智問答</span></div>
+          <div class="title-rounds">${themes.map((t) => `<span style="--c:${t.colors.glow}">${esc(t.name)}</span>`).join('')}</div>
+          <div class="title-actions">
+            <button class="btn big primary" data-act="start" type="button">開始</button>
+            ${canResume ? '<button class="btn big ghost" data-act="resume" type="button">繼續上次的比賽</button>' : ''}
+          </div>
+          <p class="title-sub">按 Enter 開始｜F 全螢幕｜O 設定${dual() ? '｜P 開啟主持人視窗' : ''}</p>
+        </div>
+        <div class="corner-info">${esc(versionText())}　${esc(offline.text)}${updateReady ? '　<button class="link" data-act="update" type="button">套用新版本</button>' : ''}</div>`;
+      if (updateReady) applyUpdate();
+    },
+
+    teams() {
+      applyTheme(null);
+      if (!G.teams.length) G.teams = Q.load('teams', null) || [];
+      if (!G.teams.length) setTeamCount(4);
+      const n = G.teams.length;
+      screenEl.innerHTML = `
+        <div class="panel-screen">
+          <header class="ps-head"><h1>分組與組名</h1><p>選擇組數，輸入組名或按「隨機」</p></header>
+          <div class="count-row" role="group" aria-label="組數">${[2, 3, 4, 5, 6].map((k) => `<button type="button" class="count${k === n ? ' on' : ''}" data-count="${k}">${k} 組</button>`).join('')}</div>
+          <div class="team-grid n${n}">${G.teams.map((t, i) => `
+            <div class="team-card" style="--c:${t.color}">
+              <span class="team-no">${i + 1}</span>
+              <input id="team-${i}" class="team-input" value="${esc(t.name)}" maxlength="10" aria-label="第 ${i + 1} 組組名">
+              <button type="button" class="btn small ghost" data-rand="${i}">隨機</button>
+            </div>`).join('')}
+          </div>
+          <div class="ps-actions">
+            <button type="button" class="btn ghost" data-act="randall">全部隨機取名</button>
+            <button type="button" class="btn primary" data-act="teamsdone">確定，下一步</button>
+          </div>
+          <p class="ps-foot">比賽中按數字鍵 1～${n} 幫該組加分，Shift + 數字鍵扣分，Z 復原</p>
+        </div>`;
+      screenEl.querySelectorAll('.team-input').forEach((inp, i) => inp.addEventListener('input', () => { G.teams[i].name = inp.value; renderScorebar(); persist(); broadcast(); }));
+    },
+
+    loading() {
+      applyTheme(null);
+      screenEl.innerHTML = `
+        <div class="panel-screen center">
+          <h1>素材預載中</h1>
+          <div class="load-bar"><i id="load-fill"></i></div>
+          <p id="load-text">準備中…</p>
+          <p class="muted" id="load-offline">${esc(offline.text)}</p>
+        </div>`;
+      preload().then((missing) => {
+        const txt = $('#load-text');
+        if (!txt) return;
+        if (missing.length) {
+          txt.innerHTML = `有 ${missing.length} 個檔案讀取失敗：<br><small>${missing.map(esc).join('<br>')}</small><br>按「下一步」仍可繼續`;
+          Q.sound.play('error');
+        } else { txt.textContent = '全部素材已就緒'; setTimeout(() => G.screen === 'loading' && show('menu'), 700); }
+      });
+    },
+
+    menu() {
+      applyTheme(null);
+      G.set = null;
+      const themes = Q.themeList();
+      screenEl.innerHTML = `
+        <div class="menu">
+          <header class="ps-head left"><h1>選擇關卡</h1><p>每次開始都會依設定隨機抽出題組</p></header>
+          <div class="theme-grid">${themes.map((t) => {
+            const all = Q.active(t.key).length, n = Math.min(Q.effective(t.key).set.count, all);
+            return `
+            <article class="theme-card" style="--c:${t.colors.glow};--c2:${t.colors.bg2}">
+              <div class="tc-top"><h2>${esc(t.name)}</h2><p>${esc(t.tagline || '')}</p></div>
+              <div class="tc-meta"><span>題庫 ${all} 題</span><span>本次 ${n} 題</span>${G.pending[t.key] ? `<span>題組 #${G.pending[t.key].seed}</span>` : ''}</div>
+              <div class="tc-act">
+                <button type="button" class="btn primary" data-play="${t.key}">開始這一關</button>
+                <button type="button" class="btn ghost" data-preview="${t.key}">預覽題組</button>
+              </div>
+            </article>`; }).join('')}
+          </div>
+          <div class="menu-actions">
+            <button type="button" class="btn primary" data-act="ranking">最終排名</button>
+            <button type="button" class="btn ghost" data-act="teams">重新分組</button>
+            <button type="button" class="btn ghost" data-act="settings">設定</button>
+            ${dual() ? '<button type="button" class="btn ghost" data-act="presenter">主持人視窗</button>' : ''}
+          </div>
+        </div>`;
+    },
+
+    intro() {
+      const t = theme(), e = eff();
+      applyTheme(t);
+      const cd = e.countdown.enabled ? `倒數 ${e.countdown.seconds[1]}／${e.countdown.seconds[2]}／${e.countdown.seconds[3]} 秒` : '不倒數';
+      const sc = e.scoring.mode === 'level' ? `答對 ${e.scoring.level[1]}／${e.scoring.level[2]}／${e.scoring.level[3]} 分（依難度）` : `答對 ${e.scoring.fixed} 分`;
+      const flow = { direct: '直接公布答案', stagger: '選項逐一出現', eliminate: '逐一刪去錯誤選項' }[e.reveal.flow];
+      screenEl.innerHTML = `
+        <div class="intro">
+          <p class="intro-kicker">ROUND</p>
+          <h1 class="intro-name">${esc(t.name)}</h1>
+          <p class="intro-tag">${esc(t.tagline || '')}</p>
+          <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span>${cd}</span><span>${sc}${e.scoring.penalty ? `，答錯扣 ${e.scoring.penaltyPoints} 分` : ''}</span><span>${flow}</span></div>
+        </div>`;
+      Q.sound.play('whoosh');
+    },
+
+    q() {
+      const t = theme(), q = curQ();
+      applyTheme(t);
+      const n = G.set.ids.length;
+      screenEl.innerHTML = `
+        <div class="qs">
+          <header class="q-head">
+            <span class="q-pill">${esc(t.name)}</span>
+            <span class="q-no">Q${pad(G.qi + 1)}<small> / ${pad(n)}</small></span>
+            <span class="q-level l${q.level}">${Q.LEVEL[q.level]}</span>
+            ${q.category ? `<span class="q-cat">${esc(q.category)}</span>` : ''}
+            <span class="grow"></span>
+            <div class="timer" id="timer" hidden>
+              <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr-bg" cx="60" cy="60" r="52"/><circle class="tr-fg" id="tr-fg" cx="60" cy="60" r="52"/></svg>
+              <b id="tr-num"></b>
+            </div>
+          </header>
+          <div class="q-body type-${q.type}" id="qbody"></div>
+          <div class="q-progress">${G.set.ids.map((_, i) => `<i class="${i < G.qi ? 'done' : i === G.qi ? 'cur' : ''}"></i>`).join('')}</div>
+        </div>`;
+      const body = $('#qbody');
+      Q.types[q.type].mount(body, q, ctxFor(q));
+      timerReset(q, false);
+      applyStep(null, G.step > 0);
+      if (G.step === 0) Q.sound.play('question');
+    },
+
+    result() {
+      const t = theme();
+      applyTheme(t);
+      const rows = G.teams.map((tm, i) => ({ tm, i, got: tm.score - (G.roundStart ? G.roundStart[i] || 0 : 0) })).sort((a, b) => b.got - a.got);
+      const max = Math.max(1, ...rows.map((r) => Math.abs(r.got)));
+      screenEl.innerHTML = `
+        <div class="result">
+          <header class="ps-head"><p class="intro-kicker">${esc(t.name)}</p><h1>本關結算</h1></header>
+          <div class="bars">${rows.map((r, k) => `
+            <div class="bar-row" style="--c:${r.tm.color};--w:${Math.max(2, (Math.abs(r.got) / max) * 100)}%;--d:${k * 120}ms">
+              <span class="bar-name">${esc(r.tm.name)}</span>
+              <span class="bar-track"><i></i></span>
+              <span class="bar-got">${r.got > 0 ? '+' : ''}${r.got}</span>
+              <span class="bar-total">累計 ${r.tm.score}</span>
+            </div>`).join('')}
+          </div>
+          <p class="ps-foot">按下一步回到關卡選單</p>
+        </div>`;
+      Q.sound.play('fanfare');
+    },
+
+    ranking() {
+      applyTheme(null);
+      const order = rankOrder();
+      const n = order.length;
+      screenEl.innerHTML = `
+        <div class="ranking">
+          <header class="ps-head"><h1>最終排名</h1><p id="rank-hint">按下一步，從最後一名開始揭曉</p></header>
+          <div class="podium">${order.map((r, k) => `
+            <div class="rank-card${k === 0 ? ' first' : ''}" data-rank="${k}" style="--c:${r.tm.color}">
+              <span class="rank-no">${r.place}</span>
+              <span class="rank-name">${esc(r.tm.name)}</span>
+              <span class="rank-score">${r.tm.score}<small> 分</small></span>
+            </div>`).join('')}
+          </div>
+          <canvas id="confetti" width="1920" height="1080"></canvas>
+        </div>`;
+      G.rankStep = Math.min(G.rankStep, n);
+      rankApply(false);
+    }
+  };
+
+  /* ---------- 分組 ---------- */
+  function namePool() {
+    const pool = [];
+    Q.themeList().forEach((t) => pool.push(...(t.teamNames || [])));
+    return pool.concat(GENERIC_NAMES);
+  }
+  function randomName(exclude) {
+    const pool = namePool().filter((n) => !exclude.includes(n));
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : `第 ${exclude.length + 1} 組`;
+  }
+  function setTeamCount(n) {
+    const old = G.teams;
+    G.teams = Array.from({ length: n }, (_, i) => old[i] || { name: '', color: TEAM_COLORS[i], score: 0 });
+    G.teams.forEach((t, i) => { t.color = TEAM_COLORS[i]; if (!t.name) t.name = randomName(G.teams.map((x) => x.name)); });
+  }
+
+  /* ---------- 預載 ---------- */
+  function mediaList() {
+    const files = [];
+    Q.themeList().forEach((t) => { if (t.cover) files.push(t.cover); });
+    Object.values(Q.bank).forEach((list) => list.forEach((q) => {
+      ['image', 'answerImage'].forEach((k) => q[k] && files.push(q[k]));
+      if (q.audio) files.push(q.audio);
+    }));
+    return [...new Set(files)];
+  }
+  const decoded = {};
+  function preload() {
+    const files = mediaList();
+    const fontJobs = ['500 40px "Noto Sans TC"', '900 40px "Noto Sans TC"', '800 40px "CQ Display"'].map((f) => (document.fonts ? document.fonts.load(f, '冷知識ABC123').catch(() => null) : null));
+    const total = files.length + fontJobs.length;
+    let done = 0; const missing = [];
+    const tick = () => {
+      done++;
+      const fill = $('#load-fill'), txt = $('#load-text');
+      if (fill) fill.style.width = `${(done / total) * 100}%`;
+      if (txt) txt.textContent = `已載入 ${done} / ${total}`;
+    };
+    const jobs = fontJobs.map((p) => Promise.resolve(p).then(tick));
+    files.forEach((f) => {
+      if (/\.(mp3|m4a|ogg|wav)$/i.test(f)) {
+        jobs.push(fetch(f).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => { decoded[f] = b; }).catch(() => missing.push(f)).then(tick));
+      } else {
+        jobs.push(new Promise((res) => { const im = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(res); im.onerror = () => { missing.push(f); res(); }; im.src = f; decoded[f] = im; }).then(tick));
+      }
+    });
+    return Promise.all(jobs).then(() => missing);
+  }
+
+  /* ---------- 關卡 ---------- */
+  function startRound(key) {
+    const set = G.pending[key] || Q.makeSet(key);
+    delete G.pending[key];
+    if (!set.ids.length) { toast('這個主題沒有可用的題目'); return; }
+    G.set = set; G.qi = 0; G.step = 0;
+    G.roundStart = G.teams.map((t) => t.score);
+    show('intro');
+  }
+
+  function applyStep(prev, silent) {
+    const q = curQ(); if (!q) return;
+    const body = $('#qbody'); if (!body) return;
+    const s = Q.types[q.type].step(body, q, ctxFor(q), G.step, prev);
+    if (s && !silent) Array.isArray(s) ? Q.sound.play(s[0], s[1]) : Q.sound.play(s);
+    const p = planFor(q);
+    if (G.step >= p.reveal) { Q.markUsed(q.id); timerStop(); stage.classList.add('is-revealed'); }
+    else stage.classList.remove('is-revealed');
+    if (prev != null && G.step === p.ready && G.step < p.reveal) timerStart();
+    if (prev == null && G.step >= p.ready && G.step < p.reveal) timerStart();
+    renderHints(); persist(); broadcast();
+  }
+
+  /* ---------- 前進 / 後退 ---------- */
+  function next() {
+    switch (G.screen) {
+      case 'title': return startFlow();
+      case 'teams': return teamsDone();
+      case 'loading': return show('menu');
+      case 'menu': return;
+      case 'intro': G.qi = 0; G.step = 0; return show('q');
+      case 'q': {
+        const q = curQ(), p = planFor(q), e = eff().countdown;
+        if (G.step < p.reveal) {
+          if (G.step + 1 === p.reveal && T.running && e.enabled && e.lockReveal) { flash('倒數中，按 T 可提前結束倒數'); Q.sound.play('error'); return; }
+          const prev = G.step; G.step++; return applyStep(prev);
+        }
+        if (G.qi < G.set.ids.length - 1) { G.qi++; G.step = 0; Q.sound.play('whoosh'); return show('q'); }
+        return show('result');
+      }
+      case 'result': return show('menu');
+      case 'ranking': return rankNext();
+    }
+  }
+  function prev() {
+    if (G.screen === 'q') {
+      if (G.qi > 0) { G.qi--; const q = curQ(); G.step = planFor(q).reveal; return show('q'); }
+      return show('intro');
+    }
+    if (G.screen === 'intro' || G.screen === 'result') return show('menu');
+    if (G.screen === 'ranking' && G.rankStep > 0) { G.rankStep--; rankApply(false); persist(); broadcast(); }
+  }
+  function startFlow() {
+    Q.sound.unlock(); Q.sound.play('start');
+    G = fresh(); G.teams = Q.load('teams', null) || [];
+    show('teams');
+  }
+  function teamsDone() {
+    G.teams.forEach((t, i) => { t.name = (t.name || '').trim() || `第 ${i + 1} 組`; });
+    Q.save('teams', G.teams.map((t) => ({ name: t.name, color: t.color, score: 0 })));
+    Q.sound.play('whoosh');
+    show('loading');
+  }
+
+  /* ---------- 計分 ---------- */
+  function points(q) {
+    const s = eff().scoring;
+    return s.mode === 'level' ? +s.level[q ? q.level : 1] || 1 : +s.fixed || 1;
+  }
+  function score(team, sign) {
+    if (!G.teams[team]) return;
+    if (!['q', 'intro', 'result', 'menu'].includes(G.screen)) return;
+    const s = eff().scoring, q = G.screen === 'q' ? curQ() : null;
+    const delta = sign > 0 ? points(q) : -(s.penalty ? +s.penaltyPoints || 1 : points(q));
+    G.teams[team].score += delta;
+    G.history.push({ team, delta });
+    Q.sound.play(delta > 0 ? 'plus' : 'minus');
+    renderScorebar(team, delta); persist(); broadcast();
+  }
+  function undo() {
+    const h = G.history.pop();
+    if (!h) { flash('沒有可以復原的計分'); return; }
+    G.teams[h.team].score -= h.delta;
+    Q.sound.play('minus');
+    renderScorebar(h.team, -h.delta); flash(`已復原：${G.teams[h.team].name} ${h.delta > 0 ? '-' : '+'}${Math.abs(h.delta)}`);
+    persist(); broadcast();
+  }
+  function renderScorebar(team, delta) {
+    const bar = $('#scorebar');
+    const showIt = G.teams.length && ['q', 'intro', 'result', 'menu'].includes(G.screen);
+    bar.hidden = !showIt;
+    if (!showIt) return;
+    bar.innerHTML = G.teams.map((t, i) => `
+      <div class="sb-team${i === team ? ' bump' : ''}" style="--c:${t.color}">
+        <span class="sb-key">${i + 1}</span><span class="sb-name">${esc(t.name)}</span><b class="sb-score">${t.score}</b>
+        ${i === team ? `<span class="sb-delta ${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '+' : ''}${delta}</span>` : ''}
+      </div>`).join('');
+    renderScoresFull();
+  }
+  function renderScoresFull() {
+    const el = $('#scores-full');
+    el.hidden = !scoresFull;
+    if (!scoresFull) return;
+    const order = G.teams.map((tm, i) => ({ tm, i })).sort((a, b) => b.tm.score - a.tm.score);
+    el.innerHTML = `<div class="sf-box"><h2>目前分數</h2>${order.map((r, k) => `<div class="sf-row" style="--c:${r.tm.color}"><span>${k + 1}</span><b>${esc(r.tm.name)}</b><em>${r.tm.score}</em></div>`).join('')}<p>按 S 關閉</p></div>`;
+  }
+
+  /* ---------- 排名 ---------- */
+  function rankOrder() {
+    const sorted = G.teams.map((tm, i) => ({ tm, i })).sort((a, b) => b.tm.score - a.tm.score);
+    let place = 0, last = null;
+    sorted.forEach((r, k) => { if (r.tm.score !== last) { place = k + 1; last = r.tm.score; } r.place = place; });
+    return sorted;
+  }
+  function rankApply(sound) {
+    const cards = [...document.querySelectorAll('.rank-card')];
+    const n = cards.length;
+    cards.forEach((c) => { const k = +c.dataset.rank; c.classList.toggle('in', k >= n - G.rankStep); });
+    const hint = $('#rank-hint');
+    if (hint) hint.textContent = G.rankStep >= n ? '恭喜所有隊伍！' : G.rankStep === n - 1 ? '按下一步揭曉冠軍' : '按下一步揭曉下一名';
+    if (sound && G.rankStep === n) { Q.sound.play('fanfare'); confetti(); }
+    else if (sound) Q.sound.play(G.rankStep === n - 1 ? 'drum' : 'reveal');
+  }
+  function rankNext() {
+    const n = G.teams.length;
+    if (G.rankStep >= n) return;
+    G.rankStep++; rankApply(true); persist(); broadcast();
+  }
+  function confetti() {
+    const cv = $('#confetti'); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const g = cv.getContext('2d');
+    const ps = Array.from({ length: 220 }, () => ({ x: 960 + (Math.random() - 0.5) * 300, y: 420, vx: (Math.random() - 0.5) * 26, vy: -Math.random() * 26 - 6, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3, c: TEAM_COLORS[Math.floor(Math.random() * 6)], w: 10 + Math.random() * 12 }));
+    let f = 0;
+    (function loop() {
+      g.clearRect(0, 0, 1920, 1080);
+      ps.forEach((p) => { p.vy += 0.55; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); g.restore(); });
+      if (++f < 260 && G.screen === 'ranking') requestAnimationFrame(loop); else g.clearRect(0, 0, 1920, 1080);
+    })();
+  }
+
+  /* ---------- 倒數 ---------- */
+  function timerReset(q, start) {
+    const e = eff().countdown;
+    T.running = false; T.done = false; cancelAnimationFrame(T.raf);
+    const el = $('#timer');
+    if (!e.enabled || !q) { if (el) el.hidden = true; T.total = 0; return; }
+    T.total = +e.seconds[q.level] || 20; T.left = T.total; T.lastSec = null;
+    if (el) el.hidden = false;
+    drawTimer();
+    if (start) timerStart();
+  }
+  function timerStart() {
+    const e = eff().countdown;
+    if (!e.enabled || !T.total || T.done) return;
+    T.running = true; T.last = performance.now();
+    cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(timerLoop);
+    broadcast();
+  }
+  function timerStop() { T.running = false; cancelAnimationFrame(T.raf); drawTimer(); broadcast(); }
+  function timerLoop(now) {
+    if (!T.running) return;
+    T.left = Math.max(0, T.left - (now - T.last) / 1000); T.last = now;
+    const sec = Math.ceil(T.left);
+    if (sec !== T.lastSec) {
+      T.lastSec = sec;
+      if (eff().countdown.tick && T.left > 0) Q.sound.play(sec <= 5 ? 'tickFinal' : 'tick');
+      broadcast();
+    }
+    drawTimer();
+    if (T.left <= 0) {
+      T.running = false; T.done = true; Q.sound.play('timeUp'); stage.classList.add('time-up');
+      setTimeout(() => stage.classList.remove('time-up'), 900);
+      if (eff().countdown.autoReveal && G.screen === 'q') { const q = curQ(), p = planFor(q); if (G.step < p.reveal) { const pv = G.step; G.step = p.reveal; applyStep(pv); } }
+      broadcast(); return;
+    }
+    T.raf = requestAnimationFrame(timerLoop);
+  }
+  function drawTimer() {
+    const fg = $('#tr-fg'), num = $('#tr-num'), el = $('#timer');
+    if (!fg || !T.total) return;
+    const c = 2 * Math.PI * 52;
+    fg.style.strokeDasharray = c; fg.style.strokeDashoffset = c * (1 - T.left / T.total);
+    num.textContent = Math.ceil(T.left);
+    el.classList.toggle('urgent', T.left <= 5 && T.left > 0);
+    el.classList.toggle('paused', !T.running && !T.done && T.left < T.total);
+  }
+  function timerToggle() {
+    if (G.screen !== 'q' || !T.total) return;
+    if (T.running) { T.running = false; T.left = 0; T.done = true; drawTimer(); flash('已結束倒數'); broadcast(); return; }
+    if (T.done) { timerReset(curQ(), true); return; }
+    timerStart();
+  }
+  function timerRestart() { if (G.screen === 'q') timerReset(curQ(), true); }
+
+  /* ---------- 提示 / 訊息 ---------- */
+  function renderHints() {
+    const el = $('#hints');
+    const on = hintsOn && settings.global.display.hints && !dual() && ['q', 'intro', 'result', 'ranking'].includes(G.screen);
+    el.hidden = !on;
+    if (!on) return;
+    let t = '→ 下一步　← 上一題　1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原　S 分數';
+    if (G.screen === 'q') t += '　T 倒數開始/結束　R 重新倒數';
+    t += '　Q 選單　H 隱藏提示';
+    el.textContent = t;
+  }
+  let flashTimer = 0;
+  function flash(msg) { const el = $('#flash'); el.textContent = msg; el.hidden = false; clearTimeout(flashTimer); flashTimer = setTimeout(() => { el.hidden = true; }, 2200); }
+  const toast = flash;
+  let menuArmed = 0;
+  function toMenu() {
+    if (G.screen === 'menu') return;
+    if (G.screen === 'q' && Date.now() - menuArmed > 2500) { menuArmed = Date.now(); flash('再按一次 Q 回到關卡選單'); return; }
+    timerStop(); show(G.teams.length ? 'menu' : 'title');
+  }
+
+  /* ---------- 題組預覽 ---------- */
+  function openPreview(key) {
+    const set = G.pending[key] || Q.makeSet(key);
+    G.pending[key] = set; persist();
+    overlay = { kind: 'preview', key };
+    renderPreview();
+  }
+  function renderPreview() {
+    const el = $('#overlay'); const key = overlay.key; const set = G.pending[key]; const t = Q.themes[key];
+    const used = Q.getUsed();
+    el.hidden = false;
+    el.innerHTML = `
+      <div class="ov-box wide">
+        <header class="ov-head"><h2>預覽題組：${esc(t.name)}</h2><button type="button" class="btn small ghost" data-act="closeov">關閉</button></header>
+        <div class="pv-tools">
+          <span>題組編號 <b>#${set.seed}</b></span>
+          <label>用編號重現 <input id="pv-seed" type="number" min="1" max="999999" placeholder="輸入編號"></label>
+          <button type="button" class="btn small ghost" data-act="pvseed">套用編號</button>
+          <button type="button" class="btn small ghost" data-act="pvnew">重新抽題</button>
+        </div>
+        <ol class="pv-list">${set.ids.map((id, i) => { const q = Q.findQ(id); return `
+          <li><span class="pv-lv l${q.level}">${Q.LEVEL[q.level]}</span><span class="pv-q">${esc(q.question)}</span>
+          ${used[id] ? `<span class="pv-used">用過 ${used[id]}</span>` : ''}<button type="button" class="btn small ghost" data-swap="${i}">換一題</button></li>`; }).join('')}
+        </ol>
+        <div class="ov-foot"><span class="muted">確認後，按「開始這一關」就會使用這組題目</span><button type="button" class="btn primary" data-act="closeov">確定</button></div>
+      </div>`;
+  }
+
+  /* ---------- 設定 ---------- */
+  const SCHEMA = [
+    { sec: 'countdown', title: '倒數計時', fields: [
+      ['enabled', 'bool', '啟用倒數'], ['seconds.1', 'num', '簡單題（秒）', 3, 600], ['seconds.2', 'num', '中等題（秒）', 3, 600], ['seconds.3', 'num', '困難題（秒）', 3, 600],
+      ['tick', 'bool', '倒數滴答音效'], ['autoReveal', 'bool', '時間到自動公布答案'], ['lockReveal', 'bool', '倒數結束前不能公布答案（按 T 可提前結束）']] },
+    { sec: 'reveal', title: '公布答案流程', fields: [
+      ['flow', 'select', '流程', [['direct', '題目和選項一起出現，按一次公布'], ['stagger', '選項逐一出現，再公布'], ['eliminate', '逐一刪去錯誤選項，再公布']]]] },
+    { sec: 'scoring', title: '計分', fields: [
+      ['mode', 'select', '計分方式', [['level', '依難度給分'], ['fixed', '每題固定分數']]], ['fixed', 'num', '固定分數', 1, 100],
+      ['level.1', 'num', '簡單題分數', 0, 100], ['level.2', 'num', '中等題分數', 0, 100], ['level.3', 'num', '困難題分數', 0, 100],
+      ['penalty', 'bool', '答錯扣分（Shift + 數字鍵）'], ['penaltyPoints', 'num', '扣分分數', 1, 100]] },
+    { sec: 'set', title: '題組', fields: [
+      ['count', 'num', '每次出題數', 1, 200], ['mix.1', 'num', '簡單題比例（%）', 0, 100], ['mix.2', 'num', '中等題比例（%）', 0, 100], ['mix.3', 'num', '困難題比例（%）', 0, 100],
+      ['excludeUsed', 'bool', '優先排除用過的題目'], ['sortByLevel', 'bool', '由簡單到困難排列'], ['shuffleOptions', 'bool', '選項隨機排列']] },
+    { sec: 'sound', title: '音效', global: true, fields: [['enabled', 'bool', '開啟音效'], ['volume', 'range', '音量', 0, 1]] },
+    { sec: 'dual', title: '雙螢幕', global: true, fields: [['enabled', 'bool', '使用主持人視窗（按 P 開啟）']] },
+    { sec: 'display', title: '畫面', global: true, fields: [['hints', 'bool', '投影畫面顯示按鍵提示（雙螢幕時自動隱藏）']] }
+  ];
+  const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+  const setPath = (o, p, v) => { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach((k) => { a[k] = a[k] || {}; a = a[k]; }); a[ks[ks.length - 1]] = v; };
+
+  function openSettings(scope) {
+    overlay = { kind: 'settings', scope: scope || 'global' };
+    renderSettings();
+  }
+  function renderSettings() {
+    settings = Q.getSettings();
+    const scope = overlay.scope, isG = scope === 'global';
+    const usedN = Object.keys(Q.getUsed()).length;
+    const el = $('#overlay'); el.hidden = false;
+    const secs = SCHEMA.filter((s) => isG || !s.global).map((s) => {
+      const custom = !isG && !!(settings.themes[scope] || {})[s.sec];
+      const src = isG ? settings.global[s.sec] : Q.effective(scope)[s.sec];
+      const dis = !isG && !custom;
+      return `<fieldset class="set-sec"><legend>${s.title}</legend>
+        ${isG ? '' : `<label class="set-row custom"><input type="checkbox" id="cus-${s.sec}" data-custom="${s.sec}" ${custom ? 'checked' : ''}> 此主題使用自訂值（不勾選＝沿用全域）</label>`}
+        ${s.fields.map(([k, type, label, a, b]) => {
+          const id = `f-${s.sec}-${k.replace('.', '-')}`, v = getPath(src, k), d = dis ? 'disabled' : '';
+          if (type === 'bool') return `<label class="set-row"><input type="checkbox" id="${id}" data-f="${s.sec}|${k}|bool" ${v ? 'checked' : ''} ${d}> ${label}</label>`;
+          if (type === 'select') return `<label class="set-row">${label}<select id="${id}" data-f="${s.sec}|${k}|select" ${d}>${a.map(([ov, ol]) => `<option value="${ov}" ${ov === v ? 'selected' : ''}>${ol}</option>`).join('')}</select></label>`;
+          if (type === 'range') return `<label class="set-row">${label}<input type="range" id="${id}" min="${a}" max="${b}" step="0.05" value="${v}" data-f="${s.sec}|${k}|num" ${d}></label>`;
+          return `<label class="set-row">${label}<input type="number" id="${id}" min="${a}" max="${b}" value="${v}" data-f="${s.sec}|${k}|num" ${d}></label>`;
+        }).join('')}</fieldset>`;
+    }).join('');
+    el.innerHTML = `
+      <div class="ov-box wide">
+        <header class="ov-head"><h2>設定</h2>
+          <label class="scope">套用範圍 <select id="scope" data-act="scope"><option value="global" ${isG ? 'selected' : ''}>全域預設</option>${Q.themeList().map((t) => `<option value="${t.key}" ${scope === t.key ? 'selected' : ''}>主題：${esc(t.name)}</option>`).join('')}</select></label>
+          <button type="button" class="btn small ghost" data-act="closeov">完成</button></header>
+        <div class="set-grid">${secs}</div>
+        <div class="ov-foot">
+          <span class="muted">設定會自動儲存在這台電腦的瀏覽器</span>
+          <button type="button" class="btn small ghost" data-act="clearused">清除使用紀錄（${usedN} 題）</button>
+          <button type="button" class="btn small ghost" data-act="resetset">全部恢復預設</button>
+        </div>
+      </div>`;
+  }
+  function onSettingChange(target) {
+    const scope = overlay.scope;
+    if (target.dataset.custom) {
+      const sec = target.dataset.custom;
+      settings.themes[scope] = settings.themes[scope] || {};
+      if (target.checked) settings.themes[scope][sec] = Q.clone(settings.global[sec]); else delete settings.themes[scope][sec];
+      Q.setSettings(settings); renderSettings(); return;
+    }
+    const [sec, key, type] = target.dataset.f.split('|');
+    let v = type === 'bool' ? target.checked : type === 'num' ? Number(target.value) : target.value;
+    if (type === 'num' && !Number.isFinite(v)) return;
+    const obj = scope === 'global' ? settings.global : (settings.themes[scope] = settings.themes[scope] || {});
+    if (scope !== 'global') obj[sec] = obj[sec] || Q.clone(settings.global[sec]);
+    setPath(scope === 'global' ? settings.global[sec] : obj[sec], key, v);
+    Q.setSettings(settings);
+    Q.sound.config(settings.global.sound);
+    if (sec === 'sound' && key === 'volume') Q.sound.play('plus');
+    renderHints(); broadcast();
+  }
+  function closeOverlay() {
+    overlay = null; $('#overlay').hidden = true; $('#overlay').innerHTML = '';
+    if (G.screen === 'menu' || G.screen === 'title') show(G.screen);
+  }
+
+  /* ---------- 主持人視窗 ---------- */
+  let presenterWin = null;
+  function openPresenter() {
+    if (!dual()) { flash('請先在設定開啟「雙螢幕」'); return; }
+    presenterWin = window.open('presenter.html', 'chillquiz-presenter', 'width=1280,height=800');
+    if (!presenterWin) flash('瀏覽器擋住了彈出視窗，請允許此網站開啟彈出視窗');
+    setTimeout(broadcast, 800);
+  }
+  const bus = Q.channel((m) => {
+    if (!m || m.from !== 'presenter') return;
+    if (m.cmd === 'hello') return broadcast();
+    handle(m.cmd, m.arg);
+  });
+  function snapshot() {
+    const q = G.screen === 'q' || G.screen === 'intro' ? (G.screen === 'q' ? curQ() : null) : null;
+    const t = theme();
+    let qInfo = null, nextInfo = null;
+    if (q) {
+      const ty = Q.types[q.type], ctx = ctxFor(q), p = ty.plan(q, ctx);
+      qInfo = { id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: q.category || '', question: q.question, options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q) };
+    }
+    if (G.set && (G.screen === 'q' || G.screen === 'intro')) {
+      const ni = G.screen === 'intro' ? 0 : G.qi + 1;
+      const nq = Q.findQ(G.set.ids[ni]);
+      if (nq) nextInfo = { no: ni + 1, question: nq.question, answer: Q.types[nq.type].answer(nq, ctxFor(nq)) };
+    }
+    return {
+      from: 'main', screen: G.screen, theme: t ? t.name : '', teams: G.teams, q: qInfo, next: nextInfo,
+      timer: { on: !!T.total && G.screen === 'q', left: Math.ceil(T.left), total: T.total, running: T.running, done: T.done },
+      rank: { step: G.rankStep, n: G.teams.length }, blackout, canUndo: G.history.length > 0,
+      themes: Q.themeList().map((x) => ({ key: x.key, name: x.name }))
+    };
+  }
+  function broadcast() { bus.post(snapshot()); }
+
+  /* ---------- 指令（鍵盤與主持人視窗共用） ---------- */
+  function handle(cmd, arg) {
+    if (cmd === 'next') return next();
+    if (cmd === 'prev') return prev();
+    if (cmd === 'score') return score(arg.team, arg.sign);
+    if (cmd === 'undo') return undo();
+    if (cmd === 'timer') return timerToggle();
+    if (cmd === 'timerRestart') return timerRestart();
+    if (cmd === 'blackout') { blackout = !blackout; $('#blackout').hidden = !blackout; return broadcast(); }
+    if (cmd === 'scores') { scoresFull = !scoresFull; renderScoresFull(); return; }
+    if (cmd === 'menu') { menuArmed = Date.now(); return toMenu(); }
+    if (cmd === 'ranking') { G.rankStep = 0; return show('ranking'); }
+    if (cmd === 'play') return startRound(arg);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const typing = e.target.closest('input, select, textarea');
+    if (typing) { if (e.key === 'Enter' && G.screen === 'teams' && !overlay) { e.target.blur(); teamsDone(); } return; }
+    if (overlay) { if (e.key === 'Escape') closeOverlay(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } return; }
+    const k = e.key;
+    const digit = /^Digit([1-6])$/.exec(e.code);
+    if (digit) { e.preventDefault(); return score(+digit[1] - 1, e.shiftKey ? -1 : 1); }
+    switch (k) {
+      case 'ArrowRight': case 'PageDown': case ' ': case 'Enter': case 'ArrowDown': e.preventDefault(); return next();
+      case 'ArrowLeft': case 'PageUp': case 'ArrowUp': e.preventDefault(); return prev();
+    }
+    switch (k.toLowerCase()) {
+      case 'z': return undo();
+      case 's': return handle('scores');
+      case 't': return timerToggle();
+      case 'r': return timerRestart();
+      case 'b': case '.': return handle('blackout');
+      case 'f': return toggleFullscreen();
+      case 'p': return openPresenter();
+      case 'h': hintsOn = !hintsOn; return renderHints();
+      case 'm': settings.global.sound.enabled = !settings.global.sound.enabled; Q.setSettings(settings); Q.sound.config(settings.global.sound); return flash(settings.global.sound.enabled ? '音效已開啟' : '音效已關閉');
+      case 'q': case 'escape': return toMenu();
+      case 'o': return openSettings(G.set ? G.set.theme : 'global');
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    Q.sound.unlock();
+    const d = b.dataset;
+    if (d.count) { setTeamCount(+d.count); Q.sound.play('option', +d.count); return show('teams'); }
+    if (d.rand != null) { const i = +d.rand; G.teams[i].name = randomName(G.teams.map((t) => t.name)); Q.sound.play('option', i); return show('teams'); }
+    if (d.play) return startRound(d.play);
+    if (d.preview) return openPreview(d.preview);
+    if (d.swap != null) { if (!Q.swapInSet(G.pending[overlay.key], +d.swap)) flash('沒有其他題目可以替換'); persist(); return renderPreview(); }
+    switch (d.act) {
+      case 'start': return startFlow();
+      case 'resume': G = Object.assign(fresh(), saved); Q.sound.unlock(); return show(G.screen === 'q' && !G.set ? 'menu' : G.screen);
+      case 'randall': { const names = []; G.teams.forEach((t) => { t.name = randomName(names); names.push(t.name); }); Q.sound.play('start'); return show('teams'); }
+      case 'teamsdone': return teamsDone();
+      case 'ranking': G.rankStep = 0; return show('ranking');
+      case 'teams': return show('teams');
+      case 'settings': return openSettings('global');
+      case 'presenter': return openPresenter();
+      case 'closeov': return closeOverlay();
+      case 'pvnew': G.pending[overlay.key] = Q.makeSet(overlay.key); persist(); return renderPreview();
+      case 'pvseed': { const v = parseInt($('#pv-seed').value, 10); if (v > 0) { G.pending[overlay.key] = Q.makeSet(overlay.key, v); persist(); } return renderPreview(); }
+      case 'clearused': Q.save('used', {}); return renderSettings();
+      case 'resetset': if (b.dataset.armed) { Q.setSettings({}); settings = Q.getSettings(); Q.sound.config(settings.global.sound); return renderSettings(); } b.dataset.armed = 1; b.textContent = '再按一次確認恢復預設'; return;
+      case 'update': return applyUpdate(true);
+    }
+  });
+  document.addEventListener('change', (e) => {
+    if (!overlay || overlay.kind !== 'settings') return;
+    if (e.target.id === 'scope') { overlay.scope = e.target.value; return renderSettings(); }
+    if (e.target.dataset.f || e.target.dataset.custom) onSettingChange(e.target);
+  });
+
+  function toggleFullscreen() {
+    try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); } catch (e) {}
+  }
+
+  // 游標閒置時隱藏
+  let idle = 0;
+  document.addEventListener('mousemove', () => { document.body.classList.remove('nocursor'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('nocursor'), 2500); });
+
+  /* ---------- 離線版本與自動更新 ---------- */
+  function versionText() { return `題庫版本 ${Q.BUILD.version}`; }
+  function setOffline(text, ok) { offline = { text, ok }; const el = $('#load-offline'); if (el) el.textContent = text; if (G.screen === 'title') { const c = $('.corner-info'); if (c) RENDER.title(); } }
+  let swReg = null, reloading = false;
+  function applyUpdate(force) {
+    if (!swReg || !swReg.waiting) return;
+    if (!force && G.screen !== 'title') return;
+    swReg.waiting.postMessage({ type: 'skipWaiting' });
+  }
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    // 只有「換成新版本」才重新整理；第一次啟用離線功能時不重新整理
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading || !hadController) return; reloading = true; location.reload(); });
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      swReg = reg;
+      const watch = (w) => w && w.addEventListener('statechange', () => {
+        if (w.state === 'installed' && navigator.serviceWorker.controller) { updateReady = true; flash('已下載新版本，回到標題畫面時會自動套用'); if (G.screen === 'title') applyUpdate(); }
+        if (w.state === 'activated') checkOffline();
+      });
+      if (reg.waiting && navigator.serviceWorker.controller) { updateReady = true; if (G.screen === 'title') applyUpdate(); }
+      watch(reg.installing);
+      reg.addEventListener('updatefound', () => watch(reg.installing));
+      reg.update().catch(() => {});
+      checkOffline();
+    }).catch(() => setOffline('無法啟用離線功能', false));
+  } else {
+    setOffline(location.protocol === 'file:' ? '本機檔案模式（不支援自動更新）' : '這個瀏覽器不支援離線功能', false);
+  }
+  function checkOffline() {
+    navigator.serviceWorker.ready.then((reg) => {
+      const w = reg.active; if (!w) return;
+      const ch = new MessageChannel();
+      ch.port1.onmessage = (e) => {
+        const d = e.data || {};
+        if (d.total && d.cached >= d.total) setOffline('✓ 已可離線使用', true);
+        else setOffline(`離線檔案下載中 ${d.cached || 0}/${d.total || '?'}，請保持連網`, false);
+        if (!(d.total && d.cached >= d.total)) setTimeout(checkOffline, 3000);
+      };
+      w.postMessage({ type: 'status' }, [ch.port2]);
+    });
+  }
+
+  /* ---------- 啟動 ---------- */
+  Q.sound.config(settings.global.sound);
+  show('title');
+})();

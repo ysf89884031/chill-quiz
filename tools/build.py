@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""CHILL 益智問答：檢查與打包工具
+
+用法（在儲存庫根目錄執行）：
+  python3 tools/build.py            檢查題庫 → 更新字型 → 更新版本號與離線清單
+  python3 tools/build.py --check    只檢查題庫，不修改任何檔案
+  python3 tools/build.py --no-fonts 不更新字型（沒有網路時使用）
+
+每次修改題庫、主題或程式後都要執行一次，再 commit。
+"""
+import glob
+import hashlib
+import json
+import os
+import re
+import sys
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone, timedelta
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+TW = timezone(timedelta(hours=8))
+UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
+
+errors, warnings = [], []
+
+
+def read(p):
+    with open(p, encoding='utf-8') as f:
+        return f.read()
+
+
+def write(p, s):
+    os.makedirs(os.path.dirname(p) or '.', exist_ok=True)
+    with open(p, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(s)
+
+
+def extract(path, start, end='/*END*/'):
+    s = read(path)
+    m = re.search(re.escape(start) + r'(\s*[\[{].*?)' + re.escape(end), s, re.S)
+    if not m:
+        errors.append(f'{path}：找不到 {start} … {end} 標記')
+        return None
+    try:
+        return json.loads(m.group(1))
+    except json.JSONDecodeError as e:
+        errors.append(f'{path}：JSON 格式錯誤（第 {e.lineno} 行附近：{e.msg}）。常見原因：最後一筆後面多了逗號、用了單引號。')
+        return None
+
+
+# ---------------------------------------------------------------- 檢查
+TYPES = sorted(os.path.splitext(os.path.basename(p))[0] for p in glob.glob('js/types/*.js'))
+COLOR_KEYS = ['bg1', 'bg2', 'glow', 'accent', 'ice', 'text', 'muted', 'card', 'cardLine', 'correct', 'wrong']
+
+
+def check_media(where, path):
+    if path and not os.path.isfile(path):
+        errors.append(f'{where}：找不到檔案 {path}')
+
+
+def check_mcq(where, q):
+    opts = q.get('options')
+    if not isinstance(opts, list) or not 2 <= len(opts) <= 6:
+        errors.append(f'{where}：options 需要 2～6 個選項')
+        return
+    if any(not isinstance(o, str) or not o.strip() for o in opts):
+        errors.append(f'{where}：選項不能是空白')
+    if len(set(opts)) != len(opts):
+        errors.append(f'{where}：有重複的選項')
+    a = q.get('answer')
+    if not isinstance(a, int) or not 0 <= a < len(opts):
+        errors.append(f'{where}：answer 要填正確選項的位置，0 代表第一個（A），目前是 {a!r}')
+
+
+CHECKERS = {'mcq': check_mcq}
+
+
+def load_all():
+    themes, banks = {}, {}
+    for p in sorted(glob.glob('themes/*.js')):
+        t = extract(p, '/*THEME*/')
+        if not t:
+            continue
+        key = t.get('key')
+        if key != os.path.splitext(os.path.basename(p))[0]:
+            errors.append(f'{p}：key（{key}）要和檔名相同')
+        for k in ['key', 'name', 'colors']:
+            if k not in t:
+                errors.append(f'{p}：缺少 {k}')
+        for c in COLOR_KEYS:
+            if c not in t.get('colors', {}):
+                errors.append(f'{p}：colors 缺少 {c}')
+        check_media(p, t.get('cover'))
+        themes[key] = t
+    ids = {}
+    for p in sorted(glob.glob('bank/*.js')):
+        key = os.path.splitext(os.path.basename(p))[0]
+        if not re.search(r'QUIZ\.addQuestions\("' + re.escape(key) + r'"', read(p)):
+            errors.append(f'{p}：第一個參數要是 "{key}"（和檔名相同）')
+        qs = extract(p, '/*BANK*/')
+        if qs is None:
+            continue
+        if key not in themes:
+            errors.append(f'{p}：沒有對應的主題設定 themes/{key}.js')
+        for i, q in enumerate(qs):
+            qid = q.get('id', f'第 {i + 1} 筆')
+            where = f'{p} {qid}'
+            if not re.fullmatch(re.escape(key) + r'-\d{3,}', str(q.get('id', ''))):
+                errors.append(f'{where}：id 格式要是 {key}-001 這種形式')
+            if qid in ids:
+                errors.append(f'{where}：id 和 {ids[qid]} 重複')
+            ids[qid] = p
+            t = q.get('type')
+            if t not in TYPES:
+                errors.append(f'{where}：未知的題型 {t!r}（目前有：{", ".join(TYPES)}）')
+            if q.get('level') not in (1, 2, 3):
+                errors.append(f'{where}：level 要是 1、2 或 3')
+            if not str(q.get('question', '')).strip():
+                errors.append(f'{where}：question 不能是空白')
+            if q.get('status', 'on') not in ('on', 'off'):
+                errors.append(f'{where}：status 只能是 "on" 或 "off"')
+            for k in ('image', 'answerImage', 'audio'):
+                check_media(where, q.get(k))
+            if t in CHECKERS:
+                CHECKERS[t](where, q)
+        banks[key] = qs
+    return themes, banks
+
+
+# ---------------------------------------------------------------- 程式載入清單
+def inject_scripts():
+    tags = [f'<script src="{p}"></script>' for p in sorted(glob.glob('themes/*.js'))]
+    tags += [f'<script src="{p}"></script>' for p in sorted(glob.glob('bank/*.js'))]
+    tags += [f'<script src="{p}"></script>' for p in sorted(glob.glob('js/types/*.js'))]
+    s = read('index.html')
+    new = re.sub(r'(<!-- CONTENT:START[^>]*-->\n).*?(<!-- CONTENT:END -->)', lambda m: m.group(1) + '\n'.join(tags) + '\n' + m.group(2), s, flags=re.S)
+    if new != s:
+        write('index.html', new)
+
+
+# ---------------------------------------------------------------- 字型（只下載用得到的字）
+BASE_TEXT = ''.join(chr(c) for c in range(0x20, 0x7F)) + '，。、；：？！「」『』（）〈〉《》【】…—～・｜／＋－×÷％＃＠＆＝０１２３４５６７８９✓→←'
+
+
+def collect_text():
+    s = BASE_TEXT
+    for pat in ['*.html', 'js/**/*.js', 'themes/*.js', 'bank/*.js']:
+        for p in glob.glob(pat, recursive=True):
+            s += read(p)
+    return ''.join(sorted(set(ch for ch in s if ch.isprintable() and ch not in '\t\r\n')))
+
+
+def fetch(url):
+    req = urllib.request.Request(url, headers={'User-Agent': UA})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+
+
+def google_subset(family_spec, text):
+    css = fetch('https://fonts.googleapis.com/css2?family=' + family_spec + '&text=' + urllib.parse.quote(text) + '&display=swap').decode('utf-8')
+    out = []
+    for block in re.findall(r'@font-face\s*{(.*?)}', css, re.S):
+        url = re.search(r'url\((.*?)\)', block).group(1)
+        rng = re.search(r'unicode-range:\s*([^;]+);', block)
+        out.append((fetch(url), rng.group(1).strip() if rng else None))
+    return out
+
+
+def build_fonts():
+    text = collect_text()
+    cjk = ''.join(ch for ch in text if ord(ch) > 0x7E)
+    sig = hashlib.sha1(text.encode('utf-8')).hexdigest()
+    meta_p = 'assets/fonts/fonts.json'
+    meta = json.loads(read(meta_p)) if os.path.isfile(meta_p) else {}
+    if meta.get('sig') == sig and os.path.isfile('css/fonts.css'):
+        print('字型：用字沒有變動，不需要更新')
+        return
+    print(f'字型：下載子集（中文 {len(cjk)} 字）…')
+    faces, files = [], []
+    jobs = [('Noto Sans TC', 'Noto+Sans+TC:wght@{w}', w, text) for w in (500, 700, 900)]
+    jobs.append(('CQ Display', 'Bricolage+Grotesque:opsz,wght@12..96,{w}', 800, ''.join(chr(c) for c in range(0x20, 0x7F))))
+    for fam, spec, w, txt in jobs:
+        chunks = [txt[i:i + 400] for i in range(0, len(txt), 400)]
+        for ci, chunk in enumerate(chunks):
+            for k, (data, rng) in enumerate(google_subset(spec.format(w=w), chunk)):
+                name = f'assets/fonts/{"tc" if fam != "CQ Display" else "display"}-{w}-{ci}{"-" + str(k) if k else ""}.woff2'
+                files.append(name)
+                os.makedirs('assets/fonts', exist_ok=True)
+                with open(name, 'wb') as f:
+                    f.write(data)
+                faces.append(f"@font-face {{ font-family: '{fam}'; font-style: normal; font-weight: {w}; font-display: swap; src: url(../{name}) format('woff2');{' unicode-range: ' + rng + ';' if rng else ''} }}")
+    for old in glob.glob('assets/fonts/*.woff2'):
+        if old not in files:
+            os.remove(old)
+    write('css/fonts.css', '/* 由 tools/build.py 自動產生：只包含題庫與介面用到的字，離線可用。請勿手動修改。 */\n' + '\n'.join(faces) + '\n')
+    write(meta_p, json.dumps({'sig': sig, 'chars': len(text)}, ensure_ascii=False) + '\n')
+    print(f'字型：完成，共 {len(files)} 個檔案')
+
+
+# ---------------------------------------------------------------- 版本與離線清單
+def asset_list():
+    files = ['index.html', 'presenter.html', 'manifest.webmanifest']
+    for pat in ['css/*.css', 'js/**/*.js', 'themes/*.js', 'bank/*.js', 'assets/**/*']:
+        files += [p for p in glob.glob(pat, recursive=True) if os.path.isfile(p)]
+    files = [f for f in files if not f.endswith('fonts.json') and f != 'js/version.js']
+    return sorted(set(files))
+
+
+def build_version(themes, banks):
+    files = asset_list()
+    h = hashlib.sha1()
+    for f in files:
+        h.update(f.encode())
+        with open(f, 'rb') as fh:
+            h.update(fh.read())
+    h.update(read('sw.js').split('/* BUILD:END */')[1].encode())
+    version = datetime.now(TW).strftime('%Y.%m.%d') + '-' + h.hexdigest()[:6]
+    old = read('js/version.js') if os.path.isfile('js/version.js') else ''
+    m = re.search(r'"version": "([^"]+)"', old)
+    if m and m.group(1).split('-')[-1] == version.split('-')[-1]:
+        version = m.group(1)            # 內容沒變就保留原本的版本號
+    counts = {k: len([q for q in v if q.get('status', 'on') != 'off']) for k, v in banks.items()}
+    info = {'version': version, 'built': datetime.now(TW).strftime('%Y-%m-%d %H:%M'), 'counts': counts}
+    if m and m.group(1) == version:
+        info['built'] = json.loads(re.search(r'=\s*(\{.*\});', old, re.S).group(1)).get('built', info['built'])
+    write('js/version.js', '/* 由 tools/build.py 自動產生，請勿手動修改 */\nwindow.QUIZ = window.QUIZ || {};\nQUIZ.BUILD = ' + json.dumps(info, ensure_ascii=False) + ';\n')
+    assets = ['./', 'js/version.js'] + files
+    sw = read('sw.js')
+    block = "/* BUILD:START */\nconst VERSION = '%s';\nconst ASSETS = %s;\n/* BUILD:END */" % (version, json.dumps(assets, ensure_ascii=False, indent=2))
+    write('sw.js', re.sub(r'/\* BUILD:START \*/.*?/\* BUILD:END \*/', lambda _: block, sw, flags=re.S))
+    return version, counts
+
+
+def main():
+    args = sys.argv[1:]
+    themes, banks = load_all()
+    for w in warnings:
+        print('注意：' + w)
+    if errors:
+        print(f'\n檢查失敗，共 {len(errors)} 個問題：')
+        for e in errors:
+            print('  ✗ ' + e)
+        sys.exit(1)
+    total = sum(len(v) for v in banks.values())
+    print(f'檢查通過：{len(themes)} 個主題、{total} 題（題型：{", ".join(TYPES)}）')
+    if '--check' in args:
+        return
+    inject_scripts()
+    if '--no-fonts' not in args:
+        try:
+            build_fonts()
+        except Exception as e:      # 沒有網路時保留舊字型
+            print(f'注意：字型更新失敗（{e}），沿用現有字型。新加入的字可能會用系統字型顯示。')
+    version, counts = build_version(themes, banks)
+    print(f'版本：{version}　題數：{counts}')
+
+
+if __name__ == '__main__':
+    main()
