@@ -66,3 +66,26 @@ button.on { background: #000; border-color: var(--bad); color: var(--bad); }
 .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
 .seg button { padding: 6px 0; font-size: 15px; }
 .seg button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+.net { font-size: 14px; font-weight: 700; }
+.net.online { color: var(--ok); }
+.net.offline { color: var(--bad); }
+
+/* 手機版 */
+@media (max-width: 700px) {
+  body { font-size: 16px; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .top { padding: 10px 14px; gap: 8px; position: sticky; top: 0; z-index: 5; background: var(--bg); }
+  .top .brand { display: none; }
+  .top .grow { flex-basis: 100%; height: 0; }
+  .top button { flex: 1; padding: 8px 6px; font-size: 14px; }
+  .layout { padding: 12px; gap: 12px; }
+  .main { padding: 16px; }
+  .q-text { font-size: 22px; }
+  .opts { grid-template-columns: 1fr; }
+  .answer b { font-size: 22px; }
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--line); grid-template-columns: 1fr 2fr; }
+  .nav button { padding: 16px 6px; }
+  .team { grid-template-columns: 30px 1fr auto 52px 52px; padding: 10px; }
+  .team button { padding: 8px 0; font-size: 26px; }
+  .t-num { font-size: 56px; }
+}

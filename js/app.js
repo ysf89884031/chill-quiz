@@ -24,7 +24,9 @@
   const curQ = () => (G.set ? Q.findQ(G.set.ids[G.qi]) : null);
   const ctxFor = (q) => ({ flow: (GALLERY && galleryFlow) || eff().reveal.flow, opts: G.set && G.set.opts && G.set.opts[q.id] });
   const planFor = (q) => Q.types[q.type].plan(q, ctxFor(q));
-  const dual = () => settings.global.dual.enabled;
+  let phones = 0;   // 已連線的手機數
+  const dual = () => settings.global.dual.enabled || phones > 0;
+  const phoneMode = () => !!Q.relay;
 
   /* ---------- 舞台縮放（固定 1920×1080） ---------- */
   const stage = $('#stage');
@@ -164,7 +166,7 @@
             <button class="btn big primary" data-act="start" type="button">開始</button>
             ${canResume ? '<button class="btn big ghost" data-act="resume" type="button">繼續上次的比賽</button>' : ''}
           </div>
-          <p class="title-sub">按 Enter 開始｜F 全螢幕｜V 投影調整｜O 設定${dual() ? '｜P 開啟主持人視窗' : ''}</p>
+          <p class="title-sub">按 Enter 開始｜F 全螢幕｜V 投影調整｜O 設定${phoneMode() ? '｜P 手機主持人' : dual() ? '｜P 開啟主持人視窗' : ''}</p>
         </div>
         <div class="corner-info">${esc(versionText())}　${esc(offline.text)}${updateReady ? '　<button class="link" data-act="update" type="button">套用新版本</button>' : ''}</div>`;
       if (updateReady) applyUpdate();
@@ -238,7 +240,7 @@
             <button type="button" class="btn ghost" data-act="teams">重新分組</button>
             <button type="button" class="btn ghost" data-act="settings">設定</button>
             <button type="button" class="btn ghost" data-act="display">投影調整</button>
-            ${dual() ? '<button type="button" class="btn ghost" data-act="presenter">主持人視窗</button>' : ''}
+            ${phoneMode() ? '<button type="button" class="btn ghost" data-act="presenter">手機主持人</button>' : dual() ? '<button type="button" class="btn ghost" data-act="presenter">主持人視窗</button>' : ''}
           </div>
         </div>`;
     },
@@ -696,16 +698,61 @@
   /* ---------- 主持人視窗 ---------- */
   let presenterWin = null;
   function openPresenter() {
-    if (!dual()) { flash('請先在設定開啟「雙螢幕」'); return; }
+    if (phoneMode()) return openPhone();
+    if (!settings.global.dual.enabled) { flash('請先在設定開啟「雙螢幕」'); return; }
     presenterWin = window.open('presenter.html', 'chillquiz-presenter', 'width=1280,height=800');
     if (!presenterWin) flash('瀏覽器擋住了彈出視窗，請允許此網站開啟彈出視窗');
     setTimeout(broadcast, 800);
   }
+  /* ---------- 手機主持人（電腦執行連線程式時） ---------- */
+  let phoneIdx = 0;
+  function openPhone() {
+    overlay = { kind: 'phone' };
+    fetch('api/info', { cache: 'no-store' }).then((r) => r.json()).then((info) => { Q.relay = info; renderPhone(); }).catch(() => renderPhone());
+    renderPhone();
+  }
+  function renderPhone() {
+    if (!overlay || overlay.kind !== 'phone') return;
+    const el = $('#overlay'); el.hidden = false;
+    const urls = (Q.relay && Q.relay.phone) || [];
+    phoneIdx = Math.min(phoneIdx, Math.max(0, urls.length - 1));
+    const url = urls[phoneIdx];
+    let qr = '';
+    if (url && window.qrcode) { const g = window.qrcode(0, 'M'); g.addData(url); g.make(); qr = g.createSvgTag({ cellSize: 10, margin: 2, scalable: true }); }
+    el.innerHTML = `
+      <div class="ov-box phone-box">
+        <header class="ov-head"><h2>手機主持人</h2><button type="button" class="btn small ghost" data-act="closeov">完成</button></header>
+        ${url ? `
+        <div class="phone-grid">
+          <div class="phone-qr">${qr}</div>
+          <div class="phone-info">
+            <ol>
+              <li>手機連到<b>和這台電腦同一個 Wi-Fi</b>（或這台電腦開的熱點）</li>
+              <li>用手機相機掃描左邊的 QR code</li>
+              <li>手機會打開主持人畫面，可以看答案、翻頁、加分、操作倒數</li>
+            </ol>
+            <p class="phone-url">${esc(url)}</p>
+            ${urls.length > 1 ? `<p class="muted">掃不到時，換一個網路位址試試：${urls.map((u, i) => `<button type="button" class="btn small ${i === phoneIdx ? 'primary' : 'ghost'}" data-ip="${i}">${esc(u.split('/')[2])}</button>`).join(' ')}</p>` : ''}
+            <p class="phone-count ${phones ? 'on' : ''}">${phones ? `✓ 已連線 ${phones} 支手機` : '尚未有手機連線'}</p>
+          </div>
+        </div>` : `<p>找不到區域網路。請先讓這台電腦連上 Wi-Fi，或開啟行動熱點，再按 P 重新整理。</p>`}
+      </div>`;
+  }
+
   const bus = Q.channel((m) => {
-    if (!m || m.from !== 'presenter') return;
+    if (!m) return;
+    if (m.from === 'server' && m.type === 'peers') {
+      const before = phones; phones = m.phones;
+      if (phones > before) { flash('手機主持人已連線'); Q.sound.play('plus'); }
+      else if (phones < before) flash('手機主持人已中斷連線');
+      renderHints(); renderPhone();
+      if (G.screen === 'title' || G.screen === 'menu') show(G.screen);
+      return;
+    }
+    if (m.from !== 'presenter') return;
     if (m.cmd === 'hello') return broadcast();
     handle(m.cmd, m.arg);
-  });
+  }, (st) => { if (st === 'online' && (G.screen === 'title' || G.screen === 'menu')) show(G.screen); });
   function snapshot() {
     const q = G.screen === 'q' || G.screen === 'intro' ? (G.screen === 'q' ? curQ() : null) : null;
     const t = theme();
@@ -780,6 +827,7 @@
     Q.sound.unlock();
     const d = b.dataset;
     if (d.mode) return setDisp({ mode: d.mode });
+    if (d.ip != null) { phoneIdx = +d.ip; return renderPhone(); }
     if (d.gflow) { galleryFlow = d.gflow; return show('gallery'); }
     if (d.gal) { const g = (Q.GALLERY_LIST || []).find((x) => x.tpl === d.gal); if (!g) return; Q.sound.unlock(); G.set = Q.setFromIds(G.galTheme, g.ids); G.qi = 0; G.step = 0; Q.sound.play('whoosh'); return show('q'); }
     if (d.count) { setTeamCount(+d.count); Q.sound.play('option', +d.count); return show('teams'); }

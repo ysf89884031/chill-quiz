@@ -395,6 +395,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .dock-check input { width: 26px; height: 26px; accent-color: #A993FF; }
 .dock-foot { display: flex; gap: 12px; }
 
+/* 手機主持人 */
+.phone-box { width: 1400px; }
+.phone-grid { display: grid; grid-template-columns: 460px 1fr; gap: 48px; align-items: center; }
+.phone-qr { background: #fff; border-radius: 24px; padding: 18px; }
+.phone-qr svg { display: block; width: 100%; height: auto; }
+.phone-info ol { margin: 0 0 20px; padding-left: 1.4em; display: grid; gap: 12px; font-size: 30px; line-height: 1.5; }
+.phone-url { font-size: 24px; color: var(--t-ice); word-break: break-all; }
+.phone-count { font-size: 30px; font-weight: 900; color: var(--t-muted); }
+.phone-count.on { color: var(--t-ok); }
+
 /* 設定、預覽覆蓋層 */
 .overlay { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(8,6,20,.75); backdrop-filter: blur(10px); }
 .ov-box { width: 1100px; max-height: 960px; overflow: auto; padding: 36px 44px; border-radius: 28px; background: #1B1638; border: 2px solid var(--t-line); display: grid; gap: 24px; font-size: 22px; }

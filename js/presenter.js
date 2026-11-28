@@ -6,10 +6,13 @@
   let S = null, got = false;
   const SCREEN = { title: '標題畫面', teams: '分組', loading: '素材預載', menu: '關卡選單', intro: '關卡開場', q: '答題中', result: '本關結算', ranking: '最終排名' };
 
-  const bus = Q.channel((m) => { if (m && m.from === 'main') { got = true; S = m; render(); } });
+  let net = 'local';
+  const netText = { online: '● 已連線', offline: '● 連線中斷，重新連線中…', local: '' };
+  const showNet = () => { const el = $('#net'); el.textContent = netText[net] || ''; el.className = 'net ' + net; };
+  const bus = Q.channel((m) => { if (m && m.from === 'main') { got = true; S = m; render(); } }, (st) => { net = st; showNet(); if (st === 'online') send('hello'); });
   const send = (cmd, arg) => bus.post({ from: 'presenter', cmd, arg });
   send('hello');
-  setTimeout(() => { if (!got) $('#main').innerHTML = '<p class="empty">找不到投影畫面。請在投影畫面按 P 開啟主持人視窗，或確認兩個視窗是從同一個網址開啟。</p>'; }, 2500);
+  setTimeout(() => { if (!got) $('#main').innerHTML = `<p class="empty">${net === 'local' ? '找不到投影畫面。請在投影畫面按 P 開啟主持人視窗，或確認兩個視窗是從同一個網址開啟。' : '已連上電腦，等待投影畫面…請確認電腦上的投影畫面是開著的。'}</p>`; }, 3000);
 
   function render() {
     $('#where').textContent = `${SCREEN[S.screen] || S.screen}${S.theme ? '｜' + S.theme : ''}${S.q ? `｜Q${pad(S.q.no)} / ${pad(S.q.total)}` : ''}`;

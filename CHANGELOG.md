@@ -1,5 +1,11 @@
 # 修改紀錄
 
+## 2026-11-29　手機主持人
+- 新增手機主持人連線程式（server/）：電腦執行後，手機透過同一個 Wi-Fi 或熱點即時同步，不需網路；連線需要密碼。
+- 投影畫面按 P 顯示 QR code；主持人畫面新增手機版面與連線狀態。
+- GitHub Actions 自動打包 Windows／Mac 執行檔到 Releases。
+- 新增 js/vendor/qrcode.js（qrcode-generator 1.4.4，Kazuhiko Arase，MIT 授權）。
+
 ## 2026-11-28　題庫格式 v3 與版型展示頁
 - 題庫格式 v3：選擇題改成正解＋錯誤選項（每次隨機抽、打亂順序）；題目、選項、答案可以是文字、圖片、影片、聲音、動畫。
 - 新題型：choice 選擇、truefalse 是非、open 問答、fill 填空；9 種版型 A～I。

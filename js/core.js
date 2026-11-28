@@ -130,16 +130,44 @@
     return true;
   };
 
-  /* ---------- 視窗同步（投影畫面 ⇄ 主持人畫面） ---------- */
-  Q.channel = (onMsg) => {
+  /* ---------- 視窗同步（投影畫面 ⇄ 主持人畫面） ----------
+     同一台電腦：BroadcastChannel（或 localStorage 事件）
+     手機：由電腦上的「手機主持人連線程式」（server/chill_server.py）轉傳 WebSocket
+     onStatus(狀態) 會收到 'local'（只有本機）、'online'（已連上轉傳）、'offline'（轉傳中斷，重新連線中） */
+  Q.relay = null;   // 連線程式提供的資訊（埠號、手機網址、密碼）
+  Q.channel = (onMsg, onStatus) => {
+    const seen = new Set(), order = [];
+    const deliver = (m) => {
+      if (!m) return;
+      if (m._id) { if (seen.has(m._id)) return; seen.add(m._id); order.push(m._id); if (order.length > 300) seen.delete(order.shift()); }
+      onMsg(m);
+    };
     let bc = null;
-    try { bc = new BroadcastChannel('chillquiz'); bc.onmessage = (e) => onMsg(e.data); } catch (e) { bc = null; }
-    const onStorage = (e) => { if (e.key === P + 'bus' && e.newValue) { try { onMsg(JSON.parse(e.newValue).m); } catch (err) {} } };
-    if (!bc) window.addEventListener('storage', onStorage);
+    try { bc = new BroadcastChannel('chillquiz'); bc.onmessage = (e) => deliver(e.data); } catch (e) { bc = null; }
+    if (!bc) window.addEventListener('storage', (e) => { if (e.key === P + 'bus' && e.newValue) { try { deliver(JSON.parse(e.newValue).m); } catch (err) {} } });
+    let ws = null;
+    const status = (s) => { if (onStatus) onStatus(s); };
+    status('local');
+    const key = new URLSearchParams(location.search).get('k') || '';
+    const connect = () => {
+      if (!/^http:$/.test(location.protocol)) return;          // GitHub Pages（https）不使用轉傳
+      fetch('api/info', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((info) => {
+        if (!info || !info.ok) return;
+        Q.relay = info;
+        const role = /presenter\.html$/.test(location.pathname) ? 'presenter' : 'main';
+        ws = new WebSocket(`ws://${location.host}/ws?k=${encodeURIComponent(key)}&role=${role}`);
+        ws.onopen = () => status('online');
+        ws.onmessage = (e) => { try { deliver(JSON.parse(e.data)); } catch (err) {} };
+        ws.onclose = () => { ws = null; status('offline'); setTimeout(connect, 2000); };
+      }).catch(() => { if (Q.relay) { status('offline'); setTimeout(connect, 3000); } });
+    };
+    connect();
     return {
       post(m) {
-        if (bc) { try { bc.postMessage(m); return; } catch (e) {} }
-        try { localStorage.setItem(P + 'bus', JSON.stringify({ m, t: Date.now() + Math.random() })); } catch (e) {}
+        m = Object.assign({ _id: Math.random().toString(36).slice(2) + Date.now().toString(36) }, m);
+        if (bc) { try { bc.postMessage(m); } catch (e) {} }
+        else { try { localStorage.setItem(P + 'bus', JSON.stringify({ m, t: Date.now() + Math.random() })); } catch (e) {} }
+        if (ws && ws.readyState === 1) { try { ws.send(JSON.stringify(m)); } catch (e) {} }
       }
     };
   };

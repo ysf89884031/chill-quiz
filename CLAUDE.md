@@ -26,6 +26,11 @@
 - 內容區塊與媒體播放在 `js/media.js`；版型展示頁是 `templates.html`，範例題目在 `samples/samples.js`（id 用 `sample-`，不計使用紀錄）。
 - 規格決定與待辦在 `docs/規格.md`，開始新工作前先看。
 
+## 手機主持人連線程式
+- `server/chill_server.py`（只用 Python 標準函式庫）：從 GitHub Pages 下載最新網頁到 `~/CHILL-quiz/site`、在 8800 埠提供網頁、用 WebSocket 轉傳投影畫面與手機的訊息。
+- 修改 `server/` 推送後，GitHub Actions（`.github/workflows/server.yml`）會自動打包 Windows／Mac 執行檔放到 Releases 的 `server` 版本。
+- 本機測試：`python3 -I server/chill_server.py --no-browser --ip 127.0.0.2`，投影開 `http://localhost:8800/`，手機頁用 `/api/info` 回傳的 phone 網址。
+
 ## 新增題型
 - 在 `js/types/<題型>.js` 新增模組，介面照 `js/types/choice.js` 開頭的註解（templates / template / build / plan / mount / step / answer / options / describe / leave / replay）。
 - 在 `tools/build.py` 的 `CHECKERS` 加入該題型的檢查，並更新 `docs/題庫格式.md`。

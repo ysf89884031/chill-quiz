@@ -1,0 +1,45 @@
+# 打包「手機主持人連線程式」：server/ 有變動時，自動產生 Windows 與 Mac 執行檔，放在 GitHub 的 Releases 頁面
+name: 打包手機主持人連線程式
+
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', '.github/workflows/server.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            file: CHILL-server-Windows.exe
+          - os: macos-latest
+            file: CHILL-server-Mac.zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 打包
+        shell: bash
+        run: |
+          pip install pyinstaller==6.11.1
+          pyinstaller --onefile --console --name CHILL-server server/chill_server.py
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp dist/CHILL-server.exe "${{ matrix.file }}"
+          else
+            chmod +x dist/CHILL-server
+            (cd dist && zip -q ../"${{ matrix.file }}" CHILL-server)
+          fi
+      - name: 上傳到 Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view server >/dev/null 2>&1 || gh release create server --title "手機主持人連線程式" --notes "在投影用的電腦上執行，手機就能當主持人畫面。使用說明見 README。"
+          gh release upload server "${{ matrix.file }}" --clobber
