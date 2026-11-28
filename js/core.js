@@ -15,13 +15,15 @@
   Q.active = (key) => (Q.bank[key] || []).filter((q) => q.status !== 'off' && Q.types[q.type]);
   Q.findQ = (id) => { for (const k in Q.bank) { const f = Q.bank[k].find((q) => q.id === id); if (f) return f; } return null; };
   Q.LEVEL = { 1: '簡單', 2: '中等', 3: '困難' };
+  Q.DOMAINS = ['生活', '科學自然', '人文歷史', '語文', '社會財經', '品牌', '影視動漫', '音樂運動'];
+  Q.isSample = (id) => /^sample-/.test(id);
 
   /* ---------- 預設設定 ---------- */
   Q.DEFAULTS = {
     countdown: { enabled: true, seconds: { 1: 15, 2: 20, 3: 25 }, autoReveal: false, lockReveal: false, tick: true },
     reveal: { flow: 'direct' },                 // direct 直接公布｜stagger 選項逐一出現｜eliminate 先刪去錯誤選項
     scoring: { mode: 'level', fixed: 1, level: { 1: 1, 2: 2, 3: 3 }, penalty: false, penaltyPoints: 1 },
-    set: { count: 10, mix: { 1: 50, 2: 30, 3: 20 }, excludeUsed: true, sortByLevel: true, shuffleOptions: false },
+    set: { count: 10, optionCount: 4, mix: { 1: 50, 2: 30, 3: 20 }, excludeUsed: true, sortByLevel: true },
     sound: { enabled: true, volume: 0.7 },
     dual: { enabled: false },
     display: { hints: true }
@@ -61,7 +63,7 @@
 
   /* ---------- 使用紀錄 ---------- */
   Q.getUsed = () => Q.load('used', {}) || {};      // { id: '2026-11-28' }
-  Q.markUsed = (id) => { const u = Q.getUsed(); u[id] = new Date().toISOString().slice(0, 10); Q.save('used', u); };
+  Q.markUsed = (id) => { if (Q.isSample(id)) return; const u = Q.getUsed(); u[id] = new Date().toISOString().slice(0, 10); Q.save('used', u); };
 
   /* ---------- 隨機題組（可重現：同一題組編號 + 同樣的題庫與排除條件 = 同一組題目） ---------- */
   Q.rng = (seed) => {
@@ -100,12 +102,17 @@
       pick.push(...fill.slice(0, n - pick.length));
     }
     let list = cfg.sortByLevel ? shuffle(pick, r).sort((a, b) => a.level - b.level) : shuffle(pick, r);
-    const perms = {};
-    list.forEach((q) => {
-      const t = Q.types[q.type];
-      if (cfg.shuffleOptions && t && t.shufflable) perms[q.id] = shuffle(q.options.map((_, i) => i), r);
-    });
-    return { theme: themeKey, seed, ids: list.map((q) => q.id), perms };
+    const opts = {};
+    list.forEach((q) => { const t = Q.types[q.type]; if (t && t.build) opts[q.id] = t.build(q, cfg.optionCount, r); });
+    return { theme: themeKey, seed, ids: list.map((q) => q.id), opts };
+  };
+
+  // 用指定的題目建立題組（版型展示頁使用）
+  Q.setFromIds = (themeKey, ids) => {
+    const cfg = Q.effective(themeKey).set, r = Q.rng(Q.hash(ids.join()));
+    const opts = {};
+    ids.forEach((id) => { const q = Q.findQ(id), t = q && Q.types[q.type]; if (t && t.build) opts[id] = t.build(q, cfg.optionCount, r); });
+    return { theme: themeKey, seed: 0, ids: ids.slice(), opts };
   };
 
   // 換掉題組中的某一題（同難度優先）
@@ -118,8 +125,8 @@
     if (!cand.length) return false;
     const nq = cand[Math.floor(Math.random() * cand.length)];
     set.ids[idx] = nq.id;
-    delete set.perms[cur.id];
-    if (Q.effective(set.theme).set.shuffleOptions && Q.types[nq.type].shufflable) set.perms[nq.id] = shuffle(nq.options.map((_, i) => i), Math.random);
+    delete set.opts[cur.id];
+    if (Q.types[nq.type].build) set.opts[nq.id] = Q.types[nq.type].build(nq, Q.effective(set.theme).set.optionCount, Math.random);
     return true;
   };
 

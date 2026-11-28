@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.11.28-c0d9da';
+const VERSION = '2026.11.28-9c9cef';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -17,6 +17,7 @@ const ASSETS = [
   "assets/fonts/tc-900-2.woff2",
   "assets/icon.svg",
   "bank/cold.js",
+  "bank/tags.json",
   "css/app.css",
   "css/fonts.css",
   "css/presenter.css",
@@ -24,11 +25,35 @@ const ASSETS = [
   "js/app.js",
   "js/core.js",
   "js/display.js",
+  "js/media.js",
   "js/presenter.js",
   "js/sound.js",
-  "js/types/mcq.js",
+  "js/types/choice.js",
+  "js/types/fill.js",
+  "js/types/open.js",
+  "js/types/truefalse.js",
   "manifest.webmanifest",
   "presenter.html",
+  "samples/media/anim-life.webm",
+  "samples/media/b04a.jpg",
+  "samples/media/b04q.jpg",
+  "samples/media/b09a.jpg",
+  "samples/media/b13a.jpg",
+  "samples/media/g-twinkle.mp3",
+  "samples/media/h-naruto.mp4",
+  "samples/media/logo-ferrari.jpg",
+  "samples/media/logo-ferrari.png",
+  "samples/media/logo-giant.jpg",
+  "samples/media/logo-hermes.jpg",
+  "samples/media/logo-kfc.jpg",
+  "samples/media/logo-lambo.jpg",
+  "samples/media/logo-mazda.jpg",
+  "samples/media/logo-porsche.jpg",
+  "samples/media/logo-puma.jpg",
+  "samples/media/p03a.jpg",
+  "samples/media/p08a.jpg",
+  "samples/samples.js",
+  "templates.html",
   "themes/cold.js"
 ];
 /* BUILD:END */

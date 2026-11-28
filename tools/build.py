@@ -60,21 +60,69 @@ def check_media(where, path):
         errors.append(f'{where}：找不到檔案 {path}')
 
 
-def check_mcq(where, q):
-    opts = q.get('options')
-    if not isinstance(opts, list) or not 2 <= len(opts) <= 6:
-        errors.append(f'{where}：options 需要 2～6 個選項')
+DOMAINS = ['生活', '科學自然', '人文歷史', '語文', '社會財經', '品牌', '影視動漫', '音樂運動']
+MEDIA_KEYS = ('image', 'video', 'audio', 'anim')
+
+
+def check_block(where, b, label):
+    """內容區塊：文字，或 {"image"/"video"/"audio"/"anim": 路徑, "text": …, "start": 秒, "end": 秒}"""
+    if isinstance(b, str):
+        if not b.strip():
+            errors.append(f'{where}：{label} 不能是空白')
         return
-    if any(not isinstance(o, str) or not o.strip() for o in opts):
-        errors.append(f'{where}：選項不能是空白')
-    if len(set(opts)) != len(opts):
-        errors.append(f'{where}：有重複的選項')
-    a = q.get('answer')
-    if not isinstance(a, int) or not 0 <= a < len(opts):
-        errors.append(f'{where}：answer 要填正確選項的位置，0 代表第一個（A），目前是 {a!r}')
+    if not isinstance(b, dict):
+        errors.append(f'{where}：{label} 要是文字或 {{"image": …}} 這類區塊')
+        return
+    kinds = [k for k in MEDIA_KEYS if k in b]
+    if not kinds and not str(b.get('text', '')).strip():
+        errors.append(f'{where}：{label} 沒有內容（需要 text 或 image／video／audio／anim）')
+    if len(kinds) > 1:
+        errors.append(f'{where}：{label} 一個區塊只能放一種媒體（目前有 {"、".join(kinds)}）')
+    for k in kinds:
+        check_media(where, b[k])
+    for k in ('start', 'end'):
+        if k in b and not isinstance(b[k], (int, float)):
+            errors.append(f'{where}：{label} 的 {k} 要是秒數')
+    unknown = set(b) - set(MEDIA_KEYS) - {'text', 'start', 'end'}
+    if unknown:
+        errors.append(f'{where}：{label} 有不認得的欄位 {", ".join(sorted(unknown))}')
 
 
-CHECKERS = {'mcq': check_mcq}
+def check_choice(where, q):
+    check_block(where, q.get('answer'), 'answer')
+    wrong = q.get('wrong')
+    if not isinstance(wrong, list) or not wrong:
+        errors.append(f'{where}：wrong 需要至少 1 個錯誤選項')
+        return
+    for i, w in enumerate(wrong):
+        check_block(where, w, f'wrong 第 {i + 1} 個')
+    texts = [json.dumps(x, ensure_ascii=False, sort_keys=True) for x in [q.get('answer')] + wrong]
+    if len(set(texts)) != len(texts):
+        errors.append(f'{where}：正解和錯誤選項有重複')
+
+
+def check_truefalse(where, q):
+    if not isinstance(q.get('answer'), bool):
+        errors.append(f'{where}：是非題的 answer 要填 true（對）或 false（錯）')
+
+
+def check_open(where, q):
+    check_block(where, q.get('answer'), 'answer')
+    if q.get('effect') not in (None, 'zoom', 'mosaic', 'silhouette', 'swap'):
+        errors.append(f'{where}：effect 只能是 zoom、mosaic、silhouette、swap')
+    f = q.get('focus')
+    if f is not None and not (isinstance(f, list) and len(f) == 2 and all(isinstance(v, (int, float)) and 0 <= v <= 100 for v in f)):
+        errors.append(f'{where}：focus 要是 [x, y]，數字 0～100')
+
+
+def check_fill(where, q):
+    text = q.get('question') if isinstance(q.get('question'), str) else (q.get('question') or {}).get('text', '')
+    if not re.search(r'\{[^}]+\}', str(text)):
+        errors.append(f'{where}：填空題要用 {{大括號}} 標出空格')
+
+
+CHECKERS = {'choice': check_choice, 'truefalse': check_truefalse, 'open': check_open, 'fill': check_fill}
+TEMPLATES = {'choice': 'ABC', 'open': 'DEGH', 'fill': 'F', 'truefalse': 'I'}
 
 
 def load_all():
@@ -101,14 +149,17 @@ def load_all():
         check_media(p, t.get('cover'))
         themes[key] = t
     ids = {}
-    for p in sorted(glob.glob('bank/*.js')):
-        key = os.path.splitext(os.path.basename(p))[0]
+    tagdict = json.loads(read('bank/tags.json')) if os.path.isfile('bank/tags.json') else {'tags': [], 'aliases': {}}
+    known, aliases = set(tagdict.get('tags', [])), tagdict.get('aliases', {})
+    for p in sorted(glob.glob('bank/*.js')) + sorted(glob.glob('samples/*.js')):
+        sample = p.startswith('samples/')
+        key = 'sample' if sample else os.path.splitext(os.path.basename(p))[0]
         if not re.search(r'QUIZ\.addQuestions\("' + re.escape(key) + r'"', read(p)):
-            errors.append(f'{p}：第一個參數要是 "{key}"（和檔名相同）')
+            errors.append(f'{p}：第一個參數要是 "{key}"' + ('' if sample else '（和檔名相同）'))
         qs = extract(p, '/*BANK*/')
         if qs is None:
             continue
-        if key not in themes:
+        if not sample and key not in themes:
             errors.append(f'{p}：沒有對應的主題設定 themes/{key}.js')
         for i, q in enumerate(qs):
             qid = q.get('id', f'第 {i + 1} 筆')
@@ -123,12 +174,25 @@ def load_all():
                 errors.append(f'{where}：未知的題型 {t!r}（目前有：{", ".join(TYPES)}）')
             if q.get('level') not in (1, 2, 3):
                 errors.append(f'{where}：level 要是 1、2 或 3')
-            if not str(q.get('question', '')).strip():
-                errors.append(f'{where}：question 不能是空白')
+            check_block(where, q.get('question'), 'question')
+            if q.get('template') and q.get('template') not in TEMPLATES.get(t, ''):
+                errors.append(f'{where}：{t} 題型不能用版型 {q.get("template")}（可用：{"、".join(TEMPLATES.get(t, ""))}）')
+            dom = q.get('domain')
+            if dom is None and not sample:
+                warnings.append(f'{where}：沒有 domain（領域）')
+            elif dom is not None and dom not in DOMAINS:
+                errors.append(f'{where}：domain「{dom}」不在領域清單（{"、".join(DOMAINS)}）')
+            tg = q.get('tags', [])
+            if not isinstance(tg, list) or any(not isinstance(x, str) or not x.startswith('#') for x in tg):
+                errors.append(f'{where}：tags 要是 ["#標籤", …] 的清單，每個以 # 開頭')
+            else:
+                for x in tg:
+                    if x in aliases:
+                        errors.append(f'{where}：標籤 {x} 請改成正式寫法 {aliases[x]}')
+                    elif x not in known:
+                        warnings.append(f'{where}：新標籤 {x}，確認沒問題後請加進 bank/tags.json')
             if q.get('status', 'on') not in ('on', 'off'):
                 errors.append(f'{where}：status 只能是 "on" 或 "off"')
-            for k in ('image', 'answerImage', 'audio'):
-                check_media(where, q.get(k))
             if t in CHECKERS:
                 CHECKERS[t](where, q)
         banks[key] = qs
@@ -137,13 +201,15 @@ def load_all():
 
 # ---------------------------------------------------------------- 程式載入清單
 def inject_scripts():
-    tags = [f'<script src="{p}"></script>' for p in sorted(glob.glob('themes/*.js'))]
-    tags += [f'<script src="{p}"></script>' for p in sorted(glob.glob('bank/*.js'))]
-    tags += [f'<script src="{p}"></script>' for p in sorted(glob.glob('js/types/*.js'))]
-    s = read('index.html')
-    new = re.sub(r'(<!-- CONTENT:START[^>]*-->\n).*?(<!-- CONTENT:END -->)', lambda m: m.group(1) + '\n'.join(tags) + '\n' + m.group(2), s, flags=re.S)
-    if new != s:
-        write('index.html', new)
+    tag = lambda ps: [f'<script src="{p}"></script>' for p in ps]
+    themes, types = sorted(glob.glob('themes/*.js')), sorted(glob.glob('js/types/*.js'))
+    pages = {'index.html': themes + sorted(glob.glob('bank/*.js')) + types,
+             'templates.html': themes + sorted(glob.glob('samples/*.js')) + types}
+    for page, files in pages.items():
+        s = read(page)
+        new = re.sub(r'(<!-- CONTENT:START[^>]*-->\n).*?(<!-- CONTENT:END -->)', lambda m: m.group(1) + '\n'.join(tag(files)) + '\n' + m.group(2), s, flags=re.S)
+        if new != s:
+            write(page, new)
 
 
 # ---------------------------------------------------------------- 字型（只下載用得到的字）
@@ -152,7 +218,7 @@ BASE_TEXT = ''.join(chr(c) for c in range(0x20, 0x7F)) + '，。、；：？！�
 
 def collect_text():
     s = BASE_TEXT
-    for pat in ['*.html', 'js/**/*.js', 'themes/*.js', 'bank/*.js']:
+    for pat in ['*.html', 'js/**/*.js', 'themes/*.js', 'bank/*.js', 'samples/*.js']:
         for p in glob.glob(pat, recursive=True):
             s += read(p)
     return ''.join(sorted(set(ch for ch in s if ch.isprintable() and ch not in '\t\r\n')))
@@ -207,8 +273,8 @@ def build_fonts():
 
 # ---------------------------------------------------------------- 版本與離線清單
 def asset_list():
-    files = ['index.html', 'presenter.html', 'manifest.webmanifest']
-    for pat in ['css/*.css', 'js/**/*.js', 'themes/*.js', 'bank/*.js', 'assets/**/*']:
+    files = ['index.html', 'presenter.html', 'templates.html', 'manifest.webmanifest', 'bank/tags.json']
+    for pat in ['css/*.css', 'js/**/*.js', 'themes/*.js', 'bank/*.js', 'samples/**/*', 'assets/**/*']:
         files += [p for p in glob.glob(pat, recursive=True) if os.path.isfile(p)]
     files = [f for f in files if not f.endswith('fonts.json') and f != 'js/version.js']
     return sorted(set(files))
@@ -227,7 +293,7 @@ def build_version(themes, banks):
     m = re.search(r'"version": "([^"]+)"', old)
     if m and m.group(1).split('-')[-1] == version.split('-')[-1]:
         version = m.group(1)            # 內容沒變就保留原本的版本號
-    counts = {k: len([q for q in v if q.get('status', 'on') != 'off']) for k, v in banks.items()}
+    counts = {k: len([q for q in v if q.get('status', 'on') != 'off']) for k, v in banks.items() if k != 'sample'}
     info = {'version': version, 'built': datetime.now(TW).strftime('%Y-%m-%d %H:%M'), 'counts': counts}
     if m and m.group(1) == version:
         info['built'] = json.loads(re.search(r'=\s*(\{.*\});', old, re.S).group(1)).get('built', info['built'])
@@ -249,7 +315,7 @@ def main():
         for e in errors:
             print('  ✗ ' + e)
         sys.exit(1)
-    total = sum(len(v) for v in banks.values())
+    total = sum(len(v) for k, v in banks.items() if k != 'sample')
     print(f'檢查通過：{len(themes)} 個主題、{total} 題（題型：{", ".join(TYPES)}）')
     if '--check' in args:
         return

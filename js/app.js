@@ -16,11 +16,13 @@
   let updateReady = false, offline = { text: '檢查離線狀態中…', ok: false };
   const T = { total: 0, left: 0, running: false, done: false, last: 0, lastSec: null, raf: 0 };
 
-  const persist = () => Q.save('game', G);
+  const GALLERY = !!window.QUIZ_GALLERY;
+  let galleryFlow = null;
+  const persist = () => { if (!GALLERY) Q.save('game', G); };
   const theme = () => (G.set ? Q.themes[G.set.theme] : null);
   const eff = () => Q.effective(G.set ? G.set.theme : null);
   const curQ = () => (G.set ? Q.findQ(G.set.ids[G.qi]) : null);
-  const ctxFor = (q) => ({ flow: eff().reveal.flow, perm: G.set && G.set.perms[q.id] });
+  const ctxFor = (q) => ({ flow: (GALLERY && galleryFlow) || eff().reveal.flow, opts: G.set && G.set.opts && G.set.opts[q.id] });
   const planFor = (q) => Q.types[q.type].plan(q, ctxFor(q));
   const dual = () => settings.global.dual.enabled;
 
@@ -79,7 +81,8 @@
           <span class="sample-tag">範例畫面｜按任意鍵返回</span></header>
         <div class="q-body" id="qbody"></div>
       </div>`;
-    const ctx = { flow: 'eliminate' }, ty = Q.types[q.type], body = $('#qbody');
+    const ty = Q.types[q.type], body = $('#qbody');
+    const ctx = { flow: 'direct', opts: ty.build ? ty.build(q, 4, Q.rng(1)) : null };
     ty.mount(body, q, ctx);
     const rv = ty.plan(q, ctx).reveal; ty.step(body, q, ctx, rv, rv);
     const bar = $('#scorebar'); bar.hidden = false;
@@ -111,6 +114,8 @@
   /* ---------- 畫面切換 ---------- */
   const screenEl = $('#screen');
   function show(screen) {
+    if (GALLERY && (screen === 'title' || screen === 'menu' || screen === 'result')) screen = 'gallery';
+    Q.stopMedia();
     G.screen = screen;
     stage.dataset.screen = screen;
     screenEl.className = 'screen enter';
@@ -121,6 +126,32 @@
   }
 
   const RENDER = {
+    gallery() {
+      const themes = Q.themeList();
+      const tk = G.galTheme && Q.themes[G.galTheme] ? G.galTheme : (themes[0] && themes[0].key);
+      G.galTheme = tk;
+      applyTheme(Q.themes[tk]);
+      const flow = galleryFlow || eff().reveal.flow;
+      const list = Q.GALLERY_LIST || [];
+      screenEl.innerHTML = `
+        <div class="gallery">
+          <header class="gal-head">
+            <div><h1>版型展示</h1><p>點一個版型開始播放，按 → 前進、Q 回到這裡、V 投影調整、L 重播影音</p></div>
+            <div class="gal-ctl">
+              <label>主題配色 <select id="gal-theme">${themes.map((t) => `<option value="${t.key}" ${t.key === tk ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+              <div class="seg3">${[['direct', '直接公布'], ['stagger', '逐一出現'], ['eliminate', '刪去法']].map(([k, n]) => `<button type="button" class="${flow === k ? 'on' : ''}" data-gflow="${k}">${n}</button>`).join('')}</div>
+            </div>
+          </header>
+          <div class="gal-grid">${list.map((g) => `
+            <button type="button" class="gal-card" data-gal="${g.tpl}">
+              <span class="gal-tpl">${g.tpl}</span>
+              <span class="gal-body"><b>${esc(g.name)}</b><small>${esc(g.desc)}</small><em>${g.ids.length} 題範例</em></span>
+            </button>`).join('')}
+          </div>
+        </div>`;
+      const sel = $('#gal-theme'); if (sel) sel.onchange = () => { G.galTheme = sel.value; show('gallery'); };
+    },
+
     title() {
       applyTheme(null);
       const canResume = saved && saved.teams && saved.teams.length && saved.screen !== 'title';
@@ -238,7 +269,7 @@
             <span class="q-pill">${esc(t.name)}</span>
             <span class="q-no">Q${pad(G.qi + 1)}<small> / ${pad(n)}</small></span>
             <span class="q-level l${q.level}">${Q.LEVEL[q.level]}</span>
-            ${q.category ? `<span class="q-cat">${esc(q.category)}</span>` : ''}
+            ${q.domain || q.category ? `<span class="q-cat">${esc(q.domain || q.category)}</span>` : ''}
             <span class="grow"></span>
             <div class="timer" id="timer" hidden>
               <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr-bg" cx="60" cy="60" r="52"/><circle class="tr-fg" id="tr-fg" cx="60" cy="60" r="52"/></svg>
@@ -317,13 +348,9 @@
   function mediaList() {
     const files = [];
     Q.themeList().forEach((t) => { if (t.cover) files.push(t.cover); });
-    Object.values(Q.bank).forEach((list) => list.forEach((q) => {
-      ['image', 'answerImage'].forEach((k) => q[k] && files.push(q[k]));
-      if (q.audio) files.push(q.audio);
-    }));
+    Object.values(Q.bank).forEach((list) => list.forEach((q) => { if (q.status !== 'off') files.push(...Q.qMedia(q)); }));
     return [...new Set(files)];
   }
-  const decoded = {};
   function preload() {
     const files = mediaList();
     const fontJobs = ['500 40px "Noto Sans TC"', '900 40px "Noto Sans TC"', '800 40px "CQ Display"'].map((f) => (document.fonts ? document.fonts.load(f, '冷知識ABC123').catch(() => null) : null));
@@ -336,13 +363,7 @@
       if (txt) txt.textContent = `已載入 ${done} / ${total}`;
     };
     const jobs = fontJobs.map((p) => Promise.resolve(p).then(tick));
-    files.forEach((f) => {
-      if (/\.(mp3|m4a|ogg|wav)$/i.test(f)) {
-        jobs.push(fetch(f).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => { decoded[f] = b; }).catch(() => missing.push(f)).then(tick));
-      } else {
-        jobs.push(new Promise((res) => { const im = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(res); im.onerror = () => { missing.push(f); res(); }; im.src = f; decoded[f] = im; }).then(tick));
-      }
-    });
+    files.forEach((f) => jobs.push(Q.preloadOne(f).then((ok) => { if (!ok) missing.push(f); tick(); })));
     return Promise.all(jobs).then(() => missing);
   }
 
@@ -384,7 +405,7 @@
           const prev = G.step; G.step++; return applyStep(prev);
         }
         if (G.qi < G.set.ids.length - 1) { G.qi++; G.step = 0; Q.sound.play('whoosh'); return show('q'); }
-        return show('result');
+        return show(GALLERY ? 'gallery' : 'result');
       }
       case 'result': return show('menu');
       case 'ranking': return rankNext();
@@ -393,7 +414,7 @@
   function prev() {
     if (G.screen === 'q') {
       if (G.qi > 0) { G.qi--; const q = curQ(); G.step = planFor(q).reveal; return show('q'); }
-      return show('intro');
+      return show(GALLERY ? 'gallery' : 'intro');
     }
     if (G.screen === 'intro' || G.screen === 'result') return show('menu');
     if (G.screen === 'ranking' && G.rankStep > 0) { G.rankStep--; rankApply(false); persist(); broadcast(); }
@@ -547,7 +568,7 @@
     el.hidden = !on;
     if (!on) return;
     let t = '→ 下一步　← 上一題　1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原　S 分數';
-    if (G.screen === 'q') t += '　T 倒數開始/結束　R 重新倒數';
+    if (G.screen === 'q') t += '　T 倒數開始/結束　R 重新倒數　L 重播影音';
     t += '　Q 選單　H 隱藏提示';
     el.textContent = t;
   }
@@ -556,9 +577,9 @@
   const toast = flash;
   let menuArmed = 0;
   function toMenu() {
-    if (G.screen === 'menu') return;
+    if (G.screen === 'menu' || G.screen === 'gallery') return;
     if (G.screen === 'q' && Date.now() - menuArmed > 2500) { menuArmed = Date.now(); flash('再按一次 Q 回到關卡選單'); return; }
-    timerStop(); show(G.teams.length ? 'menu' : 'title');
+    timerStop(); show(GALLERY ? 'gallery' : G.teams.length ? 'menu' : 'title');
   }
 
   /* ---------- 題組預覽 ---------- */
@@ -582,7 +603,7 @@
           <button type="button" class="btn small ghost" data-act="pvnew">重新抽題</button>
         </div>
         <ol class="pv-list">${set.ids.map((id, i) => { const q = Q.findQ(id); return `
-          <li><span class="pv-lv l${q.level}">${Q.LEVEL[q.level]}</span><span class="pv-q">${esc(q.question)}</span>
+          <li><span class="pv-lv l${q.level}">${Q.LEVEL[q.level]}</span><span class="pv-q">${esc(Q.qText(q))}</span>
           ${used[id] ? `<span class="pv-used">用過 ${used[id]}</span>` : ''}<button type="button" class="btn small ghost" data-swap="${i}">換一題</button></li>`; }).join('')}
         </ol>
         <div class="ov-foot"><span class="muted">確認後，按「開始這一關」就會使用這組題目</span><button type="button" class="btn primary" data-act="closeov">確定</button></div>
@@ -602,7 +623,7 @@
       ['penalty', 'bool', '答錯扣分（Shift + 數字鍵）'], ['penaltyPoints', 'num', '扣分分數', 1, 100]] },
     { sec: 'set', title: '題組', fields: [
       ['count', 'num', '每次出題數', 1, 200], ['mix.1', 'num', '簡單題比例（%）', 0, 100], ['mix.2', 'num', '中等題比例（%）', 0, 100], ['mix.3', 'num', '困難題比例（%）', 0, 100],
-      ['excludeUsed', 'bool', '優先排除用過的題目'], ['sortByLevel', 'bool', '由簡單到困難排列'], ['shuffleOptions', 'bool', '選項隨機排列']] },
+      ['excludeUsed', 'bool', '優先排除用過的題目'], ['sortByLevel', 'bool', '由簡單到困難排列'], ['optionCount', 'num', '選擇題顯示幾個選項（錯誤選項不夠時全部顯示）', 2, 6]] },
     { sec: 'sound', title: '音效', global: true, fields: [['enabled', 'bool', '開啟音效'], ['volume', 'range', '音量', 0, 1]] },
     { sec: 'dual', title: '雙螢幕', global: true, fields: [['enabled', 'bool', '使用主持人視窗（按 P 開啟）']] },
     { sec: 'display', title: '畫面', global: true, fields: [['hints', 'bool', '投影畫面顯示按鍵提示（雙螢幕時自動隱藏）']] }
@@ -663,6 +684,7 @@
     setPath(scope === 'global' ? settings.global[sec] : obj[sec], key, v);
     Q.setSettings(settings);
     Q.sound.config(settings.global.sound);
+    Q.mediaVolume(settings.global.sound.enabled ? settings.global.sound.volume : 0);
     if (sec === 'sound' && key === 'volume') Q.sound.play('plus');
     renderHints(); broadcast();
   }
@@ -690,12 +712,12 @@
     let qInfo = null, nextInfo = null;
     if (q) {
       const ty = Q.types[q.type], ctx = ctxFor(q), p = ty.plan(q, ctx);
-      qInfo = { id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: q.category || '', question: q.question, options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q) };
+      qInfo = { id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q) };
     }
     if (G.set && (G.screen === 'q' || G.screen === 'intro')) {
       const ni = G.screen === 'intro' ? 0 : G.qi + 1;
       const nq = Q.findQ(G.set.ids[ni]);
-      if (nq) nextInfo = { no: ni + 1, question: nq.question, answer: Q.types[nq.type].answer(nq, ctxFor(nq)) };
+      if (nq) nextInfo = { no: ni + 1, question: Q.qText(nq), answer: Q.types[nq.type].answer(nq, ctxFor(nq)) };
     }
     return {
       from: 'main', screen: G.screen, theme: t ? t.name : '', teams: G.teams, q: qInfo, next: nextInfo,
@@ -748,6 +770,7 @@
       case 'm': settings.global.sound.enabled = !settings.global.sound.enabled; Q.setSettings(settings); Q.sound.config(settings.global.sound); return flash(settings.global.sound.enabled ? '音效已開啟' : '音效已關閉');
       case 'q': case 'escape': return toMenu();
       case 'o': return openSettings(G.set ? G.set.theme : 'global');
+      case 'l': { const q = curQ(), body = $('#qbody'); if (G.screen === 'q' && q && body && Q.types[q.type].replay) Q.types[q.type].replay(body, q, ctxFor(q)); return; }
       case 'v': return $('#dock').hidden ? openDock() : closeDock();
     }
   });
@@ -757,6 +780,8 @@
     Q.sound.unlock();
     const d = b.dataset;
     if (d.mode) return setDisp({ mode: d.mode });
+    if (d.gflow) { galleryFlow = d.gflow; return show('gallery'); }
+    if (d.gal) { const g = (Q.GALLERY_LIST || []).find((x) => x.tpl === d.gal); if (!g) return; Q.sound.unlock(); G.set = Q.setFromIds(G.galTheme, g.ids); G.qi = 0; G.step = 0; Q.sound.play('whoosh'); return show('q'); }
     if (d.count) { setTeamCount(+d.count); Q.sound.play('option', +d.count); return show('teams'); }
     if (d.rand != null) { const i = +d.rand; G.teams[i].name = randomName(G.teams.map((t) => t.name)); Q.sound.play('option', i); return show('teams'); }
     if (d.play) return startRound(d.play);
@@ -850,6 +875,11 @@
 
   /* ---------- 啟動 ---------- */
   Q.sound.config(settings.global.sound);
+  Q.mediaVolume(settings.global.sound.enabled ? settings.global.sound.volume : 0);
   applyDisplay();
-  show('title');
+  if (GALLERY) {
+    G.teams = ['#FF6B6B', '#FFB443', '#3DD6C6', '#5B8CFF'].map((color, i) => ({ name: `第 ${i + 1} 組`, color, score: 0 }));
+    Promise.all(mediaList().map(Q.preloadOne)).then(() => {});
+    show('gallery');
+  } else show('title');
 })();

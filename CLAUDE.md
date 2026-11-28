@@ -16,12 +16,18 @@
 ## 題庫規則
 - 題號格式 `<主題>-001`，接續最大號碼往下編。**刪除的題號不再重用**；不想用的題目優先改成 `"status": "off"`，而不是刪除。
 - `level`：1 簡單、2 中等、3 困難，會影響計分與倒數秒數。
-- 四選一 `answer` 是正確選項的位置，0 = A、1 = B、2 = C、3 = D。新增後請再核對一次答案位置。
+- 選擇題寫 `answer`（正解）和 `wrong`（錯誤選項，可以多寫幾個），畫面會隨機抽、打亂順序。
+- 每題都要有 `domain`（8 個領域之一）；`tags` 以 # 開頭，寫法以 `bank/tags.json` 為準，新標籤要加進字典。
 - 題目要有正確答案、不要有爭議；有時效性的題目（例如「現任」）在 `note` 註明時間點。
 - 同一個主題的題目語氣、長度、難度分布要一致；題目文字不放樣式。
 
+## 題型與版型
+- 題型（怎麼答）：choice、truefalse、open、fill；版型（怎麼呈現）A～I，見 `docs/題庫格式.md`。
+- 內容區塊與媒體播放在 `js/media.js`；版型展示頁是 `templates.html`，範例題目在 `samples/samples.js`（id 用 `sample-`，不計使用紀錄）。
+- 規格決定與待辦在 `docs/規格.md`，開始新工作前先看。
+
 ## 新增題型
-- 在 `js/types/<題型>.js` 新增模組，介面照 `js/types/mcq.js` 開頭的註解（plan / mount / step / answer / options / describe）。
+- 在 `js/types/<題型>.js` 新增模組，介面照 `js/types/choice.js` 開頭的註解（templates / template / build / plan / mount / step / answer / options / describe / leave / replay）。
 - 在 `tools/build.py` 的 `CHECKERS` 加入該題型的檢查，並更新 `docs/題庫格式.md`。
 - 視覺樣式寫在 `css/app.css`，只能使用 `--t-*` 主題變數，確保同主題風格一致。
 
@@ -37,3 +43,4 @@
 ## 測試
 - 本機測試：`python3 -m http.server 8765` 後用 Playwright 開 `http://localhost:8765/`。
 - 主要流程：Enter 開始 → 分組 → 預載 → 選單 → 開始關卡 → → 鍵前進 → 數字鍵加分 → 結算 → 最終排名。
+- 版型：開 `http://localhost:8765/templates.html`，每個版型跑到公布答案，確認畫面不會壓到下方計分板。
