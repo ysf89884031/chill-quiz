@@ -28,7 +28,7 @@
     if (S.q) {
       const q = S.q;
       m.innerHTML = `
-        <div class="q-meta"><span class="pill">Q${pad(q.no)} / ${pad(q.total)}</span><span>${esc(q.level)}</span>${q.category ? `<span>${esc(q.category)}</span>` : ''}<span>答對 ${q.points} 分</span></div>
+        <div class="q-meta"><span class="pill">Q${pad(q.no)} / ${pad(q.total)}</span><span>${esc(q.level)}</span>${q.play ? `<span class="play">${esc(q.play)}</span>` : ''}${q.category ? `<span>${esc(q.category)}</span>` : ''}<span>答對 ${q.points} 分</span></div>
         <h1 class="q-text">${esc(q.question)}</h1>
         <ol class="opts">${q.options.map((o) => `<li class="${o.right ? 'right' : ''}"><b>${o.key}</b>${esc(o.text)}</li>`).join('')}</ol>
         <div class="answer"><small>答案</small><b>${esc(q.answer)}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>

@@ -61,6 +61,8 @@ def check_media(where, path):
 
 
 DOMAINS = ['生活', '科學自然', '人文歷史', '語文', '社會財經', '品牌', '影視動漫', '音樂運動']
+PLAYS = {'圖片': ['猜人物', '猜作品', '猜台詞', '猜招式', '猜LOGO', '真假LOGO', '局部特寫', '童年照', '觀察題', '找不同'], '歌曲／聲音': ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '倒放猜歌', '猜主題曲', '聽音效'], '影片': ['看片猜作品', '猜劇情', '靜音猜台詞', '廣告猜品牌'], '文字': ['冷知識', '是非快問', '知識問答', '成語填空', '腦筋急轉彎', '猜燈謎', '數字估算', '排序'], '動畫': ['猜梗出處', '猜情境']}
+PLAY_LIST = [x for v in PLAYS.values() for x in v]
 MEDIA_KEYS = ('image', 'video', 'audio', 'anim')
 
 
@@ -150,7 +152,8 @@ def load_all():
         themes[key] = t
     ids = {}
     tagdict = json.loads(read('bank/tags.json')) if os.path.isfile('bank/tags.json') else {'tags': [], 'aliases': {}}
-    known, aliases = set(tagdict.get('tags', [])), tagdict.get('aliases', {})
+    known = set(tagdict.get('tags', [])) | {t for v in tagdict.get('groups', {}).values() for t in v}
+    aliases = tagdict.get('aliases', {})
     for p in sorted(glob.glob('bank/*.js')) + sorted(glob.glob('samples/*.js')):
         sample = p.startswith('samples/')
         key = 'sample' if sample else os.path.splitext(os.path.basename(p))[0]
@@ -182,6 +185,11 @@ def load_all():
                 warnings.append(f'{where}：沒有 domain（領域）')
             elif dom is not None and dom not in DOMAINS:
                 errors.append(f'{where}：domain「{dom}」不在領域清單（{"、".join(DOMAINS)}）')
+            pl = q.get('play')
+            if pl is None and not sample:
+                warnings.append(f'{where}：沒有 play（玩法）')
+            elif pl is not None and pl not in PLAY_LIST:
+                errors.append(f'{where}：play「{pl}」不在玩法清單（見 docs/玩法對照.md）')
             tg = q.get('tags', [])
             if not isinstance(tg, list) or any(not isinstance(x, str) or not x.startswith('#') for x in tg):
                 errors.append(f'{where}：tags 要是 ["#標籤", …] 的清單，每個以 # 開頭')

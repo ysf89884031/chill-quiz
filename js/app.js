@@ -605,7 +605,7 @@
           <button type="button" class="btn small ghost" data-act="pvnew">重新抽題</button>
         </div>
         <ol class="pv-list">${set.ids.map((id, i) => { const q = Q.findQ(id); return `
-          <li><span class="pv-lv l${q.level}">${Q.LEVEL[q.level]}</span><span class="pv-q">${esc(Q.qText(q))}</span>
+          <li><span class="pv-lv l${q.level}">${Q.LEVEL[q.level]}</span>${q.play ? `<span class="pv-play">${esc(q.play)}</span>` : ''}<span class="pv-q">${esc(Q.qText(q))}</span>
           ${used[id] ? `<span class="pv-used">用過 ${used[id]}</span>` : ''}<button type="button" class="btn small ghost" data-swap="${i}">換一題</button></li>`; }).join('')}
         </ol>
         <div class="ov-foot"><span class="muted">確認後，按「開始這一關」就會使用這組題目</span><button type="button" class="btn primary" data-act="closeov">確定</button></div>
@@ -759,7 +759,7 @@
     let qInfo = null, nextInfo = null;
     if (q) {
       const ty = Q.types[q.type], ctx = ctxFor(q), p = ty.plan(q, ctx);
-      qInfo = { id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q) };
+      qInfo = { id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q) };
     }
     if (G.set && (G.screen === 'q' || G.screen === 'intro')) {
       const ni = G.screen === 'intro' ? 0 : G.qi + 1;

@@ -433,6 +433,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pv-lv.l1 { color: #7BE8B2; } .pv-lv.l2 { color: #FFC46B; } .pv-lv.l3 { color: #FF8BA0; }
 .sample-tag { font-size: 22px; font-weight: 700; padding: 6px 16px; border-radius: 10px; background: rgba(0,0,0,.55); color: #fff; }
 .pv-used { font-size: 18px; color: var(--t-muted); }
+.pv-play { font-size: 18px; font-weight: 700; padding: 2px 10px; border-radius: 8px; background: rgba(143,230,255,.15); color: #8FE6FF; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

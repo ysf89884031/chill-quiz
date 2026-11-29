@@ -89,3 +89,4 @@ button.on { background: #000; border-color: var(--bad); color: var(--bad); }
   .team button { padding: 8px 0; font-size: 26px; }
   .t-num { font-size: 56px; }
 }
+.q-meta .play { color: var(--ice); border-color: var(--ice); font-weight: 700; }
