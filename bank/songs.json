@@ -407,6 +407,107 @@
     "ksong-042",
     "ksong-043"
    ]
+  },
+  "inbox/音樂/特別的愛給特別的你.mp3": {
+   "answer": "伍思凱〈特別的愛給特別的你〉",
+   "tags": [
+    "#90年代",
+    "#華語",
+    "#伍思凱"
+   ],
+   "group": "ksong-s10",
+   "segments": [
+    {
+     "start": 1,
+     "end": 11,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 54.4,
+     "end": 64.4,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空"
+     ],
+     "level": 1
+    },
+    {
+     "start": 39.5,
+     "end": 54.5,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-044",
+    "ksong-045",
+    "ksong-046",
+    "ksong-047",
+    "ksong-048",
+    "ksong-049"
+   ]
+  },
+  "inbox/音樂/無樂不作.mp3": {
+   "answer": "范瑋琪〈無樂不作〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#范瑋琪"
+   ],
+   "group": "ksong-s11",
+   "segments": [
+    {
+     "start": 0,
+     "end": 8.5,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 36.5,
+     "end": 43,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空"
+     ],
+     "level": 1
+    },
+    {
+     "start": 70.6,
+     "end": 79.1,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-050",
+    "ksong-051",
+    "ksong-052",
+    "ksong-053",
+    "ksong-054",
+    "ksong-055"
+   ]
   }
  }
 }
