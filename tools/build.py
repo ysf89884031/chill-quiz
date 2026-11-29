@@ -526,7 +526,7 @@ def build_inbox_index():
     out = []
     for p in sorted(glob.glob('inbox/**/*', recursive=True)):
         kind = INBOX_TYPES.get(os.path.splitext(p)[1].lower())
-        if not kind or not os.path.isfile(p) or '/原圖/' in p.replace(os.sep, '/'):
+        if not kind or not os.path.isfile(p) or any(x in p.replace(os.sep, '/') for x in ('/原圖/', '/待修復/')):
             continue
         item = {'file': p.replace(os.sep, '/'), 'type': kind, 'size': os.path.getsize(p)}
         # 檔名格式 主題_類型_名稱（見 docs/圖片修復prompt.md），整理時依主題與類型分類

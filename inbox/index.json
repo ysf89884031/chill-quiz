@@ -21,27 +21,6 @@
   "height": 1330
  },
  {
-  "file": "inbox/專輯封面/500x500 (1).jpg",
-  "type": "image",
-  "size": 29518,
-  "width": 500,
-  "height": 500
- },
- {
-  "file": "inbox/專輯封面/500x500 (2).jpg",
-  "type": "image",
-  "size": 51531,
-  "width": 500,
-  "height": 500
- },
- {
-  "file": "inbox/專輯封面/500x500.jpg",
-  "type": "image",
-  "size": 53767,
-  "width": 500,
-  "height": 500
- },
- {
   "file": "inbox/專輯封面/5547d28a-f4a1-4d53-a2ff-07888e9f9b62.png",
   "type": "image",
   "size": 1976352,
@@ -98,55 +77,6 @@
   "height": 1330
  },
  {
-  "file": "inbox/專輯封面/下載 (10).jfif",
-  "type": "image",
-  "size": 14925,
-  "width": 225,
-  "height": 225
- },
- {
-  "file": "inbox/專輯封面/下載 (11).jfif",
-  "type": "image",
-  "size": 6896,
-  "width": 225,
-  "height": 225
- },
- {
-  "file": "inbox/專輯封面/下載 (12).jfif",
-  "type": "image",
-  "size": 7501,
-  "width": 225,
-  "height": 225
- },
- {
-  "file": "inbox/專輯封面/下載 (13).jfif",
-  "type": "image",
-  "size": 7227,
-  "width": 225,
-  "height": 225
- },
- {
-  "file": "inbox/專輯封面/下載 (7).jfif",
-  "type": "image",
-  "size": 10809,
-  "width": 225,
-  "height": 225
- },
- {
-  "file": "inbox/專輯封面/下載 (8).jfif",
-  "type": "image",
-  "size": 6667,
-  "width": 225,
-  "height": 225
- },
- {
-  "file": "inbox/專輯封面/下載 (9).jfif",
-  "type": "image",
-  "size": 3926,
-  "width": 225,
-  "height": 225
- },
- {
   "file": "inbox/待確認/2098f287-ac97-42d3-b128-e3ee5d01bbf1.png",
   "type": "image",
   "size": 2851109,
@@ -159,13 +89,6 @@
   "size": 13937,
   "width": 225,
   "height": 225
- },
- {
-  "file": "inbox/待確認/下載 (3).jfif",
-  "type": "image",
-  "size": 7919,
-  "width": 300,
-  "height": 168
  },
  {
   "file": "inbox/音樂/APT..mp3",

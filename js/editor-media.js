@@ -169,7 +169,7 @@
     if (e.target.dataset.mv) { setStart(s, s.start + parseFloat(e.target.dataset.mv)); sel = i; ED.changed(); draw(); side(); playSeg(i); }
     else if (e.target.hasAttribute('data-try')) playSeg(i);
     else if (e.target.hasAttribute('data-del')) { st.segments.splice(i, 1); sel = Math.min(sel, st.segments.length - 1); ED.changed(); draw(); side(); }
-    else if (!e.target.matches('input, select')) { sel = i; draw(); side(); }
+    else if (!e.target.matches('input, select, textarea')) { sel = i; draw(); side(); }
   });
   $('#stage').addEventListener('change', (e) => {
     if (!it || (it.tab !== 'audio' && it.tab !== 'video') || !e.target.hasAttribute('data-len')) return;
