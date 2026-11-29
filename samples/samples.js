@@ -18,7 +18,8 @@ QUIZ.addQuestions("sample", /*BANK*/[
   {"id": "sample-015", "type": "open", "level": 1, "domain": "音樂運動", "play": "猜歌名", "tags": ["#童謠"], "question": {"audio": "samples/media/g-twinkle.mp3", "text": "聽旋律，猜歌名"}, "answer": "小星星", "note": "旋律來自法國民謠，莫札特曾為它寫過變奏曲"},
   {"id": "sample-016", "type": "open", "level": 2, "domain": "影視動漫", "play": "看片猜作品", "tags": ["#火影忍者"], "question": {"video": "samples/media/h-naruto.mp4", "start": 0, "end": 4, "text": "這是什麼招式？"}, "answer": {"video": "samples/media/h-naruto.mp4", "start": 4, "end": 7, "text": "千年殺"}, "note": "火影忍者"},
   {"id": "sample-017", "type": "truefalse", "level": 1, "domain": "科學自然", "play": "是非快問", "tags": ["#食物"], "question": "洋芋片袋裡充滿的是氮氣。", "answer": true, "note": "氮氣不會讓油脂氧化，還能保護洋芋片不被壓碎"},
-  {"id": "sample-018", "type": "truefalse", "level": 2, "domain": "科學自然", "play": "是非快問", "tags": ["#科學迷思"], "question": "馬桶沖水的螺旋方向，是由地球自轉決定的。", "answer": false, "note": "其實是由馬桶出水口的設計決定"}
+  {"id": "sample-018", "type": "truefalse", "level": 2, "domain": "科學自然", "play": "是非快問", "tags": ["#科學迷思"], "question": "馬桶沖水的螺旋方向，是由地球自轉決定的。", "answer": false, "note": "其實是由馬桶出水口的設計決定"},
+  {"id": "sample-019", "type": "open", "template": "J", "level": 1, "domain": "音樂運動", "play": "歌詞填空", "tags": ["#童謠"], "question": {"audio": "samples/media/g-twinkle.mp3", "start": 0, "end": 6.7, "text": "空格裡唱的是什麼？"}, "lyrics": "一閃一閃亮晶晶\n滿天都是［小星星］", "pause": 4.9, "answer": "小星星", "note": "〈小星星〉"}
 ]/*END*/);
 
 QUIZ.GALLERY_LIST = [

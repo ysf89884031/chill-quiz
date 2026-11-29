@@ -127,7 +127,9 @@
         ${video ? '' : `<span class="tip">段落</span>${ED.choiceHTML('part' + i, PARTS.map((p) => p[0]), s.part || '')}${lv ? `<span class="tip">難度：${LV[lv]}</span>` : ''}`}
         <span class="tip">玩法（可複選，出題時隨機挑一個）</span><div class="choice multi" data-multi="${i}">${opts.map((p) => `<button type="button" class="${ps.includes(p) ? 'on' : ''}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}<button type="button" class="addopt" data-addp>＋ 新增</button><input class="addin" hidden placeholder="新玩法名稱，按 Enter"></div>
         ${ps.includes('空耳（答案播放）') ? `<label class="col" style="flex-basis:100%"><span class="tip">空耳歌詞（題目會顯示這段文字，公布時播放這一段）</span><input data-mond value="${esc(s.mondegreen || '')}" placeholder="例如：為什麼死去了還要背乘法"></label>` : ''}
-        ${ps.includes('歌詞填空') ? `<label class="col" style="flex-basis:100%"><span class="tip">這段的歌詞（要挖空的字用［ ］框起來，例如：愛像一陣風，吹完它就［走］）</span><textarea data-lyr rows="2" placeholder="照這一段實際唱的歌詞填寫">${esc(s.lyrics || '')}</textarea></label>` : ''}</div>`;
+        ${ps.includes('歌詞填空') ? `<label class="col" style="flex-basis:100%"><span class="tip">這段的歌詞（要挖空的字用［ ］框起來，例如：愛像一陣風，吹完它就［走］）</span><textarea data-lyr rows="2" placeholder="照這一段實際唱的歌詞填寫">${esc(s.lyrics || '')}</textarea></label>
+          <div class="col" style="flex-basis:100%"><span class="tip">暫停點（出題時播到這裡停下、顯示空格；公布時從頭播，播到這裡填入答案）：<b>${s.pause != null ? fmt(s.pause) : '還沒設定'}</b></span>
+          <div><button type="button" class="small primary" data-pz>⏸ 記下目前播放位置</button> <button type="button" class="small" data-pzmv="-0.5">−0.5</button> <button type="button" class="small" data-pzmv="0.5">+0.5</button> <button type="button" class="small" data-pztry>▶ 試聽到暫停點</button></div></div>` : ''}</div>`;
     }).join('')
       : `<p class="tip">還沒有片段。播放到想要的位置後按「＋ 從播放位置新增一段」，或直接點時間軸。</p>`;
     const cover = video ? `<p class="tip">預覽圖：${st.cover != null ? fmt(st.cover) + '（時間軸上的橘色三角形）' : '未指定（用第 1 段的開頭）'}</p>` : '';
@@ -158,6 +160,12 @@
     if (!it || !ED.panes[it.tab] || it.tab === 'image' || it.tab === 'text') return;
     const row = e.target.closest('.srow'); if (!row || e.target.closest('.choice')) return;
     const i = +row.dataset.i, s = st.segments[i];
+    if (e.target.hasAttribute('data-pz') || e.target.dataset.pzmv) {
+      const t = e.target.dataset.pzmv ? (s.pause != null ? s.pause : s.start) + parseFloat(e.target.dataset.pzmv) : (el.currentTime || lastT);
+      if (t <= s.start || t >= endOf(s)) { alert('暫停點要在這一段的開始和結束之間。請先按「▶ 試聽」，聽到空格前按暫停，再按「記下目前播放位置」。'); return; }
+      s.pause = r1(t); sel = i; ED.changed(); side(); return;
+    }
+    if (e.target.hasAttribute('data-pztry')) { if (s.pause == null) return; sel = i; el.currentTime = s.start; lastT = s.start; stopAt = s.pause; el.play(); return; }
     if (e.target.dataset.mv) { setStart(s, s.start + parseFloat(e.target.dataset.mv)); sel = i; ED.changed(); draw(); side(); playSeg(i); }
     else if (e.target.hasAttribute('data-try')) playSeg(i);
     else if (e.target.hasAttribute('data-del')) { st.segments.splice(i, 1); sel = Math.min(sel, st.segments.length - 1); ED.changed(); draw(); side(); }

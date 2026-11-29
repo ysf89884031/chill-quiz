@@ -132,9 +132,35 @@
   }
   const answerSeg = (q) => { const a = Q.blk(q.answer), b = Q.blk(q.question); return a.video && a.video === b.video ? { start: a.start, end: a.end } : null; };
 
+
+  /* ---------- J：歌詞填空（播到空格前停下 → 顯示歌詞空格；公布時從頭播，播到空格直接填入答案） ---------- */
+  function lyricsHTML(text) {
+    return esc(text || '').replace(/［([^］]+)］/g, (m, w) => `<span class="j-blank" style="--n:${[...w].length}"><b>${w}</b></span>`).replace(/\n/g, '<br>');
+  }
+  function playJ(el, q, full) {
+    const b = Q.blk(q.question), pause = +q.pause;
+    if (!b.audio) return;
+    if (el._jt) { el._jt(); el._jt = null; }
+    if (!el._audio) el._audio = Q.audioFor(b.audio);
+    const au = el._audio, st = el.querySelector('.g-status');
+    el.classList.add('playing'); el.classList.remove('ended');
+    if (st) st.textContent = '播放中…';
+    if (full) {
+      el.classList.remove('j-filled');
+      const tick = () => { if (au.currentTime >= pause) { el.classList.add('j-filled'); off(); } };
+      const off = () => au.removeEventListener('timeupdate', tick);
+      au.addEventListener('timeupdate', tick); el._jt = off;
+    }
+    Q.playSeg(au, b.start, full ? b.end : pause, () => {
+      el.classList.remove('playing'); el.classList.add('ended', 'j-show');
+      if (full) el.classList.add('j-filled');
+      const s = el.querySelector('.g-status'); if (s) s.textContent = full ? '播放結束｜按 L 重播' : '已停在空格前｜按 L 重播';
+    });
+  }
+
   Q.types.open = {
     label: '問答題',
-    templates: ['D', 'E', 'G', 'H'],
+    templates: ['D', 'E', 'G', 'H', 'J'],
     template(q) {
       if (q.template) return q.template;
       const b = Q.blk(q.question);
@@ -145,7 +171,7 @@
     },
     plan(q, ctx) {
       const t = this.template(q);
-      if (t === 'G' || t === 'H') return { ready: 1, reveal: 2 };
+      if (t === 'G' || t === 'H' || t === 'J') return { ready: 1, reveal: 2 };
       const e = effectOf(q, ctx);
       if (t === 'E' && (STEPPED.includes(e) || (e === 'zoom' && boxOf(q)))) return { ready: 0, reveal: hintsOf(q) + 1 };
       return { ready: 0, reveal: 1 };
@@ -178,6 +204,17 @@
           </div>`;
         if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id);
         fitE(el, b.image, swap ? a.image : null, tbox, abox, () => Q.figMount(el.querySelector('.fig'), () => viewE(el, q, el._n || 0, false)), q.feather);
+        return;
+      }
+      if (t === 'J') {
+        el.innerHTML = `
+          <div class="g-stage j-top">
+            <div class="g-disc"><span>♪</span></div>
+            <div class="g-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
+            <p class="g-status">按下一步開始播放</p>
+          </div>
+          <h2 class="q-text sm center">${esc(b.text || '')}</h2>
+          <div class="j-lyrics"><p>${lyricsHTML(q.lyrics)}</p>${q.note ? `<span class="j-note">${esc(q.note)}</span>` : ''}</div>`;
         return;
       }
       if (t === 'G') {
@@ -229,6 +266,14 @@
         if (!first && n > prev) return 'option';
         return null;
       }
+      if (t === 'J') {
+        if (revealed) el.classList.add('j-show');
+        if (!first && n === 1 && prev === 0) playJ(el, q, false);
+        if (revealed && !first && prev < p.reveal) { Q.stopMedia(el); playJ(el, q, true); return 'reveal'; }
+        if (revealed && first) el.classList.add('j-filled');
+        if (!revealed) el.classList.remove('j-filled');
+        return null;
+      }
       if (t === 'G') {
         if (!first && n === 1 && prev === 0) playAudio(el, q);
         if (revealed && !first && prev < p.reveal) {
@@ -257,15 +302,17 @@
       const t = this.template(q), p = this.plan(q, ctx);
       if (n >= p.reveal) return '已公布答案';
       if (t === 'G') return n === 0 ? '下一步開始播放聲音（播放中按 L 可重播）' : '聲音播放中，下一步公布答案';
+      if (t === 'J') return n === 0 ? '下一步開始播放，播到空格前會停下並顯示歌詞' : '歌詞空格已顯示，下一步從頭播放並填入答案';
       if (t === 'H') return n === 0 ? '下一步開始播放影片' : '影片播放中／已暫停，下一步公布答案';
       if (t === 'E' && p.reveal > 1) return `提示 ${n + 1}／${p.reveal}，下一步${n + 1 < p.reveal ? '拉遠／更清楚一點' : '公布答案'}`;
       if (t === 'E' && effectOf(q, ctx) === 'pan') return '畫面在主題範圍內移動中，下一步拉遠並公布答案';
       return '題目已顯示，下一步公布答案';
     },
-    leave(el) { const f = el.querySelector('.fig'); if (f) Q.figStop(f); Q.stopMedia(el); if (el._audio) { try { el._audio.pause(); } catch (e) {} } },
+    leave(el) { if (el._jt) { el._jt(); el._jt = null; } const f = el.querySelector('.fig'); if (f) Q.figStop(f); Q.stopMedia(el); if (el._audio) { try { el._audio.pause(); } catch (e) {} } },
     replay(el, q) {
       const t = this.template(q);
       if (t === 'G') playAudio(el, q);
+      if (t === 'J') playJ(el, q, el.classList.contains('revealed'));
       if (t === 'H') { const seg = el.classList.contains('revealed') && answerSeg(q) ? answerSeg(q) : Q.blk(q.question); playVideo(el, seg); }
     }
   };

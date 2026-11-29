@@ -47,7 +47,7 @@
 - 編輯頁的修改會自動暫存在使用者的瀏覽器；「複製並前往 Claude」會複製結果並開啟使用者設定的對話網址（只存在瀏覽器，不放進儲存庫）。
 - 編輯頁的選項一律用按鈕；玩法、人物名稱可以「＋ 新增」。貼回的新玩法名稱不在 `docs/玩法對照.md` 時，先用選項卡片詢問要對應到哪個現有玩法或新增（新增需要的版型標 △）。
 - inbox 圖片檔名格式「主題_類型_名稱」（類型：劇照、標誌、產品、人物），inbox/index.json 會列出 theme、kind、name；整理時依此決定放進哪個主題、當題目圖還是答案圖（標誌＝題目圖、產品＝同品牌的答案圖）。
-- 歌曲：貼回的 segments 每段有 start、end、part（前奏／副歌／中間）、plays（可複選，出題時隨機挑一個）、level、mondegreen（空耳歌詞，plays 含「空耳（答案播放）」時才有）、lyrics（歌詞，plays 含「歌詞填空」時才有，挖空的字用［ ］）。歌曲題放在 K 歌之王（`bank/ksong.js`），片段剪到 `assets/audio/ksong/`，同一首歌用同一個 `group`。歌名、歌手建議與片段建議由 `tools/song_suggest.py`＋Claude 判斷，寫進 `bank/suggest.json`（key 是 inbox 檔案路徑）。
+- 歌曲：貼回的 segments 每段有 start、end、part（前奏／副歌／中間）、plays（可複選，出題時隨機挑一個）、level、mondegreen（空耳歌詞，plays 含「空耳（答案播放）」時才有）、lyrics（歌詞，plays 含「歌詞填空」時才有，挖空的字用［ ］）、pause（暫停點，原曲秒數；做題時換算成短檔秒數，用版型 J）。歌曲題放在 K 歌之王（`bank/ksong.js`），片段剪到 `assets/audio/ksong/`，同一首歌用同一個 `group`。整理好的歌記在 `bank/songs.json`（編輯頁標「已出題」、帶入片段，按實際畫面可預覽這首歌的每一題）。歌名、歌手建議與片段建議由 `tools/song_suggest.py`＋Claude 判斷，寫進 `bank/suggest.json`（key 是 inbox 檔案路徑）。
 - 聲音、影片片段用 `python3 -I tools/cut.py <原始檔> <開始> <結束> <輸出檔>` 剪成短檔（前後各留 1 秒），把最後一行印出的 start／end 填進題目；原始檔留在 inbox。
 
 ## 題型與版型

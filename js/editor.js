@@ -492,7 +492,19 @@
   ED.renderPreview = () => {
     const it = ED.cur, st = ED.state; if (!it || ED.view !== 'preview') return;
     const stage = $('#stage'); stage.className = 'stage';
-    if (it.src === 'inbox') { stage.innerHTML = '<p class="tip">新上傳的檔案要先加入題庫，才能看實際畫面。</p>'; }
+    if (it.done && it.done.length) {
+      // 已出題的歌：列出這首歌的所有題目，點一下在下方預覽
+      const qs = it.done.map((id) => ED.items.find((x) => x.id === id)).filter(Boolean);
+      if (!qs.some((x) => x.id === ED.pvSong)) ED.pvSong = qs[0] && qs[0].id;
+      const cur = qs.find((x) => x.id === ED.pvSong);
+      const desc = (x) => `${((x.raw.note || '').match(/前奏|副歌|中間片段/) || [''])[0]}・${esc(x.raw.play || '')}`;
+      stage.innerHTML = `<div class="pv-card big"><div class="pv-h"><b>這首歌的題目（${qs.length} 題，點一下預覽）</b></div>
+        <div class="choice" id="pv-song">${qs.map((x) => `<button type="button" class="${x.id === ED.pvSong ? 'on' : ''}" data-q="${esc(x.id)}">${esc(x.id)}　${desc(x)}</button>`).join('')}</div>
+        ${cur ? `<div class="pv-frame"><iframe src="index.html?preview=${encodeURIComponent(cur.id)}&t=${Date.now()}" title="預覽"></iframe></div>
+        <div class="pv-ctl"><button type="button" class="small" data-pv="prev">◀ 上一步</button><button type="button" class="small" data-pv="next">下一步 ▶</button><button type="button" class="small" data-pv="reset">↺ 重來</button></div>` : ''}</div>`;
+      stage.querySelectorAll('#pv-song [data-q]').forEach((b) => (b.onclick = () => { ED.pvSong = b.dataset.q; ED.renderPreview(); }));
+    }
+    else if (it.src === 'inbox') { stage.innerHTML = '<p class="tip">新上傳的檔案要先加入題庫，才能看實際畫面。</p>'; }
     else if (it.element) renderMatrix(it, st, stage);
     else {
       const src = `index.html?preview=${encodeURIComponent(it.id)}&t=${Date.now()}`, on = st.status !== 'off';

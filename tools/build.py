@@ -126,6 +126,15 @@ def check_open(where, q):
     es = q.get('effects')
     if es is not None and not (isinstance(es, list) and es and all(e in EFFECTS for e in es)):
         errors.append(f'{where}：effects 要是效果清單，例如 ["mosaic", "rotate"]，可用 {"、".join(EFFECTS)}')
+    if q.get('template') == 'J':
+        b = q.get('question') if isinstance(q.get('question'), dict) else {}
+        if not b.get('audio'):
+            errors.append(f'{where}：歌詞填空（版型 J）的 question 要有 audio')
+        if not re.search(r'［[^］]+］', str(q.get('lyrics', ''))):
+            errors.append(f'{where}：歌詞填空要有 lyrics，要考的字用［ ］框起來')
+        pz = q.get('pause')
+        if not isinstance(pz, (int, float)) or not (float(b.get('start', 0)) < pz < float(b.get('end', 1e9))):
+            errors.append(f'{where}：歌詞填空要有 pause（暫停點秒數），要在 start 和 end 之間')
     f = q.get('focus')
     if f is not None and not (isinstance(f, list) and len(f) == 2 and all(isinstance(v, (int, float)) and 0 <= v <= 100 for v in f)):
         errors.append(f'{where}：focus 要是 [x, y]，數字 0～100')
@@ -140,7 +149,7 @@ def check_fill(where, q):
 
 
 CHECKERS = {'choice': check_choice, 'truefalse': check_truefalse, 'open': check_open, 'fill': check_fill}
-TEMPLATES = {'choice': 'ABC', 'open': 'DEGH', 'fill': 'F', 'truefalse': 'I'}
+TEMPLATES = {'choice': 'ABC', 'open': 'DEGHJ', 'fill': 'F', 'truefalse': 'I'}
 
 
 # 圖片題規格：提問方式 × 展示方式（和 js/core.js 的 Q.ASKS、Q.SHOWS 相同）
