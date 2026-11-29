@@ -113,10 +113,16 @@ def check_truefalse(where, q):
         errors.append(f'{where}：是非題的 answer 要填 true（對）或 false（錯）')
 
 
+EFFECTS = ('zoom', 'pan', 'mosaic', 'silhouette', 'swap', 'rotate', 'mosaic-rotate')
+
+
 def check_open(where, q):
     check_block(where, q.get('answer'), 'answer')
-    if q.get('effect') not in (None, 'zoom', 'pan', 'mosaic', 'silhouette', 'swap'):
-        errors.append(f'{where}：effect 只能是 zoom、pan、mosaic、silhouette、swap')
+    if q.get('effect') not in (None,) + EFFECTS:
+        errors.append(f'{where}：effect 只能是 {"、".join(EFFECTS)}')
+    es = q.get('effects')
+    if es is not None and not (isinstance(es, list) and es and all(e in EFFECTS for e in es)):
+        errors.append(f'{where}：effects 要是效果清單，例如 ["mosaic", "rotate"]，可用 {"、".join(EFFECTS)}')
     f = q.get('focus')
     if f is not None and not (isinstance(f, list) and len(f) == 2 and all(isinstance(v, (int, float)) and 0 <= v <= 100 for v in f)):
         errors.append(f'{where}：focus 要是 [x, y]，數字 0～100')

@@ -22,7 +22,7 @@
     audio: [['年代', ['年代']], ['語言', ['語言／地區']], ['歌手', ['人物／角色']], ['作品', ['作品']], ['專輯', ['專輯']], ['其他', ['類型', '其他']]],
   };
   FIELDS.video = FIELDS.audio;
-  const EDIT_KEYS = ['review', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
+  const EDIT_KEYS = ['review', 'plays', 'workEffect', 'personEffect', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
 
   const ED = (window.ED = { $, esc, clone, store, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {}, recent: [] });
@@ -40,7 +40,7 @@
         if (!el.image) return;
         ED.items.push({ uid: el.id, src: 'bank', tab: 'image', key, id: el.id, element: true, raw: el, file: el.image,
           label: el.work || '', people: (el.people || []).map((p) => p.name),
-          orig: { tags: el.tags || [], status: el.status || 'on', regions: ED.tidyRegions(el.regions) } });
+          orig: { tags: el.tags || [], status: el.status || 'on', regions: ED.tidyRegions(el.regions), plays: el.plays || null, workEffect: el.workEffect || null, personEffect: el.personEffect || null } });
       });
     },
     addQuestions(key, list) {
@@ -55,7 +55,7 @@
           if (Array.isArray(q.wrong) && q.wrong.every((w) => typeof w === 'string')) it.orig.wrong = q.wrong.slice();
           it.orig.note = q.note || '';
         }
-        if (tab === 'image') Object.assign(it.orig, { regions: ED.tidyRegions(q.regions), focusBox: q.focusBox || null });
+        if (tab === 'image') Object.assign(it.orig, { regions: ED.tidyRegions(q.regions), focusBox: q.focusBox || null, effects: q.effects || null });
         if (tab === 'audio' || tab === 'video') it.orig.segments = [{ start: +b.start || 0, end: b.end != null ? +b.end : null, play: q.play || '' }];
         ED.items.push(it);
       });
@@ -135,11 +135,15 @@
     ED.state = Object.assign(clone(it.orig), clone(ED.draft[uid] || {}));
     renderList();
     const title = it.src === 'inbox' ? `新上傳：${it.file.replace(/^inbox\//, '')}` : `${it.id}　${it.label}`;
-    $('#bar').innerHTML = `<h2>${esc(title)}</h2><span id="tools" style="display:contents"></span>
+    const pv = ED.view === 'preview';
+    $('#bar').innerHTML = `<h2>${esc(title)}</h2><button type="button" id="viewbtn" class="${pv ? 'primary' : ''}">${pv ? '✎ 回到編輯' : '▶ 實際畫面'}</button>
+      <span id="tools" style="display:contents"></span>
       <button type="button" id="revert" title="清掉這一項還沒送出的修改，回到題庫目前的版本">還原</button>`;
     $('#revert').onclick = () => { delete ED.draft[uid]; saveDraft(); ED.open(uid); };
+    $('#viewbtn').onclick = () => { ED.view = pv ? 'edit' : 'preview'; ED.open(uid); };
     $('#stage').className = 'stage';
     (ED.panes[it.tab] || ED.panes.text).open(it, ED.state);
+    if (pv) { const t = $('#tools'); if (t) t.innerHTML = ''; ED.renderPreview(); }
   };
   const norm = (it, st) => {
     const o = {};
@@ -147,6 +151,7 @@
       if (!(k in st)) return;
       const v = st[k];
       if (v == null || v === '' || (Array.isArray(v) && !v.length && !(k in it.orig))) return;
+      if ((k === 'plays' || k === 'effects') && Array.isArray(v)) { o[k] = v.slice(); return; }
       if (k === 'newTags') { const n = {}; Object.keys(v).sort().forEach((f) => { const t = v[f].filter((x) => (st.tags || []).includes(x)); if (t.length) n[f] = t; }); if (Object.keys(n).length) o[k] = n; return; }
       if (k === 'review') { const r = {}; Object.keys(v).forEach((p) => { if (v[p] && v[p].ok != null) r[p] = v[p]; }); if (Object.keys(r).length) o[k] = r; return; }
       if (k === 'wrong') { const w = v.map((x) => String(x).trim()).filter(Boolean); if (w.length || (it.orig.wrong || []).length) o[k] = w; return; }
@@ -157,7 +162,8 @@
   function diffOf(it, st) {
     const a = norm(it, st), b = norm(it, it.orig), d = {};
     Object.keys(a).forEach((k) => { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) d[k] = a[k]; });
-    Object.keys(b).forEach((k) => { if (!(k in a) && k !== 'newTags') d[k] = Array.isArray(b[k]) ? [] : null; });
+    const NULLABLE = ['plays', 'effects', 'focusBox', 'workEffect', 'personEffect'];
+    Object.keys(b).forEach((k) => { if (!(k in a) && k !== 'newTags') d[k] = Array.isArray(b[k]) && !NULLABLE.includes(k) ? [] : null; });
     return d;
   }
   // 有改動時呼叫：比較原始值，更新草稿、清單與暫存提示
@@ -166,6 +172,7 @@
     const d = diffOf(it, ED.state);
     if (Object.keys(d).length) ED.draft[it.uid] = d; else delete ED.draft[it.uid];
     saveDraft(); renderList(); renderTabs();
+    if (ED.view === 'preview') { clearTimeout(ED._pvT); ED._pvT = setTimeout(() => ED.renderPreview(), 600); }
   };
   function saveDraft(quiet) {
     const ok = store.set(K.draft, ED.draft);
@@ -366,6 +373,64 @@
     },
   };
 
+  /* ---------- 實際畫面：這個素材產生的每一題，用投影畫面預覽 ---------- */
+  const FX = { mosaic: '馬賽克', rotate: '轉向', 'mosaic-rotate': '馬賽克＋轉向', silhouette: '剪影', zoom: '拉遠', pan: '平移', swap: '不動' };
+  ED.view = 'edit';
+  function previewCards(it, st) {
+    if (it.src === 'inbox') return null;
+    const q = it.raw;
+    if (it.element) {
+      const cards = [], has = (p) => st.plays == null || st.plays.includes(p);
+      const sub = (q.regions || []).some((r) => r.kind === '主體' || r.kind === '人物');
+      if (q.work && !q.hideWork) cards.push({ qid: `${q.id}-work`, label: '猜作品：這是哪部作品？', play: '猜作品', fxKey: 'workEffect', fxDef: sub ? 'pan' : 'swap', fxs: ['pan', 'zoom', 'mosaic', 'swap'] });
+      (q.people || []).forEach((p, i) => cards.push({ qid: `${q.id}-person${i + 1}`, label: `猜人物：${p.name}`, play: '猜人物', fxKey: 'personEffect', fxDef: 'zoom', fxs: ['zoom', 'mosaic', 'silhouette', 'swap'] }));
+      if (q.quote) { const pl = q.quote.fill ? '台詞填空' : '猜台詞'; cards.push({ qid: `${q.id}-quote`, label: `${pl}：「${q.quote.text}」`, play: pl }); }
+      if (q.move) cards.push({ qid: `${q.id}-move`, label: `猜招式：${q.move}`, play: '猜招式' });
+      cards.forEach((c) => (c.on = has(c.play)));
+      return cards;
+    }
+    if (Array.isArray(it.orig.effects) || Array.isArray(st.effects)) {
+      const on = st.effects || [];
+      return ['mosaic', 'rotate', 'mosaic-rotate'].map((e) => ({ qid: q.id, effect: e, label: `效果：${FX[e]}`, on: on.includes(e), kind: 'effect' }));
+    }
+    return [{ qid: q.id, label: `${q.play || ''}　${it.label}`, on: st.status !== 'off', kind: 'status' }];
+  }
+  ED.renderPreview = () => {
+    const it = ED.cur, st = ED.state; if (!it || ED.view !== 'preview') return;
+    const cards = previewCards(it, st), stage = $('#stage');
+    stage.className = 'stage';
+    if (!cards) { stage.innerHTML = '<p class="tip">新上傳的檔案要先加入題庫，才能看實際畫面。</p>'; return; }
+    const tip = it.element ? '每一種玩法一個畫面。效果不好可以換揭曉效果，或按「關」不出這種玩法。'
+      : cards[0].kind === 'effect' ? '出題時會從「開」的效果中隨機挑一個。請逐一確認每種效果，不適合的按「關」。'
+      : '按「關」會暫停使用這一題。';
+    stage.innerHTML = `<p class="tip">${tip}　畫面已套用還沒送出的修改；按 ▶ 一步步看到公布答案。</p><div class="pvgrid">` + cards.map((c, i) => {
+      const src = `index.html?preview=${encodeURIComponent(c.qid)}${c.effect ? `&effect=${c.effect}` : ''}&t=${Date.now()}`;
+      const showFrame = c.on || c.kind === 'effect';
+      const fx = c.fxKey ? `<div class="fld"><b>揭曉效果</b>${ED.choiceHTML('fx' + i, c.fxs.map((e) => [e, FX[e]]), st[c.fxKey] || c.fxDef)}</div>` : '';
+      return `<div class="pv-card${c.on ? '' : ' off'}" data-i="${i}"><div class="pv-h"><b>${esc(c.label)}</b>${ED.choiceHTML('on' + i, [['1', '開'], ['0', '關']], c.on ? '1' : '0')}</div>
+        <div class="pv-frame">${showFrame ? `<iframe src="${src}" title="${esc(c.label)}" loading="lazy"></iframe>` : '<div class="pv-off">已關閉：出題時不會出現這種玩法</div>'}</div>
+        <div class="pv-ctl">${showFrame ? '<button type="button" class="small" data-pv="prev">◀ 上一步</button><button type="button" class="small" data-pv="next">下一步 ▶</button><button type="button" class="small" data-pv="reset">↺ 重來</button>' : ''}</div>${fx}</div>`;
+    }).join('') + '</div>';
+    cards.forEach((c, i) => {
+      ED.bindChoice(stage, 'on' + i, (v) => {
+        const on = v === '1';
+        if (c.kind === 'status') st.status = on ? 'on' : 'off';
+        else if (c.kind === 'effect') { const set = new Set(st.effects || []); if (on) set.add(c.effect); else set.delete(c.effect); st.effects = ['mosaic', 'rotate', 'mosaic-rotate', 'silhouette', 'zoom', 'swap'].filter((e) => set.has(e)); }
+        else {
+          const all = [...new Set(cards.map((x) => x.play))];
+          const cur = new Set(st.plays == null ? all : st.plays);
+          if (on) cur.add(c.play); else cur.delete(c.play);
+          st.plays = all.every((p) => cur.has(p)) ? null : all.filter((p) => cur.has(p));
+        }
+        ED.changed(); ED.renderPreview();
+      });
+      if (c.fxKey) ED.bindChoice(stage, 'fx' + i, (v) => { st[c.fxKey] = v === c.fxDef && !it.orig[c.fxKey] ? null : v; ED.changed(); });
+    });
+    stage.querySelectorAll('[data-pv]').forEach((b) => (b.onclick = () => {
+      const f = b.closest('.pv-card').querySelector('iframe'); if (f && f.contentWindow) f.contentWindow.postMessage({ chillPreview: b.dataset.pv }, location.origin);
+    }));
+  };
+
   /* ---------- AI 建議提示 ---------- */
   const AI_PICKS = {
     text: ['錯誤選項', '標籤', '補充說明', '難度', '題目改寫'],
@@ -439,18 +504,20 @@
     if (!url) { askUrl(true); return; }
     window.open(url, 'chill-claude');
   }
-  async function send(text, title) {
+  async function send(text, title, go = true) {
     $('#out-title').textContent = title; $('#out').value = text; $('#msg').textContent = ''; $('#modal').hidden = false;
     const ok = await copyText(text);
     $('#msg').textContent = ok ? '✓ 已複製，在 Claude 的對話框按 Ctrl＋V 貼上' : '自動複製失敗，請按「全選」後 Ctrl＋C';
-    if (ok) goClaude();
+    if (ok && go) goClaude();
   }
-  $('#copy').onclick = async () => {
+  const doCopy = async (go) => {
     const t = resultText();
     if (!t) { $('#out-title').textContent = '修改結果'; $('#out').value = '還沒有修改任何項目。'; $('#msg').textContent = ''; $('#modal').hidden = false; return; }
-    await send(t, '修改結果');
+    await send(t, '修改結果', go);
     store.set(K.sent, ED.draft); updateStatus();
   };
+  $('#copy').onclick = () => doCopy(true);
+  $('#copyonly').onclick = () => doCopy(false);
   $('#selall').onclick = () => $('#out').select();
   $('#goagain').onclick = goClaude;
   $('#close').onclick = () => ($('#modal').hidden = true);

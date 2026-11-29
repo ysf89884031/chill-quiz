@@ -17,8 +17,10 @@
   const T = { total: 0, left: 0, running: false, done: false, last: 0, lastSec: null, raf: 0 };
 
   const GALLERY = !!window.QUIZ_GALLERY;
+  // 預覽模式（題庫編輯頁的「實際畫面」）：index.html?preview=題號，只顯示這一題，不存狀態、不計使用紀錄、不出聲
+  const PREVIEW = new URLSearchParams(location.search).get('preview');
   let galleryFlow = null;
-  const persist = () => { if (!GALLERY) Q.save('game', G); };
+  const persist = () => { if (!GALLERY && !PREVIEW) Q.save('game', G); };
   const theme = () => (G.set ? Q.themes[G.set.theme] : null);
   const eff = () => Q.effective(G.set ? G.set.theme : null);
   const curQ = () => (G.set ? Q.findQ(G.set.ids[G.qi]) : null);
@@ -385,7 +387,7 @@
     const s = Q.types[q.type].step(body, q, ctxFor(q), G.step, prev);
     if (s && !silent) Array.isArray(s) ? Q.sound.play(s[0], s[1]) : Q.sound.play(s);
     const p = planFor(q);
-    if (G.step >= p.reveal) { Q.markUsed(q.id); timerStop(); stage.classList.add('is-revealed'); }
+    if (G.step >= p.reveal) { if (!PREVIEW) Q.markUsed(q.id); timerStop(); stage.classList.add('is-revealed'); }
     else stage.classList.remove('is-revealed');
     if (prev != null && G.step === p.ready && G.step < p.reveal) timerStart();
     if (prev == null && G.step >= p.ready && G.step < p.reveal) timerStart();
@@ -406,6 +408,7 @@
           if (G.step + 1 === p.reveal && T.running && e.enabled && e.lockReveal) { flash('倒數中，按 T 可提前結束倒數'); Q.sound.play('error'); return; }
           const prev = G.step; G.step++; return applyStep(prev);
         }
+        if (PREVIEW) return;
         if (G.qi < G.set.ids.length - 1) { G.qi++; G.step = 0; Q.sound.play('whoosh'); return show('q'); }
         return show(GALLERY ? 'gallery' : 'result');
       }
@@ -415,6 +418,7 @@
   }
   function prev() {
     if (G.screen === 'q') {
+      if (PREVIEW) { if (G.step > 0) { G.step--; show('q'); } return; }
       if (G.qi > 0) { G.qi--; const q = curQ(); G.step = planFor(q).reveal; return show('q'); }
       return show(GALLERY ? 'gallery' : 'intro');
     }
@@ -774,7 +778,7 @@
       themes: Q.themeList().map((x) => ({ key: x.key, name: x.name }))
     };
   }
-  function broadcast() { bus.post(snapshot()); }
+  function broadcast() { if (!PREVIEW) bus.post(snapshot()); }
 
   /* ---------- 指令（鍵盤與主持人視窗共用） ---------- */
   function handle(cmd, arg) {
@@ -923,11 +927,44 @@
     });
   }
 
+  /* ---------- 預覽模式 ---------- */
+  // 套用題庫編輯頁還沒送出的修改（存在同一個瀏覽器），讓預覽看到最新的範圍與效果
+  function applyEditorDraft() {
+    let d = {};
+    try { d = JSON.parse(localStorage.getItem('chill-editor-draft-v2') || '{}') || {}; } catch (e) { return; }
+    const put = (o, x, keys) => keys.forEach((k) => { if (!(k in x)) return; if (x[k] == null) delete o[k]; else o[k] = x[k]; });
+    for (const key in Q.elements) Q.elements[key].forEach((el) => {
+      const x = d[el.id]; if (!x) return;
+      put(el, x, ['regions', 'plays', 'workEffect', 'personEffect', 'status']);
+      if (Array.isArray(el.plays) && !el.plays.length) el.plays = ['（全部關閉）'];
+      Q.bank[key] = Q.bank[key].filter((q) => q.element !== el.id).concat(Q.expandElement(el).map((q) => Object.assign({ level: 1, status: 'on' }, q)));
+    });
+    for (const key in Q.bank) Q.bank[key].forEach((q) => { const x = d[q.id]; if (x && !q.element) put(q, x, ['regions', 'focusBox', 'effects', 'effect', 'hints', 'level', 'question', 'answer', 'wrong', 'note']); });
+  }
+  function startPreview() {
+    applyEditorDraft();
+    Q.sound.config(Object.assign({}, settings.global.sound, { enabled: false }));
+    const id = PREVIEW.split(',')[0], key = Object.keys(Q.bank).find((k) => Q.bank[k].some((q) => q.id === id));
+    G.teams = TEAM_COLORS.slice(0, 4).map((color, i) => ({ name: `第 ${i + 1} 組`, color, score: 0 }));
+    if (!key) { screenEl.innerHTML = '<div class="ps-head"><h1>這一題目前沒有開啟</h1></div>'; return; }
+    G.set = Q.setFromIds(key, [id]);
+    const fx = new URLSearchParams(location.search).get('effect');
+    if (fx) { G.set.opts = G.set.opts || {}; G.set.opts[id] = Object.assign({}, G.set.opts[id], { effect: fx }); }
+    G.qi = 0; G.step = 0;
+    show('q');
+  }
+  window.addEventListener('message', (e) => {
+    if (!PREVIEW || !e.data || !e.data.chillPreview) return;
+    const a = e.data.chillPreview;
+    if (a === 'next') next(); else if (a === 'prev') prev(); else if (a === 'reset') { G.step = 0; show('q'); }
+  });
+
   /* ---------- 啟動 ---------- */
   Q.sound.config(settings.global.sound);
   Q.mediaVolume(settings.global.sound.enabled ? settings.global.sound.volume : 0);
   applyDisplay();
-  if (GALLERY) {
+  if (PREVIEW) startPreview();
+  else if (GALLERY) {
     G.teams = ['#FF6B6B', '#FFB443', '#3DD6C6', '#5B8CFF'].map((color, i) => ({ name: `第 ${i + 1} 組`, color, score: 0 }));
     Promise.all(mediaList().map(Q.preloadOne)).then(() => {});
     show('gallery');
