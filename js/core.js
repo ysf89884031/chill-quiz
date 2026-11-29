@@ -72,7 +72,7 @@
     set: { count: 10, optionCount: 4, mix: { 1: 50, 2: 30, 3: 20 }, excludeUsed: true, sortByLevel: true },
     sound: { enabled: true, volume: 0.7 },
     dual: { enabled: false },
-    display: { hints: true }
+    display: { hints: true, scorebar: 'hide' }
   };
   Q.THEME_SECTIONS = ['countdown', 'reveal', 'scoring', 'set'];   // 可依主題自訂的區塊
 

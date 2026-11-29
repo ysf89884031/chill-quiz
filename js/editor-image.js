@@ -4,16 +4,21 @@
   'use strict';
   const { $, esc } = ED;
   const HIDE = ['字幕', '作品名', '浮水印', '台標', '標誌'];
-  const KINDS = ['人物', '主體', ...HIDE];
+  const TEXT = '文字區';
+  const KINDS = ['人物', '主體', ...HIDE, TEXT];
   const FOCUS = '放大起點';
-  let it = null, st = null, boxes = [], sel = -1, preview = false, drag = null;
+  let it = null, st = null, boxes = [], sel = -1, preview = false, drag = null, ansMode = false;
+  // 答案圖（公布時換上的圖）：只編輯它的文字區 answerTextBox
+  const ansImage = () => { const q = it && it.raw, a = q && q.answer; return a && typeof a === 'object' && a.image && q.question && a.image !== q.question.image ? a.image : ''; };
 
   const fromState = () => {
+    if (ansMode) return st.answerTextBox ? [{ kind: TEXT, box: st.answerTextBox.slice() }] : [];
     const list = (st.regions || []).map((r) => ({ name: r.name || '', kind: r.kind, box: r.box.slice(), hide: r.hide || '' }));
     if (st.focusBox) list.push({ kind: FOCUS, box: st.focusBox.slice() });
     return list;
   };
   const toState = () => {
+    if (ansMode) { const t = boxes.find((b) => b.kind === TEXT); st.answerTextBox = t ? t.box.map((v) => Math.round(v)) : null; return; }
     st.regions = boxes.filter((b) => b.kind !== FOCUS).map((b) => {
       const r = {};
       if (b.name && b.kind === '人物') r.name = b.name;
@@ -28,11 +33,15 @@
   ED.panes.image = {
     open(item, state) {
       it = item; st = state; st.regions = ED.tidyRegions(st.regions);
+      if (!ansImage()) ansMode = false;
       boxes = fromState(); sel = -1;
-      $('#tools').innerHTML = `<button type="button" id="add">＋ 新增範圍</button><button type="button" id="pv">${preview ? '回到調整模式' : '預覽出題畫面'}</button>`;
+      const ai = ansImage();
+      $('#tools').innerHTML = `<button type="button" id="add">＋ 新增範圍</button><button type="button" id="pv">${preview ? '回到調整模式' : '預覽出題畫面'}</button>` +
+        (ai ? `<button type="button" id="ansmode" class="${ansMode ? 'primary' : ''}">${ansMode ? '← 回到題目圖' : '答案圖的文字區'}</button>` : '');
       $('#add').onclick = add; $('#pv').onclick = togglePv;
+      if (ai) $('#ansmode').onclick = () => { ansMode = !ansMode; ED.panes.image.open(it, st); };
       const st2 = $('#stage'); st2.className = 'stage center';
-      st2.innerHTML = `<div class="canvas${preview ? ' pv' : ''}" id="cv"><img src="${esc(it.file)}" alt="" draggable="false"></div>`;
+      st2.innerHTML = `${ansMode ? '<p class="tip" style="text-align:center">答案圖：公布答案時換上這張圖，答案會寫在「文字區」裡</p>' : ''}<div class="canvas${preview ? ' pv' : ''}" id="cv"><img src="${esc(ansMode ? ai : it.file)}" alt="" draggable="false"></div>`;
       const img = $('#cv img');
       const go = () => { fit(); draw(); };
       if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
@@ -47,7 +56,7 @@
     const k = Math.min((s.clientWidth - 40) / img.naturalWidth, (s.clientHeight - 40) / img.naturalHeight);
     img.style.width = Math.round(img.naturalWidth * k) + 'px'; img.style.height = Math.round(img.naturalHeight * k) + 'px';
   }
-  const colorOf = (k) => (k === '人物' ? 'var(--c-person)' : k === '主體' ? 'var(--c-subject)' : k === FOCUS ? 'var(--c-focus)' : 'var(--c-hide)');
+  const colorOf = (k) => (k === '人物' ? 'var(--c-person)' : k === '主體' ? 'var(--c-subject)' : k === FOCUS ? 'var(--c-focus)' : k === TEXT ? 'var(--c-text)' : 'var(--c-hide)');
   const label = (b) => (b.kind === '人物' ? (b.name ? `人物：${b.name}` : '人物') : HIDE.includes(b.kind) ? `${b.kind}（${b.hide === 'mosaic' ? '馬賽克' : '遮罩'}）` : b.kind);
 
   function draw() {
@@ -82,7 +91,7 @@
     let box = '';
     if (b) {
       const hide = HIDE.includes(b.kind);
-      const kinds = KINDS.concat(!it.element && (b.kind === FOCUS || !boxes.some((x) => x.kind === FOCUS)) ? [FOCUS] : []);
+      const kinds = ansMode ? [TEXT] : KINDS.concat(!it.element && (b.kind === FOCUS || !boxes.some((x) => x.kind === FOCUS)) ? [FOCUS] : []);
       box = `<h3>選取的範圍</h3>
         <div class="fld"><b>種類</b>${ED.choiceHTML('b-kind', kinds, b.kind)}</div>
         ${b.kind === '人物' ? `<div class="fld"><b>人物名稱</b>${ED.choiceHTML('b-name', names(b), b.name, '人物名稱')}</div>` : ''}
@@ -93,7 +102,7 @@
       box = `<h3>範圍（${boxes.length} 個）</h3>
         <p class="tip">拖曳框框移動，拉白色小方塊改大小。選取後方向鍵微調、Shift＋方向鍵改大小、Delete 刪除。</p>
         <div class="legend"><span style="--c:var(--c-person)">人物：猜人物從這裡開始拉遠</span><span style="--c:var(--c-subject)">主體：猜作品、猜招式的鏡頭範圍</span>
-        <span style="--c:var(--c-hide)">遮罩：字幕、作品名、標誌等，出題時蓋住</span><span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span></div><hr>`;
+        <span style="--c:var(--c-hide)">遮罩：字幕、作品名、標誌等，出題時蓋住</span><span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span><span style="--c:var(--c-text)">文字區：圖上留白處，題目和答案會寫在這裡</span></div><hr>`;
     }
     $('#side').innerHTML = box + '<div id="review"></div>' + ED.elementInfoHTML(it) + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>' + ED.aiHTML();
     ED.bindBasics($('#side'), st);
@@ -124,6 +133,7 @@
   function commit() { toState(); ED.changed(); draw(); syncNums(); }
   function del() { if (sel < 0) return; boxes.splice(sel, 1); sel = -1; commit(); side(); }
   function add() {
+    if (ansMode) { if (boxes.length) return; boxes.push({ name: '', kind: TEXT, box: [5, 20, 40, 60], hide: '' }); sel = 0; commit(); side(); return; }
     boxes.push({ name: '', kind: it.element ? '人物' : '標誌', box: [35, 35, 30, 30], hide: it.element ? '' : 'mosaic' });
     sel = boxes.length - 1; commit(); side();
   }

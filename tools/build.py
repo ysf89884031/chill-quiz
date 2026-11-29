@@ -120,6 +120,9 @@ def check_open(where, q):
     check_block(where, q.get('answer'), 'answer')
     if q.get('effect') not in (None,) + EFFECTS:
         errors.append(f'{where}：effect 只能是 {"、".join(EFFECTS)}')
+    tb = q.get('answerTextBox')
+    if tb is not None and not (isinstance(tb, list) and len(tb) == 4 and all(isinstance(v, (int, float)) and 0 <= v <= 100 for v in tb)):
+        errors.append(f'{where}：answerTextBox 要是 [左, 上, 寬, 高]，數字 0～100')
     es = q.get('effects')
     if es is not None and not (isinstance(es, list) and es and all(e in EFFECTS for e in es)):
         errors.append(f'{where}：effects 要是效果清單，例如 ["mosaic", "rotate"]，可用 {"、".join(EFFECTS)}')
@@ -144,7 +147,7 @@ ELEMENT_PLAYS = ['猜作品', '猜人物', '猜台詞', '台詞填空', '猜招�
 PLAY_LEVEL = {'猜作品': 1, '猜人物': 2, '猜台詞': 2, '台詞填空': 3, '猜招式': 2}
 ELEMENT_KEYS = {'id', 'domain', 'tags', 'image', 'regions', 'work', 'workNote', 'people', 'quote', 'move', 'plays', 'hideWork',
                 'personEffect', 'workEffect', 'levels', 'status', 'note'}
-REGION_KINDS = ['人物', '主體', '字幕', '作品名', '浮水印', '台標', '標誌']
+REGION_KINDS = ['人物', '主體', '字幕', '作品名', '浮水印', '台標', '標誌', '文字區']
 HIDE_KINDS = ['字幕', '作品名', '浮水印', '台標', '標誌']
 PUNCT = r'[，。！？、；：…—\s,.!?「」『』（）()]'
 
@@ -483,7 +486,7 @@ def build_inbox_index():
     out = []
     for p in sorted(glob.glob('inbox/**/*', recursive=True)):
         kind = INBOX_TYPES.get(os.path.splitext(p)[1].lower())
-        if not kind or not os.path.isfile(p):
+        if not kind or not os.path.isfile(p) or '/原圖/' in p.replace(os.sep, '/'):
             continue
         item = {'file': p.replace(os.sep, '/'), 'type': kind, 'size': os.path.getsize(p)}
         try:

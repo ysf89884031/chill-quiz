@@ -90,3 +90,4 @@ button.on { background: #000; border-color: var(--bad); color: var(--bad); }
   .t-num { font-size: 56px; }
 }
 .q-meta .play { color: var(--ice); border-color: var(--ice); font-weight: 700; }
+#btn-sb.on, #btn-scores.on { background: color-mix(in srgb, var(--ok) 22%, transparent); border-color: var(--ok); color: var(--ok); }

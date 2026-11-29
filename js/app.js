@@ -12,7 +12,7 @@
   let G = fresh();
   const saved = Q.load('game', null);
   let settings = Q.getSettings();
-  let blackout = false, hintsOn = true, scoresFull = false, overlay = null;
+  let blackout = false, hintsOn = true, scoresFull = false, overlay = null, sbForce = false;
   let updateReady = false, offline = { text: '檢查離線狀態中…', ok: false };
   const T = { total: 0, left: 0, running: false, done: false, last: 0, lastSec: null, raf: 0 };
 
@@ -460,11 +460,26 @@
     renderScorebar(h.team, -h.delta); flash(`已復原：${G.teams[h.team].name} ${h.delta > 0 ? '-' : '+'}${Math.abs(h.delta)}`);
     persist(); broadcast();
   }
+  // 主畫面計分板：設定「一律隱藏／有第二畫面時隱藏／一律顯示」，主持人畫面可以暫時叫出（C 鍵）
+  const sbVisible = () => {
+    if (sbForce) return true;
+    const m = settings.global.display.scorebar || 'hide';
+    return m === 'show' || (m === 'auto' && !dual());
+  };
+  function scoreToast(team, delta) {
+    const t = G.teams[team]; if (!t) return;
+    const el = document.createElement('div');
+    el.className = 'sb-toast'; el.style.setProperty('--c', t.color);
+    el.innerHTML = `<span class="sb-key">${team + 1}</span><b>${esc(t.name)}</b><i>${delta > 0 ? '+' : ''}${delta}</i>`;
+    $('#safe').appendChild(el); setTimeout(() => el.remove(), 2200);
+  }
   function renderScorebar(team, delta) {
     const bar = $('#scorebar');
-    const showIt = G.teams.length && ['q', 'intro', 'result', 'menu'].includes(G.screen);
+    const inScreen = G.teams.length && ['q', 'intro', 'result', 'menu'].includes(G.screen);
+    const showIt = inScreen && sbVisible();
+    stage.dataset.sb = showIt ? 'on' : 'off';
     bar.hidden = !showIt;
-    if (!showIt) return;
+    if (!showIt) { if (inScreen && team != null && delta) scoreToast(team, delta); renderScoresFull(); return; }
     bar.innerHTML = G.teams.map((t, i) => `
       <div class="sb-team${i === team ? ' bump' : ''}" style="--c:${t.color}">
         <span class="sb-key">${i + 1}</span><span class="sb-name">${esc(t.name)}</span><b class="sb-score">${t.score}</b>
@@ -573,7 +588,7 @@
     const on = hintsOn && settings.global.display.hints && !dual() && ['q', 'intro', 'result', 'ranking'].includes(G.screen);
     el.hidden = !on;
     if (!on) return;
-    let t = '→ 下一步　← 上一題　1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原　S 分數';
+    let t = '→ 下一步　← 上一題　1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原　C 計分板　S 排名';
     if (G.screen === 'q') t += '　T 倒數開始/結束　R 重新倒數　L 重播影音';
     t += '　Q 選單　H 隱藏提示';
     el.textContent = t;
@@ -632,7 +647,7 @@
       ['excludeUsed', 'bool', '優先排除用過的題目'], ['sortByLevel', 'bool', '由簡單到困難排列'], ['optionCount', 'num', '選擇題顯示幾個選項（錯誤選項不夠時全部顯示）', 2, 6]] },
     { sec: 'sound', title: '音效', global: true, fields: [['enabled', 'bool', '開啟音效'], ['volume', 'range', '音量', 0, 1]] },
     { sec: 'dual', title: '雙螢幕', global: true, fields: [['enabled', 'bool', '使用主持人視窗（按 P 開啟）']] },
-    { sec: 'display', title: '畫面', global: true, fields: [['hints', 'bool', '投影畫面顯示按鍵提示（雙螢幕時自動隱藏）']] }
+    { sec: 'display', title: '畫面', global: true, fields: [['hints', 'bool', '投影畫面顯示按鍵提示（雙螢幕時自動隱藏）'], ['scorebar', 'select', '主畫面計分板（主持人畫面可以隨時叫出）', [['hide', '一律隱藏'], ['auto', '有第二畫面時隱藏'], ['show', '一律顯示']]]] }
   ];
   const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
   const setPath = (o, p, v) => { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach((k) => { a[k] = a[k] || {}; a = a[k]; }); a[ks[ks.length - 1]] = v; };
@@ -693,7 +708,7 @@
     Q.sound.config(settings.global.sound);
     Q.mediaVolume(settings.global.sound.enabled ? settings.global.sound.volume : 0);
     if (sec === 'sound' && key === 'volume') Q.sound.play('plus');
-    renderHints(); broadcast();
+    renderHints(); renderScorebar(); broadcast();
   }
   function closeOverlay() {
     overlay = null; $('#overlay').hidden = true; $('#overlay').innerHTML = '';
@@ -774,7 +789,7 @@
     return {
       from: 'main', screen: G.screen, theme: t ? t.name : '', teams: G.teams, q: qInfo, next: nextInfo,
       timer: { on: !!T.total && G.screen === 'q', left: Math.ceil(T.left), total: T.total, running: T.running, done: T.done },
-      rank: { step: G.rankStep, n: G.teams.length }, blackout, display: disp, canUndo: G.history.length > 0,
+      rank: { step: G.rankStep, n: G.teams.length }, blackout, scorebar: sbVisible(), scoresFull, display: disp, canUndo: G.history.length > 0,
       themes: Q.themeList().map((x) => ({ key: x.key, name: x.name }))
     };
   }
@@ -789,7 +804,8 @@
     if (cmd === 'timer') return timerToggle();
     if (cmd === 'timerRestart') return timerRestart();
     if (cmd === 'blackout') { blackout = !blackout; $('#blackout').hidden = !blackout; return broadcast(); }
-    if (cmd === 'scores') { scoresFull = !scoresFull; renderScoresFull(); return; }
+    if (cmd === 'scores') { scoresFull = !scoresFull; renderScoresFull(); return broadcast(); }
+    if (cmd === 'scorebar') { sbForce = !sbForce; renderScorebar(); return broadcast(); }
     if (cmd === 'menu') { menuArmed = Date.now(); return toMenu(); }
     if (cmd === 'ranking') { G.rankStep = 0; return show('ranking'); }
     if (cmd === 'play') return startRound(arg);
@@ -813,6 +829,7 @@
     switch (k.toLowerCase()) {
       case 'z': return undo();
       case 's': return handle('scores');
+      case 'c': return handle('scorebar');
       case 't': return timerToggle();
       case 'r': return timerRestart();
       case 'b': case '.': return handle('blackout');
@@ -939,7 +956,7 @@
       if (Array.isArray(el.plays) && !el.plays.length) el.plays = ['（全部關閉）'];
       Q.bank[key] = Q.bank[key].filter((q) => q.element !== el.id).concat(Q.expandElement(el).map((q) => Object.assign({ level: 1, status: 'on' }, q)));
     });
-    for (const key in Q.bank) Q.bank[key].forEach((q) => { const x = d[q.id]; if (x && !q.element) put(q, x, ['regions', 'focusBox', 'effects', 'effect', 'hints', 'level', 'question', 'answer', 'wrong', 'note']); });
+    for (const key in Q.bank) Q.bank[key].forEach((q) => { const x = d[q.id]; if (x && !q.element) put(q, x, ['regions', 'focusBox', 'answerTextBox', 'effects', 'effect', 'hints', 'level', 'question', 'answer', 'wrong', 'note']); });
   }
   function startPreview() {
     applyEditorDraft();

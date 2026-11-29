@@ -36,6 +36,54 @@
     }
   }
 
+  // 圖片框依圖片比例放到最大；有換答案圖時，公布答案會換成答案圖的比例
+  const ratioOf = (src) => new Promise((res) => { if (!src) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = Q.url(src); });
+  function fitE(el, qsrc, asrc, tbox, abox, done) {
+    Promise.all([ratioOf(qsrc), ratioOf(asrc)]).then(([iq, ia]) => {
+      const st = el.querySelector('.e-stage'); if (!st) return;
+      const W = st.clientWidth, H = st.clientHeight;
+      const size = (im) => { if (!im || !W || !H) return null; const r = im.naturalWidth / im.naturalHeight; let w = W, h = W / r; if (h > H) { h = H; w = H * r; } return [Math.round(w), Math.round(h)]; };
+      el._szQ = size(iq); el._szA = size(ia);
+      // 文字區的底色決定字的顏色（淺底用深字）
+      const tone = (im, bx, node) => { if (im && bx && node) node.classList.add(lightAt(im, bx) ? 'on-light' : 'on-dark'); };
+      tone(iq, tbox, el.querySelector('.e-qbox'));
+      tone(ia || iq, abox, el.querySelector('.e-banner.in-box'));
+      sizeE(el, false);
+      done();
+      fitText(el.querySelector('.e-qbox'));
+    });
+  }
+  function sizeE(el, animate) {
+    const fr = el.querySelector('.e-frame'), sz = (el._rev && el._szA) || el._szQ; if (!fr || !sz) return;
+    fr.style.transition = animate ? '' : 'none';
+    fr.style.width = sz[0] + 'px'; fr.style.height = sz[1] + 'px';
+    if (el._rev) setTimeout(() => fitText(el.querySelector('.e-banner.in-box')), animate ? 750 : 0);
+  }
+  function lightAt(im, bx) {
+    try {
+      const c = document.createElement('canvas'); c.width = 24; c.height = 24;
+      const g = c.getContext('2d'), W = im.naturalWidth, H = im.naturalHeight;
+      g.drawImage(im, (bx[0] / 100) * W, (bx[1] / 100) * H, (bx[2] / 100) * W, (bx[3] / 100) * H, 0, 0, 24, 24);
+      const d = g.getImageData(0, 0, 24, 24).data; let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      return sum / (d.length / 4) > 150;
+    } catch (e) { return false; }
+  }
+  // 字放不下就縮小
+  function fitText(box) {
+    if (!box) return;
+    const b = box.querySelector('b'), sp = box.querySelector('span'); if (!b) return;
+    const shrink = () => {
+      b.style.fontSize = '';
+      let fs = parseFloat(getComputedStyle(b).fontSize), n = 0;
+      while ((box.scrollHeight > box.clientHeight + 1 || b.scrollWidth > box.clientWidth + 1) && fs > 22 && n++ < 40) { fs -= 3; b.style.fontSize = fs + 'px'; }
+      return fs;
+    };
+    if (sp) sp.style.display = '';
+    const base = parseFloat(getComputedStyle(b).fontSize);
+    if (shrink() < base * 0.6 && sp) { sp.style.display = 'none'; shrink(); } // 補充說明太擠就先拿掉，讓答案保持大字
+  }
+
   /* ---------- G：聽音 ---------- */
   function playAudio(el, q) {
     const b = Q.blk(q.question);
@@ -86,16 +134,22 @@
       if (t === 'E') {
         const eff = effectOf(q, ctx), swap = a.image && a.image !== b.image;
         el._eff = eff; el._ctx = ctx;
+        // 文字區：圖上留白的地方。題目圖有文字區 → 題目寫在圖上；答案寫在答案圖的 answerTextBox（沒有換圖時用題目圖的文字區）
+        // 鏡頭會放大移動時，題目字留在圖片上方（字不跟著鏡頭跑）
+        const tbox = ['zoom', 'pan'].includes(eff) ? null : ((q.regions || []).find((r) => r.kind === '文字區') || {}).box;
+        const abox = swap ? q.answerTextBox : ((q.regions || []).find((r) => r.kind === '文字區') || {}).box;
+        const pos = (bx) => `left:${bx[0]}%;top:${bx[1]}%;width:${bx[2]}%;height:${bx[3]}%`;
         el.innerHTML = `
-          <h2 class="q-text sm center">${esc(b.text || '')}</h2>
+          ${tbox ? '' : `<h2 class="q-text sm center e-q">${esc(b.text || '')}</h2>`}
           <div class="e-stage">
             <div class="e-frame fx-${eff}">
               ${Q.figHTML(b.image, q.regions, { mosaic: eff.includes('mosaic'), cls: eff === 'silhouette' ? 'fx-sil' : '' })}
               ${swap ? `<img class="e-ans" src="${esc(Q.url(a.image))}" alt="" draggable="false">` : ''}
-              <div class="e-banner${(a.text || '').length > 16 ? ' long' : ''}"><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+              ${tbox ? `<div class="e-qbox" style="${pos(tbox)}"><b>${esc(b.text || '')}</b></div>` : ''}
+              <div class="e-banner${abox ? ' in-box' : ''}${(a.text || '').length > 16 ? ' long' : ''}"${abox ? ` style="${pos(abox)}"` : ''}><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
             </div>
           </div>`;
-        Q.figMount(el.querySelector('.fig'), () => viewE(el, q, el._n || 0, false));
+        fitE(el, b.image, swap ? a.image : null, tbox, abox, () => Q.figMount(el.querySelector('.fig'), () => viewE(el, q, el._n || 0, false)));
         return;
       }
       if (t === 'G') {
@@ -137,7 +191,8 @@
       const first = prev == null;
       el.classList.toggle('revealed', revealed);
       if (t === 'E') {
-        el._n = n;
+        el._n = n; el._rev = revealed;
+        sizeE(el, !first);
         viewE(el, q, n, !first);
         Q.figReveal(el.querySelector('.fig'), revealed);
         el.querySelector('.e-frame').classList.toggle('show-ans', revealed);

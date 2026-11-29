@@ -22,7 +22,7 @@
     audio: [['年代', ['年代']], ['語言', ['語言／地區']], ['歌手', ['人物／角色']], ['作品', ['作品']], ['專輯', ['專輯']], ['其他', ['類型', '其他']]],
   };
   FIELDS.video = FIELDS.audio;
-  const EDIT_KEYS = ['remind', 'review', 'plays', 'workEffect', 'personEffect', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
+  const EDIT_KEYS = ['answerTextBox', 'remind', 'review', 'plays', 'workEffect', 'personEffect', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
 
   const ED = (window.ED = { $, esc, clone, store, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {}, recent: [] });
@@ -55,7 +55,7 @@
           if (Array.isArray(q.wrong) && q.wrong.every((w) => typeof w === 'string')) it.orig.wrong = q.wrong.slice();
           it.orig.note = q.note || '';
         }
-        if (tab === 'image') Object.assign(it.orig, { regions: ED.tidyRegions(q.regions), focusBox: q.focusBox || null, effects: q.effects || null });
+        if (tab === 'image') Object.assign(it.orig, { regions: ED.tidyRegions(q.regions), focusBox: q.focusBox || null, effects: q.effects || null, answerTextBox: q.answerTextBox || null });
         if (tab === 'audio' || tab === 'video') it.orig.segments = [{ start: +b.start || 0, end: b.end != null ? +b.end : null, play: q.play || '' }];
         ED.items.push(it);
       });
@@ -202,7 +202,7 @@
   function diffOf(it, st) {
     const a = norm(it, st), b = norm(it, it.orig), d = {};
     Object.keys(a).forEach((k) => { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) d[k] = a[k]; });
-    const NULLABLE = ['plays', 'effects', 'focusBox', 'workEffect', 'personEffect'];
+    const NULLABLE = ['answerTextBox', 'plays', 'effects', 'focusBox', 'workEffect', 'personEffect'];
     Object.keys(b).forEach((k) => { if (!(k in a) && k !== 'newTags') d[k] = Array.isArray(b[k]) && !NULLABLE.includes(k) ? [] : null; });
     return d;
   }

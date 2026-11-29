@@ -255,7 +255,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fig.revealed .fig-mask { opacity: 0; }
 
 /* E：看圖揭曉 */
-.e-stage { display: flex; justify-content: center; }
+.q-body { min-height: 0; }
+.q-body[data-tpl="E"] { gap: 18px; justify-content: flex-start; }
+.q-text.e-q { font-size: calc(48px * var(--fs)); flex: none; }
+.e-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.e-frame { transition: width .7s cubic-bezier(.3,.8,.3,1), height .7s cubic-bezier(.3,.8,.3,1); }
 .e-frame { position: relative; width: 1040px; height: 585px; border-radius: 28px; overflow: hidden; background: rgba(0,0,0,.35); border: 3px solid var(--t-line); }
 .e-img, .e-ans, .e-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .e-frame.cover .e-img, .e-ans.cover { object-fit: cover; }
@@ -273,6 +277,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .e-banner small { font-size: 22px; color: var(--t-ok); font-weight: 700; letter-spacing: .2em; }
 .e-banner b { font-size: calc(64px * var(--fs)); font-weight: 900; color: var(--t-text); }
 .e-banner span { font-size: calc(26px * var(--fs)); color: var(--t-muted); }
+/* 文字寫在圖片留白處 */
+.e-qbox { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px; overflow: hidden; pointer-events: none; }
+.e-qbox b { font-size: calc(60px * var(--fs)); font-weight: 900; line-height: 1.3; text-wrap: balance; word-break: keep-all; }
+.show-ans .e-qbox { opacity: 0; transition: opacity .4s; }
+.e-banner.in-box { bottom: auto; transform: none; width: auto; max-width: none; padding: 10px; background: none; border: 0; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; transition: opacity .6s ease .9s; }
+.e-frame.show-ans .e-banner.in-box { transform: none; }
+.e-banner.in-box b { font-size: calc(80px * var(--fs)); line-height: 1.2; text-wrap: balance; word-break: keep-all; }
+.on-light b { color: #1B1626; } .on-light small, .on-light span { color: #5B5470; }
+.on-dark b { color: #fff; text-shadow: 0 2px 16px rgba(0,0,0,.6); } .on-dark small, .on-dark span { color: #E6E1F5; }
+.e-banner.in-box.on-light small { color: #0B8A4C; }
+#stage[data-sb="off"] .f-media { height: 470px; }
 
 /* F：歌詞填空 */
 .lyric { margin: 0; text-align: center; font-size: calc(84px * var(--fs)); font-weight: 900; line-height: 1.75; letter-spacing: .04em; }
@@ -392,6 +407,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sb-delta.down { color: var(--t-bad); }
 @keyframes floatup { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-70px); } }
 
+/* 主畫面計分板隱藏時：畫面往下延伸；加分時短暫顯示提示 */
+#stage[data-sb="off"] .screen { bottom: 40px; }
+.sb-toast { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 10px 26px 10px 12px; border-radius: 18px; background: color-mix(in srgb, var(--t-bg1) 90%, transparent); border: 3px solid var(--c); box-shadow: 0 10px 50px -10px var(--c); z-index: 20; animation: toastIn 2.2s ease forwards; }
+.sb-toast b { font-size: 34px; font-weight: 900; }
+.sb-toast i { font-style: normal; font-family: var(--f-display); font-weight: 800; font-size: 46px; color: var(--c); }
+@keyframes toastIn { 0% { opacity: 0; transform: translate(-50%, 30px) scale(.9); } 12%, 80% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -10px); } }
 .hints { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 16px; color: var(--t-muted); opacity: .7; }
 .flash { position: absolute; top: 36px; left: 50%; transform: translateX(-50%); z-index: 30; font-size: 30px; font-weight: 700; padding: 14px 34px; border-radius: 999px; background: rgba(10,8,25,.88); border: 2px solid var(--t-line); animation: rise .3s ease both; }
 .scores-full { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(8,6,20,.72); backdrop-filter: blur(8px); }

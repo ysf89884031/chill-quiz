@@ -17,6 +17,7 @@
   function render() {
     $('#where').textContent = `${SCREEN[S.screen] || S.screen}${S.theme ? '｜' + S.theme : ''}${S.q ? `｜Q${pad(S.q.no)} / ${pad(S.q.total)}` : ''}`;
     $('#btn-black').classList.toggle('on', S.blackout);
+    $('#btn-sb').classList.toggle('on', !!S.scorebar); $('#btn-scores').classList.toggle('on', !!S.scoresFull);
     renderMain(); renderTimer(); renderTeams(); renderDisp();
     $('#undo').disabled = !S.canUndo;
     const next = document.querySelector('[data-cmd="next"]');
@@ -99,7 +100,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const map = { ArrowRight: 'next', PageDown: 'next', ' ': 'next', Enter: 'next', ArrowDown: 'next', ArrowLeft: 'prev', PageUp: 'prev', ArrowUp: 'prev' };
     if (map[e.key]) { e.preventDefault(); return send(map[e.key]); }
-    const k = { z: 'undo', s: 'scores', t: 'timer', r: 'timerRestart', b: 'blackout', '.': 'blackout', q: 'menu' }[e.key.toLowerCase()];
+    const k = { z: 'undo', s: 'scores', c: 'scorebar', t: 'timer', r: 'timerRestart', b: 'blackout', '.': 'blackout', q: 'menu' }[e.key.toLowerCase()];
     if (k) send(k);
   });
 })();
