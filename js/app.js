@@ -665,7 +665,7 @@
         <div class="ov-foot">
           <span class="muted">設定會自動儲存在這台電腦的瀏覽器</span>
           <button type="button" class="btn small ghost" data-act="display">投影調整</button>
-          <button type="button" class="btn small ghost" data-act="editor">範圍調整</button>
+          <button type="button" class="btn small ghost" data-act="editor">題庫編輯</button>
           <button type="button" class="btn small ghost" data-act="clearused">清除使用紀錄（${usedN} 題）</button>
           <button type="button" class="btn small ghost" data-act="resetset">全部恢復預設</button>
         </div>

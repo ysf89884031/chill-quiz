@@ -1,236 +1,233 @@
-/* CHILL 益智問答：範圍調整頁（editor.html）
-   讀取題庫裡有圖片的素材卡與題目，在圖上拖拉調整 regions 與 focusBox，
-   改完複製「修改結果」貼給 Claude 更新題庫。這一頁不會直接改到題庫檔案。 */
+/* CHILL 益智問答：題庫編輯頁（editor.html）核心
+   - 分頁：文字｜圖片｜聲音｜影片；每頁列出「新上傳」（inbox/index.json）與題庫中的題目
+   - 共用：標籤編輯、草稿暫存、複製修改結果
+   - 各分頁的編輯畫面：文字在這個檔案；圖片 js/editor-image.js；聲音、影片 js/editor-media.js
+   這一頁只讀取題庫、不會改到檔案。改完複製「修改結果」貼給 Claude 更新題庫。 */
 (function () {
   'use strict';
-  const HIDE = ['字幕', '作品名', '浮水印', '台標', '標誌'];
-  const KINDS = ['人物', '主體', ...HIDE];
-  const FOCUS = '放大起點';
-  const DRAFT = 'chill-editor-draft';
-  const $ = (s) => document.querySelector(s);
+  const $ = (s, r) => (r || document).querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const clone = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
+  const DRAFT = 'chill-editor-draft-v2';
 
-  // 讀題庫用的替身：只收集原始資料
-  const themes = {}, items = [];
+  const TABS = [['text', '文字'], ['image', '圖片'], ['audio', '聲音'], ['video', '影片']];
+  // 標籤欄位：[欄位名稱, 對應 tags.json 的分組]；不屬於任何欄位的標籤放在最後一欄「其他」
+  const FIELDS = {
+    text: [['知識主題', ['知識主題']], ['對象', ['對象']], ['場合', ['場合']], ['其他', ['類型', '其他']]],
+    image: [['作品', ['作品']], ['人物', ['人物／角色']], ['品牌', ['品牌']], ['年代', ['年代']], ['語言／地區', ['語言／地區']], ['其他', ['類型', '知識主題', '其他']]],
+    audio: [['年代', ['年代']], ['語言', ['語言／地區']], ['歌手', ['人物／角色']], ['作品', ['作品']], ['專輯', ['專輯']], ['其他', ['類型', '其他']]],
+  };
+  FIELDS.video = FIELDS.audio;
+  const EDIT_KEYS = ['answer', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
+
+  const ED = (window.ED = { $, esc, clone, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {} });
+
+  /* ---------- 讀取題庫 ---------- */
+  const blockOf = (b) => (b && typeof b === 'object' ? b : { text: b == null ? '' : String(b) });
+  const textOf = (b) => { b = blockOf(b); return b.text || ''; };
+  const mediaTab = (b) => (b.audio ? 'audio' : b.video ? 'video' : b.image ? 'image' : 'text');
   window.QUIZ = {
-    registerTheme(t) { themes[t.key] = t; },
+    registerTheme(t) { ED.themes[t.key] = t; },
     addElements(key, list) {
-      list.forEach((el) => el.image && items.push({ key, id: el.id, el: true, image: el.image, label: el.work || '',
-        people: (el.people || []).map((p) => p.name), regions: el.regions || [], focusBox: null }));
+      list.forEach((el) => {
+        if (!el.image) return;
+        ED.items.push({ uid: el.id, src: 'bank', tab: 'image', key, id: el.id, element: true, raw: el, file: el.image,
+          label: el.work || '', people: (el.people || []).map((p) => p.name),
+          orig: { tags: el.tags || [], status: el.status || 'on', regions: el.regions || [] } });
+      });
     },
     addQuestions(key, list) {
       list.forEach((q) => {
-        const b = q.question && typeof q.question === 'object' ? q.question : {};
-        if (!b.image) return;
-        const a = typeof q.answer === 'string' ? q.answer : (q.answer && q.answer.text) || '';
-        items.push({ key, id: q.id, el: false, image: b.image, label: a, people: [], regions: q.regions || [], focusBox: q.focusBox || null });
+        const b = blockOf(q.question), tab = q.type === 'fill' && !b.image ? 'text' : mediaTab(b);
+        const a = typeof q.answer === 'boolean' ? (q.answer ? '對' : '錯') : textOf(q.answer);
+        const it = { uid: q.id, src: 'bank', tab, key, id: q.id, raw: q, label: a || textOf(q.question).slice(0, 18), people: [],
+          file: b.image || b.audio || b.video || '', orig: { tags: q.tags || [], level: q.level || 1, status: q.status || 'on' } };
+        if (tab === 'image') Object.assign(it.orig, { regions: q.regions || [], focusBox: q.focusBox || null });
+        if (tab === 'audio' || tab === 'video') it.orig.segments = [{ start: +b.start || 0, end: b.end != null ? +b.end : null, play: q.play || '' }];
+        ED.items.push(it);
       });
     },
   };
-
   const load = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
-  const getDraft = () => { try { return JSON.parse(localStorage.getItem(DRAFT) || '{}'); } catch (e) { return {}; } };
-  const putDraft = () => { try { localStorage.setItem(DRAFT, JSON.stringify(draft)); } catch (e) { /* 無法暫存也能用 */ } };
+  const getJSON = (u) => fetch(u, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
-  // 一題的框：regions 加上（題目才有的）放大起點
-  const origBoxes = (it) => {
-    const list = clone(it.regions).map((r) => ({ name: r.name || '', kind: r.kind, box: r.box.slice(), hide: r.hide || '' }));
-    if (it.focusBox) list.push({ kind: FOCUS, box: it.focusBox.slice() });
-    return list;
-  };
-  const toData = (boxes) => {
-    const regions = boxes.filter((b) => b.kind !== FOCUS).map((b) => {
-      const r = {};
-      if (b.name && b.kind === '人物') r.name = b.name;
-      r.kind = b.kind; r.box = b.box.map((v) => Math.round(v));
-      if (HIDE.includes(b.kind) && b.hide === 'mosaic') r.hide = 'mosaic';
-      return r;
+  ED.start = async () => {
+    try {
+      const html = await (await fetch('index.html', { cache: 'no-store' })).text();
+      const block = (html.match(/CONTENT:START[\s\S]*?CONTENT:END/) || [''])[0];
+      for (const m of block.matchAll(/src="((?:themes|bank)\/[^"]+)"/g)) await load(m[1]);
+    } catch (e) { $('#stage').innerHTML = '<p class="tip">題庫讀取失敗，請確認網路後重新整理。</p>'; return; }
+    ED.tags = (await getJSON('bank/tags.json')) || ED.tags;
+    const inbox = (await getJSON('inbox/index.json')) || [];
+    inbox.forEach((f) => {
+      const name = f.file.split('/').pop();
+      ED.items.unshift({ uid: 'inbox:' + f.file, src: 'inbox', tab: f.type, key: '', id: '', file: f.file, info: f, label: name.replace(/\.[^.]+$/, ''), people: [],
+        orig: Object.assign({ answer: '', note: '', tags: [] }, f.type === 'image' ? { regions: [], focusBox: null } : { segments: [] }, f.type === 'video' ? { cover: null } : {}) });
     });
-    const f = boxes.find((b) => b.kind === FOCUS);
-    return { regions, focusBox: f ? f.box.map((v) => Math.round(v)) : null };
-  };
-  const sameAsOrig = (it, boxes) => {
-    const a = toData(boxes), b = toData(origBoxes(it));
-    return JSON.stringify(a) === JSON.stringify(b);
+    try { const saved = JSON.parse(localStorage.getItem(DRAFT) || '{}'); for (const k in saved) if (ED.items.some((x) => x.uid === k)) ED.draft[k] = saved[k]; } catch (e) { /* 沒有暫存 */ }
+    const firstTab = TABS.find(([t]) => ED.items.some((x) => x.tab === t && x.src === 'inbox')) || ['image'];
+    ED.tab = firstTab[0];
+    renderTabs(); renderList(); updateCopy();
+    const first = ED.items.find((x) => x.tab === ED.tab); if (first) ED.open(first.uid);
   };
 
-  let draft = {}, cur = null, boxes = [], sel = -1, preview = false;
-
+  /* ---------- 分頁與清單 ---------- */
+  function renderTabs() {
+    $('#tabs').innerHTML = TABS.map(([t, n]) => {
+      const all = ED.items.filter((x) => x.tab === t), nw = all.filter((x) => x.src === 'inbox').length;
+      return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${all.length}${nw ? `・新 ${nw}` : ''}</em></button>`;
+    }).join('');
+  }
+  $('#tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tab]'); if (!b) return;
+    ED.tab = b.dataset.tab; renderTabs(); renderList();
+    const first = ED.items.find((x) => x.tab === ED.tab);
+    if (first) ED.open(first.uid); else { ED.close(); $('#stage').innerHTML = '<p class="tip">這個分頁目前沒有內容。上傳檔案到 inbox 後，跟 Claude 說「上傳好了」就會出現在這裡。</p>'; }
+  });
   function renderList() {
-    const groups = {};
-    items.forEach((it) => (groups[it.key] = groups[it.key] || []).push(it));
-    const order = Object.keys(groups).sort((a, b) => ((themes[a] || {}).order || 99) - ((themes[b] || {}).order || 99));
-    $('#list').innerHTML = `<h1>範圍調整</h1><p>點一題開始調整。黃點表示有修改。改完按上方「複製修改結果」，貼給 Claude。</p>` +
-      order.map((k) => `<div class="grp">${esc((themes[k] || {}).name || k)}</div>` + groups[k].map((it) =>
-        `<button type="button" class="item${cur === it ? ' on' : ''}${draft[it.id] ? ' changed' : ''}" data-id="${esc(it.id)}"><i></i><small>${esc(it.id)}</small><span>${esc(it.label)}</span></button>`).join('')).join('');
-    const n = Object.keys(draft).length;
-    $('#copy').textContent = `複製修改結果（${n} 題）`;
+    const list = ED.items.filter((x) => x.tab === ED.tab);
+    const nw = list.filter((x) => x.src === 'inbox'), groups = {};
+    list.filter((x) => x.src === 'bank').forEach((x) => (groups[x.key] = groups[x.key] || []).push(x));
+    const row = (it) => `<button type="button" class="item${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}" data-uid="${esc(it.uid)}"><i></i>${it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}<span>${esc((ED.draft[it.uid] && ED.draft[it.uid].answer) || it.label)}</span></button>`;
+    const order = Object.keys(groups).sort((a, b) => ((ED.themes[a] || {}).order || 99) - ((ED.themes[b] || {}).order || 99));
+    $('#list').innerHTML = (nw.length ? `<div class="grp new">新上傳（${nw.length}）</div>` + nw.map(row).join('') : '') +
+      order.map((k) => `<div class="grp">${esc((ED.themes[k] || {}).name || k)}</div>` + groups[k].map(row).join('')).join('') +
+      (list.length ? '' : '<p class="empty">目前沒有內容</p>');
   }
+  $('#list').addEventListener('click', (e) => { const b = e.target.closest('.item'); if (b) ED.open(b.dataset.uid); });
 
-  function open(id) {
-    cur = items.find((x) => x.id === id); if (!cur) return;
-    boxes = draft[id] ? clone(draft[id]) : origBoxes(cur);
-    sel = -1;
-    $('#title').textContent = `${cur.id}　${cur.label}`;
-    ['#add', '#pv', '#revert'].forEach((s) => ($(s).disabled = false));
-    $('#stage').innerHTML = `<div class="canvas${preview ? ' pv' : ''}" id="cv"><img src="${esc(cur.image)}" alt="" draggable="false"></div>`;
-    const img = $('#cv img');
-    const go = () => { fit(); drawBoxes(); };
-    if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
-    renderList(); renderInsp();
-  }
-
-  // 圖片放大到可用空間（小圖也放大，方便拖拉）
-  function fit() {
-    const img = $('#cv img'), st = $('#stage'); if (!img || !img.naturalWidth) return;
-    const aw = st.clientWidth - 40, ah = st.clientHeight - 40;
-    const k = Math.min(aw / img.naturalWidth, ah / img.naturalHeight);
-    img.style.width = Math.round(img.naturalWidth * k) + 'px'; img.style.height = Math.round(img.naturalHeight * k) + 'px';
-  }
-  const colorOf = (k) => (k === '人物' ? 'var(--c-person)' : k === '主體' ? 'var(--c-subject)' : k === FOCUS ? 'var(--c-focus)' : 'var(--c-hide)');
-  function boxLabel(b) {
-    if (b.kind === '人物') return b.name ? `人物：${b.name}` : '人物';
-    if (HIDE.includes(b.kind)) return `${b.kind}（${b.hide === 'mosaic' ? '馬賽克' : '遮罩'}）`;
-    return b.kind;
-  }
-  function drawBoxes() {
-    const cv = $('#cv'); if (!cv) return;
-    cv.querySelectorAll('.box').forEach((n) => n.remove());
-    boxes.forEach((b, i) => {
-      const [x, y, w, h] = b.box;
-      const d = document.createElement('div');
-      const hide = HIDE.includes(b.kind);
-      d.className = `box${i === sel ? ' sel' : ''}${y < 8 ? ' low' : ''}${b.kind === FOCUS ? ' focus' : ''}${hide ? ` hide ${b.hide === 'mosaic' ? 'mosaic' : 'mask'}` : ''}`;
-      d.dataset.i = i; d.dataset.kind = b.kind;
-      d.style.cssText = `--c:${colorOf(b.kind)};left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
-      d.innerHTML = `<b>${esc(boxLabel(b))}</b>${hide && b.hide === 'mosaic' ? '<canvas></canvas>' : ''}` +
-        ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map((p) => `<span class="h ${p}" data-h="${p}"></span>`).join('');
-      cv.appendChild(d);
-    });
-    if (preview) drawMosaic();
-  }
-  function drawMosaic() {
-    const img = $('#cv img'), nw = img.naturalWidth, nh = img.naturalHeight;
-    $('#cv').querySelectorAll('.box.mosaic').forEach((d) => {
-      const b = boxes[+d.dataset.i], [x, y, w, h] = b.box, c = d.querySelector('canvas');
-      c.width = Math.max(4, d.clientWidth); c.height = Math.max(4, d.clientHeight);
-      const block = Math.max(10, c.height / 3), tw = Math.max(1, Math.round(c.width / block)), th = Math.max(1, Math.round(c.height / block));
-      const off = document.createElement('canvas'); off.width = tw; off.height = th;
-      off.getContext('2d').drawImage(img, (x / 100) * nw, (y / 100) * nh, (w / 100) * nw, (h / 100) * nh, 0, 0, tw, th);
-      const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(off, 0, 0, tw, th, 0, 0, c.width, c.height);
-    });
-  }
-
-  function renderInsp() {
-    const el = $('#insp');
-    if (!cur) { el.innerHTML = ''; return; }
-    if (sel < 0 || !boxes[sel]) {
-      el.innerHTML = `<h3>這題的範圍（${boxes.length} 個）</h3><p class="tip">點圖上的框框來調整，或按「＋ 新增範圍」。${cur.el ? '' : '品牌題可以新增「放大起點」。'}</p>`;
-      return;
-    }
-    const b = boxes[sel], hide = HIDE.includes(b.kind);
-    const kinds = KINDS.concat(!cur.el && (b.kind === FOCUS || !boxes.some((x) => x.kind === FOCUS)) ? [FOCUS] : []);
-    el.innerHTML = `<h3>選取的範圍</h3>
-      <label>種類 <select id="f-kind">${kinds.map((k) => `<option ${k === b.kind ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
-      ${b.kind === '人物' ? `<label>人物名稱 <input id="f-name" list="dl-people" value="${esc(b.name)}"></label><datalist id="dl-people">${cur.people.map((p) => `<option value="${esc(p)}">`).join('')}</datalist>` : ''}
-      ${hide ? `<label>蓋法 <select id="f-hide"><option value="" ${b.hide !== 'mosaic' ? 'selected' : ''}>遮罩</option><option value="mosaic" ${b.hide === 'mosaic' ? 'selected' : ''}>馬賽克</option></select></label>` : ''}
-      <div class="nums">${['左', '上', '寬', '高'].map((t, j) => `<label>${t} <input type="number" min="0" max="100" data-n="${j}" value="${Math.round(b.box[j])}"></label>`).join('')}</div>
-      <button type="button" id="f-del">刪除這個範圍</button>`;
-    $('#f-kind').onchange = (e) => { b.kind = e.target.value; if (!HIDE.includes(b.kind)) b.hide = ''; changed(); renderInsp(); };
-    if ($('#f-name')) $('#f-name').oninput = (e) => { b.name = e.target.value.trim(); changed(false); };
-    if ($('#f-hide')) $('#f-hide').onchange = (e) => { b.hide = e.target.value; changed(); };
-    el.querySelectorAll('[data-n]').forEach((inp) => (inp.oninput = () => { const v = parseFloat(inp.value); if (isNaN(v)) return; b.box[+inp.dataset.n] = v; clampBox(b.box); changed(false); }));
-    $('#f-del').onclick = del;
-  }
-  function syncNums() {
-    if (sel < 0) return;
-    document.querySelectorAll('#insp [data-n]').forEach((inp) => { if (document.activeElement !== inp) inp.value = Math.round(boxes[sel].box[+inp.dataset.n]); });
-  }
-
-  function clampBox(bx) {
-    bx[2] = Math.min(100, Math.max(2, bx[2])); bx[3] = Math.min(100, Math.max(2, bx[3]));
-    bx[0] = Math.min(100 - bx[2], Math.max(0, bx[0])); bx[1] = Math.min(100 - bx[3], Math.max(0, bx[1]));
-  }
-  function changed(redraw = true) {
-    if (sameAsOrig(cur, boxes)) delete draft[cur.id]; else draft[cur.id] = clone(boxes);
-    putDraft();
-    if (redraw) drawBoxes(); else { drawBoxes(); syncNums(); }
+  /* ---------- 開啟、修改、草稿 ---------- */
+  ED.close = () => { if (ED.cur && ED.panes[ED.cur.tab] && ED.panes[ED.cur.tab].leave) ED.panes[ED.cur.tab].leave(); ED.cur = null; ED.state = null; };
+  ED.open = (uid) => {
+    const it = ED.items.find((x) => x.uid === uid); if (!it) return;
+    ED.close();
+    ED.cur = it;
+    ED.state = Object.assign(clone(it.orig), clone(ED.draft[uid] || {}));
     renderList();
-  }
-  function del() { if (sel < 0) return; boxes.splice(sel, 1); sel = -1; changed(); renderInsp(); }
+    const title = it.src === 'inbox' ? `新上傳：${it.file.replace(/^inbox\//, '')}` : `${it.id}　${it.label}`;
+    $('#bar').innerHTML = `<h2>${esc(title)}</h2><span id="tools" style="display:contents"></span><button type="button" id="revert">還原這項</button>`;
+    $('#revert').onclick = () => { delete ED.draft[uid]; saveDraft(); ED.open(uid); };
+    $('#stage').className = 'stage';
+    (ED.panes[it.tab] || ED.panes.text).open(it, ED.state);
+  };
+  const norm = (it, st) => {
+    const o = {};
+    EDIT_KEYS.forEach((k) => {
+      if (!(k in st)) return;
+      const v = st[k];
+      if (v == null || v === '' || (Array.isArray(v) && !v.length && !(k in it.orig))) return;
+      if (k === 'newTags') { const n = {}; Object.keys(v).sort().forEach((f) => { const t = v[f].filter((x) => (st.tags || []).includes(x)); if (t.length) n[f] = t; }); if (Object.keys(n).length) o[k] = n; return; }
+      o[k] = v;
+    });
+    return o;
+  };
+  // 有改動時呼叫：比較原始值，更新草稿與清單
+  ED.changed = () => {
+    const it = ED.cur; if (!it) return;
+    const a = norm(it, ED.state), b = norm(it, it.orig);
+    const diff = {};
+    Object.keys(a).forEach((k) => { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) diff[k] = a[k]; });
+    Object.keys(b).forEach((k) => { if (!(k in a) && k !== 'newTags') diff[k] = Array.isArray(b[k]) ? [] : null; });
+    if (Object.keys(diff).length) ED.draft[it.uid] = diff; else delete ED.draft[it.uid];
+    saveDraft(); renderList(); updateCopy();
+  };
+  function saveDraft() { try { localStorage.setItem(DRAFT, JSON.stringify(ED.draft)); } catch (e) { /* 無法暫存也能用 */ } }
+  function updateCopy() { $('#copy').textContent = `複製修改結果（${Object.keys(ED.draft).length} 項）`; }
 
-  // 拖曳：移動或調整大小
-  let drag = null;
-  document.addEventListener('pointerdown', (e) => {
-    const cv = $('#cv'); if (!cv || preview) return;
-    const d = e.target.closest('.box');
-    if (!d) { if (e.target.closest('#cv')) { sel = -1; drawBoxes(); renderInsp(); } return; }
-    const i = +d.dataset.i; sel = i;
-    const r = cv.getBoundingClientRect();
-    drag = { i, h: e.target.dataset.h || '', x: e.clientX, y: e.clientY, w: r.width, hgt: r.height, box: boxes[i].box.slice() };
-    e.preventDefault(); drawBoxes(); renderInsp();
-  });
-  document.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const dx = ((e.clientX - drag.x) / drag.w) * 100, dy = ((e.clientY - drag.y) / drag.hgt) * 100;
-    let [x, y, w, h] = drag.box;
-    const H = drag.h;
-    if (!H) { x += dx; y += dy; }
-    else {
-      if (H.includes('w')) { const nx = Math.min(x + w - 2, Math.max(0, x + dx)); w += x - nx; x = nx; }
-      if (H.includes('e')) w = Math.min(100 - x, Math.max(2, w + dx));
-      if (H.includes('n')) { const ny = Math.min(y + h - 2, Math.max(0, y + dy)); h += y - ny; y = ny; }
-      if (H.includes('s')) h = Math.min(100 - y, Math.max(2, h + dy));
+  /* ---------- 共用：答案與標籤 ---------- */
+  ED.tagGroupOf = (tag) => { for (const g in ED.tags.groups) if (ED.tags.groups[g].includes(tag)) return g; return ''; };
+  ED.allTags = () => new Set(Object.values(ED.tags.groups).flat());
+  // 側欄的基本資料：新上傳要填答案；題庫中的題目可改難度與停用
+  ED.basicsHTML = (it, st) => {
+    if (it.src === 'inbox') {
+      const ph = { image: '例如：神隱少女／荻野千尋', audio: '例如：周杰倫〈稻香〉', video: '例如：少林足球' }[it.tab] || '';
+      const info = it.info || {};
+      const meta = [info.width ? `${info.width}×${info.height}` : '', info.duration ? ED.fmt(info.duration) : '', info.size ? `${(info.size / 1048576).toFixed(1)} MB` : ''].filter(Boolean).join('・');
+      return `<h3>這是什麼（答案）</h3><input id="f-ans" placeholder="${esc(ph)}" value="${esc(st.answer)}">
+        <label class="col"><span class="tip">補充說明（選填）</span><textarea id="f-note" rows="2">${esc(st.note)}</textarea></label>
+        ${meta ? `<p class="tip">檔案：${esc(meta)}</p>` : ''}`;
     }
-    const bx = [x, y, w, h]; clampBox(bx);
-    boxes[drag.i].box = bx;
-    const d = $(`#cv .box[data-i="${drag.i}"]`);
-    if (d) Object.assign(d.style, { left: bx[0] + '%', top: bx[1] + '%', width: bx[2] + '%', height: bx[3] + '%' });
-    syncNums();
-  });
-  document.addEventListener('pointerup', () => {
-    if (!drag) return;
-    boxes[drag.i].box = boxes[drag.i].box.map((v) => Math.round(v));
-    drag = null; changed();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (!cur || sel < 0 || e.target.matches('input, select, textarea')) return;
-    const b = boxes[sel].box, k = e.key;
-    const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
-    if (mv) { e.preventDefault(); if (e.shiftKey) { b[2] += mv[0]; b[3] += mv[1]; } else { b[0] += mv[0]; b[1] += mv[1]; } clampBox(b); changed(false); }
-    else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); del(); }
-    else if (k === 'Escape') { sel = -1; drawBoxes(); renderInsp(); }
-  });
-
-  $('#add').onclick = () => {
-    if (!cur) return;
-    boxes.push({ name: '', kind: cur.el ? '人物' : '標誌', box: [35, 35, 30, 30], hide: cur.el ? '' : 'mosaic' });
-    sel = boxes.length - 1; changed(); renderInsp();
+    return `<label class="row">難度 <select id="f-level">${[1, 2, 3].map((l) => `<option value="${l}" ${+st.level === l ? 'selected' : ''}>${['', '簡單', '中等', '困難'][l]}</option>`).join('')}</select></label>
+      <label class="row">使用 <select id="f-status"><option value="on" ${st.status !== 'off' ? 'selected' : ''}>使用中</option><option value="off" ${st.status === 'off' ? 'selected' : ''}>暫停使用</option></select></label>`;
   };
-  $('#pv').onclick = () => {
-    preview = !preview; sel = -1;
-    $('#pv').textContent = preview ? '回到調整模式' : '預覽出題畫面';
-    const cv = $('#cv'); if (cv) cv.classList.toggle('pv', preview);
-    drawBoxes(); renderInsp();
+  ED.bindBasics = (root, st) => {
+    const on = (id, ev, fn) => { const n = $(id, root); if (n) n.addEventListener(ev, fn); };
+    on('#f-ans', 'input', (e) => { st.answer = e.target.value.trim(); ED.changed(); });
+    on('#f-note', 'input', (e) => { st.note = e.target.value.trim(); ED.changed(); });
+    on('#f-level', 'change', (e) => { st.level = +e.target.value; ED.changed(); });
+    on('#f-status', 'change', (e) => { st.status = e.target.value; ED.changed(); });
   };
-  $('#revert').onclick = () => { if (!cur) return; delete draft[cur.id]; putDraft(); open(cur.id); };
-  $('#list').addEventListener('click', (e) => { const b = e.target.closest('.item'); if (b) open(b.dataset.id); });
+  // 標籤編輯：依欄位列出已選與建議，可以輸入新標籤
+  ED.tagEditor = (root, tab, st) => {
+    const fields = FIELDS[tab] || FIELDS.text;
+    st.tags = st.tags || []; st.newTags = st.newTags || {};
+    const alias = (t) => ED.tags.aliases[t] || t;
+    const fieldOf = (t) => {
+      for (const f in st.newTags) if (st.newTags[f].includes(t)) return f;
+      const g = ED.tagGroupOf(t);
+      const f = fields.find(([, gs]) => gs.includes(g));
+      return f ? f[0] : fields[fields.length - 1][0];
+    };
+    const draw = () => {
+      const all = ED.allTags();
+      root.innerHTML = `<h3>標籤</h3>` + fields.map(([name, gs]) => {
+        const sel = st.tags.filter((t) => fieldOf(t) === name);
+        const sugg = gs.flatMap((g) => ED.tags.groups[g] || []).filter((t) => !st.tags.includes(t));
+        return `<div class="tf"><b>${esc(name)}</b>
+          <div class="chips">${sel.map((t) => `<button type="button" class="chip on${all.has(t) ? '' : ' newtag'}" data-rm="${esc(t)}">${esc(t)}</button>`).join('') || '<span class="tip">（未選）</span>'}</div>
+          ${sugg.length ? `<div class="chips sugg">${sugg.map((t) => `<button type="button" class="chip" data-add="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}
+          <div class="addtag"><input data-f="${esc(name)}" placeholder="新增${esc(name)}，按 Enter"><button type="button" class="small" data-new="${esc(name)}">加入</button></div></div>`;
+      }).join('') + (tab === 'audio' ? '<p class="tip">空耳、倒放這類玩法，請在分割片段的「玩法」選擇。</p>' : '');
+    };
+    const addNew = (field, input) => {
+      let v = input.value.trim().replace(/\s+/g, ''); if (!v) return;
+      if (!v.startsWith('#')) v = '#' + v;
+      v = alias(v);
+      if (!st.tags.includes(v)) st.tags.push(v);
+      if (!ED.allTags().has(v)) { st.newTags[field] = (st.newTags[field] || []).filter((x) => x !== v).concat(v); }
+      ED.changed(); draw();
+    };
+    root.onclick = (e) => {
+      const a = e.target.closest('[data-add]'), r = e.target.closest('[data-rm]'), n = e.target.closest('[data-new]');
+      if (a) { st.tags.push(a.dataset.add); ED.changed(); draw(); }
+      else if (r) { st.tags = st.tags.filter((t) => t !== r.dataset.rm); for (const f in st.newTags) st.newTags[f] = st.newTags[f].filter((t) => t !== r.dataset.rm); ED.changed(); draw(); }
+      else if (n) addNew(n.dataset.new, $(`input[data-f="${n.dataset.new}"]`, root));
+    };
+    root.onkeydown = (e) => { if (e.key === 'Enter' && e.target.dataset.f) { e.preventDefault(); addNew(e.target.dataset.f, e.target); } };
+    draw();
+  };
+  ED.fmt = (t) => { t = Math.max(0, +t || 0); const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`; };
 
+  /* ---------- 文字分頁 ---------- */
+  ED.panes.text = {
+    open(it, st) {
+      const q = it.raw, wrong = (q.wrong || []).map(textOf).filter(Boolean);
+      $('#stage').innerHTML = `<div class="tq">
+        <div class="meta">${esc((ED.themes[it.key] || {}).name || '')}・${esc(q.play || '')}・${esc(q.domain || '')}</div>
+        ${q.title ? `<div class="meta">${esc(q.title)}</div>` : ''}
+        <div class="q">${esc(textOf(q.question))}</div>
+        <div class="a">答案：${esc(it.label)}</div>
+        ${wrong.length ? `<div class="w">錯誤選項：${wrong.map(esc).join('、')}</div>` : ''}
+        ${q.note ? `<div class="w">補充：${esc(q.note)}</div>` : ''}</div>`;
+      $('#side').innerHTML = `${ED.basicsHTML(it, st)}<hr><div id="tags"></div>`;
+      ED.bindBasics($('#side'), st);
+      ED.tagEditor($('#tags'), 'text', st);
+    },
+  };
+
+  /* ---------- 複製修改結果 ---------- */
   function resultText() {
-    const ids = Object.keys(draft);
-    if (!ids.length) return '';
-    return `【範圍調整】共 ${ids.length} 題\n` + ids.map((id) => {
-      const it = items.find((x) => x.id === id), d = toData(draft[id]), o = { id, regions: d.regions };
-      if (!it.el) o.focusBox = d.focusBox;
-      return JSON.stringify(o);
+    const keys = Object.keys(ED.draft); if (!keys.length) return '';
+    return `【編輯結果】共 ${keys.length} 項\n` + keys.map((uid) => {
+      const it = ED.items.find((x) => x.uid === uid), d = ED.draft[uid];
+      const head = it.src === 'inbox' ? { file: it.file, type: it.tab } : { id: it.id };
+      if (it.src === 'inbox') { const full = norm(it, Object.assign(clone(it.orig), d)); return JSON.stringify(Object.assign(head, full)); }
+      return JSON.stringify(Object.assign(head, d));
     }).join('\n');
   }
   $('#copy').onclick = async () => {
     const t = resultText();
-    $('#out').value = t || '還沒有修改任何題目。';
-    $('#msg').textContent = '';
-    $('#modal').hidden = false;
+    $('#out').value = t || '還沒有修改任何項目。'; $('#msg').textContent = ''; $('#modal').hidden = false;
     if (!t) return;
     try { await navigator.clipboard.writeText(t); $('#msg').textContent = '✓ 已複製'; }
     catch (e) { $('#out').select(); try { document.execCommand('copy'); $('#msg').textContent = '✓ 已複製'; } catch (e2) { $('#msg').textContent = '請按「全選」後 Ctrl＋C'; } }
@@ -241,19 +238,7 @@
     const b = e.target;
     if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = '再按一次確認清除'; return; }
     delete b.dataset.armed; b.textContent = '清除所有修改';
-    draft = {}; putDraft(); $('#modal').hidden = true;
-    if (cur) open(cur.id); else renderList();
+    ED.draft = {}; saveDraft(); updateCopy(); $('#modal').hidden = true;
+    if (ED.cur) ED.open(ED.cur.uid); else renderList();
   };
-  window.addEventListener('resize', () => { fit(); if (preview) drawMosaic(); });
-
-  // 從 index.html 找出題庫與主題檔，依序載入
-  fetch('index.html').then((r) => r.text()).then(async (html) => {
-    const block = (html.match(/CONTENT:START[\s\S]*?CONTENT:END/) || [''])[0];
-    const srcs = [...block.matchAll(/src="((?:themes|bank)\/[^"]+)"/g)].map((m) => m[1]);
-    for (const s of srcs) await load(s);
-    const saved = getDraft();
-    items.forEach((it) => { if (saved[it.id] && !sameAsOrig(it, saved[it.id])) draft[it.id] = saved[it.id]; });
-    renderList();
-    if (items[0]) open(items[0].id);
-  }).catch(() => { $('#stage').innerHTML = '<p class="empty">題庫讀取失敗，請確認網路後重新整理。</p>'; });
 })();

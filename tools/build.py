@@ -9,6 +9,7 @@
 每次修改題庫、主題或程式後都要執行一次，再 commit。
 """
 import glob
+import subprocess
 import hashlib
 import json
 import os
@@ -466,6 +467,35 @@ def build_version(themes, banks):
     return version, counts
 
 
+INBOX_TYPES = {'.jpg': 'image', '.jpeg': 'image', '.png': 'image', '.webp': 'image', '.gif': 'image',
+               '.mp3': 'audio', '.m4a': 'audio', '.wav': 'audio', '.ogg': 'audio', '.aac': 'audio',
+               '.mp4': 'video', '.webm': 'video', '.mov': 'video', '.m4v': 'video'}
+
+
+def build_inbox_index():
+    """inbox/index.json：列出還沒做成題目的檔案，給範圍調整頁（editor.html）的「新上傳」使用"""
+    out = []
+    for p in sorted(glob.glob('inbox/**/*', recursive=True)):
+        kind = INBOX_TYPES.get(os.path.splitext(p)[1].lower())
+        if not kind or not os.path.isfile(p):
+            continue
+        item = {'file': p.replace(os.sep, '/'), 'type': kind, 'size': os.path.getsize(p)}
+        try:
+            if kind == 'image':
+                from PIL import Image
+                with Image.open(p) as im:
+                    item['width'], item['height'] = im.size
+            else:
+                r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p],
+                                   capture_output=True, text=True, timeout=30)
+                item['duration'] = round(float(r.stdout.strip()), 2)
+        except Exception:
+            pass
+        out.append(item)
+    write('inbox/index.json', json.dumps(out, ensure_ascii=False, indent=1) + '\n')
+    return len(out)
+
+
 def main():
     args = sys.argv[1:]
     themes, banks = load_all()
@@ -486,6 +516,8 @@ def main():
             build_fonts()
         except Exception as e:      # 沒有網路時保留舊字型
             print(f'注意：字型更新失敗（{e}），沿用現有字型。新加入的字可能會用系統字型顯示。')
+    n = build_inbox_index()
+    print(f'inbox：{n} 個待處理檔案')
     version, counts = build_version(themes, banks)
     print(f'版本：{version}　題數：{counts}')
 

@@ -1,0 +1,167 @@
+/* 題庫編輯頁：圖片分頁
+   在圖上拖拉調整素材卡的 regions 與題目的 focusBox（放大起點），並可預覽出題時被蓋住的樣子。 */
+(function () {
+  'use strict';
+  const { $, esc } = ED;
+  const HIDE = ['字幕', '作品名', '浮水印', '台標', '標誌'];
+  const KINDS = ['人物', '主體', ...HIDE];
+  const FOCUS = '放大起點';
+  let it = null, st = null, boxes = [], sel = -1, preview = false, drag = null;
+
+  const fromState = () => {
+    const list = (st.regions || []).map((r) => ({ name: r.name || '', kind: r.kind, box: r.box.slice(), hide: r.hide || '' }));
+    if (st.focusBox) list.push({ kind: FOCUS, box: st.focusBox.slice() });
+    return list;
+  };
+  const toState = () => {
+    st.regions = boxes.filter((b) => b.kind !== FOCUS).map((b) => {
+      const r = {};
+      if (b.name && b.kind === '人物') r.name = b.name;
+      r.kind = b.kind; r.box = b.box.map((v) => Math.round(v));
+      if (HIDE.includes(b.kind) && b.hide === 'mosaic') r.hide = 'mosaic';
+      return r;
+    });
+    const f = boxes.find((b) => b.kind === FOCUS);
+    st.focusBox = f ? f.box.map((v) => Math.round(v)) : null;
+  };
+  // 原始資料的 hide: "mask" 是預設值，比較時一律省略
+  const tidy = (rs) => (rs || []).map((r) => { const o = Object.assign({}, r); if (o.hide === 'mask') delete o.hide; return o; });
+
+  ED.panes.image = {
+    open(item, state) {
+      it = item; st = state; st.regions = tidy(st.regions); it.orig.regions = tidy(it.orig.regions);
+      boxes = fromState(); sel = -1;
+      $('#tools').innerHTML = `<button type="button" id="add">＋ 新增範圍</button><button type="button" id="pv">${preview ? '回到調整模式' : '預覽出題畫面'}</button>`;
+      $('#add').onclick = add; $('#pv').onclick = togglePv;
+      const st2 = $('#stage'); st2.className = 'stage center';
+      st2.innerHTML = `<div class="canvas${preview ? ' pv' : ''}" id="cv"><img src="${esc(it.file)}" alt="" draggable="false"></div>`;
+      const img = $('#cv img');
+      const go = () => { fit(); draw(); };
+      if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
+      img.addEventListener('error', () => { st2.innerHTML = '<p class="tip">圖片讀取失敗</p>'; }, { once: true });
+      side();
+    },
+    leave() { it = null; drag = null; },
+  };
+
+  function fit() {
+    const img = $('#cv img'), s = $('#stage'); if (!img || !img.naturalWidth) return;
+    const k = Math.min((s.clientWidth - 40) / img.naturalWidth, (s.clientHeight - 40) / img.naturalHeight);
+    img.style.width = Math.round(img.naturalWidth * k) + 'px'; img.style.height = Math.round(img.naturalHeight * k) + 'px';
+  }
+  const colorOf = (k) => (k === '人物' ? 'var(--c-person)' : k === '主體' ? 'var(--c-subject)' : k === FOCUS ? 'var(--c-focus)' : 'var(--c-hide)');
+  const label = (b) => (b.kind === '人物' ? (b.name ? `人物：${b.name}` : '人物') : HIDE.includes(b.kind) ? `${b.kind}（${b.hide === 'mosaic' ? '馬賽克' : '遮罩'}）` : b.kind);
+
+  function draw() {
+    const cv = $('#cv'); if (!cv) return;
+    cv.querySelectorAll('.box').forEach((n) => n.remove());
+    boxes.forEach((b, i) => {
+      const [x, y, w, h] = b.box, hide = HIDE.includes(b.kind), d = document.createElement('div');
+      d.className = `box${i === sel ? ' sel' : ''}${y < 8 ? ' low' : ''}${b.kind === FOCUS ? ' focus' : ''}${hide ? ` hide ${b.hide === 'mosaic' ? 'mosaic' : 'mask'}` : ''}`;
+      d.dataset.i = i; d.dataset.kind = b.kind;
+      d.style.cssText = `--c:${colorOf(b.kind)};left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
+      d.innerHTML = `<b>${esc(label(b))}</b>${hide && b.hide === 'mosaic' ? '<canvas></canvas>' : ''}` +
+        ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map((p) => `<span class="h ${p}" data-h="${p}"></span>`).join('');
+      cv.appendChild(d);
+    });
+    if (preview) mosaic();
+  }
+  function mosaic() {
+    const img = $('#cv img'), nw = img.naturalWidth, nh = img.naturalHeight;
+    $('#cv').querySelectorAll('.box.mosaic').forEach((d) => {
+      const [x, y, w, h] = boxes[+d.dataset.i].box, c = d.querySelector('canvas');
+      c.width = Math.max(4, d.clientWidth); c.height = Math.max(4, d.clientHeight);
+      const block = Math.max(10, c.height / 3), tw = Math.max(1, Math.round(c.width / block)), th = Math.max(1, Math.round(c.height / block));
+      const off = document.createElement('canvas'); off.width = tw; off.height = th;
+      off.getContext('2d').drawImage(img, (x / 100) * nw, (y / 100) * nh, (w / 100) * nw, (h / 100) * nh, 0, 0, tw, th);
+      const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(off, 0, 0, tw, th, 0, 0, c.width, c.height);
+    });
+  }
+
+  // 側欄：選取的範圍、答案、標籤
+  function side() {
+    const b = boxes[sel];
+    let box = '';
+    if (b) {
+      const hide = HIDE.includes(b.kind);
+      const kinds = KINDS.concat(!it.element && (b.kind === FOCUS || !boxes.some((x) => x.kind === FOCUS)) ? [FOCUS] : []);
+      box = `<h3>選取的範圍</h3>
+        <label class="row">種類 <select id="b-kind">${kinds.map((k) => `<option ${k === b.kind ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
+        ${b.kind === '人物' ? `<label class="row">人物名稱 <input id="b-name" list="dl-people" value="${esc(b.name)}"></label><datalist id="dl-people">${it.people.map((p) => `<option value="${esc(p)}">`).join('')}</datalist>` : ''}
+        ${hide ? `<label class="row">蓋法 <select id="b-hide"><option value="" ${b.hide !== 'mosaic' ? 'selected' : ''}>遮罩</option><option value="mosaic" ${b.hide === 'mosaic' ? 'selected' : ''}>馬賽克</option></select></label>` : ''}
+        <div class="nums">${['左', '上', '寬', '高'].map((t, j) => `<label>${t} <input type="number" min="0" max="100" data-n="${j}" value="${Math.round(b.box[j])}"></label>`).join('')}</div>
+        <button type="button" id="b-del">刪除這個範圍</button><hr>`;
+    } else {
+      box = `<h3>範圍（${boxes.length} 個）</h3>
+        <p class="tip">拖曳框框移動，拉白色小方塊改大小。選取後方向鍵微調、Shift＋方向鍵改大小、Delete 刪除。</p>
+        <div class="legend"><span style="--c:var(--c-person)">人物：猜人物從這裡開始拉遠</span><span style="--c:var(--c-subject)">主體：猜作品、猜招式的鏡頭範圍</span>
+        <span style="--c:var(--c-hide)">遮罩：字幕、作品名、標誌等，出題時蓋住</span><span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span></div><hr>`;
+    }
+    $('#side').innerHTML = box + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>';
+    ED.bindBasics($('#side'), st);
+    ED.tagEditor($('#tags'), 'image', st);
+    if (!b) return;
+    $('#b-kind').onchange = (e) => { b.kind = e.target.value; if (!HIDE.includes(b.kind)) b.hide = ''; commit(); side(); };
+    if ($('#b-name')) $('#b-name').oninput = (e) => { b.name = e.target.value.trim(); commit(); };
+    if ($('#b-hide')) $('#b-hide').onchange = (e) => { b.hide = e.target.value; commit(); };
+    $('#side').querySelectorAll('[data-n]').forEach((inp) => (inp.oninput = () => { const v = parseFloat(inp.value); if (isNaN(v)) return; b.box[+inp.dataset.n] = v; clamp(b.box); commit(); }));
+    $('#b-del').onclick = del;
+  }
+  function syncNums() {
+    if (sel < 0) return;
+    $('#side').querySelectorAll('[data-n]').forEach((inp) => { if (document.activeElement !== inp) inp.value = Math.round(boxes[sel].box[+inp.dataset.n]); });
+  }
+  function clamp(bx) {
+    bx[2] = Math.min(100, Math.max(2, bx[2])); bx[3] = Math.min(100, Math.max(2, bx[3]));
+    bx[0] = Math.min(100 - bx[2], Math.max(0, bx[0])); bx[1] = Math.min(100 - bx[3], Math.max(0, bx[1]));
+  }
+  function commit() { toState(); ED.changed(); draw(); syncNums(); }
+  function del() { if (sel < 0) return; boxes.splice(sel, 1); sel = -1; commit(); side(); }
+  function add() {
+    boxes.push({ name: '', kind: it.element ? '人物' : '標誌', box: [35, 35, 30, 30], hide: it.element ? '' : 'mosaic' });
+    sel = boxes.length - 1; commit(); side();
+  }
+  function togglePv() {
+    preview = !preview; sel = -1;
+    $('#pv').textContent = preview ? '回到調整模式' : '預覽出題畫面';
+    $('#cv').classList.toggle('pv', preview); draw(); side();
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    const cv = $('#cv'); if (!it || !cv || preview || !cv.contains(e.target)) return;
+    const d = e.target.closest('.box');
+    if (!d) { if (sel >= 0) { sel = -1; draw(); side(); } return; }
+    const i = +d.dataset.i, r = cv.getBoundingClientRect(), was = sel;
+    sel = i;
+    drag = { i, h: e.target.dataset.h || '', x: e.clientX, y: e.clientY, w: r.width, hg: r.height, box: boxes[i].box.slice() };
+    e.preventDefault(); draw(); if (was !== i) side();
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = ((e.clientX - drag.x) / drag.w) * 100, dy = ((e.clientY - drag.y) / drag.hg) * 100;
+    let [x, y, w, h] = drag.box; const H = drag.h;
+    if (!H) { x += dx; y += dy; } else {
+      if (H.includes('w')) { const nx = Math.min(x + w - 2, Math.max(0, x + dx)); w += x - nx; x = nx; }
+      if (H.includes('e')) w = Math.min(100 - x, Math.max(2, w + dx));
+      if (H.includes('n')) { const ny = Math.min(y + h - 2, Math.max(0, y + dy)); h += y - ny; y = ny; }
+      if (H.includes('s')) h = Math.min(100 - y, Math.max(2, h + dy));
+    }
+    const bx = [x, y, w, h]; clamp(bx); boxes[drag.i].box = bx;
+    const d = $(`#cv .box[data-i="${drag.i}"]`);
+    if (d) Object.assign(d.style, { left: bx[0] + '%', top: bx[1] + '%', width: bx[2] + '%', height: bx[3] + '%' });
+    syncNums();
+  });
+  document.addEventListener('pointerup', () => {
+    if (!drag) return;
+    boxes[drag.i].box = boxes[drag.i].box.map((v) => Math.round(v)); drag = null; commit();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!it || sel < 0 || e.target.matches('input, select, textarea')) return;
+    const b = boxes[sel].box;
+    const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (mv) { e.preventDefault(); if (e.shiftKey) { b[2] += mv[0]; b[3] += mv[1]; } else { b[0] += mv[0]; b[1] += mv[1]; } clamp(b); commit(); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); del(); }
+    else if (e.key === 'Escape') { sel = -1; draw(); side(); }
+  });
+  window.addEventListener('resize', () => { if (it) { fit(); if (preview) mosaic(); } });
+})();

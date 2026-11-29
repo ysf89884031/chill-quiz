@@ -3,41 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>範圍調整｜CHILL 益智問答</title>
+<title>題庫編輯｜CHILL 益智問答</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/fonts.css">
 <style>
   :root {
     --bg: #14121F; --panel: #1E1B2E; --line: #3A3552; --text: #F3F0FF; --muted: #A9A3C4; --accent: #A993FF;
-    --c-person: #4FC3F7; --c-subject: #7CFFB2; --c-hide: #FF7D8C; --c-focus: #FFD84D;
+    --c-person: #4FC3F7; --c-subject: #7CFFB2; --c-hide: #FF7D8C; --c-focus: #FFD84D; --c-new: #FFB27A;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: "Noto Sans TC", system-ui, sans-serif; font-size: 15px; }
-  button, select, input { font: inherit; color: inherit; }
+  button, select, input, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 7px 14px; }
   button:hover { border-color: var(--accent); }
   button.primary { background: var(--accent); color: #14121F; border-color: var(--accent); font-weight: 700; }
+  button.small { padding: 3px 9px; font-size: 13px; }
   button:disabled { opacity: .4; cursor: default; }
-  select, input { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
-  .app { display: grid; grid-template-columns: 280px 1fr 280px; height: 100vh; }
+  select, input, textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+  .app { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+  .top { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .top h1 { font-size: 18px; margin: 0 16px 0 0; }
+  .tabs { display: flex; gap: 4px; }
+  .tabs button { border-radius: 999px; padding: 6px 18px; }
+  .tabs button.on { background: var(--accent); color: #14121F; border-color: var(--accent); font-weight: 700; }
+  .tabs button em { font-style: normal; font-size: 12px; opacity: .75; margin-left: 4px; }
+  .top .sp { flex: 1; }
+  .body { display: grid; grid-template-columns: 270px 1fr 340px; min-height: 0; }
   aside, .side { background: var(--panel); overflow: auto; }
-  aside { border-right: 1px solid var(--line); }
+  aside { border-right: 1px solid var(--line); padding-bottom: 20px; }
   .side { border-left: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-  aside h1 { font-size: 20px; margin: 16px 16px 4px; }
-  aside p { margin: 0 16px 12px; color: var(--muted); font-size: 13px; line-height: 1.6; }
   .grp { margin: 14px 16px 6px; font-size: 13px; color: var(--accent); font-weight: 700; }
-  .item { display: flex; gap: 8px; align-items: center; width: 100%; border: 0; border-radius: 0; text-align: left; padding: 8px 16px; }
+  .grp.new { color: var(--c-new); }
+  .item { display: flex; gap: 8px; align-items: center; width: 100%; border: 0; border-radius: 0; text-align: left; padding: 7px 16px; }
   .item:hover { background: rgba(255,255,255,.05); }
   .item.on { background: rgba(169,147,255,.18); }
   .item small { color: var(--muted); font-size: 12px; white-space: nowrap; }
   .item span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .item i { width: 8px; height: 8px; border-radius: 50%; background: var(--c-focus); visibility: hidden; flex: none; }
   .item.changed i { visibility: visible; }
-  main { display: flex; flex-direction: column; min-width: 0; }
-  .bar { display: flex; gap: 8px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  .bar h2 { margin: 0 12px 0 0; font-size: 18px; }
-  .bar .sp { flex: 1; }
-  .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: hidden; }
+  .item span.nb { flex: none; font-size: 11px; background: var(--c-new); color: #14121F; border-radius: 4px; padding: 0 5px; font-weight: 700; }
+  .empty { color: var(--muted); padding: 0 16px; }
+  main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .bar { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; min-height: 54px; }
+  .bar h2 { margin: 0 12px 0 0; font-size: 17px; }
+  .stage { flex: 1; min-height: 0; overflow: auto; padding: 20px; }
+  .stage.center { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .side h3 { margin: 0; font-size: 15px; color: var(--accent); }
+  .side label.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .side label.row select, .side label.row input { width: 170px; }
+  .side label.col { display: grid; gap: 4px; }
+  .tip { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 0; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; }
+
+  /* 標籤 */
+  .tf { display: grid; gap: 6px; }
+  .tf > b { font-size: 13px; color: var(--muted); font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { font-size: 13px; border-radius: 999px; padding: 2px 10px; border: 1px solid var(--line); background: transparent; }
+  .chip.on { background: var(--accent); color: #14121F; border-color: var(--accent); }
+  .chip.on::after { content: " ×"; }
+  .chip.newtag { border-style: dashed; border-color: var(--c-new); }
+  .sugg { max-height: 86px; overflow: auto; }
+  .sugg .chip { opacity: .75; }
+  .sugg .chip:hover { opacity: 1; }
+  .addtag { display: flex; gap: 6px; }
+  .addtag input { flex: 1; min-width: 0; }
+
+  /* 文字 */
+  .tq { max-width: 860px; margin: 0 auto; display: grid; gap: 18px; }
+  .tq .q { font-size: 30px; font-weight: 700; line-height: 1.5; }
+  .tq .a { font-size: 22px; color: var(--c-subject); }
+  .tq .w { color: var(--muted); }
+  .tq .meta { color: var(--muted); font-size: 14px; }
+
+  /* 圖片 */
   .canvas { position: relative; display: inline-block; overflow: hidden; user-select: none; touch-action: none; }
   .canvas img { display: block; }
   .box { position: absolute; border: 3px solid var(--c); cursor: move; }
@@ -57,48 +96,56 @@
   .pv .box.hide.mask::after { content: attr(data-kind); color: var(--accent); font-weight: 900; letter-spacing: .2em; }
   .pv .box canvas { display: none; }
   .pv .box.hide.mosaic canvas { display: block; width: 100%; height: 100%; }
-  .side h3 { margin: 0; font-size: 15px; color: var(--accent); }
-  .side label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .side label select, .side label input { width: 150px; }
   .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .nums label input { width: 70px; }
-  .tip { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 0; }
+  .nums label { display: flex; align-items: center; gap: 6px; }
+  .nums input { width: 70px; }
   .legend { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
   .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border: 3px solid var(--c); margin-right: 8px; vertical-align: -2px; }
-  .empty { color: var(--muted); }
+
+  /* 聲音、影片 */
+  .media { display: grid; gap: 14px; max-width: 1100px; margin: 0 auto; }
+  .media video { width: 100%; max-height: 46vh; background: #000; border-radius: 8px; }
+  .tl { position: relative; height: 130px; background: #0E0C17; border: 1px solid var(--line); border-radius: 8px; cursor: crosshair; user-select: none; touch-action: none; }
+  .tl canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .seg { position: absolute; top: 0; bottom: 0; background: rgba(169,147,255,.22); border: 2px solid var(--accent); border-radius: 4px; cursor: grab; }
+  .seg.sel { background: rgba(255,216,77,.25); border-color: var(--c-focus); }
+  .seg b { position: absolute; left: 4px; top: 2px; font-size: 12px; color: var(--text); pointer-events: none; }
+  .ph { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; pointer-events: none; }
+  .cov { position: absolute; top: -2px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 10px solid var(--c-new); transform: translateX(-7px); pointer-events: none; }
+  .tlbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--muted); }
+  .tlbar .time { font-variant-numeric: tabular-nums; color: var(--text); min-width: 140px; }
+  .segs { display: grid; gap: 8px; }
+  .srow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .srow.sel { border-color: var(--c-focus); }
+  .srow b { min-width: 52px; }
+  .srow .t { font-variant-numeric: tabular-nums; min-width: 150px; }
+  .srow input { width: 62px; }
+  .srow select { width: 130px; }
+
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 50; }
   .modal[hidden] { display: none; }
   .modal > div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; width: min(760px, 92vw); display: grid; gap: 12px; }
   .modal h3 { margin: 0; }
-  .modal textarea { width: 100%; height: 300px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 13px/1.5 ui-monospace, monospace; }
+  .modal textarea { width: 100%; height: 300px; font: 13px/1.5 ui-monospace, monospace; }
   .modal .row { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
   .modal .row .msg { flex: 1; color: var(--c-subject); }
 </style>
 </head>
 <body>
 <div class="app">
-  <aside id="list"><h1>範圍調整</h1><p>點一題開始調整。黃點表示有修改。改完按右上角「複製修改結果」，貼給 Claude。</p></aside>
-  <main>
-    <div class="bar">
-      <h2 id="title">請從左邊選一題</h2>
-      <button type="button" id="add" disabled>＋ 新增範圍</button>
-      <button type="button" id="pv" disabled>預覽出題畫面</button>
-      <button type="button" id="revert" disabled>還原這題</button>
-      <span class="sp"></span>
-      <button type="button" class="primary" id="copy">複製修改結果（0 題）</button>
-    </div>
-    <div class="stage" id="stage"><p class="empty">左邊列出所有有圖片的題目</p></div>
-  </main>
-  <div class="side" id="side">
-    <h3>使用方式</h3>
-    <p class="tip">拖曳框框移動位置，拉白色小方塊改大小。選取框框後，方向鍵可以微調，Shift＋方向鍵可以改大小，Delete 刪除。</p>
-    <div class="legend">
-      <span style="--c:var(--c-person)">人物：猜人物從這裡開始拉遠</span>
-      <span style="--c:var(--c-subject)">主體：猜作品、猜招式的鏡頭範圍</span>
-      <span style="--c:var(--c-hide)">遮罩：字幕、作品名、標誌等，出題時蓋住</span>
-      <span style="--c:var(--c-focus)">放大起點：品牌題放大時一開始看的地方</span>
-    </div>
-    <div id="insp"></div>
+  <header class="top">
+    <h1>題庫編輯</h1>
+    <nav class="tabs" id="tabs"></nav>
+    <span class="sp"></span>
+    <button type="button" class="primary" id="copy">複製修改結果（0 項）</button>
+  </header>
+  <div class="body">
+    <aside id="list"></aside>
+    <main>
+      <div class="bar" id="bar"><h2>請從左邊選一項</h2></div>
+      <div class="stage" id="stage"><p class="tip">左邊上方「新上傳」是 inbox 裡還沒做成題目的檔案；下方是題庫中的題目。</p></div>
+    </main>
+    <div class="side" id="side"></div>
   </div>
 </div>
 <div class="modal" id="modal" hidden><div>
@@ -108,5 +155,8 @@
   <div class="row"><span class="msg" id="msg"></span><button type="button" id="selall">全選</button><button type="button" id="clearall">清除所有修改</button><button type="button" class="primary" id="close">關閉</button></div>
 </div></div>
 <script src="js/editor.js"></script>
+<script src="js/editor-image.js"></script>
+<script src="js/editor-media.js"></script>
+<script>ED.start();</script>
 </body>
 </html>

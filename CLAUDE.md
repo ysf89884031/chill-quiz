@@ -29,9 +29,14 @@
 - 題目要有正確答案、不要有爭議；有時效性的題目（例如「現任」）在 `note` 註明時間點。
 - 同一個主題的題目語氣、長度、難度分布要一致；題目文字不放樣式。
 
-## 範圍調整頁
-- `editor.html`（`js/editor.js`）：在圖上拖拉調整素材卡的 `regions` 與題目的 `focusBox`；從設定畫面的「範圍調整」按鈕開啟。
-- 使用者貼回的「【範圍調整】」每行是一題的 JSON（id、regions，品牌題另有 focusBox），照內容取代題庫中該題的欄位，再跑 build.py。
+## 題庫編輯頁
+- `editor.html`（`js/editor.js` 核心與文字分頁、`js/editor-image.js` 圖片、`js/editor-media.js` 聲音與影片）；從設定畫面的「範圍調整」按鈕開啟。
+- 分頁：文字｜圖片｜聲音｜影片。左側「新上傳」來自 `inbox/index.json`（build.py 產生），所以使用者上傳到 inbox 後要先跑 build.py 並推送，編輯頁才看得到。
+- 使用者貼回「【編輯結果】」或舊版「【範圍調整】」，每行一項 JSON：
+  - 有 `id`：題庫中的題目，只列出改動的欄位（tags、level、status、regions、focusBox、segments），照內容取代。
+  - 有 `file`：inbox 的新檔案，含 type、answer、note、tags、regions／focusBox（圖片）、segments（聲音／影片，每段 start、end、play，一段一題）、cover（影片預覽圖秒數）。依內容新增題目；要放哪個主題、缺什麼資料用選項卡片詢問。
+  - `newTags` 是使用者新打的標籤與所在欄位（專輯、歌手…），加進 `bank/tags.json` 對應分組（歌手→人物／角色、語言→語言／地區）。
+- 聲音、影片片段用 `python3 -I tools/cut.py <原始檔> <開始> <結束> <輸出檔>` 剪成短檔（前後各留 1 秒），把最後一行印出的 start／end 填進題目；原始檔留在 inbox。
 
 ## 題型與版型
 - 題型（怎麼答）：choice、truefalse、open、fill；版型（怎麼呈現）A～I，見 `docs/題庫格式.md`。
