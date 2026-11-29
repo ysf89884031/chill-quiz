@@ -338,8 +338,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .g-eq i { width: 16px; height: 24px; border-radius: 8px; background: linear-gradient(var(--t-ice), var(--t-accent)); opacity: .5; }
 .playing .g-eq i { opacity: 1; animation: eq .9s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -73ms); }
 @keyframes eq { 0% { height: 20px; } 50% { height: 170px; } 100% { height: 60px; } }
-.g-status { position: absolute; margin: 0; transform: translateY(150px); font-size: 26px; color: var(--t-muted); }
-.g-stage { position: relative; }
+.g-status { position: absolute; margin: 0; left: 0; right: 0; bottom: 0; text-align: center; font-size: 26px; color: var(--t-muted); }
+.g-stage { position: relative; padding-bottom: 52px; }
 .g-ans { width: 1300px; max-width: 100%; height: 240px; margin: 0 auto; border-radius: 30px; background: color-mix(in srgb, var(--t-ok) 16%, var(--t-bg1)); border: 3px solid var(--t-ok); opacity: 0; transform: translateY(30px) scale(.96); transition: opacity .5s, transform .6s cubic-bezier(.3,1.5,.5,1); }
 .revealed .g-ans { opacity: 1; transform: none; }
 .ans-card .ans-media img { object-fit: cover; }

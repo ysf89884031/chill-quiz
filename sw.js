@@ -1,10 +1,25 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.11.29-516925';
+const VERSION = '2026.11.29-ca63dd';
 const ASSETS = [
   "./",
   "js/version.js",
+  "assets/audio/ksong/s01-1.mp3",
+  "assets/audio/ksong/s01-2.mp3",
+  "assets/audio/ksong/s01-3.mp3",
+  "assets/audio/ksong/s02-1.mp3",
+  "assets/audio/ksong/s02-2.mp3",
+  "assets/audio/ksong/s03-1.mp3",
+  "assets/audio/ksong/s03-2.mp3",
+  "assets/audio/ksong/s03-3.mp3",
+  "assets/audio/ksong/s04-1.mp3",
+  "assets/audio/ksong/s04-2.mp3",
+  "assets/audio/ksong/s04-3.mp3",
+  "assets/audio/ksong/s05-1.mp3",
+  "assets/audio/ksong/s05-2.mp3",
+  "assets/audio/ksong/s06-1.mp3",
+  "assets/audio/ksong/s06-2.mp3",
   "assets/fonts/display-800-0.woff2",
   "assets/fonts/tc-500-0.woff2",
   "assets/fonts/tc-500-1.woff2",
@@ -89,6 +104,7 @@ const ASSETS = [
   "assets/img/who/who-002.jpg",
   "bank/brand.js",
   "bank/cold.js",
+  "bank/ksong.js",
   "bank/pic.js",
   "bank/tags.json",
   "bank/who.js",
@@ -135,6 +151,7 @@ const ASSETS = [
   "templates.html",
   "themes/brand.js",
   "themes/cold.js",
+  "themes/ksong.js",
   "themes/pic.js",
   "themes/who.js"
 ];

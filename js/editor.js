@@ -72,10 +72,13 @@
     } catch (e) { $('#stage').innerHTML = '<p class="tip">題庫讀取失敗，請確認網路後重新整理。</p>'; return; }
     ED.tags = (await getJSON('bank/tags.json')) || ED.tags;
     const inbox = (await getJSON('inbox/index.json')) || [];
+    // 已經做成題目的歌曲（bank/songs.json）：預先填好答案、標籤、片段，標成「已出題」
+    const songs = ((await getJSON('bank/songs.json')) || {}).items || {};
     inbox.forEach((f) => {
-      const name = f.file.split('/').pop();
-      ED.items.unshift({ uid: 'inbox:' + f.file, src: 'inbox', tab: f.type, key: '', id: '', file: f.file, info: f, label: name.replace(/\.[^.]+$/, ''), people: [],
-        orig: Object.assign({ answer: '', note: '', tags: [] }, f.type === 'image' ? { regions: [], focusBox: null } : { segments: [] }, f.type === 'video' ? { cover: null } : {}) });
+      const name = f.file.split('/').pop(), done = songs[f.file];
+      const orig = Object.assign({ answer: '', note: '', tags: [] }, f.type === 'image' ? { regions: [], focusBox: null } : { segments: [] }, f.type === 'video' ? { cover: null } : {});
+      if (done) Object.assign(orig, { answer: done.answer || '', tags: (done.tags || []).slice(), segments: JSON.parse(JSON.stringify(done.segments || [])) });
+      ED.items.unshift({ uid: 'inbox:' + f.file, src: 'inbox', tab: f.type, key: '', id: '', file: f.file, info: f, done: done ? done.questions || [] : null, label: name.replace(/\.[^.]+$/, ''), people: [], orig });
     });
     // AI 補齊的建議（bank/suggest.json），等使用者審核
     ED.reminders = (((await getJSON('bank/reminders.json')) || {}).items) || [];
@@ -121,7 +124,7 @@
     const row = (it, sub) => {
       const st = ED.stateOf(it), on = st.status !== 'off';
       const sw = it.src === 'bank' ? `<span class="sw${on ? ' on' : ''}" data-sw title="${on ? '使用中，點一下暫停' : '暫停中，點一下啟用'}"></span>` : '';
-      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}<span>${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span></button>`;
+      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.done ? '<span class="nb done">已出題</span>' : it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}<span>${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span></button>`;
     };
     // 同主題（同作品、同品牌）的題目收在一起
     const bySubject = (arr) => {
@@ -174,7 +177,7 @@
     ED.cur = it;
     ED.state = Object.assign(clone(it.orig), clone(ED.draft[uid] || {}));
     renderList();
-    const title = it.src === 'inbox' ? `新上傳：${it.file.replace(/^inbox\//, '')}` : `${it.id}　${it.label}`;
+    const title = it.done ? `已出題：${it.file.replace(/^inbox\//, '')}（${it.done.length} 題）` : it.src === 'inbox' ? `新上傳：${it.file.replace(/^inbox\//, '')}` : `${it.id}　${it.label}`;
     const pv = ED.view === 'preview';
     $('#bar').innerHTML = `<h2>${esc(title)}</h2><button type="button" id="viewbtn" class="${pv ? 'primary' : ''}">${pv ? '✎ 回到編輯' : '▶ 實際畫面'}</button>
       <span id="tools" style="display:contents"></span>

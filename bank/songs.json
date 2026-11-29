@@ -1,0 +1,251 @@
+{
+ "說明": "已經做成 K 歌之王題目的歌曲（inbox 原始檔 → 答案、標籤、片段、題號）。編輯頁會用這份資料預先填好，方便補歌詞或調整片段。由 Claude 維護。",
+ "items": {
+  "inbox/音樂/龍捲風.mp3": {
+   "answer": "周杰倫〈龍捲風〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#周杰倫"
+   ],
+   "group": "ksong-s01",
+   "segments": [
+    {
+     "start": 0.5,
+     "end": 10.5,
+     "part": "前奏",
+     "plays": [
+      "猜歌名"
+     ],
+     "level": 2
+    },
+    {
+     "start": 140,
+     "end": 150,
+     "part": "副歌",
+     "plays": [
+      "猜歌名"
+     ],
+     "level": 1
+    },
+    {
+     "start": 65.9,
+     "end": 75.9,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "歌詞填空"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-001",
+    "ksong-002",
+    "ksong-003"
+   ]
+  },
+  "inbox/音樂/黑色毛衣.mp3": {
+   "answer": "周杰倫〈黑色毛衣〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#周杰倫"
+   ],
+   "group": "ksong-s02",
+   "segments": [
+    {
+     "start": 0,
+     "end": 13,
+     "part": "前奏",
+     "plays": [
+      "猜歌名"
+     ],
+     "level": 2
+    },
+    {
+     "start": 61.9,
+     "end": 69.9,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "歌詞填空"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-004",
+    "ksong-005"
+   ]
+  },
+  "inbox/音樂/風雲變色.mp3": {
+   "answer": "5566〈風雲變色〉",
+   "tags": [
+    "#華語",
+    "#5566"
+   ],
+   "group": "ksong-s03",
+   "segments": [
+    {
+     "start": 14,
+     "end": 24,
+     "part": "前奏",
+     "plays": [
+      "猜歌名"
+     ],
+     "level": 2
+    },
+    {
+     "start": 50.7,
+     "end": 58.7,
+     "part": "中間",
+     "plays": [
+      "猜歌名"
+     ],
+     "level": 2
+    },
+    {
+     "start": 58.6,
+     "end": 66.6,
+     "part": "副歌",
+     "plays": [
+      "猜歌名"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-006",
+    "ksong-007",
+    "ksong-008"
+   ]
+  },
+  "inbox/音樂/離開我的依賴.mp3": {
+   "answer": "王艷薇〈離開我的依賴〉",
+   "tags": [
+    "#2010年代",
+    "#華語",
+    "#王艷薇"
+   ],
+   "group": "ksong-s04",
+   "segments": [
+    {
+     "start": 0,
+     "end": 8.5,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 68.3,
+     "end": 78.3,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空"
+     ],
+     "level": 1
+    },
+    {
+     "start": 23.5,
+     "end": 37.5,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-009",
+    "ksong-010",
+    "ksong-011",
+    "ksong-012",
+    "ksong-013",
+    "ksong-014"
+   ]
+  },
+  "inbox/音樂/那些你很冒險的夢.mp3": {
+   "answer": "林俊傑〈那些你很冒險的夢〉",
+   "tags": [
+    "#2010年代",
+    "#華語",
+    "#林俊傑"
+   ],
+   "group": "ksong-s05",
+   "segments": [
+    {
+     "start": 0,
+     "end": 7,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 68.9,
+     "end": 77.9,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-015",
+    "ksong-016",
+    "ksong-017",
+    "ksong-018"
+   ]
+  },
+  "inbox/音樂/缺口.mp3": {
+   "answer": "庾澄慶〈缺口〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#庾澄慶"
+   ],
+   "group": "ksong-s06",
+   "segments": [
+    {
+     "start": 0,
+     "end": 10,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 74.1,
+     "end": 81.6,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-019",
+    "ksong-020",
+    "ksong-021",
+    "ksong-022"
+   ]
+  }
+ }
+}
