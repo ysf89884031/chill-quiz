@@ -251,7 +251,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .e-ans { opacity: 0; transition: opacity .8s ease .9s; }
 .fx-swap .e-ans { transition-delay: .1s; }
 .e-frame.show-ans .e-ans { opacity: 1; }
-.e-banner { position: absolute; left: 50%; bottom: 28px; transform: translate(-50%, 40px); opacity: 0; display: grid; justify-items: center; gap: 2px; padding: 16px 56px; border-radius: 22px; background: color-mix(in srgb, var(--t-bg1) 88%, transparent); border: 3px solid var(--t-ok); box-shadow: 0 10px 60px -10px var(--t-ok); transition: opacity .5s ease 1.2s, transform .6s cubic-bezier(.3,1.5,.5,1) 1.2s; white-space: nowrap; }
+.e-banner { position: absolute; left: 50%; bottom: 28px; transform: translate(-50%, 40px); opacity: 0; display: grid; justify-items: center; gap: 2px; padding: 16px 56px; border-radius: 22px; background: color-mix(in srgb, var(--t-bg1) 88%, transparent); border: 3px solid var(--t-ok); box-shadow: 0 10px 60px -10px var(--t-ok); transition: opacity .5s ease 1.2s, transform .6s cubic-bezier(.3,1.5,.5,1) 1.2s; width: max-content; max-width: 92%; text-align: center; }
+.e-banner.long b { font-size: calc(40px * var(--fs)); line-height: 1.35; }
 .fx-swap .e-banner { transition-delay: .5s; }
 .e-frame.show-ans .e-banner, .revealed .h-frame .e-banner { opacity: 1; transform: translate(-50%, 0); }
 .e-banner small { font-size: 22px; color: var(--t-ok); font-weight: 700; letter-spacing: .2em; }
@@ -265,6 +266,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .revealed .blank .ch { animation: chIn .45s cubic-bezier(.3,1.6,.5,1) forwards; animation-delay: var(--d); }
 .revealed .blank { border-bottom-color: var(--t-ok); }
 @keyframes chIn { to { opacity: 1; transform: none; } }
+
+.q-body.has-img { gap: 22px; }
+.f-media { height: 400px; display: flex; justify-content: center; }
+.f-media .blk { height: 100%; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: var(--t-card); }
+.has-img .lyric { font-size: calc(58px * var(--fs)); line-height: 1.6; }
+.has-img .kicker-chip { font-size: calc(26px * var(--fs)); padding: 4px 20px; }
 
 /* G：聽音猜題 */
 .g-stage { display: flex; align-items: center; justify-content: center; gap: 60px; }

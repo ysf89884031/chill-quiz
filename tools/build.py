@@ -61,7 +61,7 @@ def check_media(where, path):
 
 
 DOMAINS = ['生活', '科學自然', '人文歷史', '語文', '社會財經', '品牌', '影視動漫', '音樂運動']
-PLAYS = {'圖片': ['猜人物', '猜作品', '猜台詞', '猜招式', '猜LOGO', '真假LOGO', '局部特寫', '童年照', '觀察題', '找不同'], '歌曲／聲音': ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '倒放猜歌', '猜主題曲', '聽音效'], '影片': ['看片猜作品', '猜劇情', '靜音猜台詞', '廣告猜品牌'], '文字': ['冷知識', '是非快問', '知識問答', '成語填空', '腦筋急轉彎', '猜燈謎', '數字估算', '排序'], '動畫': ['猜梗出處', '猜情境']}
+PLAYS = {'圖片': ['猜人物', '猜作品', '猜台詞', '台詞填空', '猜招式', '猜LOGO', '真假LOGO', '局部特寫', '童年照', '觀察題', '找不同'], '歌曲／聲音': ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '倒放猜歌', '猜主題曲', '聽音效'], '影片': ['看片猜作品', '猜劇情', '靜音猜台詞', '廣告猜品牌'], '文字': ['冷知識', '是非快問', '知識問答', '成語填空', '腦筋急轉彎', '猜燈謎', '數字估算', '排序'], '動畫': ['猜梗出處', '猜情境']}
 PLAY_LIST = [x for v in PLAYS.values() for x in v]
 MEDIA_KEYS = ('image', 'video', 'audio', 'anim')
 
@@ -118,6 +118,8 @@ def check_open(where, q):
 
 
 def check_fill(where, q):
+    if q.get('segments'):
+        return
     text = q.get('question') if isinstance(q.get('question'), str) else (q.get('question') or {}).get('text', '')
     if not re.search(r'\{[^}]+\}', str(text)):
         errors.append(f'{where}：填空題要用 {{大括號}} 標出空格')
@@ -125,6 +127,66 @@ def check_fill(where, q):
 
 CHECKERS = {'choice': check_choice, 'truefalse': check_truefalse, 'open': check_open, 'fill': check_fill}
 TEMPLATES = {'choice': 'ABC', 'open': 'DEGH', 'fill': 'F', 'truefalse': 'I'}
+
+
+ELEMENT_PLAYS = ['猜作品', '猜人物', '猜台詞', '台詞填空', '猜招式']
+PLAY_LEVEL = {'猜作品': 1, '猜人物': 2, '猜台詞': 2, '台詞填空': 3, '猜招式': 2}
+ELEMENT_KEYS = {'id', 'domain', 'tags', 'image', 'qimage', 'work', 'workNote', 'people', 'quote', 'move', 'plays', 'hideWork', 'effect', 'focus', 'levels', 'status', 'note'}
+
+
+def split_quote(text):
+    return [{'t': m.group(1), 'p': m.group(2)} for m in re.finditer(r'([^，。！？、；：…—\s,.!?]+)([，。！？、；：…—\s,.!?]*)', text)]
+
+
+def expand_element(el):
+    """和 js/core.js 的 Q.expandElement 相同：素材卡展開成各種玩法的題目"""
+    out, plays = [], el.get('plays')
+    ok = lambda p: not plays or p in plays
+    qimg = el.get('qimage') or el.get('image')
+    work = f"《{el['work']}》" if el.get('work') else ''
+    join = lambda *a: '　'.join(x for x in a if x)
+
+    def base(suffix, play):
+        return {'id': f"{el['id']}-{suffix}", 'group': el['id'], 'generated': True, 'play': play,
+                'level': (el.get('levels') or {}).get(play) or PLAY_LEVEL.get(play, 2), 'domain': el.get('domain'),
+                'tags': el.get('tags', []), 'status': el.get('status', 'on')}
+    if el.get('work') and ok('猜作品') and not el.get('hideWork'):
+        out.append(dict(base('work', '猜作品'), type='open', question={'image': qimg, 'text': '這是哪部作品？'}, answer={'image': el['image'], 'text': el['work']}, note=el.get('workNote', ''), effect=el.get('effect', 'swap')))
+    if ok('猜人物'):
+        for i, pp in enumerate(el.get('people', [])):
+            ask = pp.get('ask') or (f"畫面{pp['pos']}的角色是誰？" if pp.get('pos') else '這個角色是誰？')
+            out.append(dict(base(f'person{i + 1}', '猜人物'), type='open', question={'image': qimg, 'text': ask}, answer={'image': el['image'], 'text': pp.get('name', '')}, note=join(work, pp.get('note')), effect=pp.get('effect') or el.get('effect', 'swap')))
+    qt = el.get('quote')
+    if qt:
+        if qt.get('fill') and ok('台詞填空'):
+            out.append(dict(base('quote', '台詞填空'), type='fill', image=qimg, title=el.get('work', ''), quote=qt['text'], segments=split_quote(qt['text']), question=qt['text'], note=join(qt.get('original'))))
+        elif not qt.get('fill') and ok('猜台詞'):
+            out.append(dict(base('quote', '猜台詞'), type='open', question={'image': qimg, 'text': qt.get('ask') or '這一幕的經典台詞是？'}, answer={'image': el['image'], 'text': qt['text']}, note=join(work, qt.get('original'), qt.get('note')), effect='swap'))
+    if el.get('move') and ok('猜招式'):
+        out.append(dict(base('move', '猜招式'), type='open', question={'image': qimg, 'text': '這是什麼招式？'}, answer={'image': el['image'], 'text': el['move']}, note=work, effect=el.get('effect', 'swap')))
+    return out
+
+
+def check_element(where, el):
+    unknown = set(el) - ELEMENT_KEYS
+    if unknown:
+        errors.append(f'{where}：素材卡有不認得的欄位 {", ".join(sorted(unknown))}')
+    if not el.get('image'):
+        errors.append(f'{where}：素材卡需要 image')
+    for k in ('image', 'qimage'):
+        check_media(where, el.get(k))
+    for pl in el.get('plays') or []:
+        if pl not in ELEMENT_PLAYS:
+            errors.append(f'{where}：plays 只能用 {"、".join(ELEMENT_PLAYS)}')
+    for pp in el.get('people', []):
+        if not str(pp.get('name', '')).strip():
+            errors.append(f'{where}：people 每個人物都要有 name')
+    if el.get('quote') and not str(el['quote'].get('text', '')).strip():
+        errors.append(f'{where}：quote 需要 text')
+    qs = expand_element(el)
+    if not qs:
+        errors.append(f'{where}：素材卡沒有產生任何題目（需要 work、people、quote 或 move）')
+    return qs
 
 
 def load_all():
@@ -157,17 +219,27 @@ def load_all():
     for p in sorted(glob.glob('bank/*.js')) + sorted(glob.glob('samples/*.js')):
         sample = p.startswith('samples/')
         key = 'sample' if sample else os.path.splitext(os.path.basename(p))[0]
-        if not re.search(r'QUIZ\.addQuestions\("' + re.escape(key) + r'"', read(p)):
+        src = read(p)
+        is_el = 'QUIZ.addElements(' in src
+        fn = 'addElements' if is_el else 'addQuestions'
+        if not re.search(r'QUIZ\.' + fn + r'\("' + re.escape(key) + r'"', src):
             errors.append(f'{p}：第一個參數要是 "{key}"' + ('' if sample else '（和檔名相同）'))
         qs = extract(p, '/*BANK*/')
         if qs is None:
             continue
+        if is_el:
+            els, qs = qs, []
+            for e in els:
+                ew = f"{p} {e.get('id', '?')}"
+                if not re.fullmatch(re.escape(key) + r'-\d{3,}', str(e.get('id', ''))):
+                    errors.append(f'{ew}：素材卡 id 格式要是 {key}-001 這種形式')
+                qs.extend(check_element(ew, e))
         if not sample and key not in themes:
             errors.append(f'{p}：沒有對應的主題設定 themes/{key}.js')
         for i, q in enumerate(qs):
             qid = q.get('id', f'第 {i + 1} 筆')
             where = f'{p} {qid}'
-            if not re.fullmatch(re.escape(key) + r'-\d{3,}', str(q.get('id', ''))):
+            if not q.get('generated') and not re.fullmatch(re.escape(key) + r'-\d{3,}', str(q.get('id', ''))):
                 errors.append(f'{where}：id 格式要是 {key}-001 這種形式')
             if qid in ids:
                 errors.append(f'{where}：id 和 {ids[qid]} 重複')
@@ -177,7 +249,8 @@ def load_all():
                 errors.append(f'{where}：未知的題型 {t!r}（目前有：{", ".join(TYPES)}）')
             if q.get('level') not in (1, 2, 3):
                 errors.append(f'{where}：level 要是 1、2 或 3')
-            check_block(where, q.get('question'), 'question')
+            if not q.get('segments'):
+                check_block(where, q.get('question'), 'question')
             if q.get('template') and q.get('template') not in TEMPLATES.get(t, ''):
                 errors.append(f'{where}：{t} 題型不能用版型 {q.get("template")}（可用：{"、".join(TEMPLATES.get(t, ""))}）')
             dom = q.get('domain')

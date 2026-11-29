@@ -26,13 +26,14 @@
 
   // 題目文字（給主持人畫面、預覽清單使用）
   Q.qText = (q) => {
+    if (q.segments) return `${q.title ? q.title + '：' : ''}台詞填空（${q.quote.length} 字）`;
     const b = Q.blk(q.question);
     const t = (b.text || '').replace(/\{([^}]*)\}/g, (_, s) => '＿'.repeat(Math.min(8, Math.max(2, s.length))));
     return (q.title ? q.title + '：' : '') + (t || Q.blkText(b));
   };
   // 一題用到的所有媒體檔
   Q.qMedia = (q) => {
-    const list = [].concat(Q.blkMedia(q.question), Q.blkMedia(q.answer));
+    const list = [].concat(Q.blkMedia(q.question), Q.blkMedia(q.answer), q.image ? [q.image] : []);
     (q.wrong || []).forEach((w) => list.push(...Q.blkMedia(w)));
     return list;
   };

@@ -11,6 +11,40 @@
   Q.addQuestions = (key, list) => {
     (Q.bank[key] = Q.bank[key] || []).push(...list.map((q) => Object.assign({ level: 1, status: 'on' }, q)));
   };
+  /* ---------- 素材卡：一張圖片的作品、人物、台詞、招式，自動展開成多種玩法的題目 ----------
+     同一張素材卡產生的題目有相同的 group，在同一個題組裡只會出現一次。 */
+  Q.elements = {};
+  const PLAY_LEVEL = { 猜作品: 1, 猜人物: 2, 猜台詞: 2, 台詞填空: 3, 猜招式: 2 };
+  Q.splitQuote = (text) => {
+    const segs = []; const re = /([^，。！？、；：…—\s,.!?]+)([，。！？、；：…—\s,.!?]*)/g; let m;
+    while ((m = re.exec(text))) segs.push({ t: m[1], p: m[2] });
+    return segs;
+  };
+  Q.expandElement = (el) => {
+    const out = [], ok = (p) => !el.plays || el.plays.includes(p);
+    const qimg = el.qimage || el.image;
+    const work = el.work ? `《${el.work}》` : '';
+    const join = (...a) => a.filter(Boolean).join('　');
+    const base = (suffix, play) => ({ id: `${el.id}-${suffix}`, group: el.id, element: el.id, play, level: (el.levels && el.levels[play]) || PLAY_LEVEL[play] || 2,
+      domain: el.domain, tags: el.tags || [], status: el.status || 'on' });
+    if (el.work && ok('猜作品') && !el.hideWork) out.push(Object.assign(base('work', '猜作品'), { type: 'open', question: { image: qimg, text: '這是哪部作品？' }, answer: { image: el.image, text: el.work }, note: el.workNote || '', effect: el.effect || 'swap', focus: el.focus }));
+    if (ok('猜人物')) (el.people || []).forEach((p, i) => out.push(Object.assign(base('person' + (i + 1), '猜人物'), {
+      type: 'open', question: { image: qimg, text: p.ask || (p.pos ? `畫面${p.pos}的角色是誰？` : '這個角色是誰？') }, answer: { image: el.image, text: p.name },
+      note: join(work, p.note), effect: p.effect || el.effect || 'swap', focus: p.focus || el.focus })));
+    if (el.quote) {
+      const qt = el.quote;
+      if (qt.fill && ok('台詞填空')) out.push(Object.assign(base('quote', '台詞填空'), { type: 'fill', image: qimg, title: el.work || '', quote: qt.text, segments: Q.splitQuote(qt.text), note: join(qt.original) }));
+      else if (!qt.fill && ok('猜台詞')) out.push(Object.assign(base('quote', '猜台詞'), { type: 'open', question: { image: qimg, text: qt.ask || '這一幕的經典台詞是？' }, answer: { image: el.image, text: qt.text }, note: join(work, qt.original, qt.note), effect: 'swap' }));
+    }
+    if (el.move && ok('猜招式')) out.push(Object.assign(base('move', '猜招式'), { type: 'open', question: { image: qimg, text: '這是什麼招式？' }, answer: { image: el.image, text: el.move }, note: work, effect: el.effect || 'swap', focus: el.focus }));
+    out.forEach((q) => { if (!q.focus) delete q.focus; });
+    return out;
+  };
+  Q.addElements = (key, list) => {
+    (Q.elements[key] = Q.elements[key] || []).push(...list);
+    Q.addQuestions(key, list.flatMap(Q.expandElement));
+  };
+
   Q.themeList = () => Object.values(Q.themes).sort((a, b) => (a.order || 99) - (b.order || 99));
   Q.active = (key) => (Q.bank[key] || []).filter((q) => q.status !== 'off' && Q.types[q.type]);
   Q.findQ = (id) => { for (const k in Q.bank) { const f = Q.bank[k].find((q) => q.id === id); if (f) return f; } return null; };
@@ -81,27 +115,27 @@
     const r = Q.rng(seed);
     const used = cfg.excludeUsed ? Q.getUsed() : {};
     const all = Q.active(themeKey);
-    const n = Math.min(cfg.count, all.length);
+    const groupOf = (q) => q.group || q.id;
+    const n = Math.min(cfg.count, new Set(all.map(groupOf)).size);
     // 依難度比例分配題數（最大餘數法）
     const mix = cfg.mix || {}; const total = (mix[1] || 0) + (mix[2] || 0) + (mix[3] || 0) || 1;
     const raw = [1, 2, 3].map((l) => (n * (mix[l] || 0)) / total);
     const want = raw.map(Math.floor);
     let rest = n - want.reduce((a, b) => a + b, 0);
     raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (rest > 0) { want[i]++; rest--; } });
-    // 每個難度：先挑沒用過的，再挑最久沒用的
-    const pick = []; const left = [];
+    // 每個難度：先挑沒用過的，再挑最久沒用的；同一張素材卡（group）在題組裡只出現一次
+    const pick = []; const left = []; const groups = new Set();
+    const take = (list, k) => { let c = 0; list.forEach((q) => { if (c < k && !groups.has(groupOf(q))) { pick.push(q); groups.add(groupOf(q)); c++; } else left.push(q); }); };
     [1, 2, 3].forEach((l, i) => {
       const pool = shuffle(all.filter((q) => q.level === l), r);
       const fresh = pool.filter((q) => !used[q.id]);
       const old = pool.filter((q) => used[q.id]).sort((a, b) => (used[a.id] < used[b.id] ? -1 : 1));
-      const ordered = fresh.concat(old);
-      pick.push(...ordered.slice(0, want[i]));
-      left.push(...ordered.slice(want[i]));
+      take(fresh.concat(old), want[i]);
     });
     // 某難度不夠時，用其他題目補齊
     if (pick.length < n) {
-      const fill = left.filter((q) => !used[q.id]).concat(left.filter((q) => used[q.id]));
-      pick.push(...fill.slice(0, n - pick.length));
+      const rest2 = left.splice(0);
+      take(rest2.filter((q) => !used[q.id]).concat(rest2.filter((q) => used[q.id])), n - pick.length);
     }
     let list = cfg.sortByLevel ? shuffle(pick, r).sort((a, b) => a.level - b.level) : shuffle(pick, r);
     const opts = {};
@@ -121,7 +155,8 @@
   Q.swapInSet = (set, idx) => {
     const cur = Q.findQ(set.ids[idx]);
     const used = Q.effective(set.theme).set.excludeUsed ? Q.getUsed() : {};
-    const pool = Q.active(set.theme).filter((q) => !set.ids.includes(q.id));
+    const usedGroups = new Set(set.ids.filter((x) => x !== cur.id).map((x) => { const qq = Q.findQ(x); return (qq && qq.group) || x; }));
+    const pool = Q.active(set.theme).filter((q) => !set.ids.includes(q.id) && !usedGroups.has(q.group || q.id));
     const sameFresh = pool.filter((q) => q.level === cur.level && !used[q.id]);
     const cand = sameFresh.length ? sameFresh : pool.filter((q) => q.level === cur.level).length ? pool.filter((q) => q.level === cur.level) : pool;
     if (!cand.length) return false;

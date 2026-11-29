@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.11.29-f259a4';
+const VERSION = '2026.11.29-79220e';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -32,14 +32,14 @@ const ASSETS = [
   "assets/img/pic/pic-008q.jpg",
   "assets/img/pic/pic-009.jpg",
   "assets/img/pic/pic-009q.jpg",
-  "assets/img/pic/pic-010.jpg",
-  "assets/img/pic/pic-010q.jpg",
   "assets/img/pic/pic-011.jpg",
   "assets/img/pic/pic-012.jpg",
   "assets/img/pic/pic-013.jpg",
   "assets/img/pic/pic-014.jpg",
   "assets/img/pic/pic-015.jpg",
   "assets/img/pic/pic-016.jpg",
+  "assets/img/pic/pic-017.jpg",
+  "assets/img/pic/pic-018.jpg",
   "bank/cold.js",
   "bank/pic.js",
   "bank/tags.json",

@@ -83,7 +83,7 @@
               <img class="e-img" src="${esc(Q.url(b.image))}" alt="" draggable="false" style="transform-origin:${f[0]}% ${f[1]}%">
               ${eff === 'mosaic' ? '<canvas class="e-canvas" width="1140" height="641"></canvas>' : ''}
               ${a.image ? `<img class="e-ans" src="${esc(Q.url(a.image))}" alt="" draggable="false">` : ''}
-              <div class="e-banner"><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+              <div class="e-banner${(a.text || '').length > 16 ? ' long' : ''}"><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
             </div>
           </div>`;
         const img = el.querySelector('.e-img'), frame = el.querySelector('.e-frame');
@@ -109,7 +109,7 @@
           <div class="h-frame">${Q.blkHTML(Object.assign({}, b, { text: '' }), { noCap: true })}
             <div class="h-q"><b>${esc(b.text || '')}</b></div>
             <div class="h-play">▶ 按下一步播放</div>
-            <div class="e-banner"><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+            <div class="e-banner${(a.text || '').length > 16 ? ' long' : ''}"><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
           </div>`;
         const v = el.querySelector('video');
         const seek = () => { try { v.currentTime = +b.start || 0; } catch (e) {} };
