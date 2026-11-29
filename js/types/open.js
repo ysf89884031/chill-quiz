@@ -60,7 +60,10 @@
       // 文字區的底色決定字的顏色（淺底用深字）
       const tone = (im, bx, node) => { if (im && bx && node) node.classList.add(lightAt(im, bx) ? 'on-light' : 'on-dark'); };
       tone(iq, tbox, el.querySelector('.e-qbox'));
-      if (feather) { const bn = el.querySelector('.e-banner.in-box'); if (bn) bn.classList.add('on-dark'); }
+      if (feather) {
+        const bn = el.querySelector('.e-banner.in-box'); if (bn) bn.classList.add('on-dark');
+        if (ia && hasAlpha(ia)) el.querySelector('.e-frame').classList.add('cut'); // 去背的產品圖：不淡出，直接放在背景上
+      }
       else tone(ia || iq, abox, el.querySelector('.e-banner.in-box'));
       sizeE(el, false);
       done();
@@ -72,6 +75,16 @@
     fr.style.transition = animate ? '' : 'none';
     fr.style.width = sz[0] + 'px'; fr.style.height = sz[1] + 'px';
     if (el._rev) setTimeout(() => fitText(el.querySelector('.e-banner.in-box')), animate ? 750 : 0);
+  }
+  function hasAlpha(im) {
+    try {
+      const c = document.createElement('canvas'); c.width = 16; c.height = 16;
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0, 16, 16);
+      const d = g.getImageData(0, 0, 16, 16).data, at = (x, y) => d[(y * 16 + x) * 4 + 3];
+      let edge = 0, clear = 0; // 圖片外圍有三成以上是透明的 → 去背圖
+      for (let i = 0; i < 16; i++) [[i, 0], [i, 15], [0, i], [15, i]].forEach(([x, y]) => { edge++; if (at(x, y) < 20) clear++; });
+      return clear / edge > 0.3;
+    } catch (e) { return false; }
   }
   function lightAt(im, bx) {
     try {
