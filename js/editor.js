@@ -22,7 +22,7 @@
     audio: [['年代', ['年代']], ['語言', ['語言／地區']], ['歌手', ['人物／角色']], ['作品', ['作品']], ['專輯', ['專輯']], ['其他', ['類型', '其他']]],
   };
   FIELDS.video = FIELDS.audio;
-  const EDIT_KEYS = ['question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
+  const EDIT_KEYS = ['review', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
 
   const ED = (window.ED = { $, esc, clone, store, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {}, recent: [] });
@@ -77,9 +77,17 @@
       ED.items.unshift({ uid: 'inbox:' + f.file, src: 'inbox', tab: f.type, key: '', id: '', file: f.file, info: f, label: name.replace(/\.[^.]+$/, ''), people: [],
         orig: Object.assign({ answer: '', note: '', tags: [] }, f.type === 'image' ? { regions: [], focusBox: null } : { segments: [] }, f.type === 'video' ? { cover: null } : {}) });
     });
-    // 草稿：已經套用到題庫的修改自動清掉
+    // AI 補齊的建議（bank/suggest.json），等使用者審核
+    const sg = ((await getJSON('bank/suggest.json')) || {}).items || {};
+    ED.items.forEach((it) => { if (sg[it.id]) it.suggest = sg[it.id]; });
+    // 草稿：已經套用到題庫的修改、已經不存在的建議自動清掉
     const saved = store.get(K.draft, {});
-    for (const k in saved) { const it = ED.items.find((x) => x.uid === k); if (it && Object.keys(diffOf(it, Object.assign(clone(it.orig), saved[k]))).length) ED.draft[k] = saved[k]; }
+    for (const k in saved) {
+      const it = ED.items.find((x) => x.uid === k); if (!it) continue;
+      const d = saved[k];
+      if (d.review) { const keep = new Set(ED.reviewPaths(it)); Object.keys(d.review).forEach((p) => { if (!keep.has(p)) delete d.review[p]; }); }
+      if (Object.keys(diffOf(it, Object.assign(clone(it.orig), d))).length) ED.draft[k] = d;
+    }
     saveDraft(true);
     // 本次更新：網址 ?open=題號,題號
     const want = (new URLSearchParams(location.search).get('open') || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -95,7 +103,8 @@
   function renderTabs() {
     $('#tabs').innerHTML = TABS.map(([t, n]) => {
       const all = ED.items.filter((x) => x.tab === t), nw = all.filter((x) => x.src === 'inbox').length, rc = ED.recent.filter((x) => x.tab === t).length;
-      return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${all.length}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}</em></button>`;
+      const rv = all.filter((x) => ED.undecided(x) > 0).length;
+      return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${all.length}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}${rv ? `・待審 ${rv}` : ''}</em></button>`;
     }).join('');
   }
   $('#tabs').addEventListener('click', (e) => {
@@ -108,7 +117,7 @@
     const list = ED.items.filter((x) => x.tab === ED.tab);
     const rc = ED.recent.filter((x) => x.tab === ED.tab), nw = list.filter((x) => x.src === 'inbox'), groups = {};
     list.filter((x) => x.src === 'bank').forEach((x) => (groups[x.key] = groups[x.key] || []).push(x));
-    const row = (it) => `<button type="button" class="item${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}" data-uid="${esc(it.uid)}"><i></i>${it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}<span>${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span></button>`;
+    const row = (it) => `<button type="button" class="item${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}" data-uid="${esc(it.uid)}"><i></i>${it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}<span>${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span></button>`;
     const order = Object.keys(groups).sort((a, b) => ((ED.themes[a] || {}).order || 99) - ((ED.themes[b] || {}).order || 99));
     $('#list').innerHTML = (rc.length ? `<div class="grp upd">本次更新（${rc.length}）</div>` + rc.map(row).join('') : '') +
       (nw.length ? `<div class="grp new">新上傳（${nw.length}）</div>` + nw.map(row).join('') : '') +
@@ -139,6 +148,7 @@
       const v = st[k];
       if (v == null || v === '' || (Array.isArray(v) && !v.length && !(k in it.orig))) return;
       if (k === 'newTags') { const n = {}; Object.keys(v).sort().forEach((f) => { const t = v[f].filter((x) => (st.tags || []).includes(x)); if (t.length) n[f] = t; }); if (Object.keys(n).length) o[k] = n; return; }
+      if (k === 'review') { const r = {}; Object.keys(v).forEach((p) => { if (v[p] && v[p].ok != null) r[p] = v[p]; }); if (Object.keys(r).length) o[k] = r; return; }
       if (k === 'wrong') { const w = v.map((x) => String(x).trim()).filter(Boolean); if (w.length || (it.orig.wrong || []).length) o[k] = w; return; }
       o[k] = v;
     });
@@ -155,7 +165,7 @@
     const it = ED.cur; if (!it) return;
     const d = diffOf(it, ED.state);
     if (Object.keys(d).length) ED.draft[it.uid] = d; else delete ED.draft[it.uid];
-    saveDraft(); renderList();
+    saveDraft(); renderList(); renderTabs();
   };
   function saveDraft(quiet) {
     const ok = store.set(K.draft, ED.draft);
@@ -260,6 +270,68 @@
   ED.bindAI = (root) => { const b = $('#ai-open', root); if (b) b.onclick = openAI; };
   ED.fmt = (t) => { t = Math.max(0, +t || 0); const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`; };
 
+  /* ---------- AI 補齊審核：橘色＝Claude 填寫，紅色＝待查證 ---------- */
+  const RV_LABEL = (p) => p === 'note' ? '補充說明' : p === 'workNote' ? '作品原文／別名' : p === 'quote.before' ? '台詞前一句' : p === 'quote.after' ? '台詞後一句'
+    : p === 'quote.original' ? '台詞原文' : p.startsWith('people.') ? `人物說明：${p.slice(7, -5)}` : p;
+  ED.reviewPaths = (it) => (it.suggest || []).flatMap((x) => (x.path === 'tags' ? x.add.map((t) => 'tags:' + t) : [x.path]));
+  ED.undecided = (it) => {
+    if (!it.suggest) return 0;
+    const r = (ED.cur === it && ED.state ? ED.state.review : (ED.draft[it.uid] || {}).review) || {};
+    return ED.reviewPaths(it).filter((p) => !r[p] || r[p].ok == null).length;
+  };
+  ED.review = (root, it, st, onTags) => {
+    if (!root) return;
+    if (!it.suggest || !it.suggest.length) { root.innerHTML = ''; return; }
+    st.review = st.review || {};
+    const raw = it.raw || {};
+    const ctx = (p) => p.startsWith('quote.') && raw.quote ? `<p class="tip">台詞：「${esc(raw.quote.text)}」</p>` : '';
+    const setTag = (t, ok) => {
+      st.tags = (st.tags || []).filter((x) => x !== t); st.newTags = st.newTags || {};
+      for (const f in st.newTags) st.newTags[f] = st.newTags[f].filter((x) => x !== t);
+      if (ok) { st.tags.push(t); if (!ED.allTags().has(t)) { const f = /年代$/.test(t) ? '年代' : '其他'; st.newTags[f] = (st.newTags[f] || []).concat(t); } }
+    };
+    const decide = (p, ok) => {
+      const sg = it.suggest.find((x) => x.path === p) || {};
+      st.review[p] = Object.assign({ v: sg.v }, st.review[p], { ok });
+      if (p.startsWith('tags:')) setTag(p.slice(5), ok);
+    };
+    const draw = () => {
+      const n = ED.undecided(it);
+      root.innerHTML = `<div class="rvbox"><div class="rv-top"><h3>AI 補齊（待審核 ${n} 項）</h3><button type="button" class="small" id="rv-all">全部採用</button></div>
+        <p class="tip"><span class="badge ai">AI</span> 是 Claude 填的，<span class="badge ck">待查證</span> 是 Claude 沒把握的。可以直接修改文字，再按「採用」或「不採用」。</p>` +
+        it.suggest.map((x) => {
+          const cls = x.s === 'check' ? 's-check' : 's-ai', badge = x.s === 'check' ? '<span class="badge ck">待查證</span>' : '<span class="badge ai">AI</span>';
+          if (x.path === 'tags') {
+            return `<div class="rv ${cls}"><div class="rv-h"><b>標籤</b>${badge}</div><div class="chips">${x.add.map((t) => {
+              const r = st.review['tags:' + t] || {}; return `<button type="button" class="chip rvtag ${r.ok === true ? 'yes' : r.ok === false ? 'no' : ''}" data-tag="${esc(t)}">${r.ok === true ? '✓ ' : r.ok === false ? '✗ ' : ''}${esc(t)}</button>`;
+            }).join('')}</div><p class="tip">點一下採用，再點一下不採用</p></div>`;
+          }
+          const r = st.review[x.path] || {}, v = r.v != null ? r.v : x.v;
+          return `<div class="rv ${cls} ${r.ok === true ? 'yes' : r.ok === false ? 'no' : ''}" data-p="${esc(x.path)}"><div class="rv-h"><b>${esc(RV_LABEL(x.path))}</b>${badge}</div>${ctx(x.path)}
+            <textarea rows="2" data-rv>${esc(v)}</textarea>
+            <div class="choice"><button type="button" class="${r.ok === true ? 'on' : ''}" data-ok="1">採用</button><button type="button" class="${r.ok === false ? 'on' : ''}" data-ok="0">不採用</button></div></div>`;
+        }).join('') + '</div><hr>';
+      root.querySelectorAll('.rv[data-p]').forEach((row) => {
+        const p = row.dataset.p;
+        row.querySelector('[data-rv]').addEventListener('input', (e) => { st.review[p] = Object.assign({}, st.review[p], { v: e.target.value.trim(), ok: true }); ED.changed(); row.className = row.className.replace(/ (yes|no)\b/g, '') + ' yes'; });
+        row.querySelectorAll('[data-ok]').forEach((b) => (b.onclick = () => { decide(p, b.dataset.ok === '1'); ED.changed(); draw(); }));
+      });
+      root.querySelectorAll('[data-tag]').forEach((b) => (b.onclick = () => { const p = 'tags:' + b.dataset.tag, cur = (st.review[p] || {}).ok; decide(p, cur !== true); ED.changed(); draw(); if (onTags) onTags(); }));
+      $('#rv-all', root).onclick = () => { ED.reviewPaths(it).forEach((p) => { if (!st.review[p] || st.review[p].ok == null) decide(p, true); }); ED.changed(); draw(); if (onTags) onTags(); };
+    };
+    draw();
+  };
+  // 素材卡的資料（作品、人物、台詞、招式），只顯示
+  ED.elementInfoHTML = (it) => {
+    if (!it.element) return '';
+    const q = it.raw, L = [];
+    if (q.work) L.push(`<div><b>作品</b>${esc(q.work)}${q.workNote ? `<span class="tip">（${esc(q.workNote)}）</span>` : ''}</div>`);
+    (q.people || []).forEach((p) => L.push(`<div><b>人物</b>${esc(p.name)}${p.pos ? `（${esc(p.pos)}）` : ''}${p.note ? `<span class="tip">：${esc(p.note)}</span>` : ''}</div>`));
+    if (q.quote) L.push(`<div><b>台詞</b>「${esc(q.quote.text)}」${q.quote.before ? `<span class="tip">前：${esc(q.quote.before)}</span>` : ''}${q.quote.after ? `<span class="tip">後：${esc(q.quote.after)}</span>` : ''}${q.quote.original ? `<span class="tip">原文：${esc(q.quote.original)}</span>` : ''}</div>`);
+    if (q.move) L.push(`<div><b>招式</b>${esc(q.move)}</div>`);
+    return L.length ? `<h3>素材資料</h3><div class="einfo">${L.join('')}</div><hr>` : '';
+  };
+
   /* ---------- 文字分頁：題目、答案、錯誤選項、補充說明 ---------- */
   ED.panes.text = {
     open(it, st) {
@@ -286,8 +358,9 @@
         if ($('#t-wadd')) $('#t-wadd').onclick = () => { st.wrong = (st.wrong || []).concat(''); draw(); const ins = $('#stage').querySelectorAll('[data-w]'); ins[ins.length - 1].focus(); };
       };
       draw();
-      $('#side').innerHTML = `${ED.basicsHTML(it, st)}<hr><div id="tags"></div>${ED.aiHTML()}`;
+      $('#side').innerHTML = `<div id="review"></div>${ED.basicsHTML(it, st)}<hr><div id="tags"></div>${ED.aiHTML()}`;
       ED.bindBasics($('#side'), st);
+      ED.review($('#review'), it, st, () => ED.tagEditor($('#tags'), 'text', st));
       ED.tagEditor($('#tags'), 'text', st);
       ED.bindAI($('#side'));
     },
@@ -348,7 +421,13 @@
     return `【編輯結果】共 ${keys.length} 項\n` + keys.map((uid) => {
       const it = ED.items.find((x) => x.uid === uid), d = ED.draft[uid];
       if (it.src === 'inbox') return JSON.stringify(Object.assign({ file: it.file, type: it.tab }, norm(it, Object.assign(clone(it.orig), d))));
-      return JSON.stringify(Object.assign({ id: it.id }, d));
+      const o = Object.assign({ id: it.id }, d);
+      if (d.review) { // 審核結果：採用的欄位放 fill，不採用的放 reject（標籤已經算在 tags 裡）
+        const fill = {}, reject = [];
+        Object.keys(d.review).forEach((p) => { const r = d.review[p]; if (r.ok && !p.startsWith('tags:')) fill[p] = r.v; else if (!r.ok) reject.push(p); });
+        delete o.review; if (Object.keys(fill).length) o.fill = fill; if (reject.length) o.reject = reject;
+      }
+      return JSON.stringify(o);
     }).join('\n');
   }
   async function copyText(t) {

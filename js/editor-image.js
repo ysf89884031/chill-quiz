@@ -95,8 +95,9 @@
         <div class="legend"><span style="--c:var(--c-person)">人物：猜人物從這裡開始拉遠</span><span style="--c:var(--c-subject)">主體：猜作品、猜招式的鏡頭範圍</span>
         <span style="--c:var(--c-hide)">遮罩：字幕、作品名、標誌等，出題時蓋住</span><span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span></div><hr>`;
     }
-    $('#side').innerHTML = box + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>' + ED.aiHTML();
+    $('#side').innerHTML = box + '<div id="review"></div>' + ED.elementInfoHTML(it) + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>' + ED.aiHTML();
     ED.bindBasics($('#side'), st);
+    ED.review($('#review'), it, st, () => ED.tagEditor($('#tags'), 'image', st));
     ED.bindAI($('#side'));
     ED.tagEditor($('#tags'), 'image', st);
     if (!b) return;

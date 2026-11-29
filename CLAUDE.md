@@ -37,6 +37,7 @@
   - 有 `id`：題庫中的題目，只列出改動的欄位（tags、level、status、regions、focusBox、segments），照內容取代。
   - 有 `file`：inbox 的新檔案，含 type、answer、note、tags、regions／focusBox（圖片）、segments（聲音／影片，每段 start、end、play，一段一題）、cover（影片預覽圖秒數）。依內容新增題目；要放哪個主題、缺什麼資料用選項卡片詢問。
   - `newTags` 是使用者新打的標籤與所在欄位（專輯、歌手…），加進 `bank/tags.json` 對應分組（歌手→人物／角色、語言→語言／地區）。
+- AI 補齊：Claude 自己填的內容先寫進 `bank/suggest.json`（items[題號] = [{path, v, s}]，s 為 ai 或 check＝待查證；標籤用 {path: "tags", add: [...]}），**不直接改題庫**。編輯頁用橘色（AI）、紅色（待查證）標示讓使用者審核。貼回的結果中 `fill` 是採用的欄位（path 如 note、workNote、people.<名字>.note、quote.before／after／original），照內容寫進題庫；`reject` 是不採用的。兩者處理完都要從 suggest.json 移除；採用的標籤已經在 tags 裡。
 - 使用者貼回「【AI 建議】」：照提示裡的項目給建議，每項 2～4 個選擇，用選項卡片讓使用者挑；挑完再照「先確認再執行」列出修改並確認。
 - 編輯頁的修改會自動暫存在使用者的瀏覽器；「複製並前往 Claude」會複製結果並開啟使用者設定的對話網址（只存在瀏覽器，不放進儲存庫）。
 - 編輯頁的選項一律用按鈕；玩法、人物名稱可以「＋ 新增」。貼回的新玩法名稱不在 `docs/玩法對照.md` 時，先用選項卡片詢問要對應到哪個現有玩法或新增（新增需要的版型標 △）。
