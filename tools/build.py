@@ -66,7 +66,7 @@ def check_media(where, path):
 
 
 DOMAINS = ['生活', '科學自然', '人文歷史', '語文', '社會財經', '品牌', '影視動漫', '音樂運動']
-PLAYS = {'圖片': ['猜人物', '猜作品', '猜台詞', '台詞填空', '猜招式', '猜LOGO', '真假LOGO', '局部特寫', '童年照', '觀察題', '找不同'], '歌曲／聲音': ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '倒放猜歌', '猜主題曲', '聽音效'], '影片': ['看片猜作品', '猜劇情', '靜音猜台詞', '廣告猜品牌'], '文字': ['冷知識', '是非快問', '知識問答', '成語填空', '腦筋急轉彎', '猜燈謎', '數字估算', '排序'], '動畫': ['猜梗出處', '猜情境']}
+PLAYS = {'圖片': ['猜人物', '猜作品', '猜台詞', '台詞填空', '猜招式', '猜品牌', '猜物品', '猜地點', '猜LOGO', '真假LOGO', '局部特寫', '童年照', '觀察題', '找不同'], '歌曲／聲音': ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '倒放猜歌', '猜主題曲', '聽音效'], '影片': ['看片猜作品', '猜劇情', '靜音猜台詞', '廣告猜品牌'], '文字': ['冷知識', '是非快問', '知識問答', '成語填空', '腦筋急轉彎', '猜燈謎', '數字估算', '排序'], '動畫': ['猜梗出處', '猜情境']}
 PLAY_LIST = [x for v in PLAYS.values() for x in v]
 MEDIA_KEYS = ('image', 'video', 'audio', 'anim')
 
@@ -113,7 +113,7 @@ def check_truefalse(where, q):
         errors.append(f'{where}：是非題的 answer 要填 true（對）或 false（錯）')
 
 
-EFFECTS = ('zoom', 'pan', 'mosaic', 'silhouette', 'swap', 'rotate', 'mosaic-rotate')
+EFFECTS = ('zoom', 'pan', 'mosaic', 'silhouette', 'swap', 'rotate', 'mosaic-rotate', 'tiles')
 
 
 def check_open(where, q):
@@ -143,10 +143,13 @@ CHECKERS = {'choice': check_choice, 'truefalse': check_truefalse, 'open': check_
 TEMPLATES = {'choice': 'ABC', 'open': 'DEGH', 'fill': 'F', 'truefalse': 'I'}
 
 
-ELEMENT_PLAYS = ['猜作品', '猜人物', '猜台詞', '台詞填空', '猜招式']
-PLAY_LEVEL = {'猜作品': 1, '猜人物': 2, '猜台詞': 2, '台詞填空': 3, '猜招式': 2}
-ELEMENT_KEYS = {'id', 'domain', 'tags', 'image', 'regions', 'work', 'workNote', 'people', 'quote', 'move', 'plays', 'hideWork',
-                'personEffect', 'workEffect', 'levels', 'status', 'note'}
+# 圖片題規格：提問方式 × 展示方式（和 js/core.js 的 Q.ASKS、Q.SHOWS 相同）
+SHOWS = {'馬賽克': 'mosaic', '滑動': 'pan', '遮罩': 'tiles', '放大拉遠': 'zoom', '轉向': 'rotate', '剪影': 'silhouette'}
+ASKS = {'猜人物': (2, ['放大拉遠', '馬賽克', '遮罩'], None), '猜作品': (1, ['滑動', '馬賽克'], None),
+        '猜台詞': (2, ['遮罩'], ['遮罩', '馬賽克', '滑動']), '猜招式': (2, ['放大拉遠', '馬賽克'], None),
+        '猜品牌': (1, ['馬賽克', '轉向'], None), '猜物品': (2, ['放大拉遠'], None), '猜地點': (2, ['滑動', '馬賽克'], None)}
+ELEMENT_KEYS = {'id', 'domain', 'tags', 'image', 'regions', 'work', 'workNote', 'people', 'quote', 'move', 'hideWork', 'levels', 'status', 'note',
+                'shows', 'brand', 'brandAsk', 'brandNote', 'logo', 'answerImage', 'answerTextBox', 'item', 'itemAsk', 'itemNote', 'place', 'placeAsk', 'placeNote'}
 REGION_KINDS = ['人物', '主體', '字幕', '作品名', '浮水印', '台標', '標誌', '文字區']
 HIDE_KINDS = ['字幕', '作品名', '浮水印', '台標', '標誌']
 PUNCT = r'[，。！？、；：…—\s,.!?「」『』（）()]'
@@ -173,44 +176,69 @@ def subject_box(regions):
     return main[0]['box'] if main else union_box([r['box'] for r in regions if r.get('kind') == '人物'])
 
 
+def asks_of(el):
+    has = {'猜人物': bool(el.get('people')), '猜作品': bool(el.get('work')) and not el.get('hideWork'), '猜台詞': bool(el.get('quote')),
+           '猜招式': bool(el.get('move')), '猜品牌': bool(el.get('brand')), '猜物品': bool(el.get('item')), '猜地點': bool(el.get('place'))}
+    return [a for a in ASKS if has[a]]
+
+
+def shows_of(el, ask):
+    s = (el.get('shows') or {}).get(ask)
+    s = ASKS[ask][1] if not isinstance(s, list) else s
+    only = ASKS[ask][2] or list(SHOWS)
+    return [x for x in s if x in only]
+
+
 def expand_element(el):
-    """和 js/core.js 的 Q.expandElement 相同：素材卡展開成各種玩法的題目"""
-    out, plays = [], el.get('plays')
-    ok = lambda p: not plays or p in plays
+    """和 js/core.js 的 Q.expandElement 相同：素材卡依「提問方式 × 展示方式」展開成題目"""
+    out = []
     regions = el.get('regions', [])
     box_of = lambda name: next((r['box'] for r in regions if r.get('name') == name), None)
     subject = subject_box(regions)
     work = f"《{el['work']}》" if el.get('work') else ''
     join = lambda *a: '　'.join(x for x in a if x)
     img = lambda text: {'image': el['image'], 'text': text}
+    fx = lambda ask: [SHOWS[x] for x in shows_of(el, ask)]
 
-    def base(suffix, play):
+    def base(suffix, play, ask=None):
         return {'id': f"{el['id']}-{suffix}", 'group': el['id'], 'generated': True, 'play': play,
-                'level': (el.get('levels') or {}).get(play) or PLAY_LEVEL.get(play, 2), 'domain': el.get('domain'),
+                'level': (el.get('levels') or {}).get(play) or ASKS[ask or play][0], 'domain': el.get('domain'),
                 'tags': el.get('tags', []), 'status': el.get('status', 'on'), 'regions': regions}
-    if el.get('work') and ok('猜作品') and not el.get('hideWork'):
-        out.append(dict(base('work', '猜作品'), type='open', question=img('這是哪部作品？'), answer=el['work'], note=el.get('workNote', ''),
-                        effect=el.get('workEffect') or ('pan' if subject else 'swap'), focusBox=subject))
-    if ok('猜人物'):
+
+    def opn(suffix, ask, text, answer, **extra):
+        effects = fx(ask)
+        if effects:
+            out.append(dict(base(suffix, ask), type='open', question=img(text), answer=answer, effects=effects, **extra))
+    asks = asks_of(el)
+    if '猜作品' in asks:
+        opn('work', '猜作品', '這是哪部作品？', el['work'], note=el.get('workNote', ''), focusBox=subject)
+    if '猜人物' in asks:
         for i, pp in enumerate(el.get('people', [])):
-            bx = box_of(pp.get('region') or pp.get('name'))
             ask = pp.get('ask') or (f"畫面{pp['pos']}的角色是誰？" if pp.get('pos') else '這個角色是誰？')
-            out.append(dict(base(f'person{i + 1}', '猜人物'), type='open', question=img(ask), answer=pp.get('name', ''), note=join(work, pp.get('note')),
-                            effect=pp.get('effect') or el.get('personEffect') or ('zoom' if bx else 'swap'), focusBox=bx))
-    qt = el.get('quote')
-    if qt:
-        common = dict(type='fill', image=el['image'], quote=qt['text'], segments=split_quote(qt['text']), before=qt.get('before', ''), after=qt.get('after', ''))
-        long = quote_len(qt['text']) > 10
-        if qt.get('fill') and ok('台詞填空'):
-            out.append(dict(base('quote', '台詞填空'), **common, mode='pick', ask=qt.get('ask') or '台詞填空', title=el.get('work', ''), note=join(qt.get('original'), qt.get('note'))))
-        elif not qt.get('fill') and ok('猜台詞'):
-            out.append(dict(base('quote', '猜台詞'), **common, mode='all', hints=2 if long else 0,
-                            ask=qt.get('ask') or ('全文背誦：這一幕的經典台詞是？' if long else '這一幕的經典台詞是？'), note=join(work, qt.get('original'), qt.get('note'))))
-    if el.get('move') and ok('猜招式'):
-        out.append(dict(base('move', '猜招式'), type='open', question=img('這是什麼招式？'), answer=el['move'], note=work, effect='zoom', focusBox=subject))
+            opn(f'person{i + 1}', '猜人物', ask, pp.get('name', ''), note=join(work, pp.get('note')), focusBox=box_of(pp.get('region') or pp.get('name')) or subject)
+    if '猜台詞' in asks:
+        qt = el['quote']
+        effects = ['mask' if e == 'tiles' else e for e in fx('猜台詞')]
+        if effects:
+            common = dict(type='fill', image=el['image'], quote=qt['text'], segments=split_quote(qt['text']), before=qt.get('before', ''), after=qt.get('after', ''), effects=effects, focusBox=subject)
+            long = quote_len(qt['text']) > 10
+            if qt.get('fill'):
+                out.append(dict(base('quote', '台詞填空', '猜台詞'), **common, mode='pick', ask=qt.get('ask') or '台詞填空', title=el.get('work', ''), note=join(qt.get('original'), qt.get('note'))))
+            else:
+                out.append(dict(base('quote', '猜台詞'), **common, mode='all', hints=2 if long else 0,
+                                ask=qt.get('ask') or ('全文背誦：這一幕的經典台詞是？' if long else '這一幕的經典台詞是？'), note=join(work, qt.get('original'), qt.get('note'))))
+    if '猜招式' in asks:
+        opn('move', '猜招式', '這是什麼招式？', el['move'], note=work, focusBox=subject)
+    if '猜品牌' in asks:
+        ans = {'image': el['answerImage'], 'text': el['brand']} if el.get('answerImage') else el['brand']
+        opn('brand', '猜品牌', el.get('brandAsk') or '這是哪個品牌？', ans, note=el.get('brandNote', ''), focusBox=subject, answerTextBox=el.get('answerTextBox'))
+    if '猜物品' in asks:
+        opn('item', '猜物品', el.get('itemAsk') or '放大的是什麼東西？', el['item'], note=el.get('itemNote', ''), focusBox=subject)
+    if '猜地點' in asks:
+        opn('place', '猜地點', el.get('placeAsk') or '這是哪裡？', el['place'], note=el.get('placeNote', ''), focusBox=subject)
     for q in out:
-        if not q.get('focusBox'):
-            q.pop('focusBox', None)
+        for k in [k for k, v in q.items() if v is None]:
+            q.pop(k)
     return out
 
 
@@ -263,9 +291,12 @@ def check_element(where, el):
         if r.get('hide') not in (None, 'mask', 'mosaic'):
             errors.append(f'{where}：區域 hide 只能是 mask 或 mosaic')
     names = {r.get('name') for r in el.get('regions', [])}
-    for pl in el.get('plays') or []:
-        if pl not in ELEMENT_PLAYS:
-            errors.append(f'{where}：plays 只能用 {"、".join(ELEMENT_PLAYS)}')
+    for ask, lst in (el.get('shows') or {}).items():
+        if ask not in ASKS:
+            errors.append(f'{where}：shows 的提問方式只能是 {"、".join(ASKS)}')
+        elif not isinstance(lst, list) or any(x not in SHOWS for x in lst):
+            errors.append(f'{where}：shows「{ask}」的展示方式只能是 {"、".join(SHOWS)}')
+    check_media(where, el.get('answerImage'))
     for pp in el.get('people', []):
         if not str(pp.get('name', '')).strip():
             errors.append(f'{where}：people 每個人物都要有 name')
@@ -275,7 +306,7 @@ def check_element(where, el):
         errors.append(f'{where}：quote 需要 text')
     qs = expand_element(el)
     if not qs:
-        errors.append(f'{where}：素材卡沒有產生任何題目（需要 work、people、quote 或 move）')
+        warnings.append(f'{where}：素材卡所有組合都關閉了，不會出題')
     return qs
 
 

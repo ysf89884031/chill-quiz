@@ -42,15 +42,23 @@
     return braces(q).join('／');
   };
 
+  const fxOf = (q, ctx) => (ctx && ctx.opts && ctx.opts.effect) || 'mask';
+  function imgFx(el, q, revealed) {
+    const fig = el.querySelector('.fig'); if (!fig || !fig._g) return;
+    if (el._fx === 'mosaic') Q.figMosaic(fig, revealed ? null : 1);
+    if (el._fx === 'pan' && q.focusBox) { if (revealed) { Q.figStop(fig); Q.figSet(fig, { tx: 0, ty: 0, s: 1 }, true); } else Q.figPan(fig, q.focusBox); }
+  }
   Q.types.fill = {
     label: '填空題',
     templates: ['F'],
     template() { return 'F'; },
     build(q, count, rng) {
-      if (q.mode !== 'pick') return null;
+      // 圖片的展示方式（mask 只蓋字幕／mosaic 畫面馬賽克／pan 畫面滑動），從 effects 隨機挑
+      const fx = Array.isArray(q.effects) && q.effects.length ? { effect: q.effects[Math.floor(rng() * q.effects.length)] } : {};
+      if (q.mode !== 'pick') return Object.keys(fx).length ? fx : null;
       const c = candidates(q), i = c[Math.floor(rng() * c.length)], len = q.segments[i].t.length;
       const l = Math.min(len, MAX);
-      return { blank: i, start: Math.floor(rng() * (len - l + 1)), len: l };
+      return Object.assign({ blank: i, start: Math.floor(rng() * (len - l + 1)), len: l }, fx);
     },
     plan(q) { const h = q.mode === 'all' ? q.hints || 0 : 0; return { ready: 0, reveal: h + 1 }; },
     mount(el, q, ctx) {
@@ -62,18 +70,20 @@
       el.classList.toggle('has-img', !!q.image);
       el.classList.toggle('long', long);
       el.innerHTML = `
-        ${q.image ? `<div class="f-media">${Q.figHTML(q.image, q.regions)}</div>` : ''}
+        ${q.image ? `<div class="f-media">${Q.figHTML(q.image, q.regions, { mosaic: fxOf(q, ctx) === 'mosaic' })}</div>` : ''}
         ${kicker ? `<p class="kicker-chip"><span>${q.segments ? '❝' : '♪'}</span>${esc(kicker)}${q.mode === 'pick' && q.title ? `<small>｜${esc(q.title)}</small>` : ''}</p>` : ''}
         ${q.before ? `<p class="ctx">${esc(q.before)}</p>` : ''}
         <p class="lyric">${lineHTML(q, ctx)}${q.mode ? `<span class="count">（${n} 字）</span>` : ''}</p>
         ${q.after ? `<p class="ctx">${esc(q.after)}</p>` : ''}
         ${q.note ? `<p class="q-note center">${esc(q.note)}</p>` : ''}`;
-      Q.figMount(el.querySelector('.fig'));
+      el._fx = fxOf(q, ctx);
+      Q.figMount(el.querySelector('.fig'), () => imgFx(el, q, el.classList.contains('revealed')));
     },
     step(el, q, ctx, n, prev) {
       const p = this.plan(q), revealed = n >= p.reveal;
       el.classList.toggle('revealed', revealed);
       Q.figReveal(el.querySelector('.fig'), revealed);
+      imgFx(el, q, revealed);
       // 全文背誦：顯示每一句的前 n 個字
       el.querySelectorAll('.blank .ch').forEach((c) => c.classList.toggle('hint', !revealed && +c.dataset.i < n));
       if (n === prev) return null;

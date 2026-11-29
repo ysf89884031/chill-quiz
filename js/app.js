@@ -952,8 +952,7 @@
     const put = (o, x, keys) => keys.forEach((k) => { if (!(k in x)) return; if (x[k] == null) delete o[k]; else o[k] = x[k]; });
     for (const key in Q.elements) Q.elements[key].forEach((el) => {
       const x = d[el.id]; if (!x) return;
-      put(el, x, ['regions', 'plays', 'workEffect', 'personEffect', 'status']);
-      if (Array.isArray(el.plays) && !el.plays.length) el.plays = ['（全部關閉）'];
+      put(el, x, ['regions', 'shows', 'answerTextBox', 'status']);
       Q.bank[key] = Q.bank[key].filter((q) => q.element !== el.id).concat(Q.expandElement(el).map((q) => Object.assign({ level: 1, status: 'on' }, q)));
     });
     for (const key in Q.bank) Q.bank[key].forEach((q) => { const x = d[q.id]; if (x && !q.element) put(q, x, ['regions', 'focusBox', 'answerTextBox', 'effects', 'effect', 'hints', 'level', 'question', 'answer', 'wrong', 'note']); });
@@ -961,7 +960,16 @@
   function startPreview() {
     applyEditorDraft();
     Q.sound.config(Object.assign({}, settings.global.sound, { enabled: false }));
-    const id = PREVIEW.split(',')[0], key = Object.keys(Q.bank).find((k) => Q.bank[k].some((q) => q.id === id));
+    const id = PREVIEW.split(',')[0];
+    let key = Object.keys(Q.bank).find((k) => Q.bank[k].some((q) => q.id === id));
+    if (!key) { // 這個組合目前關閉：暫時全部打開，只為了預覽
+      for (const k in Q.elements) {
+        const el = Q.elements[k].find((e) => id.startsWith(e.id + '-')); if (!el) continue;
+        const all = {}; Object.keys(Q.ASKS).forEach((a) => (all[a] = Object.keys(Q.SHOWS)));
+        const q = Q.expandElement(Object.assign({}, el, { shows: all })).find((x) => x.id === id);
+        if (q) { Q.bank[k].push(Object.assign({ level: 1, status: 'on' }, q)); key = k; }
+      }
+    }
     G.teams = TEAM_COLORS.slice(0, 4).map((color, i) => ({ name: `第 ${i + 1} 組`, color, score: 0 }));
     if (!key) { screenEl.innerHTML = '<div class="ps-head"><h1>這一題目前沒有開啟</h1></div>'; return; }
     G.set = Q.setFromIds(key, [id]);

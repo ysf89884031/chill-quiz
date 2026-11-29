@@ -36,7 +36,7 @@
 - 「▶ 實際畫面」：在 iframe 開 `index.html?preview=<題號>[&effect=效果]`（app.js 預覽模式：只顯示這一題、套用編輯頁草稿、不存狀態、不計使用紀錄、靜音），可開關玩法（plays）、效果（effects）、選揭曉效果。
 - 分頁：文字｜圖片｜聲音｜影片。左側「新上傳」來自 `inbox/index.json`（build.py 產生），所以使用者上傳到 inbox 後要先跑 build.py 並推送，編輯頁才看得到。
 - 使用者貼回「【編輯結果】」或舊版「【範圍調整】」，每行一項 JSON：
-  - 有 `id`：題庫中的題目，只列出改動的欄位（tags、level、status、regions、focusBox、segments、effects，素材卡另有 plays、workEffect、personEffect），照內容取代；值是 null 表示刪除這個欄位（例如 plays: null＝全部玩法都開）。
+  - 有 `id`：題庫中的題目，只列出改動的欄位（tags、level、status、regions、focusBox、segments、effects，素材卡另有 shows、answerTextBox），照內容取代；值是 null 表示刪除這個欄位（例如 shows: null＝全部用預設組合）。
   - 有 `file`：inbox 的新檔案，含 type、answer、note、tags、regions／focusBox（圖片）、segments（聲音／影片，每段 start、end、play，一段一題）、cover（影片預覽圖秒數）。依內容新增題目；要放哪個主題、缺什麼資料用選項卡片詢問。
   - `newTags` 是使用者新打的標籤與所在欄位（專輯、歌手…），加進 `bank/tags.json` 對應分組（歌手→人物／角色、語言→語言／地區）。
 - AI 補齊：Claude 自己填的內容先寫進 `bank/suggest.json`（items[題號] = [{path, v, s}]，s 為 ai 或 check＝待查證；標籤用 {path: "tags", add: [...]}），**不直接改題庫**。編輯頁用橘色（AI）、紅色（待查證）標示讓使用者審核。貼回的結果中 `fill` 是採用的欄位（path 如 note、workNote、people.<名字>.note、quote.before／after／original），照內容寫進題庫；`reject` 是不採用的。兩者處理完都要從 suggest.json 移除；採用的標籤已經在 tags 裡。
@@ -49,6 +49,7 @@
 - 聲音、影片片段用 `python3 -I tools/cut.py <原始檔> <開始> <結束> <輸出檔>` 剪成短檔（前後各留 1 秒），把最後一行印出的 start／end 填進題目；原始檔留在 inbox。
 
 ## 題型與版型
+- **圖片題規格**：所有圖片題都用素材卡（QUIZ.addElements），提問方式 × 展示方式（`shows`），定義在 `js/core.js` 的 Q.ASKS／Q.SHOWS，`tools/build.py` 與 `js/editor.js` 要同步。新增圖片主題、新的提問或展示方式都照這個規格。
 - 看圖版型 E：圖片框依圖片比例放到最大；有答案圖時公布會換成答案圖的比例。`文字區` 區域與 `answerTextBox` 讓字寫在圖上留白處（字太長自動縮小，太擠時先拿掉補充說明）。做圖時請保留留白給文字。
 - 主畫面計分板預設隱藏（設定「畫面」可改）；C 鍵或主持人畫面「主畫面計分板」暫時叫出；隱藏時加分會短暫顯示「第 N 組 +1」。
 - 題型（怎麼答）：choice、truefalse、open、fill；版型（怎麼呈現）A～I，見 `docs/題庫格式.md`。

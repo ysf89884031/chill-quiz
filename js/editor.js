@@ -22,7 +22,7 @@
     audio: [['年代', ['年代']], ['語言', ['語言／地區']], ['歌手', ['人物／角色']], ['作品', ['作品']], ['專輯', ['專輯']], ['其他', ['類型', '其他']]],
   };
   FIELDS.video = FIELDS.audio;
-  const EDIT_KEYS = ['answerTextBox', 'remind', 'review', 'plays', 'workEffect', 'personEffect', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
+  const EDIT_KEYS = ['answerTextBox', 'remind', 'review', 'shows', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
 
   const ED = (window.ED = { $, esc, clone, store, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {}, recent: [] });
@@ -39,8 +39,8 @@
       list.forEach((el) => {
         if (!el.image) return;
         ED.items.push({ uid: el.id, src: 'bank', tab: 'image', key, id: el.id, element: true, raw: el, file: el.image,
-          label: el.work || '', people: (el.people || []).map((p) => p.name),
-          orig: { tags: el.tags || [], status: el.status || 'on', regions: ED.tidyRegions(el.regions), plays: el.plays || null, workEffect: el.workEffect || null, personEffect: el.personEffect || null } });
+          label: el.work || el.brand || el.item || el.place || '', people: (el.people || []).map((p) => p.name),
+          orig: { tags: el.tags || [], status: el.status || 'on', regions: ED.tidyRegions(el.regions), shows: el.shows || null, answerTextBox: el.answerTextBox || null } });
       });
     },
     addQuestions(key, list) {
@@ -154,7 +154,7 @@
   // 同主題：素材卡用作品名，品牌題用品牌標籤；文字題不分
   ED.subjectOf = (it) => {
     if (it.src !== 'bank' || it.tab === 'text') return '';
-    if (it.element) return (it.raw.work || '').replace(/疾風傳$/, '');
+    if (it.element && it.raw.work) return it.raw.work.replace(/疾風傳$/, '');
     const brand = (it.raw.tags || []).find((t) => (ED.tags.groups['品牌'] || []).includes(t));
     return brand ? brand.slice(1) : '';
   };
@@ -191,7 +191,8 @@
       if (!(k in st)) return;
       const v = st[k];
       if (v == null || v === '' || (Array.isArray(v) && !v.length && !(k in it.orig))) return;
-      if ((k === 'plays' || k === 'effects') && Array.isArray(v)) { o[k] = v.slice(); return; }
+      if (k === 'effects' && Array.isArray(v)) { o[k] = v.slice(); return; }
+      if (k === 'shows') { o[k] = JSON.parse(JSON.stringify(v)); return; }
       if (k === 'newTags') { const n = {}; Object.keys(v).sort().forEach((f) => { const t = v[f].filter((x) => (st.tags || []).includes(x)); if (t.length) n[f] = t; }); if (Object.keys(n).length) o[k] = n; return; }
       if (k === 'review') { const r = {}; Object.keys(v).forEach((p) => { if (v[p] && v[p].ok != null) r[p] = v[p]; }); if (Object.keys(r).length) o[k] = r; return; }
       if (k === 'wrong') { const w = v.map((x) => String(x).trim()).filter(Boolean); if (w.length || (it.orig.wrong || []).length) o[k] = w; return; }
@@ -202,7 +203,7 @@
   function diffOf(it, st) {
     const a = norm(it, st), b = norm(it, it.orig), d = {};
     Object.keys(a).forEach((k) => { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) d[k] = a[k]; });
-    const NULLABLE = ['answerTextBox', 'plays', 'effects', 'focusBox', 'workEffect', 'personEffect'];
+    const NULLABLE = ['shows', 'answerTextBox', 'effects', 'focusBox', 'workEffect', 'personEffect'];
     Object.keys(b).forEach((k) => { if (!(k in a) && k !== 'newTags') d[k] = Array.isArray(b[k]) && !NULLABLE.includes(k) ? [] : null; });
     return d;
   }
@@ -435,58 +436,65 @@
   /* ---------- 實際畫面：這個素材產生的每一題，用投影畫面預覽 ---------- */
   const FX = { mosaic: '馬賽克', rotate: '轉向', 'mosaic-rotate': '馬賽克＋轉向', silhouette: '剪影', zoom: '拉遠', pan: '平移', swap: '不動' };
   ED.view = 'edit';
-  function previewCards(it, st) {
-    if (it.src === 'inbox') return null;
-    const q = it.raw;
-    if (it.element) {
-      const cards = [], has = (p) => st.plays == null || st.plays.includes(p);
-      const sub = (q.regions || []).some((r) => r.kind === '主體' || r.kind === '人物');
-      if (q.work && !q.hideWork) cards.push({ qid: `${q.id}-work`, label: '猜作品：這是哪部作品？', play: '猜作品', fxKey: 'workEffect', fxDef: sub ? 'pan' : 'swap', fxs: ['pan', 'zoom', 'mosaic', 'swap'] });
-      (q.people || []).forEach((p, i) => cards.push({ qid: `${q.id}-person${i + 1}`, label: `猜人物：${p.name}`, play: '猜人物', fxKey: 'personEffect', fxDef: 'zoom', fxs: ['zoom', 'mosaic', 'silhouette', 'swap'] }));
-      if (q.quote) { const pl = q.quote.fill ? '台詞填空' : '猜台詞'; cards.push({ qid: `${q.id}-quote`, label: `${pl}：「${q.quote.text}」`, play: pl }); }
-      if (q.move) cards.push({ qid: `${q.id}-move`, label: `猜招式：${q.move}`, play: '猜招式' });
-      cards.forEach((c) => (c.on = has(c.play)));
-      return cards;
-    }
-    if (Array.isArray(it.orig.effects) || Array.isArray(st.effects)) {
-      const on = st.effects || [];
-      return ['mosaic', 'rotate', 'mosaic-rotate'].map((e) => ({ qid: q.id, effect: e, label: `效果：${FX[e]}`, on: on.includes(e), kind: 'effect' }));
-    }
-    return [{ qid: q.id, label: `${q.play || ''}　${it.label}`, on: st.status !== 'off', kind: 'status' }];
+  // 圖片題規格（和 js/core.js 的 Q.ASKS、Q.SHOWS 相同）
+  const SHOWS = { 馬賽克: 'mosaic', 滑動: 'pan', 遮罩: 'tiles', 放大拉遠: 'zoom', 轉向: 'rotate', 剪影: 'silhouette' };
+  const ASKS = {
+    猜人物: { suffix: 'person1', def: ['放大拉遠', '馬賽克', '遮罩'], has: (q) => (q.people || []).length },
+    猜作品: { suffix: 'work', def: ['滑動', '馬賽克'], has: (q) => q.work && !q.hideWork },
+    猜台詞: { suffix: 'quote', def: ['遮罩'], only: ['遮罩', '馬賽克', '滑動'], has: (q) => q.quote },
+    猜招式: { suffix: 'move', def: ['放大拉遠', '馬賽克'], has: (q) => q.move },
+    猜品牌: { suffix: 'brand', def: ['馬賽克', '轉向'], has: (q) => q.brand },
+    猜物品: { suffix: 'item', def: ['放大拉遠'], has: (q) => q.item },
+    猜地點: { suffix: 'place', def: ['滑動', '馬賽克'], has: (q) => q.place },
+  };
+  const SHOW_TIP = { 馬賽克: '格子模糊→清楚', 滑動: '鏡頭在範圍內移動', 遮罩: '色塊逐步掀開', 放大拉遠: '從範圍放大→拉遠', 轉向: '顛倒→轉正', 剪影: '只看輪廓（需要去背圖）' };
+  const showsOf = (st, ask) => (st.shows && Array.isArray(st.shows[ask]) ? st.shows[ask] : ASKS[ask].def);
+  ED.view = 'edit';
+  let pvSel = null;
+  // 素材卡：提問方式 × 展示方式的開關表；點一格預覽那個組合
+  function renderMatrix(it, st, stage) {
+    const q = it.raw, asks = Object.keys(ASKS).filter((a) => ASKS[a].has(q)), cols = Object.keys(SHOWS);
+    if (!asks.length) { stage.innerHTML = '<p class="tip">這張素材卡還沒有作品、人物、台詞、招式、品牌等資料，所以沒有提問方式。</p>'; return; }
+    if (!pvSel || !asks.includes(pvSel[0])) { const a = asks[0]; pvSel = [a, showsOf(st, a)[0] || (ASKS[a].only || cols)[0]]; }
+    const [pa, ps] = pvSel;
+    const fxv = pa === '猜台詞' ? (ps === '遮罩' ? 'mask' : SHOWS[ps]) : SHOWS[ps];
+    const src = `index.html?preview=${encodeURIComponent(`${q.id}-${ASKS[pa].suffix}`)}&effect=${fxv}&t=${Date.now()}`;
+    const on = showsOf(st, pa).includes(ps);
+    stage.innerHTML = `<p class="tip">每張圖片出題時只出一題：從「開」的格子裡隨機挑一種提問＋展示。點格子可以預覽，點「開／關」決定要不要出。</p>
+      <table class="mx"><thead><tr><th>提問 ＼ 展示</th>${cols.map((c) => `<th title="${esc(SHOW_TIP[c])}">${esc(c)}<small>${esc(SHOW_TIP[c])}</small></th>`).join('')}</tr></thead><tbody>
+      ${asks.map((a) => `<tr><th>${esc(a)}<small>${showsOf(st, a).length ? `開 ${showsOf(st, a).length} 種` : '不出這種提問'}</small></th>${cols.map((c) => {
+        const ok = !(ASKS[a].only && !ASKS[a].only.includes(c)), v = ok && showsOf(st, a).includes(c), cur = a === pa && c === ps;
+        return ok ? `<td class="${v ? 'on' : ''}${cur ? ' cur' : ''}"><button type="button" class="cell" data-a="${esc(a)}" data-c="${esc(c)}">${v ? '開' : '關'}</button><button type="button" class="eye" data-pa="${esc(a)}" data-pc="${esc(c)}" title="預覽">▶</button></td>` : '<td class="na">—</td>';
+      }).join('')}</tr>`).join('')}</tbody></table>
+      <div class="pv-card big${on ? '' : ' off'}"><div class="pv-h"><b>預覽：${esc(pa)} ＋ ${esc(ps)}${on ? '' : '（目前關閉，不會出題）'}</b></div>
+        <div class="pv-frame"><iframe src="${src}" title="預覽"></iframe></div>
+        <div class="pv-ctl"><button type="button" class="small" data-pv="prev">◀ 上一步</button><button type="button" class="small" data-pv="next">下一步 ▶</button><button type="button" class="small" data-pv="reset">↺ 重來</button>
+        ${pa === '猜人物' && (q.people || []).length > 1 ? `<span class="tip">預覽第 1 位人物；其他人物用同樣的展示方式</span>` : ''}</div></div>`;
+    stage.querySelectorAll('.cell').forEach((b) => (b.onclick = () => {
+      const a = b.dataset.a, c = b.dataset.c, cur = new Set(showsOf(st, a));
+      if (cur.has(c)) cur.delete(c); else cur.add(c);
+      st.shows = Object.assign({}, st.shows || {}, { [a]: cols.filter((x) => cur.has(x)) });
+      // 和預設相同就不必寫
+      if (JSON.stringify(st.shows[a]) === JSON.stringify(ASKS[a].def)) delete st.shows[a];
+      if (!Object.keys(st.shows).length) st.shows = null;
+      pvSel = [a, c]; ED.changed(); ED.renderPreview();
+    }));
+    stage.querySelectorAll('.eye').forEach((b) => (b.onclick = () => { pvSel = [b.dataset.pa, b.dataset.pc]; ED.renderPreview(); }));
   }
   ED.renderPreview = () => {
     const it = ED.cur, st = ED.state; if (!it || ED.view !== 'preview') return;
-    const cards = previewCards(it, st), stage = $('#stage');
-    stage.className = 'stage';
-    if (!cards) { stage.innerHTML = '<p class="tip">新上傳的檔案要先加入題庫，才能看實際畫面。</p>'; return; }
-    const tip = it.element ? '每一種玩法一個畫面。效果不好可以換揭曉效果，或按「關」不出這種玩法。'
-      : cards[0].kind === 'effect' ? '出題時會從「開」的效果中隨機挑一個。請逐一確認每種效果，不適合的按「關」。'
-      : '按「關」會暫停使用這一題。';
-    stage.innerHTML = `<p class="tip">${tip}　畫面已套用還沒送出的修改；按 ▶ 一步步看到公布答案。</p><div class="pvgrid">` + cards.map((c, i) => {
-      const src = `index.html?preview=${encodeURIComponent(c.qid)}${c.effect ? `&effect=${c.effect}` : ''}&t=${Date.now()}`;
-      const showFrame = c.on || c.kind === 'effect';
-      const fx = c.fxKey ? `<div class="fld"><b>揭曉效果</b>${ED.choiceHTML('fx' + i, c.fxs.map((e) => [e, FX[e]]), st[c.fxKey] || c.fxDef)}</div>` : '';
-      return `<div class="pv-card${c.on ? '' : ' off'}" data-i="${i}"><div class="pv-h"><b>${esc(c.label)}</b>${ED.choiceHTML('on' + i, [['1', '開'], ['0', '關']], c.on ? '1' : '0')}</div>
-        <div class="pv-frame">${showFrame ? `<iframe src="${src}" title="${esc(c.label)}" loading="lazy"></iframe>` : '<div class="pv-off">已關閉：出題時不會出現這種玩法</div>'}</div>
-        <div class="pv-ctl">${showFrame ? '<button type="button" class="small" data-pv="prev">◀ 上一步</button><button type="button" class="small" data-pv="next">下一步 ▶</button><button type="button" class="small" data-pv="reset">↺ 重來</button>' : ''}</div>${fx}</div>`;
-    }).join('') + '</div>';
-    cards.forEach((c, i) => {
-      ED.bindChoice(stage, 'on' + i, (v) => {
-        const on = v === '1';
-        if (c.kind === 'status') st.status = on ? 'on' : 'off';
-        else if (c.kind === 'effect') { const set = new Set(st.effects || []); if (on) set.add(c.effect); else set.delete(c.effect); st.effects = ['mosaic', 'rotate', 'mosaic-rotate', 'silhouette', 'zoom', 'swap'].filter((e) => set.has(e)); }
-        else {
-          const all = [...new Set(cards.map((x) => x.play))];
-          const cur = new Set(st.plays == null ? all : st.plays);
-          if (on) cur.add(c.play); else cur.delete(c.play);
-          st.plays = all.every((p) => cur.has(p)) ? null : all.filter((p) => cur.has(p));
-        }
-        ED.changed(); ED.renderPreview();
-      });
-      if (c.fxKey) ED.bindChoice(stage, 'fx' + i, (v) => { st[c.fxKey] = v === c.fxDef && !it.orig[c.fxKey] ? null : v; ED.changed(); });
-    });
+    const stage = $('#stage'); stage.className = 'stage';
+    if (it.src === 'inbox') { stage.innerHTML = '<p class="tip">新上傳的檔案要先加入題庫，才能看實際畫面。</p>'; }
+    else if (it.element) renderMatrix(it, st, stage);
+    else {
+      const src = `index.html?preview=${encodeURIComponent(it.id)}&t=${Date.now()}`, on = st.status !== 'off';
+      stage.innerHTML = `<div class="pv-card big${on ? '' : ' off'}"><div class="pv-h"><b>${esc(it.raw.play || '')}　${esc(it.label)}</b>${ED.choiceHTML('on0', [['1', '開'], ['0', '關']], on ? '1' : '0')}</div>
+        <div class="pv-frame"><iframe src="${src}" title="預覽"></iframe></div>
+        <div class="pv-ctl"><button type="button" class="small" data-pv="prev">◀ 上一步</button><button type="button" class="small" data-pv="next">下一步 ▶</button><button type="button" class="small" data-pv="reset">↺ 重來</button></div></div>`;
+      ED.bindChoice(stage, 'on0', (v) => { st.status = v === '1' ? 'on' : 'off'; ED.changed(); ED.renderPreview(); });
+    }
     stage.querySelectorAll('[data-pv]').forEach((b) => (b.onclick = () => {
-      const f = b.closest('.pv-card').querySelector('iframe'); if (f && f.contentWindow) f.contentWindow.postMessage({ chillPreview: b.dataset.pv }, location.origin);
+      const f = stage.querySelector('iframe'); if (f && f.contentWindow) f.contentWindow.postMessage({ chillPreview: b.dataset.pv }, location.origin);
     }));
   };
 

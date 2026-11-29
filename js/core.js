@@ -14,7 +14,28 @@
   /* ---------- 素材卡：一張圖片的作品、人物、台詞、招式，自動展開成多種玩法的題目 ----------
      同一張素材卡產生的題目有相同的 group，在同一個題組裡只會出現一次。 */
   Q.elements = {};
-  const PLAY_LEVEL = { 猜作品: 1, 猜人物: 2, 猜台詞: 2, 台詞填空: 3, 猜招式: 2 };
+  /* 圖片題規格：提問方式 × 展示方式。素材卡的 shows = { 提問: [展示, …] } 指定開啟的組合（沒寫就用 def；空陣列＝不出這種提問）。
+     出題時一張素材卡只出一題：從開啟的提問中挑一種，再從它開啟的展示方式隨機挑一種。 */
+  Q.SHOWS = { 馬賽克: 'mosaic', 滑動: 'pan', 遮罩: 'tiles', 放大拉遠: 'zoom', 轉向: 'rotate', 剪影: 'silhouette' };
+  Q.ASKS = {
+    猜人物: { level: 2, def: ['放大拉遠', '馬賽克', '遮罩'] },
+    猜作品: { level: 1, def: ['滑動', '馬賽克'] },
+    猜台詞: { level: 2, def: ['遮罩'], only: ['遮罩', '馬賽克', '滑動'] },
+    猜招式: { level: 2, def: ['放大拉遠', '馬賽克'] },
+    猜品牌: { level: 1, def: ['馬賽克', '轉向'] },
+    猜物品: { level: 2, def: ['放大拉遠'] },
+    猜地點: { level: 2, def: ['滑動', '馬賽克'] },
+  };
+  // 這張素材卡可以用哪些提問（依資料）
+  Q.asksOf = (el) => Object.keys(Q.ASKS).filter((a) => ({
+    猜人物: (el.people || []).length > 0, 猜作品: !!el.work && !el.hideWork, 猜台詞: !!el.quote, 猜招式: !!el.move,
+    猜品牌: !!el.brand, 猜物品: !!el.item, 猜地點: !!el.place,
+  }[a]));
+  Q.showsOf = (el, ask) => {
+    const s = el.shows && Array.isArray(el.shows[ask]) ? el.shows[ask] : Q.ASKS[ask].def;
+    const only = Q.ASKS[ask].only || Object.keys(Q.SHOWS);
+    return s.filter((x) => only.includes(x));
+  };
   Q.splitQuote = (text) => {
     const segs = []; const re = /([^，。！？、；：…—\s,.!?]+)([，。！？、；：…—\s,.!?]*)/g; let m;
     while ((m = re.exec(text))) segs.push({ t: m[1], p: m[2] });
@@ -23,31 +44,39 @@
   const PUNCT = /[，。！？、；：…—\s,.!?「」『』（）()]/g;
   Q.quoteLen = (t) => String(t || '').replace(PUNCT, '').length;
   Q.expandElement = (el) => {
-    const out = [], ok = (p) => !el.plays || el.plays.includes(p);
-    const regions = el.regions || [];
+    const out = [], regions = el.regions || [];
     const boxOf = (name) => { const r = regions.find((x) => x.name === name); return r ? r.box : null; };
     const subject = Q.subjectBox ? Q.subjectBox(regions) : null;
     const work = el.work ? `《${el.work}》` : '';
     const join = (...a) => a.filter(Boolean).join('　');
     const img = (text) => ({ image: el.image, text });
-    const base = (suffix, play) => ({ id: `${el.id}-${suffix}`, group: el.id, element: el.id, play, level: (el.levels && el.levels[play]) || PLAY_LEVEL[play] || 2,
-      domain: el.domain, tags: el.tags || [], status: el.status || 'on', regions });
-    if (el.work && ok('猜作品') && !el.hideWork) out.push(Object.assign(base('work', '猜作品'), { type: 'open', question: img('這是哪部作品？'), answer: el.work, note: el.workNote || '',
-      effect: el.workEffect || (subject ? 'pan' : 'swap'), focusBox: subject }));
-    if (ok('猜人物')) (el.people || []).forEach((p, i) => {
-      const box = boxOf(p.region || p.name);
-      out.push(Object.assign(base('person' + (i + 1), '猜人物'), { type: 'open', question: img(p.ask || (p.pos ? `畫面${p.pos}的角色是誰？` : '這個角色是誰？')), answer: p.name,
-        note: join(work, p.note), effect: p.effect || el.personEffect || (box ? 'zoom' : 'swap'), focusBox: box }));
+    const fx = (ask) => Q.showsOf(el, ask).map((x) => Q.SHOWS[x]);
+    const base = (suffix, play, ask) => ({ id: `${el.id}-${suffix}`, group: el.id, element: el.id, play, ask: ask || play,
+      level: (el.levels && el.levels[play]) || Q.ASKS[ask || play].level, domain: el.domain, tags: el.tags || [], status: el.status || 'on', regions });
+    const open = (suffix, ask, text, answer, extra) => {
+      const effects = fx(ask); if (!effects.length) return;
+      out.push(Object.assign(base(suffix, ask), { type: 'open', question: img(text), answer, effects }, extra));
+    };
+    const asks = Q.asksOf(el);
+    if (asks.includes('猜作品')) open('work', '猜作品', '這是哪部作品？', el.work, { note: el.workNote || '', focusBox: subject });
+    if (asks.includes('猜人物')) (el.people || []).forEach((p, i) => {
+      open('person' + (i + 1), '猜人物', p.ask || (p.pos ? `畫面${p.pos}的角色是誰？` : '這個角色是誰？'), p.name, { note: join(work, p.note), focusBox: boxOf(p.region || p.name) || subject });
     });
-    if (el.quote) {
-      const qt = el.quote, segs = Q.splitQuote(qt.text);
-      const common = { type: 'fill', image: el.image, quote: qt.text, segments: segs, before: qt.before || '', after: qt.after || '' };
-      if (qt.fill && ok('台詞填空')) out.push(Object.assign(base('quote', '台詞填空'), common, { mode: 'pick', ask: qt.ask || '台詞填空', title: el.work || '', note: join(qt.original, qt.note) }));
-      else if (!qt.fill && ok('猜台詞')) out.push(Object.assign(base('quote', '猜台詞'), common, { mode: 'all', hints: Q.quoteLen(qt.text) > 10 ? 2 : 0,
-        ask: qt.ask || (Q.quoteLen(qt.text) > 10 ? '全文背誦：這一幕的經典台詞是？' : '這一幕的經典台詞是？'), note: join(work, qt.original, qt.note) }));
+    if (asks.includes('猜台詞')) {
+      const qt = el.quote, effects = fx('猜台詞').map((e) => (e === 'tiles' ? 'mask' : e));
+      if (effects.length) {
+        const common = { type: 'fill', image: el.image, quote: qt.text, segments: Q.splitQuote(qt.text), before: qt.before || '', after: qt.after || '', effects, focusBox: subject };
+        if (qt.fill) out.push(Object.assign(base('quote', '台詞填空', '猜台詞'), common, { mode: 'pick', ask: qt.ask || '台詞填空', title: el.work || '', note: join(qt.original, qt.note) }));
+        else out.push(Object.assign(base('quote', '猜台詞'), common, { mode: 'all', hints: Q.quoteLen(qt.text) > 10 ? 2 : 0,
+          ask: qt.ask || (Q.quoteLen(qt.text) > 10 ? '全文背誦：這一幕的經典台詞是？' : '這一幕的經典台詞是？'), note: join(work, qt.original, qt.note) }));
+      }
     }
-    if (el.move && ok('猜招式')) out.push(Object.assign(base('move', '猜招式'), { type: 'open', question: img('這是什麼招式？'), answer: el.move, note: work, effect: 'zoom', focusBox: subject }));
-    out.forEach((q) => { if (!q.focusBox) delete q.focusBox; });
+    if (asks.includes('猜招式')) open('move', '猜招式', '這是什麼招式？', el.move, { note: work, focusBox: subject });
+    if (asks.includes('猜品牌')) open('brand', '猜品牌', el.brandAsk || '這是哪個品牌？', el.answerImage ? { image: el.answerImage, text: el.brand } : el.brand,
+      { note: el.brandNote || '', focusBox: subject, answerTextBox: el.answerTextBox, plate: !!el.logo, feather: !!el.answerImage });
+    if (asks.includes('猜物品')) open('item', '猜物品', el.itemAsk || '放大的是什麼東西？', el.item, { note: el.itemNote || '', focusBox: subject });
+    if (asks.includes('猜地點')) open('place', '猜地點', el.placeAsk || '這是哪裡？', el.place, { note: el.placeNote || '', focusBox: subject });
+    out.forEach((q) => { Object.keys(q).forEach((k) => { if (q[k] == null) delete q[k]; }); });
     return out;
   };
   Q.addElements = (key, list) => {
@@ -61,7 +90,7 @@
   Q.LEVEL = { 1: '簡單', 2: '中等', 3: '困難' };
   Q.DOMAINS = ['生活', '科學自然', '人文歷史', '語文', '社會財經', '品牌', '影視動漫', '音樂運動'];
   // 玩法（題目的 play 欄位），完整說明見 docs/玩法對照.md
-  Q.PLAYS = {"圖片": ["猜人物", "猜作品", "猜台詞", "猜招式", "猜LOGO", "真假LOGO", "局部特寫", "童年照", "觀察題", "找不同"], "歌曲／聲音": ["猜歌名", "猜歌手", "歌詞填空", "空耳猜歌", "倒放猜歌", "猜主題曲", "聽音效"], "影片": ["看片猜作品", "猜劇情", "靜音猜台詞", "廣告猜品牌"], "文字": ["冷知識", "是非快問", "知識問答", "成語填空", "腦筋急轉彎", "猜燈謎", "數字估算", "排序"], "動畫": ["猜梗出處", "猜情境"]};
+  Q.PLAYS = {"圖片": ["猜人物", "猜作品", "猜台詞", "猜招式", "猜品牌", "猜物品", "猜地點", "猜LOGO", "真假LOGO", "局部特寫", "童年照", "觀察題", "找不同"], "歌曲／聲音": ["猜歌名", "猜歌手", "歌詞填空", "空耳猜歌", "倒放猜歌", "猜主題曲", "聽音效"], "影片": ["看片猜作品", "猜劇情", "靜音猜台詞", "廣告猜品牌"], "文字": ["冷知識", "是非快問", "知識問答", "成語填空", "腦筋急轉彎", "猜燈謎", "數字估算", "排序"], "動畫": ["猜梗出處", "猜情境"]};
   Q.isSample = (id) => /^sample-/.test(id);
 
   /* ---------- 預設設定 ---------- */

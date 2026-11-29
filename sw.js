@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.11.29-c4c154';
+const VERSION = '2026.11.29-533970';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -20,17 +20,18 @@ const ASSETS = [
   "assets/fonts/tc-900-3.woff2",
   "assets/icon.svg",
   "assets/img/brand/asus-laptop.jpg",
-  "assets/img/brand/asus-logo.jpg",
+  "assets/img/brand/asus-logo.webp",
   "assets/img/brand/giant-bike.jpg",
-  "assets/img/brand/mizuno-logo.jpg",
+  "assets/img/brand/giant-logo.webp",
+  "assets/img/brand/mizuno-logo.webp",
   "assets/img/brand/mizuno-shoe.jpg",
   "assets/img/brand/pepsi-can.jpg",
-  "assets/img/brand/pepsi-logo.jpg",
+  "assets/img/brand/pepsi-logo.webp",
   "assets/img/brand/swarovski-bracelet.jpg",
-  "assets/img/brand/swarovski-logo.jpg",
+  "assets/img/brand/swarovski-logo.webp",
   "assets/img/brand/tsmc-wafer.jpg",
   "assets/img/brand/zwilling-knife.jpg",
-  "assets/img/brand/zwilling-logo.jpg",
+  "assets/img/brand/zwilling-logo.webp",
   "assets/img/pic/pic-001.jpg",
   "assets/img/pic/pic-002.jpg",
   "assets/img/pic/pic-003.jpg",

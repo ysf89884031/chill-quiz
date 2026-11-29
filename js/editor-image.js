@@ -9,7 +9,7 @@
   const FOCUS = '放大起點';
   let it = null, st = null, boxes = [], sel = -1, preview = false, drag = null, ansMode = false;
   // 答案圖（公布時換上的圖）：只編輯它的文字區 answerTextBox
-  const ansImage = () => { const q = it && it.raw, a = q && q.answer; return a && typeof a === 'object' && a.image && q.question && a.image !== q.question.image ? a.image : ''; };
+  const ansImage = () => { const q = it && it.raw; if (!q) return ''; if (q.answerImage) return q.answerImage; const a = q.answer; return a && typeof a === 'object' && a.image && q.question && a.image !== q.question.image ? a.image : ''; };
 
   const fromState = () => {
     if (ansMode) return st.answerTextBox ? [{ kind: TEXT, box: st.answerTextBox.slice() }] : [];

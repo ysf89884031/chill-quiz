@@ -12,7 +12,9 @@
   const esc = Q.esc;
   const hintsOf = (q) => (q.hints != null ? Math.max(0, Math.min(4, +q.hints)) : 2);
   const effectOf = (q, ctx) => (ctx && ctx.opts && ctx.opts.effect) || q.effect || 'swap';
-  const STEPPED = ['mosaic', 'rotate', 'mosaic-rotate'];
+  const STEPPED = ['mosaic', 'rotate', 'mosaic-rotate', 'tiles'];
+  // 答案文字只在空白處換行（每個詞不拆開）
+  const words = (t) => String(t || '').split(/\s+/).filter(Boolean).map((w) => `<i class="w">${esc(w)}</i>`).join(' ');
   const ansCard = (q, cls) => {
     const a = Q.blk(q.answer);
     const media = a.image || a.anim ? Q.blkHTML(Object.assign({}, a, { text: '' }), { noCap: true, cls: 'ans-media' }) : '';
@@ -29,6 +31,10 @@
     else if (eff === 'pan' && box) { if (revealed) Q.figSet(fig, full, animate); else Q.figPan(fig, box); }
     else Q.figSet(fig, full, false);
     if (eff.includes('mosaic')) Q.figMosaic(fig, revealed ? null : n);
+    if (eff === 'tiles') { // 遮罩：色塊逐步掀開
+      const ts = [...fig.querySelectorAll('.fig-tiles i')], k = revealed ? ts.length : Math.round(ts.length * (0.2 + 0.8 * n / p.reveal));
+      ts.forEach((t) => t.classList.toggle('off', +t.dataset.o < k));
+    }
     if (eff.includes('rotate')) { // 顛倒＋左右翻轉 → 逐步轉正
       const k = revealed ? 0 : 1 - n / p.reveal, vp = fig.querySelector('.fig-vp');
       vp.style.transition = animate ? 'transform .9s cubic-bezier(.3,.7,.2,1)' : 'none';
@@ -38,7 +44,14 @@
 
   // 圖片框依圖片比例放到最大；有換答案圖時，公布答案會換成答案圖的比例
   const ratioOf = (src) => new Promise((res) => { if (!src) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = Q.url(src); });
-  function fitE(el, qsrc, asrc, tbox, abox, done) {
+  // 遮罩：5×3 色塊，掀開順序依題號固定
+  function addTiles(cam, id) {
+    if (!cam) return;
+    const N = 15, order = [...Array(N).keys()], r = Q.rng(Q.hash(String(id)));
+    for (let i = N - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    cam.insertAdjacentHTML('beforeend', `<div class="fig-tiles">${order.map((o) => `<i data-o="${o}"></i>`).join('')}</div>`);
+  }
+  function fitE(el, qsrc, asrc, tbox, abox, done, feather) {
     Promise.all([ratioOf(qsrc), ratioOf(asrc)]).then(([iq, ia]) => {
       const st = el.querySelector('.e-stage'); if (!st) return;
       const W = st.clientWidth, H = st.clientHeight;
@@ -47,7 +60,8 @@
       // 文字區的底色決定字的顏色（淺底用深字）
       const tone = (im, bx, node) => { if (im && bx && node) node.classList.add(lightAt(im, bx) ? 'on-light' : 'on-dark'); };
       tone(iq, tbox, el.querySelector('.e-qbox'));
-      tone(ia || iq, abox, el.querySelector('.e-banner.in-box'));
+      if (feather) { const bn = el.querySelector('.e-banner.in-box'); if (bn) bn.classList.add('on-dark'); }
+      else tone(ia || iq, abox, el.querySelector('.e-banner.in-box'));
       sizeE(el, false);
       done();
       fitText(el.querySelector('.e-qbox'));
@@ -142,14 +156,15 @@
         el.innerHTML = `
           ${tbox ? '' : `<h2 class="q-text sm center e-q">${esc(b.text || '')}</h2>`}
           <div class="e-stage">
-            <div class="e-frame fx-${eff}">
+            <div class="e-frame fx-${eff}${q.plate ? ' plate' : ''}${q.feather ? ' feather' : ''}">
               ${Q.figHTML(b.image, q.regions, { mosaic: eff.includes('mosaic'), cls: eff === 'silhouette' ? 'fx-sil' : '' })}
               ${swap ? `<img class="e-ans" src="${esc(Q.url(a.image))}" alt="" draggable="false">` : ''}
-              ${tbox ? `<div class="e-qbox" style="${pos(tbox)}"><b>${esc(b.text || '')}</b></div>` : ''}
-              <div class="e-banner${abox ? ' in-box' : ''}${(a.text || '').length > 16 ? ' long' : ''}"${abox ? ` style="${pos(abox)}"` : ''}><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+              ${tbox ? `<div class="e-qbox" style="${pos(tbox)}"><b>${words(b.text)}</b></div>` : ''}
+              <div class="e-banner${abox ? ' in-box' : ''}${(a.text || '').length > 16 ? ' long' : ''}"${abox ? ` style="${pos(abox)}"` : ''}><small>答案</small><b>${words(a.text)}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
             </div>
           </div>`;
-        fitE(el, b.image, swap ? a.image : null, tbox, abox, () => Q.figMount(el.querySelector('.fig'), () => viewE(el, q, el._n || 0, false)));
+        if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id);
+        fitE(el, b.image, swap ? a.image : null, tbox, abox, () => Q.figMount(el.querySelector('.fig'), () => viewE(el, q, el._n || 0, false)), q.feather);
         return;
       }
       if (t === 'G') {

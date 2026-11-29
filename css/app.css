@@ -277,6 +277,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .e-banner small { font-size: 22px; color: var(--t-ok); font-weight: 700; letter-spacing: .2em; }
 .e-banner b { font-size: calc(64px * var(--fs)); font-weight: 900; color: var(--t-text); }
 .e-banner span { font-size: calc(26px * var(--fs)); color: var(--t-muted); }
+/* 答案的每個詞不拆開 */
+.w { font-style: normal; white-space: nowrap; }
+/* 遮罩：色塊逐步掀開 */
+.fig-tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr); z-index: 2; }
+.fig-tiles i { background: color-mix(in srgb, var(--t-bg2) 92%, #000); border: 2px solid color-mix(in srgb, var(--t-accent) 35%, transparent); transition: opacity .5s ease, transform .5s ease; }
+.fig-tiles i.off { opacity: 0; transform: scale(.85); }
+/* 標誌放在淺色圓角板上；公布時板子淡出 */
+.e-frame.plate { background: #F6F1EA; border: 0; box-shadow: 0 30px 80px -30px rgba(0,0,0,.6); transition: width .7s cubic-bezier(.3,.8,.3,1), height .7s cubic-bezier(.3,.8,.3,1), background .6s, box-shadow .6s; }
+.e-frame.plate .fig { inset: 7%; }
+.e-frame.plate.show-ans { background: transparent; box-shadow: none; }
+/* 產品照：邊緣淡出融入背景 */
+.e-frame.feather.show-ans { border-color: transparent; background: transparent; }
+.e-frame.feather .fig { transition: opacity .5s ease; }
+.e-frame.feather.show-ans .fig { opacity: 0; }
+.e-ans.feather, .feather .e-ans { -webkit-mask-image: radial-gradient(ellipse 58% 62% at 64% 52%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 58% 62% at 64% 52%, #000 55%, transparent 100%); }
+.feather .e-banner.in-box b { font-size: calc(96px * var(--fs)); }
 /* 文字寫在圖片留白處 */
 .e-qbox { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px; overflow: hidden; pointer-events: none; }
 .e-qbox b { font-size: calc(60px * var(--fs)); font-weight: 900; line-height: 1.3; text-wrap: balance; word-break: keep-all; }
