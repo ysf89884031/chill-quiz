@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.11.29-47cf77';
+const VERSION = '2026.11.29-c28b0f';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -16,7 +16,32 @@ const ASSETS = [
   "assets/fonts/tc-900-1.woff2",
   "assets/fonts/tc-900-2.woff2",
   "assets/icon.svg",
+  "assets/img/pic/pic-001.jpg",
+  "assets/img/pic/pic-002.jpg",
+  "assets/img/pic/pic-002q.jpg",
+  "assets/img/pic/pic-003.jpg",
+  "assets/img/pic/pic-004.jpg",
+  "assets/img/pic/pic-004q.jpg",
+  "assets/img/pic/pic-005.jpg",
+  "assets/img/pic/pic-005q.jpg",
+  "assets/img/pic/pic-006.jpg",
+  "assets/img/pic/pic-006q.jpg",
+  "assets/img/pic/pic-007.jpg",
+  "assets/img/pic/pic-007q.jpg",
+  "assets/img/pic/pic-008.jpg",
+  "assets/img/pic/pic-008q.jpg",
+  "assets/img/pic/pic-009.jpg",
+  "assets/img/pic/pic-009q.jpg",
+  "assets/img/pic/pic-010.jpg",
+  "assets/img/pic/pic-010q.jpg",
+  "assets/img/pic/pic-011.jpg",
+  "assets/img/pic/pic-012.jpg",
+  "assets/img/pic/pic-013.jpg",
+  "assets/img/pic/pic-014.jpg",
+  "assets/img/pic/pic-015.jpg",
+  "assets/img/pic/pic-016.jpg",
   "bank/cold.js",
+  "bank/pic.js",
   "bank/tags.json",
   "css/app.css",
   "css/fonts.css",
@@ -55,7 +80,8 @@ const ASSETS = [
   "samples/media/p08a.jpg",
   "samples/samples.js",
   "templates.html",
-  "themes/cold.js"
+  "themes/cold.js",
+  "themes/pic.js"
 ];
 /* BUILD:END */
 

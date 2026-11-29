@@ -87,10 +87,10 @@
             </div>
           </div>`;
         const img = el.querySelector('.e-img'), frame = el.querySelector('.e-frame');
-        const fit = () => { const r = img.naturalWidth / img.naturalHeight; frame.classList.toggle('cover', r > 1.5); if (eff === 'mosaic') drawMosaic(el, el._lvl); };
+        const fit = () => { const r = img.naturalWidth / img.naturalHeight; frame.classList.toggle('cover', Math.abs(r - 16 / 9) < 0.15); if (eff === 'mosaic') drawMosaic(el, el._lvl); };
         if (img.complete) fit(); else img.addEventListener('load', fit, { once: true });
         const ai = el.querySelector('.e-ans');
-        if (ai) { const af = () => ai.classList.toggle('cover', ai.naturalWidth / ai.naturalHeight > 1.5); if (ai.complete) af(); else ai.addEventListener('load', af, { once: true }); }
+        if (ai) { const af = () => ai.classList.toggle('cover', Math.abs(ai.naturalWidth / ai.naturalHeight - 16 / 9) < 0.15); if (ai.complete) af(); else ai.addEventListener('load', af, { once: true }); }
         return;
       }
       if (t === 'G') {
