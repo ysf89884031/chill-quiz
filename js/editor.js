@@ -342,7 +342,7 @@
 
   /* ---------- AI 補齊審核：橘色＝Claude 填寫，紅色＝待查證 ---------- */
   const RV_LABEL = (p) => p === 'answer' ? '答案（歌名／歌手）' : p === 'segments' ? '建議片段（請試聽確認）' : p === 'note' ? '補充說明' : p === 'workNote' ? '作品原文／別名' : p === 'quote.before' ? '台詞前一句' : p === 'quote.after' ? '台詞後一句'
-    : p === 'quote.original' ? '台詞原文' : p.startsWith('people.') ? `人物說明：${p.slice(7, -5)}` : p;
+    : p === 'quote.original' ? '台詞原文' : p === 'quote.text' ? '台詞（畫面字幕）' : p.startsWith('people.') ? `人物說明：${p.slice(7, -5)}` : p;
   ED.reviewPaths = (it) => (it.suggest || []).flatMap((x) => (x.path === 'tags' ? x.add.map((t) => 'tags:' + t) : [x.path]));
   ED.undecided = (it) => {
     if (!it.suggest) return 0;
