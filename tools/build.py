@@ -520,6 +520,10 @@ def build_inbox_index():
         if not kind or not os.path.isfile(p) or '/原圖/' in p.replace(os.sep, '/'):
             continue
         item = {'file': p.replace(os.sep, '/'), 'type': kind, 'size': os.path.getsize(p)}
+        # 檔名格式 主題_類型_名稱（見 docs/圖片修復prompt.md），整理時依主題與類型分類
+        parts = os.path.splitext(os.path.basename(p))[0].split('_')
+        if len(parts) >= 3 and parts[1] in ('劇照', '標誌', '產品', '人物'):
+            item.update({'theme': parts[0], 'kind': parts[1], 'name': '_'.join(parts[2:])})
         try:
             if kind == 'image':
                 from PIL import Image
