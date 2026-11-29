@@ -137,8 +137,8 @@ ELEMENT_PLAYS = ['猜作品', '猜人物', '猜台詞', '台詞填空', '猜招�
 PLAY_LEVEL = {'猜作品': 1, '猜人物': 2, '猜台詞': 2, '台詞填空': 3, '猜招式': 2}
 ELEMENT_KEYS = {'id', 'domain', 'tags', 'image', 'regions', 'work', 'workNote', 'people', 'quote', 'move', 'plays', 'hideWork',
                 'personEffect', 'workEffect', 'levels', 'status', 'note'}
-REGION_KINDS = ['人物', '主體', '字幕', '作品名', '浮水印', '台標']
-HIDE_KINDS = ['字幕', '作品名', '浮水印', '台標']
+REGION_KINDS = ['人物', '主體', '字幕', '作品名', '浮水印', '台標', '標誌']
+HIDE_KINDS = ['字幕', '作品名', '浮水印', '台標', '標誌']
 PUNCT = r'[，。！？、；：…—\s,.!?「」『』（）()]'
 
 

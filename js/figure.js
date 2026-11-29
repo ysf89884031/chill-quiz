@@ -1,12 +1,12 @@
 /* CHILL 益智問答：圖片元件
    - 圖片完整顯示，不切割
    - regions（區域）：{ name, kind, box: [左, 上, 寬, 高]（畫面百分比）, hide: 'mask'|'mosaic' }
-     kind 為 字幕／作品名／浮水印／台標 時，出題時蓋住（預設遮罩），公布答案時露出
+     kind 為 字幕／作品名／浮水印／台標／標誌 時，出題時蓋住（預設遮罩），公布答案時露出
    - 鏡頭：從主題範圍的邊緣開始，逐步拉遠到整張圖；平移只在主題範圍內移動 */
 (function () {
   const Q = window.QUIZ;
   const esc = Q.esc;
-  const HIDE = ['字幕', '作品名', '浮水印', '台標'];
+  const HIDE = ['字幕', '作品名', '浮水印', '台標', '標誌'];
   Q.HIDE_KINDS = HIDE;
 
   Q.figHTML = (src, regions, opts) => {
