@@ -175,9 +175,10 @@
   .pv-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .pv-off { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
   .pv-ctl { display: flex; gap: 6px; }
-  .sw { flex: none; width: 30px; height: 17px; border-radius: 999px; background: #4A4560; position: relative; cursor: pointer; }
-  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #CFCBE0; transition: left .15s; }
-  .sw.on { background: var(--c-subject); } .sw.on::after { left: 15px; background: #fff; }
+  .item .sw { flex: none; overflow: visible; width: 15px; height: 9px; border-radius: 999px; background: #4A4560; position: relative; cursor: pointer; }
+  .sw::before { content: ""; position: absolute; inset: -8px -6px; } /* 點擊範圍維持原大小 */
+  .sw::after { content: ""; position: absolute; top: 1px; left: 1px; width: 7px; height: 7px; border-radius: 50%; background: #CFCBE0; transition: left .15s; }
+  .sw.on { background: var(--c-subject); } .sw.on::after { left: 7px; background: #fff; }
   .item.paused span:last-child { text-decoration: line-through; opacity: .55; }
   .item.sub { padding-left: 30px; }
   .item.gh b { width: 12px; color: var(--muted); }
