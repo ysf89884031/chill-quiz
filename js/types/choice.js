@@ -26,6 +26,7 @@
 
   function qMediaHTML(q) {
     const b = Q.blk(q.question);
+    if (b.image) return Q.figHTML(b.image, q.regions);
     return Q.blkHTML(Object.assign({}, b, { text: '' }), { cls: 'tb-media-blk', noCap: true });
   }
 
@@ -66,6 +67,7 @@
           <h2 class="q-text sm">${esc(qb.text || '')}</h2>
           <div class="tb-split"><div class="tb-media">${qMediaHTML(q)}</div><div class="opts stack">${optHTML('')}</div></div>
           ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}`;
+        Q.figMount(el.querySelector('.tb-media .fig'));
         const v = el.querySelector('.tb-media video:not([loop])');
         if (v) Q.playSeg(v, v.dataset.start, v.dataset.end);
       } else if (t === 'C') {
@@ -94,6 +96,7 @@
         o.classList.toggle('dim', revealed && r !== 'a');
       });
       el.classList.toggle('revealed', revealed);
+      Q.figReveal(el.querySelector('.fig'), revealed);
       if (n === prev) return null;
       if (revealed && (prev == null || prev < p.reveal)) return 'reveal';
       if (ctx.flow === 'stagger' && n > (prev || 0) && n <= opts.length) return ['option', n - 1];

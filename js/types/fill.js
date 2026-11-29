@@ -1,21 +1,45 @@
 /* 題型：fill 填空題（版型 F 歌詞／台詞填空）
-   兩種寫法：
-   1. 題庫直接寫：題目用 {大括號} 標出要填的地方，可以有好幾個空格；換行用 \n。
-   2. 素材卡「台詞填空」自動產生：segments 是切好的句子片段，每次出題隨機挑一段當空格。
-   "title" 顯示在上方（例如歌名、作品名），"image" 可以在上方放一張圖。 */
+   三種寫法：
+   1. 題庫直接寫：題目用 {大括號} 標出空格，可以有好幾個；換行用 \n。
+   2. mode "pick"（台詞填空）：每次出題隨機挑一段當空格，最多 10 個字。
+   3. mode "all"（猜台詞）：整句都是空格，顯示字數；hints 大於 0 時是「全文背誦」，
+      主持人每按一次就多顯示每一句的前幾個字。
+   before／after 是前後文；image 可以在上方放圖（regions 的字幕、作品名會被蓋住，公布時露出）。 */
 (function () {
   const Q = window.QUIZ;
   const esc = Q.esc;
+  const MAX = 10;
   const braces = (q) => [...String(Q.blk(q.question).text || '').matchAll(/\{([^}]*)\}/g)].map((m) => m[1]);
   const candidates = (q) => { const c = q.segments.map((s, i) => (s.t.length >= 2 ? i : -1)).filter((i) => i >= 0); return c.length ? c : q.segments.map((_, i) => i); };
-  const blankOf = (q, ctx) => {
-    const c = candidates(q);
-    const b = ctx.opts && ctx.opts.blank;
-    return c.includes(b) ? b : c[c.length - 1];
+  const pickOf = (q, ctx) => {
+    const o = ctx.opts;
+    if (o && q.segments[o.blank]) return o;
+    const i = candidates(q).slice(-1)[0], len = q.segments[i].t.length;
+    return { blank: i, start: Math.max(0, len - MAX), len: Math.min(len, MAX) };
   };
-  const blankHTML = (text, idx) => {
-    const chars = [...text];
-    return `<span class="blank" data-b="${idx}" style="--n:${chars.length}">${chars.map((c, i) => `<span class="ch" style="--d:${idx * 300 + i * 70}ms">${esc(c)}</span>`).join('')}</span>`;
+  const chars = (text, cls, base) => [...text].map((c, i) => `<span class="ch" data-i="${i}" style="--d:${base + i * 60}ms">${esc(c)}</span>`).join('');
+  const blank = (text, k) => `<span class="blank" data-b="${k}" style="--n:${[...text].length}">${chars(text, '', k * 250)}</span>`;
+
+  function lineHTML(q, ctx) {
+    if (q.mode === 'pick') {
+      const p = pickOf(q, ctx);
+      return q.segments.map((s, i) => {
+        if (i !== p.blank) return esc(s.t) + esc(s.p);
+        const a = [...s.t];
+        return esc(a.slice(0, p.start).join('')) + blank(a.slice(p.start, p.start + p.len).join(''), 0) + esc(a.slice(p.start + p.len).join('')) + esc(s.p);
+      }).join('');
+    }
+    if (q.mode === 'all') return q.segments.map((s, i) => blank(s.t, i) + esc(s.p)).join('');
+    let k = 0;
+    return String(Q.blk(q.question).text || '').split(/(\{[^}]*\})/).map((part) => {
+      const m = /^\{([^}]*)\}$/.exec(part);
+      return m ? blank(m[1], k++) : esc(part).replace(/\n/g, '<br>');
+    }).join('');
+  }
+  const answerText = (q, ctx) => {
+    if (q.mode === 'pick') { const p = pickOf(q, ctx); return [...q.segments[p.blank].t].slice(p.start, p.start + p.len).join(''); }
+    if (q.mode === 'all') return q.quote;
+    return braces(q).join('／');
   };
 
   Q.types.fill = {
@@ -23,39 +47,47 @@
     templates: ['F'],
     template() { return 'F'; },
     build(q, count, rng) {
-      if (!q.segments) return null;
-      const c = candidates(q);
-      return { blank: c[Math.floor(rng() * c.length)] };
+      if (q.mode !== 'pick') return null;
+      const c = candidates(q), i = c[Math.floor(rng() * c.length)], len = q.segments[i].t.length;
+      const l = Math.min(len, MAX);
+      return { blank: i, start: Math.floor(rng() * (len - l + 1)), len: l };
     },
-    plan() { return { ready: 0, reveal: 1 }; },
+    plan(q) { const h = q.mode === 'all' ? q.hints || 0 : 0; return { ready: 0, reveal: h + 1 }; },
     mount(el, q, ctx) {
-      let html;
-      if (q.segments) {
-        const b = blankOf(q, ctx);
-        html = q.segments.map((s, i) => (i === b ? blankHTML(s.t, 0) : esc(s.t)) + esc(s.p)).join('');
-      } else {
-        const src = String(Q.blk(q.question).text || '');
-        let k = 0;
-        html = src.split(/(\{[^}]*\})/).map((part) => {
-          const m = /^\{([^}]*)\}$/.exec(part);
-          return m ? blankHTML(m[1], k++) : esc(part).replace(/\n/g, '<br>');
-        }).join('');
-      }
+      const ans = answerText(q, ctx);
+      const n = Q.quoteLen ? Q.quoteLen(ans) : [...ans].length;
+      const kicker = q.ask || q.title;
+      const long = n > 24;
       el.dataset.tpl = 'F';
       el.classList.toggle('has-img', !!q.image);
+      el.classList.toggle('long', long);
       el.innerHTML = `
-        ${q.image ? `<div class="f-media">${Q.blkHTML({ image: q.image }, { noCap: true })}</div>` : ''}
-        ${q.title ? `<p class="kicker-chip"><span>${q.segments ? '❝' : '♪'}</span>${esc(q.title)}</p>` : ''}
-        <p class="lyric">${html}</p>
+        ${q.image ? `<div class="f-media">${Q.figHTML(q.image, q.regions)}</div>` : ''}
+        ${kicker ? `<p class="kicker-chip"><span>${q.segments ? '❝' : '♪'}</span>${esc(kicker)}${q.mode === 'pick' && q.title ? `<small>｜${esc(q.title)}</small>` : ''}</p>` : ''}
+        ${q.before ? `<p class="ctx">${esc(q.before)}</p>` : ''}
+        <p class="lyric">${lineHTML(q, ctx)}${q.mode ? `<span class="count">（${n} 字）</span>` : ''}</p>
+        ${q.after ? `<p class="ctx">${esc(q.after)}</p>` : ''}
         ${q.note ? `<p class="q-note center">${esc(q.note)}</p>` : ''}`;
+      Q.figMount(el.querySelector('.fig'));
     },
     step(el, q, ctx, n, prev) {
-      const revealed = n >= 1;
+      const p = this.plan(q), revealed = n >= p.reveal;
       el.classList.toggle('revealed', revealed);
-      return revealed && n !== prev && (prev == null || prev < 1) ? 'reveal' : null;
+      Q.figReveal(el.querySelector('.fig'), revealed);
+      // 全文背誦：顯示每一句的前 n 個字
+      el.querySelectorAll('.blank .ch').forEach((c) => c.classList.toggle('hint', !revealed && +c.dataset.i < n));
+      if (n === prev) return null;
+      if (revealed && (prev == null || prev < p.reveal)) return 'reveal';
+      if (!revealed && prev != null && n > prev) return 'option';
+      return null;
     },
-    answer(q, ctx) { return q.segments ? q.segments[blankOf(q, ctx)].t + `（完整：${q.quote}）` : braces(q).join('／'); },
+    answer(q, ctx) { const a = answerText(q, ctx); return q.mode === 'pick' ? `${a}（完整：${q.quote}）` : a; },
     options() { return []; },
-    describe(q, ctx, n) { return n >= 1 ? '已公布答案' : '下一步補上空格'; }
+    describe(q, ctx, n) {
+      const p = this.plan(q);
+      if (n >= p.reveal) return '已公布答案';
+      if (p.reveal > 1) return n === 0 ? '只顯示字數，下一步提示每句第 1 個字' : n < p.reveal - 1 ? `已提示每句前 ${n} 個字，下一步再多 1 個字` : `已提示每句前 ${n} 個字，下一步公布答案`;
+      return '下一步補上空格';
+    }
   };
 })();

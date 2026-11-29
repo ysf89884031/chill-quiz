@@ -26,7 +26,7 @@
 
   // 題目文字（給主持人畫面、預覽清單使用）
   Q.qText = (q) => {
-    if (q.segments) return `${q.title ? q.title + '：' : ''}台詞填空（${q.quote.length} 字）`;
+    if (q.segments) return `${q.mode === 'pick' ? '台詞填空' : (q.ask || '猜台詞')}${q.title ? '｜' + q.title : ''}${q.before ? '　前文：' + q.before : ''}`;
     const b = Q.blk(q.question);
     const t = (b.text || '').replace(/\{([^}]*)\}/g, (_, s) => '＿'.repeat(Math.min(8, Math.max(2, s.length))));
     return (q.title ? q.title + '：' : '') + (t || Q.blkText(b));

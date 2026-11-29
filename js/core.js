@@ -20,24 +20,34 @@
     while ((m = re.exec(text))) segs.push({ t: m[1], p: m[2] });
     return segs;
   };
+  const PUNCT = /[，。！？、；：…—\s,.!?「」『』（）()]/g;
+  Q.quoteLen = (t) => String(t || '').replace(PUNCT, '').length;
   Q.expandElement = (el) => {
     const out = [], ok = (p) => !el.plays || el.plays.includes(p);
-    const qimg = el.qimage || el.image;
+    const regions = el.regions || [];
+    const boxOf = (name) => { const r = regions.find((x) => x.name === name); return r ? r.box : null; };
+    const subject = Q.subjectBox ? Q.subjectBox(regions) : null;
     const work = el.work ? `《${el.work}》` : '';
     const join = (...a) => a.filter(Boolean).join('　');
+    const img = (text) => ({ image: el.image, text });
     const base = (suffix, play) => ({ id: `${el.id}-${suffix}`, group: el.id, element: el.id, play, level: (el.levels && el.levels[play]) || PLAY_LEVEL[play] || 2,
-      domain: el.domain, tags: el.tags || [], status: el.status || 'on' });
-    if (el.work && ok('猜作品') && !el.hideWork) out.push(Object.assign(base('work', '猜作品'), { type: 'open', question: { image: qimg, text: '這是哪部作品？' }, answer: { image: el.image, text: el.work }, note: el.workNote || '', effect: el.effect || 'swap', focus: el.focus }));
-    if (ok('猜人物')) (el.people || []).forEach((p, i) => out.push(Object.assign(base('person' + (i + 1), '猜人物'), {
-      type: 'open', question: { image: qimg, text: p.ask || (p.pos ? `畫面${p.pos}的角色是誰？` : '這個角色是誰？') }, answer: { image: el.image, text: p.name },
-      note: join(work, p.note), effect: p.effect || el.effect || 'swap', focus: p.focus || el.focus })));
+      domain: el.domain, tags: el.tags || [], status: el.status || 'on', regions });
+    if (el.work && ok('猜作品') && !el.hideWork) out.push(Object.assign(base('work', '猜作品'), { type: 'open', question: img('這是哪部作品？'), answer: el.work, note: el.workNote || '',
+      effect: el.workEffect || (subject ? 'pan' : 'swap'), focusBox: subject }));
+    if (ok('猜人物')) (el.people || []).forEach((p, i) => {
+      const box = boxOf(p.region || p.name);
+      out.push(Object.assign(base('person' + (i + 1), '猜人物'), { type: 'open', question: img(p.ask || (p.pos ? `畫面${p.pos}的角色是誰？` : '這個角色是誰？')), answer: p.name,
+        note: join(work, p.note), effect: p.effect || el.personEffect || (box ? 'zoom' : 'swap'), focusBox: box }));
+    });
     if (el.quote) {
-      const qt = el.quote;
-      if (qt.fill && ok('台詞填空')) out.push(Object.assign(base('quote', '台詞填空'), { type: 'fill', image: qimg, title: el.work || '', quote: qt.text, segments: Q.splitQuote(qt.text), note: join(qt.original) }));
-      else if (!qt.fill && ok('猜台詞')) out.push(Object.assign(base('quote', '猜台詞'), { type: 'open', question: { image: qimg, text: qt.ask || '這一幕的經典台詞是？' }, answer: { image: el.image, text: qt.text }, note: join(work, qt.original, qt.note), effect: 'swap' }));
+      const qt = el.quote, segs = Q.splitQuote(qt.text);
+      const common = { type: 'fill', image: el.image, quote: qt.text, segments: segs, before: qt.before || '', after: qt.after || '' };
+      if (qt.fill && ok('台詞填空')) out.push(Object.assign(base('quote', '台詞填空'), common, { mode: 'pick', ask: qt.ask || '台詞填空', title: el.work || '', note: join(qt.original, qt.note) }));
+      else if (!qt.fill && ok('猜台詞')) out.push(Object.assign(base('quote', '猜台詞'), common, { mode: 'all', hints: Q.quoteLen(qt.text) > 10 ? 2 : 0,
+        ask: qt.ask || (Q.quoteLen(qt.text) > 10 ? '全文背誦：這一幕的經典台詞是？' : '這一幕的經典台詞是？'), note: join(work, qt.original, qt.note) }));
     }
-    if (el.move && ok('猜招式')) out.push(Object.assign(base('move', '猜招式'), { type: 'open', question: { image: qimg, text: '這是什麼招式？' }, answer: { image: el.image, text: el.move }, note: work, effect: el.effect || 'swap', focus: el.focus }));
-    out.forEach((q) => { if (!q.focus) delete q.focus; });
+    if (el.move && ok('猜招式')) out.push(Object.assign(base('move', '猜招式'), { type: 'open', question: img('這是什麼招式？'), answer: el.move, note: work, effect: 'zoom', focusBox: subject }));
+    out.forEach((q) => { if (!q.focusBox) delete q.focusBox; });
     return out;
   };
   Q.addElements = (key, list) => {

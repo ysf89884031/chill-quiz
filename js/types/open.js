@@ -1,8 +1,10 @@
 /* 題型：open 問答題（沒有選項，公布答案）
    版型：D 問答揭曉｜E 看圖揭曉｜G 聽音猜題｜H 影片題
    自動判斷：題目有聲音 → G；有影片 → H；有圖片 → E；其他 → D（可用 "template" 指定）
-   E 的揭曉效果 "effect"：zoom 局部放大→拉遠｜mosaic 馬賽克→清晰｜silhouette 剪影→顯現｜swap 換成答案圖（預設）
-     "focus": [x, y] 放大的中心（百分比），"hints": 揭曉前的提示段數（zoom／mosaic，預設 2） */
+   E 的揭曉效果 "effect"：zoom 從主題範圍拉遠｜pan 在主題範圍內平移｜mosaic 馬賽克→清晰｜silhouette 剪影→顯現｜swap 換成答案圖（預設）
+     "focusBox": [左, 上, 寬, 高] 主題範圍（百分比）；舊寫法 "focus": [x, y] 放大中心
+     "regions"：字幕、作品名等區域，出題時蓋住、公布時露出（見 js/figure.js）
+     "hints": 揭曉前的提示段數（zoom／mosaic，預設 2） */
 (function () {
   const Q = window.QUIZ;
   const esc = Q.esc;
@@ -15,22 +17,15 @@
   };
 
   /* ---------- E：看圖揭曉 ---------- */
-  const MOSAIC = [44, 22, 11, 6];
-  function drawMosaic(el, level) {
-    const cv = el.querySelector('.e-canvas'), img = el.querySelector('.e-img');
-    if (!cv || !img || !img.naturalWidth) return;
-    const W = cv.width, H = cv.height, g = cv.getContext('2d');
-    const r = Math.min(W / img.naturalWidth, H / img.naturalHeight);
-    const cover = el.querySelector('.e-frame').classList.contains('cover');
-    const s = cover ? Math.max(W / img.naturalWidth, H / img.naturalHeight) : r;
-    const dw = img.naturalWidth * s, dh = img.naturalHeight * s, dx = (W - dw) / 2, dy = (H - dh) / 2;
-    g.clearRect(0, 0, W, H);
-    if (level == null) { g.imageSmoothingEnabled = true; g.drawImage(img, dx, dy, dw, dh); return; }
-    const px = MOSAIC[Math.min(level, MOSAIC.length - 1)];
-    const tw = Math.max(1, Math.round(dw / px)), th = Math.max(1, Math.round(dh / px));
-    const off = document.createElement('canvas'); off.width = tw; off.height = th;
-    off.getContext('2d').drawImage(img, 0, 0, tw, th);
-    g.imageSmoothingEnabled = false; g.drawImage(off, 0, 0, tw, th, dx, dy, dw, dh);
+  const boxOf = (q) => q.focusBox || (q.focus ? [q.focus[0] - 16, q.focus[1] - 16, 32, 32] : null);
+  function viewE(el, q, n, animate) {
+    const fig = el.querySelector('.fig'); if (!fig || !fig._g) return;
+    const eff = effectOf(q), p = Q.types.open.plan(q), revealed = n >= p.reveal, box = boxOf(q);
+    const full = { tx: 0, ty: 0, s: 1 };
+    if (eff === 'zoom' && box) Q.figSet(fig, revealed ? full : Q.figLerp(Q.figView(fig, box), full, n / p.reveal), animate);
+    else if (eff === 'pan' && box) { if (revealed) Q.figSet(fig, full, animate); else Q.figPan(fig, box); }
+    else Q.figSet(fig, full, false);
+    if (eff === 'mosaic') Q.figMosaic(fig, revealed ? null : n);
   }
 
   /* ---------- G：聽音 ---------- */
@@ -68,29 +63,24 @@
     plan(q) {
       const t = this.template(q);
       if (t === 'G' || t === 'H') return { ready: 1, reveal: 2 };
-      if (t === 'E' && ['zoom', 'mosaic'].includes(effectOf(q))) return { ready: 0, reveal: hintsOf(q) + 1 };
+      if (t === 'E' && ['zoom', 'mosaic'].includes(effectOf(q)) && (effectOf(q) === 'mosaic' || boxOf(q))) return { ready: 0, reveal: hintsOf(q) + 1 };
       return { ready: 0, reveal: 1 };
     },
     mount(el, q) {
       const t = this.template(q), b = Q.blk(q.question), a = Q.blk(q.answer);
       el.dataset.tpl = t;
       if (t === 'E') {
-        const eff = effectOf(q), f = q.focus || [50, 50];
+        const eff = effectOf(q), swap = a.image && a.image !== b.image;
         el.innerHTML = `
           <h2 class="q-text sm center">${esc(b.text || '')}</h2>
           <div class="e-stage">
             <div class="e-frame fx-${eff}">
-              <img class="e-img" src="${esc(Q.url(b.image))}" alt="" draggable="false" style="transform-origin:${f[0]}% ${f[1]}%">
-              ${eff === 'mosaic' ? '<canvas class="e-canvas" width="1140" height="641"></canvas>' : ''}
-              ${a.image ? `<img class="e-ans" src="${esc(Q.url(a.image))}" alt="" draggable="false">` : ''}
+              ${Q.figHTML(b.image, q.regions, { mosaic: eff === 'mosaic', cls: eff === 'silhouette' ? 'fx-sil' : '' })}
+              ${swap ? `<img class="e-ans" src="${esc(Q.url(a.image))}" alt="" draggable="false">` : ''}
               <div class="e-banner${(a.text || '').length > 16 ? ' long' : ''}"><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
             </div>
           </div>`;
-        const img = el.querySelector('.e-img'), frame = el.querySelector('.e-frame');
-        const fit = () => { const r = img.naturalWidth / img.naturalHeight; frame.classList.toggle('cover', Math.abs(r - 16 / 9) < 0.15); if (eff === 'mosaic') drawMosaic(el, el._lvl); };
-        if (img.complete) fit(); else img.addEventListener('load', fit, { once: true });
-        const ai = el.querySelector('.e-ans');
-        if (ai) { const af = () => ai.classList.toggle('cover', Math.abs(ai.naturalWidth / ai.naturalHeight - 16 / 9) < 0.15); if (ai.complete) af(); else ai.addEventListener('load', af, { once: true }); }
+        Q.figMount(el.querySelector('.fig'), () => viewE(el, q, el._n || 0, false));
         return;
       }
       if (t === 'G') {
@@ -132,12 +122,9 @@
       const first = prev == null;
       el.classList.toggle('revealed', revealed);
       if (t === 'E') {
-        const eff = effectOf(q), img = el.querySelector('.e-img'), hints = hintsOf(q);
-        if (eff === 'zoom') {
-          const z = revealed ? 1 : 3.2 - (2.2 * n) / (hints + 1);
-          img.style.transform = `scale(${z})`;
-        }
-        if (eff === 'mosaic') { el._lvl = revealed ? null : n; drawMosaic(el, el._lvl); }
+        el._n = n;
+        viewE(el, q, n, !first);
+        Q.figReveal(el.querySelector('.fig'), revealed);
         el.querySelector('.e-frame').classList.toggle('show-ans', revealed);
         if (n === prev) return null;
         if (revealed && (first || prev < p.reveal)) return 'reveal';
@@ -173,10 +160,11 @@
       if (n >= p.reveal) return '已公布答案';
       if (t === 'G') return n === 0 ? '下一步開始播放聲音（播放中按 L 可重播）' : '聲音播放中，下一步公布答案';
       if (t === 'H') return n === 0 ? '下一步開始播放影片' : '影片播放中／已暫停，下一步公布答案';
-      if (t === 'E' && p.reveal > 1) return `提示 ${n + 1}／${p.reveal}，下一步${n + 1 < p.reveal ? '給更多提示' : '公布答案'}`;
+      if (t === 'E' && p.reveal > 1) return `提示 ${n + 1}／${p.reveal}，下一步${n + 1 < p.reveal ? '拉遠／更清楚一點' : '公布答案'}`;
+      if (t === 'E' && effectOf(q) === 'pan') return '畫面在主題範圍內移動中，下一步拉遠並公布答案';
       return '題目已顯示，下一步公布答案';
     },
-    leave(el) { Q.stopMedia(el); if (el._audio) { try { el._audio.pause(); } catch (e) {} } },
+    leave(el) { const f = el.querySelector('.fig'); if (f) Q.figStop(f); Q.stopMedia(el); if (el._audio) { try { el._audio.pause(); } catch (e) {} } },
     replay(el, q) {
       const t = this.template(q);
       if (t === 'G') playAudio(el, q);

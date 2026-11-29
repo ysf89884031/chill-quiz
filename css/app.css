@@ -239,9 +239,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ans-body b { font-size: calc(80px * var(--fs)); font-weight: 900; line-height: 1.2; }
 .ans-body span { font-size: calc(30px * var(--fs)); color: var(--t-muted); }
 
+/* 圖片元件：完整顯示、遮罩／馬賽克、鏡頭縮放平移 */
+.fig { position: absolute; inset: 0; overflow: hidden; }
+.f-media .fig, .tb-media .fig { position: relative; width: 100%; height: 100%; }
+.fig-vp { position: absolute; }
+.fig-cam { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.fig-img, .fig-mos { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fig-mos[hidden] { display: none; }
+.fx-sil .fig-img { filter: brightness(0) drop-shadow(0 0 30px var(--t-glow)); transition: filter 1.2s ease; }
+.fx-sil.revealed .fig-img { filter: none; }
+.fig-mask { position: absolute; display: grid; place-items: center; overflow: hidden; border-radius: 6px; transition: opacity .6s ease .2s; }
+.fig-mask.m-mask { background: color-mix(in srgb, var(--t-bg2) 88%, #000); border: 3px dashed color-mix(in srgb, var(--t-accent) 70%, transparent); }
+.fig-mask.m-mask span { font-size: 22px; font-weight: 900; letter-spacing: .2em; color: var(--t-accent); opacity: .8; white-space: nowrap; }
+.fig-mask canvas { width: 100%; height: 100%; display: block; }
+.fig.revealed .fig-mask { opacity: 0; }
+
 /* E：看圖揭曉 */
 .e-stage { display: flex; justify-content: center; }
-.e-frame { position: relative; width: 1040px; height: 585px; border-radius: 28px; overflow: hidden; background: var(--t-card); border: 3px solid var(--t-line); }
+.e-frame { position: relative; width: 1040px; height: 585px; border-radius: 28px; overflow: hidden; background: rgba(0,0,0,.35); border: 3px solid var(--t-line); }
 .e-img, .e-ans, .e-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .e-frame.cover .e-img, .e-ans.cover { object-fit: cover; }
 .e-img { transition: transform 1.1s cubic-bezier(.3,.9,.3,1), filter 1.2s ease, opacity .5s; }
@@ -272,6 +287,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .f-media .blk { height: 100%; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: var(--t-card); }
 .has-img .lyric { font-size: calc(58px * var(--fs)); line-height: 1.6; }
 .has-img .kicker-chip { font-size: calc(26px * var(--fs)); padding: 4px 20px; }
+
+.ctx { margin: 0; text-align: center; font-size: calc(36px * var(--fs)); color: var(--t-muted); font-weight: 700; }
+.lyric .count { font-size: .5em; color: var(--t-muted); margin-left: .4em; font-weight: 700; white-space: nowrap; }
+.revealed .lyric .count { opacity: .6; }
+.blank .ch.hint { opacity: 1; transform: none; color: var(--t-accent); }
+.long .lyric { font-size: calc(40px * var(--fs)); line-height: 1.7; }
+.long.has-img .f-media { height: 300px; }
+.kicker-chip small { color: var(--t-muted); font-weight: 700; margin-left: 4px; }
 
 /* G：聽音猜題 */
 .g-stage { display: flex; align-items: center; justify-content: center; gap: 60px; }
