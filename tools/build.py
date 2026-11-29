@@ -507,7 +507,7 @@ def build_version(themes, banks):
     return version, counts
 
 
-INBOX_TYPES = {'.jpg': 'image', '.jpeg': 'image', '.png': 'image', '.webp': 'image', '.gif': 'image',
+INBOX_TYPES = {'.jpg': 'image', '.jpeg': 'image', '.jfif': 'image', '.png': 'image', '.webp': 'image', '.gif': 'image',
                '.mp3': 'audio', '.m4a': 'audio', '.wav': 'audio', '.ogg': 'audio', '.aac': 'audio',
                '.mp4': 'video', '.webm': 'video', '.mov': 'video', '.m4v': 'video'}
 
