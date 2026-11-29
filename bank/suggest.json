@@ -337,6 +337,3125 @@
     ],
     "s": "check"
    }
+  ],
+  "inbox/音樂/APT..mp3": [
+   {
+    "path": "answer",
+    "v": "ROSÉ & Bruno Mars〈APT.〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2020年代",
+     "#英文"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 30.5,
+      "end": 40.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 19.0,
+      "end": 29.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/A_Whole_New_World.mp3": [
+   {
+    "path": "answer",
+    "v": "Peabo Bryson & Regina Belle〈A Whole New World〉（《阿拉丁》）",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#90年代",
+     "#英文",
+     "#主題曲"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 17.0,
+      "end": 27.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 78.0,
+      "end": 88.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 64.5,
+      "end": 74.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Beat_It.mp3": [
+   {
+    "path": "answer",
+    "v": "Michael Jackson〈Beat It〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#80年代",
+     "#英文",
+     "#MichaelJackson"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 46.0,
+      "end": 56.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 34.0,
+      "end": 44.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Beauty_And_A_Beat.mp3": [
+   {
+    "path": "answer",
+    "v": "Justin Bieber〈Beauty And A Beat〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#英文",
+     "#JustinBieber"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 56.0,
+      "end": 66.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 12.0,
+      "end": 22.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Believer.mp3": [
+   {
+    "path": "answer",
+    "v": "Imagine Dragons〈Believer〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#英文",
+     "#ImagineDragons"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 50.0,
+      "end": 60.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 12.5,
+      "end": 22.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Billie_Jean.mp3": [
+   {
+    "path": "answer",
+    "v": "Michael Jackson〈Billie Jean〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#80年代",
+     "#英文",
+     "#MichaelJackson"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 52.5,
+      "end": 62.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 23.0,
+      "end": 33.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Cai_Hong_De_Wei_Xiao_(Wei_Xiao_pasta_Zhu_Ti_Qu).mp3": [
+   {
+    "path": "answer",
+    "v": "王心凌〈彩虹的微笑〉（《微笑Pasta》）",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#王心凌",
+     "#主題曲"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 30.5,
+      "end": 40.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 20.0,
+      "end": 30.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Die_With_A_Smile.mp3": [
+   {
+    "path": "answer",
+    "v": "Lady Gaga & Bruno Mars〈Die With A Smile〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2020年代",
+     "#英文"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 3.5,
+      "end": 13.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 45.0,
+      "end": 55.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 34.5,
+      "end": 44.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/K歌之王_(國).mp3": [
+   {
+    "path": "answer",
+    "v": "陳奕迅〈K歌之王（國語版）〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#陳奕迅"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 137.0,
+      "end": 147.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 66.0,
+      "end": 76.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Let_It_Go_(From_Frozen_Soundtrack_Version).mp3": [
+   {
+    "path": "answer",
+    "v": "Idina Menzel〈Let It Go〉（《冰雪奇緣》）",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#英文",
+     "#IdinaMenzel",
+     "#主題曲"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 113.0,
+      "end": 123.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 52.5,
+      "end": 62.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Liu_Xing_Yu.mp3": [
+   {
+    "path": "answer",
+    "v": "F4〈流星雨〉（《流星花園》）",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#F4",
+     "#主題曲"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 4.5,
+      "end": 14.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 95.0,
+      "end": 105.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 83.0,
+      "end": 93.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Love_Story.mp3": [
+   {
+    "path": "answer",
+    "v": "Taylor Swift〈Love Story〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#英文",
+     "#TaylorSwift"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 55.0,
+      "end": 65.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 44.5,
+      "end": 54.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Lydia.mp3": [
+   {
+    "path": "answer",
+    "v": "F.I.R. 飛兒樂團〈Lydia〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#F.I.R.飛兒樂團"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 6.0,
+      "end": 16.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 42.5,
+      "end": 52.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 32.0,
+      "end": 42.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/My_Heart_Will_Go_On_(Love_Theme_from_Titanic_).mp3": [
+   {
+    "path": "answer",
+    "v": "Celine Dion〈My Heart Will Go On〉（《鐵達尼號》）",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#90年代",
+     "#英文",
+     "#CelineDion",
+     "#主題曲"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 11.0,
+      "end": 21.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 78.5,
+      "end": 88.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 46.5,
+      "end": 56.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Perfect.mp3": [
+   {
+    "path": "answer",
+    "v": "Ed Sheeran〈Perfect〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#英文",
+     "#EdSheeran"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 2.5,
+      "end": 12.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 106.0,
+      "end": 116.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 95.0,
+      "end": 105.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Shape_of_You.mp3": [
+   {
+    "path": "answer",
+    "v": "Ed Sheeran〈Shape of You〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#英文",
+     "#EdSheeran"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 42.0,
+      "end": 52.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 12.5,
+      "end": 22.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Soda_Pop.mp3": [
+   {
+    "path": "answer",
+    "v": "Saja Boys〈Soda Pop〉（《KPop 獵魔女團》）",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2020年代",
+     "#英文",
+     "#SajaBoys",
+     "#主題曲"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 2.0,
+      "end": 12.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 27.0,
+      "end": 37.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 16.5,
+      "end": 26.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Those_Bygone_Years.mp3": [
+   {
+    "path": "answer",
+    "v": "胡夏〈那些年〉（《那些年，我們一起追的女孩》）",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#華語",
+     "#胡夏",
+     "#主題曲"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 91.5,
+      "end": 101.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 73.5,
+      "end": 83.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Tokyo_Drift_(Fast_&_Furious).mp3": [
+   {
+    "path": "answer",
+    "v": "Teriyaki Boyz〈Tokyo Drift〉（《玩命關頭3：東京甩尾》）",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#英文",
+     "#TeriyakiBoyz",
+     "#主題曲"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 47.0,
+      "end": 57.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 23.0,
+      "end": 33.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Unbreakable_Love_(demo).mp3": [
+   {
+    "path": "answer",
+    "v": "〈Unbreakable Love〉（歌手待查證）",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2020年代",
+     "#英文"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 3.0,
+      "end": 13.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 135.5,
+      "end": 145.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 87.5,
+      "end": 97.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/Zoo_(From_Zootopia_2_).mp3": [
+   {
+    "path": "answer",
+    "v": "Shakira〈Zoo〉（《動物方城市2》）",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2020年代",
+     "#英文",
+     "#Shakira",
+     "#主題曲"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 42.0,
+      "end": 52.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 31.5,
+      "end": 41.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/下一個天亮.mp3": [
+   {
+    "path": "answer",
+    "v": "郭靜〈下一個天亮〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#郭靜"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 82.5,
+      "end": 92.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 62.5,
+      "end": 72.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/不想懂得.mp3": [
+   {
+    "path": "answer",
+    "v": "〈不想懂得〉（歌手待查證）",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 5.0,
+      "end": 15.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 49.5,
+      "end": 59.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 17.0,
+      "end": 27.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/不能說的秘密.mp3": [
+   {
+    "path": "answer",
+    "v": "周杰倫〈不能說的秘密〉（《不能說的秘密》）",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#周杰倫",
+     "#主題曲"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 64.0,
+      "end": 74.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 27.0,
+      "end": 37.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/丑八怪.mp3": [
+   {
+    "path": "answer",
+    "v": "薛之謙〈醜八怪〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#華語",
+     "#薛之謙"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 65.0,
+      "end": 75.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 54.5,
+      "end": 64.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/从前说.mp3": [
+   {
+    "path": "answer",
+    "v": "小阿七〈從前說〉",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2020年代",
+     "#華語",
+     "#小阿七"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 4.5,
+      "end": 14.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 56.0,
+      "end": 66.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 29.0,
+      "end": 39.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/元若藍_Shorty_Yuan【99次我愛他_99Times_I_Love_You】台視、三立偶像劇「命中注定我愛你」片頭曲_Official_Music_Video.mp3": [
+   {
+    "path": "answer",
+    "v": "元若藍〈99次我愛他〉（《命中注定我愛你》）",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#元若藍",
+     "#主題曲"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 5.5,
+      "end": 15.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 40.5,
+      "end": 50.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 30.0,
+      "end": 40.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/入陣曲.mp3": [
+   {
+    "path": "answer",
+    "v": "五月天〈入陣曲〉（《蘭陵王》）",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#華語",
+     "#五月天",
+     "#主題曲"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 37.5,
+      "end": 47.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 21.5,
+      "end": 31.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/勇士進行曲_中華民國國軍軍歌_軍歌傳唱.mp3": [
+   {
+    "path": "answer",
+    "v": "國軍軍歌〈勇士進行曲〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#華語",
+     "#國軍軍歌"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 1.5,
+      "end": 11.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 25.0,
+      "end": 35.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 14.5,
+      "end": 24.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/半島鐵盒.mp3": [
+   {
+    "path": "answer",
+    "v": "周杰倫〈半島鐵盒〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#周杰倫"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 1.5,
+      "end": 11.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 57.0,
+      "end": 67.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 46.5,
+      "end": 56.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/吳青峰〈起風了〉（電視劇【加油，你是最棒的】主題曲）.mp3": [
+   {
+    "path": "answer",
+    "v": "吳青峰〈起風了〉（《加油，你是最棒的》）",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2020年代",
+     "#華語",
+     "#吳青峰",
+     "#主題曲"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 187.0,
+      "end": 197.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 95.0,
+      "end": 105.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/嚣张.mp3": [
+   {
+    "path": "answer",
+    "v": "en〈囂張〉",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#華語",
+     "#en"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 1.0,
+      "end": 11.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 81.0,
+      "end": 91.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 69.0,
+      "end": 79.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/因為愛.mp3": [
+   {
+    "path": "answer",
+    "v": "〈因為愛〉（歌手待查證）",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#華語"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 2.5,
+      "end": 12.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 90.0,
+      "end": 100.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 69.0,
+      "end": 79.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/在加納共和國離婚.mp3": [
+   {
+    "path": "answer",
+    "v": "菲道爾、Dior大穎〈在加納共和國離婚〉",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2020年代",
+     "#華語"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 4.5,
+      "end": 14.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 150.5,
+      "end": 160.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 136.5,
+      "end": 146.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/孤單北半球.mp3": [
+   {
+    "path": "answer",
+    "v": "林依晨（原唱歐得洋）〈孤單北半球〉",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 10.5,
+      "end": 20.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 53.5,
+      "end": 63.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 42.5,
+      "end": 52.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/小酒窩.mp3": [
+   {
+    "path": "answer",
+    "v": "林俊傑、蔡卓妍〈小酒窩〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 45.5,
+      "end": 55.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 35.0,
+      "end": 45.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/後來.mp3": [
+   {
+    "path": "answer",
+    "v": "劉若英〈後來〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#劉若英"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 123.5,
+      "end": 133.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 27.5,
+      "end": 37.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/心願便利貼.mp3": [
+   {
+    "path": "answer",
+    "v": "元若藍〈心願便利貼〉（《命中注定我愛你》）",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#元若藍",
+     "#主題曲"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 45.5,
+      "end": 55.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 12.0,
+      "end": 22.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/想見你想見你想見你.mp3": [
+   {
+    "path": "answer",
+    "v": "八三夭〈想見你想見你想見你〉（《想見你》）",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#華語",
+     "#八三夭",
+     "#主題曲"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 1.0,
+      "end": 11.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 64.0,
+      "end": 74.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 52.0,
+      "end": 62.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/愛情的大壞蛋.mp3": [
+   {
+    "path": "answer",
+    "v": "〈愛情的大壞蛋〉（歌手待查證）",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#華語"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 33.5,
+      "end": 43.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 23.0,
+      "end": 33.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/我相信.mp3": [
+   {
+    "path": "answer",
+    "v": "楊培安〈我相信〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#楊培安"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 48.0,
+      "end": 58.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 12.0,
+      "end": 22.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/我難過.mp3": [
+   {
+    "path": "answer",
+    "v": "五月天〈我難過〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#五月天"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 4.5,
+      "end": 14.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 79.0,
+      "end": 89.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 68.0,
+      "end": 78.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/手心的薔薇.mp3": [
+   {
+    "path": "answer",
+    "v": "林俊傑、鄧紫棋〈手心的薔薇〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#華語"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 68.5,
+      "end": 78.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 40.0,
+      "end": 50.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/挪威的森林.mp3": [
+   {
+    "path": "answer",
+    "v": "伍佰〈挪威的森林〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#90年代",
+     "#華語",
+     "#伍佰"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 70.0,
+      "end": 80.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 13.5,
+      "end": 23.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/新忍者哈特利片頭.mp3": [
+   {
+    "path": "answer",
+    "v": "〈忍者哈特利（片頭曲）〉（歌手待查證）（《忍者哈特利》）",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#日文",
+     "#主題曲"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 1.0,
+      "end": 11.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 13.0,
+      "end": 23.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 43.0,
+      "end": 53.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/步步.mp3": [
+   {
+    "path": "answer",
+    "v": "五月天〈步步〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#華語",
+     "#五月天"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 55.5,
+      "end": 65.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 12.5,
+      "end": 22.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/江南.mp3": [
+   {
+    "path": "answer",
+    "v": "林俊傑〈江南〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#林俊傑"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 5.0,
+      "end": 15.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 75.0,
+      "end": 85.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 26.5,
+      "end": 36.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/洋蔥.mp3": [
+   {
+    "path": "answer",
+    "v": "楊宗緯〈洋蔥〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#楊宗緯"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 82.5,
+      "end": 92.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 71.5,
+      "end": 81.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/派對動物.mp3": [
+   {
+    "path": "answer",
+    "v": "五月天〈派對動物〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#華語",
+     "#五月天"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 44.5,
+      "end": 54.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 22.5,
+      "end": 32.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/無樂不作.mp3": [
+   {
+    "path": "answer",
+    "v": "范瑋琪〈無樂不作〉",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#范瑋琪"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 37.0,
+      "end": 47.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 25.5,
+      "end": 35.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/特別的愛給特別的你.mp3": [
+   {
+    "path": "answer",
+    "v": "伍思凱〈特別的愛給特別的你〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#90年代",
+     "#華語",
+     "#伍思凱"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 1.0,
+      "end": 11.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 53.5,
+      "end": 63.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 43.0,
+      "end": 53.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/當.mp3": [
+   {
+    "path": "answer",
+    "v": "動力火車〈當〉（《還珠格格》）",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#90年代",
+     "#華語",
+     "#動力火車",
+     "#主題曲"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 8.0,
+      "end": 18.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 136.0,
+      "end": 146.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 29.0,
+      "end": 39.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/痴心絕對.mp3": [
+   {
+    "path": "answer",
+    "v": "李聖傑〈痴心絕對〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#李聖傑"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 4.5,
+      "end": 14.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 164.0,
+      "end": 174.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 153.5,
+      "end": 163.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/童話.mp3": [
+   {
+    "path": "answer",
+    "v": "光良〈童話〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#光良"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 122.0,
+      "end": 132.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 111.5,
+      "end": 121.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/缺口.mp3": [
+   {
+    "path": "answer",
+    "v": "庾澄慶〈缺口〉",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#庾澄慶"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 80.0,
+      "end": 90.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 69.0,
+      "end": 79.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/那些你很冒險的夢.mp3": [
+   {
+    "path": "answer",
+    "v": "林俊傑〈那些你很冒險的夢〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#華語",
+     "#林俊傑"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 1.0,
+      "end": 11.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 77.5,
+      "end": 87.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 63.5,
+      "end": 73.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/離開我的依賴.mp3": [
+   {
+    "path": "answer",
+    "v": "王艷薇〈離開我的依賴〉",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2010年代",
+     "#華語",
+     "#王艷薇"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 1.5,
+      "end": 11.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 69.0,
+      "end": 79.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 26.0,
+      "end": 36.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/風雲變色.mp3": [
+   {
+    "path": "answer",
+    "v": "〈風雲變色〉（歌手待查證）",
+    "s": "check"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#華語"
+    ],
+    "s": "check"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 6.0,
+      "end": 16.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 46.5,
+      "end": 56.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 36.0,
+      "end": 46.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/黑色毛衣.mp3": [
+   {
+    "path": "answer",
+    "v": "周杰倫〈黑色毛衣〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#周杰倫"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.0,
+      "end": 10.0,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 45.0,
+      "end": 55.0,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 29.5,
+      "end": 39.5,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
+  ],
+  "inbox/音樂/龍捲風.mp3": [
+   {
+    "path": "answer",
+    "v": "周杰倫〈龍捲風〉",
+    "s": "ai"
+   },
+   {
+    "path": "tags",
+    "add": [
+     "#2000年代",
+     "#華語",
+     "#周杰倫"
+    ],
+    "s": "ai"
+   },
+   {
+    "path": "segments",
+    "v": [
+     {
+      "start": 0.5,
+      "end": 10.5,
+      "part": "前奏",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     },
+     {
+      "start": 73.5,
+      "end": 83.5,
+      "part": "副歌",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 1
+     },
+     {
+      "start": 63.0,
+      "end": 73.0,
+      "part": "中間",
+      "plays": [
+       "猜歌名",
+       "猜歌手"
+      ],
+      "level": 2
+     }
+    ],
+    "s": "check"
+   }
   ]
  }
 }

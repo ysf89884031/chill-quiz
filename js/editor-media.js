@@ -7,14 +7,14 @@
   const { $, esc, fmt } = ED;
   const LEN = 10;
   const PLAYS = {
-    audio: ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '倒放猜歌', '猜主題曲', '聽音效'],
+    audio: ['猜歌名', '猜歌手', '空耳（答案播放）', '歌詞填空', '倒放猜歌', '猜主題曲', '聽音效'],
     video: ['看片猜作品', '猜劇情', '靜音猜台詞', '廣告猜品牌'],
   };
   let lastT = 0, it = null, st = null, el = null, dur = 0, peaks = null, sel = 0, stopAt = null, raf = 0, drag = null, actx = null;
   const r1 = (v) => Math.round(v * 10) / 10;
   // 玩法選項：內建＋自己新增過的（存在這台電腦）＋這段目前的
   const CUSTOM = 'chill-editor-plays';
-  const plays = (s) => [...new Set(PLAYS[it.tab].concat(ED.store.get(CUSTOM, []), s.play ? [s.play] : []))];
+  const plays = (s) => [...new Set(PLAYS[it.tab].concat(ED.store.get(CUSTOM, []), Array.isArray(s.plays) ? s.plays : s.play ? [s.play] : []))];
 
   ED.panes.audio = ED.panes.video = {
     open(item, state) {
@@ -100,7 +100,7 @@
   }
 
   function addSeg(t) {
-    const s = { start: r1(dur ? Math.min(t, Math.max(0, dur - LEN)) : t), end: null, play: PLAYS[it.tab][0] };
+    const s = { start: r1(dur ? Math.min(t, Math.max(0, dur - LEN)) : t), end: null, plays: it.tab === 'audio' ? ['猜歌名', '猜歌手'] : [PLAYS[it.tab][0]] };
     s.end = r1(Math.min(dur || s.start + LEN, s.start + LEN));
     st.segments.push(s); sel = st.segments.length - 1; ED.changed(); draw(); side();
   }
@@ -110,25 +110,46 @@
     s.end = r1(dur ? Math.min(dur, s.start + len) : s.start + len);
   }
 
+  // 段落：前奏（中等）／副歌（簡單）／中間（中等）；玩法可以複選，出題時隨機挑一個
+  const PARTS = [['前奏', 2], ['副歌', 1], ['中間', 2]];
+  const LV = ['', '簡單', '中等', '困難'];
+  const playsOf = (s) => (Array.isArray(s.plays) ? s.plays : s.play ? [s.play] : []);
   function side() {
     const video = it.tab === 'video';
-    $('#segs').innerHTML = st.segments.length ? st.segments.map((s, i) => `<div class="srow${i === sel ? ' sel' : ''}" data-i="${i}">
-        <b>第 ${i + 1} 段</b><span class="t">${fmt(s.start)} – ${fmt(endOf(s))}</span>
+    $('#segs').innerHTML = st.segments.length ? st.segments.map((s, i) => {
+      const ps = playsOf(s), opts = plays(s), lv = s.level || (PARTS.find((p) => p[0] === s.part) || [])[1];
+      return `<div class="srow${i === sel ? ' sel' : ''}" data-i="${i}">
+        <b>第 ${i + 1} 段${s.part ? `・${esc(s.part)}` : ''}</b><span class="t">${fmt(s.start)} – ${fmt(endOf(s))}</span>
         <button type="button" class="small" data-mv="-1">−1 秒</button><button type="button" class="small" data-mv="-0.5">−0.5</button>
         <button type="button" class="small" data-mv="0.5">+0.5</button><button type="button" class="small" data-mv="1">+1 秒</button>
         長度 <input type="number" min="1" max="60" step="0.5" data-len value="${r1(endOf(s) - s.start)}"> 秒
         <button type="button" class="small primary" data-try>▶ 試${video ? '看' : '聽'}</button><button type="button" class="small" data-del>刪除</button>
-        <span class="tip">玩法</span>${ED.choiceHTML('play' + i, plays(s), s.play, '新玩法名稱')}</div>`).join('')
+        ${video ? '' : `<span class="tip">段落</span>${ED.choiceHTML('part' + i, PARTS.map((p) => p[0]), s.part || '')}${lv ? `<span class="tip">難度：${LV[lv]}</span>` : ''}`}
+        <span class="tip">玩法（可複選，出題時隨機挑一個）</span><div class="choice multi" data-multi="${i}">${opts.map((p) => `<button type="button" class="${ps.includes(p) ? 'on' : ''}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}<button type="button" class="addopt" data-addp>＋ 新增</button><input class="addin" hidden placeholder="新玩法名稱，按 Enter"></div>
+        ${ps.includes('空耳（答案播放）') ? `<label class="col" style="flex-basis:100%"><span class="tip">空耳歌詞（題目會顯示這段文字，公布時播放這一段）</span><input data-mond value="${esc(s.mondegreen || '')}" placeholder="例如：為什麼死去了還要背乘法"></label>` : ''}</div>`;
+    }).join('')
       : `<p class="tip">還沒有片段。播放到想要的位置後按「＋ 從播放位置新增一段」，或直接點時間軸。</p>`;
     const cover = video ? `<p class="tip">預覽圖：${st.cover != null ? fmt(st.cover) + '（時間軸上的橘色三角形）' : '未指定（用第 1 段的開頭）'}</p>` : '';
-    $('#side').innerHTML = ED.basicsHTML(it, st) + cover + '<hr><div id="tags"></div>' + ED.aiHTML();
+    $('#side').innerHTML = '<div id="review"></div>' + ED.basicsHTML(it, st) + cover + '<hr><div id="tags"></div>' + ED.aiHTML();
     ED.bindBasics($('#side'), st);
     ED.bindAI($('#side'));
-    st.segments.forEach((s, i) => ED.bindChoice($('#segs'), 'play' + i, (v, isNew) => {
-      s.play = v; sel = i;
-      if (isNew) ED.store.set(CUSTOM, [...new Set(ED.store.get(CUSTOM, []).concat(v))]);
-      ED.changed(); draw(); side();
-    }));
+    ED.review($('#review'), it, st, () => ED.tagEditor($('#tags'), it.tab, st));
+    st.segments.forEach((s, i) => {
+      ED.bindChoice($('#segs'), 'part' + i, (v) => { s.part = v; s.level = (PARTS.find((p) => p[0] === v) || [])[1]; sel = i; ED.changed(); side(); });
+      const box = $(`[data-multi="${i}"]`, $('#segs')); if (!box) return;
+      box.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+        if (b.hasAttribute('data-addp')) { const inp = box.querySelector('.addin'); inp.hidden = false; inp.focus(); return; }
+        const cur = new Set(playsOf(s)); if (cur.has(b.dataset.p)) cur.delete(b.dataset.p); else cur.add(b.dataset.p);
+        s.plays = plays(s).filter((p) => cur.has(p)); delete s.play; sel = i; ED.changed(); side();
+      });
+      box.querySelector('.addin').addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return; e.preventDefault(); const v = e.target.value.trim(); if (!v) return;
+        ED.store.set(CUSTOM, [...new Set(ED.store.get(CUSTOM, []).concat(v))]);
+        s.plays = [...new Set(playsOf(s).concat(v))]; delete s.play; ED.changed(); side();
+      });
+      const m = $(`.srow[data-i="${i}"] [data-mond]`, $('#segs')); if (m) m.addEventListener('input', () => { s.mondegreen = m.value.trim(); ED.changed(); });
+    });
     ED.tagEditor($('#tags'), it.tab, st);
   }
   $('#stage').addEventListener('click', (e) => {

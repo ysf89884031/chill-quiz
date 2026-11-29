@@ -80,7 +80,7 @@
     // AI 補齊的建議（bank/suggest.json），等使用者審核
     ED.reminders = (((await getJSON('bank/reminders.json')) || {}).items) || [];
     const sg = ((await getJSON('bank/suggest.json')) || {}).items || {};
-    ED.items.forEach((it) => { if (sg[it.id]) it.suggest = sg[it.id]; });
+    ED.items.forEach((it) => { const x = it.src === 'inbox' ? sg[it.file] : sg[it.id]; if (x) it.suggest = x; });
     // 草稿：已經套用到題庫的修改、已經不存在的建議自動清掉
     const saved = store.get(K.draft, {});
     for (const k in saved) {
@@ -338,7 +338,7 @@
   ED.fmt = (t) => { t = Math.max(0, +t || 0); const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`; };
 
   /* ---------- AI 補齊審核：橘色＝Claude 填寫，紅色＝待查證 ---------- */
-  const RV_LABEL = (p) => p === 'note' ? '補充說明' : p === 'workNote' ? '作品原文／別名' : p === 'quote.before' ? '台詞前一句' : p === 'quote.after' ? '台詞後一句'
+  const RV_LABEL = (p) => p === 'answer' ? '答案（歌名／歌手）' : p === 'segments' ? '建議片段（請試聽確認）' : p === 'note' ? '補充說明' : p === 'workNote' ? '作品原文／別名' : p === 'quote.before' ? '台詞前一句' : p === 'quote.after' ? '台詞後一句'
     : p === 'quote.original' ? '台詞原文' : p.startsWith('people.') ? `人物說明：${p.slice(7, -5)}` : p;
   ED.reviewPaths = (it) => (it.suggest || []).flatMap((x) => (x.path === 'tags' ? x.add.map((t) => 'tags:' + t) : [x.path]));
   ED.undecided = (it) => {
@@ -361,6 +361,9 @@
       const sg = it.suggest.find((x) => x.path === p) || {};
       st.review[p] = Object.assign({ v: sg.v }, st.review[p], { ok });
       if (p.startsWith('tags:')) setTag(p.slice(5), ok);
+      // 新上傳的檔案：採用就直接填進答案、片段
+      if (p === 'answer' && ok) st.answer = st.review[p].v;
+      if (p === 'segments') st.segments = ok ? clone(sg.v) : (st.segments || []).filter((x) => !(sg.v || []).some((y) => y.start === x.start && y.part === x.part));
     };
     const draw = () => {
       const n = ED.undecided(it);
@@ -374,17 +377,19 @@
             }).join('')}</div><p class="tip">點一下採用，再點一下不採用</p></div>`;
           }
           const r = st.review[x.path] || {}, v = r.v != null ? r.v : x.v;
+          const body = Array.isArray(v) ? `<p class="tip">${v.map((g) => `${esc(g.part || '')} ${ED.fmt(g.start)}～${ED.fmt(g.end)}`).join('　')}<br>採用後會出現在下方片段，可以試聽、拖曳修改</p>` : `<textarea rows="2" data-rv>${esc(v)}</textarea>`;
           return `<div class="rv ${cls} ${r.ok === true ? 'yes' : r.ok === false ? 'no' : ''}" data-p="${esc(x.path)}"><div class="rv-h"><b>${esc(RV_LABEL(x.path))}</b>${badge}</div>${ctx(x.path)}
-            <textarea rows="2" data-rv>${esc(v)}</textarea>
+            ${body}
             <div class="choice"><button type="button" class="${r.ok === true ? 'on' : ''}" data-ok="1">採用</button><button type="button" class="${r.ok === false ? 'on' : ''}" data-ok="0">不採用</button></div></div>`;
         }).join('') + '</div><hr>';
       root.querySelectorAll('.rv[data-p]').forEach((row) => {
         const p = row.dataset.p;
-        row.querySelector('[data-rv]').addEventListener('input', (e) => { st.review[p] = Object.assign({}, st.review[p], { v: e.target.value.trim(), ok: true }); ED.changed(); row.className = row.className.replace(/ (yes|no)\b/g, '') + ' yes'; });
-        row.querySelectorAll('[data-ok]').forEach((b) => (b.onclick = () => { decide(p, b.dataset.ok === '1'); ED.changed(); draw(); }));
+        const ta = row.querySelector('[data-rv]');
+        if (ta) ta.addEventListener('input', (e) => { st.review[p] = Object.assign({}, st.review[p], { v: e.target.value.trim(), ok: true }); if (p === 'answer') st.answer = st.review[p].v; ED.changed(); row.className = row.className.replace(/ (yes|no)\b/g, '') + ' yes'; });
+        row.querySelectorAll('[data-ok]').forEach((b) => (b.onclick = () => { decide(p, b.dataset.ok === '1'); ED.changed(); if (p === 'answer' || p === 'segments') ED.open(it.uid); else draw(); }));
       });
       root.querySelectorAll('[data-tag]').forEach((b) => (b.onclick = () => { const p = 'tags:' + b.dataset.tag, cur = (st.review[p] || {}).ok; decide(p, cur !== true); ED.changed(); draw(); if (onTags) onTags(); }));
-      $('#rv-all', root).onclick = () => { ED.reviewPaths(it).forEach((p) => { if (!st.review[p] || st.review[p].ok == null) decide(p, true); }); ED.changed(); draw(); if (onTags) onTags(); };
+      $('#rv-all', root).onclick = () => { ED.reviewPaths(it).forEach((p) => { if (!st.review[p] || st.review[p].ok == null) decide(p, true); }); ED.changed(); if (it.src === 'inbox') ED.open(it.uid); else { draw(); if (onTags) onTags(); } };
     };
     draw();
   };
@@ -555,7 +560,11 @@
     if (!keys.length && !extra.length) return '';
     return `【編輯結果】共 ${keys.length + extra.length} 項\n` + extra.concat(keys.map((uid) => {
       const it = ED.items.find((x) => x.uid === uid), d = ED.draft[uid];
-      if (it.src === 'inbox') return JSON.stringify(Object.assign({ file: it.file, type: it.tab }, norm(it, Object.assign(clone(it.orig), d))));
+      if (it.src === 'inbox') {
+        const o = Object.assign({ file: it.file, type: it.tab }, norm(it, Object.assign(clone(it.orig), d)));
+        if (o.review) { const rj = Object.keys(o.review).filter((p) => !o.review[p].ok); delete o.review; if (rj.length) o.reject = rj; }
+        return JSON.stringify(o);
+      }
       const o = Object.assign({ id: it.id }, d);
       if (d.review) { // 審核結果：採用的欄位放 fill，不採用的放 reject（標籤已經算在 tags 裡）
         const fill = {}, reject = [];
