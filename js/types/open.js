@@ -135,7 +135,7 @@
 
   /* ---------- J：歌詞填空（播到空格前停下 → 顯示歌詞空格；公布時從頭播，播到空格直接填入答案） ---------- */
   function lyricsHTML(text) {
-    return esc(text || '').replace(/［([^］]+)］/g, (m, w) => `<span class="j-blank" style="--n:${[...w].length}"><b>${w}</b></span>`).replace(/\n/g, '<br>');
+    return esc(text || '').replace(/\[([^\]]+)\]/g, '［$1］').replace(/［([^］]+)］/g, (m, w) => `<span class="j-blank" style="--n:${[...w].length}"><b>${w}</b></span>`).replace(/\n/g, '<br>');
   }
   function playJ(el, q, full) {
     const b = Q.blk(q.question), pause = +q.pause;
@@ -214,7 +214,7 @@
             <p class="g-status">按下一步開始播放</p>
           </div>
           <h2 class="q-text sm center">${esc(b.text || '')}</h2>
-          <div class="j-lyrics"><p>${lyricsHTML(q.lyrics)}</p>${q.note ? `<span class="j-note">${esc(q.note)}</span>` : ''}</div>`;
+          <div class="j-lyrics${[...(q.lyrics || '')].length > 56 ? ' xlong' : [...(q.lyrics || '')].length > 36 ? ' long' : ''}"><p>${lyricsHTML(q.lyrics)}</p>${q.note ? `<span class="j-note">${esc(q.note)}</span>` : ''}</div>`;
         return;
       }
       if (t === 'G') {

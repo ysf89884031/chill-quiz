@@ -348,10 +348,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .j-lyrics { width: 1500px; max-width: 100%; margin: 0 auto; text-align: center; padding: 30px 40px; border-radius: 30px; background: var(--t-card); border: 2px solid var(--t-cardLine); opacity: 0; transform: translateY(20px); transition: opacity .4s, transform .5s; }
 .j-show .j-lyrics { opacity: 1; transform: none; }
 .j-lyrics p { margin: 0; font-size: 60px; font-weight: 900; line-height: 1.6; color: var(--t-text); }
-.j-blank { display: inline-block; min-width: calc(var(--n) * 1.05em + .4em); margin: 0 .15em; border-bottom: 6px solid var(--t-accent); vertical-align: baseline; line-height: 1.2; }
-.j-blank b { color: var(--t-ok); opacity: 0; transition: opacity .3s; }
-.j-filled .j-blank { border-color: var(--t-ok); }
-.j-filled .j-blank b { opacity: 1; }
+.j-blank { margin: 0 .1em; text-decoration: underline 6px var(--t-accent); text-underline-offset: .22em; text-decoration-skip-ink: none; }
+.j-blank b { color: transparent; transition: color .3s; }
+.j-filled .j-blank { text-decoration-color: var(--t-ok); }
+.j-filled .j-blank b { color: var(--t-ok); }
+.j-lyrics.long p { font-size: 50px; }
+.j-lyrics.xlong p { font-size: 42px; }
 .j-note { display: block; margin-top: 14px; font-size: 28px; color: var(--t-muted); opacity: 0; transition: opacity .4s; }
 .j-filled .j-note { opacity: 1; }
 .ans-card .ans-media img { object-fit: cover; }
