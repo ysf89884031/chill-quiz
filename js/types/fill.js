@@ -69,15 +69,32 @@
       el.dataset.tpl = 'F';
       el.classList.toggle('has-img', !!q.image);
       el.classList.toggle('long', long);
-      el.innerHTML = `
-        ${q.image ? `<div class="f-media">${Q.figHTML(q.image, q.regions, { mosaic: fxOf(q, ctx) === 'mosaic' })}</div>` : ''}
+      const text = `
         ${kicker ? `<p class="kicker-chip"><span>${q.segments ? '❝' : '♪'}</span>${esc(kicker)}${q.mode === 'pick' && q.title ? `<small>｜${esc(q.title)}</small>` : ''}</p>` : ''}
         ${q.before ? `<p class="ctx">${esc(q.before)}</p>` : ''}
         <p class="lyric">${lineHTML(q, ctx)}${q.mode ? `<span class="count">（${n} 字）</span>` : ''}</p>
         ${q.after ? `<p class="ctx">${esc(q.after)}</p>` : ''}
         ${q.note ? `<p class="q-note center">${esc(q.note)}</p>` : ''}`;
       el._fx = fxOf(q, ctx);
-      Q.figMount(el.querySelector('.fig'), () => imgFx(el, q, el.classList.contains('revealed')));
+      if (!q.image) { el.innerHTML = text; return; }
+      // 有圖片：圖片放到最大，空格字卡疊在圖上（有「字幕」範圍時蓋在字幕的位置，沒有就放在圖片下方）
+      el.innerHTML = `<div class="f-stage"><div class="f-frame">${Q.figHTML(q.image, q.regions, { mosaic: el._fx === 'mosaic' })}<div class="f-card">${text}</div></div></div>`;
+      const sub = (q.regions || []).find((r) => r.kind === '字幕');
+      const card = el.querySelector('.f-card');
+      if (sub) {
+        const [x, y, w, h] = sub.box, cw = Math.min(96, Math.max(w + 6, 70));
+        const left = Math.min(98 - cw, Math.max(2, x + w / 2 - cw / 2));
+        Object.assign(card.style, { left: left + '%', width: cw + '%', bottom: Math.max(2, 100 - (y + h) - 1) + '%' });
+      }
+      const im = new Image();
+      im.onload = () => {
+        const st = el.querySelector('.f-stage'), fr = el.querySelector('.f-frame'); if (!st || !fr) return;
+        const r = im.naturalWidth / im.naturalHeight, W = st.clientWidth, H = st.clientHeight;
+        let w = W, hh = W / r; if (hh > H) { hh = H; w = H * r; }
+        fr.style.width = Math.round(w) + 'px'; fr.style.height = Math.round(hh) + 'px';
+        Q.figMount(el.querySelector('.fig'), () => imgFx(el, q, el.classList.contains('revealed')));
+      };
+      im.src = Q.url(q.image);
     },
     step(el, q, ctx, n, prev) {
       const p = this.plan(q), revealed = n >= p.reveal;

@@ -241,7 +241,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* 圖片元件：完整顯示、遮罩／馬賽克、鏡頭縮放平移 */
 .fig { position: absolute; inset: 0; overflow: hidden; }
-.f-media .fig, .tb-media .fig { position: relative; width: 100%; height: 100%; }
+.f-frame .fig, .tb-media .fig { position: relative; width: 100%; height: 100%; }
 .fig-vp { position: absolute; }
 .fig-cam { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 .fig-img, .fig-mos { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -305,7 +305,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .on-light b { color: #1B1626; } .on-light small, .on-light span { color: #5B5470; }
 .on-dark b { color: #fff; text-shadow: 0 2px 16px rgba(0,0,0,.6); } .on-dark small, .on-dark span { color: #E6E1F5; }
 .e-banner.in-box.on-light small { color: #0B8A4C; }
-#stage[data-sb="off"] .f-media { height: 470px; }
 
 /* F：歌詞填空 */
 .lyric { margin: 0; text-align: center; font-size: calc(84px * var(--fs)); font-weight: 900; line-height: 1.75; letter-spacing: .04em; }
@@ -316,9 +315,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes chIn { to { opacity: 1; transform: none; } }
 
 .q-body.has-img { gap: 22px; }
-.f-media { height: 400px; display: flex; justify-content: center; }
-.f-media .blk { height: 100%; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: var(--t-card); }
-.has-img .lyric { font-size: calc(58px * var(--fs)); line-height: 1.6; }
+/* F 有圖片：圖片放到最大，空格字卡疊在圖上 */
+.has-img .f-stage { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.has-img .f-frame { position: relative; width: 100%; height: 100%; border-radius: 22px; overflow: hidden; background: var(--t-card); }
+.f-card { position: absolute; left: 5%; width: 90%; bottom: 3%; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 26px 18px; border-radius: 18px;
+  background: color-mix(in srgb, var(--t-bg1) 93%, transparent); border: 2px solid var(--t-cardLine); box-shadow: 0 10px 40px rgba(0,0,0,.35); backdrop-filter: blur(6px); }
+.has-img .lyric { font-size: calc(52px * var(--fs)); line-height: 1.55; }
+.has-img.long .lyric { font-size: calc(38px * var(--fs)); }
+.has-img .ctx { font-size: calc(28px * var(--fs)); }
+.has-img .f-card .q-note { margin: 0; font-size: calc(24px * var(--fs)); }
 .has-img .kicker-chip { font-size: calc(26px * var(--fs)); padding: 4px 20px; }
 
 .ctx { margin: 0; text-align: center; font-size: calc(36px * var(--fs)); color: var(--t-muted); font-weight: 700; }
@@ -326,7 +331,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .revealed .lyric .count { opacity: .6; }
 .blank .ch.hint { opacity: 1; transform: none; color: var(--t-accent); }
 .long .lyric { font-size: calc(40px * var(--fs)); line-height: 1.7; }
-.long.has-img .f-media { height: 300px; }
 .kicker-chip small { color: var(--t-muted); font-weight: 700; margin-left: 4px; }
 
 /* G：聽音猜題 */

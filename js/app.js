@@ -844,6 +844,12 @@
     }
   });
 
+  // 點一下畫面任一處＝下一步（題目、關卡說明、排名畫面；按鈕、輸入框、選單、設定開著時除外）
+  document.addEventListener('click', (e) => {
+    if (e.button || e.target.closest('button, a, input, select, textarea, label, .overlay, .dock, .scorebar, .scores-full')) return;
+    if (overlay || !$('#dock').hidden || sampleOn || !['q', 'intro', 'ranking'].includes(G.screen)) return;
+    Q.sound.unlock(); next();
+  });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     Q.sound.unlock();
