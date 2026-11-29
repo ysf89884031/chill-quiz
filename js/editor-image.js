@@ -24,12 +24,10 @@
     const f = boxes.find((b) => b.kind === FOCUS);
     st.focusBox = f ? f.box.map((v) => Math.round(v)) : null;
   };
-  // 原始資料的 hide: "mask" 是預設值，比較時一律省略
-  const tidy = (rs) => (rs || []).map((r) => { const o = Object.assign({}, r); if (o.hide === 'mask') delete o.hide; return o; });
 
   ED.panes.image = {
     open(item, state) {
-      it = item; st = state; st.regions = tidy(st.regions); it.orig.regions = tidy(it.orig.regions);
+      it = item; st = state; st.regions = ED.tidyRegions(st.regions);
       boxes = fromState(); sel = -1;
       $('#tools').innerHTML = `<button type="button" id="add">＋ 新增範圍</button><button type="button" id="pv">${preview ? '回到調整模式' : '預覽出題畫面'}</button>`;
       $('#add').onclick = add; $('#pv').onclick = togglePv;
@@ -86,9 +84,9 @@
       const hide = HIDE.includes(b.kind);
       const kinds = KINDS.concat(!it.element && (b.kind === FOCUS || !boxes.some((x) => x.kind === FOCUS)) ? [FOCUS] : []);
       box = `<h3>選取的範圍</h3>
-        <label class="row">種類 <select id="b-kind">${kinds.map((k) => `<option ${k === b.kind ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
-        ${b.kind === '人物' ? `<label class="row">人物名稱 <input id="b-name" list="dl-people" value="${esc(b.name)}"></label><datalist id="dl-people">${it.people.map((p) => `<option value="${esc(p)}">`).join('')}</datalist>` : ''}
-        ${hide ? `<label class="row">蓋法 <select id="b-hide"><option value="" ${b.hide !== 'mosaic' ? 'selected' : ''}>遮罩</option><option value="mosaic" ${b.hide === 'mosaic' ? 'selected' : ''}>馬賽克</option></select></label>` : ''}
+        <div class="fld"><b>種類</b>${ED.choiceHTML('b-kind', kinds, b.kind)}</div>
+        ${b.kind === '人物' ? `<div class="fld"><b>人物名稱</b>${ED.choiceHTML('b-name', names(b), b.name, '人物名稱')}</div>` : ''}
+        ${hide ? `<div class="fld"><b>蓋法</b>${ED.choiceHTML('b-hide', [['', '遮罩'], ['mosaic', '馬賽克']], b.hide === 'mosaic' ? 'mosaic' : '')}</div>` : ''}
         <div class="nums">${['左', '上', '寬', '高'].map((t, j) => `<label>${t} <input type="number" min="0" max="100" data-n="${j}" value="${Math.round(b.box[j])}"></label>`).join('')}</div>
         <button type="button" id="b-del">刪除這個範圍</button><hr>`;
     } else {
@@ -97,15 +95,22 @@
         <div class="legend"><span style="--c:var(--c-person)">人物：猜人物從這裡開始拉遠</span><span style="--c:var(--c-subject)">主體：猜作品、猜招式的鏡頭範圍</span>
         <span style="--c:var(--c-hide)">遮罩：字幕、作品名、標誌等，出題時蓋住</span><span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span></div><hr>`;
     }
-    $('#side').innerHTML = box + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>';
+    $('#side').innerHTML = box + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>' + ED.aiHTML();
     ED.bindBasics($('#side'), st);
+    ED.bindAI($('#side'));
     ED.tagEditor($('#tags'), 'image', st);
     if (!b) return;
-    $('#b-kind').onchange = (e) => { b.kind = e.target.value; if (!HIDE.includes(b.kind)) b.hide = ''; commit(); side(); };
-    if ($('#b-name')) $('#b-name').oninput = (e) => { b.name = e.target.value.trim(); commit(); };
-    if ($('#b-hide')) $('#b-hide').onchange = (e) => { b.hide = e.target.value; commit(); };
+    ED.bindChoice($('#side'), 'b-kind', (v) => { b.kind = v; if (!HIDE.includes(b.kind)) b.hide = ''; commit(); side(); });
+    ED.bindChoice($('#side'), 'b-name', (v) => { b.name = v.trim(); commit(); side(); });
+    ED.bindChoice($('#side'), 'b-hide', (v) => { b.hide = v; commit(); side(); });
     $('#side').querySelectorAll('[data-n]').forEach((inp) => (inp.oninput = () => { const v = parseFloat(inp.value); if (isNaN(v)) return; b.box[+inp.dataset.n] = v; clamp(b.box); commit(); }));
     $('#b-del').onclick = del;
+  }
+  // 人物名稱的選項：素材卡的人物＋這張圖其他框已經用過的名字
+  function names(b) {
+    const set = new Set(it.people.concat(boxes.filter((x) => x.kind === '人物' && x.name).map((x) => x.name)));
+    if (b.name) set.add(b.name);
+    return [...set];
   }
   function syncNums() {
     if (sel < 0) return;

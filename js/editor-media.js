@@ -12,6 +12,9 @@
   };
   let lastT = 0, it = null, st = null, el = null, dur = 0, peaks = null, sel = 0, stopAt = null, raf = 0, drag = null, actx = null;
   const r1 = (v) => Math.round(v * 10) / 10;
+  // 玩法選項：內建＋自己新增過的（存在這台電腦）＋這段目前的
+  const CUSTOM = 'chill-editor-plays';
+  const plays = (s) => [...new Set(PLAYS[it.tab].concat(ED.store.get(CUSTOM, []), s.play ? [s.play] : []))];
 
   ED.panes.audio = ED.panes.video = {
     open(item, state) {
@@ -114,17 +117,23 @@
         <button type="button" class="small" data-mv="-1">−1 秒</button><button type="button" class="small" data-mv="-0.5">−0.5</button>
         <button type="button" class="small" data-mv="0.5">+0.5</button><button type="button" class="small" data-mv="1">+1 秒</button>
         長度 <input type="number" min="1" max="60" step="0.5" data-len value="${r1(endOf(s) - s.start)}"> 秒
-        <select data-play>${PLAYS[it.tab].map((p) => `<option ${p === s.play ? 'selected' : ''}>${p}</option>`).join('')}</select>
-        <button type="button" class="small primary" data-try>▶ 試${video ? '看' : '聽'}</button><button type="button" class="small" data-del>刪除</button></div>`).join('')
+        <button type="button" class="small primary" data-try>▶ 試${video ? '看' : '聽'}</button><button type="button" class="small" data-del>刪除</button>
+        <span class="tip">玩法</span>${ED.choiceHTML('play' + i, plays(s), s.play, '新玩法名稱')}</div>`).join('')
       : `<p class="tip">還沒有片段。播放到想要的位置後按「＋ 從播放位置新增一段」，或直接點時間軸。</p>`;
     const cover = video ? `<p class="tip">預覽圖：${st.cover != null ? fmt(st.cover) + '（時間軸上的橘色三角形）' : '未指定（用第 1 段的開頭）'}</p>` : '';
-    $('#side').innerHTML = ED.basicsHTML(it, st) + cover + '<hr><div id="tags"></div>';
+    $('#side').innerHTML = ED.basicsHTML(it, st) + cover + '<hr><div id="tags"></div>' + ED.aiHTML();
     ED.bindBasics($('#side'), st);
+    ED.bindAI($('#side'));
+    st.segments.forEach((s, i) => ED.bindChoice($('#segs'), 'play' + i, (v, isNew) => {
+      s.play = v; sel = i;
+      if (isNew) ED.store.set(CUSTOM, [...new Set(ED.store.get(CUSTOM, []).concat(v))]);
+      ED.changed(); draw(); side();
+    }));
     ED.tagEditor($('#tags'), it.tab, st);
   }
   $('#stage').addEventListener('click', (e) => {
     if (!it || !ED.panes[it.tab] || it.tab === 'image' || it.tab === 'text') return;
-    const row = e.target.closest('.srow'); if (!row) return;
+    const row = e.target.closest('.srow'); if (!row || e.target.closest('.choice')) return;
     const i = +row.dataset.i, s = st.segments[i];
     if (e.target.dataset.mv) { setStart(s, s.start + parseFloat(e.target.dataset.mv)); sel = i; ED.changed(); draw(); side(); playSeg(i); }
     else if (e.target.hasAttribute('data-try')) playSeg(i);
@@ -132,11 +141,10 @@
     else if (!e.target.matches('input, select')) { sel = i; draw(); side(); }
   });
   $('#stage').addEventListener('change', (e) => {
-    if (!it || (it.tab !== 'audio' && it.tab !== 'video')) return;
+    if (!it || (it.tab !== 'audio' && it.tab !== 'video') || !e.target.hasAttribute('data-len')) return;
     const row = e.target.closest('.srow'); if (!row) return;
     const s = st.segments[+row.dataset.i];
     if (e.target.hasAttribute('data-len')) { const v = parseFloat(e.target.value); if (v > 0) { s.end = r1(dur ? Math.min(dur, s.start + v) : s.start + v); } }
-    if (e.target.hasAttribute('data-play')) s.play = e.target.value;
     ED.changed(); draw(); side();
   });
 

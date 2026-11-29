@@ -34,6 +34,7 @@
   .side { border-left: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
   .grp { margin: 14px 16px 6px; font-size: 13px; color: var(--accent); font-weight: 700; }
   .grp.new { color: var(--c-new); }
+  .grp.upd { color: var(--c-focus); }
   .item { display: flex; gap: 8px; align-items: center; width: 100%; border: 0; border-radius: 0; text-align: left; padding: 7px 16px; }
   .item:hover { background: rgba(255,255,255,.05); }
   .item.on { background: rgba(169,147,255,.18); }
@@ -120,7 +121,7 @@
   .srow b { min-width: 52px; }
   .srow .t { font-variant-numeric: tabular-nums; min-width: 150px; }
   .srow input { width: 62px; }
-  .srow select { width: 130px; }
+  .srow .choice { flex-basis: 100%; }
 
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 50; }
   .modal[hidden] { display: none; }
@@ -129,6 +130,22 @@
   .modal textarea { width: 100%; height: 300px; font: 13px/1.5 ui-monospace, monospace; }
   .modal .row { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
   .modal .row .msg { flex: 1; color: var(--c-subject); }
+  .picks { display: grid; gap: 8px; }
+  .picks label { display: flex; gap: 8px; align-items: center; }
+  .saved { color: var(--muted); font-size: 13px; }
+  .warn { color: var(--c-focus); font-weight: 700; }
+  .choice { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .choice button { padding: 4px 12px; border-radius: 999px; font-size: 13px; }
+  .choice button.on { background: var(--accent); color: #14121F; border-color: var(--accent); font-weight: 700; }
+  .choice .addopt { border-style: dashed; }
+  .choice .addin { width: 160px; font-size: 13px; }
+  .fld { display: grid; gap: 6px; }
+  .fld > b, .col > b { font-size: 13px; color: var(--muted); }
+  .col { display: grid; gap: 6px; }
+  .tq textarea, .tq input { width: 100%; font-size: 18px; }
+  .wl { display: grid; gap: 6px; }
+  .wrow { display: flex; gap: 6px; }
+  .wrow input { flex: 1; }
 </style>
 </head>
 <body>
@@ -137,7 +154,9 @@
     <h1>題庫編輯</h1>
     <nav class="tabs" id="tabs"></nav>
     <span class="sp"></span>
-    <button type="button" class="primary" id="copy">複製修改結果（0 項）</button>
+    <span class="saved" id="saved"></span>
+    <button type="button" class="primary" id="copy">複製並前往 Claude（0 項）</button>
+    <button type="button" id="url-set" title="設定 Claude 對話網址">⚙</button>
   </header>
   <div class="body">
     <aside id="list"></aside>
@@ -149,10 +168,22 @@
   </div>
 </div>
 <div class="modal" id="modal" hidden><div>
-  <h3>修改結果</h3>
-  <p class="tip">已經複製好了，直接貼到和 Claude 的對話裡就可以。如果沒有複製成功，請按「全選」後再按 Ctrl＋C。</p>
+  <h3 id="out-title">修改結果</h3>
+  <p class="tip">貼到和 Claude 的對話裡才會生效：Claude 更新題庫並推送後，投影畫面連網打開一次就會更新。</p>
   <textarea id="out" readonly></textarea>
-  <div class="row"><span class="msg" id="msg"></span><button type="button" id="selall">全選</button><button type="button" id="clearall">清除所有修改</button><button type="button" class="primary" id="close">關閉</button></div>
+  <div class="row"><span class="msg" id="msg"></span><button type="button" id="selall">全選</button><button type="button" id="clearall">清除所有修改</button><button type="button" id="goagain">再開一次 Claude</button><button type="button" class="primary" id="close">關閉</button></div>
+</div></div>
+<div class="modal" id="ai" hidden><div>
+  <h3>✦ AI 建議提示</h3>
+  <p class="tip">勾選想要 Claude 建議的項目。按下後會複製一段文字並前往 Claude，貼上就好。</p>
+  <div class="picks" id="ai-picks"></div>
+  <div class="row"><button type="button" id="ai-close">取消</button><button type="button" class="primary" id="ai-go">產生並前往 Claude</button></div>
+</div></div>
+<div class="modal" id="url" hidden><div>
+  <h3>設定 Claude 對話網址</h3>
+  <p class="tip">打開和 Claude 的對話，複製瀏覽器網址列的網址（claude.ai/code/… 開頭）貼在下面。只會存在這台電腦的瀏覽器，不會放進題庫。換了新對話時，按右上角 ⚙ 更新。</p>
+  <input id="url-in" placeholder="https://claude.ai/code/…">
+  <div class="row"><span class="msg" id="url-msg" style="color:var(--c-hide)"></span><button type="button" id="url-close">取消</button><button type="button" class="primary" id="url-save">儲存</button></div>
 </div></div>
 <script src="js/editor.js"></script>
 <script src="js/editor-image.js"></script>
