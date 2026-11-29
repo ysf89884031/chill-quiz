@@ -1,7 +1,7 @@
 /* CHILL 益智問答：圖片元件
    - 圖片完整顯示，不切割
    - regions（區域）：{ name, kind, box: [左, 上, 寬, 高]（畫面百分比）, hide: 'mask'|'mosaic' }
-     kind 為 字幕／作品名／浮水印／台標／標誌 時，出題時蓋住（預設遮罩），公布答案時露出
+     kind 為 字幕／作品名／浮水印／台標／標誌 時，出題時蓋住（預設遮罩），公布答案時露出；hide: 'blur' 一直模糊，公布時也不揭開
    - 鏡頭：從主題範圍的邊緣開始，逐步拉遠到整張圖；平移只在主題範圍內移動 */
 (function () {
   const Q = window.QUIZ;
@@ -49,6 +49,16 @@
       const [x, y, w, h] = m.dataset.box.split(',').map(Number);
       const cv = m.querySelector('canvas'); cv.width = Math.max(4, m.offsetWidth); cv.height = Math.max(4, m.offsetHeight);
       pixelate(img, cv, (x / 100) * nw, (y / 100) * nh, (w / 100) * nw, (h / 100) * nh, Math.max(10, cv.height / 3));
+    });
+    // 一直模糊（浮水印、台標）：取稍大一圈的畫面縮小再放大，邊緣柔化，公布答案時也不揭開
+    fig.querySelectorAll('.m-blur').forEach((m) => {
+      const [x, y, w, h] = m.dataset.box.split(',').map(Number);
+      const cv = m.querySelector('canvas'); cv.width = Math.max(4, m.offsetWidth); cv.height = Math.max(4, m.offsetHeight);
+      const g = cv.getContext('2d'), tw = Math.max(2, Math.round(cv.width / 24)), th = Math.max(2, Math.round(cv.height / 24));
+      const off = document.createElement('canvas'); off.width = tw; off.height = th;
+      off.getContext('2d').drawImage(img, (x / 100) * nw, (y / 100) * nh, (w / 100) * nw, (h / 100) * nh, 0, 0, tw, th);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.filter = 'blur(10px)'; g.drawImage(off, -12, -12, cv.width + 24, cv.height + 24);
     });
   }
   // 整張圖馬賽克：level 越小越清楚；null 表示清楚

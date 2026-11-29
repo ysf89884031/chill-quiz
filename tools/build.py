@@ -288,8 +288,8 @@ def check_element(where, el):
             errors.append(f"{where}：區域 kind 只能是 {'、'.join(REGION_KINDS)}")
         if not (isinstance(b, list) and len(b) == 4 and all(isinstance(v, (int, float)) for v in b) and b[0] >= 0 and b[1] >= 0 and b[2] > 0 and b[3] > 0 and b[0] + b[2] <= 100.5 and b[1] + b[3] <= 100.5):
             errors.append(f'{where}：區域 box 要是 [左, 上, 寬, 高]，都是 0～100 的百分比且不能超出畫面（{b}）')
-        if r.get('hide') not in (None, 'mask', 'mosaic'):
-            errors.append(f'{where}：區域 hide 只能是 mask 或 mosaic')
+        if r.get('hide') not in (None, 'mask', 'mosaic', 'blur'):
+            errors.append(f'{where}：區域 hide 只能是 mask、mosaic 或 blur')
     names = {r.get('name') for r in el.get('regions', [])}
     for ask, lst in (el.get('shows') or {}).items():
         if ask not in ASKS:

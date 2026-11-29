@@ -23,7 +23,7 @@
       const r = {};
       if (b.name && b.kind === '人物') r.name = b.name;
       r.kind = b.kind; r.box = b.box.map((v) => Math.round(v));
-      if (HIDE.includes(b.kind) && b.hide === 'mosaic') r.hide = 'mosaic';
+      if (HIDE.includes(b.kind) && (b.hide === 'mosaic' || b.hide === 'blur')) r.hide = b.hide;
       return r;
     });
     const f = boxes.find((b) => b.kind === FOCUS);
@@ -57,17 +57,17 @@
     img.style.width = Math.round(img.naturalWidth * k) + 'px'; img.style.height = Math.round(img.naturalHeight * k) + 'px';
   }
   const colorOf = (k) => (k === '人物' ? 'var(--c-person)' : k === '主體' ? 'var(--c-subject)' : k === FOCUS ? 'var(--c-focus)' : k === TEXT ? 'var(--c-text)' : 'var(--c-hide)');
-  const label = (b) => (b.kind === '人物' ? (b.name ? `人物：${b.name}` : '人物') : HIDE.includes(b.kind) ? `${b.kind}（${b.hide === 'mosaic' ? '馬賽克' : '遮罩'}）` : b.kind);
+  const label = (b) => (b.kind === '人物' ? (b.name ? `人物：${b.name}` : '人物') : HIDE.includes(b.kind) ? `${b.kind}（${b.hide === 'mosaic' ? '馬賽克' : b.hide === 'blur' ? '一直模糊' : '遮罩'}）` : b.kind);
 
   function draw() {
     const cv = $('#cv'); if (!cv) return;
     cv.querySelectorAll('.box').forEach((n) => n.remove());
     boxes.forEach((b, i) => {
       const [x, y, w, h] = b.box, hide = HIDE.includes(b.kind), d = document.createElement('div');
-      d.className = `box${i === sel ? ' sel' : ''}${y < 8 ? ' low' : ''}${b.kind === FOCUS ? ' focus' : ''}${hide ? ` hide ${b.hide === 'mosaic' ? 'mosaic' : 'mask'}` : ''}`;
+      d.className = `box${i === sel ? ' sel' : ''}${y < 8 ? ' low' : ''}${b.kind === FOCUS ? ' focus' : ''}${hide ? ` hide ${b.hide === 'mosaic' || b.hide === 'blur' ? 'mosaic' : 'mask'}` : ''}`;
       d.dataset.i = i; d.dataset.kind = b.kind;
       d.style.cssText = `--c:${colorOf(b.kind)};left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
-      d.innerHTML = `<b>${esc(label(b))}</b>${hide && b.hide === 'mosaic' ? '<canvas></canvas>' : ''}` +
+      d.innerHTML = `<b>${esc(label(b))}</b>${hide && (b.hide === 'mosaic' || b.hide === 'blur') ? '<canvas></canvas>' : ''}` +
         ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map((p) => `<span class="h ${p}" data-h="${p}"></span>`).join('');
       cv.appendChild(d);
     });
@@ -95,7 +95,7 @@
       box = `<h3>選取的範圍</h3>
         <div class="fld"><b>種類</b>${ED.choiceHTML('b-kind', kinds, b.kind)}</div>
         ${b.kind === '人物' ? `<div class="fld"><b>人物名稱</b>${ED.choiceHTML('b-name', names(b), b.name, '人物名稱')}</div>` : ''}
-        ${hide ? `<div class="fld"><b>蓋法</b>${ED.choiceHTML('b-hide', [['', '遮罩'], ['mosaic', '馬賽克']], b.hide === 'mosaic' ? 'mosaic' : '')}</div>` : ''}
+        ${hide ? `<div class="fld"><b>蓋法</b>${ED.choiceHTML('b-hide', [['', '遮罩'], ['mosaic', '馬賽克'], ['blur', '一直模糊']], b.hide === 'mosaic' || b.hide === 'blur' ? b.hide : '')}</div>` : ''}
         <div class="nums">${['左', '上', '寬', '高'].map((t, j) => `<label>${t} <input type="number" min="0" max="100" data-n="${j}" value="${Math.round(b.box[j])}"></label>`).join('')}</div>
         <button type="button" id="b-del">刪除這個範圍</button><hr>`;
     } else {

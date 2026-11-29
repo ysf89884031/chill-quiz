@@ -252,7 +252,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fig-mask.m-mask { background: color-mix(in srgb, var(--t-bg2) 88%, #000); border: 3px dashed color-mix(in srgb, var(--t-accent) 70%, transparent); }
 .fig-mask.m-mask span { font-size: 22px; font-weight: 900; letter-spacing: .2em; color: var(--t-accent); opacity: .8; white-space: nowrap; }
 .fig-mask canvas { width: 100%; height: 100%; display: block; }
-.fig.revealed .fig-mask { opacity: 0; }
+.fig.revealed .fig-mask:not(.m-blur) { opacity: 0; }
+.fig-mask.m-blur { border-radius: 12px; overflow: visible; filter: blur(3px); }
 
 /* E：看圖揭曉 */
 .q-body { min-height: 0; }
