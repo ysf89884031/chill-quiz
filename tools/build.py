@@ -502,6 +502,17 @@ def build_inbox_index():
     return len(out)
 
 
+def build_reminders():
+    """docs/提醒.md：由 bank/reminders.json 產生，方便直接閱讀"""
+    if not os.path.isfile('bank/reminders.json'):
+        return 0
+    items = json.loads(read('bank/reminders.json')).get('items', [])
+    lines = ['# 提醒（之後要補的內容）', '', '由 `bank/reminders.json` 自動產生，請勿手動修改。在題庫編輯頁按「📝 提醒」新增或勾選完成。', '']
+    lines += [f"- {('**' + x['id'] + '**：') if x.get('id') else ''}{x['text']}（{x.get('date', '')}）" for x in items] or ['目前沒有提醒。']
+    write('docs/提醒.md', '\n'.join(lines) + '\n')
+    return len(items)
+
+
 def main():
     args = sys.argv[1:]
     themes, banks = load_all()
@@ -523,6 +534,7 @@ def main():
         except Exception as e:      # 沒有網路時保留舊字型
             print(f'注意：字型更新失敗（{e}），沿用現有字型。新加入的字可能會用系統字型顯示。')
     n = build_inbox_index()
+    print(f'提醒：{build_reminders()} 項')
     print(f'inbox：{n} 個待處理檔案')
     version, counts = build_version(themes, banks)
     print(f'版本：{version}　題數：{counts}')

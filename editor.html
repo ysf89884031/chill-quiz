@@ -28,7 +28,7 @@
   .tabs button.on { background: var(--accent); color: #14121F; border-color: var(--accent); font-weight: 700; }
   .tabs button em { font-style: normal; font-size: 12px; opacity: .75; margin-left: 4px; }
   .top .sp { flex: 1; }
-  .body { display: grid; grid-template-columns: 270px 1fr 340px; min-height: 0; }
+  .body { display: grid; grid-template-columns: 320px 1fr 340px; min-height: 0; }
   aside, .side { background: var(--panel); overflow: auto; }
   aside { border-right: 1px solid var(--line); padding-bottom: 20px; }
   .side { border-left: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
@@ -175,6 +175,21 @@
   .pv-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .pv-off { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
   .pv-ctl { display: flex; gap: 6px; }
+  .sw { flex: none; width: 30px; height: 17px; border-radius: 999px; background: #4A4560; position: relative; cursor: pointer; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #CFCBE0; transition: left .15s; }
+  .sw.on { background: var(--c-subject); } .sw.on::after { left: 15px; background: #fff; }
+  .item.paused span:last-child { text-decoration: line-through; opacity: .55; }
+  .item.sub { padding-left: 30px; }
+  .item.gh b { width: 12px; color: var(--muted); }
+  .item.gh small { margin-left: auto; }
+  .item .rm { flex: none; font-size: 12px; }
+  .ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .gcard { display: grid; gap: 6px; text-align: left; padding: 8px; border-radius: 10px; background: var(--panel); }
+  .gcard img { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: #000; border-radius: 6px; }
+  .gcard small { color: var(--muted); } .gcard.paused { opacity: .5; }
+  .remlist { display: grid; gap: 6px; max-height: 300px; overflow: auto; }
+  .remrow { display: flex; gap: 8px; align-items: center; } .remrow small { color: var(--muted); margin-left: 8px; font-size: 12px; }
+  .remrow.done span { text-decoration: line-through; opacity: .6; } .remrow.new { color: var(--c-new); }
 </style>
 </head>
 <body>
@@ -184,8 +199,8 @@
     <nav class="tabs" id="tabs"></nav>
     <span class="sp"></span>
     <span class="saved" id="saved"></span>
-    <button type="button" id="copyonly">只複製</button>
-    <button type="button" class="primary" id="copy">複製並前往 Claude（0 項）</button>
+    <button type="button" id="rem-open">📝 提醒</button>
+    <button type="button" class="primary" id="copy">儲存（0 項）</button>
     <button type="button" id="url-set" title="設定 Claude 對話網址">⚙</button>
   </header>
   <div class="body">
@@ -201,7 +216,14 @@
   <h3 id="out-title">修改結果</h3>
   <p class="tip">貼到和 Claude 的對話裡才會生效：Claude 更新題庫並推送後，投影畫面連網打開一次就會更新。</p>
   <textarea id="out" readonly></textarea>
-  <div class="row"><span class="msg" id="msg"></span><button type="button" id="selall">全選</button><button type="button" id="clearall">清除所有修改</button><button type="button" id="goagain">再開一次 Claude</button><button type="button" class="primary" id="close">關閉</button></div>
+  <div class="row"><span class="msg" id="msg"></span><button type="button" id="selall">全選</button><button type="button" id="clearall">清除所有修改</button><button type="button" id="close">關閉</button><button type="button" id="m-copy">只複製</button><button type="button" class="primary" id="m-go">複製並前往 Claude</button></div>
+</div></div>
+<div class="modal" id="rem" hidden><div>
+  <h3>📝 提醒</h3>
+  <p class="tip">寫下之後要補的內容。按「儲存」時會一起送給 Claude，Claude 每次開始工作會先列出還沒完成的提醒。完成的打勾。</p>
+  <div class="remlist" id="rem-list"></div>
+  <div class="addtag"><input id="rem-in" placeholder="例如：上傳 GUCCI、LV 的標誌圖"><button type="button" id="rem-add">加入</button></div>
+  <div class="row"><button type="button" class="primary" id="rem-close">完成</button></div>
 </div></div>
 <div class="modal" id="ai" hidden><div>
   <h3>✦ AI 建議提示</h3>

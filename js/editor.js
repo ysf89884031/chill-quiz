@@ -12,7 +12,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   };
-  const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', url: 'chill-claude-url', saved: 'chill-editor-saved-at' };
+  const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', url: 'chill-claude-url', saved: 'chill-editor-saved-at', rem: 'chill-editor-remind', groups: 'chill-editor-groups' };
 
   const TABS = [['text', '文字'], ['image', '圖片'], ['audio', '聲音'], ['video', '影片']];
   // 標籤欄位：[欄位名稱, 對應 tags.json 的分組]；不屬於任何欄位的標籤放在最後一欄「其他」
@@ -22,7 +22,7 @@
     audio: [['年代', ['年代']], ['語言', ['語言／地區']], ['歌手', ['人物／角色']], ['作品', ['作品']], ['專輯', ['專輯']], ['其他', ['類型', '其他']]],
   };
   FIELDS.video = FIELDS.audio;
-  const EDIT_KEYS = ['review', 'plays', 'workEffect', 'personEffect', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
+  const EDIT_KEYS = ['remind', 'review', 'plays', 'workEffect', 'personEffect', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
 
   const ED = (window.ED = { $, esc, clone, store, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {}, recent: [] });
@@ -78,6 +78,7 @@
         orig: Object.assign({ answer: '', note: '', tags: [] }, f.type === 'image' ? { regions: [], focusBox: null } : { segments: [] }, f.type === 'video' ? { cover: null } : {}) });
     });
     // AI 補齊的建議（bank/suggest.json），等使用者審核
+    ED.reminders = (((await getJSON('bank/reminders.json')) || {}).items) || [];
     const sg = ((await getJSON('bank/suggest.json')) || {}).items || {};
     ED.items.forEach((it) => { if (sg[it.id]) it.suggest = sg[it.id]; });
     // 草稿：已經套用到題庫的修改、已經不存在的建議自動清掉
@@ -117,14 +118,53 @@
     const list = ED.items.filter((x) => x.tab === ED.tab);
     const rc = ED.recent.filter((x) => x.tab === ED.tab), nw = list.filter((x) => x.src === 'inbox'), groups = {};
     list.filter((x) => x.src === 'bank').forEach((x) => (groups[x.key] = groups[x.key] || []).push(x));
-    const row = (it) => `<button type="button" class="item${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}" data-uid="${esc(it.uid)}"><i></i>${it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}<span>${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span></button>`;
+    const row = (it, sub) => {
+      const st = ED.stateOf(it), on = st.status !== 'off';
+      const sw = it.src === 'bank' ? `<span class="sw${on ? ' on' : ''}" data-sw title="${on ? '使用中，點一下暫停' : '暫停中，點一下啟用'}"></span>` : '';
+      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}<span>${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span></button>`;
+    };
+    // 同主題（同作品、同品牌）的題目收在一起
+    const bySubject = (arr) => {
+      const out = [], seen = {};
+      arr.forEach((it) => { const k = ED.subjectOf(it); if (!k) { out.push(it); return; } if (!seen[k]) { seen[k] = { subject: k, list: [] }; out.push(seen[k]); } seen[k].list.push(it); });
+      return out.map((x) => (x.list && x.list.length === 1 ? x.list[0] : x));
+    };
+    const openG = new Set(store.get(K.groups, []));
+    const grp = (k, g) => {
+      const gid = k + '|' + g.subject, open = openG.has(gid) || g.list.includes(ED.cur);
+      return `<button type="button" class="item gh${open ? ' open' : ''}" data-g="${esc(gid)}"><b>${open ? '▾' : '▸'}</b><span>${esc(g.subject)}</span><small>${g.list.length} 題</small></button>` + (open ? g.list.map((it) => row(it, true)).join('') : '');
+    };
     const order = Object.keys(groups).sort((a, b) => ((ED.themes[a] || {}).order || 99) - ((ED.themes[b] || {}).order || 99));
-    $('#list').innerHTML = (rc.length ? `<div class="grp upd">本次更新（${rc.length}）</div>` + rc.map(row).join('') : '') +
-      (nw.length ? `<div class="grp new">新上傳（${nw.length}）</div>` + nw.map(row).join('') : '') +
-      order.map((k) => `<div class="grp">${esc((ED.themes[k] || {}).name || k)}</div>` + groups[k].map(row).join('')).join('') +
+    $('#list').innerHTML = (rc.length ? `<div class="grp upd">本次更新（${rc.length}）</div>` + rc.map((it) => row(it)).join('') : '') +
+      (nw.length ? `<div class="grp new">新上傳（${nw.length}）</div>` + nw.map((it) => row(it)).join('') : '') +
+      order.map((k) => `<div class="grp">${esc((ED.themes[k] || {}).name || k)}</div>` + bySubject(groups[k]).map((x) => (x.list ? grp(k, x) : row(x))).join('')).join('') +
       (list.length ? '' : '<p class="empty">目前沒有內容</p>');
   }
-  $('#list').addEventListener('click', (e) => { const b = e.target.closest('.item'); if (b) ED.open(b.dataset.uid); });
+  $('#list').addEventListener('click', (e) => {
+    const b = e.target.closest('.item'); if (!b) return;
+    if (b.dataset.g) { // 展開／收合同主題，並在中間顯示這個主題的所有圖片
+      const set = new Set(store.get(K.groups, [])), g = b.dataset.g;
+      if (set.has(g)) set.delete(g); else { set.add(g); ED.showGroup(g); }
+      store.set(K.groups, [...set]); renderList(); return;
+    }
+    const it = ED.items.find((x) => x.uid === b.dataset.uid);
+    if (e.target.closest('[data-sw]') && it) { ED.toggleStatus(it); return; }
+    ED.open(b.dataset.uid);
+  });
+  // 同主題：素材卡用作品名，品牌題用品牌標籤；文字題不分
+  ED.subjectOf = (it) => {
+    if (it.src !== 'bank' || it.tab === 'text') return '';
+    if (it.element) return (it.raw.work || '').replace(/疾風傳$/, '');
+    const brand = (it.raw.tags || []).find((t) => (ED.tags.groups['品牌'] || []).includes(t));
+    return brand ? brand.slice(1) : '';
+  };
+  ED.showGroup = (gid) => {
+    const [k, subject] = gid.split('|'), list = ED.items.filter((x) => x.key === k && x.src === 'bank' && ED.subjectOf(x) === subject);
+    ED.close(); $('#bar').innerHTML = `<h2>${esc(subject)}：${list.length} 題</h2>`; $('#side').innerHTML = '<p class="tip">點一張圖打開那一題。</p>';
+    $('#stage').className = 'stage';
+    $('#stage').innerHTML = `<div class="ggrid">${list.map((it) => { const st = ED.stateOf(it); return `<button type="button" class="gcard${st.status === 'off' ? ' paused' : ''}" data-open="${esc(it.uid)}">${it.file && it.tab === 'image' ? `<img src="${esc(it.file)}" alt="">` : ''}<b>${esc(it.id)}　${esc(it.label)}</b><small>${st.status === 'off' ? '暫停中' : '使用中'}</small></button>`; }).join('')}</div>`;
+    $('#stage').querySelectorAll('[data-open]').forEach((b) => (b.onclick = () => ED.open(b.dataset.open)));
+  };
 
   /* ---------- 開啟、修改、草稿 ---------- */
   ED.close = () => { if (ED.cur && ED.panes[ED.cur.tab] && ED.panes[ED.cur.tab].leave) ED.panes[ED.cur.tab].leave(); ED.cur = null; ED.state = null; };
@@ -167,11 +207,19 @@
     return d;
   }
   // 有改動時呼叫：比較原始值，更新草稿、清單與暫存提示
-  ED.changed = () => {
-    const it = ED.cur; if (!it) return;
-    const d = diffOf(it, ED.state);
+  ED.stateOf = (it) => (it === ED.cur && ED.state ? ED.state : Object.assign(clone(it.orig), clone(ED.draft[it.uid] || {})));
+  const commit = (it, st) => {
+    const d = diffOf(it, st);
     if (Object.keys(d).length) ED.draft[it.uid] = d; else delete ED.draft[it.uid];
     saveDraft(); renderList(); renderTabs();
+  };
+  ED.toggleStatus = (it) => {
+    const st = ED.stateOf(it); st.status = st.status === 'off' ? 'on' : 'off'; commit(it, st);
+    if (it === ED.cur) ED.open(it.uid);
+  };
+  ED.changed = () => {
+    const it = ED.cur; if (!it) return;
+    commit(it, ED.state);
     if (ED.view === 'preview') { clearTimeout(ED._pvT); ED._pvT = setTimeout(() => ED.renderPreview(), 600); }
   };
   function saveDraft(quiet) {
@@ -183,7 +231,9 @@
   const pending = () => { const sent = store.get(K.sent, {}); return Object.keys(ED.draft).filter((k) => JSON.stringify(sent[k]) !== JSON.stringify(ED.draft[k])); };
   function updateStatus() {
     const n = Object.keys(ED.draft).length, p = pending().length, at = store.get(K.saved, 0);
-    $('#copy').textContent = `複製並前往 Claude（${n} 項）`;
+    const r = remState(), rn = r.add.length + r.done.length;
+    $('#copy').textContent = `儲存（${n + rn} 項）`;
+    $('#rem-open').textContent = `📝 提醒（${(ED.reminders || []).length - r.done.length + r.add.length}）`;
     const t = at ? new Date(at).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
     $('#saved').innerHTML = ED.saveFailed ? '<b class="warn">這個瀏覽器無法暫存，關閉前請先送出</b>'
       : n ? `已自動暫存${t ? ' ' + t : ''}・${p ? `<b class="warn">尚未送出 ${p} 項</b>，貼給 Claude 才會生效` : '已複製給 Claude，貼上後才會生效'}` : '沒有未送出的修改';
@@ -273,8 +323,17 @@
     draw();
   };
   // 側欄最下方：AI 建議
-  ED.aiHTML = () => '<hr><button type="button" id="ai-open">✦ 產生 AI 建議提示</button><p class="tip">勾選想要的建議，產生一段文字貼給 Claude。</p>';
-  ED.bindAI = (root) => { const b = $('#ai-open', root); if (b) b.onclick = openAI; };
+  ED.hasRemind = (it) => (ED.reminders || []).some((r) => r.id && (r.id === it.id || r.id === it.file)) || !!(ED.draft[it.uid] && ED.draft[it.uid].remind);
+  ED.aiHTML = () => {
+    const it = ED.cur, old = it ? (ED.reminders || []).filter((r) => r.id && (r.id === it.id || r.id === it.file)) : [];
+    return `<hr><h3>📝 這題的提醒</h3>${old.map((r) => `<p class="tip remold">・${esc(r.text)}（${esc(r.date || '')}）</p>`).join('')}
+      <textarea id="f-remind" rows="2" placeholder="例如：之後要補台詞前後文">${esc((ED.state && ED.state.remind) || '')}</textarea>
+      <hr><button type="button" id="ai-open">✦ 產生 AI 建議提示</button><p class="tip">勾選想要的建議，產生一段文字貼給 Claude。</p>`;
+  };
+  ED.bindAI = (root) => {
+    const b = $('#ai-open', root); if (b) b.onclick = openAI;
+    const r = $('#f-remind', root); if (r) r.addEventListener('input', () => { ED.state.remind = r.value.trim(); ED.changed(); });
+  };
   ED.fmt = (t) => { t = Math.max(0, +t || 0); const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`; };
 
   /* ---------- AI 補齊審核：橘色＝Claude 填寫，紅色＝待查證 ---------- */
@@ -481,9 +540,12 @@
   $('#ai-close').onclick = () => ($('#ai').hidden = true);
 
   /* ---------- 複製並前往 Claude ---------- */
+  const remState = () => Object.assign({ add: [], done: [] }, store.get(K.rem, {}));
   function resultText() {
-    const keys = Object.keys(ED.draft); if (!keys.length) return '';
-    return `【編輯結果】共 ${keys.length} 項\n` + keys.map((uid) => {
+    const keys = Object.keys(ED.draft), rs = remState();
+    const extra = rs.add.map((t) => JSON.stringify({ remind: t })).concat(rs.done.length ? [JSON.stringify({ remindDone: rs.done })] : []);
+    if (!keys.length && !extra.length) return '';
+    return `【編輯結果】共 ${keys.length + extra.length} 項\n` + extra.concat(keys.map((uid) => {
       const it = ED.items.find((x) => x.uid === uid), d = ED.draft[uid];
       if (it.src === 'inbox') return JSON.stringify(Object.assign({ file: it.file, type: it.tab }, norm(it, Object.assign(clone(it.orig), d))));
       const o = Object.assign({ id: it.id }, d);
@@ -493,7 +555,7 @@
         delete o.review; if (Object.keys(fill).length) o.fill = fill; if (reject.length) o.reject = reject;
       }
       return JSON.stringify(o);
-    }).join('\n');
+    })).join('\n');
   }
   async function copyText(t) {
     try { await navigator.clipboard.writeText(t); return true; }
@@ -504,30 +566,46 @@
     if (!url) { askUrl(true); return; }
     window.open(url, 'chill-claude');
   }
-  async function send(text, title, go = true) {
-    $('#out-title').textContent = title; $('#out').value = text; $('#msg').textContent = ''; $('#modal').hidden = false;
-    const ok = await copyText(text);
-    $('#msg').textContent = ok ? '✓ 已複製，在 Claude 的對話框按 Ctrl＋V 貼上' : '自動複製失敗，請按「全選」後 Ctrl＋C';
-    if (ok && go) goClaude();
+  // 跳出對話框，讓使用者選「只複製」或「複製並前往 Claude」
+  let onSent = null;
+  function send(text, title, after) {
+    $('#out-title').textContent = title; $('#out').value = text; $('#msg').textContent = '請選擇：只複製，或複製後前往 Claude 的對話。'; $('#modal').hidden = false;
+    $('#m-copy').hidden = $('#m-go').hidden = false; onSent = after || null;
   }
-  const doCopy = async (go) => {
-    const t = resultText();
-    if (!t) { $('#out-title').textContent = '修改結果'; $('#out').value = '還沒有修改任何項目。'; $('#msg').textContent = ''; $('#modal').hidden = false; return; }
-    await send(t, '修改結果', go);
-    store.set(K.sent, ED.draft); updateStatus();
+  const finish = async (go) => {
+    const ok = await copyText($('#out').value);
+    $('#msg').textContent = ok ? '✓ 已複製，在 Claude 的對話框按 Ctrl＋V 貼上才會生效' : '自動複製失敗，請按「全選」後 Ctrl＋C';
+    if (ok && onSent) { onSent(); onSent = null; }
+    if (ok && go) goClaude();
   };
-  $('#copy').onclick = () => doCopy(true);
-  $('#copyonly').onclick = () => doCopy(false);
+  $('#m-copy').onclick = () => finish(false);
+  $('#m-go').onclick = () => finish(true);
+  $('#copy').onclick = () => {
+    const t = resultText();
+    if (!t) { $('#out-title').textContent = '修改結果'; $('#out').value = '還沒有修改任何項目。'; $('#msg').textContent = ''; $('#m-copy').hidden = $('#m-go').hidden = true; $('#modal').hidden = false; return; }
+    send(t, '儲存：修改結果', () => { store.set(K.sent, ED.draft); updateStatus(); });
+  };
   $('#selall').onclick = () => $('#out').select();
-  $('#goagain').onclick = goClaude;
   $('#close').onclick = () => ($('#modal').hidden = true);
   $('#clearall').onclick = (e) => {
     const b = e.target;
     if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = '再按一次確認清除'; return; }
     delete b.dataset.armed; b.textContent = '清除所有修改';
-    ED.draft = {}; store.set(K.sent, {}); saveDraft(); $('#modal').hidden = true;
+    ED.draft = {}; store.set(K.sent, {}); store.set(K.rem, {}); saveDraft(); $('#modal').hidden = true;
     if (ED.cur) ED.open(ED.cur.uid); else renderList();
   };
+  /* ---------- 提醒：之後要補的內容，跟著修改結果一起送給 Claude ---------- */
+  function renderRem() {
+    const r = remState(), list = ED.reminders || [];
+    $('#rem-list').innerHTML = (list.length ? list.map((x) => { const done = r.done.includes(x.text); return `<label class="remrow${done ? ' done' : ''}"><input type="checkbox" data-done="${esc(x.text)}" ${done ? 'checked' : ''}> <span>${x.id ? `<b>${esc(x.id)}</b> ` : ''}${esc(x.text)}<small>${esc(x.date || '')}</small></span></label>`; }).join('') : '<p class="tip">目前沒有提醒。</p>') +
+      r.add.map((t, i) => `<div class="remrow new"><span>（新）${esc(t)}</span><button type="button" class="small" data-del="${i}">刪除</button></div>`).join('');
+    $('#rem-list').querySelectorAll('[data-done]').forEach((c) => (c.onchange = () => { const s2 = remState(); s2.done = c.checked ? [...new Set(s2.done.concat(c.dataset.done))] : s2.done.filter((x) => x !== c.dataset.done); store.set(K.rem, s2); renderRem(); updateStatus(); }));
+    $('#rem-list').querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => { const s2 = remState(); s2.add.splice(+b.dataset.del, 1); store.set(K.rem, s2); renderRem(); updateStatus(); }));
+  }
+  $('#rem-open').onclick = () => { renderRem(); $('#rem').hidden = false; $('#rem-in').focus(); };
+  $('#rem-close').onclick = () => ($('#rem').hidden = true);
+  $('#rem-add').onclick = () => { const v = $('#rem-in').value.trim(); if (!v) return; const s2 = remState(); s2.add.push(v); store.set(K.rem, s2); $('#rem-in').value = ''; renderRem(); updateStatus(); };
+
   // Claude 對話網址：只存在這台電腦的瀏覽器
   function askUrl(thenGo) {
     $('#url-in').value = store.get(K.url, ''); $('#url-msg').textContent = ''; $('#url').hidden = false; $('#url-in').focus();
