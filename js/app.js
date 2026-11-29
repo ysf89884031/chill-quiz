@@ -665,6 +665,7 @@
         <div class="ov-foot">
           <span class="muted">設定會自動儲存在這台電腦的瀏覽器</span>
           <button type="button" class="btn small ghost" data-act="display">投影調整</button>
+          <button type="button" class="btn small ghost" data-act="editor">範圍調整</button>
           <button type="button" class="btn small ghost" data-act="clearused">清除使用紀錄（${usedN} 題）</button>
           <button type="button" class="btn small ghost" data-act="resetset">全部恢復預設</button>
         </div>
@@ -851,6 +852,7 @@
       case 'resetset': if (b.dataset.armed) { Q.setSettings({}); settings = Q.getSettings(); Q.sound.config(settings.global.sound); return renderSettings(); } b.dataset.armed = 1; b.textContent = '再按一次確認恢復預設'; return;
       case 'update': return applyUpdate(true);
       case 'display': if (overlay) closeOverlay(); return openDock();
+      case 'editor': window.open('editor.html', '_blank'); return;
       case 'closedock': return closeDock();
       case 'dockreset': return setDisp(Object.assign({}, Q.DISPLAY_DEFAULT));
       case 'docksample': return showSample();
