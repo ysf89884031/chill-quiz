@@ -73,7 +73,7 @@
     }
     if (asks.includes('猜招式')) open('move', '猜招式', '這是什麼招式？', el.move, { note: work, focusBox: subject });
     if (asks.includes('猜品牌')) open('brand', '猜品牌', el.brandAsk || '這是哪個品牌？', el.answerImage ? { image: el.answerImage, text: el.brand } : el.brand,
-      { note: el.brandNote || '', focusBox: subject, answerTextBox: el.answerTextBox, plate: !!el.logo, feather: !!el.answerImage });
+      Object.assign({ note: el.brandNote || '', focusBox: subject, answerTextBox: el.answerTextBox, plate: !!el.logo, feather: !!el.answerImage && !el.cutout }, el.cutout ? { layout: 'brand' } : {}));
     if (asks.includes('猜物品')) open('item', '猜物品', el.itemAsk || '放大的是什麼東西？', el.item, { note: el.itemNote || '', focusBox: subject });
     if (asks.includes('猜地點')) open('place', '猜地點', el.placeAsk || '這是哪裡？', el.place, { note: el.placeNote || '', focusBox: subject });
     out.forEach((q) => { Object.keys(q).forEach((k) => { if (q[k] == null) delete q[k]; }); });

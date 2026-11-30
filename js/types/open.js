@@ -184,6 +184,22 @@
     mount(el, q, ctx) {
       const t = this.template(q), b = Q.blk(q.question), a = Q.blk(q.answer);
       el.dataset.tpl = t;
+      if (t === 'E' && q.layout === 'brand') {
+        // 品牌題：題目頁「標誌｜題目」，公布時轉場成「答案｜去背產品照」
+        const eff = effectOf(q, ctx);
+        el._eff = eff; el._ctx = ctx;
+        const m = /^(.+?)\s+([A-Za-z0-9].*)$/.exec(a.text || '') || [null, a.text || '', ''];
+        el.innerHTML = `
+          <div class="br">
+            <div class="br-logo"><div class="e-stage"><div class="e-frame fx-${eff} plate">${Q.figHTML(b.image, q.regions, { mosaic: eff.includes('mosaic'), cls: eff === 'silhouette' ? 'fx-sil' : '' })}</div></div></div>
+            <div class="br-q"><p class="kicker-chip">${esc(q.ask || '猜品牌')}</p><h2>${words(b.text || '')}</h2></div>
+            <div class="br-ans"><small>答案</small><b>${words(m[1])}</b>${m[2] ? `<b class="en">${esc(m[2])}</b>` : ''}${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+            ${a.image ? `<div class="br-prod"><img src="${esc(Q.url(a.image))}" alt="" draggable="false"></div>` : ''}
+          </div>`;
+        if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id);
+        fitE(el, b.image, null, null, null, () => Q.figMount(el.querySelector('.fig'), () => viewE(el, q, el._n || 0, false)), false);
+        return;
+      }
       if (t === 'E') {
         const eff = effectOf(q, ctx), swap = a.image && a.image !== b.image;
         el._eff = eff; el._ctx = ctx;
@@ -261,6 +277,7 @@
         viewE(el, q, n, !first);
         Q.figReveal(el.querySelector('.fig'), revealed);
         el.querySelector('.e-frame').classList.toggle('show-ans', revealed);
+        const br = el.querySelector('.br'); if (br) br.classList.toggle('show', revealed);
         if (n === prev) return null;
         if (revealed && (first || prev < p.reveal)) return 'reveal';
         if (!first && n > prev) return 'option';
