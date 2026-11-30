@@ -203,7 +203,7 @@
             <div class="br-logo"><div class="e-stage"><div class="e-frame fx-${eff} plate">${Q.figHTML(b.image, q.regions, { mosaic: eff.includes('mosaic'), cls: eff === 'silhouette' ? 'fx-sil' : '' })}</div></div></div>
             <div class="br-q"><p class="kicker-chip">${esc(q.ask || '猜品牌')}</p><h2>${words(b.text || '')}</h2></div>
             <div class="br-ans"><small>答案</small><b>${words(m[1])}</b>${m[2] ? `<b class="en">${esc(m[2])}</b>` : ''}${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
-            ${a.image ? `<div class="br-prod"><img src="${esc(Q.url(a.image))}" alt="" draggable="false"></div>` : ''}
+            ${a.image ? `<div class="br-prod${(q.bleed || []).map((x) => ' bl-' + x).join('')}"><img src="${esc(Q.url(a.image))}" alt="" draggable="false"></div>` : ''}
           </div>`;
         if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id);
         fitE(el, b.image, null, null, null, () => Q.figMount(el.querySelector('.fig'), () => viewE(el, q, el._n || 0, false)), false);
