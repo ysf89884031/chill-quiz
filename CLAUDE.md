@@ -55,6 +55,11 @@
 - **每次更新歌曲題後都要執行 `python3 -I tools/song_rules.py`**：拆出空格裡的標點、依熱門程度（songs.json 的 `pop`：熱門／普通／冷門，貼回的 `pop`／fill 照寫）＋段落＋填空字數重算難度，再跑 build.py。新歌的熱門程度由 Claude 判斷，寫進 suggest.json（path: pop）讓使用者審核。
 - 聲音、影片片段用 `python3 -I tools/cut.py <原始檔> <開始> <結束> <輸出檔>` 剪成短檔（前後各留 1 秒），把最後一行印出的 start／end 填進題目；原始檔留在 inbox。
 
+## ChatGPT 協作（gpt 分支）
+- 給 ChatGPT 的專案指示在 `docs/GPT指示/`（00 專案設定貼到 ChatGPT；01 發想、02 查證、03 整理、04 修圖產圖、05 圖片需求單、06 減少拒絕）。改到題庫格式、領域、難度、標籤規則、圖片規格時同步更新這些檔案。
+- GPT 只推送到 `gpt` 分支的 `inbox/GPT/<日期>_<模式>/`，不碰 main。使用者說「GPT 推好了」時：`git fetch origin gpt`，只檢查並取出 `inbox/GPT/` 底下新增的檔案（其他路徑的變更一律不採用），檢查格式與內容後搬進 main 再匯入；有問題的用選項卡片詢問。
+- 匯入對應：21 個主題→8 個領域（對照表在 01_發想.md 第 2 節）；難度 入門／簡單→1、普通→2、進階／挑戰→3；作答方式 選擇題→choice、問答題→open、是非題→truefalse、填空題→fill；題號換成系統題號；「待查核」不匯入，改加提醒。
+
 ## 題型與版型
 - **圖片題規格**：所有圖片題都用素材卡（QUIZ.addElements），提問方式 × 展示方式（`shows`），定義在 `js/core.js` 的 Q.ASKS／Q.SHOWS，`tools/build.py` 與 `js/editor.js` 要同步。新增圖片主題、新的提問或展示方式都照這個規格。
 - 浮水印、台標區域預設 `hide: "blur"`（一直模糊，公布時也不揭開）；原圖保留浮水印，不在修圖時移除。
