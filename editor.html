@@ -253,9 +253,18 @@
   <input id="url-in" placeholder="https://claude.ai/code/…">
   <div class="row"><span class="msg" id="url-msg" style="color:var(--c-hide)"></span><button type="button" id="url-close">取消</button><button type="button" class="primary" id="url-save">儲存</button></div>
 </div></div>
-<script src="js/editor.js"></script>
-<script src="js/editor-image.js"></script>
-<script src="js/editor-media.js"></script>
-<script>ED.start();</script>
+<script>
+/* 編輯頁的程式每次都讀最新版：網址加上時間，避開網站與瀏覽器的舊存檔（推送後幾乎馬上生效） */
+(function () {
+  var t = Date.now(), list = ['js/editor.js', 'js/editor-image.js', 'js/editor-media.js'], i = 0;
+  window.ED_T = t;
+  (function next() {
+    if (i >= list.length) return ED.start();
+    var s = document.createElement('script'); s.src = list[i++] + '?v=' + t; s.onload = next;
+    s.onerror = function () { document.body.insertAdjacentHTML('afterbegin', '<p style="padding:20px">編輯頁讀取失敗，請確認網路後重新整理。</p>'); };
+    document.body.appendChild(s);
+  })();
+})();
+</script>
 </body>
 </html>

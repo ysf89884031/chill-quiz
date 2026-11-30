@@ -61,13 +61,14 @@
       });
     },
   };
-  const load = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
-  const getJSON = (u) => fetch(u, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const T = window.ED_T || Date.now(), fresh = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + T;
+  const load = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = fresh(src); s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+  const getJSON = (u) => fetch(fresh(u), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
   // 檢查編輯頁讀到的是不是最新版（sw.js 一定連網讀；version.js 可能來自舊快取）
   async function checkFresh() {
     try {
-      const sw = await (await fetch('sw.js', { cache: 'no-store' })).text(), vj = await (await fetch('js/version.js', { cache: 'no-store' })).text();
+      const sw = await (await fetch(fresh('sw.js'), { cache: 'no-store' })).text(), vj = await (await fetch(fresh('js/version.js'), { cache: 'no-store' })).text();
       const a = (/VERSION = '([^']+)'/.exec(sw) || [])[1], b = (/"version": "([^"]+)"/.exec(vj) || [])[1];
       if (a && b && a !== b) {
         const n = document.createElement('div'); n.className = 'stale-bar';
@@ -79,7 +80,7 @@
   ED.start = async () => {
     checkFresh();
     try {
-      const html = await (await fetch('index.html', { cache: 'no-store' })).text();
+      const html = await (await fetch(fresh('index.html'), { cache: 'no-store' })).text();
       const block = (html.match(/CONTENT:START[\s\S]*?CONTENT:END/) || [''])[0];
       for (const m of block.matchAll(/src="((?:themes|bank)\/[^"]+)"/g)) await load(m[1]);
     } catch (e) { $('#stage').innerHTML = '<p class="tip">題庫讀取失敗，請確認網路後重新整理。</p>'; return; }
