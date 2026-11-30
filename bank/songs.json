@@ -3186,6 +3186,669 @@
    ],
    "pop": "普通",
    "updated": "2026-11-30T04:04:19Z"
+  },
+  "inbox/音樂/Black Tangerine.mp3": {
+   "answer": "陶喆〈黑色柳丁〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#陶喆"
+   ],
+   "group": "ksong-s64",
+   "segments": [
+    {
+     "start": 2.0,
+     "end": 12.0,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 73.0,
+     "end": 83.0,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    },
+    {
+     "start": 55.5,
+     "end": 65.5,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-378",
+    "ksong-379",
+    "ksong-380",
+    "ksong-381",
+    "ksong-382",
+    "ksong-383"
+   ],
+   "pop": "普通",
+   "updated": "2026-11-30T04:19:39Z"
+  },
+  "inbox/音樂/Da Mian.mp3": {
+   "answer": "王心凌〈大眠〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#王心凌"
+   ],
+   "group": "ksong-s65",
+   "segments": [
+    {
+     "start": 3.5,
+     "end": 13.5,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 150.0,
+     "end": 160.0,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    },
+    {
+     "start": 116.5,
+     "end": 126.5,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-384",
+    "ksong-385",
+    "ksong-386",
+    "ksong-387",
+    "ksong-388",
+    "ksong-389"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T04:19:40Z"
+  },
+  "inbox/音樂/Melody.mp3": {
+   "answer": "陶喆〈Melody〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#陶喆"
+   ],
+   "group": "ksong-s66",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 10.0,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 60.5,
+     "end": 70.5,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    },
+    {
+     "start": 49.5,
+     "end": 59.5,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-390",
+    "ksong-391",
+    "ksong-392",
+    "ksong-393",
+    "ksong-394",
+    "ksong-395"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T04:19:41Z"
+  },
+  "inbox/音樂/Qi Shi Jing Shen.mp3": {
+   "answer": "蔡依林〈騎士精神〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#蔡依林"
+   ],
+   "group": "ksong-s67",
+   "segments": [
+    {
+     "start": 0.5,
+     "end": 10.5,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 46.5,
+     "end": 56.5,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    },
+    {
+     "start": 12.5,
+     "end": 22.5,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-396",
+    "ksong-397",
+    "ksong-398",
+    "ksong-399",
+    "ksong-400",
+    "ksong-401"
+   ],
+   "pop": "普通",
+   "updated": "2026-11-30T04:19:42Z"
+  },
+  "inbox/音樂/你那麼愛她.mp3": {
+   "answer": "李聖傑〈你那麼愛她〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#李聖傑"
+   ],
+   "group": "ksong-s68",
+   "segments": [
+    {
+     "start": 2.0,
+     "end": 12.0,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 63.0,
+     "end": 73.0,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    },
+    {
+     "start": 26.0,
+     "end": 36.0,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-402",
+    "ksong-403",
+    "ksong-404",
+    "ksong-405",
+    "ksong-406",
+    "ksong-407"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T04:19:43Z"
+  },
+  "inbox/音樂/倒數.mp3": {
+   "answer": "鄧紫棋〈倒數〉",
+   "tags": [
+    "#2010年代",
+    "#華語",
+    "#鄧紫棋"
+   ],
+   "group": "ksong-s69",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 10.0,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 44.5,
+     "end": 54.5,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    },
+    {
+     "start": 34.0,
+     "end": 44.0,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-408",
+    "ksong-409",
+    "ksong-410",
+    "ksong-411",
+    "ksong-412",
+    "ksong-413"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T04:19:44Z"
+  },
+  "inbox/音樂/小宇.mp3": {
+   "answer": "張震嶽〈小宇〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#張震嶽"
+   ],
+   "group": "ksong-s70",
+   "segments": [
+    {
+     "start": 1.0,
+     "end": 11.0,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 86.0,
+     "end": 96.0,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    },
+    {
+     "start": 51.5,
+     "end": 61.5,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-414",
+    "ksong-415",
+    "ksong-416",
+    "ksong-417",
+    "ksong-418",
+    "ksong-419"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T04:19:45Z"
+  },
+  "inbox/音樂/慢慢喜歡你.mp3": {
+   "answer": "莫文蔚〈慢慢喜歡你〉",
+   "tags": [
+    "#2010年代",
+    "#華語",
+    "#莫文蔚"
+   ],
+   "group": "ksong-s71",
+   "segments": [
+    {
+     "start": 1.0,
+     "end": 11.0,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 86.0,
+     "end": 96.0,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    },
+    {
+     "start": 75.0,
+     "end": 85.0,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-420",
+    "ksong-421",
+    "ksong-422",
+    "ksong-423",
+    "ksong-424",
+    "ksong-425"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T04:19:45Z"
+  },
+  "inbox/音樂/星空.mp3": {
+   "answer": "五月天〈星空〉",
+   "tags": [
+    "#2010年代",
+    "#華語",
+    "#五月天"
+   ],
+   "group": "ksong-s72",
+   "segments": [
+    {
+     "start": 0.5,
+     "end": 10.5,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 50.5,
+     "end": 60.5,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    },
+    {
+     "start": 16.0,
+     "end": 26.0,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-426",
+    "ksong-427",
+    "ksong-428",
+    "ksong-429",
+    "ksong-430",
+    "ksong-431"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T04:19:46Z"
+  },
+  "inbox/音樂/最長的電影.mp3": {
+   "answer": "周杰倫〈最長的電影〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#周杰倫"
+   ],
+   "group": "ksong-s73",
+   "segments": [
+    {
+     "start": 0.5,
+     "end": 10.5,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 74.5,
+     "end": 84.5,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    },
+    {
+     "start": 47.0,
+     "end": 57.0,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-432",
+    "ksong-433",
+    "ksong-434",
+    "ksong-435",
+    "ksong-436",
+    "ksong-437"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T04:19:47Z"
+  },
+  "inbox/音樂/浪漫手機.mp3": {
+   "answer": "周杰倫〈浪漫手機〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#周杰倫"
+   ],
+   "group": "ksong-s74",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 10.0,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 62.5,
+     "end": 72.5,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    },
+    {
+     "start": 46.0,
+     "end": 56.0,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-438",
+    "ksong-439",
+    "ksong-440",
+    "ksong-441",
+    "ksong-442",
+    "ksong-443"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T04:19:48Z"
+  },
+  "inbox/音樂/浪漫血液.mp3": {
+   "answer": "林俊傑〈浪漫血液〉",
+   "tags": [
+    "#2010年代",
+    "#華語",
+    "#林俊傑"
+   ],
+   "group": "ksong-s75",
+   "segments": [
+    {
+     "start": 0.0,
+     "end": 10.0,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 74.5,
+     "end": 84.5,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    },
+    {
+     "start": 63.5,
+     "end": 73.5,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-444",
+    "ksong-445",
+    "ksong-446",
+    "ksong-447",
+    "ksong-448",
+    "ksong-449"
+   ],
+   "pop": "普通",
+   "updated": "2026-11-30T04:19:49Z"
+  },
+  "inbox/音樂/唯一.mp3": {
+   "answer": "王力宏〈唯一〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#王力宏"
+   ],
+   "group": "ksong-s76",
+   "segments": [
+    {
+     "start": 6.0,
+     "end": 16.0,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 94.5,
+     "end": 104.5,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    },
+    {
+     "start": 58.0,
+     "end": 68.0,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-450",
+    "ksong-451",
+    "ksong-452",
+    "ksong-453",
+    "ksong-454",
+    "ksong-455"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T04:19:50Z"
   }
  }
 }

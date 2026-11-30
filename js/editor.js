@@ -97,7 +97,11 @@
     // AI 補齊的建議（bank/suggest.json），等使用者審核
     ED.reminders = (((await getJSON('bank/reminders.json')) || {}).items) || [];
     const sg = ((await getJSON('bank/suggest.json')) || {}).items || {};
-    ED.items.forEach((it) => { const x = it.src === 'inbox' ? sg[it.file] : sg[it.id]; if (x) it.suggest = x; });
+    // AI 建議：auto＝已直接採用（只顯示，不用審核）；其他（例如查不到的待查證）仍要審核
+    ED.items.forEach((it) => {
+      const x = it.src === 'inbox' ? sg[it.file] : sg[it.id]; if (!x) return;
+      it.auto = x.filter((i) => i.auto); const rest = x.filter((i) => !i.auto); if (rest.length) it.suggest = rest;
+    });
     // 草稿：已經套用到題庫的修改、已經不存在的建議自動清掉
     const saved = store.get(K.draft, {}), dtime = store.get(DRAFT_T, {});
     for (const k in saved) {
@@ -416,7 +420,8 @@
   };
   ED.review = (root, it, st, onTags) => {
     if (!root) return;
-    if (!it.suggest || !it.suggest.length) { root.innerHTML = ''; return; }
+    const autoHTML = it.auto && it.auto.length ? `<div class="rv-auto"><b>AI 已採用</b>（有錯直接修改，沒改就是採用）：${it.auto.map((x) => esc(x.path === 'tags' ? '標籤' : RV_LABEL(x.path))).join('、')}</div>` : '';
+    if (!it.suggest || !it.suggest.length) { root.innerHTML = autoHTML; return; }
     st.review = st.review || {};
     const raw = it.raw || {};
     const ctx = (p) => p.startsWith('quote.') && raw.quote ? `<p class="tip">台詞：「${esc(raw.quote.text)}」</p>` : '';
@@ -436,7 +441,7 @@
     };
     const draw = () => {
       const n = ED.undecided(it);
-      root.innerHTML = `<div class="rvbox"><div class="rv-top"><h3>AI 補齊（待審核 ${n} 項）</h3><button type="button" class="small" id="rv-all">全部採用</button></div>
+      root.innerHTML = autoHTML + `<div class="rvbox"><div class="rv-top"><h3>AI 補齊（待審核 ${n} 項）</h3><button type="button" class="small" id="rv-all">全部採用</button></div>
         <p class="tip"><span class="badge ai">AI</span> 是 Claude 填的，<span class="badge ck">待查證</span> 是 Claude 沒把握的。可以直接修改文字，再按「採用」或「不採用」。</p>` +
         it.suggest.map((x) => {
           const cls = x.s === 'check' ? 's-check' : 's-ai', badge = x.s === 'check' ? '<span class="badge ck">待查證</span>' : '<span class="badge ai">AI</span>';
