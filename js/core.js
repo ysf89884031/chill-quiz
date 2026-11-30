@@ -84,7 +84,25 @@
     Q.addQuestions(key, list.flatMap(Q.expandElement));
   };
 
-  Q.themeList = () => Object.values(Q.themes).sort((a, b) => (a.order || 99) - (b.order || 99));
+  Q.themeList = () => Object.values(Q.themes).filter((t) => !t.virtual && !t.topic).sort((a, b) => (a.order || 99) - (b.order || 99));
+  /* ---------- 專題：依標籤把各主題的題目收成一關（標籤清單由 build.py 算好放在 QUIZ.BUILD.topics） ---------- */
+  Q.topicList = () => Object.values(Q.themes).filter((t) => t.topic);
+  Q.setupTopics = () => {
+    const base = Q.themes.topic; if (!base) return;
+    ((Q.BUILD || {}).topics || []).forEach((tp) => {
+      const key = 'topic:' + tp.tag, seen = new Set(), list = [];
+      Object.keys(Q.bank).forEach((k) => { if (k === 'sample' || k.startsWith('topic:')) return; Q.bank[k].forEach((q) => {
+        if (!(q.tags || []).includes(tp.tag) || seen.has(q.id)) return;
+        // 答案就是專題本身的猜歌手／猜人物沒有意義（例如周杰倫專題的猜歌手），不收
+        const ans = typeof q.answer === 'string' ? q.answer : (q.answer && q.answer.text) || '';
+        if (['猜歌手', '猜人物'].includes(q.play) && ans.includes(tp.tag.slice(1))) return;
+        seen.add(q.id); list.push(q);
+      }); });
+      if (!list.length) return;
+      Q.bank[key] = list;
+      Q.themes[key] = Object.assign({}, base, { key, name: tp.tag.slice(1) + ' 專題', tagline: `跨 ${tp.themes.length} 個主題，共 ${list.length} 題`, topic: tp.tag, virtual: false, order: 90 });
+    });
+  };
   Q.active = (key) => (Q.bank[key] || []).filter((q) => q.status !== 'off' && Q.types[q.type]);
   Q.findQ = (id) => { for (const k in Q.bank) { const f = Q.bank[k].find((q) => q.id === id); if (f) return f; } return null; };
   Q.LEVEL = { 1: '簡單', 2: '中等', 3: '困難' };
@@ -155,7 +173,10 @@
     const used = cfg.excludeUsed ? Q.getUsed() : {};
     const all = Q.active(themeKey);
     const groupOf = (q) => q.group || q.id;
-    const n = Math.min(cfg.count, new Set(all.map(groupOf)).size);
+    // 一般關卡：同一張素材卡／同一首歌只出一題；專題：來源較少，每個來源平均分配最多幾題
+    const ng = new Set(all.map(groupOf)).size;
+    const per = String(themeKey).startsWith('topic:') ? Math.max(1, Math.ceil(cfg.count / Math.max(1, ng))) : 1;
+    const n = Math.min(cfg.count, ng * per, all.length);
     // 依難度比例分配題數（最大餘數法）
     const mix = cfg.mix || {}; const total = (mix[1] || 0) + (mix[2] || 0) + (mix[3] || 0) || 1;
     const raw = [1, 2, 3].map((l) => (n * (mix[l] || 0)) / total);
@@ -163,8 +184,10 @@
     let rest = n - want.reduce((a, b) => a + b, 0);
     raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (rest > 0) { want[i]++; rest--; } });
     // 每個難度：先挑沒用過的，再挑最久沒用的；同一張素材卡（group）在題組裡只出現一次
-    const pick = []; const left = []; const groups = new Set();
-    const take = (list, k) => { let c = 0; list.forEach((q) => { if (c < k && !groups.has(groupOf(q))) { pick.push(q); groups.add(groupOf(q)); c++; } else left.push(q); }); };
+    const pick = []; const left = []; const groups = new Map();
+    // 同一段音樂／同一張圖只出一次（避免猜歌名、猜歌手同一段互相洩題）
+    const media = new Set(), mk = (q) => { const b = Q.blk(q.question), a = Q.blk(q.answer); return b.audio || b.image || b.video || a.audio || q.image || q.id; };
+    const take = (list, k) => { let c = 0; list.forEach((q) => { const g = groupOf(q); if (c < k && (groups.get(g) || 0) < per && !media.has(mk(q))) { pick.push(q); groups.set(g, (groups.get(g) || 0) + 1); media.add(mk(q)); c++; } else left.push(q); }); };
     [1, 2, 3].forEach((l, i) => {
       const pool = shuffle(all.filter((q) => q.level === l), r);
       const fresh = pool.filter((q) => !used[q.id]);

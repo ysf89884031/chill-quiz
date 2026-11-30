@@ -494,6 +494,30 @@ def asset_list():
     return sorted(set(files))
 
 
+TOPIC_GROUPS = ('人物／角色', '作品')   # 這兩組標籤可以當專題
+TOPIC_MIN = 3                           # 至少要有幾首歌／幾張素材卡（同一個 group 算一個）
+
+
+def build_topics(banks):
+    """專題：跨主題依標籤收集題目。只收人物／作品類標籤，而且來源夠多（至少 TOPIC_MIN 個 group）"""
+    tagdict = json.loads(read('bank/tags.json')) if os.path.isfile('bank/tags.json') else {}
+    ok = {t for g in TOPIC_GROUPS for t in tagdict.get('groups', {}).get(g, [])}
+    stat = {}
+    for k, qs in banks.items():
+        if k == 'sample':
+            continue
+        for q in qs:
+            if q.get('status', 'on') == 'off':
+                continue
+            for t in q.get('tags', []):
+                ans = q.get('answer') if isinstance(q.get('answer'), str) else (q.get('answer') or {}).get('text', '') if isinstance(q.get('answer'), dict) else ''
+                if t in ok and not (q.get('play') in ('猜歌手', '猜人物') and t[1:] in str(ans)):
+                    s = stat.setdefault(t, {'n': 0, 'groups': set(), 'themes': set()})
+                    s['n'] += 1; s['groups'].add(q.get('group') or q.get('id')); s['themes'].add(k)
+    out = [{'tag': t, 'n': s['n'], 'groups': len(s['groups']), 'themes': sorted(s['themes'])} for t, s in stat.items() if len(s['groups']) >= TOPIC_MIN]
+    return sorted(out, key=lambda x: (-x['groups'], -x['n']))
+
+
 def build_version(themes, banks):
     files = asset_list()
     h = hashlib.sha1()
@@ -508,7 +532,7 @@ def build_version(themes, banks):
     if m and m.group(1).split('-')[-1] == version.split('-')[-1]:
         version = m.group(1)            # 內容沒變就保留原本的版本號
     counts = {k: len([q for q in v if q.get('status', 'on') != 'off']) for k, v in banks.items() if k != 'sample'}
-    info = {'version': version, 'built': datetime.now(TW).strftime('%Y-%m-%d %H:%M'), 'counts': counts}
+    info = {'version': version, 'built': datetime.now(TW).strftime('%Y-%m-%d %H:%M'), 'counts': counts, 'topics': build_topics(banks)}
     if m and m.group(1) == version:
         info['built'] = json.loads(re.search(r'=\s*(\{.*\});', old, re.S).group(1)).get('built', info['built'])
     write('js/version.js', '/* 由 tools/build.py 自動產生，請勿手動修改 */\nwindow.QUIZ = window.QUIZ || {};\nQUIZ.BUILD = ' + json.dumps(info, ensure_ascii=False) + ';\n')

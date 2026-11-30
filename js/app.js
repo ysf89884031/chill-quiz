@@ -4,6 +4,7 @@
   const Q = window.QUIZ;
   const $ = (s, el) => (el || document).querySelector(s);
   const esc = Q.esc, pad = Q.pad;
+  Q.setupTopics(); // 專題（依標籤跨主題收題目）
   const TEAM_COLORS = ['#FF6B6B', '#FFB443', '#3DD6C6', '#5B8CFF', '#C77DFF', '#8BE36B'];
   const GENERIC_NAMES = ['答題特攻隊', '一題都不能錯', '搶答快手', '腦力全開', '分數收割機', '佛系答題', '神隊友', '冠軍預定', '靈感大爆發', '亂猜也會中'];
 
@@ -237,6 +238,10 @@
                 <button type="button" class="btn ghost" data-preview="${t.key}">預覽題組</button>
               </div>
             </article>`; }).join('')}
+            ${Q.topicList().length ? `<article class="theme-card topic-card" style="--c:#2EC4B6">
+              <div class="tc-top"><h2>專題</h2><p>一個主角，歌曲、圖片、文字題混在一起</p></div>
+              <div class="topic-chips">${Q.topicList().map((t) => `<button type="button" class="topic-chip" data-play="${esc(t.key)}"><b>${esc(t.topic.slice(1))}</b><small>${Q.active(t.key).length} 題</small></button>`).join('')}</div>
+            </article>` : ''}
           </div>
           <div class="menu-actions">
             <button type="button" class="btn primary" data-act="ranking">最終排名</button>

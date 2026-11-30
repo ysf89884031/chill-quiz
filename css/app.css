@@ -563,3 +563,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .j-blank .ch.hint b { opacity: 1; transform: none; color: var(--t-accent); }
 .j-word { display: inline-block; white-space: nowrap; margin-right: .35em; }
 .j-blank.en .ch { width: .78em; margin: 0 .02em; }
+
+/* 選單：專題（放在關卡格子裡） */
+.topic-card { align-content: start; }
+.topic-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.topic-chip { font: inherit; display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 18px; border-radius: 999px; border: 2px solid #2EC4B6; background: color-mix(in srgb, #2EC4B6 16%, transparent); color: var(--t-text); cursor: pointer; }
+.topic-chip b { font-size: 24px; font-weight: 900; } .topic-chip small { font-size: 16px; color: var(--t-muted); }
+.topic-chip:hover { background: #2EC4B6; color: #071A1E; }
