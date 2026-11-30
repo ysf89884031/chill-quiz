@@ -1,1661 +1,486 @@
 {
  "說明": "Claude 補齊的空白欄位，等使用者在題庫編輯頁審核。s: ai＝Claude 填寫；check＝待查證（Claude 沒把握）。採用的內容才會存進題庫，存好後從這裡移除。",
  "items": {
-  "pic-001": [
-   {
-    "path": "workNote",
-    "v": "呪術廻戦（Jujutsu Kaisen），芥見下下原作",
-    "s": "ai"
-   },
-   {
-    "path": "people.五條悟.note",
-    "v": "咒術高專的老師，被稱為「最強」的咒術師",
-    "s": "ai"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#2020年代",
-     "#日文"
-    ],
-    "s": "ai"
-   }
-  ],
   "pic-002": [
-   {
-    "path": "workNote",
-    "v": "千と千尋の神隠し，宮崎駿導演，2001 年上映",
-    "s": "ai"
-   },
-   {
-    "path": "people.荻野千尋.note",
-    "v": "誤闖神靈世界、在湯屋工作的 10 歲女孩",
-    "s": "ai"
-   },
-   {
-    "path": "people.白龍.note",
-    "v": "湯婆婆的弟子，真身是琥珀川的河神",
-    "s": "ai"
-   },
    {
     "path": "quote.original",
     "v": "ブタになっても太らないでね、食べられちゃうから",
     "s": "check"
    },
    {
-    "path": "tags",
-    "add": [
-     "#2000年代",
-     "#電影",
-     "#日文"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-003": [
-   {
-    "path": "people.哥爾・D・羅傑.note",
-    "v": "第一代海賊王，臨刑前這句話開啟了「大海賊時代」",
-    "s": "ai"
-   },
-   {
-    "path": "quote.original",
-    "v": "おれの財宝か？欲しけりゃくれてやるぜ……探してみろ　この世の全てをそこに置いてきた",
-    "s": "ai"
-   },
-   {
-    "path": "quote.before",
-    "v": "（處刑台下的群眾）海賊王，你的財寶藏在哪裡？",
-    "s": "check"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#90年代",
-     "#日文"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-004": [
-   {
     "path": "workNote",
-    "v": "1994 年香港電影，周星馳主演",
-    "s": "ai"
+    "auto": true
+   },
+   {
+    "path": "people.荻野千尋.note",
+    "auto": true
+   },
+   {
+    "path": "people.白龍.note",
+    "auto": true
    },
    {
     "path": "tags",
-    "add": [
-     "#90年代",
-     "#電影"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-005": [
-   {
-    "path": "workNote",
-    "v": "1994 年香港電影，周星馳主演",
-    "s": "ai"
-   },
-   {
-    "path": "people.常威.note",
-    "v": "仗勢欺人的惡霸，名句「常威，你還說你不會武功！」",
-    "s": "check"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#90年代",
-     "#電影"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-006": [
-   {
-    "path": "workNote",
-    "v": "1994 年香港電影，周星馳主演",
-    "s": "ai"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#90年代",
-     "#電影"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-007": [
-   {
-    "path": "workNote",
-    "v": "台語八點檔，2003～2005 年播出",
-    "s": "check"
-   },
-   {
-    "path": "quote.original",
-    "v": "敢按呢？（kám án-ne）",
-    "s": "check"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#2000年代",
-     "#台灣"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-008": [
-   {
-    "path": "workNote",
-    "v": "2001 年香港電影，周星馳自導自演",
-    "s": "ai"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#2000年代",
-     "#電影"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-009": [
-   {
-    "path": "workNote",
-    "v": "2011 年中國大陸古裝劇，原名《甄嬛傳》",
-    "s": "ai"
-   },
-   {
-    "path": "people.祺貴人（瓜爾佳氏）.note",
-    "v": "甄嬛的死對頭，向皇上告發熹貴妃（甄嬛）私通",
-    "s": "ai"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#2010年代",
-     "#華語"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-011": [
-   {
-    "path": "workNote",
-    "v": "2011 年中國大陸古裝劇，原名《甄嬛傳》",
-    "s": "ai"
-   },
-   {
-    "path": "people.皇后（烏拉那拉・宜修）.note",
-    "v": "表面賢慧、暗中陷害嬪妃的後宮之主",
-    "s": "ai"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#2010年代",
-     "#華語"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-012": [
-   {
-    "path": "workNote",
-    "v": "名探偵コナン，青山剛昌原作",
-    "s": "ai"
-   },
-   {
-    "path": "people.江戶川柯南（工藤新一）.note",
-    "v": "高中生偵探工藤新一被灌藥變小後用的化名",
-    "s": "ai"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#90年代",
-     "#日文"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-013": [
-   {
-    "path": "workNote",
-    "v": "おジャ魔女どれみ",
-    "s": "ai"
-   },
-   {
-    "path": "people.春風DoReMi.note",
-    "v": "小學三年級的見習小魔女",
-    "s": "ai"
-   },
-   {
-    "path": "quote.original",
-    "v": "ピリカピリララ　ポポリナペペルト",
-    "s": "ai"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#90年代",
-     "#日文"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-014": [
-   {
-    "path": "people.三井壽.note",
-    "v": "湘北籃球隊的三分射手，曾經是不良少年",
-    "s": "ai"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#90年代",
-     "#日文"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-015": [
-   {
-    "path": "people.月野兔（水手月亮）.note",
-    "v": "愛哭又迷糊的國中生，變身成水手月亮",
-    "s": "ai"
-   },
-   {
-    "path": "quote.before",
-    "v": "愛與正義的水手服美少女戰士，水手月亮！",
-    "s": "check"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#90年代",
-     "#日文"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-016": [
-   {
-    "path": "tags",
-    "add": [
-     "#2000年代",
-     "#日文"
-    ],
-    "s": "check"
-   }
-  ],
-  "pic-017": [
-   {
-    "path": "people.木之本櫻（小櫻）.note",
-    "v": "小學四年級，負責收服庫洛牌的女孩",
-    "s": "ai"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#90年代",
-     "#日文"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-018": [
-   {
-    "path": "people.培因（天道／長門）.note",
-    "v": "曉組織的首領，長門操控的六道之一「天道」",
-    "s": "ai"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#2000年代",
-     "#日文"
-    ],
-    "s": "ai"
-   }
-  ],
-  "pic-019": [
-   {
-    "path": "workNote",
-    "v": "民視台語八點檔，2009～2011 年播出",
-    "s": "check"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#2000年代",
-     "#台灣",
-     "#台語"
-    ],
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/APT..mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/A_Whole_New_World.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/Beat_It.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/Beauty_And_A_Beat.mp3": [
-   {
-    "path": "pop",
-    "v": "冷門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/Believer.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/Billie_Jean.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/Cai_Hong_De_Wei_Xiao_(Wei_Xiao_pasta_Zhu_Ti_Qu).mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/Die_With_A_Smile.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/K歌之王_(國).mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/Let_It_Go_(From_Frozen_Soundtrack_Version).mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/Liu_Xing_Yu.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/Love_Story.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/Lydia.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/My_Heart_Will_Go_On_(Love_Theme_from_Titanic_).mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/Perfect.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/Shape_of_You.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/Soda_Pop.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/Those_Bygone_Years.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/Tokyo_Drift_(Fast_&_Furious).mp3": [
-   {
-    "path": "pop",
-    "v": "冷門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/Unbreakable_Love_(demo).mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/Zoo_(From_Zootopia_2_).mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/不想懂得.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/不能說的秘密.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/丑八怪.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "check"
+    "auto": true
    }
   ],
   "pic-028": [
-   {
-    "path": "people.強雄.note",
-    "v": "魔鬼隊老闆，謝賢飾演",
-    "s": "ai"
-   },
    {
     "path": "quote.text",
     "v": "球證、旁證，加上主辦、協辦所有的單位，全部都是我的人。怎麼和我鬥？",
     "s": "check"
    },
    {
+    "path": "people.強雄.note",
+    "auto": true
+   },
+   {
     "path": "note",
-    "v": "決賽前魔鬼隊老闆強雄嗆少林隊，表示比賽的裁判和主辦單位都被他收買",
-    "s": "ai"
+    "auto": true
    }
   ],
-  "inbox/音樂/龍捲風.mp3": [
+  "pic-001": [
    {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "path": "workNote",
+    "auto": true
+   },
+   {
+    "path": "people.五條悟.note",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/黑色毛衣.mp3": [
+  "pic-003": [
    {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "path": "people.哥爾・D・羅傑.note",
+    "auto": true
+   },
+   {
+    "path": "quote.original",
+    "auto": true
+   },
+   {
+    "path": "quote.before",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/風雲變色.mp3": [
+  "pic-004": [
    {
-    "path": "pop",
-    "v": "冷門",
-    "s": "ai"
+    "path": "workNote",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/離開我的依賴.mp3": [
+  "pic-005": [
    {
-    "path": "pop",
-    "v": "冷門",
-    "s": "check"
+    "path": "workNote",
+    "auto": true
+   },
+   {
+    "path": "people.常威.note",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/那些你很冒險的夢.mp3": [
+  "pic-006": [
    {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "path": "workNote",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/缺口.mp3": [
+  "pic-007": [
    {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "path": "workNote",
+    "auto": true
+   },
+   {
+    "path": "quote.original",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/童話.mp3": [
+  "pic-008": [
    {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "path": "workNote",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/痴心絕對.mp3": [
+  "pic-009": [
    {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "path": "workNote",
+    "auto": true
+   },
+   {
+    "path": "people.祺貴人（瓜爾佳氏）.note",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/當.mp3": [
+  "pic-011": [
    {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "path": "workNote",
+    "auto": true
+   },
+   {
+    "path": "people.皇后（烏拉那拉・宜修）.note",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/特別的愛給特別的你.mp3": [
+  "pic-012": [
    {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "path": "workNote",
+    "auto": true
+   },
+   {
+    "path": "people.江戶川柯南（工藤新一）.note",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/無樂不作.mp3": [
+  "pic-013": [
    {
-    "path": "pop",
-    "v": "冷門",
-    "s": "check"
+    "path": "workNote",
+    "auto": true
+   },
+   {
+    "path": "people.春風DoReMi.note",
+    "auto": true
+   },
+   {
+    "path": "quote.original",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/派對動物.mp3": [
+  "pic-014": [
    {
-    "path": "pop",
-    "v": "熱門",
-    "s": "check"
+    "path": "people.三井壽.note",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/洋蔥.mp3": [
+  "pic-015": [
    {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "path": "people.月野兔（水手月亮）.note",
+    "auto": true
+   },
+   {
+    "path": "quote.before",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/江南.mp3": [
+  "pic-016": [
    {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/步步.mp3": [
+  "pic-017": [
    {
-    "path": "pop",
-    "v": "熱門",
-    "s": "check"
+    "path": "people.木之本櫻（小櫻）.note",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/新忍者哈特利片頭.mp3": [
+  "pic-018": [
    {
-    "path": "pop",
-    "v": "冷門",
-    "s": "ai"
+    "path": "people.培因（天道／長門）.note",
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    }
   ],
-  "inbox/音樂/挪威的森林.mp3": [
+  "pic-019": [
    {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/手心的薔薇.mp3": [
+    "path": "workNote",
+    "auto": true
+   },
    {
-    "path": "pop",
-    "v": "熱門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/我難過.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/我相信.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/愛情的大壞蛋.mp3": [
-   {
-    "path": "pop",
-    "v": "冷門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/想見你想見你想見你.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/心願便利貼.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/後來.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/小酒窩.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/孤單北半球.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/在加納共和國離婚.mp3": [
-   {
-    "path": "pop",
-    "v": "冷門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/因為愛.mp3": [
-   {
-    "path": "pop",
-    "v": "冷門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/嚣张.mp3": [
-   {
-    "path": "pop",
-    "v": "冷門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/吳青峰〈起風了〉（電視劇【加油，你是最棒的】主題曲）.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/半島鐵盒.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/勇士進行曲_中華民國國軍軍歌_軍歌傳唱.mp3": [
-   {
-    "path": "pop",
-    "v": "冷門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/元若藍_Shorty_Yuan【99次我愛他_99Times_I_Love_You】台視、三立偶像劇「命中注定我愛你」片頭曲_Official_Music_Video.mp3": [
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/从前说.mp3": [
-   {
-    "path": "pop",
-    "v": "冷門",
-    "s": "ai"
+    "path": "tags",
+    "auto": true
    }
   ],
   "inbox/音樂/Black Tangerine.mp3": [
    {
     "path": "answer",
-    "v": "（歌手待查證）〈Black Tangerine〉",
-    "s": "check"
+    "auto": true
+   },
+   {
+    "path": "tags",
+    "auto": true
    },
    {
     "path": "segments",
-    "v": [
-     {
-      "start": 2.0,
-      "end": 12.0,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 73.0,
-      "end": 83.0,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 55.5,
-      "end": 65.5,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "pop",
-    "v": "冷門",
-    "s": "check"
+    "auto": true
    }
   ],
   "inbox/音樂/Da Mian.mp3": [
    {
     "path": "answer",
-    "v": "王心凌〈大眠〉",
-    "s": "ai"
+    "auto": true
    },
    {
     "path": "tags",
-    "add": [
-     "#2000年代",
-     "#華語",
-     "#王心凌"
-    ],
-    "s": "ai"
+    "auto": true
    },
    {
     "path": "segments",
-    "v": [
-     {
-      "start": 3.5,
-      "end": 13.5,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 150.0,
-      "end": 160.0,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 116.5,
-      "end": 126.5,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "auto": true
    }
   ],
   "inbox/音樂/Melody.mp3": [
    {
     "path": "answer",
-    "v": "陶喆〈Melody〉",
-    "s": "check"
+    "auto": true
    },
    {
     "path": "tags",
-    "add": [
-     "#2000年代",
-     "#華語",
-     "#陶喆"
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "segments",
-    "v": [
-     {
-      "start": 0.0,
-      "end": 10.0,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 60.5,
-      "end": 70.5,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 49.5,
-      "end": 59.5,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "pop",
-    "v": "熱門",
-    "s": "check"
+    "auto": true
    }
   ],
   "inbox/音樂/Qi Shi Jing Shen.mp3": [
    {
     "path": "answer",
-    "v": "（歌手待查證）〈騎士精神〉",
-    "s": "check"
+    "auto": true
    },
    {
     "path": "tags",
-    "add": [
-     "#華語"
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "segments",
-    "v": [
-     {
-      "start": 0.5,
-      "end": 10.5,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 46.5,
-      "end": 56.5,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 12.5,
-      "end": 22.5,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "pop",
-    "v": "冷門",
-    "s": "check"
+    "auto": true
    }
   ],
   "inbox/音樂/你那麼愛她.mp3": [
    {
     "path": "answer",
-    "v": "李聖傑〈你那麼愛她〉",
-    "s": "ai"
+    "auto": true
    },
    {
     "path": "tags",
-    "add": [
-     "#2000年代",
-     "#華語",
-     "#李聖傑"
-    ],
-    "s": "ai"
+    "auto": true
    },
    {
     "path": "segments",
-    "v": [
-     {
-      "start": 2.0,
-      "end": 12.0,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 63.0,
-      "end": 73.0,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 26.0,
-      "end": 36.0,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "auto": true
    }
   ],
   "inbox/音樂/倒數.mp3": [
    {
     "path": "answer",
-    "v": "鄧紫棋〈倒數〉",
-    "s": "ai"
+    "auto": true
    },
    {
     "path": "tags",
-    "add": [
-     "#2010年代",
-     "#華語",
-     "#鄧紫棋"
-    ],
-    "s": "ai"
+    "auto": true
    },
    {
     "path": "segments",
-    "v": [
-     {
-      "start": 0.0,
-      "end": 10.0,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 44.5,
-      "end": 54.5,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 34.0,
-      "end": 44.0,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "auto": true
    }
   ],
   "inbox/音樂/小宇.mp3": [
    {
     "path": "answer",
-    "v": "張震嶽〈小宇〉",
-    "s": "check"
+    "auto": true
    },
    {
     "path": "tags",
-    "add": [
-     "#2000年代",
-     "#華語",
-     "#張震嶽"
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "segments",
-    "v": [
-     {
-      "start": 1.0,
-      "end": 11.0,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 86.0,
-      "end": 96.0,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 51.5,
-      "end": 61.5,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "pop",
-    "v": "熱門",
-    "s": "check"
+    "auto": true
    }
   ],
   "inbox/音樂/慢慢喜歡你.mp3": [
    {
     "path": "answer",
-    "v": "莫文蔚〈慢慢喜歡你〉",
-    "s": "ai"
+    "auto": true
    },
    {
     "path": "tags",
-    "add": [
-     "#2010年代",
-     "#華語",
-     "#莫文蔚"
-    ],
-    "s": "ai"
+    "auto": true
    },
    {
     "path": "segments",
-    "v": [
-     {
-      "start": 1.0,
-      "end": 11.0,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 86.0,
-      "end": 96.0,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 75.0,
-      "end": 85.0,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "auto": true
    }
   ],
   "inbox/音樂/星空.mp3": [
    {
     "path": "answer",
-    "v": "五月天〈星空〉",
-    "s": "check"
+    "auto": true
    },
    {
     "path": "tags",
-    "add": [
-     "#2010年代",
-     "#華語",
-     "#五月天"
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "segments",
-    "v": [
-     {
-      "start": 0.5,
-      "end": 10.5,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 50.5,
-      "end": 60.5,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 16.0,
-      "end": 26.0,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "pop",
-    "v": "熱門",
-    "s": "check"
+    "auto": true
    }
   ],
   "inbox/音樂/最長的電影.mp3": [
    {
     "path": "answer",
-    "v": "周杰倫〈最長的電影〉",
-    "s": "ai"
+    "auto": true
    },
    {
     "path": "tags",
-    "add": [
-     "#2000年代",
-     "#華語",
-     "#周杰倫"
-    ],
-    "s": "ai"
+    "auto": true
    },
    {
     "path": "segments",
-    "v": [
-     {
-      "start": 0.5,
-      "end": 10.5,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 74.5,
-      "end": 84.5,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 47.0,
-      "end": 57.0,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "auto": true
    }
   ],
   "inbox/音樂/浪漫手機.mp3": [
    {
     "path": "answer",
-    "v": "周杰倫〈浪漫手機〉",
-    "s": "ai"
+    "auto": true
    },
    {
     "path": "tags",
-    "add": [
-     "#2000年代",
-     "#華語",
-     "#周杰倫"
-    ],
-    "s": "ai"
+    "auto": true
    },
    {
     "path": "segments",
-    "v": [
-     {
-      "start": 0.0,
-      "end": 10.0,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 62.5,
-      "end": 72.5,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 46.0,
-      "end": 56.0,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "auto": true
    }
   ],
   "inbox/音樂/浪漫血液.mp3": [
    {
     "path": "answer",
-    "v": "（歌手待查證）〈浪漫血液〉",
-    "s": "check"
+    "auto": true
    },
    {
     "path": "tags",
-    "add": [
-     "#華語"
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "segments",
-    "v": [
-     {
-      "start": 0.0,
-      "end": 10.0,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 74.5,
-      "end": 84.5,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 63.5,
-      "end": 73.5,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "pop",
-    "v": "冷門",
-    "s": "check"
+    "auto": true
    }
   ],
   "inbox/音樂/唯一.mp3": [
    {
     "path": "answer",
-    "v": "王力宏〈唯一〉",
-    "s": "ai"
+    "auto": true
    },
    {
     "path": "tags",
-    "add": [
-     "#2000年代",
-     "#華語",
-     "#王力宏"
-    ],
-    "s": "ai"
+    "auto": true
    },
    {
     "path": "segments",
-    "v": [
-     {
-      "start": 6.0,
-      "end": 16.0,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 94.5,
-      "end": 104.5,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 58.0,
-      "end": 68.0,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
+    "auto": true
    },
    {
     "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/眼底星空.mp3": [
-   {
-    "path": "answer",
-    "v": "（歌手待查證）〈眼底星空〉",
-    "s": "check"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#華語"
-    ],
-    "s": "check"
-   },
-   {
-    "path": "segments",
-    "v": [
-     {
-      "start": 1.0,
-      "end": 11.0,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 75.5,
-      "end": 85.5,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 60.5,
-      "end": 70.5,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
-   },
-   {
-    "path": "pop",
-    "v": "冷門",
-    "s": "check"
-   }
-  ],
-  "inbox/音樂/聽媽媽的話.mp3": [
-   {
-    "path": "answer",
-    "v": "周杰倫〈聽媽媽的話〉",
-    "s": "ai"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#2000年代",
-     "#華語",
-     "#周杰倫"
-    ],
-    "s": "ai"
-   },
-   {
-    "path": "segments",
-    "v": [
-     {
-      "start": 0.0,
-      "end": 10.0,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 48.0,
-      "end": 58.0,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 36.0,
-      "end": 46.0,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
-   },
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
-   }
-  ],
-  "inbox/音樂/蘭亭序.mp3": [
-   {
-    "path": "answer",
-    "v": "周杰倫〈蘭亭序〉",
-    "s": "ai"
-   },
-   {
-    "path": "tags",
-    "add": [
-     "#2000年代",
-     "#華語",
-     "#周杰倫"
-    ],
-    "s": "ai"
-   },
-   {
-    "path": "segments",
-    "v": [
-     {
-      "start": 0.5,
-      "end": 10.5,
-      "part": "前奏",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     },
-     {
-      "start": 61.0,
-      "end": 71.0,
-      "part": "副歌",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 1
-     },
-     {
-      "start": 20.0,
-      "end": 30.0,
-      "part": "中間",
-      "plays": [
-       "猜歌名",
-       "猜歌手"
-      ],
-      "level": 2
-     }
-    ],
-    "s": "check"
-   },
-   {
-    "path": "pop",
-    "v": "熱門",
-    "s": "ai"
+    "auto": true
    }
   ]
  }

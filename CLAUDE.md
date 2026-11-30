@@ -39,7 +39,7 @@
   - 有 `id`：題庫中的題目，只列出改動的欄位（tags、level、status、regions、focusBox、segments、effects，素材卡另有 shows、answerTextBox），照內容取代；值是 null 表示刪除這個欄位（例如 shows: null＝全部用預設組合）。
   - 有 `file`：inbox 的新檔案，含 type、answer、note、tags、regions／focusBox（圖片）、segments（聲音／影片，每段 start、end、play，一段一題）、cover（影片預覽圖秒數）。依內容新增題目；要放哪個主題、缺什麼資料用選項卡片詢問。
   - `newTags` 是使用者新打的標籤與所在欄位（專輯、歌手…），加進 `bank/tags.json` 對應分組（歌手→人物／角色、語言→語言／地區）。
-- AI 補齊：Claude 自己填的內容先寫進 `bank/suggest.json`（items[題號] = [{path, v, s}]，s 為 ai 或 check＝待查證；標籤用 {path: "tags", add: [...]}），**不直接改題庫**。編輯頁用橘色（AI）、紅色（待查證）標示讓使用者審核。貼回的結果中 `fill` 是採用的欄位（path 如 note、workNote、people.<名字>.note、quote.before／after／original），照內容寫進題庫；`reject` 是不採用的。兩者處理完都要從 suggest.json 移除；採用的標籤已經在 tags 裡。
+- AI 補齊（2026-11-30 起，使用者決定「預設採用」）：新上傳的資料由 Claude 直接填答案、標籤、片段、熱門程度、說明等並**直接寫進題庫、出題、推送**；同時在 `bank/suggest.json` 記一筆 `{path, auto: true}`，編輯頁顯示「AI 已採用（有錯直接修改）」，不用審核。沒把握的事實先上網查證；查不到的不寫進題庫，改成一般建議 `{path, v, s: "check"}` 等使用者審核，並加提醒。貼回的結果中 `fill`／`reject`（舊的審核項目）照內容處理後從 suggest.json 移除。
 - 使用者貼回「【AI 建議】」：照提示裡的項目給建議，每項 2～4 個選擇，用選項卡片讓使用者挑；挑完再照「先確認再執行」列出修改並確認。
 - 提醒：貼回的 `{"remind": "…"}` 是新的整體提醒、題目行裡的 `remind` 是這一題的提醒，都加進 `bank/reminders.json`（id、text、date）；`{"remindDone": [文字…]}` 是已完成，從清單移除。`docs/提醒.md` 由 build.py 產生。
 - 左側清單：每題前面有啟用開關（status）；同作品／同品牌的題目收成一組，點組名展開並在中間顯示所有圖片。
@@ -52,7 +52,7 @@
 - 歌曲：貼回的 segments 每段有 start、end、part（前奏／副歌／中間）、plays（可複選，出題時隨機挑一個）、level、mondegreen（空耳歌詞＝題目）、original（原歌詞＝答案）（plays 含「空耳（答案播放）」時才有，沒有 mondegreen 就先不出空耳題）、lyrics（歌詞，plays 含「歌詞填空」時才有，挖空的字用［ ］）、pause（暫停點，原曲秒數；做題時換算成短檔秒數，用版型 J）。歌曲題放在 K 歌之王（`bank/ksong.js`），片段剪到 `assets/audio/ksong/`，同一首歌用同一個 `group`。整理好的歌記在 `bank/songs.json`（編輯頁標「已出題」、帶入片段，按實際畫面可預覽這首歌的每一題）；每次更新一首歌都要改它的 `updated`（UTC 時間），編輯頁會清掉比它舊的暫存。歌名、歌手建議與片段建議由 `tools/song_suggest.py`＋Claude 判斷，寫進 `bank/suggest.json`（key 是 inbox 檔案路徑）。
 - 新歌或已出題的歌（有 file 的行）用 `python3 -I tools/song_add.py <編輯結果.jsonl>` 出題（剪片段、產生題目、更新 songs.json）；有 id 的行（單題修改，片段時間是短檔裡的秒數）直接改題目。
 - 歌曲規則（song_add.py 自動處理）：合唱（歌手有「、」「&」）不出猜歌手，只剩猜歌手的段落改猜歌名；倒放猜歌用 ffmpeg 產生 *-rev.mp3；空耳題的玩法名稱存成「空耳猜歌」；沒段落的片段預設副歌。答案、標籤缺漏由 Claude 直接補（使用者已同意），標籤不放空白與標點。
-- **每次更新歌曲題後都要執行 `python3 -I tools/song_rules.py`**：拆出空格裡的標點、依熱門程度（songs.json 的 `pop`，貼回的 `pop`／fill 照寫）＋段落＋填空字數重算難度，再跑 build.py。新歌的熱門程度由 Claude 判斷，寫進 suggest.json（path: pop）讓使用者審核。
+- **每次更新歌曲題後都要執行 `python3 -I tools/song_rules.py`**：拆出空格裡的標點、依熱門程度（songs.json 的 `pop`：熱門／普通／冷門，貼回的 `pop`／fill 照寫）＋段落＋填空字數重算難度，再跑 build.py。新歌的熱門程度由 Claude 判斷，寫進 suggest.json（path: pop）讓使用者審核。
 - 聲音、影片片段用 `python3 -I tools/cut.py <原始檔> <開始> <結束> <輸出檔>` 剪成短檔（前後各留 1 秒），把最後一行印出的 start／end 填進題目；原始檔留在 inbox。
 
 ## 題型與版型

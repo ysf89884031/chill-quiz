@@ -97,7 +97,11 @@
     // AI 補齊的建議（bank/suggest.json），等使用者審核
     ED.reminders = (((await getJSON('bank/reminders.json')) || {}).items) || [];
     const sg = ((await getJSON('bank/suggest.json')) || {}).items || {};
-    ED.items.forEach((it) => { const x = it.src === 'inbox' ? sg[it.file] : sg[it.id]; if (x) it.suggest = x; });
+    // AI 建議：auto＝已直接採用（只顯示，不用審核）；其他（例如查不到的待查證）仍要審核
+    ED.items.forEach((it) => {
+      const x = it.src === 'inbox' ? sg[it.file] : sg[it.id]; if (!x) return;
+      it.auto = x.filter((i) => i.auto); const rest = x.filter((i) => !i.auto); if (rest.length) it.suggest = rest;
+    });
     // 草稿：已經套用到題庫的修改、已經不存在的建議自動清掉
     const saved = store.get(K.draft, {}), dtime = store.get(DRAFT_T, {});
     for (const k in saved) {
@@ -334,7 +338,7 @@
       return `<h3>這是什麼（答案）</h3><input id="f-ans" placeholder="${esc(ph)}" value="${esc(st.answer)}">
         <label class="col"><span class="tip">補充說明（選填）</span><textarea id="f-note" rows="2">${esc(st.note)}</textarea></label>
         ${meta ? `<p class="tip">檔案：${esc(meta)}</p>` : ''}
-        ${it.done ? `<div class="fld"><b>熱門程度</b>${ED.choiceHTML('pop', [['熱門', '熱門'], ['冷門', '冷門']], st.pop || '熱門')}</div><p class="tip">難度會依熱門程度、段落和填空字數自動調整（冷門較難）。</p>` : ''}`;
+        ${it.done ? `<div class="fld"><b>熱門程度</b>${ED.choiceHTML('pop', [['熱門', '熱門'], ['普通', '普通'], ['冷門', '冷門']], st.pop || '熱門')}</div><p class="tip">難度會依熱門程度、段落和填空字數自動調整（冷門較難）。</p>` : ''}`;
     }
     // 自訂提示：按「💡 提示」時先顯示這句（素材卡依提問方式各寫一句）
     const tipHTML = it.element
@@ -407,7 +411,7 @@
 
   /* ---------- AI 補齊審核：橘色＝Claude 填寫，紅色＝待查證 ---------- */
   const RV_LABEL = (p) => p === 'answer' ? '答案（歌名／歌手）' : p === 'segments' ? '建議片段（請試聽確認）' : p === 'note' ? '補充說明' : p === 'workNote' ? '作品原文／別名' : p === 'quote.before' ? '台詞前一句' : p === 'quote.after' ? '台詞後一句'
-    : p === 'quote.original' ? '台詞原文' : p === 'quote.text' ? '台詞（畫面字幕）' : p === 'pop' ? '熱門程度（熱門／冷門，影響難度）' : p.startsWith('people.') ? `人物說明：${p.slice(7, -5)}` : p;
+    : p === 'quote.original' ? '台詞原文' : p === 'quote.text' ? '台詞（畫面字幕）' : p === 'pop' ? '熱門程度（熱門／普通／冷門，影響難度）' : p.startsWith('people.') ? `人物說明：${p.slice(7, -5)}` : p;
   ED.reviewPaths = (it) => (it.suggest || []).flatMap((x) => (x.path === 'tags' ? x.add.map((t) => 'tags:' + t) : [x.path]));
   ED.undecided = (it) => {
     if (!it.suggest) return 0;
@@ -416,7 +420,8 @@
   };
   ED.review = (root, it, st, onTags) => {
     if (!root) return;
-    if (!it.suggest || !it.suggest.length) { root.innerHTML = ''; return; }
+    const autoHTML = it.auto && it.auto.length ? `<div class="rv-auto"><b>AI 已採用</b>（有錯直接修改，沒改就是採用）：${it.auto.map((x) => esc(x.path === 'tags' ? '標籤' : RV_LABEL(x.path))).join('、')}</div>` : '';
+    if (!it.suggest || !it.suggest.length) { root.innerHTML = autoHTML; return; }
     st.review = st.review || {};
     const raw = it.raw || {};
     const ctx = (p) => p.startsWith('quote.') && raw.quote ? `<p class="tip">台詞：「${esc(raw.quote.text)}」</p>` : '';
@@ -436,7 +441,7 @@
     };
     const draw = () => {
       const n = ED.undecided(it);
-      root.innerHTML = `<div class="rvbox"><div class="rv-top"><h3>AI 補齊（待審核 ${n} 項）</h3><button type="button" class="small" id="rv-all">全部採用</button></div>
+      root.innerHTML = autoHTML + `<div class="rvbox"><div class="rv-top"><h3>AI 補齊（待審核 ${n} 項）</h3><button type="button" class="small" id="rv-all">全部採用</button></div>
         <p class="tip"><span class="badge ai">AI</span> 是 Claude 填的，<span class="badge ck">待查證</span> 是 Claude 沒把握的。可以直接修改文字，再按「採用」或「不採用」。</p>` +
         it.suggest.map((x) => {
           const cls = x.s === 'check' ? 's-check' : 's-ai', badge = x.s === 'check' ? '<span class="badge ck">待查證</span>' : '<span class="badge ai">AI</span>';

@@ -69,7 +69,7 @@ for ed in edits:
             elif pl=='空耳（答案播放）' and (s.get('mondegreen') or '').strip():
                 fields={"template":"D","title":"這是哪一首歌的空耳？","question":s['mondegreen'].strip(),
                         "answer":{"audio":out,"start":se['start'],"end":se['end'],"text":f"{singer}〈{title}〉"},
-                        "note":("原詞："+s['original'].strip()) if (s.get('original') or '').strip() else ""}
+                        "note":("原詞："+s['original'].strip()) if (s.get('original') or '').strip() else "","part":s['part']}
             elif pl=='歌詞填空' and s.get('lyrics') and re.search(r'\[|［',s['lyrics']) and s.get('pause') is not None:
                 ly=norm(s['lyrics']); blanks=[b.strip('。，、 ') for b in re.findall(r'［([^］]+)］',ly)]
                 pz=round(se['start']+s['pause']-s['start'],2)
@@ -91,9 +91,9 @@ for ed in edits:
         if q['id'] not in keep and q.get('status')!='off': q['status']='off'; report['off'].append(q['id'])
     for q in groupq: q['tags']=tags
     segs=[{k:v for k,v in s.items() if k!='_k'} for s in ed['segments']]
-    sj['items'][f]={"answer":ans if not singer else f"{singer}〈{title}〉"+(f"（《{work}》）" if work else ""),"tags":tags,"group":g,"segments":segs,"questions":[q['id'] for q in qs if q.get('group')==g],"pop":(old or {}).get("pop") or "熱門","updated":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    sj['items'][f]={"answer":ans if not singer else f"{singer}〈{title}〉"+(f"（《{work}》）" if work else ""),"tags":tags,"group":g,"segments":segs,"questions":[q['id'] for q in qs if q.get('group')==g],"pop":ed.get("pop") or (old or {}).get("pop") or "熱門","updated":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 # 欄位順序整理
-order=["id","type","template","level","domain","play","group","status","tags","title","question","lyrics","pause","answer","note","tip"]
+order=["id","type","template","level","domain","play","group","status","part","tags","title","question","lyrics","pause","answer","note","tip"]
 qs=[{k:q[k] for k in order if k in q} for q in qs]
 open(p,'w').write(head+'/*BANK*/[\n'+",\n".join("  "+json.dumps(q,ensure_ascii=False) for q in qs)+'\n]/*END*/'+tail)
 json.dump(sj,open('bank/songs.json','w'),ensure_ascii=False,indent=1)
