@@ -124,7 +124,7 @@
         <button type="button" class="small" data-mv="0.5">+0.5</button><button type="button" class="small" data-mv="1">+1 秒</button>
         長度 <input type="number" min="1" max="60" step="0.5" data-len value="${r1(endOf(s) - s.start)}"> 秒
         <button type="button" class="small primary" data-try>▶ 試${video ? '看' : '聽'}</button><button type="button" class="small" data-del>刪除</button>
-        ${video ? '' : `<span class="tip">段落</span>${ED.choiceHTML('part' + i, PARTS.map((p) => p[0]), s.part || '')}${lv ? `<span class="tip">難度：${LV[lv]}</span>` : ''}`}
+        ${video ? '' : `<span class="tip">段落</span>${ED.choiceHTML('part' + i, PARTS.map((p) => p[0]), s.part || '')}<span class="tip">難度：自動（依熱門程度、段落、填空字數）</span>`}
         <span class="tip">玩法（可複選，出題時隨機挑一個）</span><div class="choice multi" data-multi="${i}">${opts.map((p) => `<button type="button" class="${ps.includes(p) ? 'on' : ''}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}<button type="button" class="addopt" data-addp>＋ 新增</button><input class="addin" hidden placeholder="新玩法名稱，按 Enter"></div>
         ${ps.includes('空耳（答案播放）') ? `<label class="col" style="flex-basis:100%"><span class="tip">空耳歌詞（題目會顯示這段文字，公布時播放這一段）</span><input data-mond value="${esc(s.mondegreen || '')}" placeholder="例如：為什麼死去了還要背乘法"></label>` : ''}
         ${ps.includes('歌詞填空') ? `<label class="col" style="flex-basis:100%"><span class="tip">這段的歌詞（要挖空的字用［ ］框起來，例如：愛像一陣風，吹完它就［走］）</span><textarea data-lyr rows="2" placeholder="照這一段實際唱的歌詞填寫">${esc(s.lyrics || '')}</textarea></label>

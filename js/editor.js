@@ -22,7 +22,7 @@
     audio: [['年代', ['年代']], ['語言', ['語言／地區']], ['歌手', ['人物／角色']], ['作品', ['作品']], ['專輯', ['專輯']], ['其他', ['類型', '其他']]],
   };
   FIELDS.video = FIELDS.audio;
-  const EDIT_KEYS = ['tip', 'tips', 'answerTextBox', 'remind', 'review', 'shows', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
+  const EDIT_KEYS = ['pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'shows', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
 
   const ED = (window.ED = { $, esc, clone, store, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {}, recent: [] });
@@ -90,7 +90,7 @@
     inbox.forEach((f) => {
       const name = f.file.split('/').pop(), done = songs[f.file];
       const orig = Object.assign({ answer: '', note: '', tags: [] }, f.type === 'image' ? { regions: [], focusBox: null } : { segments: [] }, f.type === 'video' ? { cover: null } : {});
-      if (done) Object.assign(orig, { answer: done.answer || '', tags: (done.tags || []).slice(), segments: JSON.parse(JSON.stringify(done.segments || [])) });
+      if (done) Object.assign(orig, { answer: done.answer || '', tags: (done.tags || []).slice(), segments: JSON.parse(JSON.stringify(done.segments || [])), pop: done.pop || '熱門' });
       ED.items.unshift({ uid: 'inbox:' + f.file, src: 'inbox', tab: f.type, key: '', id: '', file: f.file, info: f, done: done ? done.questions || [] : null, doneAt: done && done.updated ? Date.parse(done.updated) : 0, label: name.replace(/\.[^.]+$/, ''), people: [], orig });
     });
     // AI 補齊的建議（bank/suggest.json），等使用者審核
@@ -293,7 +293,8 @@
       const meta = [info.width ? `${info.width}×${info.height}` : '', info.duration ? ED.fmt(info.duration) : '', info.size ? `${(info.size / 1048576).toFixed(1)} MB` : ''].filter(Boolean).join('・');
       return `<h3>這是什麼（答案）</h3><input id="f-ans" placeholder="${esc(ph)}" value="${esc(st.answer)}">
         <label class="col"><span class="tip">補充說明（選填）</span><textarea id="f-note" rows="2">${esc(st.note)}</textarea></label>
-        ${meta ? `<p class="tip">檔案：${esc(meta)}</p>` : ''}`;
+        ${meta ? `<p class="tip">檔案：${esc(meta)}</p>` : ''}
+        ${it.done ? `<div class="fld"><b>熱門程度</b>${ED.choiceHTML('pop', [['熱門', '熱門'], ['冷門', '冷門']], st.pop || '熱門')}</div><p class="tip">難度會依熱門程度、段落和填空字數自動調整（冷門較難）。</p>` : ''}`;
     }
     // 自訂提示：按「💡 提示」時先顯示這句（素材卡依提問方式各寫一句）
     const tipHTML = it.element
@@ -309,7 +310,7 @@
     on('#f-tip', 'input', (e) => { st.tip = e.target.value.trim(); ED.changed(); });
     root.querySelectorAll('[data-tipask]').forEach((n) => n.addEventListener('input', () => { st.tips = Object.assign({}, st.tips || {}, { [n.dataset.tipask]: n.value.trim() }); ED.changed(); }));
     const pick = (id, key, conv) => ED.bindChoice(root, id, (v) => { st[key] = conv(v); ED.changed(); $(`[data-choice="${id}"]`, root).querySelectorAll('button[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); });
-    pick('level', 'level', Number); pick('status', 'status', String);
+    pick('level', 'level', Number); pick('status', 'status', String); pick('pop', 'pop', String);
   };
   // 標籤編輯：依欄位列出已選與建議，可以輸入新標籤
   ED.tagEditor = (root, tab, st) => {
@@ -366,7 +367,7 @@
 
   /* ---------- AI 補齊審核：橘色＝Claude 填寫，紅色＝待查證 ---------- */
   const RV_LABEL = (p) => p === 'answer' ? '答案（歌名／歌手）' : p === 'segments' ? '建議片段（請試聽確認）' : p === 'note' ? '補充說明' : p === 'workNote' ? '作品原文／別名' : p === 'quote.before' ? '台詞前一句' : p === 'quote.after' ? '台詞後一句'
-    : p === 'quote.original' ? '台詞原文' : p === 'quote.text' ? '台詞（畫面字幕）' : p.startsWith('people.') ? `人物說明：${p.slice(7, -5)}` : p;
+    : p === 'quote.original' ? '台詞原文' : p === 'quote.text' ? '台詞（畫面字幕）' : p === 'pop' ? '熱門程度（熱門／冷門，影響難度）' : p.startsWith('people.') ? `人物說明：${p.slice(7, -5)}` : p;
   ED.reviewPaths = (it) => (it.suggest || []).flatMap((x) => (x.path === 'tags' ? x.add.map((t) => 'tags:' + t) : [x.path]));
   ED.undecided = (it) => {
     if (!it.suggest) return 0;
@@ -390,6 +391,7 @@
       if (p.startsWith('tags:')) setTag(p.slice(5), ok);
       // 新上傳的檔案：採用就直接填進答案、片段
       if (p === 'answer' && ok) st.answer = st.review[p].v;
+      if (p === 'pop') st.pop = ok ? st.review[p].v : '熱門';
       if (p === 'segments') st.segments = ok ? clone(sg.v) : (st.segments || []).filter((x) => !(sg.v || []).some((y) => y.start === x.start && y.part === x.part));
     };
     const draw = () => {

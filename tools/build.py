@@ -132,6 +132,9 @@ def check_open(where, q):
             errors.append(f'{where}：歌詞填空（版型 J）的 question 要有 audio')
         if not re.search(r'［[^］]+］', str(q.get('lyrics', ''))):
             errors.append(f'{where}：歌詞填空要有 lyrics，要考的字用［ ］框起來')
+        for blank in re.findall(r'［([^］]+)］', str(q.get('lyrics', ''))):
+            if re.search(r'[，、。！？；：,.!?;:…「」『』（）()]', blank):
+                errors.append(f'{where}：歌詞填空的空格「{blank}」裡有標點，請先執行 python3 -I tools/song_rules.py')
         pz = q.get('pause')
         if not isinstance(pz, (int, float)) or not (float(b.get('start', 0)) < pz < float(b.get('end', 1e9))):
             errors.append(f'{where}：歌詞填空要有 pause（暫停點秒數），要在 start 和 end 之間')
