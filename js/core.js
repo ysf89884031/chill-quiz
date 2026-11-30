@@ -81,7 +81,7 @@
     out.forEach((q) => { const t = (el.tips || {})[q.play]; if (t) q.tip = t; Object.keys(q).forEach((k) => { if (q[k] == null) delete q[k]; }); });
     return out;
   };
-  // 題組依標籤歸類：素材卡的猜人物題一律歸到「我是誰」（tools/build.py 的 ROUTE 要同步）
+  // 題組依標籤歸類：素材卡的猜人物題一律歸到「猜人物」題組（key: who）（tools/build.py 的 ROUTE 要同步）
   Q.ROUTE = { 猜人物: 'who' };
   Q.addElements = (key, list) => {
     (Q.elements[key] = Q.elements[key] || []).push(...list);

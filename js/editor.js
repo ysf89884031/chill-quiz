@@ -14,7 +14,7 @@
   };
   const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', url: 'chill-claude-url', saved: 'chill-editor-saved-at', rem: 'chill-editor-remind', groups: 'chill-editor-groups', sec: 'chill-editor-sections', by: 'chill-editor-classby' };
   // 題組說明（左欄「題組」分類時顯示）
-  const THEME_NOTE = { who: '猜人物', pic: '看圖回答問題', brand: '猜品牌' };
+  const THEME_NOTE = { pic: '看圖回答問題' };
 
   const TABS = [['text', '文字'], ['image', '圖片'], ['audio', '聲音'], ['video', '影片']];
   // 標籤欄位：[欄位名稱, 對應 tags.json 的分組]；不屬於任何欄位的標籤放在最後一欄「其他」
@@ -203,7 +203,7 @@
         (tags.length || none.length ? '' : '<p class="empty">沒有符合的標籤</p>');
       store.set(K.sec, secs); return;
     }
-    // 題組：被歸到別的題組的素材卡（例如看圖說故事的猜人物→我是誰）在題組名稱旁註明
+    // 題組：被歸到別的題組的素材卡（例如看圖說故事的猜人物→猜人物題組）在題組名稱旁註明
     const routed = (k) => ED.items.filter((x) => x.element && x.key !== k && x.tab === ED.tab && Object.keys(ROUTE).some((p) => ROUTE[p] === k) && (x.raw.people || []).length).length;
     const themeName = (k) => ((ED.themes[k] || {}).name || k) + (THEME_NOTE[k] ? `｜${THEME_NOTE[k]}` : '') + (routed(k) ? `（＋其他題組 ${routed(k)} 張）` : '');
     $('#list').innerHTML = (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => rc.map((it) => row(it)).join(''), 'upd', true, false) : '') +

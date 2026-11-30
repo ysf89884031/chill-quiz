@@ -411,7 +411,7 @@ def load_all():
             if t in CHECKERS:
                 CHECKERS[t](where, q)
         if is_el and not sample:
-            # 題組依標籤歸類：素材卡的猜人物題一律歸到「我是誰」（和 js/core.js 的 Q.ROUTE 相同）
+            # 題組依標籤歸類：素材卡的猜人物題一律歸到「猜人物」題組（key: who）（和 js/core.js 的 Q.ROUTE 相同）
             for q in qs:
                 dest = ROUTE.get(q.get('play')) if key != ROUTE.get(q.get('play')) else None
                 if dest:
