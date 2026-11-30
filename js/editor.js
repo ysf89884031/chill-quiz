@@ -12,7 +12,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   };
-  const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', url: 'chill-claude-url', saved: 'chill-editor-saved-at', rem: 'chill-editor-remind', groups: 'chill-editor-groups' };
+  const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', url: 'chill-claude-url', saved: 'chill-editor-saved-at', rem: 'chill-editor-remind', groups: 'chill-editor-groups', sec: 'chill-editor-sections' };
 
   const TABS = [['text', '文字'], ['image', '圖片'], ['audio', '聲音'], ['video', '影片']];
   // 標籤欄位：[欄位名稱, 對應 tags.json 的分組]；不屬於任何欄位的標籤放在最後一欄「其他」
@@ -22,7 +22,9 @@
     audio: [['年代', ['年代']], ['語言', ['語言／地區']], ['歌手', ['人物／角色']], ['作品', ['作品']], ['專輯', ['專輯']], ['其他', ['類型', '其他']]],
   };
   FIELDS.video = FIELDS.audio;
-  const EDIT_KEYS = ['pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'shows', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
+  // 素材卡的答案資料（作品、人物、台詞、品牌…）
+  const EL_KEYS = ['work', 'workNote', 'people', 'quote', 'brand', 'brandAsk', 'brandNote', 'move', 'item', 'place'];
+  const EDIT_KEYS = EL_KEYS.concat(['pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'shows', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover']);
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
 
   const ED = (window.ED = { $, esc, clone, store, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {}, recent: [] });
@@ -40,7 +42,8 @@
         if (!el.image) return;
         ED.items.push({ uid: el.id, src: 'bank', tab: 'image', key, id: el.id, element: true, raw: el, file: el.image,
           label: el.work || el.brand || el.item || el.place || '', people: (el.people || []).map((p) => p.name),
-          orig: { tags: el.tags || [], status: el.status || 'on', regions: ED.tidyRegions(el.regions), shows: el.shows || null, answerTextBox: el.answerTextBox || null, tips: el.tips || null } });
+          orig: Object.assign({ tags: el.tags || [], status: el.status || 'on', regions: ED.tidyRegions(el.regions), shows: el.shows || null, answerTextBox: el.answerTextBox || null, tips: el.tips || null },
+            ...EL_KEYS.filter((k) => k in el).map((k) => ({ [k]: JSON.parse(JSON.stringify(el[k])) }))) });
       });
     },
     addQuestions(key, list) {
@@ -163,17 +166,27 @@
       return `<button type="button" class="item gh${open ? ' open' : ''}" data-g="${esc(gid)}"><b>${open ? '▾' : '▸'}</b><span>${esc(g.subject)}</span><small>${g.list.length} 題</small></button>` + (open ? g.list.map((it) => row(it, true)).join('') : '');
     };
     const order = Object.keys(groups).sort((a, b) => ((ED.themes[a] || {}).order || 99) - ((ED.themes[b] || {}).order || 99));
-    $('#list').innerHTML = (rc.length ? `<div class="grp upd">本次更新（${rc.length}）</div>` + rc.map((it) => row(it)).join('') : '') +
-      (nw.length ? `<div class="grp new">新上傳（${nw.length}）</div>` + nw.map((it) => row(it)).join('') : '') +
-      (songs.length ? `<div class="grp">歌曲（已出題 ${songs.length} 首）</div>` + songs.map((it) => {
+    // 分區：標題可收合，旁邊顯示數量；目前打開的題目所在的分區自動展開
+    const secs = store.get(K.sec, {});
+    const sec = (id, name, n, body, cls, def, has, sub) => {
+      const open = has && ED._opening ? (secs[id] = true) : id in secs ? secs[id] : def;
+      return `<button type="button" class="sec-h ${cls || ''}" data-sec="${esc(id)}"><span class="ar">${open ? '▾' : '▸'}</span><span class="nm">${esc(name)}</span><span class="cnt">${n}${sub ? ' ' + esc(sub) : ''}</span></button>` + (open ? body() : '');
+    };
+    const curIn = (arr) => arr.includes(ED.cur);
+    $('#list').innerHTML = (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => rc.map((it) => row(it)).join(''), 'upd', true, false) : '') +
+      (nw.length ? sec(ED.tab + ':new', '新上傳', nw.length, () => nw.map((it) => row(it)).join(''), 'new', true, curIn(nw)) : '') +
+      (songs.length ? sec(ED.tab + ':songs', '歌曲（已出題）', songs.length, () => songs.map((it) => {
         const qs = it.done.map((id) => ED.items.find((x) => x.id === id)).filter(Boolean);
         const open = ED.cur === it || qs.includes(ED.cur);
         return row(it) + (open ? qs.map((q) => row(q, true)).join('') : '');
-      }).join('') : '') +
-      order.map((k) => `<div class="grp">${esc((ED.themes[k] || {}).name || k)}</div>` + bySubject(groups[k]).map((x) => (x.list ? grp(k, x) : row(x))).join('')).join('') +
+      }).join(''), '', false, curIn(songs) || songs.some((x) => (x.done || []).includes(ED.cur && ED.cur.id)), '首') : '') +
+      order.map((k) => sec(ED.tab + ':' + k, (ED.themes[k] || {}).name || k, groups[k].length, () => bySubject(groups[k]).map((x) => (x.list ? grp(k, x) : row(x))).join(''), '', false, curIn(groups[k]), '題')).join('') +
       (list.length ? '' : '<p class="empty">目前沒有內容</p>');
+    store.set(K.sec, secs);
   }
   $('#list').addEventListener('click', (e) => {
+    const h = e.target.closest('.sec-h');
+    if (h) { const secs = store.get(K.sec, {}), open = h.querySelector('.ar').textContent === '▾'; secs[h.dataset.sec] = !open; store.set(K.sec, secs); renderList(); return; }
     const b = e.target.closest('.item'); if (!b) return;
     if (b.dataset.g) { // 展開／收合同主題，並在中間顯示這個主題的所有圖片
       const set = new Set(store.get(K.groups, [])), g = b.dataset.g;
@@ -200,18 +213,23 @@
   };
 
   /* ---------- 開啟、修改、草稿 ---------- */
-  ED.close = () => { if (ED.cur && ED.panes[ED.cur.tab] && ED.panes[ED.cur.tab].leave) ED.panes[ED.cur.tab].leave(); ED.cur = null; ED.state = null; };
+  ED.close = () => { if (ED.cur && ED.panes[ED.cur.tab] && ED.panes[ED.cur.tab].leave) ED.panes[ED.cur.tab].leave(); ED.cur = null; ED.state = null; $('#ctl').innerHTML = ''; $('#main').classList.remove('pin'); };
   ED.open = (uid) => {
     const it = ED.items.find((x) => x.uid === uid); if (!it) return;
     ED.close();
     ED.cur = it;
     ED.state = Object.assign(clone(it.orig), clone(ED.draft[uid] || {}));
-    renderList();
+    ED._opening = true; renderList(); ED._opening = false;
+    const cb = $('#list .item.on'); if (cb) cb.scrollIntoView({ block: 'nearest' });
     const title = it.done ? `已出題：${it.file.replace(/^inbox\//, '')}（${it.done.length} 題）` : it.src === 'inbox' ? `新上傳：${it.file.replace(/^inbox\//, '')}` : `${it.id}　${it.label}`;
     const pv = ED.view === 'preview';
-    $('#bar').innerHTML = `<h2>${esc(title)}</h2><button type="button" id="viewbtn" class="${pv ? 'primary' : ''}">${pv ? '✎ 回到編輯' : '▶ 實際畫面'}</button>
-      <span id="tools" style="display:contents"></span>
-      <button type="button" id="revert" title="清掉這一項還沒送出的修改，回到題庫目前的版本">還原</button>`;
+    $('#bar').innerHTML = `<h2>${esc(title)}</h2>`;
+    // 中欄上方：功能按鈕分區；下方是預覽
+    $('#ctl').innerHTML = `<div class="cg"><b>檢視</b><button type="button" id="viewbtn" class="${pv ? 'primary' : ''}">${pv ? '✎ 回到編輯' : '▶ 實際畫面'}</button></div>
+      <div class="cg"><b>工具</b><span id="tools" style="display:contents"></span></div>
+      <div class="cg"><b>修改</b><button type="button" id="revert" title="清掉這一項還沒送出的修改，回到題庫目前的版本">還原</button></div>
+      <div id="ctl-note"></div>`;
+    $('#main').classList.toggle('pin', it.tab === 'image' && !pv);
     $('#revert').onclick = () => { delete ED.draft[uid]; saveDraft(); ED.open(uid); };
     $('#viewbtn').onclick = () => { ED.view = pv ? 'edit' : 'preview'; ED.open(uid); };
     setTimeout(ED.checkNow, 0);
@@ -225,6 +243,8 @@
       if (!(k in st)) return;
       const v = st[k];
       if (v == null || v === '' || (Array.isArray(v) && !v.length && !(k in it.orig))) return;
+      if (k === 'people' && Array.isArray(v)) { o[k] = v.map((p) => { const r = Object.assign({}, p, { name: String(p.name || '').trim() }); ['pos', 'note'].forEach((f) => { if (r[f] != null) r[f] = String(r[f]).trim(); if (!r[f]) delete r[f]; }); return r; }).filter((p) => p.name); return; }
+      if (k === 'quote' && v && typeof v === 'object') { const r = {}; Object.keys(v).forEach((f) => { const x = typeof v[f] === 'string' ? v[f].trim() : v[f]; if (x != null && x !== '') r[f] = x; }); if (r.text) o[k] = r; return; }
       if (k === 'effects' && Array.isArray(v)) { o[k] = v.slice(); return; }
       if (k === 'shows') { o[k] = JSON.parse(JSON.stringify(v)); return; }
       if (k === 'tips') { const t = {}; Object.keys(v).forEach((a) => { if (v[a]) t[a] = v[a]; }); if (Object.keys(t).length) o[k] = t; return; }
@@ -263,6 +283,8 @@
     const dt = store.get(DRAFT_T, {}); dt[it.uid] = Date.now(); store.set(DRAFT_T, dt);
     saveDraft(); renderList(); renderTabs();
   };
+  // 改另一項的內容（例如在題目裡改整首歌的歌名、歌手）
+  ED.patchItem = (item, fn) => { const st = item === ED.cur ? ED.state : ED.stateOf(item); fn(st); commit(item, st); };
   ED.toggleStatus = (it) => {
     const st = ED.stateOf(it); st.status = st.status === 'off' ? 'on' : 'off'; commit(it, st);
     if (it === ED.cur) ED.open(it.uid);
@@ -348,7 +370,11 @@
       const ph = { image: '例如：神隱少女／荻野千尋', audio: '例如：周杰倫〈稻香〉', video: '例如：少林足球' }[it.tab] || '';
       const info = it.info || {};
       const meta = [info.width ? `${info.width}×${info.height}` : '', info.duration ? ED.fmt(info.duration) : '', info.size ? `${(info.size / 1048576).toFixed(1)} MB` : ''].filter(Boolean).join('・');
-      return `<h3>這是什麼（答案）</h3><input id="f-ans" placeholder="${esc(ph)}" value="${esc(st.answer)}">
+      const [sTitle, sSinger] = ED.splitSong(st.answer);
+      const ansHTML = it.tab === 'audio'
+        ? `<h3>歌曲資料（答案）</h3><div class="ef"><div class="two"><label class="col"><span>歌名</span><input id="f-title" value="${esc(sTitle)}" placeholder="例如：稻香"></label><label class="col"><span>歌手（合唱用「、」分隔）</span><input id="f-singer" value="${esc(sSinger)}" placeholder="例如：周杰倫"></label></div></div>`
+        : `<h3>這是什麼（答案）</h3><input id="f-ans" placeholder="${esc(ph)}" value="${esc(st.answer)}">`;
+      return `${ansHTML}
         <label class="col"><span class="tip">補充說明（選填）</span><textarea id="f-note" rows="2">${esc(st.note)}</textarea></label>
         ${meta ? `<p class="tip">檔案：${esc(meta)}</p>` : ''}
         ${it.done ? `<div class="fld"><b>熱門程度</b>${ED.choiceHTML('pop', [['熱門', '熱門'], ['普通', '普通'], ['冷門', '冷門']], st.pop || '熱門')}</div><p class="tip">難度會依熱門程度、段落和填空字數自動調整（冷門較難）。</p>` : ''}`;
@@ -363,6 +389,8 @@
   ED.bindBasics = (root, st) => {
     const on = (id, ev, fn) => { const n = $(id, root); if (n) n.addEventListener(ev, fn); };
     on('#f-ans', 'input', (e) => { st.answer = e.target.value.trim(); ED.changed(); });
+    const song = () => { st.answer = ED.joinSong(($('#f-title', root) || {}).value.trim(), ($('#f-singer', root) || {}).value.trim()); ED.changed(); };
+    on('#f-title', 'input', song); on('#f-singer', 'input', song);
     on('#f-note', 'input', (e) => { st.note = e.target.value.trim(); ED.changed(); });
     on('#f-tip', 'input', (e) => { st.tip = e.target.value.trim(); ED.changed(); });
     root.querySelectorAll('[data-tipask]').forEach((n) => n.addEventListener('input', () => { st.tips = Object.assign({}, st.tips || {}, { [n.dataset.tipask]: n.value.trim() }); ED.changed(); }));
@@ -481,14 +509,87 @@
     draw();
   };
   // 素材卡的資料（作品、人物、台詞、招式），只顯示
-  ED.elementInfoHTML = (it) => {
+  /* ---------- 答案資料：素材卡（作品、人物、台詞、品牌…）直接編輯 ---------- */
+  ED.splitBrand = (v) => { const m = /^(.+?)\s+([A-Za-z0-9].*)$/.exec(v || ''); return m ? [m[1], m[2]] : [v || '', '']; };
+  const POS = ['左邊', '中間', '右邊'];
+  ED.elementFormHTML = (it, st) => {
     if (!it.element) return '';
-    const q = it.raw, L = [];
-    if (q.work) L.push(`<div><b>作品</b>${esc(q.work)}${q.workNote ? `<span class="tip">（${esc(q.workNote)}）</span>` : ''}</div>`);
-    (q.people || []).forEach((p) => L.push(`<div><b>人物</b>${esc(p.name)}${p.pos ? `（${esc(p.pos)}）` : ''}${p.note ? `<span class="tip">：${esc(p.note)}</span>` : ''}</div>`));
-    if (q.quote) L.push(`<div><b>台詞</b>「${esc(q.quote.text)}」${q.quote.before ? `<span class="tip">前：${esc(q.quote.before)}</span>` : ''}${q.quote.after ? `<span class="tip">後：${esc(q.quote.after)}</span>` : ''}${q.quote.original ? `<span class="tip">原文：${esc(q.quote.original)}</span>` : ''}</div>`);
-    if (q.move) L.push(`<div><b>招式</b>${esc(q.move)}</div>`);
-    return L.length ? `<h3>素材資料</h3><div class="einfo">${L.join('')}</div><hr>` : '';
+    const o = it.orig, q = it.raw, isBrand = 'brand' in o;
+    const chg = (k) => (JSON.stringify(norm(it, { [k]: st[k] })[k]) !== JSON.stringify(norm(it, { [k]: o[k] })[k]) ? ' chg' : '');
+    const inp = (k, label, ph, area) => `<label class="col"><span>${label}</span>${area
+      ? `<textarea data-ef="${k}" rows="2" class="${chg(k)}" placeholder="${esc(ph || '')}">${esc(st[k] || '')}</textarea>`
+      : `<input data-ef="${k}" class="${chg(k)}" value="${esc(st[k] || '')}" placeholder="${esc(ph || '')}">`}</label>`;
+    const L = [];
+    if (isBrand) {
+      const [zh, en] = ED.splitBrand(st.brand), c = chg('brand');
+      L.push(`<div class="two"><label class="col"><span>品牌（中文）</span><input data-ef="brandZh" class="${c}" value="${esc(zh)}" placeholder="例如：馬自達"></label><label class="col"><span>品牌（英文）</span><input data-ef="brandEn" class="${c}" value="${esc(en)}" placeholder="例如：Mazda"></label></div>`);
+      L.push(inp('brandNote', '品牌說明（公布答案時顯示）', '例如：日本汽車品牌', true));
+      L.push(inp('brandAsk', '題目問法', '這是哪個品牌的標誌？'));
+    } else {
+      if ('work' in o) { L.push(inp('work', '作品名稱', '例如：神隱少女')); L.push(inp('workNote', '作品說明（公布答案時顯示）', '例如：宮崎駿導演，2001 年上映', true)); }
+      const ps = st.people || [];
+      L.push(`<div class="col"><span class="tip">人物（${ps.length} 位）</span>${ps.map((p, i) => `<div class="pcard${JSON.stringify(p) !== JSON.stringify((o.people || [])[i]) ? ' chg' : ''}">
+        <div class="ph2"><input data-pn="${i}" value="${esc(p.name || '')}" placeholder="人物名稱"><button type="button" class="small" data-pdel="${i}">刪除</button></div>
+        ${ED.choiceHTML('ppos' + i, [['', '不寫位置']].concat(POS.map((x) => [x, x])), p.pos || '')}
+        <textarea data-pnote="${i}" rows="2" placeholder="人物說明，例如：誤闖神靈世界的 10 歲女孩">${esc(p.note || '')}</textarea></div>`).join('')}
+        <button type="button" id="p-add">＋ 新增人物</button>
+        <p class="hint">畫面有兩個以上人物時，寫位置才知道問的是誰。改名字時，圖上的人物範圍會跟著改名。</p></div>`);
+      if ('quote' in o || 'work' in o) {
+        const qt = st.quote || {}, c = chg('quote');
+        L.push(`<label class="col"><span>台詞（猜台詞的答案）</span><textarea data-qt="text" rows="2" class="${c}" placeholder="照畫面字幕寫">${esc(qt.text || '')}</textarea></label>
+          <div class="two"><label class="col"><span>前一句</span><textarea data-qt="before" rows="2" class="${c}">${esc(qt.before || '')}</textarea></label><label class="col"><span>後一句</span><textarea data-qt="after" rows="2" class="${c}">${esc(qt.after || '')}</textarea></label></div>`);
+      }
+      if ('move' in o) L.push(inp('move', '招式名稱', ''));
+      if ('item' in o) L.push(inp('item', '物品名稱', ''));
+      if ('place' in o) L.push(inp('place', '地點名稱', ''));
+    }
+    return `<h3>答案資料</h3><div class="ef" id="ef">${L.join('')}<p class="hint">改過的欄位會標成黃色框，按「儲存」時一起送出。</p></div><hr>`;
+  };
+  // onRename：人物改名後要重畫圖上的範圍（圖片分頁傳入）
+  ED.bindElement = (root, it, st, redraw) => {
+    const ef = $('#ef', root); if (!ef) return;
+    const mark = (n, on) => n.classList.toggle('chg', on);
+    ef.querySelectorAll('[data-ef]').forEach((n) => n.addEventListener('input', () => {
+      const k = n.dataset.ef;
+      if (k === 'brandZh' || k === 'brandEn') { st.brand = [$('[data-ef="brandZh"]', ef).value.trim(), $('[data-ef="brandEn"]', ef).value.trim()].filter(Boolean).join(' '); }
+      else st[k] = n.value;
+      ED.changed(); mark(n, true);
+    }));
+    ef.querySelectorAll('[data-qt]').forEach((n) => n.addEventListener('input', () => { st.quote = Object.assign({}, st.quote || {}, { [n.dataset.qt]: n.value }); ED.changed(); mark(n, true); }));
+    const ps = () => (st.people = st.people || []);
+    ef.querySelectorAll('[data-pn]').forEach((n) => {
+      n.addEventListener('input', () => { ps()[+n.dataset.pn].name = n.value; ED.changed(); });
+      n.addEventListener('focus', () => { n.dataset.old = n.value.trim(); });
+      n.addEventListener('change', () => {
+        // 改名：圖上同名的人物範圍一起改
+        const old = n.dataset.old || '', nu = n.value.trim();
+        (st.regions || []).forEach((r) => { if (r.kind === '人物' && old && r.name === old) r.name = nu; });
+        it.people = ps().map((p) => p.name).filter(Boolean);
+        ED.changed(); if (redraw) redraw();
+      });
+    });
+    ef.querySelectorAll('[data-pnote]').forEach((n) => n.addEventListener('input', () => { ps()[+n.dataset.pnote].note = n.value; ED.changed(); }));
+    ps().forEach((p, i) => ED.bindChoice(ef, 'ppos' + i, (v) => { p.pos = v; ED.changed(); if (redraw) redraw(); }));
+    ef.querySelectorAll('[data-pdel]').forEach((n) => (n.onclick = () => { ps().splice(+n.dataset.pdel, 1); it.people = ps().map((p) => p.name); ED.changed(); if (redraw) redraw(); }));
+    const add = $('#p-add', ef); if (add) add.onclick = () => { ps().push({ name: '', pos: '', note: '' }); ED.changed(); if (redraw) redraw(); const ins = root.querySelectorAll('[data-pn]'); if (ins.length) ins[ins.length - 1].focus(); };
+  };
+  ED.elementInfoHTML = ED.elementFormHTML;
+
+  /* ---------- 歌曲資料：歌名、歌手、熱門程度（改了會套用到這首歌的所有題目） ---------- */
+  ED.splitSong = (a) => { const m = /^(.*?)〈(.*)〉$/.exec(a || ''); return m ? [m[2], m[1]] : [a || '', '']; };
+  ED.joinSong = (title, singer) => (singer ? `${singer}〈${title}〉` : title);
+  ED.songInfoHTML = (it) => {
+    const song = ED.songOf()[it.id]; if (!song) return '';
+    const s = ED.stateOf(song), [title, singer] = ED.splitSong(s.answer);
+    return `<h3>歌曲資料</h3><div class="ef" id="songf"><div class="two"><label class="col"><span>歌名</span><input data-song="title" value="${esc(title)}"></label><label class="col"><span>歌手（合唱用「、」分隔）</span><input data-song="singer" value="${esc(singer)}"></label></div>
+      <div class="fld"><b>熱門程度</b>${ED.choiceHTML('spop', [['熱門', '熱門'], ['普通', '普通'], ['冷門', '冷門']], s.pop || '熱門')}</div>
+      <p class="hint">改了會套用到這首歌的所有題目（${song.done.length} 題）。</p></div><hr>`;
+  };
+  ED.bindSongInfo = (root, it) => {
+    const song = ED.songOf()[it.id], f = $('#songf', root); if (!song || !f) return;
+    const upd = () => ED.patchItem(song, (s) => { s.answer = ED.joinSong($('[data-song="title"]', f).value.trim(), $('[data-song="singer"]', f).value.trim()); });
+    f.querySelectorAll('[data-song]').forEach((n) => n.addEventListener('input', upd));
+    ED.bindChoice(f, 'spop', (v) => { ED.patchItem(song, (s) => { s.pop = v; }); f.querySelectorAll('[data-choice="spop"] button[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); });
   };
 
   /* ---------- 文字分頁：題目、答案、錯誤選項、補充說明 ---------- */

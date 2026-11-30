@@ -40,20 +40,24 @@
         (ai ? `<button type="button" id="ansmode" class="${ansMode ? 'primary' : ''}">${ansMode ? '← 回到題目圖' : '答案圖的文字區'}</button>` : '');
       $('#add').onclick = add; $('#pv').onclick = togglePv;
       if (ai) $('#ansmode').onclick = () => { ansMode = !ansMode; ED.panes.image.open(it, st); };
-      const st2 = $('#stage'); st2.className = 'stage center';
+      const st2 = $('#stage'); st2.className = 'stage';
       st2.innerHTML = `${ansMode ? '<p class="tip" style="text-align:center">答案圖：公布答案時換上這張圖，答案會寫在「文字區」裡</p>' : ''}<div class="canvas${preview ? ' pv' : ''}" id="cv"><img src="${esc(ansMode ? ai : it.file)}" alt="" draggable="false"></div>`;
+      side(); // 先畫好右欄和上方說明，預覽圖才算得出剩下的空間
       const img = $('#cv img');
       const go = () => { fit(); draw(); };
       if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
       img.addEventListener('error', () => { st2.innerHTML = '<p class="tip">圖片讀取失敗</p>'; }, { once: true });
-      side();
     },
     leave() { it = null; drag = null; },
   };
 
+  // 預覽固定在中欄下方：寬度用滿，高度扣掉上方標題與按鈕區後放到最大
   function fit() {
-    const img = $('#cv img'), s = $('#stage'); if (!img || !img.naturalWidth) return;
-    const k = Math.min((s.clientWidth - 40) / img.naturalWidth, (s.clientHeight - 40) / img.naturalHeight);
+    const img = $('#cv img'), s = $('#stage'), main = $('#main'); if (!img || !img.naturalWidth) return;
+    const ctl = $('#ctl'), bar = $('#bar'), tip = s.querySelector('.tip');
+    const ctlH = ctl ? [...ctl.children].reduce((m, c) => Math.max(m, c.offsetTop + c.offsetHeight), 0) - ctl.offsetTop + 24 : 0;
+    const H = main.clientHeight - bar.offsetHeight - Math.max(ctlH, 70) - 32 - (tip ? tip.offsetHeight + 8 : 0);
+    const k = Math.min((s.clientWidth - 40) / img.naturalWidth, Math.max(160, H) / img.naturalHeight);
     img.style.width = Math.round(img.naturalWidth * k) + 'px'; img.style.height = Math.round(img.naturalHeight * k) + 'px';
   }
   const colorOf = (k) => (k === '人物' ? 'var(--c-person)' : k === '主體' ? 'var(--c-subject)' : k === FOCUS ? 'var(--c-focus)' : k === TEXT ? 'var(--c-text)' : 'var(--c-hide)');
@@ -98,14 +102,16 @@
         ${hide ? `<div class="fld"><b>蓋法</b>${ED.choiceHTML('b-hide', [['', '遮罩'], ['mosaic', '馬賽克'], ['blur', '一直模糊']], b.hide === 'mosaic' || b.hide === 'blur' ? b.hide : '')}</div>` : ''}
         <div class="nums">${['左', '上', '寬', '高'].map((t, j) => `<label>${t} <input type="number" min="0" max="100" data-n="${j}" value="${Math.round(b.box[j])}"></label>`).join('')}</div>
         <button type="button" id="b-del">刪除這個範圍</button><hr>`;
-    } else {
-      box = `<h3>範圍（${boxes.length} 個）</h3>
-        <p class="tip">拖曳框框移動，拉白色小方塊改大小。選取後方向鍵微調、Shift＋方向鍵改大小、Delete 刪除。</p>
+    } else box = `<p class="tip">範圍 ${boxes.length} 個。點圖上的框框可以調整種類、名稱和位置。</p><hr>`;
+    const note = $('#ctl-note');
+    if (note) note.innerHTML = `<p class="tip">拖曳框框移動，拉白色小方塊改大小。選取後方向鍵微調、Shift＋方向鍵改大小、Delete 刪除。</p>
         <div class="legend"><span style="--c:var(--c-person)">人物：猜人物從這裡開始拉遠</span><span style="--c:var(--c-subject)">主體：猜作品、猜招式的鏡頭範圍</span>
-        <span style="--c:var(--c-hide)">遮罩：字幕、作品名、標誌等，出題時蓋住</span><span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span><span style="--c:var(--c-text)">文字區：圖上留白處，題目和答案會寫在這裡</span></div><hr>`;
-    }
-    $('#side').innerHTML = box + '<div id="review"></div>' + ED.elementInfoHTML(it) + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>' + ED.aiHTML();
+        <span style="--c:var(--c-hide)">遮罩：字幕、作品名、標誌等，出題時蓋住</span><span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span><span style="--c:var(--c-text)">文字區：圖上留白處，題目和答案會寫在這裡</span></div>`;
+    const keep = $('#side').scrollTop;
+    $('#side').innerHTML = box + '<div id="review"></div>' + ED.elementFormHTML(it, st) + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>' + ED.aiHTML();
+    $('#side').scrollTop = keep;
     ED.bindBasics($('#side'), st);
+    ED.bindElement($('#side'), it, st, () => { boxes = fromState(); draw(); side(); });
     ED.review($('#review'), it, st, () => ED.tagEditor($('#tags'), 'image', st));
     ED.bindAI($('#side'));
     ED.tagEditor($('#tags'), 'image', st);

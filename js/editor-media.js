@@ -135,8 +135,9 @@
     }).join('')
       : `<p class="tip">還沒有片段。播放到想要的位置後按「＋ 從播放位置新增一段」，或直接點時間軸。</p>`;
     const cover = video ? `<p class="tip">預覽圖：${st.cover != null ? fmt(st.cover) + '（時間軸上的橘色三角形）' : '未指定（用第 1 段的開頭）'}</p>` : '';
-    $('#side').innerHTML = '<div id="review"></div>' + ED.basicsHTML(it, st) + cover + '<hr><div id="tags"></div>' + ED.aiHTML();
+    $('#side').innerHTML = '<div id="review"></div>' + (it.src === 'bank' ? ED.songInfoHTML(it) : '') + ED.basicsHTML(it, st) + cover + '<hr><div id="tags"></div>' + ED.aiHTML();
     ED.bindBasics($('#side'), st);
+    ED.bindSongInfo($('#side'), it);
     ED.bindAI($('#side'));
     ED.review($('#review'), it, st, () => ED.tagEditor($('#tags'), it.tab, st));
     st.segments.forEach((s, i) => {

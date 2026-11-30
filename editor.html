@@ -28,11 +28,24 @@
   .tabs button.on { background: var(--accent); color: #14121F; border-color: var(--accent); font-weight: 700; }
   .tabs button em { font-style: normal; font-size: 12px; opacity: .75; margin-left: 4px; }
   .top .sp { flex: 1; }
-  .body { display: grid; grid-template-columns: 320px 1fr 340px; min-height: 0; }
+  .body { display: grid; grid-template-columns: clamp(240px, 19vw, 320px) minmax(0, 1fr) clamp(320px, 24vw, 400px); min-height: 0; }
   aside, .side { background: var(--panel); overflow: auto; }
   aside { border-right: 1px solid var(--line); padding-bottom: 20px; }
-  .side { border-left: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .side { border-left: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  /* 右欄內容多時整欄捲動，欄位不被壓縮 */
+  .side > *, .side .fld, .side .col { flex-shrink: 0; min-width: 0; }
+  .side textarea { min-height: 64px; resize: vertical; width: 100%; }
+  .side input:not([type=number]) { min-width: 0; }
   .grp { margin: 14px 16px 6px; font-size: 13px; color: var(--accent); font-weight: 700; }
+  /* 左欄：主題分組，可收合，標題旁顯示題數 */
+  .sec-h { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-radius: 0; border-top: 1px solid var(--line); padding: 10px 16px; text-align: left; font-size: 14px; font-weight: 700; color: var(--accent); background: rgba(255,255,255,.02); position: sticky; top: 0; z-index: 2; background: var(--panel); }
+  .sec-h:hover { background: #262238; }
+  .sec-h .ar { width: 12px; color: var(--muted); flex: none; }
+  .sec-h .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sec-h .cnt { flex: none; font-size: 12px; font-weight: 700; color: #14121F; background: var(--accent); border-radius: 999px; padding: 0 8px; }
+  .sec-h.new, .sec-h.new .cnt { color: var(--c-new); } .sec-h.new .cnt { background: var(--c-new); color: #14121F; }
+  .sec-h.upd { color: var(--c-focus); } .sec-h.upd .cnt { background: var(--c-focus); color: #14121F; }
+  .sec-h .sub { flex: none; font-size: 11px; color: var(--muted); font-weight: 400; }
   .grp.new { color: var(--c-new); }
   .grp.upd { color: var(--c-focus); }
   .item { display: flex; gap: 8px; align-items: center; width: 100%; border: 0; border-radius: 0; text-align: left; padding: 7px 16px; }
@@ -52,7 +65,18 @@
   .stale-bar { position: sticky; top: 0; z-index: 50; padding: 10px 16px; background: #FFD66B; color: #1B1626; font-weight: 700; text-align: center; }
   .empty { color: var(--muted); padding: 0 16px; }
   main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-  .bar { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; min-height: 54px; }
+  .bar { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; min-height: 50px; }
+  /* 中欄：上方功能按鈕區，下方預覽 */
+  .ctl { display: flex; flex-wrap: wrap; gap: 10px 22px; align-content: flex-start; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .ctl:empty { display: none; }
+  .cg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .cg > b { font-size: 12px; color: var(--muted); margin-right: 2px; }
+  .cg:has(#tools:empty) { display: none; }
+  #ctl-note { flex-basis: 100%; }
+  #ctl-note:empty { display: none; }
+  #ctl-note .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  main.pin .ctl { flex: 1; min-height: 0; overflow: auto; border-bottom: 0; }
+  main.pin .stage { flex: none; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; padding: 12px 20px 20px; }
   .bar h2 { margin: 0 12px 0 0; font-size: 17px; }
   .stage { flex: 1; min-height: 0; overflow: auto; padding: 20px; }
   .stage.center { display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -170,6 +194,16 @@
   .chip.rvtag { border-color: #FF9F43; color: #FFC58A; }
   .chip.rvtag.yes { background: var(--c-subject); color: #14121F; border-color: var(--c-subject); }
   .chip.rvtag.no { opacity: .5; text-decoration: line-through; }
+  /* 右欄：答案資料表單（素材卡、品牌、歌曲） */
+  .ef { display: grid; gap: 10px; }
+  .ef label.col > span { font-size: 12px; color: var(--muted); }
+  .ef input, .ef textarea { width: 100%; }
+  .ef textarea { min-height: 52px; }
+  .ef .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pcard { display: grid; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.02); }
+  .pcard .ph2 { display: flex; align-items: center; gap: 6px; } .pcard .ph2 input { flex: 1; font-weight: 700; }
+  .ef .chg { border-color: var(--c-focus) !important; box-shadow: 0 0 0 1px var(--c-focus); }
+  .ef .hint { font-size: 12px; color: var(--muted); margin: 0; }
   .einfo { display: grid; gap: 6px; font-size: 14px; }
   .einfo b { color: var(--muted); font-size: 12px; margin-right: 8px; }
   .einfo .tip { display: block; }
@@ -225,8 +259,9 @@
   </header>
   <div class="body">
     <aside id="list"></aside>
-    <main>
+    <main id="main">
       <div class="bar" id="bar"><h2>請從左邊選一項</h2></div>
+      <div class="ctl" id="ctl"></div>
       <div class="stage" id="stage"><p class="tip">左邊上方「新上傳」是 inbox 裡還沒做成題目的檔案；下方是題庫中的題目。</p></div>
     </main>
     <div class="side" id="side"></div>
