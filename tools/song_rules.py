@@ -7,7 +7,7 @@
 2. 難度（level 1 簡單／2 中等／3 困難），熱門程度看 songs.json 的 pop（熱門／冷門，沒有寫＝熱門）：
    - 起點：熱門 1、冷門 2
    - 段落：中間片段 +1（前奏、副歌不加）
-   - 歌詞填空：依空格總字數 1～3 字＝1、4～5 字＝2、6 字以上＝3；冷門再 +1
+   - 歌詞填空：依空格總字數 1～3 字＝1、4～5 字＝2、6 字以上＝3（英文看單字數 1～2／3～4／5 以上）；冷門再 +1
    - 最高 3
 """
 import json
@@ -23,12 +23,17 @@ def split_blanks(text, open_='［', close='］'):
 
     def fix(m):
         inner = m.group(1)
-        parts = re.split('([' + re.escape(PUNCT) + ']+)', inner)
+        # 英文空格：保留字與字之間的空白和撇號（I'm），只拆中文標點與逗號句號
+        pu = PUNCT.replace(' ', '') if re.search('[A-Za-z]', inner) else PUNCT
+        lead = re.match('^[' + re.escape(pu + ' ') + ']*', inner).group(0)
+        tail = re.search('[' + re.escape(pu + ' ') + ']*$', inner).group(0)
+        core = inner[len(lead):len(inner) - len(tail)] if tail else inner[len(lead):]
+        parts = [lead.strip()] + re.split('([' + re.escape(pu) + ']+)', core) + [tail.strip()]
         out = []
         for p in parts:
             if not p:
                 continue
-            out.append(p if re.fullmatch('[' + re.escape(PUNCT) + ']+', p) else open_ + p + close)
+            out.append(p if re.fullmatch('[' + re.escape(pu) + ']+', p) else open_ + p.strip() + close)
         return ''.join(out)
     text = re.sub(o + '([^' + c + ']+)' + c, fix, text)
     return text, re.findall(o + '([^' + c + ']+)' + c, text)
@@ -38,8 +43,12 @@ def level_of(q, pop):
     note = q.get('note', '')
     base = 2 if pop == '冷門' else 1
     if q.get('template') == 'J':
-        n = len(CH.findall(q['answer']))
-        lv = 1 if n <= 3 else 2 if n <= 5 else 3
+        if re.search('[A-Za-z]', q['answer']):  # 英文：看單字數 1～2／3～4／5 以上
+            n = len(re.findall(r"[A-Za-z0-9']+", q['answer']))
+            lv = 1 if n <= 2 else 2 if n <= 4 else 3
+        else:
+            n = len(CH.findall(q['answer']))
+            lv = 1 if n <= 3 else 2 if n <= 5 else 3
         if pop == '冷門':
             lv += 1
     else:

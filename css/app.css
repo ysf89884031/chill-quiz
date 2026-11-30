@@ -561,3 +561,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .opt.tip-out { opacity: .18; transform: scale(.95); filter: blur(1.5px) grayscale(1); }
 .opt.tip-out .opt-txt { text-decoration: line-through; text-decoration-thickness: 4px; }
 .j-blank .ch.hint b { opacity: 1; transform: none; color: var(--t-accent); }
+.j-word { display: inline-block; white-space: nowrap; margin-right: .35em; }
+.j-blank.en .ch { width: .78em; margin: 0 .02em; }

@@ -137,8 +137,13 @@
   function lyricsHTML(text) {
     let d = 0;
     return esc(text || '').replace(/\[([^\]]+)\]/g, '［$1］').replace(/［([^］]+)］/g, (m, w) => {
+      const box = (c) => (/[\p{L}\p{N}]/u.test(c) ? `<i class="ch" style="--d:${(d++) * 60}ms"><b>${c}</b></i>` : `<span class="pu">${c}</span>`);
+      if (/[A-Za-z]/.test(w)) { // 英文：一個單字一組方框，顯示單字數
+        const ws = w.trim().split(/\s+/);
+        return `<span class="j-blank en">${ws.map((x) => `<span class="j-word">${[...x].map(box).join('')}</span>`).join(' ')}</span><span class="j-cnt">（共 ${ws.length} 個英文字）</span>`;
+      }
       const cs = [...w], k = cs.filter((c) => /[\p{L}\p{N}]/u.test(c)).length;
-      return `<span class="j-blank">${cs.map((c) => (/[\p{L}\p{N}]/u.test(c) ? `<i class="ch" style="--d:${(d++) * 60}ms"><b>${c}</b></i>` : `<span class="pu">${c}</span>`)).join('')}</span><span class="j-cnt">（共 ${k} 個字）</span>`;
+      return `<span class="j-blank">${cs.map(box).join('')}</span><span class="j-cnt">（共 ${k} 個字）</span>`;
     }).replace(/\n/g, '<br>');
   }
   function playJ(el, q, full) {

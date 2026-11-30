@@ -916,7 +916,6 @@
      "part": "中間",
      "plays": [
       "猜歌名",
-      "猜歌手",
       "歌詞填空"
      ],
      "level": 2,
@@ -928,7 +927,6 @@
      "end": 56.5,
      "part": "中間",
      "plays": [
-      "猜歌手",
       "歌詞填空"
      ],
      "level": 2,
@@ -939,8 +937,7 @@
      "start": 153.4,
      "end": 163.4,
      "plays": [
-      "猜歌名",
-      "猜歌手"
+      "猜歌名"
      ],
      "part": "副歌",
      "level": 1
@@ -956,8 +953,8 @@
     "ksong-120",
     "ksong-121"
    ],
-   "updated": "2026-11-30T01:23:18Z",
-   "pop": "熱門"
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:50Z"
   },
   "inbox/音樂/我難過.mp3": {
    "answer": "5566〈我難過〉",
@@ -1332,8 +1329,7 @@
      "end": 10,
      "part": "前奏",
      "plays": [
-      "猜歌名",
-      "猜歌手"
+      "猜歌名"
      ],
      "level": 2
     },
@@ -1342,7 +1338,7 @@
      "end": 60.5,
      "part": "副歌",
      "plays": [
-      "猜歌手"
+      "猜歌名"
      ],
      "level": 1
     }
@@ -1350,10 +1346,11 @@
    "questions": [
     "ksong-167",
     "ksong-168",
-    "ksong-169"
+    "ksong-169",
+    "ksong-352"
    ],
-   "updated": "2026-11-30T01:23:18Z",
-   "pop": "熱門"
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:50Z"
   },
   "inbox/音樂/孤單北半球.mp3": {
    "answer": "林依晨〈孤單北半球〉",
@@ -1717,11 +1714,14 @@
      "plays": [
       "猜歌名",
       "猜歌手",
+      "空耳（答案播放）",
       "歌詞填空"
      ],
      "level": 1,
      "pause": 56.8,
-     "lyrics": "未央天未亮，我在倖存的沙場，[只盼望]，[此生再奔向思念的臉龐]"
+     "lyrics": "未央天未亮，我在倖存的沙場，[只盼望]，[此生再奔向思念的臉龐]",
+     "original": "未央天未亮，我在倖存的沙場",
+     "mondegreen": "未央天未亮，我在新竹釣蝦場"
     },
     {
      "start": 114.2,
@@ -1743,10 +1743,11 @@
     "ksong-210",
     "ksong-211",
     "ksong-212",
-    "ksong-213"
+    "ksong-213",
+    "ksong-254"
    ],
-   "updated": "2026-11-30T01:23:18Z",
-   "pop": "熱門"
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:35Z"
   },
   "inbox/音樂/元若藍_Shorty_Yuan【99次我愛他_99Times_I_Love_You】台視、三立偶像劇「命中注定我愛你」片頭曲_Official_Music_Video.mp3": {
    "answer": "元若藍〈99次我愛他〉（《命中注定我愛你》）",
@@ -2041,11 +2042,11 @@
      ],
      "level": 1,
      "pause": 85.5,
-     "lyrics": "等下一個天亮，[去上次牽手賞花那裡散步好嗎]"
+     "lyrics": "等下一個天亮，[去上次牽手賞花那裡散步好嗎]？"
     },
     {
      "start": 188.1,
-     "end": 198.1,
+     "end": 196.1,
      "part": "中間",
      "plays": [
       "猜歌名",
@@ -2053,7 +2054,8 @@
       "空耳（答案播放）"
      ],
      "level": 2,
-     "original": "時間可以磨去我的稜角 有些堅持卻永遠磨不掉"
+     "original": "時間可以磨去我的稜角",
+     "mondegreen": "時間可以抹去我的懶覺"
     }
    ],
    "questions": [
@@ -2063,10 +2065,941 @@
     "ksong-249",
     "ksong-250",
     "ksong-251",
-    "ksong-252"
+    "ksong-252",
+    "ksong-253"
    ],
    "pop": "熱門",
-   "updated": "2026-11-30T01:53:09Z"
+   "updated": "2026-11-30T03:21:34Z"
+  },
+  "inbox/音樂/Zoo_(From_Zootopia_2_).mp3": {
+   "answer": "Shakira〈Zoo〉（《動物方城市2》）",
+   "tags": [
+    "#2020年代",
+    "#主題曲",
+    "#Shakira",
+    "#英文",
+    "#動物方城市2"
+   ],
+   "group": "ksong-s40",
+   "segments": [
+    {
+     "start": 0,
+     "end": 10,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜主題曲"
+     ],
+     "level": 2
+    },
+    {
+     "start": 45,
+     "end": 52.5,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "倒放猜歌",
+      "猜主題曲"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-255",
+    "ksong-256",
+    "ksong-257",
+    "ksong-258",
+    "ksong-259"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:36Z"
+  },
+  "inbox/音樂/Unbreakable_Love_(demo).mp3": {
+   "answer": "周興哲〈永不失聯的愛〉",
+   "tags": [
+    "#2010年代",
+    "#華語",
+    "#周興哲"
+   ],
+   "group": "ksong-s41",
+   "segments": [
+    {
+     "start": 3,
+     "end": 13,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 181.5,
+     "end": 193.5,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空",
+      "倒放猜歌"
+     ],
+     "level": 1,
+     "lyrics": "你給我這一輩子都不想失聯的愛，你的[每個訊息都是心跳節拍]",
+     "pause": 188.5
+    }
+   ],
+   "questions": [
+    "ksong-260",
+    "ksong-261",
+    "ksong-262",
+    "ksong-263",
+    "ksong-264",
+    "ksong-265"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:36Z"
+  },
+  "inbox/音樂/Tokyo_Drift_(Fast_&_Furious).mp3": {
+   "answer": "〈Tokyo Drift〉（《玩命關頭3：東京甩尾》）",
+   "tags": [
+    "#主題曲",
+    "#玩命關頭3東京甩尾"
+   ],
+   "group": "ksong-s42",
+   "segments": [
+    {
+     "start": 0,
+     "end": 11,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜主題曲"
+     ],
+     "level": 2
+    },
+    {
+     "start": 11.2,
+     "end": 21.2,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜主題曲"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-266",
+    "ksong-267",
+    "ksong-268",
+    "ksong-269"
+   ],
+   "pop": "冷門",
+   "updated": "2026-11-30T03:21:37Z"
+  },
+  "inbox/音樂/Those_Bygone_Years.mp3": {
+   "answer": "胡夏〈那些年〉（《那些年，我們一起追的女孩》）",
+   "tags": [
+    "#2010年代",
+    "#主題曲",
+    "#華語",
+    "#胡夏",
+    "#那些年我們一起追的女孩"
+   ],
+   "group": "ksong-s43",
+   "segments": [
+    {
+     "start": 0,
+     "end": 10,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 91.5,
+     "end": 105.5,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空"
+     ],
+     "level": 1,
+     "lyrics": "那些年錯過的大雨，那些年錯過的愛情，[好想擁抱你]，[擁抱錯過的勇氣]",
+     "pause": 100.1
+    }
+   ],
+   "questions": [
+    "ksong-270",
+    "ksong-271",
+    "ksong-272",
+    "ksong-273",
+    "ksong-274"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:38Z"
+  },
+  "inbox/音樂/Soda_Pop.mp3": {
+   "answer": "Saja Boys〈Soda Pop〉（《KPop獵魔女團》）",
+   "tags": [
+    "#2020年代",
+    "#主題曲",
+    "#英文",
+    "#SajaBoys",
+    "#KPop獵魔女團"
+   ],
+   "group": "ksong-s44",
+   "segments": [
+    {
+     "start": 2,
+     "end": 8.5,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜主題曲"
+     ],
+     "level": 2
+    },
+    {
+     "start": 62.4,
+     "end": 72.4,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜主題曲"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-275",
+    "ksong-276",
+    "ksong-277",
+    "ksong-278"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:38Z"
+  },
+  "inbox/音樂/Shape_of_You.mp3": {
+   "answer": "Ed Sheeran〈Shape of You〉",
+   "tags": [
+    "#2010年代",
+    "#英文",
+    "#EdSheeran"
+   ],
+   "group": "ksong-s45",
+   "segments": [
+    {
+     "start": 0,
+     "end": 10,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 49.2,
+     "end": 60.2,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-279",
+    "ksong-280",
+    "ksong-281",
+    "ksong-282"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:39Z"
+  },
+  "inbox/音樂/Perfect.mp3": {
+   "answer": "Ed Sheeran〈Perfect〉",
+   "tags": [
+    "#2010年代",
+    "#英文",
+    "#EdSheeran"
+   ],
+   "group": "ksong-s46",
+   "segments": [
+    {
+     "start": 2.5,
+     "end": 10.5,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 61.8,
+     "end": 70.3,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空"
+     ],
+     "level": 1,
+     "lyrics": "Baby, I'm [dancing in the dark]",
+     "pause": 66.2
+    }
+   ],
+   "questions": [
+    "ksong-283",
+    "ksong-284",
+    "ksong-285",
+    "ksong-286",
+    "ksong-287"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:39Z"
+  },
+  "inbox/音樂/My_Heart_Will_Go_On_(Love_Theme_from_Titanic_).mp3": {
+   "answer": "Celine Dion〈My Heart Will Go On〉（《鐵達尼號》）",
+   "tags": [
+    "#90年代",
+    "#主題曲",
+    "#英文",
+    "#CelineDion",
+    "#鐵達尼號"
+   ],
+   "group": "ksong-s47",
+   "segments": [
+    {
+     "start": 11,
+     "end": 21,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜主題曲"
+     ],
+     "level": 2
+    },
+    {
+     "start": 202,
+     "end": 212.5,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜主題曲"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-288",
+    "ksong-289",
+    "ksong-290",
+    "ksong-291"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:40Z"
+  },
+  "inbox/音樂/Lydia.mp3": {
+   "answer": "F.I.R.飛兒樂團〈Lydia〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#FIR飛兒樂團"
+   ],
+   "group": "ksong-s48",
+   "segments": [
+    {
+     "start": 6,
+     "end": 16,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 53.1,
+     "end": 63.1,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空"
+     ],
+     "level": 1,
+     "lyrics": "他走了帶不走你的天堂，[風乾後會留下彩虹淚光]",
+     "pause": 58.7
+    }
+   ],
+   "questions": [
+    "ksong-292",
+    "ksong-293",
+    "ksong-294",
+    "ksong-295",
+    "ksong-296"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:40Z"
+  },
+  "inbox/音樂/Love_Story.mp3": {
+   "answer": "Taylor Swift〈Love Story〉",
+   "tags": [
+    "#2000年代",
+    "#英文",
+    "#TaylorSwift"
+   ],
+   "group": "ksong-s49",
+   "segments": [
+    {
+     "start": 0,
+     "end": 10,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 197.1,
+     "end": 205.6,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空"
+     ],
+     "level": 1,
+     "lyrics": "Marry me, Juliet, [you'll never have to be alone]",
+     "pause": 199.9
+    }
+   ],
+   "questions": [
+    "ksong-297",
+    "ksong-298",
+    "ksong-299",
+    "ksong-300",
+    "ksong-301"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:41Z"
+  },
+  "inbox/音樂/Liu_Xing_Yu.mp3": {
+   "answer": "F4〈流星雨〉（《流星花園》）",
+   "tags": [
+    "#2000年代",
+    "#主題曲",
+    "#華語",
+    "#F4",
+    "#流星花園"
+   ],
+   "group": "ksong-s50",
+   "segments": [
+    {
+     "start": 4.5,
+     "end": 14.5,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "猜主題曲"
+     ],
+     "level": 2
+    },
+    {
+     "start": 67,
+     "end": 79.5,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空"
+     ],
+     "level": 1,
+     "lyrics": "陪你去看流星雨落在這地球上，[讓你的淚落在我肩膀]",
+     "pause": 74.1
+    }
+   ],
+   "questions": [
+    "ksong-302",
+    "ksong-303",
+    "ksong-304",
+    "ksong-305",
+    "ksong-306",
+    "ksong-307"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:42Z"
+  },
+  "inbox/音樂/Let_It_Go_(From_Frozen_Soundtrack_Version).mp3": {
+   "answer": "Idina Menzel〈Let It Go〉（《冰雪奇緣》）",
+   "tags": [
+    "#2010年代",
+    "#主題曲",
+    "#英文",
+    "#IdinaMenzel",
+    "#冰雪奇緣"
+   ],
+   "group": "ksong-s51",
+   "segments": [
+    {
+     "start": 0,
+     "end": 10,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜主題曲"
+     ],
+     "level": 2
+    },
+    {
+     "start": 115.3,
+     "end": 120.3,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜主題曲"
+     ],
+     "level": 2
+    },
+    {
+     "start": 120.4,
+     "end": 127.9,
+     "part": "副歌",
+     "plays": [
+      "猜主題曲"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-308",
+    "ksong-309",
+    "ksong-310",
+    "ksong-311",
+    "ksong-312"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:42Z"
+  },
+  "inbox/音樂/K歌之王_(國).mp3": {
+   "answer": "陳奕迅〈K歌之王（國語版）〉",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#陳奕迅"
+   ],
+   "group": "ksong-s52",
+   "segments": [
+    {
+     "start": 0.5,
+     "end": 10.5,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 140.2,
+     "end": 152.7,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空"
+     ],
+     "level": 1,
+     "lyrics": "我已經相信 有些人我永遠不必等 [所以我明白] [在燈火闌珊處為什麼會哭]",
+     "pause": 146.5
+    },
+    {
+     "start": 164.1,
+     "end": 177.1,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空"
+     ],
+     "level": 1,
+     "lyrics": "讓我 斷了氣 鐵了心 愛的過火\n一回頭就找到出路\n[讓我 成為了 無情的 K歌之王\n麥克風都讓我征服]"
+    }
+   ],
+   "questions": [
+    "ksong-313",
+    "ksong-314",
+    "ksong-315",
+    "ksong-316",
+    "ksong-317",
+    "ksong-318",
+    "ksong-319"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:43Z"
+  },
+  "inbox/音樂/Die_With_A_Smile.mp3": {
+   "answer": "Lady Gaga & Bruno Mars〈Die With A Smile〉",
+   "tags": [
+    "#2020年代",
+    "#英文",
+    "#LadyGaga",
+    "#BrunoMars"
+   ],
+   "group": "ksong-s53",
+   "segments": [
+    {
+     "start": 3.5,
+     "end": 13.5,
+     "part": "前奏",
+     "plays": [
+      "猜歌名"
+     ],
+     "level": 2
+    },
+    {
+     "start": 45,
+     "end": 55,
+     "part": "副歌",
+     "plays": [
+      "猜歌名"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-320",
+    "ksong-321"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:44Z"
+  },
+  "inbox/音樂/Cai_Hong_De_Wei_Xiao_(Wei_Xiao_pasta_Zhu_Ti_Qu).mp3": {
+   "answer": "王心凌〈彩虹的微笑〉（《微笑Pasta》）",
+   "tags": [
+    "#2000年代",
+    "#主題曲",
+    "#華語",
+    "#王心凌",
+    "#微笑Pasta"
+   ],
+   "group": "ksong-s54",
+   "segments": [
+    {
+     "start": 0,
+     "end": 10,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 42.6,
+     "end": 53.6,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手",
+      "歌詞填空"
+     ],
+     "level": 2,
+     "lyrics": "夢很easy 很easy yeah~~yeah~~\n[笑一笑沒什麼大不了]",
+     "pause": 49.4
+    },
+    {
+     "start": 22.8,
+     "end": 32.8,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-322",
+    "ksong-323",
+    "ksong-324",
+    "ksong-325",
+    "ksong-326",
+    "ksong-327",
+    "ksong-328"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:45Z"
+  },
+  "inbox/音樂/Billie_Jean.mp3": {
+   "answer": "Michael Jackson〈Billie Jean〉",
+   "tags": [
+    "#80年代",
+    "#英文",
+    "#MichaelJackson"
+   ],
+   "group": "ksong-s55",
+   "segments": [
+    {
+     "start": 0.5,
+     "end": 10.5,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 78,
+     "end": 87,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 87,
+     "end": 101,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-329",
+    "ksong-330",
+    "ksong-331",
+    "ksong-332",
+    "ksong-333",
+    "ksong-334"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:46Z"
+  },
+  "inbox/音樂/Believer.mp3": {
+   "answer": "Imagine Dragons〈Believer〉",
+   "tags": [
+    "#2010年代",
+    "#英文",
+    "#ImagineDragons"
+   ],
+   "group": "ksong-s56",
+   "segments": [
+    {
+     "start": 0,
+     "end": 8,
+     "part": "前奏",
+     "plays": [
+      "猜歌名"
+     ],
+     "level": 2
+    },
+    {
+     "start": 52.8,
+     "end": 62.8,
+     "part": "副歌",
+     "plays": [
+      "猜歌名"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-335",
+    "ksong-336"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:46Z"
+  },
+  "inbox/音樂/Beauty_And_A_Beat.mp3": {
+   "answer": "Justin Bieber〈Beauty And A Beat〉",
+   "tags": [
+    "#2010年代",
+    "#英文",
+    "#JustinBieber"
+   ],
+   "group": "ksong-s57",
+   "segments": [
+    {
+     "start": 0,
+     "end": 10,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 45.3,
+     "end": 53.8,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-337",
+    "ksong-338",
+    "ksong-339",
+    "ksong-340"
+   ],
+   "pop": "冷門",
+   "updated": "2026-11-30T03:21:47Z"
+  },
+  "inbox/音樂/Beat_It.mp3": {
+   "answer": "Michael Jackson〈Beat It〉",
+   "tags": [
+    "#80年代",
+    "#英文",
+    "#MichaelJackson"
+   ],
+   "group": "ksong-s58",
+   "segments": [
+    {
+     "start": 0,
+     "end": 10,
+     "part": "前奏",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    },
+    {
+     "start": 51.2,
+     "end": 58.7,
+     "part": "副歌",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 1
+    },
+    {
+     "start": 65.3,
+     "end": 72.3,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "猜歌手"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-341",
+    "ksong-342",
+    "ksong-343",
+    "ksong-344",
+    "ksong-345",
+    "ksong-346"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:47Z"
+  },
+  "inbox/音樂/A_Whole_New_World.mp3": {
+   "answer": "Peabo Bryson & Regina Belle〈A Whole New World〉（《阿拉丁》）",
+   "tags": [
+    "#90年代",
+    "#主題曲",
+    "#英文",
+    "#PeaboBryson",
+    "#ReginaBelle",
+    "#阿拉丁"
+   ],
+   "group": "ksong-s59",
+   "segments": [
+    {
+     "start": 17,
+     "end": 27,
+     "part": "前奏",
+     "plays": [
+      "猜歌名"
+     ],
+     "level": 2
+    },
+    {
+     "start": 64.5,
+     "end": 72.5,
+     "part": "副歌",
+     "plays": [
+      "猜歌名"
+     ],
+     "level": 1
+    }
+   ],
+   "questions": [
+    "ksong-347",
+    "ksong-348"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:48Z"
+  },
+  "inbox/音樂/APT..mp3": {
+   "answer": "ROSÉ & Bruno Mars〈APT.〉",
+   "tags": [
+    "#2020年代",
+    "#ROSÉ",
+    "#BrunoMars"
+   ],
+   "group": "ksong-s60",
+   "segments": [
+    {
+     "start": 0.5,
+     "end": 10.5,
+     "part": "前奏",
+     "plays": [
+      "猜歌名"
+     ],
+     "level": 2
+    },
+    {
+     "start": 31.5,
+     "end": 41.5,
+     "part": "中間",
+     "plays": [
+      "猜歌名",
+      "歌詞填空"
+     ],
+     "level": 2,
+     "lyrics": "Don’t you want me like I want you, baby,[Don’t you need me like I need you now]"
+    },
+    {
+     "start": 43.7,
+     "end": 51.7,
+     "part": "中間",
+     "plays": [
+      "猜歌名"
+     ],
+     "level": 2
+    }
+   ],
+   "questions": [
+    "ksong-349",
+    "ksong-350",
+    "ksong-351"
+   ],
+   "pop": "熱門",
+   "updated": "2026-11-30T03:21:49Z"
   }
  }
 }

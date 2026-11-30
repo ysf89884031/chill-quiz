@@ -31,7 +31,16 @@
    "#加油你是最棒的",
    "#忍者哈特利",
    "#公主小妹",
-   "#不能說的秘密"
+   "#不能說的秘密",
+   "#動物方城市2",
+   "#玩命關頭3東京甩尾",
+   "#那些年我們一起追的女孩",
+   "#KPop獵魔女團",
+   "#鐵達尼號",
+   "#流星花園",
+   "#冰雪奇緣",
+   "#微笑Pasta",
+   "#阿拉丁"
   ],
   "人物／角色": [
    "#梁靜茹",
@@ -96,7 +105,26 @@
    "#美秀集團",
    "#薛之謙",
    "#郭靜",
-   "#張韶涵"
+   "#張韶涵",
+   "#Shakira",
+   "#周興哲",
+   "#胡夏",
+   "#SajaBoys",
+   "#EdSheeran",
+   "#CelineDion",
+   "#FIR飛兒樂團",
+   "#TaylorSwift",
+   "#F4",
+   "#IdinaMenzel",
+   "#陳奕迅",
+   "#LadyGaga",
+   "#BrunoMars",
+   "#MichaelJackson",
+   "#ImagineDragons",
+   "#JustinBieber",
+   "#PeaboBryson",
+   "#ReginaBelle",
+   "#ROSÉ"
   ],
   "專輯": [],
   "招式": [
@@ -228,6 +256,18 @@
   "#TSMC": "#台積電",
   "#Mizuno": "#美津濃",
   "#Swarovski": "#施華洛世奇",
-  "#ZWILLING": "#雙人牌"
+  "#ZWILLING": "#雙人牌",
+  "#F.I.R.飛兒樂團": "#FIR飛兒樂團",
+  "#飛兒樂團": "#FIR飛兒樂團",
+  "#Ed Sheeran": "#EdSheeran",
+  "#Taylor Swift": "#TaylorSwift",
+  "#Michael Jackson": "#MichaelJackson",
+  "#ROSE": "#ROSÉ",
+  "#Bruno Mars": "#BrunoMars",
+  "#Lady Gaga": "#LadyGaga",
+  "#Celine Dion": "#CelineDion",
+  "#那些年，我們一起追的女孩": "#那些年我們一起追的女孩",
+  "#玩命關頭3：東京甩尾": "#玩命關頭3東京甩尾",
+  "#Kpop獵魔女團": "#KPop獵魔女團"
  }
 }

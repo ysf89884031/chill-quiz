@@ -44,6 +44,9 @@
   .item.changed i { visibility: visible; }
   .item span.nb { flex: none; font-size: 11px; background: var(--c-new); color: #14121F; border-radius: 4px; padding: 0 5px; font-weight: 700; }
   .item span.nb.done { background: #7CD992; }
+  #vpills { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 90; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+  .vpill { background: #FFD66B; color: #1B1626; font-weight: 700; font-size: 14px; padding: 7px 16px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.35); animation: vpIn .25s ease; max-width: 80vw; }
+  @keyframes vpIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .mond { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .mond textarea { width: 100%; font-size: 16px; min-height: 64px; }
   .stale-bar { position: sticky; top: 0; z-index: 50; padding: 10px 16px; background: #FFD66B; color: #1B1626; font-weight: 700; text-align: center; }
   .empty { color: var(--muted); padding: 0 16px; }

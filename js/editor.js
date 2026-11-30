@@ -122,7 +122,7 @@
   /* ---------- 分頁與清單 ---------- */
   function renderTabs() {
     $('#tabs').innerHTML = TABS.map(([t, n]) => {
-      const all = ED.items.filter((x) => x.tab === t), nw = all.filter((x) => x.src === 'inbox').length, rc = ED.recent.filter((x) => x.tab === t).length;
+      const so = ED.songOf(), all = ED.items.filter((x) => x.tab === t && !(x.src === 'bank' && so[x.id])), nw = all.filter((x) => x.src === 'inbox' && !x.done).length, rc = ED.recent.filter((x) => x.tab === t).length;
       const rv = all.filter((x) => ED.undecided(x) > 0).length;
       return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${all.length}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}${rv ? `・待審 ${rv}` : ''}</em></button>`;
     }).join('');
@@ -133,10 +133,14 @@
     const first = ED.recent.find((x) => x.tab === ED.tab) || ED.items.find((x) => x.tab === ED.tab);
     if (first) ED.open(first.uid); else { ED.close(); $('#bar').innerHTML = ''; $('#side').innerHTML = ''; $('#stage').innerHTML = '<p class="tip">這個分頁目前沒有內容。上傳檔案到 inbox 後，跟 Claude 說「上傳好了」就會出現在這裡。</p>'; }
   });
+  // 題號 → 所屬的已出題歌曲
+  ED.songOf = () => { const m = {}; ED.items.forEach((it) => (it.done || []).forEach((id) => { m[id] = it; })); return m; };
   function renderList() {
     const list = ED.items.filter((x) => x.tab === ED.tab);
-    const rc = ED.recent.filter((x) => x.tab === ED.tab), nw = list.filter((x) => x.src === 'inbox'), groups = {};
-    list.filter((x) => x.src === 'bank').forEach((x) => (groups[x.key] = groups[x.key] || []).push(x));
+    // 已出題的歌：每首只列一筆，它的題目收在歌底下（選到這首歌或它的題目時才展開）
+    const songOf = ED.songOf(), songs = list.filter((x) => x.done);
+    const rc = ED.recent.filter((x) => x.tab === ED.tab), nw = list.filter((x) => x.src === 'inbox' && !x.done), groups = {};
+    list.filter((x) => x.src === 'bank' && !songOf[x.id]).forEach((x) => (groups[x.key] = groups[x.key] || []).push(x));
     const row = (it, sub) => {
       const st = ED.stateOf(it), on = st.status !== 'off';
       const sw = it.src === 'bank' ? `<span class="sw${on ? ' on' : ''}" data-sw title="${on ? '使用中，點一下暫停' : '暫停中，點一下啟用'}"></span>` : '';
@@ -156,6 +160,11 @@
     const order = Object.keys(groups).sort((a, b) => ((ED.themes[a] || {}).order || 99) - ((ED.themes[b] || {}).order || 99));
     $('#list').innerHTML = (rc.length ? `<div class="grp upd">本次更新（${rc.length}）</div>` + rc.map((it) => row(it)).join('') : '') +
       (nw.length ? `<div class="grp new">新上傳（${nw.length}）</div>` + nw.map((it) => row(it)).join('') : '') +
+      (songs.length ? `<div class="grp">歌曲（已出題 ${songs.length} 首）</div>` + songs.map((it) => {
+        const qs = it.done.map((id) => ED.items.find((x) => x.id === id)).filter(Boolean);
+        const open = ED.cur === it || qs.includes(ED.cur);
+        return row(it) + (open ? qs.map((q) => row(q, true)).join('') : '');
+      }).join('') : '') +
       order.map((k) => `<div class="grp">${esc((ED.themes[k] || {}).name || k)}</div>` + bySubject(groups[k]).map((x) => (x.list ? grp(k, x) : row(x))).join('')).join('') +
       (list.length ? '' : '<p class="empty">目前沒有內容</p>');
   }
@@ -200,6 +209,7 @@
       <button type="button" id="revert" title="清掉這一項還沒送出的修改，回到題庫目前的版本">還原</button>`;
     $('#revert').onclick = () => { delete ED.draft[uid]; saveDraft(); ED.open(uid); };
     $('#viewbtn').onclick = () => { ED.view = pv ? 'edit' : 'preview'; ED.open(uid); };
+    setTimeout(ED.checkNow, 0);
     $('#stage').className = 'stage';
     (ED.panes[it.tab] || ED.panes.text).open(it, ED.state);
     if (pv) { const t = $('#tools'); if (t) t.innerHTML = ''; ED.renderPreview(); }
@@ -240,9 +250,38 @@
     const st = ED.stateOf(it); st.status = st.status === 'off' ? 'on' : 'off'; commit(it, st);
     if (it === ED.cur) ED.open(it.uid);
   };
+  /* ---------- 格式檢查：輸入不對時跳出提醒膠囊 ---------- */
+  const BAD_TAG = /[\s，、。,.!?！？：:；;（）()《》〈〉「」『』【】\[\]]/;
+  ED.problems = (it, st) => {
+    const out = [];
+    (st.tags || []).forEach((t) => { if (!/^#/.test(t) || BAD_TAG.test(t.slice(1).replace(/^F\.I\.R\./, ''))) out.push(`標籤「${t}」有空白、括號或標點，請拿掉（例如 #玩命關頭3東京甩尾）`); });
+    if (it.tab !== 'audio') return out;
+    const ans = (st.answer || '').trim();
+    if (it.src === 'inbox' && ans && !/〈.+〉/.test(ans)) out.push('答案格式請寫成「歌手〈歌名〉」，作品寫在後面「（《作品》）」');
+    if (it.src === 'inbox' && !ans && (st.segments || []).length) out.push('還沒填答案（歌手〈歌名〉）');
+    const duet = /、|&|＆|／| x | X |feat/.test(ans.split('〈')[0] || '');
+    (st.segments || []).forEach((g, i) => {
+      const ps = Array.isArray(g.plays) ? g.plays : g.play ? [g.play] : [], n = `第 ${i + 1} 段`;
+      if (it.src === 'inbox' && !g.part) out.push(`${n}還沒選段落（前奏／副歌／中間）`);
+      if (ps.includes('歌詞填空')) {
+        if (!/\[[^\]]+\]|［[^］]+］/.test(g.lyrics || '')) out.push(`${n}勾了歌詞填空，歌詞要用 [ ] 框出空格`);
+        if (g.pause == null) out.push(`${n}勾了歌詞填空，還沒設暫停點`);
+        else if (g.pause <= g.start || (g.end != null && g.pause >= g.end)) out.push(`${n}的暫停點要在片段的開始和結束之間`);
+      }
+      if (ps.includes('空耳（答案播放）') && !(g.mondegreen || '').trim()) out.push(`${n}勾了空耳，還沒填「題目：空耳歌詞」`);
+      if (duet && ps.includes('猜歌手')) out.push(`${n}：合唱（多位歌手）不出猜歌手題，請取消勾選`);
+    });
+    return out;
+  };
+  ED.checkNow = () => {
+    let box = $('#vpills'); if (!box) { box = document.createElement('div'); box.id = 'vpills'; document.body.appendChild(box); }
+    const it = ED.cur, list = it && ED.state ? ED.problems(it, ED.state) : [];
+    box.innerHTML = list.slice(0, 5).map((m) => `<div class="vpill">⚠ ${esc(m)}</div>`).join('') + (list.length > 5 ? `<div class="vpill">還有 ${list.length - 5} 項…</div>` : '');
+  };
   ED.changed = () => {
     const it = ED.cur; if (!it) return;
     commit(it, ED.state);
+    ED.checkNow();
     if (ED.view === 'preview') { clearTimeout(ED._pvT); ED._pvT = setTimeout(() => ED.renderPreview(), 600); }
   };
   function saveDraft(quiet) {
