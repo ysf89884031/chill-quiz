@@ -76,7 +76,7 @@
       Object.assign({ note: el.brandNote || '', focusBox: subject, answerTextBox: el.answerTextBox, plate: !!el.logo, feather: !!el.answerImage && !el.cutout }, el.cutout ? { layout: 'brand' } : {}));
     if (asks.includes('猜物品')) open('item', '猜物品', el.itemAsk || '放大的是什麼東西？', el.item, { note: el.itemNote || '', focusBox: subject });
     if (asks.includes('猜地點')) open('place', '猜地點', el.placeAsk || '這是哪裡？', el.place, { note: el.placeNote || '', focusBox: subject });
-    out.forEach((q) => { Object.keys(q).forEach((k) => { if (q[k] == null) delete q[k]; }); });
+    out.forEach((q) => { const t = (el.tips || {})[q.play]; if (t) q.tip = t; Object.keys(q).forEach((k) => { if (q[k] == null) delete q[k]; }); });
     return out;
   };
   Q.addElements = (key, list) => {

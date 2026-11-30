@@ -17,6 +17,7 @@
   function render() {
     $('#where').textContent = `${SCREEN[S.screen] || S.screen}${S.theme ? '｜' + S.theme : ''}${S.q ? `｜Q${pad(S.q.no)} / ${pad(S.q.total)}` : ''}`;
     $('#btn-black').classList.toggle('on', S.blackout);
+    const tb = $('#btn-tip'); tb.disabled = !S.q || S.q.revealed || !S.q.tipLeft; tb.textContent = S.q && S.q.tipUsed ? `💡 提示 (I)｜已用 ${S.q.tipUsed}` : '💡 提示 (I)';
     $('#btn-sb').classList.toggle('on', !!S.scorebar); $('#btn-scores').classList.toggle('on', !!S.scoresFull);
     renderMain(); renderTimer(); renderTeams(); renderDisp();
     $('#undo').disabled = !S.canUndo;

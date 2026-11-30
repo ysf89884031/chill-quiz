@@ -135,7 +135,11 @@
 
   /* ---------- J：歌詞填空（播到空格前停下 → 顯示歌詞空格；公布時從頭播，播到空格直接填入答案） ---------- */
   function lyricsHTML(text) {
-    return esc(text || '').replace(/\[([^\]]+)\]/g, '［$1］').replace(/［([^］]+)］/g, (m, w) => `<span class="j-blank" style="--n:${[...w].length}"><b>${w}</b></span>`).replace(/\n/g, '<br>');
+    let d = 0;
+    return esc(text || '').replace(/\[([^\]]+)\]/g, '［$1］').replace(/［([^］]+)］/g, (m, w) => {
+      const cs = [...w], k = cs.filter((c) => /[\p{L}\p{N}]/u.test(c)).length;
+      return `<span class="j-blank">${cs.map((c) => (/[\p{L}\p{N}]/u.test(c) ? `<i class="ch" style="--d:${(d++) * 60}ms"><b>${c}</b></i>` : `<span class="pu">${c}</span>`)).join('')}</span><span class="j-cnt">（共 ${k} 個字）</span>`;
+    }).replace(/\n/g, '<br>');
   }
   function playJ(el, q, full) {
     const b = Q.blk(q.question), pause = +q.pause;

@@ -13,6 +13,7 @@
   const saved = Q.load('game', null);
   let settings = Q.getSettings();
   let blackout = false, hintsOn = true, scoresFull = false, overlay = null, sbForce = false;
+  let tipN = 0, tipOut = []; // 本題已用的提示次數、提示刪去的選項
   let updateReady = false, offline = { text: '檢查離線狀態中…', ok: false };
   const T = { total: 0, left: 0, running: false, done: false, last: 0, lastSec: null, raf: 0 };
 
@@ -281,10 +282,13 @@
             </div>
           </header>
           <div class="q-body type-${q.type}" id="qbody"></div>
+          <div class="tipbox" id="tipbox" hidden></div>
+          <button type="button" class="tip-btn" id="tip-btn" data-act="tip" hidden>💡 提示</button>
           <div class="q-progress">${G.set.ids.map((_, i) => `<i class="${i < G.qi ? 'done' : i === G.qi ? 'cur' : ''}"></i>`).join('')}</div>
         </div>`;
       const body = $('#qbody');
       Q.types[q.type].mount(body, q, ctxFor(q));
+      tipN = 0; tipOut = [];
       timerReset(q, false);
       applyStep(null, G.step > 0);
       if (G.step === 0) Q.sound.play('question');
@@ -389,6 +393,7 @@
     const p = planFor(q);
     if (G.step >= p.reveal) { if (!PREVIEW) Q.markUsed(q.id); timerStop(); stage.classList.add('is-revealed'); }
     else stage.classList.remove('is-revealed');
+    renderTip();
     if (prev != null && G.step === p.ready && G.step < p.reveal) timerStart();
     if (prev == null && G.step >= p.ready && G.step < p.reveal) timerStart();
     renderHints(); persist(); broadcast();
@@ -582,14 +587,71 @@
   }
   function timerRestart() { if (G.screen === 'q') timerReset(curQ(), true); }
 
+  /* ---------- 題目提示（💡 按鈕、I 鍵、主持人畫面） ----------
+     自訂提示（tip）先給；選擇題再一次刪去一個錯誤選項（留 2 個）；是非題只有自訂提示；
+     其他題型：先顯示答案字數（○○○），再一個字一個字揭開（最後一個字不揭開） */
+  const isCh = (c) => /[\p{L}\p{N}]/u.test(c);
+  function tipSteps(q) {
+    const steps = q.tip ? [{ text: q.tip }] : [];
+    if (q.type === 'choice') {
+      const body = $('#qbody'), n = body ? body.querySelectorAll('.opt').length : 0;
+      for (let i = 0; i < n - 2; i++) steps.push({ elim: true });
+    } else if (q.template === 'J') {
+      // 歌詞填空：直接把字一格一格填進方框（最後一個字不填）
+      const k = $('#qbody') ? $('#qbody').querySelectorAll('.j-blank .ch').length : 0;
+      for (let r = 1; r < k; r++) steps.push({ boxes: r, text: `已提示 ${r} 個字` });
+    } else if (q.type !== 'truefalse') {
+      const ans = String(Q.types[q.type].answer(q, ctxFor(q)) || '').replace(/（完整：.*$/, ''), chars = [...ans], k = chars.filter(isCh).length;
+      if (k) for (let r = 0; r < Math.max(1, k - 1); r++) {
+        let seen = 0; const shown = chars.map((c) => (isCh(c) ? (seen++ < r ? c : '○') : c)).join('');
+        steps.push({ text: r === 0 ? `${shown}（共 ${k} 個字）` : shown });
+      }
+    }
+    return steps;
+  }
+  function tipState() {
+    const q = G.screen === 'q' ? curQ() : null; if (!q) return null;
+    const p = planFor(q), steps = tipSteps(q);
+    return { q, steps, revealed: G.step >= p.reveal, left: Math.max(0, steps.length - tipN) };
+  }
+  function renderTip() {
+    const box = $('#tipbox'), btn = $('#tip-btn'), s = tipState(); if (!box || !btn) return;
+    const done = !s || s.revealed;
+    btn.hidden = done || dual();
+    btn.disabled = !s || !s.left;
+    const shown = s ? s.steps.slice(0, tipN).filter((x) => x.text) : [];
+    const elim = tipOut.length;
+    const txt = shown.length ? shown[shown.length - 1].text : '';
+    const parts = [s && s.q.tip && tipN > 0 ? s.q.tip : '', txt && txt !== (s && s.q.tip) ? txt : '', elim ? `已刪去 ${elim} 個錯誤選項` : ''].filter(Boolean);
+    box.hidden = done || !parts.length;
+    box.innerHTML = parts.length ? `<b>💡 提示</b>${parts.map((t) => `<span>${esc(t)}</span>`).join('')}` : '';
+    const body = $('#qbody'); if (body) body.querySelectorAll('.opt').forEach((o) => o.classList.toggle('tip-out', !done && tipOut.includes(o.dataset.oi)));
+    const nb = s ? Math.max(0, ...s.steps.slice(0, tipN).map((x) => x.boxes || 0)) : 0;
+    if (body) body.querySelectorAll('.j-blank .ch').forEach((c, i) => c.classList.toggle('hint', !done && i < nb));
+  }
+  function useTip() {
+    const s = tipState(); if (!s || s.revealed) return;
+    if (!s.left) { flash('沒有更多提示了'); return; }
+    const st = s.steps[tipN]; tipN++;
+    if (st.elim) {
+      const body = $('#qbody'), q = s.q;
+      const cand = [...body.querySelectorAll('.opt')].map((o) => o.dataset.oi).filter((r) => r !== 'a' && !tipOut.includes(r) && !body.querySelector(`.opt[data-oi="${r}"]`).classList.contains('out'));
+      const pick = Q.shuffle(cand, Q.rng(Q.hash(q.id) + tipN))[0];
+      if (pick != null) tipOut.push(pick);
+      Q.sound.play('eliminate');
+    } else Q.sound.play('option', tipN);
+    renderTip(); broadcast();
+  }
+
   /* ---------- 提示 / 訊息 ---------- */
   function renderHints() {
     const el = $('#hints');
     const on = hintsOn && settings.global.display.hints && !dual() && ['q', 'intro', 'result', 'ranking'].includes(G.screen);
     el.hidden = !on;
+    renderTip();
     if (!on) return;
     let t = '→ 下一步　← 上一題　1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原　C 計分板　S 排名';
-    if (G.screen === 'q') t += '　T 倒數開始/結束　R 重新倒數　L 重播影音';
+    if (G.screen === 'q') t += '　T 倒數開始/結束　R 重新倒數　L 重播影音　I 提示';
     t += '　Q 選單　H 隱藏提示';
     el.textContent = t;
   }
@@ -780,6 +842,7 @@
     if (q) {
       const ty = Q.types[q.type], ctx = ctxFor(q), p = ty.plan(q, ctx);
       qInfo = { id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q) };
+      const ts = tipState(); qInfo.tipLeft = ts ? ts.left : 0; qInfo.tipUsed = tipN;
     }
     if (G.set && (G.screen === 'q' || G.screen === 'intro')) {
       const ni = G.screen === 'intro' ? 0 : G.qi + 1;
@@ -806,6 +869,7 @@
     if (cmd === 'blackout') { blackout = !blackout; $('#blackout').hidden = !blackout; return broadcast(); }
     if (cmd === 'scores') { scoresFull = !scoresFull; renderScoresFull(); return broadcast(); }
     if (cmd === 'scorebar') { sbForce = !sbForce; renderScorebar(); return broadcast(); }
+    if (cmd === 'tip') return useTip();
     if (cmd === 'menu') { menuArmed = Date.now(); return toMenu(); }
     if (cmd === 'ranking') { G.rankStep = 0; return show('ranking'); }
     if (cmd === 'play') return startRound(arg);
@@ -839,6 +903,7 @@
       case 'm': settings.global.sound.enabled = !settings.global.sound.enabled; Q.setSettings(settings); Q.sound.config(settings.global.sound); return flash(settings.global.sound.enabled ? '音效已開啟' : '音效已關閉');
       case 'q': case 'escape': return toMenu();
       case 'o': return openSettings(G.set ? G.set.theme : 'global');
+      case 'i': return useTip();
       case 'l': { const q = curQ(), body = $('#qbody'); if (G.screen === 'q' && q && body && Q.types[q.type].replay) Q.types[q.type].replay(body, q, ctxFor(q)); return; }
       case 'v': return $('#dock').hidden ? openDock() : closeDock();
     }
@@ -881,6 +946,7 @@
       case 'display': if (overlay) closeOverlay(); return openDock();
       case 'editor': window.open('editor.html', '_blank'); return;
       case 'closedock': return closeDock();
+      case 'tip': return useTip();
       case 'dockreset': return setDisp(Object.assign({}, Q.DISPLAY_DEFAULT));
       case 'docksample': return showSample();
     }
@@ -958,10 +1024,10 @@
     const put = (o, x, keys) => keys.forEach((k) => { if (!(k in x)) return; if (x[k] == null) delete o[k]; else o[k] = x[k]; });
     for (const key in Q.elements) Q.elements[key].forEach((el) => {
       const x = d[el.id]; if (!x) return;
-      put(el, x, ['regions', 'shows', 'answerTextBox', 'status']);
+      put(el, x, ['regions', 'shows', 'answerTextBox', 'status', 'tips']);
       Q.bank[key] = Q.bank[key].filter((q) => q.element !== el.id).concat(Q.expandElement(el).map((q) => Object.assign({ level: 1, status: 'on' }, q)));
     });
-    for (const key in Q.bank) Q.bank[key].forEach((q) => { const x = d[q.id]; if (x && !q.element) put(q, x, ['regions', 'focusBox', 'answerTextBox', 'effects', 'effect', 'hints', 'level', 'question', 'answer', 'wrong', 'note']); });
+    for (const key in Q.bank) Q.bank[key].forEach((q) => { const x = d[q.id]; if (x && !q.element) put(q, x, ['regions', 'focusBox', 'answerTextBox', 'effects', 'effect', 'hints', 'level', 'question', 'answer', 'wrong', 'note', 'tip']); });
   }
   function startPreview() {
     applyEditorDraft();

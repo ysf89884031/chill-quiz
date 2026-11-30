@@ -373,10 +373,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .j-lyrics { width: 1500px; max-width: 100%; margin: 0 auto; text-align: center; padding: 30px 40px; border-radius: 30px; background: var(--t-card); border: 2px solid var(--t-cardLine); opacity: 0; transform: translateY(20px); transition: opacity .4s, transform .5s; }
 .j-show .j-lyrics { opacity: 1; transform: none; }
 .j-lyrics p { margin: 0; font-size: 60px; font-weight: 900; line-height: 1.6; color: var(--t-text); }
-.j-blank { margin: 0 .1em; text-decoration: underline 6px var(--t-accent); text-underline-offset: .22em; text-decoration-skip-ink: none; }
-.j-blank b { color: transparent; transition: color .3s; }
-.j-filled .j-blank { text-decoration-color: var(--t-ok); }
-.j-filled .j-blank b { color: var(--t-ok); }
+.j-blank { margin: 0 .08em; }
+.j-blank .ch { display: inline-block; width: 1.12em; height: 1.22em; margin: 0 .05em; border: 4px solid var(--t-accent); border-radius: .18em; vertical-align: -.2em; text-align: center; line-height: 1.1; font-style: normal; background: color-mix(in srgb, var(--t-accent) 12%, transparent); }
+.j-blank .ch b { color: var(--t-ok); opacity: 0; display: inline-block; transform: scale(.4); }
+.j-filled .j-blank .ch { border-color: var(--t-ok); }
+.j-filled .j-blank .ch b { animation: chIn .4s cubic-bezier(.3,1.6,.5,1) forwards; animation-delay: var(--d); }
+.j-cnt { font-size: .5em; color: var(--t-muted); font-weight: 700; margin: 0 .3em; white-space: nowrap; vertical-align: .2em; }
+.j-filled .j-cnt { opacity: .5; }
 .j-lyrics.long p { font-size: 50px; }
 .j-lyrics.xlong p { font-size: 42px; }
 .j-note { display: block; margin-top: 14px; font-size: 28px; color: var(--t-muted); opacity: 0; transition: opacity .4s; }
@@ -546,3 +549,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* 題目提示：💡 按鈕（只有單螢幕時）與提示框 */
+.tip-btn { position: absolute; right: 40px; bottom: 34px; z-index: 30; font: inherit; font-size: 26px; font-weight: 900; padding: 10px 26px; border-radius: 999px; border: 3px solid var(--t-accent); background: color-mix(in srgb, var(--t-bg1) 80%, transparent); color: var(--t-accent); cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+.tip-btn:hover { background: var(--t-accent); color: var(--t-bg1); }
+.tip-btn:disabled { opacity: .35; cursor: default; }
+.tipbox { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); z-index: 30; max-width: 56%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 16px; padding: 8px 26px; border-radius: 22px; background: color-mix(in srgb, var(--t-bg1) 92%, transparent); border: 3px solid var(--t-accent); box-shadow: 0 12px 40px rgba(0,0,0,.4); animation: tipIn .35s cubic-bezier(.3,1.5,.5,1); }
+.tipbox b { font-size: 26px; color: var(--t-accent); font-weight: 900; }
+.tipbox span { font-size: 34px; font-weight: 900; color: var(--t-text); letter-spacing: .06em; }
+@keyframes tipIn { from { opacity: 0; transform: translate(-50%, -14px) scale(.9); } to { opacity: 1; transform: translateX(-50%); } }
+.opt.tip-out { opacity: .18; transform: scale(.95); filter: blur(1.5px) grayscale(1); }
+.opt.tip-out .opt-txt { text-decoration: line-through; text-decoration-thickness: 4px; }
+.j-blank .ch.hint b { opacity: 1; transform: none; color: var(--t-accent); }

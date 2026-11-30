@@ -22,7 +22,7 @@
     audio: [['年代', ['年代']], ['語言', ['語言／地區']], ['歌手', ['人物／角色']], ['作品', ['作品']], ['專輯', ['專輯']], ['其他', ['類型', '其他']]],
   };
   FIELDS.video = FIELDS.audio;
-  const EDIT_KEYS = ['answerTextBox', 'remind', 'review', 'shows', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
+  const EDIT_KEYS = ['tip', 'tips', 'answerTextBox', 'remind', 'review', 'shows', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover'];
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
 
   const ED = (window.ED = { $, esc, clone, store, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {}, recent: [] });
@@ -40,7 +40,7 @@
         if (!el.image) return;
         ED.items.push({ uid: el.id, src: 'bank', tab: 'image', key, id: el.id, element: true, raw: el, file: el.image,
           label: el.work || el.brand || el.item || el.place || '', people: (el.people || []).map((p) => p.name),
-          orig: { tags: el.tags || [], status: el.status || 'on', regions: ED.tidyRegions(el.regions), shows: el.shows || null, answerTextBox: el.answerTextBox || null } });
+          orig: { tags: el.tags || [], status: el.status || 'on', regions: ED.tidyRegions(el.regions), shows: el.shows || null, answerTextBox: el.answerTextBox || null, tips: el.tips || null } });
       });
     },
     addQuestions(key, list) {
@@ -48,7 +48,7 @@
         const b = blockOf(q.question), tab = q.type === 'fill' && !b.image ? 'text' : mediaTab(b);
         const a = typeof q.answer === 'boolean' ? (q.answer ? '對' : '錯') : textOf(q.answer);
         const it = { uid: q.id, src: 'bank', tab, key, id: q.id, raw: q, label: a || textOf(q.question).slice(0, 18), people: [],
-          file: b.image || b.audio || b.video || '', orig: { tags: q.tags || [], level: q.level || 1, status: q.status || 'on' } };
+          file: b.image || b.audio || b.video || '', orig: { tags: q.tags || [], level: q.level || 1, status: q.status || 'on', tip: q.tip || '' } };
         if (tab === 'text') {
           if (typeof q.question === 'string') it.orig.question = q.question;
           if (typeof q.answer === 'string' || typeof q.answer === 'boolean') it.orig.answer = q.answer;
@@ -211,6 +211,7 @@
       if (v == null || v === '' || (Array.isArray(v) && !v.length && !(k in it.orig))) return;
       if (k === 'effects' && Array.isArray(v)) { o[k] = v.slice(); return; }
       if (k === 'shows') { o[k] = JSON.parse(JSON.stringify(v)); return; }
+      if (k === 'tips') { const t = {}; Object.keys(v).forEach((a) => { if (v[a]) t[a] = v[a]; }); if (Object.keys(t).length) o[k] = t; return; }
       if (k === 'newTags') { const n = {}; Object.keys(v).sort().forEach((f) => { const t = v[f].filter((x) => (st.tags || []).includes(x)); if (t.length) n[f] = t; }); if (Object.keys(n).length) o[k] = n; return; }
       if (k === 'review') { const r = {}; Object.keys(v).forEach((p) => { if (v[p] && v[p].ok != null) r[p] = v[p]; }); if (Object.keys(r).length) o[k] = r; return; }
       if (k === 'wrong') { const w = v.map((x) => String(x).trim()).filter(Boolean); if (w.length || (it.orig.wrong || []).length) o[k] = w; return; }
@@ -222,7 +223,7 @@
   function diffOf(it, st) {
     const a = norm(it, st), b = norm(it, it.orig), d = {};
     Object.keys(a).forEach((k) => { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) d[k] = a[k]; });
-    const NULLABLE = ['shows', 'answerTextBox', 'effects', 'focusBox', 'workEffect', 'personEffect'];
+    const NULLABLE = ['tips', 'shows', 'answerTextBox', 'effects', 'focusBox', 'workEffect', 'personEffect'];
     Object.keys(b).forEach((k) => { if (!(k in a) && k !== 'newTags') d[k] = Array.isArray(b[k]) && !NULLABLE.includes(k) ? [] : null; });
     return d;
   }
@@ -294,13 +295,19 @@
         <label class="col"><span class="tip">補充說明（選填）</span><textarea id="f-note" rows="2">${esc(st.note)}</textarea></label>
         ${meta ? `<p class="tip">檔案：${esc(meta)}</p>` : ''}`;
     }
+    // 自訂提示：按「💡 提示」時先顯示這句（素材卡依提問方式各寫一句）
+    const tipHTML = it.element
+      ? `<div class="fld col"><b>自訂提示（選填）</b>${Object.keys(ASKS).filter((a) => ASKS[a].has(it.raw)).map((a) => `<label class="col"><span class="tip">${esc(a)}</span><input data-tipask="${esc(a)}" value="${esc((st.tips || {})[a] || '')}" placeholder="例如：日本動畫，主角是咒術師"></label>`).join('')}</div>`
+      : `<label class="col"><span class="tip">自訂提示（選填，按「💡 提示」時先顯示）</span><input id="f-tip" value="${esc(st.tip || '')}" placeholder="例如：2000 年的偶像劇主題曲"></label>`;
     return `<div class="fld"><b>難度</b>${ED.choiceHTML('level', LEVELS, st.level)}</div>
-      <div class="fld"><b>使用</b>${ED.choiceHTML('status', [['on', '使用中'], ['off', '暫停使用']], st.status === 'off' ? 'off' : 'on')}</div>`;
+      <div class="fld"><b>使用</b>${ED.choiceHTML('status', [['on', '使用中'], ['off', '暫停使用']], st.status === 'off' ? 'off' : 'on')}</div>${tipHTML}`;
   };
   ED.bindBasics = (root, st) => {
     const on = (id, ev, fn) => { const n = $(id, root); if (n) n.addEventListener(ev, fn); };
     on('#f-ans', 'input', (e) => { st.answer = e.target.value.trim(); ED.changed(); });
     on('#f-note', 'input', (e) => { st.note = e.target.value.trim(); ED.changed(); });
+    on('#f-tip', 'input', (e) => { st.tip = e.target.value.trim(); ED.changed(); });
+    root.querySelectorAll('[data-tipask]').forEach((n) => n.addEventListener('input', () => { st.tips = Object.assign({}, st.tips || {}, { [n.dataset.tipask]: n.value.trim() }); ED.changed(); }));
     const pick = (id, key, conv) => ED.bindChoice(root, id, (v) => { st[key] = conv(v); ED.changed(); $(`[data-choice="${id}"]`, root).querySelectorAll('button[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); });
     pick('level', 'level', Number); pick('status', 'status', String);
   };
