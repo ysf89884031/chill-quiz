@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.11.30-e10ea1';
+const VERSION = '2026.11.30-805d83';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -184,6 +184,7 @@ const ASSETS = [
   "assets/audio/ksong/s67-1.mp3",
   "assets/audio/ksong/s67-2.mp3",
   "assets/audio/ksong/s67-3.mp3",
+  "assets/audio/ksong/s67-4.mp3",
   "assets/audio/ksong/s68-1.mp3",
   "assets/audio/ksong/s68-2.mp3",
   "assets/audio/ksong/s68-3.mp3",
@@ -196,12 +197,15 @@ const ASSETS = [
   "assets/audio/ksong/s71-1.mp3",
   "assets/audio/ksong/s71-2.mp3",
   "assets/audio/ksong/s71-3.mp3",
+  "assets/audio/ksong/s71-4.mp3",
   "assets/audio/ksong/s72-1.mp3",
   "assets/audio/ksong/s72-2.mp3",
   "assets/audio/ksong/s72-3.mp3",
+  "assets/audio/ksong/s72-4.mp3",
   "assets/audio/ksong/s73-1.mp3",
   "assets/audio/ksong/s73-2.mp3",
   "assets/audio/ksong/s73-3.mp3",
+  "assets/audio/ksong/s73-4.mp3",
   "assets/audio/ksong/s74-1.mp3",
   "assets/audio/ksong/s74-2.mp3",
   "assets/audio/ksong/s74-3.mp3",
