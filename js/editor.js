@@ -64,7 +64,20 @@
   const load = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
   const getJSON = (u) => fetch(u, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
+  // 檢查編輯頁讀到的是不是最新版（sw.js 一定連網讀；version.js 可能來自舊快取）
+  async function checkFresh() {
+    try {
+      const sw = await (await fetch('sw.js', { cache: 'no-store' })).text(), vj = await (await fetch('js/version.js', { cache: 'no-store' })).text();
+      const a = (/VERSION = '([^']+)'/.exec(sw) || [])[1], b = (/"version": "([^"]+)"/.exec(vj) || [])[1];
+      if (a && b && a !== b) {
+        const n = document.createElement('div'); n.className = 'stale-bar';
+        n.innerHTML = '⚠ 編輯頁讀到的是舊版內容。請按 <b>Ctrl＋Shift＋R</b>（Mac：⌘＋Shift＋R）重新整理；或先打開問答首頁一次，再回來重新整理。';
+        document.body.prepend(n);
+      }
+    } catch (e) { /* 離線時略過 */ }
+  }
   ED.start = async () => {
+    checkFresh();
     try {
       const html = await (await fetch('index.html', { cache: 'no-store' })).text();
       const block = (html.match(/CONTENT:START[\s\S]*?CONTENT:END/) || [''])[0];

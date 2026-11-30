@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.11.30-bf3a5a';
+const VERSION = '2026.11.30-d13cc3';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -263,11 +263,25 @@ self.addEventListener('message', (e) => {
 });
 
 // 先用快取（離線、不受網速影響），快取沒有才連網
+// 例外：題庫編輯頁與它的預覽（editor.html、js/editor*.js、editor 開的頁面、?preview=）一律先連網讀最新版，離線才用快取
+const isEditorUrl = (u) => /\/editor\.html$|\/js\/editor[^/]*\.js$/.test(new URL(u).pathname) || /[?&]preview=/.test(u);
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  e.respondWith(caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((r) => {
-    if (r.ok && new URL(req.url).pathname.endsWith('/')) c.put(req, r.clone());
-    return r;
-  }).catch(() => (req.mode === 'navigate' ? c.match('index.html') : Response.error())))));
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE);
+    let fresh = isEditorUrl(req.url) || req.cache === 'no-store';
+    if (!fresh && e.clientId) { const cl = await self.clients.get(e.clientId); fresh = !!cl && isEditorUrl(cl.url); }
+    if (fresh) {
+      try { return await (req.mode === 'navigate' ? fetch(req) : fetch(req.url, { cache: 'no-store' })); }
+      catch (err) { return (await c.match(req, { ignoreSearch: true })) || (req.mode === 'navigate' ? c.match('index.html') : Response.error()); }
+    }
+    const hit = await c.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    try {
+      const r = await fetch(req);
+      if (r.ok && new URL(req.url).pathname.endsWith('/')) c.put(req, r.clone());
+      return r;
+    } catch (err) { return req.mode === 'navigate' ? c.match('index.html') : Response.error(); }
+  })());
 });
