@@ -334,7 +334,7 @@
       return `<h3>這是什麼（答案）</h3><input id="f-ans" placeholder="${esc(ph)}" value="${esc(st.answer)}">
         <label class="col"><span class="tip">補充說明（選填）</span><textarea id="f-note" rows="2">${esc(st.note)}</textarea></label>
         ${meta ? `<p class="tip">檔案：${esc(meta)}</p>` : ''}
-        ${it.done ? `<div class="fld"><b>熱門程度</b>${ED.choiceHTML('pop', [['熱門', '熱門'], ['冷門', '冷門']], st.pop || '熱門')}</div><p class="tip">難度會依熱門程度、段落和填空字數自動調整（冷門較難）。</p>` : ''}`;
+        ${it.done ? `<div class="fld"><b>熱門程度</b>${ED.choiceHTML('pop', [['熱門', '熱門'], ['普通', '普通'], ['冷門', '冷門']], st.pop || '熱門')}</div><p class="tip">難度會依熱門程度、段落和填空字數自動調整（冷門較難）。</p>` : ''}`;
     }
     // 自訂提示：按「💡 提示」時先顯示這句（素材卡依提問方式各寫一句）
     const tipHTML = it.element
@@ -407,7 +407,7 @@
 
   /* ---------- AI 補齊審核：橘色＝Claude 填寫，紅色＝待查證 ---------- */
   const RV_LABEL = (p) => p === 'answer' ? '答案（歌名／歌手）' : p === 'segments' ? '建議片段（請試聽確認）' : p === 'note' ? '補充說明' : p === 'workNote' ? '作品原文／別名' : p === 'quote.before' ? '台詞前一句' : p === 'quote.after' ? '台詞後一句'
-    : p === 'quote.original' ? '台詞原文' : p === 'quote.text' ? '台詞（畫面字幕）' : p === 'pop' ? '熱門程度（熱門／冷門，影響難度）' : p.startsWith('people.') ? `人物說明：${p.slice(7, -5)}` : p;
+    : p === 'quote.original' ? '台詞原文' : p === 'quote.text' ? '台詞（畫面字幕）' : p === 'pop' ? '熱門程度（熱門／普通／冷門，影響難度）' : p.startsWith('people.') ? `人物說明：${p.slice(7, -5)}` : p;
   ED.reviewPaths = (it) => (it.suggest || []).flatMap((x) => (x.path === 'tags' ? x.add.map((t) => 'tags:' + t) : [x.path]));
   ED.undecided = (it) => {
     if (!it.suggest) return 0;
