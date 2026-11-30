@@ -313,8 +313,10 @@
         }
         return null;
       }
-      // D
+      // D（空耳題：公布時播放答案的片段）
       el.querySelector('.flip').classList.toggle('flipped', revealed);
+      const ad = Q.blk(q.answer);
+      if (ad.audio && revealed && !first && prev < p.reveal) { if (!el._audio) el._audio = Q.audioFor(ad.audio); Q.playSeg(el._audio, ad.start, ad.end); }
       return revealed && n !== prev && (first || prev < 1) ? 'reveal' : null;
     },
     answer(q) { return Q.blkText(q.answer); },
@@ -333,6 +335,7 @@
     replay(el, q) {
       const t = this.template(q);
       if (t === 'G') playAudio(el, q);
+      if (t === 'D' && el._audio && el.classList.contains('revealed')) { const ad = Q.blk(q.answer); Q.playSeg(el._audio, ad.start, ad.end); }
       if (t === 'J') playJ(el, q, el.classList.contains('revealed'));
       if (t === 'H') { const seg = el.classList.contains('revealed') && answerSeg(q) ? answerSeg(q) : Q.blk(q.question); playVideo(el, seg); }
     }
