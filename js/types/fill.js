@@ -77,21 +77,15 @@
         ${q.note ? `<p class="q-note center">${esc(q.note)}</p>` : ''}`;
       el._fx = fxOf(q, ctx);
       if (!q.image) { el.innerHTML = text; return; }
-      // 有圖片：圖片放到最大，空格字卡疊在圖上（有「字幕」範圍時蓋在字幕的位置，沒有就放在圖片下方）
-      el.innerHTML = `<div class="f-stage"><div class="f-frame">${Q.figHTML(q.image, q.regions, { mosaic: el._fx === 'mosaic' })}<div class="f-card">${text}</div></div></div>`;
-      const sub = (q.regions || []).find((r) => r.kind === '字幕');
-      const card = el.querySelector('.f-card');
-      if (sub) {
-        const [x, y, w, h] = sub.box, cw = Math.min(96, Math.max(w + 6, 70));
-        const left = Math.min(98 - cw, Math.max(2, x + w / 2 - cw / 2));
-        Object.assign(card.style, { left: left + '%', width: cw + '%', bottom: Math.max(2, 100 - (y + h) - 1) + '%' });
-      }
+      // 有圖片：圖在上、空格字卡在下（不重疊）；圖片依扣掉字卡後的空間放到最大，字卡和圖一樣寬
+      el.innerHTML = `<div class="f-stage"><div class="f-frame">${Q.figHTML(q.image, q.regions, { mosaic: el._fx === 'mosaic' })}</div><div class="f-card">${text}</div></div>`;
       const im = new Image();
       im.onload = () => {
-        const st = el.querySelector('.f-stage'), fr = el.querySelector('.f-frame'); if (!st || !fr) return;
-        const r = im.naturalWidth / im.naturalHeight, W = st.clientWidth, H = st.clientHeight;
+        const st = el.querySelector('.f-stage'), fr = el.querySelector('.f-frame'), card = el.querySelector('.f-card'); if (!st || !fr) return;
+        const r = im.naturalWidth / im.naturalHeight, W = st.clientWidth, H = st.clientHeight - card.offsetHeight - 16;
         let w = W, hh = W / r; if (hh > H) { hh = H; w = H * r; }
         fr.style.width = Math.round(w) + 'px'; fr.style.height = Math.round(hh) + 'px';
+        card.style.width = Math.max(Math.round(w), Math.min(W, 1100)) + 'px';
         Q.figMount(el.querySelector('.fig'), () => imgFx(el, q, el.classList.contains('revealed')));
       };
       im.src = Q.url(q.image);
