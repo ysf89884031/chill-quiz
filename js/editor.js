@@ -78,16 +78,18 @@
       const name = f.file.split('/').pop(), done = songs[f.file];
       const orig = Object.assign({ answer: '', note: '', tags: [] }, f.type === 'image' ? { regions: [], focusBox: null } : { segments: [] }, f.type === 'video' ? { cover: null } : {});
       if (done) Object.assign(orig, { answer: done.answer || '', tags: (done.tags || []).slice(), segments: JSON.parse(JSON.stringify(done.segments || [])) });
-      ED.items.unshift({ uid: 'inbox:' + f.file, src: 'inbox', tab: f.type, key: '', id: '', file: f.file, info: f, done: done ? done.questions || [] : null, label: name.replace(/\.[^.]+$/, ''), people: [], orig });
+      ED.items.unshift({ uid: 'inbox:' + f.file, src: 'inbox', tab: f.type, key: '', id: '', file: f.file, info: f, done: done ? done.questions || [] : null, doneAt: done && done.updated ? Date.parse(done.updated) : 0, label: name.replace(/\.[^.]+$/, ''), people: [], orig });
     });
     // AI 補齊的建議（bank/suggest.json），等使用者審核
     ED.reminders = (((await getJSON('bank/reminders.json')) || {}).items) || [];
     const sg = ((await getJSON('bank/suggest.json')) || {}).items || {};
     ED.items.forEach((it) => { const x = it.src === 'inbox' ? sg[it.file] : sg[it.id]; if (x) it.suggest = x; });
     // 草稿：已經套用到題庫的修改、已經不存在的建議自動清掉
-    const saved = store.get(K.draft, {});
+    const saved = store.get(K.draft, {}), dtime = store.get(DRAFT_T, {});
     for (const k in saved) {
       const it = ED.items.find((x) => x.uid === k); if (!it) continue;
+      // 已出題的歌：Claude 更新題庫之後，比它舊的暫存就清掉（避免舊內容一直被重複貼回）
+      if (it.doneAt && !((dtime[k] || 0) > it.doneAt)) continue;
       const d = saved[k];
       if (d.review) { const keep = new Set(ED.reviewPaths(it)); Object.keys(d.review).forEach((p) => { if (!keep.has(p)) delete d.review[p]; }); }
       if (Object.keys(diffOf(it, Object.assign(clone(it.orig), d))).length) ED.draft[k] = d;
@@ -203,6 +205,7 @@
     });
     return o;
   };
+  const DRAFT_T = 'chill-editor-draft-time';
   function diffOf(it, st) {
     const a = norm(it, st), b = norm(it, it.orig), d = {};
     Object.keys(a).forEach((k) => { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) d[k] = a[k]; });
@@ -215,6 +218,7 @@
   const commit = (it, st) => {
     const d = diffOf(it, st);
     if (Object.keys(d).length) ED.draft[it.uid] = d; else delete ED.draft[it.uid];
+    const dt = store.get(DRAFT_T, {}); dt[it.uid] = Date.now(); store.set(DRAFT_T, dt);
     saveDraft(); renderList(); renderTabs();
   };
   ED.toggleStatus = (it) => {
