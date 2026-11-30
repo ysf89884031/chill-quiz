@@ -76,6 +76,15 @@
     fr.style.width = sz[0] + 'px'; fr.style.height = sz[1] + 'px';
     if (el._rev) setTimeout(() => fitText(el.querySelector('.e-banner.in-box')), animate ? 750 : 0);
   }
+  // 不透明部分的平均亮度偏暗 → 深色標誌
+  function darkLogo(im) {
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d');
+      g.drawImage(im, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; let sum = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 160) { sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; n++; }
+      return n > 0 && sum / n < 90;
+    } catch (e) { return false; }
+  }
   function hasAlpha(im) {
     try {
       const c = document.createElement('canvas'); c.width = 16; c.height = 16;
@@ -199,13 +208,23 @@
         el._eff = eff; el._ctx = ctx;
         const m = /^(.+?)\s+([A-Za-z0-9].*)$/.exec(a.text || '') || [null, a.text || '', ''];
         el.innerHTML = `
-          <div class="br">
-            <div class="br-logo"><div class="e-stage"><div class="e-frame fx-${eff} plate">${Q.figHTML(b.image, q.regions, { mosaic: eff.includes('mosaic'), cls: eff === 'silhouette' ? 'fx-sil' : '' })}</div></div></div>
+          <div class="br${(q.bleed || []).length ? ' bleed' : ''}">
+            <div class="br-light"></div><div class="br-ped"></div><div class="br-side"></div>
             <div class="br-q"><p class="kicker-chip">${esc(q.ask || '猜品牌')}</p><h2>${words(b.text || '')}</h2></div>
             <div class="br-ans"><small>答案</small><b>${words(m[1])}</b>${m[2] ? `<b class="en">${esc(m[2])}</b>` : ''}${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+            <div class="br-logo"><div class="e-stage"><div class="e-frame fx-${eff}">${Q.figHTML(b.image, q.regions, { mosaic: eff.includes('mosaic'), cls: eff === 'silhouette' ? 'fx-sil' : '' })}</div></div></div>
             ${a.image ? `<div class="br-prod${(q.bleed || []).map((x) => ' bl-' + x).join('')}"><img src="${esc(Q.url(a.image))}" alt="" draggable="false"></div>` : ''}
           </div>`;
         if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id);
+        // 深色標誌（例如香奈兒）在深色背景上加白色外光
+        ratioOf(b.image).then((im) => { const br = el.querySelector('.br'); if (br && im && darkLogo(im)) br.classList.add('dark'); });
+        // 從右側進入的產品要佔滿整個畫面高度：記下展示區到畫面上下緣的距離
+        requestAnimationFrame(() => {
+          const br = el.querySelector('.br'), stage = document.getElementById('stage'); if (!br || !stage) return;
+          const sr = stage.getBoundingClientRect(), r = br.getBoundingClientRect(), k = sr.height / 1080 || 1;
+          br.style.setProperty('--br-top', Math.round((r.top - sr.top) / k) + 'px');
+          br.style.setProperty('--br-bot', Math.round((sr.bottom - r.bottom) / k) + 'px');
+        });
         fitE(el, b.image, null, null, null, () => Q.figMount(el.querySelector('.fig'), () => viewE(el, q, el._n || 0, false)), false);
         return;
       }
