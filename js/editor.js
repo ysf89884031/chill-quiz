@@ -109,6 +109,7 @@
       // 已出題的歌：Claude 更新題庫之後，比它舊的暫存就清掉（避免舊內容一直被重複貼回）
       if (it.doneAt && !((dtime[k] || 0) > it.doneAt)) continue;
       const d = saved[k];
+      if (sameAsBank(it, d)) continue; // 和題庫內容一樣（例如歌詞填空的歌詞、暫停點）就不算修改
       if (d.review) { const keep = new Set(ED.reviewPaths(it)); Object.keys(d.review).forEach((p) => { if (!keep.has(p)) delete d.review[p]; }); }
       if (Object.keys(diffOf(it, Object.assign(clone(it.orig), d))).length) ED.draft[k] = d;
     }
@@ -235,6 +236,18 @@
     return o;
   };
   const DRAFT_T = 'chill-editor-draft-time';
+  // 聲音題的暫存：片段的時間、玩法、段落、難度、歌詞、暫停點都和題庫一樣時，視為沒有修改
+  function sameAsBank(it, d) {
+    if (it.src !== 'bank' || it.tab !== 'audio' || !d || !Array.isArray(d.segments) || d.segments.length !== 1) return false;
+    if (Object.keys(d).some((k) => !['segments', 'review'].includes(k))) return false;
+    const q = it.raw, b = blockOf(q.question), a = blockOf(q.answer), g = d.segments[0];
+    const src = b.audio ? b : a, br = (t) => String(t || '').replace(/\[/g, '［').replace(/\]/g, '］');
+    const part = q.part || ((q.note || '').match(/前奏|副歌|中間/) || [''])[0];
+    const same = (x, y) => Math.abs((+x || 0) - (+y || 0)) < 0.05;
+    return same(g.start, src.start) && same(g.end, src.end) && (!g.play || g.play === q.play || (g.play === '空耳（答案播放）' && q.play === '空耳猜歌'))
+      && (g.lyrics == null || br(g.lyrics) === br(q.lyrics)) && (g.pause == null || same(g.pause, q.pause))
+      && (g.part == null || g.part === part) && (g.level == null || g.level === q.level);
+  }
   function diffOf(it, st) {
     const a = norm(it, st), b = norm(it, it.orig), d = {};
     Object.keys(a).forEach((k) => { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) d[k] = a[k]; });

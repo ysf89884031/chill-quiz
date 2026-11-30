@@ -357,7 +357,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ctx { margin: 0; text-align: center; font-size: calc(36px * var(--fs)); color: var(--t-muted); font-weight: 700; }
 .lyric .count { font-size: .5em; color: var(--t-muted); margin-left: .4em; font-weight: 700; white-space: nowrap; }
 .revealed .lyric .count { opacity: .6; }
-.blank .ch.hint { opacity: 1; transform: none; color: var(--t-accent); }
+.blank .ch.hint, .blank .ch.pre { opacity: 1; transform: none; color: var(--t-accent); }
 .long .lyric { font-size: calc(40px * var(--fs)); line-height: 1.7; }
 .kicker-chip small { color: var(--t-muted); font-weight: 700; margin-left: 4px; }
 

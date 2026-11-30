@@ -76,9 +76,12 @@
         ${q.after ? `<p class="ctx">${esc(q.after)}</p>` : ''}
         ${q.note ? `<p class="q-note center">${esc(q.note)}</p>` : ''}`;
       el._fx = fxOf(q, ctx);
-      if (!q.image) { el.innerHTML = text; return; }
+      // 猜台詞：整句台詞的前 2 個字一開始就顯示（台詞 6 個字以上才給）
+      const pre = (root) => { if (q.mode !== 'all' || n < 6) return; [...root.querySelectorAll('.blank .ch')].slice(0, 2).forEach((c) => c.classList.add('pre')); };
+      if (!q.image) { el.innerHTML = text; pre(el); return; }
       // 有圖片：圖在上、空格字卡在下（不重疊）；圖片依扣掉字卡後的空間放到最大，字卡和圖一樣寬
       el.innerHTML = `<div class="f-stage"><div class="f-frame">${Q.figHTML(q.image, q.regions, { mosaic: el._fx === 'mosaic' })}</div><div class="f-card">${text}</div></div>`;
+      pre(el);
       const im = new Image();
       im.onload = () => {
         const st = el.querySelector('.f-stage'), fr = el.querySelector('.f-frame'), card = el.querySelector('.f-card'); if (!st || !fr) return;
