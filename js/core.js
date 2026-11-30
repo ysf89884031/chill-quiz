@@ -81,9 +81,13 @@
     out.forEach((q) => { const t = (el.tips || {})[q.play]; if (t) q.tip = t; Object.keys(q).forEach((k) => { if (q[k] == null) delete q[k]; }); });
     return out;
   };
+  // 題組依標籤歸類：素材卡的猜人物題一律歸到「我是誰」（tools/build.py 的 ROUTE 要同步）
+  Q.ROUTE = { 猜人物: 'who' };
   Q.addElements = (key, list) => {
     (Q.elements[key] = Q.elements[key] || []).push(...list);
-    Q.addQuestions(key, list.flatMap(Q.expandElement));
+    const qs = list.flatMap(Q.expandElement), dest = (q) => (Q.ROUTE[q.play] && Q.ROUTE[q.play] !== key ? Q.ROUTE[q.play] : key), by = {};
+    qs.forEach((q) => (by[dest(q)] = by[dest(q)] || []).push(dest(q) === key ? q : Object.assign({ from: key }, q)));
+    Object.keys(by).forEach((k) => Q.addQuestions(k, by[k]));
   };
 
   Q.themeList = () => Object.values(Q.themes).filter((t) => !t.virtual && !t.topic).sort((a, b) => (a.order || 99) - (b.order || 99));

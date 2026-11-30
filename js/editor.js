@@ -12,14 +12,16 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   };
-  const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', url: 'chill-claude-url', saved: 'chill-editor-saved-at', rem: 'chill-editor-remind', groups: 'chill-editor-groups', sec: 'chill-editor-sections' };
+  const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', url: 'chill-claude-url', saved: 'chill-editor-saved-at', rem: 'chill-editor-remind', groups: 'chill-editor-groups', sec: 'chill-editor-sections', by: 'chill-editor-classby' };
+  // 題組說明（左欄「題組」分類時顯示）
+  const THEME_NOTE = { who: '猜人物', pic: '看圖回答問題', brand: '猜品牌' };
 
   const TABS = [['text', '文字'], ['image', '圖片'], ['audio', '聲音'], ['video', '影片']];
   // 標籤欄位：[欄位名稱, 對應 tags.json 的分組]；不屬於任何欄位的標籤放在最後一欄「其他」
   const FIELDS = {
-    text: [['知識主題', ['知識主題']], ['對象', ['對象']], ['場合', ['場合']], ['其他', ['類型', '其他']]],
-    image: [['作品', ['作品']], ['人物', ['人物／角色']], ['品牌', ['品牌']], ['年代', ['年代']], ['語言／地區', ['語言／地區']], ['其他', ['類型', '知識主題', '其他']]],
-    audio: [['年代', ['年代']], ['語言', ['語言／地區']], ['歌手', ['人物／角色']], ['作品', ['作品']], ['專輯', ['專輯']], ['其他', ['類型', '其他']]],
+    text: [['知識主題', ['知識主題']], ['活動', ['活動']], ['類型', ['類型']]],
+    image: [['作品', ['作品']], ['人物', ['人物']], ['品牌', ['品牌']], ['場景', ['場景']], ['招式', ['招式']], ['年代', ['年代']], ['語言／地區', ['語言／地區']], ['類型', ['類型', '知識主題', '活動']]],
+    audio: [['歌手', ['人物']], ['作品', ['作品']], ['年代', ['年代']], ['語言', ['語言／地區']], ['類型', ['類型', '活動']]],
   };
   FIELDS.video = FIELDS.audio;
   // 素材卡的答案資料（作品、人物、台詞、品牌…）
@@ -143,6 +145,19 @@
   });
   // 題號 → 所屬的已出題歌曲
   ED.songOf = () => { const m = {}; ED.items.forEach((it) => (it.done || []).forEach((id) => { m[id] = it; })); return m; };
+  const ROUTE = { 猜人物: 'who' }; // 和 js/core.js 的 Q.ROUTE 相同
+  const classBy = () => { const v = (store.get(K.by, {}) || {})[ED.tab]; return v && (v === '題組' || (FIELDS[ED.tab] || []).some((f) => f[0] === v)) ? v : '題組'; };
+  // 左欄上方：分類方式（題組／標籤類別）與標籤搜尋
+  function renderLbar() {
+    const by = classBy(), opts = ['題組'].concat((FIELDS[ED.tab] || []).map((f) => f[0]));
+    const bar = $('#lbar'), had = bar.dataset.tab === ED.tab && bar.dataset.by === by;
+    if (had) return;
+    bar.dataset.tab = ED.tab; bar.dataset.by = by;
+    bar.innerHTML = `<div class="choice" data-choice="classby">${opts.map((o) => `<button type="button" class="${o === by ? 'on' : ''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+      ${by === '題組' ? '' : `<input id="tagq" placeholder="搜尋標籤，例如 #周" value="${esc(ED.tagQ || '')}">`}`;
+    ED.bindChoice(bar, 'classby', (v) => { const m = store.get(K.by, {}) || {}; m[ED.tab] = v; store.set(K.by, m); ED.tagQ = ''; renderList(); });
+    const qi = $('#tagq', bar); if (qi) qi.addEventListener('input', () => { ED.tagQ = qi.value; renderList(); });
+  }
   function renderList() {
     const list = ED.items.filter((x) => x.tab === ED.tab);
     // 已出題的歌：每首只列一筆，它的題目收在歌底下（選到這首歌或它的題目時才展開）
@@ -166,6 +181,8 @@
       return `<button type="button" class="item gh${open ? ' open' : ''}" data-g="${esc(gid)}"><b>${open ? '▾' : '▸'}</b><span>${esc(g.subject)}</span><small>${g.list.length} 題</small></button>` + (open ? g.list.map((it) => row(it, true)).join('') : '');
     };
     const order = Object.keys(groups).sort((a, b) => ((ED.themes[a] || {}).order || 99) - ((ED.themes[b] || {}).order || 99));
+    renderLbar();
+    const by = classBy();
     // 分區：標題可收合，旁邊顯示數量；目前打開的題目所在的分區自動展開
     const secs = store.get(K.sec, {});
     const sec = (id, name, n, body, cls, def, has, sub) => {
@@ -173,6 +190,22 @@
       return `<button type="button" class="sec-h ${cls || ''}" data-sec="${esc(id)}"><span class="ar">${open ? '▾' : '▸'}</span><span class="nm">${esc(name)}</span><span class="cnt">${n}${sub ? ' ' + esc(sub) : ''}</span></button>` + (open ? body() : '');
     };
     const curIn = (arr) => arr.includes(ED.cur);
+    if (by !== '題組') { // 標籤分類：依選的類別把題目分到每個標籤底下，最後列出沒有這類標籤的題目
+      const fld = (FIELDS[ED.tab] || []).find((f) => f[0] === by), gs = fld ? fld[1] : [], last = fld === (FIELDS[ED.tab] || []).slice(-1)[0];
+      const inCat = (t) => gs.some((g) => (ED.tags.groups[g] || []).includes(t)) || (last && !ED.tagGroupOf(t));
+      const pool = list.filter((x) => x.src === 'bank' ? !songOf[x.id] : x.done), byTag = {}, none = [];
+      const q = (ED.tagQ || '').replace(/^#/, '').trim();
+      pool.forEach((it) => { const ts = (ED.stateOf(it).tags || []).filter(inCat); if (!ts.length) none.push(it); ts.forEach((t) => (byTag[t] = byTag[t] || []).push(it)); });
+      const tags = Object.keys(byTag).filter((t) => !q || t.includes(q)).sort((a, b) => byTag[b].length - byTag[a].length || a.localeCompare(b, 'zh-Hant'));
+      $('#list').innerHTML = `<p class="tip lsum">${esc(by)}：${tags.length} 個標籤・${pool.length} 項${q ? `（搜尋「${esc(q)}」）` : ''}</p>` +
+        tags.map((t) => sec(ED.tab + ':tag:' + t, t + (ED.tagGroupOf(t) ? '' : '（新）'), byTag[t].length, () => byTag[t].map((it) => row(it)).join(''), '', false, curIn(byTag[t]))).join('') +
+        (q ? '' : sec(ED.tab + ':none:' + by, `⚠ 沒有「${by}」標籤`, none.length, () => none.map((it) => row(it)).join('') || '<p class="empty">全部都有標</p>', 'new', true, curIn(none))) +
+        (tags.length || none.length ? '' : '<p class="empty">沒有符合的標籤</p>');
+      store.set(K.sec, secs); return;
+    }
+    // 題組：被歸到別的題組的素材卡（例如看圖說故事的猜人物→我是誰）在題組名稱旁註明
+    const routed = (k) => ED.items.filter((x) => x.element && x.key !== k && x.tab === ED.tab && Object.keys(ROUTE).some((p) => ROUTE[p] === k) && (x.raw.people || []).length).length;
+    const themeName = (k) => ((ED.themes[k] || {}).name || k) + (THEME_NOTE[k] ? `｜${THEME_NOTE[k]}` : '') + (routed(k) ? `（＋其他題組 ${routed(k)} 張）` : '');
     $('#list').innerHTML = (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => rc.map((it) => row(it)).join(''), 'upd', true, false) : '') +
       (nw.length ? sec(ED.tab + ':new', '新上傳', nw.length, () => nw.map((it) => row(it)).join(''), 'new', true, curIn(nw)) : '') +
       (songs.length ? sec(ED.tab + ':songs', '歌曲（已出題）', songs.length, () => songs.map((it) => {
@@ -180,7 +213,7 @@
         const open = ED.cur === it || qs.includes(ED.cur);
         return row(it) + (open ? qs.map((q) => row(q, true)).join('') : '');
       }).join(''), '', false, curIn(songs) || songs.some((x) => (x.done || []).includes(ED.cur && ED.cur.id)), '首') : '') +
-      order.map((k) => sec(ED.tab + ':' + k, (ED.themes[k] || {}).name || k, groups[k].length, () => bySubject(groups[k]).map((x) => (x.list ? grp(k, x) : row(x))).join(''), '', false, curIn(groups[k]), '題')).join('') +
+      order.map((k) => sec(ED.tab + ':' + k, themeName(k), groups[k].length, () => bySubject(groups[k]).map((x) => (x.list ? grp(k, x) : row(x))).join(''), '', false, curIn(groups[k]), '題')).join('') +
       (list.length ? '' : '<p class="empty">目前沒有內容</p>');
     store.set(K.sec, secs);
   }
@@ -469,7 +502,7 @@
     const setTag = (t, ok) => {
       st.tags = (st.tags || []).filter((x) => x !== t); st.newTags = st.newTags || {};
       for (const f in st.newTags) st.newTags[f] = st.newTags[f].filter((x) => x !== t);
-      if (ok) { st.tags.push(t); if (!ED.allTags().has(t)) { const f = /年代$/.test(t) ? '年代' : '其他'; st.newTags[f] = (st.newTags[f] || []).concat(t); } }
+      if (ok) { st.tags.push(t); if (!ED.allTags().has(t)) { const f = /年代$/.test(t) ? '年代' : '類型'; st.newTags[f] = (st.newTags[f] || []).concat(t); } }
     };
     const decide = (p, ok) => {
       const sg = it.suggest.find((x) => x.path === p) || {};

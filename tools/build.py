@@ -410,7 +410,14 @@ def load_all():
                 errors.append(f'{where}：status 只能是 "on" 或 "off"')
             if t in CHECKERS:
                 CHECKERS[t](where, q)
-        banks[key] = qs
+        if is_el and not sample:
+            # 題組依標籤歸類：素材卡的猜人物題一律歸到「我是誰」（和 js/core.js 的 Q.ROUTE 相同）
+            for q in qs:
+                dest = ROUTE.get(q.get('play')) if key != ROUTE.get(q.get('play')) else None
+                if dest:
+                    banks.setdefault(dest, []).append(q)
+            qs = [q for q in qs if not (ROUTE.get(q.get('play')) and ROUTE.get(q.get('play')) != key)]
+        banks.setdefault(key, []).extend(qs)
     return themes, banks
 
 
@@ -495,7 +502,8 @@ def asset_list():
     return sorted(set(files))
 
 
-TOPIC_GROUPS = ('人物／角色', '作品')   # 這兩組標籤可以當專題
+ROUTE = {'猜人物': 'who'}   # 題組歸類：這些玩法的素材卡題目歸到指定題組
+TOPIC_GROUPS = ('人物', '作品')   # 這兩組標籤可以當專題
 TOPIC_MIN = 3                           # 至少要有幾首歌／幾張素材卡（同一個 group 算一個）
 
 

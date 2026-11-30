@@ -1029,8 +1029,10 @@
     const put = (o, x, keys) => keys.forEach((k) => { if (!(k in x)) return; if (x[k] == null) delete o[k]; else o[k] = x[k]; });
     for (const key in Q.elements) Q.elements[key].forEach((el) => {
       const x = d[el.id]; if (!x) return;
-      put(el, x, ['regions', 'shows', 'answerTextBox', 'status', 'tips']);
-      Q.bank[key] = Q.bank[key].filter((q) => q.element !== el.id).concat(Q.expandElement(el).map((q) => Object.assign({ level: 1, status: 'on' }, q)));
+      put(el, x, ['regions', 'shows', 'answerTextBox', 'status', 'tips', 'work', 'workNote', 'people', 'quote', 'brand', 'brandAsk', 'brandNote', 'move', 'item', 'place']);
+      Object.keys(Q.bank).forEach((k) => { Q.bank[k] = Q.bank[k].filter((q) => q.element !== el.id); });
+      // 重新展開，並照題組歸類（猜人物→我是誰）放回
+      Q.expandElement(el).forEach((q) => { const k = Q.ROUTE[q.play] && Q.ROUTE[q.play] !== key ? Q.ROUTE[q.play] : key; (Q.bank[k] = Q.bank[k] || []).push(Object.assign({ level: 1, status: 'on' }, q)); });
     });
     for (const key in Q.bank) Q.bank[key].forEach((q) => { const x = d[q.id]; if (x && !q.element) put(q, x, ['regions', 'focusBox', 'answerTextBox', 'effects', 'effect', 'hints', 'level', 'question', 'answer', 'wrong', 'note', 'tip']); });
   }
