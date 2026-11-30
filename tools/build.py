@@ -227,7 +227,8 @@ def expand_element(el):
     if '猜人物' in asks:
         for i, pp in enumerate(el.get('people', [])):
             ask = pp.get('ask') or (f"畫面{pp['pos']}的角色是誰？" if pp.get('pos') else '這個角色是誰？')
-            opn(f'person{i + 1}', '猜人物', ask, pp.get('name', ''), note=join(work, pp.get('note')), focusBox=box_of(pp.get('region') or pp.get('name')) or subject)
+            opn(f'person{i + 1}', '猜人物', ask, pp.get('name', ''), note=join(work, pp.get('note')), focusBox=box_of(pp.get('region') or pp.get('name')) or subject,
+                **({'fxAsk': {'zoom': '這個角色是誰？', 'pan': '這個角色是誰？', 'rotate': f"畫面轉正後，{pp['pos']}的角色是誰？"}} if pp.get('pos') and not pp.get('ask') else {}))
     if '猜台詞' in asks:
         qt = el['quote']
         effects = ['mask' if e == 'tiles' else e for e in fx('猜台詞')]

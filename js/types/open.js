@@ -212,18 +212,20 @@
       if (t === 'E') {
         const eff = effectOf(q, ctx), swap = a.image && a.image !== b.image;
         el._eff = eff; el._ctx = ctx;
+        // 依展示方式換題目文字（例如放大時只看得到一個角色，就不說「左邊」）
+        const qText = (q.fxAsk && q.fxAsk[eff.includes('rotate') ? 'rotate' : eff]) || b.text || '';
         // 文字區：圖上留白的地方。題目圖有文字區 → 題目寫在圖上；答案寫在答案圖的 answerTextBox（沒有換圖時用題目圖的文字區）
         // 鏡頭會放大移動時，題目字留在圖片上方（字不跟著鏡頭跑）
         const tbox = ['zoom', 'pan'].includes(eff) ? null : ((q.regions || []).find((r) => r.kind === '文字區') || {}).box;
         const abox = swap ? q.answerTextBox : ((q.regions || []).find((r) => r.kind === '文字區') || {}).box;
         const pos = (bx) => `left:${bx[0]}%;top:${bx[1]}%;width:${bx[2]}%;height:${bx[3]}%`;
         el.innerHTML = `
-          ${tbox ? '' : `<h2 class="q-text sm center e-q">${esc(b.text || '')}</h2>`}
+          ${tbox ? '' : `<h2 class="q-text sm center e-q">${esc(qText)}</h2>`}
           <div class="e-stage">
             <div class="e-frame fx-${eff}${q.plate ? ' plate' : ''}${q.feather ? ' feather' : ''}">
               ${Q.figHTML(b.image, q.regions, { mosaic: eff.includes('mosaic'), cls: eff === 'silhouette' ? 'fx-sil' : '' })}
               ${swap ? `<img class="e-ans" src="${esc(Q.url(a.image))}" alt="" draggable="false">` : ''}
-              ${tbox ? `<div class="e-qbox" style="${pos(tbox)}"><b>${words(b.text)}</b></div>` : ''}
+              ${tbox ? `<div class="e-qbox" style="${pos(tbox)}"><b>${words(qText)}</b></div>` : ''}
               <div class="e-banner${abox ? ' in-box' : ''}${(a.text || '').length > 16 ? ' long' : ''}"${abox ? ` style="${pos(abox)}"` : ''}><small>答案</small><b>${words(a.text)}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
             </div>
           </div>`;

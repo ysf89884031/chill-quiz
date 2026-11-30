@@ -58,9 +58,11 @@
       out.push(Object.assign(base(suffix, ask), { type: 'open', question: img(text), answer, effects }, extra));
     };
     const asks = Q.asksOf(el);
+    // 有位置（左邊、右邊…）的角色：放大拉遠、滑動時畫面只看得到這個角色，不提位置；轉向時說「轉正後」
+    const posAsk = (p) => (!p.ask && p.pos ? { fxAsk: { zoom: '這個角色是誰？', pan: '這個角色是誰？', rotate: `畫面轉正後，${p.pos}的角色是誰？` } } : {});
     if (asks.includes('猜作品')) open('work', '猜作品', '這是哪部作品？', el.work, { note: el.workNote || '', focusBox: subject });
     if (asks.includes('猜人物')) (el.people || []).forEach((p, i) => {
-      open('person' + (i + 1), '猜人物', p.ask || (p.pos ? `畫面${p.pos}的角色是誰？` : '這個角色是誰？'), p.name, { note: join(work, p.note), focusBox: boxOf(p.region || p.name) || subject });
+      open('person' + (i + 1), '猜人物', p.ask || (p.pos ? `畫面${p.pos}的角色是誰？` : '這個角色是誰？'), p.name, Object.assign({ note: join(work, p.note), focusBox: boxOf(p.region || p.name) || subject }, posAsk(p)));
     });
     if (asks.includes('猜台詞')) {
       const qt = el.quote, effects = fx('猜台詞').map((e) => (e === 'tiles' ? 'mask' : e));
