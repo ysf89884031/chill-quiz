@@ -65,6 +65,16 @@ body[data-screen="q"] .view { flex: 0 0 auto; overflow: visible; }
 .card.held { background: var(--bad); border-color: var(--bad); color: #2A0710; }
 .card.mat { border-color: var(--warn); }
 .card.mat.on { background: color-mix(in srgb, var(--warn) 24%, var(--panel)); color: var(--warn); }
+/* 系列專題的背景音樂卡（題目自己的 🎵 播放卡是冰藍色、這張是紫色整排）：左邊點一下開／關，右邊大／小 */
+.bgm-wrap { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 6px; border-radius: 20px; border: 2px dashed var(--line); background: color-mix(in srgb, var(--acc) 6%, var(--bg)); }
+.bgm-wrap.on { border-style: solid; border-color: var(--acc); }
+.card.bgm { min-height: 62px; border-color: var(--line); color: var(--muted); background: var(--panel); }
+.bgm-wrap.on .card.bgm { border-color: var(--acc); color: var(--text); background: color-mix(in srgb, var(--acc) 20%, var(--panel)); }
+.card.bgm > b { font-size: 19px; }
+.card.bgm > small { font-size: 13px; }
+.bgm-vol { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.bgm-vol button { min-width: 58px; min-height: 62px; padding: 4px 8px; font-size: 20px; font-weight: 900; border-radius: 14px; color: var(--muted); }
+.bgm-vol button.on { background: var(--acc); border-color: var(--acc); color: #1A1440; }
 .card.step { border-color: var(--acc); color: var(--text); background: color-mix(in srgb, var(--acc) 18%, var(--panel)); }
 .card.step small { color: var(--acc); }
 .card-wrap { position: relative; display: grid; }

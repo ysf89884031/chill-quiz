@@ -24,7 +24,17 @@ QUIZ.addQuestions("sample", /*BANK*/[
   {"id": "sample-021", "set": "sample-set", "setIndex": 2, "type": "choice", "level": 2, "domain": "音樂運動", "play": "知識問答", "tags": ["#童謠"], "question": "這段旋律最早來自哪一國的民謠？", "answer": "法國", "wrong": ["德國", "英國", "義大利"], "note": "法國民謠〈媽媽，我要告訴你〉"},
   {"id": "sample-022", "set": "sample-set", "setIndex": 3, "type": "truefalse", "level": 2, "domain": "音樂運動", "play": "是非快問", "tags": ["#童謠"], "question": "莫札特曾用這段旋律寫過一組鋼琴變奏曲。", "answer": true, "note": "〈小星星變奏曲〉K.265"},
   {"id": "sample-023", "set": "sample-set", "setIndex": 4, "type": "fill", "level": 1, "domain": "音樂運動", "play": "歌詞填空", "tags": ["#童謠"], "title": "〈小星星〉", "question": "一閃一閃{亮晶晶}\n滿天都是小星星"},
-  {"id": "sample-024", "set": "sample-set", "setIndex": 5, "type": "choice", "level": 3, "domain": "音樂運動", "play": "知識問答", "tags": ["#童謠"], "question": "下列哪一首歌，和這首用的是同一段旋律？", "answer": "ABC 字母歌", "wrong": ["生日快樂", "兩隻老虎", "倫敦鐵橋垮下來"], "note": "英文的〈ABC 字母歌〉也是這段旋律"}
+  {"id": "sample-024", "set": "sample-set", "setIndex": 5, "type": "choice", "level": 3, "domain": "音樂運動", "play": "知識問答", "tags": ["#童謠"], "question": "下列哪一首歌，和這首用的是同一段旋律？", "answer": "ABC 字母歌", "wrong": ["生日快樂", "兩隻老虎", "倫敦鐵橋垮下來"], "note": "英文的〈ABC 字母歌〉也是這段旋律"},
+  {"id": "sample-025", "set": "sample-series", "setIndex": 1, "material": {"audio": "assets/audio/ksong/s35-2.mp3", "caption": "小阿七〈從前說〉", "loop": true, "bgm": true}, "type": "open", "level": 1, "domain": "音樂運動", "play": "猜歌名", "tags": ["#小阿七", "#華語流行"], "question": "正在播的這首歌叫什麼？", "answer": "從前說", "note": "小阿七〈從前說〉；公布後這首歌會繼續小聲播放，當這一組的背景音樂"},
+  {"id": "sample-026", "set": "sample-series", "setIndex": 2, "type": "open", "level": 1, "domain": "音樂運動", "play": "猜歌手", "tags": ["#小阿七", "#華語流行"], "question": "這首歌是誰唱的？", "answer": "小阿七"},
+  {"id": "sample-027", "set": "sample-series", "setIndex": 3, "type": "choice", "level": 1, "domain": "音樂運動", "play": "知識問答", "question": "流行歌裡的「副歌」通常是哪一段？", "answer": "重複最多次的高潮", "wrong": ["開頭的純音樂", "結尾的淡出", "主歌前的念白"]},
+  {"id": "sample-028", "set": "sample-series", "setIndex": 4, "type": "open", "level": 1, "domain": "音樂運動", "play": "猜歌名", "tags": ["#童謠"], "question": {"audio": "samples/media/g-twinkle.mp3", "start": 0, "end": 6.7, "text": "換一段旋律：這是哪首兒歌？"}, "answer": "小星星", "note": "題目自己有聲音時，背景音樂會先淡出，播完再接回"},
+  {"id": "sample-029", "set": "sample-series", "setIndex": 5, "type": "truefalse", "level": 1, "domain": "音樂運動", "play": "是非快問", "question": "標準鋼琴的白鍵比黑鍵多。", "answer": true, "note": "白鍵 52 個、黑鍵 36 個"},
+  {"id": "sample-030", "set": "sample-series", "setIndex": 6, "type": "choice", "level": 2, "domain": "音樂運動", "play": "知識問答", "question": "標準鋼琴一共有幾個琴鍵？", "answer": "88 個", "wrong": ["76 個", "61 個", "100 個"]},
+  {"id": "sample-031", "set": "sample-series", "setIndex": 7, "type": "fill", "level": 1, "domain": "音樂運動", "play": "知識問答", "title": "唱名", "question": "Do Re Mi Fa {Sol} La Si"},
+  {"id": "sample-032", "set": "sample-series", "setIndex": 8, "type": "choice", "level": 2, "domain": "音樂運動", "play": "知識問答", "question": "下列哪一種樂器屬於打擊樂器？", "answer": "木琴", "wrong": ["長笛", "小提琴", "小號"]},
+  {"id": "sample-033", "set": "sample-series", "setIndex": 9, "type": "truefalse", "level": 2, "domain": "音樂運動", "play": "是非快問", "question": "一般的古典吉他有 6 條弦。", "answer": true},
+  {"id": "sample-034", "set": "sample-series", "setIndex": 10, "type": "open", "level": 3, "domain": "音樂運動", "play": "知識問答", "question": "表示「每分鐘幾拍」的英文縮寫是什麼？", "answer": "BPM", "note": "Beats Per Minute"}
 ]/*END*/);
 
 QUIZ.GALLERY_LIST = [
@@ -37,5 +47,6 @@ QUIZ.GALLERY_LIST = [
   { tpl: 'G', name: '聽音猜題', desc: '播放聲音片段，公布歌名或答案', ids: ['sample-015'] },
   { tpl: 'H', name: '影片題', desc: '播放片段後暫停出題，公布時接著播答案片段', ids: ['sample-016'] },
   { tpl: 'I', name: '是非題', desc: '大型 ○／✕，快問快答', ids: ['sample-017', 'sample-018'] },
-  { tpl: 'S', name: '素材題組', desc: '先播素材，同一個素材出 5 題（角落可重播），最後是小結過場', ids: ['sample-020', 'sample-021', 'sample-022', 'sample-023', 'sample-024'] }
+  { tpl: 'S', name: '素材題組', desc: '先播素材，同一個素材出 5 題（角落可重播），最後是小結過場', ids: ['sample-020', 'sample-021', 'sample-022', 'sample-023', 'sample-024'] },
+  { tpl: 'T', name: '系列專題', desc: '第 1 題聽主題曲猜作品，公布後主題曲轉小聲當背景音樂、換題不中斷，共 10 題，小結循環播放', ids: ['sample-025', 'sample-026', 'sample-027', 'sample-028', 'sample-029', 'sample-030', 'sample-031', 'sample-032', 'sample-033', 'sample-034'] }
 ];
