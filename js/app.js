@@ -930,7 +930,10 @@
     el.textContent = t;
   }
   let flashTimer = 0;
-  function flash(msg) { const el = $('#flash'); el.textContent = msg; el.hidden = false; clearTimeout(flashTimer); flashTimer = setTimeout(() => { el.hidden = true; }, 2200); }
+  function flash(msg) {
+    const el = $('#flash'); el.textContent = msg; el.hidden = false; clearTimeout(flashTimer); flashTimer = setTimeout(() => { el.hidden = true; }, 2200);
+    if (!PREVIEW) { try { bus.post({ from: 'main-flash', msg }); } catch (e) { /* 啟動中，轉傳還沒建立 */ } }   // 主持人畫面（手機）也看得到提示訊息
+  }
   const toast = flash;
   let menuArmed = 0;
   function toMenu() {
