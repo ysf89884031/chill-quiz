@@ -1,6 +1,6 @@
 /* 主持人畫面：筆電（雙螢幕）與手機（連線程式）共用。「卡片＝按鈕」，不顯示題目。
-   手機：上方列｜內容｜組別卡｜最下方主要卡片，整頁剛好一個畫面高；題目頁（body.ans-top）答案卡（答案→下一題）改排在最上面，
-   接著工具卡、復原、組別卡。寬 900 以上：左右兩欄。 */
+   手機：上方列｜主要大卡片（題目頁＝答案卡）｜內容／組別卡（每列 2 張，高度依內容）｜剩下的空間留空｜功能圖示列貼齊底部。
+   寬 900 以上：左欄 主要卡片＋內容／圖示列，右欄 組別。 */
 :root { --bg: #14112A; --panel: #1E1A3C; --line: #37306A; --text: #F4F2FF; --muted: #A9A3CC; --ok: #4FE3A6; --bad: #FF7D93; --acc: #A993FF; --ice: #8FE6FF; --warn: #FFC46B; --gap: 10px; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -38,15 +38,17 @@ input { font: inherit; }
 .seg button { padding: 6px 0; font-size: 15px; min-height: 44px; }
 .seg button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
 
-/* ---------- 版面：內容｜組別｜主要卡片 ---------- */
-.app { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap) 10px calc(var(--gap) + env(safe-area-inset-bottom, 0px)); width: 100%; max-width: 1180px; margin: 0 auto; }
+/* ---------- 版面：主要卡片（最上）｜內容｜組別｜圖示列（題目頁貼底） ---------- */
+.app { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap) 10px calc(var(--gap) + env(safe-area-inset-bottom, 0px)); width: 100%; max-width: 1180px; margin: 0 auto; overflow-y: auto; }
 .view { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--gap); -webkit-overflow-scrolling: touch; }
-body[data-screen="q"] .view { flex: 0 0 auto; overflow: visible; }
-.score { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
-.foot { flex: none; display: grid; }
+.foot { flex: none; display: grid; order: -1; }   /* 主要大卡片一律在最上面（題目頁＝答案卡） */
 .foot:empty { display: none; }
-.ans-top .foot { order: -1; }   /* 題目頁：答案卡在頂部工具列下方第一張 */
+.score { flex: none; display: flex; flex-direction: column; gap: 8px; }
+/* 題目頁：答案卡｜組別卡｜（留空）｜圖示列貼齊底部 */
+body[data-screen="q"] .view { order: 1; flex: none; margin-top: auto; overflow: visible; }
 .ans-top .view:empty { display: none; }
+/* 小結等：圖示列（背景音樂）貼齊 view 底部 */
+.view > .ibar:last-child { margin-top: auto; }
 .empty, .hint { color: var(--muted); margin: 0; font-size: 16px; }
 .hint.center { text-align: center; padding: 18px 0; font-size: 18px; }
 
@@ -59,36 +61,43 @@ body[data-screen="q"] .view { flex: 0 0 auto; overflow: visible; }
 .card.wide { width: 100%; }
 .cards { display: grid; gap: var(--gap); grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); }
 .cards.c1 { --n: 1; } .cards.c2 { --n: 2; } .cards.c3 { --n: 3; } .cards.c4 { --n: 2; }
-.card.tip { border-color: var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--panel)); }
-.card.tip small { color: var(--warn); opacity: .85; }
-.card.media { width: 100%; height: 100%; border-color: var(--ice); color: var(--ice); background: color-mix(in srgb, var(--ice) 12%, var(--panel)); }
-.card.held { background: var(--bad); border-color: var(--bad); color: #2A0710; }
-.card.mat { border-color: var(--warn); }
-.card.mat.on { background: color-mix(in srgb, var(--warn) 24%, var(--panel)); color: var(--warn); }
-/* 系列專題的背景音樂卡（題目自己的 🎵 播放卡是冰藍色、這張是紫色整排）：左邊點一下開／關，右邊大／小 */
-.bgm-wrap { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 6px; border-radius: 20px; border: 2px dashed var(--line); background: color-mix(in srgb, var(--acc) 6%, var(--bg)); }
-.bgm-wrap.on { border-style: solid; border-color: var(--acc); }
-.card.bgm { min-height: 62px; border-color: var(--line); color: var(--muted); background: var(--panel); }
-.bgm-wrap.on .card.bgm { border-color: var(--acc); color: var(--text); background: color-mix(in srgb, var(--acc) 20%, var(--panel)); }
-.card.bgm > b { font-size: 19px; }
-.card.bgm > small { font-size: 13px; }
-.bgm-vol { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.bgm-vol button { min-width: 58px; min-height: 62px; padding: 4px 8px; font-size: 20px; font-weight: 900; border-radius: 14px; color: var(--muted); }
-.bgm-vol button.on { background: var(--acc); border-color: var(--acc); color: #1A1440; }
-.card.step { border-color: var(--acc); color: var(--text); background: color-mix(in srgb, var(--acc) 18%, var(--panel)); }
-.card.step small { color: var(--acc); }
-.card-wrap { position: relative; display: grid; }
-.corner { position: absolute; top: 0; right: 0; min-height: 0; width: 46px; height: 46px; padding: 0; border-radius: 0 16px 0 14px; font-size: 16px; font-weight: 900; border-width: 2px; background: var(--bg); }
-.card-wrap .corner { border-color: var(--ice); color: var(--ice); }
+/* ---------- 功能圖示列：圖示＋小字標籤，至少 44px，一排放不下就換第二排 ---------- */
+.ibar { display: flex; flex-wrap: wrap; gap: 6px; }
+.ib { flex: 1 1 60px; min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 4px 3px; border-radius: 14px; line-height: 1.1; }
+.ib > i { font-style: normal; font-size: 22px; line-height: 1.1; }
+.ib > span { font-size: 12px; font-weight: 700; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ib > span em { font-style: normal; color: var(--c, var(--warn)); font-weight: 900; }
+.ib.tip { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--panel)); }
+.ib.tip > span { color: var(--warn); }
+.ib.step { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 18%, var(--panel)); }
+.ib.step > i { color: var(--acc); } .ib.step > span { color: var(--text); }
+.ib.media { border-color: var(--ice); background: color-mix(in srgb, var(--ice) 10%, var(--panel)); }
+.ib.media > i, .ib.media > span { color: var(--ice); }
+.ib.mat { border-color: var(--warn); }
+.ib.mat.on { background: color-mix(in srgb, var(--warn) 24%, var(--panel)); }
+.ib.mat.on > i, .ib.mat.on > span { color: var(--warn); }
+.ib.held { background: var(--bad); border-color: var(--bad); }
+/* 復原：小、黃色外框＋文字；沒有可復原時變淡（button:disabled） */
+.ib.undo { flex: 0 1 64px; margin-left: auto; border-color: var(--warn); background: transparent; }
+.ib.undo > i, .ib.undo > span { color: var(--warn); }
+.ib.undo > i { font-weight: 900; }
+/* 系列專題的背景音樂：圖示＝開／關，右邊小切換鈕＝大／小（紫色，跟題目的冰藍色播放分開） */
+.ib-bgm { flex: 2 1 128px; min-width: 0; display: flex; gap: 0; border: 2px dashed var(--line); border-radius: 14px; background: color-mix(in srgb, var(--acc) 6%, var(--bg)); }
+.ib-bgm.on { border-style: solid; border-color: var(--acc); background: color-mix(in srgb, var(--acc) 20%, var(--panel)); }
+.ib-bgm .ib { border: 0; background: transparent; min-height: 52px; }
+.ib-bgm.on .ib.bgm > span { color: var(--text); }
+.ib-vol { flex: none; display: grid; grid-template-rows: 1fr 1fr; gap: 3px; padding: 3px; }
+.ib-vol button { min-width: 44px; min-height: 0; padding: 0 6px; font-size: 14px; font-weight: 900; border-width: 1.5px; border-radius: 9px; color: var(--muted); }
+.ib-vol button.on { background: var(--acc); border-color: var(--acc); color: var(--bg); }
 
 /* 答案卡：公布前＝看答案並公布；公布後＝下一題 */
-.card.ans { min-height: 150px; padding: 12px 16px; gap: 4px; border: 3px solid var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--panel)); }
+.card.ans { min-height: 118px; padding: 10px 14px; gap: 3px; border: 3px solid var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--panel)); }
 .card.ans .cap { font-size: 15px; color: var(--ok); font-weight: 900; letter-spacing: .04em; }
-.card.ans .a-text { font-size: 34px; line-height: 1.2; color: #fff; overflow-wrap: anywhere; }
+.card.ans .a-text { font-size: 32px; line-height: 1.2; color: #fff; overflow-wrap: anywhere; }
 .card.ans .a-text.l2 { font-size: 27px; }
 .card.ans .a-text.l3 { font-size: 21px; }
 .card.ans .acc { font-size: 15px; color: var(--text); opacity: .85; font-weight: 700; overflow-wrap: anywhere; }
-.card.ans .act { font-style: normal; margin-top: 4px; padding: 4px 14px; border-radius: 999px; background: var(--ok); color: #0F2A1F; font-weight: 900; font-size: 16px; }
+.card.ans .act { font-style: normal; margin-top: 2px; padding: 3px 14px; border-radius: 999px; background: var(--ok); color: #0F2A1F; font-weight: 900; font-size: 16px; }
 .card.ans.done { border-color: var(--text); background: var(--text); color: var(--bg); }
 .card.ans.done .cap { color: #15803D; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .card.ans.done .a-next { font-size: 34px; }
@@ -97,30 +106,29 @@ body[data-screen="q"] .view { flex: 0 0 auto; overflow: visible; }
 @keyframes pop { 0% { transform: scale(.94); } 60% { transform: scale(1.02); } 100% { transform: none; } }
 
 /* 大卡片（其他畫面的主要動作） */
-.card.big { min-height: 96px; border: 3px solid var(--text); background: var(--text); color: var(--bg); }
+.card.big { min-height: 84px; border: 3px solid var(--text); background: var(--text); color: var(--bg); }
 .card.big > b { font-size: 26px; }
 .card.big > small { color: #4B4670; font-size: 15px; overflow-wrap: anywhere; }
 .card.big.alt { background: var(--panel); color: var(--text); border-color: var(--acc); }
 .card.big.alt > small { color: var(--muted); }
 
-/* ---------- 組別卡 ---------- */
-.undo { flex: none; min-height: 44px; padding: 4px 12px; font-size: 16px; color: var(--muted); border-style: dashed; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.undo:not(:disabled) { color: var(--text); }
+/* ---------- 組別卡：每列 2 張、滿版寬度，高度依內容（不撐滿畫面） ---------- */
 .sc-off { margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line); color: var(--muted); font-weight: 700; text-align: center; }
-.teams { flex: 1; min-height: 0; display: grid; gap: var(--gap); grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(68px, 1fr); }
-.teams[data-n="2"], .teams[data-n="3"] { grid-template-columns: 1fr; }
-/* 組別卡：整張卡（.tc-main）＝加分；右下角「− 分數 ＋」：只有「−」是按鈕，分數與「＋」圖示點下去會穿透到整張卡（加分） */
-.tcard { position: relative; display: grid; min-height: 68px; }
-.tc-main { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; padding: 8px 12px 54px 14px; border: 3px solid var(--c); border-radius: 18px; background: color-mix(in srgb, var(--c) 18%, var(--panel)); }
-.tc-main .name { min-width: 0; font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tc-dock { position: absolute; right: 10px; bottom: 7px; display: flex; align-items: center; gap: 8px; pointer-events: none; }
-.tc-dock .score { font-size: 40px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; min-width: 1.2ch; text-align: center; }
-.tc-plus { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 999px; background: var(--c); color: var(--bg); font-size: 20px; font-weight: 900; line-height: 1; }
+.teams { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+/* 組數是奇數：最後一張跨滿整列（組名在左、「− 分數 ＋」在右） */
+.teams[data-n="3"] .tcard:last-child, .teams[data-n="5"] .tcard:last-child { grid-column: 1 / -1; }
+/* 組別卡：整張卡（.tc-main）＝加分；組名在上、「− 分數 ＋」在下：只有「−」是按鈕，分數與「＋」圖示點下去會穿透到整張卡（加分） */
+.tcard { position: relative; display: grid; }
+.tc-main { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; text-align: left; min-height: 0; padding: 6px 10px 56px 12px; border: 3px solid var(--c); border-radius: 16px; background: color-mix(in srgb, var(--c) 18%, var(--panel)); }
+.tc-main .name { min-width: 0; font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tc-dock { position: absolute; left: 9px; right: 9px; bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: none; }
+.tc-dock .score { font-size: 36px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; min-width: 1.2ch; text-align: center; }
+.tc-plus { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 999px; background: var(--c); color: var(--bg); font-size: 20px; font-weight: 900; line-height: 1; }
 .tc-minus { pointer-events: auto; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid var(--c); background: var(--bg); color: var(--text); font-size: 26px; font-weight: 900; line-height: 1; }
 .tc-minus:hover { border-color: var(--c); }
-/* 2～3 組（一欄）：組名在左、「− 分數 ＋」在右側置中 */
-.teams[data-n="2"] .tc-main, .teams[data-n="3"] .tc-main { justify-content: center; padding: 8px 170px 8px 14px; }
-.teams[data-n="2"] .tc-dock, .teams[data-n="3"] .tc-dock { bottom: 50%; transform: translateY(50%); }
+/* 橫排卡（奇數的最後一張、筆電）：組名在左、「− 分數 ＋」在右側置中 */
+.teams[data-n="3"] .tcard:last-child .tc-main, .teams[data-n="5"] .tcard:last-child .tc-main { justify-content: center; min-height: 60px; padding: 6px 170px 6px 12px; }
+.teams[data-n="3"] .tcard:last-child .tc-dock, .teams[data-n="5"] .tcard:last-child .tc-dock { left: auto; right: 10px; bottom: 50%; transform: translateY(50%); gap: 10px; }
 .tcard.up .tc-main { animation: up .6s ease; }
 .tcard.down .tc-main { animation: down .6s ease; }
 @keyframes up { 0% { background: var(--ok); } 100% { background: color-mix(in srgb, var(--c) 18%, var(--panel)); } }
@@ -181,9 +189,9 @@ body[data-screen="q"] .view { flex: 0 0 auto; overflow: visible; }
 }
 @media (max-height: 700px) and (max-width: 899px) {
   :root { --gap: 8px; }
-  .card.ans { min-height: 124px; }
+  .card.ans { min-height: 100px; }
   .card { min-height: 64px; }
-  .teams { grid-auto-rows: minmax(64px, 1fr); }
+  .card.big { min-height: 72px; }
 }
 
 /* ---------- 寬螢幕（筆電）：左欄 卡片＋主要卡片，右欄 組別 ---------- */
@@ -193,11 +201,17 @@ body[data-screen="q"] .view { flex: 0 0 auto; overflow: visible; }
   .bar { padding: 10px 20px; }
   .where { font-size: 19px; }
   .tools { left: auto; width: 460px; border-left: 2px solid var(--acc); border-radius: 0 0 0 18px; }
-  .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "view score" "foot score"; padding: 20px; }
-  body:not(.has-score):not([data-screen="q"]) .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "view" "foot"; max-width: 860px; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "foot score" "view score"; padding: 20px; overflow: hidden; }
+  body:not(.has-score):not([data-screen="q"]) .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "foot" "view"; max-width: 860px; }
   .view { grid-area: view; }
-  body[data-screen="q"] .view { overflow-y: auto; }
-  .ans-top .app { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "foot score" "view score"; }
+  body[data-screen="q"] .view { overflow-y: auto; margin-top: 0; justify-content: flex-end; }
+  .ibar { gap: 10px; }
+  .ib { flex-basis: 84px; min-height: 72px; }
+  .ib > i { font-size: 28px; } .ib > span { font-size: 14px; }
+  .ib.undo { flex: 0 1 84px; }
+  .ib-bgm { flex: 0 1 320px; }
+  .ib-bgm .ib { min-height: 68px; }
+  .ib-vol button { min-width: 52px; font-size: 16px; }
   .score { grid-area: score; }
   .foot { grid-area: foot; }
   .cards.c4 { --n: 4; }
@@ -207,8 +221,12 @@ body[data-screen="q"] .view { flex: 0 0 auto; overflow: visible; }
   .card.ans .a-text { font-size: 46px; } .card.ans .a-text.l2 { font-size: 36px; } .card.ans .a-text.l3 { font-size: 27px; }
   .card.ans.done .a-next { font-size: 44px; }
   .card.big { min-height: 130px; } .card.big > b { font-size: 32px; }
-  .teams, .teams[data-n="2"], .teams[data-n="3"] { grid-template-columns: 1fr; grid-auto-rows: minmax(72px, 110px); align-content: start; }
-  .teams .tc-main { justify-content: center; padding: 8px 170px 8px 16px; }
-  .teams .tc-dock { right: 14px; bottom: 50%; transform: translateY(50%); }
+  .score { min-height: 0; overflow-y: auto; }
+  .teams { grid-template-columns: 1fr; align-content: start; gap: 10px; }
+  .teams .tcard:last-child { grid-column: auto; }
+  .teams .tc-main, .teams[data-n] .tcard:last-child .tc-main { justify-content: center; min-height: 80px; padding: 8px 180px 8px 16px; }
+  .teams .tc-main .name { font-size: 20px; }
+  .teams .tc-dock, .teams[data-n] .tcard:last-child .tc-dock { left: auto; right: 14px; bottom: 50%; transform: translateY(50%); gap: 10px; }
+  .teams .tc-dock .score { font-size: 40px; }
   .list { grid-template-columns: repeat(3, 1fr); }
 }
