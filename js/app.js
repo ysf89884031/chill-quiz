@@ -666,11 +666,9 @@
   function startFlow() {
     Q.sound.unlock(); Q.sound.play('start');
     G = fresh(); G.teams = Q.load('teams', null) || [];
-    G.picked = (Q.load('picked', null) || []).filter((k) => typeof k === 'string');
+    G.picked = []; savePicks();   // 每次開始都從空白選起（「繼續上次的比賽」仍保留原本的選擇）
     Q.loadRounds().then(() => {
       if (!playable().length) return show('teams');
-      G.picked = G.picked.filter((k) => { const r = Q.findRound(k); return r && !r.demo && Q.roundTheme(r); });
-      if (G.picked.length) preloadPicked();
       show('pick');
     });
   }
