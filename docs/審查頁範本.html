@@ -43,6 +43,20 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.1;margin:0}
 .acts button:hover{border-color:var(--vi)}
 .acts button[aria-pressed=true]{background:var(--vi);border-color:var(--vi);color:#fff}
 textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);margin-top:8px;min-height:64px}
+.card{position:relative}
+.stage{position:absolute;top:14px;right:16px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:55%}
+.stage span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--vi);color:#fff;white-space:nowrap}
+.stage span.s-fix{background:#c62828}.stage span.s-pending{background:#9a6400}.stage span.s-short{background:#0b7285}.stage span.s-redo{background:#c2410c}.stage span.s-rep{background:var(--soft)}
+.ansbox{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.ansbox .a{font-size:17px}.ansbox .a b{color:var(--go)}
+.ansbox .acc{font-size:14px;color:var(--soft);margin-top:4px}
+.wl{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
+.wl.open{grid-template-rows:1fr}
+.wl>div{overflow:hidden}
+.wl ol{margin:8px 0 0;padding-left:1.4em;font-size:15px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.wl .lab{font-size:13px;color:var(--soft);margin-top:8px}
+.asset{width:100%;font:inherit;font-size:16px;border:1.5px dashed var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);margin-top:10px;min-height:44px}
+@media(max-width:700px){.stage{position:static;max-width:none;justify-content:flex-start;margin-bottom:8px}.wl ol{grid-template-columns:minmax(0,1fr)}}
 .fmt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--soft)}
 .fmt button{font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .fmt button[aria-pressed=true]{background:var(--st);border-color:var(--st);color:#fff}
@@ -77,21 +91,27 @@ const LABEL = {st:'用嚴謹版', fun:'用有趣版', adjust:'需要調整', dro
 document.getElementById('ttl').textContent = B.title;
 document.getElementById('sub').textContent = B.sub;
 let dec = {}, db = null;
-const ver = (q, k, cls, name) => { const v = q[k]; const on = dec[q.id]?.ver === k; return `<button type="button" class="ver ${cls}${on ? ' on' : ''}" data-q="${q.id}" data-c="${k}" aria-pressed="${on}"><span class="pick">${on ? '✓ 已選' : '點這張選用'}</span><h3>${name}</h3><p class="q">${esc(v.question)}</p>${v.wrong?.length ? `<p class="s">錯誤選項：${esc(v.wrong.join('、'))}</p>` : ''}<p>解析：${esc(v.note)}</p>${v.tip ? `<p class="s">提示：${esc(v.tip)}</p>` : ''}</button>`; };
+const ver = (q, k, cls, name) => { const v = q[k]; const on = dec[q.id]?.ver === k; return `<button type="button" class="ver ${cls}${on ? ' on' : ''}" data-q="${q.id}" data-c="${k}" aria-pressed="${on}"><span class="pick">${on ? '✓ 已選' : '點這張選用'}</span><h3>${name}</h3><p class="q">${esc(v.question)}</p><p>解析：${esc(v.note)}</p>${v.tip ? `<p class="s">提示：${esc(v.tip)}</p>` : ''}</button>`; };
 const card = (q) => { const d = dec[q.id] || {};
-  return `<article class="card${d.ver || d.status ? ' picked' : ''}" id="card-${q.id}"><div class="meta"><span class="chip">${esc(q.no)}</span><span class="chip">${esc(q.type)}</span><span class="chip">${esc(q.level)}</span></div>
-  <p class="ans">答案：<b>${esc(q.answer)}</b></p>
+  return `<article class="card${d.ver || d.status ? ' picked' : ''}" id="card-${q.id}"><div class="meta"><span class="chip">${esc(q.no)}</span><span class="chip">${esc(q.type)}</span><span class="chip">${esc(q.level)}</span></div>${stageHTML(q)}
   <div class="vers">${ver(q,'st','st','嚴謹版')}${ver(q,'fun','fun','有趣版')}</div>
-  ${q.fix ? `<p class="fix">已依審題官修正：${esc(q.fix)}</p>` : ''}
+  ${q.fix ? `<p class="fix">修改說明：${esc(q.fix)}</p>` : ''}
   ${fmtRow(q, d)}
+  ${ansBox(q, d)}
+  <textarea class="asset" data-asset="${q.id}" rows="1" placeholder="補充素材：圖片、影片、音效、連結或說明（選填）">${esc(d.asset || '')}</textarea>
   <div class="acts">${['adjust','drop'].map((k) => `<button type="button" data-q="${q.id}" data-c="${k}" aria-pressed="${d.status === k}">${LABEL[k]}</button>`).join('')}</div>
   <textarea data-note="${q.id}" placeholder="需要調整：寫下想怎麼改（選填）" ${d.status === 'adjust' ? '' : 'hidden'}>${esc(d.note || '')}</textarea>
   <div class="rate">${RATES.map((r) => `<button type="button" data-q="${q.id}" data-r="${r}" aria-pressed="${(d.tags || []).includes(r)}">${r}</button>`).join('')}${adding === q.id ? `<span class="addtag"><input id="nt-${q.id}" type="text" maxlength="12" placeholder="新標籤"><button type="button" data-add="${q.id}">加入</button></span>` : `<button type="button" class="plus" data-open="${q.id}">＋ 新增</button>`}</div>
   <div class="saved" id="sv-${q.id}">${savedText(d)}</div></article>`; };
 const FMT = {choice: '選擇題', open: '搶答（問答）'};
 const defFmt = (q) => /選擇/.test(q.type) ? 'choice' : 'open';
+const STAGE = {new: ['🆕 新題目', ''], recheck: ['🔁 重新審查', 's-redo'], short: ['✂️ 縮短版', 's-short'], fix: ['🛠 查核修正', 's-fix'], pending: ['⏳ 待查核', 's-pending']};
+function stageHTML(q) { const st = [].concat(q.stage || 'new').map((s) => STAGE[s] ? `<span class="${STAGE[s][1]}">${STAGE[s][0]}</span>` : ''); if (q.replaces) st.push(`<span class="s-rep">🔀 取代 ${esc(q.replaces)}</span>`); return `<div class="stage">${st.join('')}</div>`; }
+function ansBox(q, d) { const cur = d.fmt || defFmt(q); const v = q[d.ver || 'st'] || q.st; const w = (v.wrong && v.wrong.length ? v.wrong : (q.st.wrong || []));
+  return `<div class="ansbox"><div class="a">正確答案：<b>${esc(q.answer)}</b></div>${q.accept ? `<div class="acc">也接受：${esc(String(q.accept).split(';').filter((x) => x && x !== q.answer).join('、'))}</div>` : ''}
+  <div class="wl${cur === 'choice' ? ' open' : ''}"><div><div class="lab">錯誤選項（畫面隨機抽 3 個）${d.ver === 'fun' ? '｜有趣版' : ''}</div>${w.length ? `<ol>${w.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : '<div class="lab">還沒有錯誤選項，選擇題會請命題員補 6 個</div>'}</div></div></div>`; }
 function fmtRow(q, d) { const cur = d.fmt || defFmt(q); return `<div class="fmt">作答方式：${['choice','open'].map((k) => `<button type="button" data-q="${q.id}" data-f="${k}" aria-pressed="${cur === k}">${FMT[k]}</button>`).join('')}${d.fmt && d.fmt !== defFmt(q) ? '<span class="chg">已改，命題員會照這個重寫</span>' : ''}</div>`; }
-function savedText(d) { const a = []; if (d.ver) a.push(LABEL[d.ver]); if (d.status) a.push(LABEL[d.status]); if (d.fmt) a.push(FMT[d.fmt]); return (a.length ? '已存：' + a.join('＋') : '') + ((d.tags || []).length ? '　評價：' + esc(d.tags.join(' ')) : ''); }
+function savedText(d) { const a = []; if (d.ver) a.push(LABEL[d.ver]); if (d.status) a.push(LABEL[d.status]); if (d.fmt) a.push(FMT[d.fmt]); if (d.asset) a.push('有補充素材'); return (a.length ? '已存：' + a.join('＋') : '') + ((d.tags || []).length ? '　評價：' + esc(d.tags.join(' ')) : ''); }
 function norm(v) { if (v && v.choice && !v.ver && !v.status) { if (v.choice === 'st' || v.choice === 'fun') v.ver = v.choice; else v.status = v.choice; } return v; }
 function render() {
   document.getElementById('list').innerHTML = D.map(card).join('');
@@ -126,14 +146,14 @@ document.addEventListener('click', (e) => {
   if (k === 'adjust' && d.status !== 'adjust') setTimeout(() => document.querySelector(`[data-note="${id}"]`)?.focus({preventScroll: true}), 0);
 });
 const tm = {};
-document.addEventListener('input', (e) => { const id = e.target.dataset.note; if (!id) return; dec[id] = Object.assign({}, dec[id], {note: e.target.value}); clearTimeout(tm[id]); tm[id] = setTimeout(() => save(id, {note: e.target.value}, true), 900); });
+document.addEventListener('input', (e) => { if (e.target.dataset.asset) { const id = e.target.dataset.asset; dec[id] = Object.assign({}, dec[id], {asset: e.target.value}); clearTimeout(tm['a' + id]); tm['a' + id] = setTimeout(() => save(id, {asset: e.target.value}, true), 900); return; } const id = e.target.dataset.note; if (!id) return; dec[id] = Object.assign({}, dec[id], {note: e.target.value}); clearTimeout(tm[id]); tm[id] = setTimeout(() => save(id, {note: e.target.value}, true), 900); });
 try { history.scrollRestoration = 'manual'; } catch (e) {}
 render(); window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0));
 (async () => {
   db = window.claude ? await window.claude.use('db') : null;
   if (!db) return warn('目前無法存檔（需要登入 claude.ai 開啟）。請把決定直接告訴總監。');
   db.doc('settings/rates').onSnapshot((s) => { const v = s.exists ? s.data() : null; extra = Array.isArray(v?.extra) ? v.extra.filter((x) => typeof x === 'string').slice(0, 40) : []; setRates(); if (!adding) render(); }, () => {});
-  db.collection(B.batch).onSnapshot((snap) => { snap.docs.forEach((x) => { const v = norm(x.data()); if (document.activeElement?.dataset?.note === x.id) v.note = dec[x.id]?.note; dec[x.id] = v; }); if (!document.activeElement?.dataset?.note && !adding) render(); }, () => {});
+  db.collection(B.batch).onSnapshot((snap) => { snap.docs.forEach((x) => { const v = norm(x.data()); if (document.activeElement?.dataset?.note === x.id) v.note = dec[x.id]?.note; if (document.activeElement?.dataset?.asset === x.id) v.asset = dec[x.id]?.asset; dec[x.id] = v; }); if (!document.activeElement?.dataset?.note && !document.activeElement?.dataset?.asset && !adding) render(); }, () => {});
 })();
 }
 </script>
