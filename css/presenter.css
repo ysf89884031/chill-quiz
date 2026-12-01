@@ -1,8 +1,9 @@
 /* 主持人畫面：筆電（雙螢幕）與手機（連線程式）共用。「卡片＝按鈕」，不顯示題目。
-   手機：上方列｜主要大卡片（題目頁＝答案卡，長高吃掉剩下的空間）｜內容／組別卡（每列 2 張，高度依內容）｜提示訊息區｜功能圖示列貼齊底部。
-   組別多、畫面不夠高時答案卡自動縮回（最小 118px），畫面不捲動；其他畫面的主要大卡適度長高（最多 40% 畫面）。
-   寬 900 以上：左欄 主要卡片＋內容／圖示列，右欄 組別。 */
-:root { --bg: #14112A; --panel: #1E1A3C; --line: #37306A; --text: #F4F2FF; --muted: #A9A3CC; --ok: #4FE3A6; --bad: #FF7D93; --acc: #A993FF; --ice: #8FE6FF; --warn: #FFC46B; --gap: 10px; }
+   手機：上方列（位置｜📊 計分板｜↶ 復原）｜主要大卡片（題目頁＝固定高度的答案卡，左上「←」、右上「▶」）｜內容／組別卡（每列 2 張）
+   ｜中間留白（提示訊息區）｜最下排固定 4 等份（💡｜🎵 ×2｜⚙ 設定，設定選單從底部往上展開）。
+   答案卡高度固定（--ans-h），不同題目、4／6 組都一樣；只有畫面太矮放不下時才縮（最小 150px）。其他畫面的主要大卡適度長高（最多 40% 畫面）。
+   寬 900 以上：左欄 主要卡片＋內容，右欄 組別；最下排置中。 */
+:root { --bg: #14112A; --panel: #1E1A3C; --line: #37306A; --text: #F4F2FF; --muted: #A9A3CC; --ok: #4FE3A6; --bad: #FF7D93; --acc: #A993FF; --ice: #8FE6FF; --warn: #FFC46B; --gap: 10px; --ans-h: 260px; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--text); font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; font-size: 17px; line-height: 1.45; }
@@ -14,15 +15,25 @@ button:disabled { opacity: .38; cursor: default; transform: none; filter: none; 
 [hidden] { display: none !important; }
 input { font: inherit; }
 
-/* ---------- 上方列與「☰ 更多」 ---------- */
+/* ---------- 上方列：位置｜📊 計分板｜↶ 復原 ---------- */
 .top { position: relative; z-index: 10; flex: none; border-bottom: 1px solid var(--line); background: var(--bg); }
-.bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; padding-top: max(6px, env(safe-area-inset-top, 0px)); min-width: 0; }
+.bar { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 14px; padding-top: max(6px, env(safe-area-inset-top, 0px)); min-width: 0; }
 .where { color: var(--ice); font-weight: 900; font-size: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 .black-ind { padding: 2px 8px; border-radius: 8px; background: #000; color: var(--bad); border: 1.5px solid var(--bad); font-weight: 900; font-size: 13px; white-space: nowrap; }
 .net { font-size: 15px; font-weight: 700; white-space: nowrap; }
 .net.online { color: var(--ok); } .net.offline { color: var(--bad); }
-.more-btn { min-height: 44px; padding: 4px 14px; font-size: 16px; }
-.tools { display: none; position: absolute; left: 0; right: 0; top: 100%; padding: 10px 12px 14px; max-height: calc(100dvh - 60px); overflow-y: auto; background: var(--bg); border-bottom: 2px solid var(--acc); box-shadow: 0 16px 40px rgba(0, 0, 0, .6); }
+.tb { flex: none; display: inline-flex; align-items: center; gap: 3px; min-height: 44px; min-width: 48px; padding: 2px 9px; border-radius: 12px; font-size: 14px; white-space: nowrap; }
+.tb > i { font-style: normal; font-size: 18px; line-height: 1; }
+.tb.sb { color: var(--muted); }
+.tb.sb.on { background: color-mix(in srgb, var(--ice) 22%, var(--panel)); border-color: var(--ice); color: var(--ice); }
+/* 復原：黃色外框＋文字；沒有可復原時變淡（button:disabled）；有時顯示「+1」（顏色＝那一組） */
+.tb.undo { border-color: var(--warn); background: transparent; color: var(--warn); justify-content: center; }
+.tb.undo > i { font-weight: 900; font-size: 20px; }
+.tb.undo em { font-style: normal; font-size: 17px; font-weight: 900; color: var(--c, var(--warn)); }
+
+/* ---------- 「⚙ 設定」選單：從最下排往上展開，後面加半透明遮罩（點遮罩＝關閉） ---------- */
+.scrim { position: fixed; inset: 0; z-index: 11; background: rgba(5, 4, 15, .55); }
+.tools { display: none; position: absolute; left: 0; right: 0; bottom: 100%; padding: 12px 12px 10px; max-height: calc(100dvh - 140px); overflow-y: auto; background: var(--bg); border-top: 2px solid var(--acc); border-radius: 18px 18px 0 0; box-shadow: 0 -16px 40px rgba(0, 0, 0, .6); }
 .tools-open .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .tools button { font-size: 16px; min-height: 56px; padding: 6px; }
 .tools button.on { background: color-mix(in srgb, var(--ok) 22%, transparent); border-color: var(--ok); color: var(--ok); }
@@ -39,19 +50,35 @@ input { font: inherit; }
 .seg button { padding: 6px 0; font-size: 15px; min-height: 44px; }
 .seg button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
 
-/* ---------- 版面：主要卡片（最上）｜內容｜組別｜圖示列（題目頁貼底） ---------- */
-.app { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap) 10px calc(var(--gap) + env(safe-area-inset-bottom, 0px)); width: 100%; max-width: 1180px; margin: 0 auto; overflow-y: auto; }
+/* ---------- 版面：主要卡片（最上）｜內容｜組別｜中間留白｜最下排（.bot） ---------- */
+.app { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap) 10px; width: 100%; max-width: 1180px; margin: 0 auto; overflow-y: auto; }
 .view { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--gap); -webkit-overflow-scrolling: touch; }
 .foot { flex: none; display: grid; order: -1; }   /* 主要大卡片一律在最上面（題目頁＝答案卡） */
 .foot:empty { display: none; }
 .score { flex: none; display: flex; flex-direction: column; gap: 8px; }
-/* 題目頁：答案卡（長高）｜組別卡｜提示訊息區（.lane）｜圖示列貼齊底部 */
-body[data-screen="q"] .view { order: 1; flex: none; margin-top: auto; overflow: visible; }
-/* 提示訊息區：組別卡與圖示列之間的固定小空白（「手機主持人已連線」等提示顯示在這裡，不蓋住答案卡和按鈕）；畫面不夠高時先縮答案卡、再縮這裡 */
-.lane { display: none; flex: 0 1 48px; min-height: 0; }
+/* 題目頁：答案卡（固定高度）｜組別卡｜提示訊息區（.lane，吃掉多出來的空白）；最下排在 .app 外面 */
+body[data-screen="q"] .view { flex: none; overflow: visible; }
+/* 提示訊息區：組別卡與最下排之間的空白（「手機主持人已連線」等提示顯示在這裡，不蓋住答案卡和按鈕） */
+.lane { display: none; flex: 1 1 0; min-height: 0; }
 .ans-top .view:empty { display: none; }
-/* 小結等：圖示列（背景音樂）貼齊 view 底部 */
-.view > .ibar:last-child { margin-top: auto; }
+/* 答案卡＋角落按鈕的外框：「←」「▶」是獨立按鈕，蓋在卡片左上／右上角 */
+.ans-box { position: relative; display: grid; min-height: 0; }
+.corner { position: absolute; top: 5px; z-index: 2; width: 46px; height: 46px; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: 13px; border: 2px solid var(--line); background: var(--bg); color: var(--text); font-size: 24px; font-weight: 900; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+.corner.lt { left: 5px; }
+.corner.rt { right: 5px; border-color: var(--acc); background: color-mix(in srgb, var(--acc) 30%, var(--bg)); color: var(--text); }
+
+/* ---------- 最下排：固定 4 等份（💡 提示｜🎵 音樂操作 2 格｜⚙ 設定） ---------- */
+.bot { position: relative; z-index: 12; flex: none; width: 100%; max-width: 1180px; margin: 0 auto; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--line); }
+.dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.dk { display: grid; min-width: 0; }
+.dk.mus { grid-column: span 2; display: flex; gap: 6px; }
+.dk.mus > .mg { flex: 1 1 0; min-width: 0; display: flex; gap: 4px; }
+.dk.mus > .ghost { flex: 1 1 0; }
+.dk.mus > .mg > .ib { flex: 1 1 0; }
+.dk.mus .media .stop { flex: 0 0 52px; }
+.dk.mus.split .media .stop { flex-basis: 40px; }
+.dk.mus.split .ib > span { font-size: 11px; }
+
 .empty, .hint { color: var(--muted); margin: 0; font-size: 16px; }
 .hint.center { text-align: center; padding: 18px 0; font-size: 18px; }
 
@@ -64,37 +91,35 @@ body[data-screen="q"] .view { order: 1; flex: none; margin-top: auto; overflow: 
 .card.wide { width: 100%; }
 .cards { display: grid; gap: var(--gap); grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); }
 .cards.c1 { --n: 1; } .cards.c2 { --n: 2; } .cards.c3 { --n: 3; } .cards.c4 { --n: 2; }
-/* ---------- 功能圖示列：圖示＋小字標籤，至少 44px，一排放不下就換第二排 ---------- */
-.ibar { display: flex; flex-wrap: wrap; gap: 6px; }
-.ib { flex: 1 1 60px; min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 4px 3px; border-radius: 14px; line-height: 1.1; }
+/* ---------- 最下排的圖示按鈕：圖示＋小字標籤，至少 44px ---------- */
+.ib { min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 4px 3px; border-radius: 14px; line-height: 1.1; }
 .ib > i { font-style: normal; font-size: 22px; line-height: 1.1; }
 .ib > span { font-size: 12px; font-weight: 700; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ib > span em { font-style: normal; color: var(--c, var(--warn)); font-weight: 900; }
 .ib.tip { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--panel)); }
 .ib.tip > span { color: var(--warn); }
-.ib.step { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 18%, var(--panel)); }
-.ib.step > i { color: var(--acc); } .ib.step > span { color: var(--text); }
+.ib.ghost { border: 2px dashed var(--line); background: transparent; opacity: .28; }
+.ib.ghost > i { filter: grayscale(1); }
+.ib.set.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 24%, var(--panel)); }
 .ib.media { border-color: var(--ice); background: color-mix(in srgb, var(--ice) 10%, var(--panel)); }
 .ib.media > i, .ib.media > span { color: var(--ice); }
 .ib.mat { border-color: var(--warn); }
 .ib.mat.on { background: color-mix(in srgb, var(--warn) 24%, var(--panel)); }
 .ib.mat.on > i, .ib.mat.on > span { color: var(--warn); }
 .ib.held { background: var(--bad); border-color: var(--bad); }
-/* 復原：小、黃色外框＋文字；沒有可復原時變淡（button:disabled） */
-.ib.undo { flex: 0 1 64px; margin-left: auto; border-color: var(--warn); background: transparent; }
-.ib.undo > i, .ib.undo > span { color: var(--warn); }
-.ib.undo > i { font-weight: 900; }
 /* 系列專題的背景音樂：圖示＝開／關，右邊小切換鈕＝大／小（紫色，跟題目的冰藍色播放分開） */
-.ib-bgm { flex: 2 1 128px; min-width: 0; display: flex; gap: 0; border: 2px dashed var(--line); border-radius: 14px; background: color-mix(in srgb, var(--acc) 6%, var(--bg)); }
+.ib-bgm { min-width: 0; display: flex; gap: 0 !important; border: 2px dashed var(--line); border-radius: 14px; background: color-mix(in srgb, var(--acc) 6%, var(--bg)); }
 .ib-bgm.on { border-style: solid; border-color: var(--acc); background: color-mix(in srgb, var(--acc) 20%, var(--panel)); }
-.ib-bgm .ib { border: 0; background: transparent; min-height: 52px; }
+.ib-bgm .ib { flex: 1 1 0; border: 0; background: transparent; min-height: 52px; }
 .ib-bgm.on .ib.bgm > span { color: var(--text); }
 .ib-vol { flex: none; display: grid; grid-template-rows: 1fr 1fr; gap: 3px; padding: 3px; }
 .ib-vol button { min-width: 44px; min-height: 0; padding: 0 6px; font-size: 14px; font-weight: 900; border-width: 1.5px; border-radius: 9px; color: var(--muted); }
 .ib-vol button.on { background: var(--acc); border-color: var(--acc); color: var(--bg); }
+.ib-vol.one { grid-template-rows: 1fr; padding: 4px 4px 4px 0; }
+.ib-vol.one button { min-width: 36px; padding: 0 4px; font-size: 16px; }
 
 /* 答案卡：公布前＝看答案並公布；公布後＝下一題 */
-.card.ans { min-height: 118px; padding: 10px 14px; gap: 3px; border: 3px solid var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--panel)); }
+.card.ans { min-height: 0; padding: 6px 14px 10px; gap: 3px; border: 3px solid var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--panel)); }
 .card.ans .cap { font-size: 15px; color: var(--ok); font-weight: 900; letter-spacing: .04em; }
 /* 答案文字：presenter.js fitText() 依卡片大小自動放大／縮小（不溢出）；下面是還沒量好之前的預設大小 */
 .card.ans .a-text, .card.ans .a-next { max-width: 100%; line-height: 1.18; overflow-wrap: break-word; text-wrap: balance; }
@@ -104,6 +129,9 @@ body[data-screen="q"] .view { order: 1; flex: none; margin-top: auto; overflow: 
 .card.ans .acc { font-size: 15px; color: var(--text); opacity: .85; font-weight: 700; overflow-wrap: anywhere; }
 .card.ans .act { font-style: normal; margin-top: 2px; padding: 3px 14px; border-radius: 999px; background: var(--ok); color: #0F2A1F; font-weight: 900; font-size: 16px; }
 .card.ans.tall { gap: 10px; }
+/* 第一行（正確答案｜已公布）跟角落按鈕同高、左右讓開，下面的大字不會被「←」「▶」蓋到 */
+.card.ans .cap { min-height: 44px; display: flex; align-items: center; justify-content: center; margin: 0 48px; }
+.card.ans.done .cap { display: block; line-height: 44px; }
 .card.ans.tall .cap { font-size: 18px; }
 .card.ans.done.tall .cap { font-size: 22px; }
 .card.ans.tall .acc { font-size: 18px; }
@@ -123,6 +151,7 @@ body[data-screen="q"] .view { order: 1; flex: none; margin-top: auto; overflow: 
 .card.big.tall { gap: 8px; } .card.big.tall > small { font-size: 18px; }
 .card.big.alt { background: var(--panel); color: var(--text); border-color: var(--acc); }
 .card.big.alt > small { color: var(--muted); }
+.ans-box > .card.big { padding-left: 54px; padding-right: 54px; }
 
 /* ---------- 組別卡：每列 2 張、滿版寬度，高度依內容（不撐滿畫面） ---------- */
 .sc-off { margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--line); color: var(--muted); font-weight: 700; text-align: center; }
@@ -193,20 +222,19 @@ body[data-screen="q"] .view { order: 1; flex: none; margin-top: auto; overflow: 
 .cf-act { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .cf-act button { min-height: 60px; font-size: 19px; }
 .cf-act .go { background: var(--text); color: var(--bg); border-color: var(--text); }
-/* 提示訊息：題目頁放在組別卡與圖示列之間（presenter.js placeToast() 對準 .lane）；其他畫面放在下方。手指點下去會穿透（不擋按鈕） */
-.toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 15; pointer-events: none; width: max-content; max-width: calc(100% - 24px); padding: 10px 18px; border-radius: 12px; background: var(--warn); color: #241600; font-weight: 900; font-size: 17px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); text-align: center; }
+/* 提示訊息：題目頁放在組別卡與最下排之間（presenter.js placeToast() 對準 .lane）；其他畫面放在最下排上方。手指點下去會穿透（不擋按鈕） */
+.toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 15; pointer-events: none; width: max-content; max-width: calc(100% - 24px); padding: 10px 18px; border-radius: 12px; background: var(--warn); color: #241600; font-weight: 900; font-size: 17px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); text-align: center; }
 
 /* ---------- 手機 ---------- */
 @media (max-width: 899px) {
   .k { display: none; }
-  /* 主要大卡長高：題目頁吃掉所有剩下的空間；其他畫面最多 40% 畫面高（內容多時不長高，內容自己捲動） */
+  /* 主要大卡：題目頁＝固定高度（太矮才縮，最小 150px）；其他畫面最多 40% 畫面高（內容多時不長高，內容自己捲動） */
   .foot { flex: 1 1 auto; max-height: 40dvh; }
-  body[data-screen="q"] .foot { flex: 1 1 0; max-height: none; }
+  body[data-screen="q"] .foot { flex: 0 1 var(--ans-h); height: var(--ans-h); min-height: 150px; max-height: none; }
   body[data-screen="q"] .lane { display: block; }
 }
 @media (max-height: 700px) and (max-width: 899px) {
   :root { --gap: 8px; }
-  .card.ans { min-height: 100px; }
   .card { min-height: 64px; }
   .card.big { min-height: 72px; }
 }
@@ -218,24 +246,26 @@ body[data-screen="q"] .view { order: 1; flex: none; margin-top: auto; overflow: 
   .bar { padding: 10px 20px; }
   .where { font-size: 19px; }
   .toast { bottom: 112px; }
-  .tools { left: auto; width: 460px; border-left: 2px solid var(--acc); border-radius: 0 0 0 18px; }
+  :root { --ans-h: 300px; }
+  .bar { gap: 10px; }
+  .tb { font-size: 16px; padding: 4px 14px; }
+  .bot { padding: 10px 20px 14px; }
+  .dock { gap: 10px; }
+  .tools { left: auto; right: 20px; width: 460px; border: 2px solid var(--acc); border-bottom: 0; }
   .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "foot score" "view score"; padding: 20px; overflow: hidden; }
   body:not(.has-score):not([data-screen="q"]) .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "foot" "view"; max-width: 860px; }
   .view { grid-area: view; }
   body[data-screen="q"] .view { overflow-y: auto; margin-top: 0; justify-content: flex-end; }
-  .ibar { gap: 10px; }
-  .ib { flex-basis: 84px; min-height: 72px; }
-  .ib > i { font-size: 28px; } .ib > span { font-size: 14px; }
-  .ib.undo { flex: 0 1 84px; }
-  .ib-bgm { flex: 0 1 320px; }
-  .ib-bgm .ib { min-height: 68px; }
+  .ib { min-height: 68px; }
+  .ib > i { font-size: 26px; } .ib > span { font-size: 14px; }
+  .ib-bgm .ib { min-height: 64px; }
   .ib-vol button { min-width: 52px; font-size: 16px; }
   .score { grid-area: score; }
   .foot { grid-area: foot; }
   .cards.c4 { --n: 4; }
   .card { min-height: 96px; }
   .card > b { font-size: 24px; }
-  .card.ans { min-height: 220px; }
+  body[data-screen="q"] .foot { height: var(--ans-h); }
   .card.ans .a-text { font-size: 46px; } .card.ans .a-text.l2 { font-size: 36px; } .card.ans .a-text.l3 { font-size: 27px; }
   .card.ans.done .a-next { font-size: 44px; }
   .card.big { min-height: 130px; } .card.big > b { font-size: 32px; }
