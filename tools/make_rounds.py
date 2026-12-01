@@ -1,78 +1,89 @@
+"""依題庫產生 bank/rounds.json（週末活動題組）。用法：python3 -I tools/make_rounds.py <bank.json> bank/rounds.json
+bank.json 是從 index.html 匯出的展開後題目（id、play、level、tags、group、element、type）。"""
 import json, random, sys
 d = json.load(open(sys.argv[1]))
 random.seed(20261206)
-def lv(q): return q.get('level', 1)
-def pick_one_per(qs, keyf, n, prefer=None):
+lv = lambda q: q.get('level', 1)
+order = lambda qs: [q['id'] for q in sorted(qs, key=lambda q: (lv(q), random.random()))]
+def one_per(qs, keyf):
     seen, out = set(), []
-    pool = sorted(qs, key=lambda q: (prefer(q) if prefer else 0, random.random()))
-    for q in pool:
+    for q in sorted(qs, key=lambda q: random.random()):
         k = keyf(q)
-        if k in seen: continue
-        seen.add(k); out.append(q)
-        if len(out) >= n: break
+        if k not in seen: seen.add(k); out.append(q)
     return out
-def spread(qs, n):
-    # 依難度比例取 n 題：簡單 8、中等 7、困難 5（不足時用其他難度補）
-    want = {1: round(n*0.4), 2: round(n*0.35)}; want[3] = n - want[1] - want[2]
-    out = []
-    for L in (1, 2, 3):
-        out += [q for q in qs if lv(q) == L][:want[L]]
-    rest = [q for q in qs if q not in out]
-    out += rest[:n-len(out)]
-    return out
-def order(qs): return sorted(qs, key=lambda q: (lv(q), random.random()))
-ids = lambda qs: [q['id'] for q in order(qs)]
+def spread(qs, n=20):
+    want = {1: 8, 2: 7, 3: 5}; out = []
+    for L in (1, 2, 3): out += [q for q in qs if lv(q) == L][:want[L]]
+    out += [q for q in qs if q not in out][:n - len(out)]
+    return out[:n]
+el = lambda q: q.get('element') or q['id']
+HARD = '#數理考驗'
 R = []
-# 看圖類
-brand = d['brand']
-R.append(('logo', '猜 LOGO', '看標誌猜品牌', '全員作答', '各組把答案寫在紙上，主持人喊「亮」一起公布', {'fixed': 1}, False, brand[:20]))
-who = d['who']
-R.append(('who', '我是誰', '看圖猜人物', '搶答', '先舉手的組先答，答錯換其他組', {'fixed': 1}, False, spread(pick_one_per(who, lambda q: q.get('element') or q['id'], 40), 20)))
-pic = [q for q in d['pic'] if q['play'] in ('猜作品', '猜台詞', '台詞填空')]
-R.append(('pic', '看圖猜作品', '看劇照猜作品或台詞', '搶答', '先舉手的組先答，答錯換其他組', {'fixed': 1}, False, spread(pick_one_per(pic, lambda q: q.get('element') or q['id'], 40), 20)))
-# 知識類
-cold = d['cold']
-R.append(('cold', '冷知識', '生活與科學冷知識', '全員作答', '各組同時比出 A／B／C／D（或寫答案），答對的組都加分', {'fixed': 1}, False, spread(cold, 20)))
-anime = d['anime'] + [q for q in d['pic'] if q['play'] == '猜招式']
-R.append(('anime', '動漫知識王', '動漫角色、招式、惡魔果實', '搶答', '先舉手的組先答，答錯換其他組', {'level': {'1': 1, '2': 1, '3': 2}}, False, anime[:20]))
-film = [q for k in d for q in d[k] if k != 'ksong' if set(q['tags']) & {'#周星馳', '#后宮甄嬛傳', '#哈利波特', '#漫威'}]
-film = pick_one_per(film, lambda q: q['id'], 40)
-R.append(('film', '影視作品', '周星馳、哈利波特、甄嬛傳、漫威', '搶答', '先舉手的組先答，答錯換其他組', {'fixed': 1}, False, film))
-# 音樂類：題型打散、同首歌不跨題組
+def add(key, name, desc, mode, modeText, scoring, music, qs):
+    R.append({'key': key, 'name': name, 'desc': desc, 'mode': mode, 'modeText': modeText, 'scoring': dict(scoring, penalty=0), 'music': music, 'ids': order(qs)})
+GRAB = '先舉手的組先答，答錯換其他組'
+ALL = '各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分'
+MUS = '音樂一停就可以舉手搶答；歌詞填空輪流答，答錯其他組可以搶'
+# 圖片
+add('logo', '猜 LOGO', '看標誌猜品牌', '全員作答', ALL, {'fixed': 1}, False, d['brand'][:20])
+add('who', '我是誰', '看圖猜人物（真人與動畫角色）', '搶答', GRAB, {'fixed': 1}, False, spread(one_per(d['who'], el)))
+# 動漫 A／B
+anime_img = [q for q in d['pic'] if '#動漫' in q['tags'] and q['play'] in ('猜作品', '猜台詞', '猜招式', '台詞填空')]
+anime_img = one_per(anime_img, el)
+anime_all = d['anime'] + anime_img
+anime_all = [q for q in anime_all if not (set(q['tags']) & {'#哈利波特', '#漫威', '#后宮甄嬛傳', '#周星馳'})]
+A = [q for q in anime_all if '#航海王' in q['tags'] or q['play'] == '猜招式' or '#動漫必殺技大考驗' in q['tags']]
+B = [q for q in anime_all if q not in A]
+while len(A) > 20 and len(B) < 20:
+    B.append(A.pop())
+add('animeA', '動漫 A', '航海王與必殺技', '搶答', GRAB, {'level': {'1': 1, '2': 1, '3': 2}}, False, spread(A))
+add('animeB', '動漫 B', '熱門動漫作品：角色、台詞、劇情', '搶答', GRAB, {'level': {'1': 1, '2': 1, '3': 2}}, False, spread(B))
+# 知識
+cold = [q for q in d['cold'] if HARD not in q['tags']]
+hard = [q for q in d['cold'] if HARD in q['tags']]
+add('cold', '冷知識', '生活裡的「原來如此」', '全員作答', ALL, {'fixed': 1}, False, spread(cold))
+add('hard', '硬知識', '數學、物理、地理、歷史的真本事', '搶答', GRAB, {'level': {'1': 1, '2': 1, '3': 2}}, False, spread(hard))
+# 影視（備用）
+film = [q for k in d if k != 'ksong' for q in d[k] if set(q['tags']) & {'#周星馳', '#后宮甄嬛傳', '#哈利波特', '#漫威'}]
+add('film', '影視作品', '周星馳、哈利波特、甄嬛傳、漫威', '搶答', GRAB, {'fixed': 1}, False, spread(one_per(film, el), 40))
+# 音樂
 ks = [q for q in d['ksong'] if q['play'] != '倒放猜歌']
-jay = [q for q in ks if '#周杰倫' in q['tags']]
-other = [q for q in ks if '#周杰倫' not in q['tags']]
 songs = {}
-for q in other: songs.setdefault(q['group'], []).append(q)
-gl = list(songs); random.shuffle(gl)
-def music_group(groups, n=20):
-    pool = [q for g in groups for q in songs[g]]
-    plays = ['猜歌名', '猜歌手', '歌詞填空', '猜主題曲', '空耳猜歌']
-    out, used = [], set()
-    i = 0
-    while len(out) < n and i < 400:
-        pl = plays[i % len(plays)]; i += 1
-        c = [q for q in pool if q['play'] == pl and q['group'] not in used]
-        if not c: continue
-        q = random.choice(c); out.append(q); used.add(q['group'])
-    for q in pool:
-        if len(out) >= n: break
-        if q not in out and q['group'] not in used: out.append(q); used.add(q['group'])
+for q in ks: songs.setdefault(q['group'], []).append(q)
+theme_groups = [g for g, qs in songs.items() if any('#主題曲' in q['tags'] for q in qs)]
+theme = []
+for g in theme_groups:
+    qs = songs[g]
+    t = [q for q in qs if q['play'] == '猜主題曲'] or [q for q in qs if q['play'] == '猜歌名']
+    if t: theme.append(random.choice(t))
+extra = [q for g in theme_groups for q in songs[g] if q['play'] in ('猜主題曲', '猜歌名') and q not in theme]
+random.shuffle(extra)
+theme += extra[:20 - len(theme)]
+add('theme', '主題曲', '聽前奏猜歌名或作品：華語、英文、動漫影視', '搶答', MUS, {'fixed': 1}, True, theme[:20])
+jay = [q for q in ks if '#周杰倫' in q['tags'] and q['play'] in ('猜歌名', '歌詞填空', '空耳猜歌')]
+jay_groups = {q['group'] for q in jay}
+jay_pick = []
+for pl in ['空耳猜歌', '歌詞填空', '猜歌名']:
+    jay_pick += [q for q in jay if q['play'] == pl][: {'空耳猜歌': 4, '歌詞填空': 6, '猜歌名': 10}[pl]]
+add('jay', '周杰倫專場', '周杰倫的歌：前奏、歌詞填空、空耳', '搶答', MUS, {'fixed': 1}, True, jay_pick[:20])
+used = set(theme_groups) | jay_groups
+rest = {g: qs for g, qs in songs.items() if g not in used}
+mond = [q for g, qs in rest.items() for q in qs if q['play'] == '空耳猜歌']
+mond = one_per(mond, lambda q: q['group'])
+random.shuffle(mond)
+others = [g for g in rest if g not in {q['group'] for q in mond}]
+random.shuffle(others)
+def music(mq, gs):
+    out = list(mq); plays = ['猜歌名', '猜歌手', '歌詞填空']; i = 0
+    for g in gs:
+        if len(out) >= 20: break
+        pl = plays[i % 3]; i += 1
+        c = [q for q in rest[g] if q['play'] == pl] or [q for q in rest[g] if q['play'] in plays]
+        if c: out.append(random.choice(c))
     return out
-third = len(gl) // 3
-M = [music_group(gl[:third]), music_group(gl[third:2*third]), music_group(gl[2*third:])]
-names = ['音樂 A', '音樂 B', '音樂 C']
-for k, (nm, qs) in enumerate(zip(names, M)):
-    R.append((f'music{k+1}', nm, '前奏、歌手、歌詞填空、主題曲、空耳混合', '搶答', '音樂一停就可以舉手搶答；歌詞填空輪流答，答錯其他組可以搶', {'fixed': 1}, True, qs))
-jay_out = []
-plays = ['猜歌名', '歌詞填空', '空耳猜歌', '猜歌名', '猜主題曲']
-pool = jay[:]; random.shuffle(pool)
-for pl in plays * 10:
-    if len(jay_out) >= 20: break
-    c = [q for q in pool if q['play'] == pl and q not in jay_out]
-    if c: jay_out.append(c[0])
-R.append(('jay', '周杰倫專場', '周杰倫的歌：前奏、歌詞填空、空耳混合', '搶答', '音樂一停就可以舉手搶答；歌詞填空輪流答，答錯其他組可以搶', {'fixed': 1}, True, jay_out))
-out = {'說明': '活動題組（2026-12 週末活動）。每組固定題目、依難度由簡單到困難；music: true 的題組排在最後。scoring：fixed＝每題固定分數，level＝依難度給分；penalty＝答錯扣分。由總監維護，tools/build.py 檢查。',
-       'rounds': [{'key': k, 'name': n, 'desc': ds, 'mode': m, 'modeText': mt, 'scoring': dict(sc, penalty=0), 'music': mu, 'ids': ids(qs)} for k, n, ds, m, mt, sc, mu, qs in R]}
+half = len(mond) // 2
+add('musicA', '音樂 A', '空耳＋前奏、歌手、歌詞填空混合', '搶答', MUS, {'fixed': 1}, True, music(mond[:half], others[::2]))
+add('musicB', '音樂 B', '空耳＋前奏、歌手、歌詞填空混合', '搶答', MUS, {'fixed': 1}, True, music(mond[half:], others[1::2]))
+out = {'說明': '活動題組。每組固定題目、依難度由簡單到困難；music: true 的排在最後（壓軸）。scoring：fixed＝每題固定分數，level＝依難度給分；penalty＝答錯扣分。由 tools/make_rounds.py 產生，總監維護，tools/build.py 檢查。', 'rounds': R}
 json.dump(out, open(sys.argv[2], 'w'), ensure_ascii=False, indent=1)
-for r in out['rounds']: print(r['key'], r['name'], len(r['ids']))
+for r in R: print(r['key'], r['name'], len(r['ids']))
