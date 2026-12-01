@@ -1447,7 +1447,7 @@
       demoSteps: G.screen === 'intro' && isDemo() ? G.set.ids.map((id) => modeInfo(Q.findQ(id), round()).name) : null,
       preload: { done: PL.done, total: PL.total, pct: Math.max(0, PL.pct), ready: PL.total > 0 && plReady() }, pickFrom: G.pickFrom,
       timer: { on: !!T.total && G.screen === 'q', left: Math.ceil(T.left), total: T.total, running: T.running, done: T.done },
-      rank: { step: G.rankStep, n: G.teams.length }, blackout, scorebar: sbVisible(), scoresFull, display: disp, canUndo: G.history.length > 0,
+      rank: { step: G.rankStep, n: G.teams.length }, blackout, scorebar: sbVisible(), scoresFull, sound: !!settings.global.sound.enabled, display: disp, canUndo: G.history.length > 0,
       themes: Q.themeList().map((x) => ({ key: x.key, name: x.name })),
       // 手機主持人用：計分按鈕顯示的分數、可不可以計分、最後一次計分、本關得分、題組題數、能不能繼續上次的比賽
       pts: { plus: points(q), minus: (() => { const r = round(), s = eff().scoring, pen = r ? +(r.scoring || {}).penalty || 0 : (s.penalty ? +s.penaltyPoints || 1 : 0); return pen || points(q); })() },
@@ -1474,6 +1474,8 @@
     if (cmd === 'scores') { scoresFull = !scoresFull; renderScoresFull(); return broadcast(); }
     if (cmd === 'scorebar') { sbForce = !sbForce; renderScorebar(); return broadcast(); }
     if (cmd === 'tip') return useTip();
+    // 音效開關（M 鍵、手機主持人的「🔇 音效」）
+    if (cmd === 'sound') { settings.global.sound.enabled = !settings.global.sound.enabled; Q.setSettings(settings); Q.sound.config(settings.global.sound); flash(settings.global.sound.enabled ? '音效已開啟' : '音效已關閉'); return broadcast(); }
     // 手機主持人的卡片：答案卡＝直接公布（倒數中也公布）、倒數卡＝開始／暫停、音樂卡＝還沒播就開始播（進到下一步），播過就重播
     if (cmd === 'reveal') {
       const q = curQ(); if (G.screen !== 'q' || !q) return;
@@ -1560,7 +1562,7 @@
       case 'f': return toggleFullscreen();
       case 'p': return openPresenter();
       case 'h': hintsOn = !hintsOn; return renderHints();
-      case 'm': settings.global.sound.enabled = !settings.global.sound.enabled; Q.setSettings(settings); Q.sound.config(settings.global.sound); return flash(settings.global.sound.enabled ? '音效已開啟' : '音效已關閉');
+      case 'm': return handle('sound');
       case 'q': case 'escape': return toMenu();
       case 'o': return openSettings(G.set ? G.set.theme : 'global');
       case 'i': return useTip();

@@ -1,8 +1,11 @@
 /* CHILL 益智問答：主持人畫面（雙螢幕的筆電，或連線程式的手機）
    「卡片＝按鈕」：每個畫面只放主持人當下要按的卡片，不顯示題目（主持人看投影）。
-   題目頁：最上方答案卡（公布前按＝公布答案；公布後同一張卡變成「下一題 →」；長高吃掉剩下的空間，字依卡片大小自動放大縮小）→ 組別卡（每列 2 張；點整張卡＝加分，「−」小按鈕＝扣分）
-   → 最下面功能圖示列（💡 提示、▶ 下一步、🎵 題目播放／停止、🎞 素材、🎵 背景音樂＋大／小、↶ 復原），只放現在能用的。
-   其他畫面：主要大按鈕在最上面。倒數照投影自動進行，控制收在「☰ 更多」。手機 390×844 題目頁不用捲動；寬螢幕（筆電）左右兩欄。 */
+   上方列：目前位置｜📊 計分板（＝C）｜↶ 復原（黃色，沒有可復原時變淡）。
+   題目頁：最上方答案卡（固定高度；公布前按＝公布答案；公布後同一張卡變成「下一題 →」；字依卡片大小自動放大縮小），
+   卡片左上角「←」＝上一步／上一題、右上角「▶」＝下一步（只在有中間步驟時出現）；兩個都是獨立按鈕，不會觸發公布
+   → 組別卡（每列 2 張；點整張卡＝加分，「−」小按鈕＝扣分）→ 中間留白（提示訊息顯示在這裡）
+   → 最下排固定 4 等份：💡 提示｜🎵 音樂操作（2 格：題目播放／停止、系列背景音樂、素材）｜⚙ 設定（選單從底部往上展開）；用不到的格子淡化、位置不跳動。
+   其他畫面：主要大按鈕在最上面（左上角同樣有「←」）。手機 390×844 題目頁不用捲動；寬螢幕（筆電）左右兩欄。 */
 (function () {
   const Q = window.QUIZ;
   const $ = (s) => document.querySelector(s);
@@ -68,20 +71,22 @@
     $('#black-ind').hidden = !S.blackout;
     const tg = (id, on, txt) => { const b = $(id); b.classList.toggle('on', on); b.innerHTML = txt; };
     tg('#btn-black', S.blackout, `黑畫面：${S.blackout ? '開' : '關'}<span class="k"> (B)</span>`);
-    tg('#btn-sb', !!S.scorebar, `主畫面計分板：${S.scorebar ? '顯示' : '隱藏'}<span class="k"> (C)</span>`);
+    const sb = $('#btn-sb'); sb.classList.toggle('on', !!S.scorebar); sb.setAttribute('aria-pressed', !!S.scorebar); sb.title = `主畫面計分板：${S.scorebar ? '顯示中，點一下收起' : '隱藏中，點一下叫出'}（C）`;
+    const snd = S.sound !== false;
+    tg('#btn-snd', !snd, `${snd ? '🔊 音效：開' : '🔇 音效：關'}<span class="k"> (M)</span>`);
+    renderUndo();
     tg('#btn-scores', !!S.scoresFull, `投影完整排名：${S.scoresFull ? '顯示' : '關閉'}<span class="k"> (S)</span>`);
     const tm = S.timer || {};
     const tOn = !!(q && tm.on && !q.revealed);
     $('#btn-trs').hidden = !tOn; $('#btn-tps').hidden = !tOn;
     $('#btn-tps').textContent = tm.running ? `⏸ 暫停倒數` : tm.done ? '▶ 再倒數一次' : '▶ 開始／繼續倒數';
-    $('#btn-prev').disabled = ['title', 'menu', 'pick', 'loading'].includes(S.screen);
     // 剛公布的 0.8 秒內，答案卡（同一個位置變成「下一題」）不接受點擊，避免連點直接跳題
     const rv = !!(q && q.revealed);
     if (rv && !wasRevealed) revealAt = Date.now();
     wasRevealed = rv;
     document.body.dataset.screen = S.screen;
     document.body.classList.toggle('ans-top', !!q);   // 題目頁：答案卡排最上面
-    renderView(); renderFoot(); renderTeams(); renderDisp();
+    renderView(); renderFoot(); renderDock(); renderTeams(); renderDisp();
     fitText(); placeToast();
     const view = S.screen + (q ? q.no : '');
     if (view !== lastView) { lastView = view; $('#view').scrollTop = 0; window.scrollTo(0, 0); }
@@ -93,51 +98,69 @@
   // 卡片：icon、主文字、副文字
   const card = (attrs, cls, main, sub) => `<button type="button" class="card ${cls}" ${attrs}><b>${main}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
 
-  /* ---------- 功能圖示列（題目頁最下面）：圖示＋小字標籤，只放現在能用的 ---------- */
+  /* ---------- 最下排（4 等份）：💡 提示｜🎵 音樂操作（2 格）｜⚙ 設定 ---------- */
   const ib = (attrs, cls, icon, label) => `<button type="button" class="ib ${cls}" ${attrs}><i aria-hidden="true">${icon}</i><span>${label}</span></button>`;
-  const ibar = (items) => (items.length ? `<div class="ibar">${items.join('')}</div>` : '');
-  // 系列專題的背景音樂（跟題目的 🎵 播放分開）：圖示＝開／關，旁邊小切換鈕＝大／小
-  function bgmItem() {
+  const ghost = (label) => `<span class="ib ghost" aria-hidden="true"><i>${label}</i></span>`;
+  // 系列專題的背景音樂（跟題目的 🎵 播放分開）：圖示＝開／關，旁邊小切換鈕＝大／小（半格時只放一顆「大／小」切換）
+  function bgmGroup(half) {
     const b = S.bgm; if (!b) return '';
     const st = !b.on ? '背景 關' : b.black || b.ducked ? '背景 暫停' : '背景 開';
     const why = !b.on ? '背景音樂已暫停，點一下繼續' : b.black ? '黑畫面中（暫停）' : b.ducked ? '題目聲音播放中（暫停）' : `背景音樂播放中（${b.loud ? '大聲' : '小聲'}），點一下暫停`;
-    return `<div class="ib-bgm${b.on ? ' on' : ''}">${ib(`data-cmd="bgmToggle" aria-pressed="${b.on}" title="${why}" aria-label="${why}"`, 'bgm', '🎵', st)}<div class="ib-vol" role="group" aria-label="背景音樂音量"><button type="button" class="${b.loud ? 'on' : ''}" data-cmd="bgmBig" aria-pressed="${b.loud}">大</button><button type="button" class="${b.loud ? '' : 'on'}" data-cmd="bgmSmall" aria-pressed="${!b.loud}">小</button></div></div>`;
+    const vol = half
+      ? `<button type="button" class="on" data-cmd="bgmLevel" title="背景音樂音量：${b.loud ? '大聲' : '小聲'}（點一下切換）" aria-label="背景音樂音量：${b.loud ? '大聲' : '小聲'}，點一下切換">${b.loud ? '大' : '小'}</button>`
+      : `<button type="button" class="${b.loud ? 'on' : ''}" data-cmd="bgmBig" aria-pressed="${b.loud}">大</button><button type="button" class="${b.loud ? '' : 'on'}" data-cmd="bgmSmall" aria-pressed="${!b.loud}">小</button>`;
+    return `<div class="mg ib-bgm${b.on ? ' on' : ''}">${ib(`data-cmd="bgmToggle" aria-pressed="${b.on}" title="${why}" aria-label="${why}"`, 'bgm', '🎵', half ? (b.on ? '背景' : '背景 關') : st)}<div class="ib-vol${half ? ' one' : ''}" role="group" aria-label="背景音樂音量">${vol}</div></div>`;
   }
-  // 目前可以加分（題目頁、有組別、不是示範題）
-  const scoreOn = () => !!(S.screen === 'q' && S.teams.length > 0 && S.canScore && !((S.q && S.q.demo) || (S.round && S.round.demo)));
-  function undoItem() {
-    const l = S.last && S.teams[S.last.team];
-    const tip = l ? `復原：${l.name} ${S.last.delta > 0 ? '+' : ''}${S.last.delta}` : '沒有可以復原的加分';
-    return ib(`data-cmd="undo"${S.canUndo ? '' : ' disabled'} title="${esc(tip)}" aria-label="${esc(tip)}"${l ? ` style="--c:${l.color}"` : ''}`, 'undo', '↶', l && S.canUndo ? `復原 <em>${S.last.delta > 0 ? '+' : ''}${S.last.delta}</em>` : '復原');
+  // 上方列的「↶ 復原」：有可復原的加分時顯示「+1」等（顏色＝那一組）
+  function renderUndo() {
+    const b = $('#btn-undo'), l = S.last && S.teams[S.last.team], can = !!(S.canUndo && l);
+    const d = l ? `${S.last.delta > 0 ? '+' : ''}${S.last.delta}` : '';
+    const tip = can ? `復原：${l.name} ${d}` : '沒有可以復原的加分';
+    b.disabled = !S.canUndo; b.title = tip; b.setAttribute('aria-label', tip);
+    if (can) b.style.setProperty('--c', l.color); else b.style.removeProperty('--c');
+    setHTML($('#undo-t'), can ? `<em>${d}</em>` : '復原');
   }
 
-  /* ---------- 題目頁 ---------- */
-  function toolItems(q) {
-    const c = [];
-    if (!q.revealed && q.tipTotal) {
-      const tl = q.tipLeft || 0;
-      c.push(ib(`data-cmd="tip"${tl ? '' : ' disabled'}`, 'tip', '💡', tl ? `提示 ${tl}` : '提示用完'));
-    }
-    // 公布前還有中間步驟（選項逐一出現、圖片拉遠、提示字…）
-    if (!q.revealed && q.step + 1 < q.reveal) {
-      const m = /下一步(.+?)(?:（|$)/.exec(q.status || '');
-      c.push(ib('data-cmd="next"', 'step', '▶', m ? esc(m[1]) : '下一步'));
-    }
-    if (q.media) {
+  /* 音樂操作的 2 格：題目播放／停止、系列背景音樂、素材（重播／放大／關閉）；兩組都有時左右各半 */
+  function musicGroups() {
+    const g = [], q = S.q;
+    if (q && q.media) {
       const first = q.step === 0 && q.ready >= 1 && !q.revealed;
-      c.push(ib('data-cmd="mediaPlay" data-hold="stopMedia" title="長按停止"', 'media', q.media === 'video' ? '🎬' : '🎵', first ? '題目播放' : '題目重播'));
-      c.push(ib('data-cmd="stopMedia"', 'media', '■', '停止'));
+      g.push((half) => `<div class="mg media">${ib('data-cmd="mediaPlay" data-hold="stopMedia" title="長按停止"', 'media play', q.media === 'video' ? '🎬' : '🎵', first ? (half ? '播放' : '題目播放') : (half ? '重播' : '題目重播'))}${ib('data-cmd="stopMedia" title="停止" aria-label="停止"', 'media stop', '■', '停止')}</div>`);
     }
-    const st = q.set;
+    const st = q && q.set;
     if (st && !st.bgm) {
       const av = st.kind === 'video' || st.kind === 'audio';
-      c.push(st.open ? ib('data-cmd="matClose"', 'mat on', '✕', '關閉素材') : ib('data-cmd="matReplay"', 'mat', av ? '🎞' : '🔍', av ? '重播素材' : '放大素材'));
+      g.push(() => `<div class="mg">${st.open ? ib('data-cmd="matClose"', 'mat on', '✕', '關閉素材') : ib('data-cmd="matReplay"', 'mat', av ? '🎞' : '🔍', av ? '重播素材' : '放大素材')}</div>`);
     }
-    const bg = bgmItem(); if (bg) c.push(bg);
-    if (scoreOn()) c.push(undoItem());
-    return c;
+    if (S.bgm && (q || S.screen === 'setend' || S.screen === 'material')) g.push((half) => bgmGroup(half));
+    return g.slice(0, 2);
   }
-  const viewQ = () => ibar(toolItems(S.q));
+  function renderDock() {
+    const q = S.q;
+    let tip = ghost('💡');
+    if (q && !q.revealed && q.tipTotal) {
+      const tl = q.tipLeft || 0;
+      tip = ib(`data-cmd="tip"${tl ? '' : ' disabled'}`, 'tip', '💡', tl ? `提示 ${tl}` : '提示用完');
+    }
+    setHTML($('#dk-tip'), tip);
+    const g = musicGroups(), half = g.length > 1;
+    setHTML($('#dk-mus'), g.length ? g.map((f) => f(half)).join('') : ghost('🎵'));
+    $('#dk-mus').classList.toggle('split', half);
+  }
+  // 答案卡（或主要大卡）的左上角「←」、右上角「▶」：獨立按鈕（不在卡片裡），按了不會觸發卡片本身
+  const prevOK = () => !['title', 'menu', 'pick', 'loading'].includes(S.screen);
+  const corner = (side, attrs, icon, label) => `<button type="button" class="corner ${side}" ${attrs} title="${esc(label)}" aria-label="${esc(label)}">${icon}</button>`;
+  function corners() {
+    let h = prevOK() ? corner('lt', 'data-cmd="prev" data-stop', '←', '上一步／上一題') : '';
+    const q = S.q;
+    if (q && !q.revealed && q.step + 1 < q.reveal) {   // 公布前還有中間步驟（選項逐一出現、圖片拉遠、提示字…）
+      const m = /下一步(.+?)(?:（|$)/.exec(q.status || '');
+      h += corner('rt', 'data-cmd="next" data-stop', '▶', m ? `下一步：${m[1]}` : '下一步');
+    }
+    return h;
+  }
+  const boxed = (inner) => (inner ? `<div class="ans-box">${inner}${corners()}</div>` : '');
   function footQ() {
     const q = S.q, acc = accept(q.note);
     let ans = q.answer, full = '';
@@ -187,7 +210,7 @@
   function renderView() {
     const v = $('#view');
     let h = '';
-    if (S.q) h = viewQ();
+    if (S.q) h = '';
     else if (S.screen === 'title') h = S.canResume ? big('data-cmd="resume"', '↻ 繼續上次的比賽', '回到上次停下來的地方', 'alt') : '<p class="hint center">投影在標題畫面</p>';
     else if (S.screen === 'pick') {
       const rs = S.rounds || [], pb = (r) => roundCard(r, `data-pick="${esc(r.id)}"`);
@@ -207,7 +230,7 @@
     else if (S.screen === 'material' && S.mat) {
       const av = S.mat.kind === 'video' || S.mat.kind === 'audio';
       h = `<p class="hint center">投影${av ? '正在播放' : '顯示'}素材：${esc(S.mat.label)}</p>${av ? big('data-cmd="matReplay"', '↺ 重播素材', '', 'alt') : ''}`;
-    } else if (S.screen === 'setend' && S.mat) h = `<div class="note-card"><b>${S.mat.bgm ? '這個系列結束' : '這組素材結束'}</b><span>${esc(S.mat.label)}${S.mat.caption ? `｜${esc(S.mat.caption)}` : ''}｜${S.mat.n} 題完成</span><span>按上面「${S.mat.last ? '本關結算' : '下一題'} →」繼續（小結不計分）</span></div>${ibar(S.bgm ? [bgmItem()] : [])}`;
+    } else if (S.screen === 'setend' && S.mat) h = `<div class="note-card"><b>${S.mat.bgm ? '這個系列結束' : '這組素材結束'}</b><span>${esc(S.mat.label)}${S.mat.caption ? `｜${esc(S.mat.caption)}` : ''}｜${S.mat.n} 題完成</span><span>按上面「${S.mat.last ? '本關結算' : '下一題'} →」繼續（小結不計分）</span></div>`;
     else if (S.screen === 'result') {
       const g = S.gain || S.teams.map(() => 0);
       const rows = S.teams.map((t, i) => ({ t, got: g[i] })).sort((a, b) => b.got - a.got);
@@ -240,7 +263,7 @@
     else if (s === 'ranking') h = S.rank.step >= S.rank.n ? big('data-cmd="menu"', '回到選單', '全部揭曉完畢 🎉', 'alt') : big('data-cmd="next"', '揭曉下一名 →', `已揭曉 ${S.rank.step} / ${S.rank.n} 名（從最後一名開始）`);
     else if (s === 'menu') h = '';
     else h = big('data-cmd="next"', '下一步 →', '');
-    setHTML($('#foot'), h);
+    setHTML($('#foot'), boxed(h));
   }
 
 
@@ -311,9 +334,14 @@
   $('#cf-ok').addEventListener('click', () => { const k = cfAct; cfClose(); if (k) send(k); });
   $('#confirm').addEventListener('click', (e) => { if (e.target.id === 'confirm') cfClose(); });
 
-  /* ---------- 「☰ 更多」 ---------- */
-  const setMore = (on) => { document.body.classList.toggle('tools-open', on); $('#btn-more').setAttribute('aria-expanded', on); $('#btn-more').textContent = on ? '✕ 關閉' : '☰ 更多'; };
+  /* ---------- 「⚙ 設定」：選單從底部往上展開；點選單外面（半透明遮罩）＝關閉，不會誤按到後面的卡片 ---------- */
+  const setMore = (on) => {
+    document.body.classList.toggle('tools-open', on); $('#scrim').hidden = !on;
+    const b = $('#btn-more'); b.setAttribute('aria-expanded', on); b.classList.toggle('on', on);
+    b.innerHTML = on ? '<i aria-hidden="true">✕</i><span>關閉</span>' : '<i aria-hidden="true">⚙</i><span>設定</span>';
+  };
   $('#btn-more').addEventListener('click', () => setMore(!document.body.classList.contains('tools-open')));
+  $('#scrim').addEventListener('click', () => setMore(false));
 
   /* ---------- 按下回饋：變色＋震動；長按（音樂卡＝停止） ---------- */
   const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
@@ -344,6 +372,7 @@
     if (b._held) { b._held = false; hold = null; return; }   // 長按已處理，放開不再重播
     hold = null;
     if (b.hasAttribute('data-close')) setMore(false);
+    if (b.hasAttribute('data-stop')) e.stopPropagation();   // 答案卡角落的 ←／▶：只做自己的事
     if (b.hasAttribute('data-guard') && Date.now() - revealAt < 800) return;
     if (b.dataset.mode) return send('display', { mode: b.dataset.mode });
     if (b.dataset.ask) return ask(b.dataset.ask);
@@ -367,7 +396,7 @@
     const key = e.key.toLowerCase();
     if (key === 'q') return ask('menu');
     const matR = S && (S.screen === 'material' || (S.q && S.q.set && !S.q.set.bgm));
-    const k = { z: 'undo', s: 'scores', c: 'scorebar', t: 'timer', r: matR ? 'matReplay' : 'timerRestart', b: 'blackout', '.': 'blackout', i: 'tip', l: 'replay', g: 'bgmToggle', k: 'bgmLevel' }[key];
+    const k = { z: 'undo', s: 'scores', c: 'scorebar', m: 'sound', t: 'timer', r: matR ? 'matReplay' : 'timerRestart', b: 'blackout', '.': 'blackout', i: 'tip', l: 'replay', g: 'bgmToggle', k: 'bgmLevel' }[key];
     if (k) send(k);
   });
 })();

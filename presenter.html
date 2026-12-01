@@ -15,13 +15,25 @@
     <span id="where" class="where">連線中…</span>
     <span id="black-ind" class="black-ind" hidden>黑畫面中</span>
     <span id="net" class="net"></span>
-    <button type="button" class="more-btn" id="btn-more" aria-expanded="false">☰ 更多</button>
+    <button type="button" class="tb sb" data-cmd="scorebar" id="btn-sb" aria-pressed="false" title="主畫面計分板（C）"><i aria-hidden="true">📊</i>計分板</button>
+    <button type="button" class="tb undo" data-cmd="undo" id="btn-undo" disabled title="沒有可以復原的加分"><i aria-hidden="true">↶</i><span id="undo-t">復原</span></button>
   </div>
+</header>
+<main class="app" id="app">
+  <section class="view" id="view"><p class="empty">等待投影畫面…</p></section>
+  <section class="score" id="score" hidden>
+    <p class="sc-off" id="sc-off" hidden></p>
+    <div class="teams" id="teams"></div>
+  </section>
+  <div class="lane" id="lane" aria-hidden="true"></div>
+  <footer class="foot" id="foot"></footer>
+</main>
+<div class="scrim" id="scrim" hidden></div>
+<footer class="bot" id="bot">
   <div class="tools" id="tools">
-    <button type="button" data-cmd="prev" id="btn-prev" data-close>← 上一步／上一題</button>
     <button type="button" data-cmd="timerPause" id="btn-tps" data-close>⏸ 暫停倒數</button>
     <button type="button" data-cmd="timerRestart" id="btn-trs" data-close>↺ 重新倒數</button>
-    <button type="button" data-cmd="scorebar" id="btn-sb" data-close>主畫面計分板<span class="k"> (C)</span></button>
+    <button type="button" data-cmd="sound" id="btn-snd" data-close>音效<span class="k"> (M)</span></button>
     <button type="button" data-cmd="scores" id="btn-scores" data-close>投影完整排名<span class="k"> (S)</span></button>
     <button type="button" data-cmd="blackout" id="btn-black" data-close>黑畫面<span class="k"> (B)</span></button>
     <button type="button" data-ask="menu" id="btn-menu" data-close>回選單<span class="k"> (Q)</span></button>
@@ -36,16 +48,12 @@
       <label class="chk"><input type="checkbox" id="d-decor" data-disp="decor"> 背景裝飾動畫</label>
     </details>
   </div>
-</header>
-<main class="app" id="app">
-  <section class="view" id="view"><p class="empty">等待投影畫面…</p></section>
-  <section class="score" id="score" hidden>
-    <p class="sc-off" id="sc-off" hidden></p>
-    <div class="teams" id="teams"></div>
-  </section>
-  <div class="lane" id="lane" aria-hidden="true"></div>
-  <footer class="foot" id="foot"></footer>
-</main>
+  <nav class="dock" id="dock" aria-label="功能">
+    <div class="dk" id="dk-tip"></div>
+    <div class="dk mus" id="dk-mus"></div>
+    <button type="button" class="ib set" id="btn-more" aria-expanded="false" aria-controls="tools"><i aria-hidden="true">⚙</i><span>設定</span></button>
+  </nav>
+</footer>
 <div class="confirm" id="confirm" hidden>
   <div class="cf-box" role="dialog" aria-modal="true">
     <h2 id="cf-title"></h2>
