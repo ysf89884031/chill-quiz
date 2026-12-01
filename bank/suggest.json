@@ -242,6 +242,14 @@
    {
     "path": "tags",
     "auto": true
+   },
+   {
+    "path": "people.麥可.note",
+    "auto": true
+   },
+   {
+    "path": "workNote",
+    "auto": true
    }
   ],
   "inbox/音樂/Black Tangerine.mp3": [
