@@ -484,10 +484,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* 主畫面計分板隱藏時：畫面往下延伸；加分時短暫顯示提示 */
 #stage[data-sb="off"] .screen { bottom: 40px; }
-.sb-toast { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 10px 26px 10px 12px; border-radius: 18px; background: color-mix(in srgb, var(--t-bg1) 90%, transparent); border: 3px solid var(--c); box-shadow: 0 10px 50px -10px var(--c); z-index: 20; animation: toastIn 2.2s ease forwards; }
+.sb-toasts { position: absolute; left: 96px; right: 96px; bottom: 46px; display: flex; justify-content: center; gap: 16px; z-index: 20; pointer-events: none; }
+.sb-toast { display: flex; align-items: center; gap: 14px; padding: 10px 26px 10px 12px; border-radius: 18px; background: color-mix(in srgb, var(--t-bg1) 90%, transparent); border: 3px solid var(--c); box-shadow: 0 10px 50px -10px var(--c); animation: toastIn .3s ease both; transition: opacity .35s ease, transform .35s ease; }
+.sb-toast.again i { animation: bump .5s cubic-bezier(.3,1.8,.5,1); }
+.sb-toast.out { opacity: 0; transform: translateY(-10px); }
 .sb-toast b { font-size: 34px; font-weight: 900; }
 .sb-toast i { font-style: normal; font-family: var(--f-display); font-weight: 800; font-size: 46px; color: var(--c); }
-@keyframes toastIn { 0% { opacity: 0; transform: translate(-50%, 30px) scale(.9); } 12%, 80% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -10px); } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(30px) scale(.9); } }
+.sb-toast i { display: inline-block; }
 .hints { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 16px; color: var(--t-muted); opacity: .7; }
 .flash { position: absolute; top: 36px; left: 50%; transform: translateX(-50%); z-index: 30; font-size: 30px; font-weight: 700; padding: 14px 34px; border-radius: 999px; background: rgba(10,8,25,.88); border: 2px solid var(--t-line); animation: rise .3s ease both; }
 .scores-full { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(8,6,20,.72); backdrop-filter: blur(8px); }
@@ -587,3 +591,33 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .topic-chip:hover { background: #2EC4B6; color: #071A1E; }
 /* 品牌題的產品照佔滿整個畫面高度時，標題列與進度條保持在產品上面 */
 .q-head, .q-progress { position: relative; z-index: 2; }
+
+/* 選單：今天的題組（bank/rounds.json）；題組多時選單可以捲動，下方按鈕固定 */
+.menu.has-rounds { grid-template-rows: auto minmax(0, 1fr) auto; gap: 22px; }
+.menu.has-rounds .ps-head h1 { font-size: 64px; }
+.menu.has-rounds .ps-head p { display: none; }
+.menu-scroll { display: grid; gap: 28px; align-content: start; min-height: 0; }
+.menu.has-rounds .menu-scroll { overflow-y: auto; margin-right: -24px; padding-right: 24px; scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
+.menu.has-rounds .menu-actions { margin-top: 0; }
+.round-sec { display: grid; gap: 14px; }
+.rs-title { margin: 0; font-size: 34px; font-weight: 900; color: var(--t-accent); letter-spacing: .08em; }
+.rs-title.music { margin-top: 10px; color: var(--t-l2); }
+.round-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.round-card { position: relative; min-width: 0; display: grid; gap: 6px; align-content: start; text-align: left; padding: 18px 26px; border-radius: 24px; color: var(--t-text);
+  background: linear-gradient(150deg, var(--t-card), color-mix(in srgb, var(--c) 30%, transparent)); border: 2px solid color-mix(in srgb, var(--c) 70%, transparent); transition: transform .15s ease, box-shadow .2s ease; }
+.round-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px -16px var(--c); }
+.rc-name { font-size: 44px; font-weight: 900; line-height: 1.15; }
+.rc-desc { font-size: 22px; color: var(--t-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.rc-meta > span { font-size: 19px; padding: 3px 12px; border-radius: 99px; background: var(--t-card); border: 1px solid var(--t-line); }
+.rc-meta .rc-mode { border-color: var(--t-ice); color: var(--t-ice); font-weight: 700; }
+.rc-meta .rc-done { border-color: var(--t-ok); color: var(--t-ok); font-weight: 700; }
+.round-card.done { opacity: .62; }
+.round-card.done:hover { opacity: 1; }
+/* 題組開場：作答方式 */
+.intro-mode { display: grid; gap: 10px; justify-items: center; margin-top: 18px; padding: 22px 48px; border-radius: 24px; background: var(--t-card); border: 2px solid var(--t-accent); max-width: 1500px; }
+.intro-mode b { font-size: calc(56px * var(--fs)); font-weight: 900; color: var(--t-ice); }
+.intro-mode span { font-size: calc(34px * var(--fs)); font-weight: 700; }
+.round-intro .intro-name { font-size: 200px; }
+.intro-rules .intro-score { color: var(--t-ok); border-color: var(--t-ok); font-weight: 900; }
+.q-mode { font-size: 24px; font-weight: 700; padding: 6px 16px; border-radius: 10px; border: 2px solid var(--t-ice); color: var(--t-ice); }

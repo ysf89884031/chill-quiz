@@ -30,7 +30,7 @@
     if (S.q) {
       const q = S.q;
       m.innerHTML = `
-        <div class="q-meta"><span class="pill">Q${pad(q.no)} / ${pad(q.total)}</span><span>${esc(q.level)}</span>${q.play ? `<span class="play">${esc(q.play)}</span>` : ''}${q.category ? `<span>${esc(q.category)}</span>` : ''}<span>答對 ${q.points} 分</span></div>
+        <div class="q-meta"><span class="pill">Q${pad(q.no)} / ${pad(q.total)}</span><span>${esc(q.level)}</span>${q.play ? `<span class="play">${esc(q.play)}</span>` : ''}${q.category ? `<span>${esc(q.category)}</span>` : ''}${S.round && S.round.mode ? `<span class="mode">${esc(S.round.mode)}</span>` : ''}<span>答對 ${q.points} 分</span></div>
         <h1 class="q-text">${esc(q.question)}</h1>
         <ol class="opts">${q.options.map((o) => `<li class="${o.right ? 'right' : ''}"><b>${o.key}</b>${esc(o.text)}</li>`).join('')}</ol>
         <div class="answer"><small>答案</small><b>${esc(q.answer)}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
@@ -39,11 +39,13 @@
       return;
     }
     if (S.screen === 'intro' && S.next) {
-      m.innerHTML = `<h1 class="q-text">${esc(S.theme)}：關卡開場</h1><div class="upnext"><small>第一題</small><p>${esc(S.next.question)}</p><span>答案：${esc(S.next.answer)}</span></div>`;
+      const r = S.round;
+      m.innerHTML = `<h1 class="q-text">${esc(S.theme)}：${r ? '題組開場' : '關卡開場'}</h1>${r ? `<div class="round-rule"><b>作答方式：${esc(r.mode)}</b>${r.modeText ? `<span>${esc(r.modeText)}</span>` : ''}<span class="sc">${esc(r.scoring)}</span></div>` : ''}<div class="upnext"><small>第一題</small><p>${esc(S.next.question)}</p><span>答案：${esc(S.next.answer)}</span></div>`;
       return;
     }
     if (S.screen === 'menu') {
-      m.innerHTML = `<h1 class="q-text">選擇關卡</h1><div class="theme-list">${S.themes.map((t) => `<button type="button" class="theme-btn" data-play="${t.key}">開始：${esc(t.name)}</button>`).join('')}</div><p class="hint">開始後會使用投影畫面「預覽題組」確認過的題目；沒有預覽時會自動隨機抽題。</p>`;
+      const rs = S.rounds || [], rb = (r) => `<button type="button" class="theme-btn round-btn${r.done ? ' done' : ''}" data-play="${esc(r.key)}"><b>${esc(r.name)}</b><small>${esc(r.mode)}｜${r.n} 題${r.done ? '｜✓ 已完成' : ''}</small></button>`;
+      m.innerHTML = `<h1 class="q-text">選擇關卡</h1>${rs.length ? `<h2 class="sec">今天的題組</h2><div class="theme-list">${rs.filter((r) => !r.music).map(rb).join('')}</div>${rs.some((r) => r.music) ? `<h2 class="sec">🎵 壓軸</h2><div class="theme-list">${rs.filter((r) => r.music).map(rb).join('')}</div>` : ''}<h2 class="sec">主題（隨機抽題）</h2>` : ''}<div class="theme-list">${S.themes.map((t) => `<button type="button" class="theme-btn" data-play="${t.key}">開始：${esc(t.name)}</button>`).join('')}</div><p class="hint">開始後會使用投影畫面「預覽題組」確認過的題目；沒有預覽時會自動隨機抽題。</p>`;
       return;
     }
     if (S.screen === 'ranking') {

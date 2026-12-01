@@ -498,7 +498,7 @@ def build_fonts():
 
 # ---------------------------------------------------------------- 版本與離線清單
 def asset_list():
-    files = ['index.html', 'presenter.html', 'templates.html', 'manifest.webmanifest', 'bank/tags.json']
+    files = ['index.html', 'presenter.html', 'templates.html', 'manifest.webmanifest', 'bank/tags.json', 'bank/rounds.json']
     for pat in ['css/*.css', 'js/**/*.js', 'themes/*.js', 'bank/*.js', 'samples/**/*', 'assets/**/*']:
         files += [p for p in glob.glob(pat, recursive=True) if os.path.isfile(p)]
     files = [f for f in files if not f.endswith('fonts.json') and f != 'js/version.js']
@@ -528,6 +528,31 @@ def build_topics(banks):
                     s['n'] += 1; s['groups'].add(q.get('group') or q.get('id')); s['themes'].add(k)
     out = [{'tag': t, 'n': s['n'], 'groups': len(s['groups']), 'themes': sorted(s['themes'])} for t, s in stat.items() if len(s['groups']) >= TOPIC_MIN]
     return sorted(out, key=lambda x: (-x['groups'], -x['n']))
+
+
+def check_rounds(banks):
+    """bank/rounds.json：活動題組，題號要存在而且啟用"""
+    if not os.path.isfile('bank/rounds.json'):
+        return
+    try:
+        rounds = json.loads(read('bank/rounds.json')).get('rounds', [])
+    except Exception as e:
+        errors.append(f'bank/rounds.json：JSON 格式錯誤（{e}）')
+        return
+    on = {q['id'] for v in banks.values() for q in v if q.get('status', 'on') != 'off'}
+    every = {q['id'] for v in banks.values() for q in v}
+    for r in rounds:
+        where = f"bank/rounds.json「{r.get('name', r.get('key'))}」"
+        if r.get('mode') not in ('搶答', '全員作答', '輪流'):
+            errors.append(f'{where}：mode 只能是 搶答、全員作答、輪流')
+        ids = r.get('ids', [])
+        if len(ids) != len(set(ids)):
+            errors.append(f'{where}：有重複的題號')
+        for i in ids:
+            if i not in every:
+                errors.append(f'{where}：找不到題號 {i}')
+            elif i not in on:
+                errors.append(f'{where}：題號 {i} 已停用')
 
 
 def build_version(themes, banks):
@@ -602,6 +627,7 @@ def build_reminders():
 def main():
     args = sys.argv[1:]
     themes, banks = load_all()
+    check_rounds(banks)
     for w in warnings:
         print('注意：' + w)
     if errors:

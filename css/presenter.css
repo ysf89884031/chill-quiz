@@ -91,3 +91,12 @@ button.on { background: #000; border-color: var(--bad); color: var(--bad); }
 }
 .q-meta .play { color: var(--ice); border-color: var(--ice); font-weight: 700; }
 #btn-sb.on, #btn-scores.on { background: color-mix(in srgb, var(--ok) 22%, transparent); border-color: var(--ok); color: var(--ok); }
+
+/* 今天的題組 */
+.main .sec { margin: 6px 0 0; font-size: 18px; color: var(--acc); letter-spacing: .06em; }
+.round-btn { display: grid; gap: 2px; text-align: left; }
+.round-btn b { font-size: 20px; } .round-btn small { font-size: 14px; color: var(--muted); }
+.round-btn.done { opacity: .6; }
+.round-rule { display: grid; gap: 4px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--acc); }
+.round-rule b { color: var(--ice); font-size: 20px; } .round-rule .sc { color: var(--acc); font-weight: 700; }
+.q-meta .mode { color: var(--ice); border-color: var(--ice); font-weight: 700; }

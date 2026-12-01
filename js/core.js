@@ -109,6 +109,41 @@
       Q.themes[key] = Object.assign({}, base, { key, name: tp.tag.slice(1) + ' 專題', tagline: `跨 ${tp.themes.length} 個主題，共 ${list.length} 題`, topic: tp.tag, virtual: false, order: 90 });
     });
   };
+  /* ---------- 活動題組（bank/rounds.json）：固定題目、固定順序、題組自己的計分規則 ----------
+     有 QUIZ.ROUNDS（之後可由 build.py 產生）就直接用，否則讀 bank/rounds.json。 */
+  Q.rounds = [];
+  Q.loadRounds = () => {
+    if (Q._roundsP) return Q._roundsP;
+    const use = (d) => { const list = Array.isArray(d) ? d : (d && d.rounds) || []; Q.rounds = list.filter((r) => r && r.key && Array.isArray(r.ids)); return Q.rounds; };
+    Q._roundsP = Q.ROUNDS ? Promise.resolve(use(Q.ROUNDS))
+      : fetch('bank/rounds.json').then((r) => (r.ok ? r.json() : null)).then(use).catch(() => use(null));
+    return Q._roundsP;
+  };
+  Q.findRound = (key) => Q.rounds.find((r) => r.key === key) || null;
+  Q.bankOf = (id) => Object.keys(Q.bank).find((k) => !k.startsWith('topic:') && Q.bank[k].some((q) => q.id === id)) || null;
+  // 題組可以出的題目（找得到、題型存在、沒有停用）
+  Q.roundQs = (r) => (r.ids || []).map(Q.findQ).filter((q) => q && q.status !== 'off' && Q.types[q.type]);
+  // 題組外觀：用題目最多的那個主題，整關一致（混合主題時字體、顏色不跳來跳去）
+  Q.roundTheme = (r) => {
+    const n = {}; let best = null;
+    (r.ids || []).forEach((id) => { const k = Q.bankOf(id); if (k && Q.themes[k]) { n[k] = (n[k] || 0) + 1; if (!best || n[k] > n[best]) best = k; } });
+    return best;
+  };
+  // 計分規則文字：「答對 +1」「答對 +1，困難題 +2」「答錯扣 1」
+  Q.scoringText = (sc) => {
+    sc = sc || {}; let t;
+    if (sc.level) {
+      const l = [1, 2, 3].map((k) => +sc.level[k] || 1);
+      t = l[0] === l[1] && l[1] === l[2] ? `答對 +${l[0]}` : l[0] === l[1] ? `答對 +${l[0]}，困難題 +${l[2]}` : `答對 簡單 +${l[0]}／中等 +${l[1]}／困難 +${l[2]}`;
+    } else t = `答對 +${+sc.fixed || 1}`;
+    return t + (+sc.penalty > 0 ? `，答錯扣 ${+sc.penalty}` : '');
+  };
+  Q.roundSet = (r) => {
+    const theme = Q.roundTheme(r); if (!theme) return null;
+    const set = Q.setFromIds(theme, Q.roundQs(r).map((q) => q.id));
+    set.round = { key: r.key, name: r.name, desc: r.desc || '', mode: r.mode || '', modeText: r.modeText || '', scoring: r.scoring || { fixed: 1 }, music: !!r.music };
+    return set;
+  };
   Q.active = (key) => (Q.bank[key] || []).filter((q) => q.status !== 'off' && Q.types[q.type]);
   Q.findQ = (id) => { for (const k in Q.bank) { const f = Q.bank[k].find((q) => q.id === id); if (f) return f; } return null; };
   Q.LEVEL = { 1: '簡單', 2: '中等', 3: '困難' };
