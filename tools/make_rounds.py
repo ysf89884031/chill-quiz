@@ -113,6 +113,7 @@ used_els = {gk(Q_ALL[i]) for i in used_ids if i in Q_ALL}
 def demo_pick(cond):
     c = [q for k in d for q in d[k] if q['id'] not in used_ids and gk(q) not in used_els and cond(q)]
     c.sort(key=lambda q: (lv(q), random.random()))
+    if c: used_els.add(gk(c[0]))
     return c[0] if c else None
 demo = [demo_pick(lambda q: q['type'] == 'choice' and q.get('play') == '冷知識'),
         demo_pick(lambda q: q['type'] == 'open' and q.get('play') == '知識問答'),
