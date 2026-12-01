@@ -118,7 +118,8 @@ document.addEventListener('click', (e) => {
 });
 const tm = {};
 document.addEventListener('input', (e) => { const id = e.target.dataset.note; if (!id) return; dec[id] = Object.assign({}, dec[id], {note: e.target.value}); clearTimeout(tm[id]); tm[id] = setTimeout(() => save(id, {note: e.target.value}, true), 900); });
-render();
+try { history.scrollRestoration = 'manual'; } catch (e) {}
+render(); window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0));
 (async () => {
   db = window.claude ? await window.claude.use('db') : null;
   if (!db) return warn('目前無法存檔（需要登入 claude.ai 開啟）。請把決定直接告訴總監。');
