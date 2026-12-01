@@ -74,6 +74,7 @@
   | CHILL｜浮誇舞台師 | 成品畫面：投影（index.html、js/app.js、js/core.js、js/types、js/media.js、css/app.css、themes/）、手機主持人頁（presenter.*、server/）、題組流程、素材題組播放 | 畫面工程師 |
   | CHILL｜潔癖工具人 | 編輯畫面：題庫編輯頁（editor.html、js/editor*.js）、待確認功能、審查卡範本（docs/審查頁範本.html、tools/review_page.py） | 畫面工程師 |
   | CHILL｜偏執素材控 | 素材：音檔與影片剪輯（tools/cut.py、song_add.py、song_rules.py）、找圖與入庫、範圍框、【編輯結果】、bank/confirm.json、與強迫修圖狂（ChatGPT）對接 | 偏執細節怪 |
+  - **對話狀態標題**（2026-12-01 老大決定）：每個對話每次回覆結束前，用 set_session_title 把自己的標題改成「CHILL｜角色｜狀態」，狀態只用三種開頭：「🔴 等你：…」（要老大做的事，寫清楚做什麼）、「🟡 進行中：…」（自己或背景子代理正在做的事）、「🟢 完成：…」（最後做完的事、沒有要老大做的）。有多件事時以「等你」優先。回覆的最後一行也寫同一句（例：「🔴 等你：審查卡 12 題」），讓清單的灰字摘要抓得到。狀態 20 字內。
   - 老大在哪個對話提出，就由那個對話處理；超出範圍的轉給對應對話（send_message）並告訴老大去哪裡看。
   - 每個對話都能改檔、build、commit、推送；推送前一定 `git pull --no-rebase` 合併，**只 add 自己範圍的檔案**（不要 `git add -A` 把別人做到一半的檔案帶進去），build.py 沒過不推。
   - 跨範圍的檔案（例如 js/app.js 同時被題組流程與手機頁用到）先在總監或對方對話說一聲再改。
