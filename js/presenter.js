@@ -32,7 +32,7 @@
   let lastView = '', revealAt = 0, wasRevealed = false;
   function render() {
     const q = S.q;
-    $('#where').textContent = q ? `Q${pad(q.no)}/${pad(q.total)}｜${S.theme}` : `${SCREEN[S.screen] || S.screen}${S.theme && S.screen !== 'menu' && S.screen !== 'pick' ? '｜' + S.theme : ''}`;
+    $('#where').textContent = q ? `Q${pad(q.no)}/${pad(q.total)}｜${S.theme}` : `${SCREEN[S.screen] || S.screen}${S.theme && !['menu', 'pick', 'ranking', 'title'].includes(S.screen) ? '｜' + S.theme : ''}`;
     $('#black-ind').hidden = !S.blackout;
     const tg = (id, on, txt) => { const b = $(id); b.classList.toggle('on', on); b.innerHTML = txt; };
     tg('#btn-black', S.blackout, `黑畫面：${S.blackout ? '開' : '關'}<span class="k"> (B)</span>`);
@@ -84,7 +84,7 @@
   }
   function viewQ() {
     const q = S.q, c = toolCards(q);
-    return `${q.demo ? '<p class="demo-note">示範題・不計分</p>' : ''}${c.length ? `<div class="cards c${c.length}">${c.join('')}</div>` : ''}`;
+    return `${c.length ? `<div class="cards c${c.length}">${c.join('')}</div>` : ''}`;
   }
   function footQ() {
     const q = S.q, acc = accept(q.note);
@@ -210,7 +210,7 @@
     const P = S.pts || { plus: 1, minus: 1 };
     setHTML(box, S.teams.map((t, i) => `
       <div class="tcard" style="--c:${t.color}">
-        <button type="button" class="tc-main" data-score="${i}" data-sign="1" data-hold-score="${i}" aria-label="${esc(t.name)} 加 ${P.plus} 分"><span class="name">${esc(t.name)}</span><b class="score"></b><small class="plus">+${P.plus}</small></button>
+        <button type="button" class="tc-main" data-score="${i}" data-sign="1" data-hold-score="${i}" aria-label="${esc(t.name)} 加 ${P.plus} 分"><span class="name">${esc(t.name)}</span><span class="bot"><small class="plus">按一下 +${P.plus}</small><b class="score"></b></span></button>
         <button type="button" class="corner minus" data-score="${i}" data-sign="-1" aria-label="${esc(t.name)} 扣 ${P.minus} 分">−${P.minus}</button>
       </div>`).join(''));
     box.querySelectorAll('.tcard').forEach((c, i) => {
