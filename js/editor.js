@@ -12,7 +12,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   };
-  const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', sentMeta: 'chill-editor-sent-meta', url: 'chill-claude-url', saved: 'chill-editor-saved-at', rem: 'chill-editor-remind', groups: 'chill-editor-groups', sec: 'chill-editor-sections', by: 'chill-editor-classby', wf: 'chill-editor-warnfilter' };
+  const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', sentMeta: 'chill-editor-sent-meta', url: 'chill-claude-url', saved: 'chill-editor-saved-at', rem: 'chill-editor-remind', remSent: 'chill-editor-remind-sent', groups: 'chill-editor-groups', sec: 'chill-editor-sections', by: 'chill-editor-classby', wf: 'chill-editor-warnfilter' };
   // 題組說明（左欄「題組」分類時顯示）
   const THEME_NOTE = { pic: '看圖回答問題' };
 
@@ -96,15 +96,15 @@
   }
   const nowTW = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Taipei', hour12: false }).slice(0, 16);
   // 已送出的暫存：網站在送出之後更新過（總監處理並推送了），就清掉「送出時的內容、之後沒再改」的欄位；送出後又改的欄位保留
+  // 送出時記下的 {ver, tw}：網站版本不同、且建置時間不早於送出時間＝總監已處理並推送
+  const handledBy = (m, ver) => !m || (m.ver !== ver.version && (!m.tw || !ver.built || ver.built >= m.tw));
   function clearSent(saved, ver) {
     if (!ver) return 0; // 離線、讀不到版本時不動
     const sent = store.get(K.sent, {}) || {}, meta = store.get(K.sentMeta, {}) || {};
-    let n = 0;
+    let n = clearRemSent(ver);
     Object.keys(sent).forEach((k) => {
-      const m = meta[k];
       // 舊版沒有記錄送出版本的，視為送出時是比現在舊的版本
-      const handled = !m || (m.ver !== ver.version && (!m.tw || !ver.built || ver.built >= m.tw));
-      if (!handled) return;
+      if (!handledBy(meta[k], ver)) return;
       const d = saved[k], s = sent[k] || {};
       if (d) {
         let cut = false;
@@ -117,6 +117,38 @@
     });
     store.set(K.sent, sent); store.set(K.sentMeta, meta);
     return n;
+  }
+  // 「📝 提醒」視窗：送出過的整體提醒（add）與完成勾選（done），網站更新後一樣清掉；送出後又新增或又勾選的沒有記錄，會保留
+  function clearRemSent(ver) {
+    const rs = store.get(K.remSent, {}) || {}, r = Object.assign({ add: [], done: [] }, store.get(K.rem, {}));
+    let n = 0;
+    ['add', 'done'].forEach((f) => {
+      const m = rs[f] || {};
+      Object.keys(m).forEach((t) => {
+        if (!handledBy(m[t], ver)) return;
+        const i = r[f].indexOf(t); if (i >= 0) { r[f].splice(i, 1); n++; }
+        delete m[t];
+      });
+      rs[f] = m;
+    });
+    if (n) store.set(K.rem, r);
+    store.set(K.remSent, rs);
+    return n;
+  }
+  // 送出時記下提醒的送出版本（已記錄、內容沒變的保留原本時間；已經不在清單的移除）
+  function markRemSent(v, tw) {
+    const rs = store.get(K.remSent, {}) || {}, r = remState();
+    ['add', 'done'].forEach((f) => {
+      const old = rs[f] || {}, m = {};
+      r[f].forEach((t) => { m[t] = old[t] || { ver: v.version || '', tw }; });
+      rs[f] = m;
+    });
+    store.set(K.remSent, rs);
+  }
+  // 送出後又新增、又勾選（或取消再勾）的提醒：拿掉送出記錄，網站更新時不會被清掉
+  function unmarkRem(f, t) {
+    const rs = store.get(K.remSent, {}) || {};
+    if (rs[f] && t in rs[f]) { delete rs[f][t]; store.set(K.remSent, rs); }
   }
   ED.toast = (msg) => {
     const t = document.createElement('div'); t.className = 'ed-toast'; t.textContent = msg; document.body.appendChild(t);
@@ -980,7 +1012,7 @@
       const old = store.get(K.sent, {}) || {}, meta = store.get(K.sentMeta, {}) || {}, v = ED.siteVer || {}, tw = nowTW();
       Object.keys(ED.draft).forEach((k) => { if (!meta[k] || JSON.stringify(old[k]) !== JSON.stringify(ED.draft[k])) meta[k] = { ver: v.version || '', tw }; });
       Object.keys(meta).forEach((k) => { if (!(k in ED.draft)) delete meta[k]; });
-      store.set(K.sent, ED.draft); store.set(K.sentMeta, meta); updateStatus();
+      store.set(K.sent, ED.draft); store.set(K.sentMeta, meta); markRemSent(v, tw); updateStatus();
     });
   };
   $('#selall').onclick = () => $('#out').select();
@@ -989,7 +1021,7 @@
     const b = e.target;
     if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = '再按一次確認清除'; return; }
     delete b.dataset.armed; b.textContent = '清除所有修改';
-    ED.draft = {}; store.set(K.sent, {}); store.set(K.sentMeta, {}); store.set(K.rem, {}); saveDraft(); $('#modal').hidden = true;
+    ED.draft = {}; store.set(K.sent, {}); store.set(K.sentMeta, {}); store.set(K.rem, {}); store.set(K.remSent, {}); saveDraft(); $('#modal').hidden = true;
     if (ED.cur) ED.open(ED.cur.uid); else renderList();
   };
   /* ---------- 提醒：之後要補的內容，跟著修改結果一起送給 Claude ---------- */
@@ -997,12 +1029,12 @@
     const r = remState(), list = ED.reminders || [];
     $('#rem-list').innerHTML = (list.length ? list.map((x) => { const done = r.done.includes(x.text); return `<label class="remrow${done ? ' done' : ''}"><input type="checkbox" data-done="${esc(x.text)}" ${done ? 'checked' : ''}> <span>${x.id ? `<b>${esc(x.id)}</b> ` : ''}${esc(x.text)}<small>${esc(x.date || '')}</small></span></label>`; }).join('') : '<p class="tip">目前沒有提醒。</p>') +
       r.add.map((t, i) => `<div class="remrow new"><span>（新）${esc(t)}</span><button type="button" class="small" data-del="${i}">刪除</button></div>`).join('');
-    $('#rem-list').querySelectorAll('[data-done]').forEach((c) => (c.onchange = () => { const s2 = remState(); s2.done = c.checked ? [...new Set(s2.done.concat(c.dataset.done))] : s2.done.filter((x) => x !== c.dataset.done); store.set(K.rem, s2); renderRem(); updateStatus(); }));
-    $('#rem-list').querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => { const s2 = remState(); s2.add.splice(+b.dataset.del, 1); store.set(K.rem, s2); renderRem(); updateStatus(); }));
+    $('#rem-list').querySelectorAll('[data-done]').forEach((c) => (c.onchange = () => { const s2 = remState(); unmarkRem('done', c.dataset.done); s2.done = c.checked ? [...new Set(s2.done.concat(c.dataset.done))] : s2.done.filter((x) => x !== c.dataset.done); store.set(K.rem, s2); renderRem(); updateStatus(); }));
+    $('#rem-list').querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => { const s2 = remState(); const t = s2.add.splice(+b.dataset.del, 1)[0]; if (!s2.add.includes(t)) unmarkRem('add', t); store.set(K.rem, s2); renderRem(); updateStatus(); }));
   }
   $('#rem-open').onclick = () => { renderRem(); $('#rem').hidden = false; $('#rem-in').focus(); };
   $('#rem-close').onclick = () => ($('#rem').hidden = true);
-  $('#rem-add').onclick = () => { const v = $('#rem-in').value.trim(); if (!v) return; const s2 = remState(); s2.add.push(v); store.set(K.rem, s2); $('#rem-in').value = ''; renderRem(); updateStatus(); };
+  $('#rem-add').onclick = () => { const v = $('#rem-in').value.trim(); if (!v) return; const s2 = remState(); unmarkRem('add', v); s2.add.push(v); store.set(K.rem, s2); $('#rem-in').value = ''; renderRem(); updateStatus(); };
 
   // Claude 對話網址：只存在這台電腦的瀏覽器
   function askUrl(thenGo) {
