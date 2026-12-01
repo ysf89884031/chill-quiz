@@ -68,7 +68,11 @@
       const qt = el.quote, effects = fx('猜台詞').map((e) => (e === 'tiles' ? 'mask' : e));
       if (effects.length) {
         const common = { type: 'fill', image: el.image, quote: qt.text, segments: Q.splitQuote(qt.text), before: qt.before || '', after: qt.after || '', effects, focusBox: subject };
-        if (qt.fill) out.push(Object.assign(base('quote', '台詞填空', '猜台詞'), common, { mode: 'pick', ask: qt.ask || '台詞填空', title: el.work || '', note: join(qt.original, qt.note) }));
+        // quote.blanks：老大指定的空格（全形［ ］框起來），照這些空格出題，不隨機挖空、不額外露字
+        const bl = typeof qt.blanks === 'string' && /［[^］]+］/.test(qt.blanks) ? qt.blanks : '';
+        if (bl) out.push(Object.assign(base('quote', '猜台詞'), common, { quote: bl.replace(/［|］/g, ''), segments: Q.splitQuote(bl.replace(/［|］/g, '')),
+          question: bl.replace(/［([^］]+)］/g, '{$1}'), ask: qt.ask || '空格裡的台詞是什麼？', title: el.work || '', note: join(work, qt.original, qt.note) }));
+        else if (qt.fill) out.push(Object.assign(base('quote', '台詞填空', '猜台詞'), common, { mode: 'pick', ask: qt.ask || '台詞填空', title: el.work || '', note: join(qt.original, qt.note) }));
         else out.push(Object.assign(base('quote', '猜台詞'), common, { mode: 'all', hints: Q.quoteLen(qt.text) > 10 ? 2 : 0,
           ask: qt.ask || (Q.quoteLen(qt.text) > 10 ? '全文背誦：這一幕的經典台詞是？' : '這一幕的經典台詞是？'), note: join(work, qt.original, qt.note) }));
       }

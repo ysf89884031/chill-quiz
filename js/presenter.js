@@ -161,7 +161,7 @@
   }
   function corners() {
     let h = prevOK() ? corner('lt', 'data-cmd="prev" data-stop', '↩', '上一題（同投影 ← 鍵）') : '';
-    if (stepLeft() != null) h += corner('rt', 'data-cmd="reveal" data-stop', '⏭', '跳過剩下的步驟，直接公布答案');
+    if (stepLeft() != null && !(S.q && S.q.media)) h += corner('rt', 'data-cmd="reveal" data-stop', '⏭', '跳過剩下的步驟，直接公布答案');   // 影音題不放 ⏭（老大 2026-12-01：避免不小心跳過播放）
     return h;
   }
   const boxed = (inner) => (inner ? `<div class="ans-box">${inner}${corners()}</div>` : '');

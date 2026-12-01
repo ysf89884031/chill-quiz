@@ -4,6 +4,8 @@
    2. mode "pick"（台詞填空）：每次出題隨機挑一段當空格，最多 10 個字。
    3. mode "all"（猜台詞）：整句都是空格，顯示字數；hints 大於 0 時是「全文背誦」，
       主持人每按一次就多顯示每一句的前幾個字。
+   4. 素材卡 quote.blanks（指定空格）：core.js 把［ ］換成 {大括號} 放進 question，照寫法 1 顯示，
+      不隨機挖空、不額外露字；quote 是整句。
    before／after 是前後文；image 可以在上方放圖（regions 的字幕、作品名會被蓋住，公布時露出）。 */
 (function () {
   const Q = window.QUIZ;
@@ -65,7 +67,8 @@
       const ans = answerText(q, ctx);
       const n = Q.quoteLen ? Q.quoteLen(ans) : [...ans].length;
       const kicker = q.ask || q.title;
-      const long = n > 24;
+      // 指定空格（素材卡 quote.blanks）：字的大小依整句長度決定
+      const long = (!q.mode && q.quote ? Q.quoteLen(q.quote) : n) > 24;
       el.dataset.tpl = 'F';
       el.classList.toggle('has-img', !!q.image);
       el.classList.toggle('long', long);
@@ -88,7 +91,7 @@
         const r = im.naturalWidth / im.naturalHeight, W = st.clientWidth, H = st.clientHeight - card.offsetHeight - 16;
         let w = W, hh = W / r; if (hh > H) { hh = H; w = H * r; }
         fr.style.width = Math.round(w) + 'px'; fr.style.height = Math.round(hh) + 'px';
-        card.style.width = Math.max(Math.round(w), Math.min(W, 1100)) + 'px';
+        card.style.width = Math.max(Math.round(w), Math.min(W, !q.mode && q.quote ? 1500 : 1100)) + 'px';   // 指定空格的整句較長，字卡放寬，少斷行
         Q.figMount(el.querySelector('.fig'), () => imgFx(el, q, el.classList.contains('revealed')));
       };
       im.src = Q.url(q.image);
