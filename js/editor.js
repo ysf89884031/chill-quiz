@@ -393,7 +393,24 @@
   const cfTarget = (c) => { const t = c.target || c.id; return ED.items.find((x) => x.id === t || x.uid === t || (x.src === 'inbox' && x.file === t)); };
   const cfChosen = (c) => (ED.draft[CF + c.id] || {}).confirm || '';
   const pendOf = (it) => { const d = it === ED.cur && ED.state ? ED.state : ED.draft[it.uid]; return d && 'pending' in d ? d.pending || '' : it.orig.pending || ''; };
-  const cfOf = (it) => ED.confirms.filter((c) => cfTarget(c) === it);
+  // 打開整首歌時，也顯示指到這首歌任何一題的問題卡
+  const cfOf = (it) => ED.confirms.filter((c) => { const t = cfTarget(c); return t === it || (!!t && !!it.done && it.done.includes(t.id)); });
+  // 問題卡指到的歌（題目所屬的歌，或歌本身）：原曲＋每段片段，讓老大能聽完整首再回答
+  const cfSong = (c) => { const t = cfTarget(c); return !t ? null : t.done ? t : ED.songOf()[t.id] || null; };
+  const cfSongHTML = (c) => {
+    const song = cfSong(c); if (!song) return '';
+    const clips = [];
+    song.done.forEach((id) => {
+      const q = ED.items.find((x) => x.id === id), a = q && q.raw && q.raw.question && q.raw.question.audio;
+      if (!a || clips.some((x) => x.src === a)) return;
+      const m = /前奏|副歌|中間/.exec(q.raw.note || '');
+      clips.push({ src: a, name: m ? (m[0] === '中間' ? '中間片段' : m[0]) : `片段 ${clips.length + 1}` });
+    });
+    const btn = (src, name) => `<button type="button" class="small" data-cfplay="${esc(src)}">▶ ${esc(name)}</button>`;
+    const here = ED.cur === song;
+    return `<div class="cfsong"><b>聽這首歌</b>${btn(song.file, '原曲（整首）')}${clips.map((x) => btn(x.src, x.name)).join('')}${here ? '' : `<button type="button" class="small" data-cfsong="${esc(song.uid)}">打開這首歌 →</button>`}
+      <audio controls preload="none" hidden></audio></div>`;
+  };
   const cfMarked = (it) => !!pendOf(it) || cfOf(it).some((c) => !cfChosen(c));
   // 左欄「⚠ 待確認」的項目：還沒選的問題 → 標記的題目 → 已選的問題
   function cfEntries() {
@@ -406,18 +423,29 @@
     const ch = cfChosen(c), m = c.media || {};
     const media = m.audio ? `<audio controls preload="metadata" src="${esc(m.audio)}"></audio>` : m.video ? `<video controls preload="metadata" src="${esc(m.video)}"></video>` : m.image ? `<img src="${esc(m.image)}" alt="">` : '';
     return `<div class="cfcard${ch ? ' done' : ''}" data-cfid="${esc(c.id)}"><div class="cfq"><b>⚠ 待確認</b><span>${esc(c.ask || '')}</span></div>
-      ${c.note ? `<p class="cfnote">${esc(c.note)}</p>` : ''}${media ? `<div class="cfmedia">${media}</div>` : ''}
+      ${c.note ? `<p class="cfnote">${esc(c.note)}</p>` : ''}${media ? `<div class="cfmedia">${media}</div>` : ''}${cfSongHTML(c)}
       <div class="cfopts">${c.options.map((o) => `<button type="button" class="${o === ch ? 'on' : ''}" data-cfv="${esc(o)}">${o === ch ? '✓ ' : ''}${esc(o)}</button>`).join('')}</div>
       <p class="tip">${ch ? `已選「${esc(ch)}」，按右上角「儲存」送給總監；要改直接點別的選項。` : '點一個選項選定，可以改選。'}</p></div>`;
   };
   function bindCfCards(root) {
+    root.querySelectorAll('.cfsong').forEach((box) => {
+      if (box.dataset.bound) return; box.dataset.bound = '1';
+      const au = box.querySelector('audio');
+      box.querySelectorAll('[data-cfplay]').forEach((b) => (b.onclick = () => {
+        root.querySelectorAll('.cfcard audio, .cfcard video').forEach((m) => { if (m !== au) m.pause(); });
+        box.querySelectorAll('[data-cfplay]').forEach((x) => x.classList.toggle('primary', x === b));
+        if (au.getAttribute('src') !== b.dataset.cfplay) au.src = b.dataset.cfplay;
+        au.hidden = false; au.play().catch(() => ED.toast('這個音檔播放不了，可能還沒上傳到網站'));
+      }));
+      const op = box.querySelector('[data-cfsong]'); if (op) op.onclick = () => ED.open(op.dataset.cfsong);
+    });
     root.querySelectorAll('.cfcard').forEach((card) => card.querySelectorAll('[data-cfv]').forEach((b) => (b.onclick = () => {
       const c = ED.confirms.find((x) => x.id === card.dataset.cfid); if (!c) return;
       const k = CF + c.id, v = b.dataset.cfv;
       if (cfChosen(c) === v) delete ED.draft[k]; else ED.draft[k] = { confirm: v };
       saveDraft(); renderList();
       const tmp = document.createElement('div'); tmp.innerHTML = cfCardHTML(c); const nu = tmp.firstElementChild;
-      const au = card.querySelector('.cfmedia'); if (au && nu.querySelector('.cfmedia')) nu.querySelector('.cfmedia').replaceWith(au); // 播放中的聲音不中斷
+      ['.cfmedia', '.cfsong'].forEach((s) => { const au = card.querySelector(s); if (au && nu.querySelector(s)) nu.querySelector(s).replaceWith(au); }); // 播放中的聲音不中斷
       card.replaceWith(nu); bindCfCards(nu.parentNode);
     })));
   }
