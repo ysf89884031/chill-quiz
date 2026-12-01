@@ -43,6 +43,10 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.1;margin:0}
 .acts button:hover{border-color:var(--vi)}
 .acts button[aria-pressed=true]{background:var(--vi);border-color:var(--vi);color:#fff}
 textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);margin-top:8px;min-height:64px}
+.fmt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--soft)}
+.fmt button{font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.fmt button[aria-pressed=true]{background:var(--st);border-color:var(--st);color:#fff}
+.fmt .chg{color:var(--fun);font-weight:700}
 .rate{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .rate button{font:inherit;font-size:14px;padding:4px 12px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--soft);cursor:pointer}
 .rate button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
@@ -79,11 +83,15 @@ const card = (q) => { const d = dec[q.id] || {};
   <p class="ans">答案：<b>${esc(q.answer)}</b></p>
   <div class="vers">${ver(q,'st','st','嚴謹版')}${ver(q,'fun','fun','有趣版')}</div>
   ${q.fix ? `<p class="fix">已依審題官修正：${esc(q.fix)}</p>` : ''}
+  ${fmtRow(q, d)}
   <div class="acts">${['adjust','drop'].map((k) => `<button type="button" data-q="${q.id}" data-c="${k}" aria-pressed="${d.status === k}">${LABEL[k]}</button>`).join('')}</div>
   <textarea data-note="${q.id}" placeholder="需要調整：寫下想怎麼改（選填）" ${d.status === 'adjust' ? '' : 'hidden'}>${esc(d.note || '')}</textarea>
   <div class="rate">${RATES.map((r) => `<button type="button" data-q="${q.id}" data-r="${r}" aria-pressed="${(d.tags || []).includes(r)}">${r}</button>`).join('')}${adding === q.id ? `<span class="addtag"><input id="nt-${q.id}" type="text" maxlength="12" placeholder="新標籤"><button type="button" data-add="${q.id}">加入</button></span>` : `<button type="button" class="plus" data-open="${q.id}">＋ 新增</button>`}</div>
   <div class="saved" id="sv-${q.id}">${savedText(d)}</div></article>`; };
-function savedText(d) { const a = []; if (d.ver) a.push(LABEL[d.ver]); if (d.status) a.push(LABEL[d.status]); return (a.length ? '已存：' + a.join('＋') : '') + ((d.tags || []).length ? '　評價：' + esc(d.tags.join(' ')) : ''); }
+const FMT = {choice: '選擇題', open: '搶答（問答）'};
+const defFmt = (q) => /選擇/.test(q.type) ? 'choice' : 'open';
+function fmtRow(q, d) { const cur = d.fmt || defFmt(q); return `<div class="fmt">作答方式：${['choice','open'].map((k) => `<button type="button" data-q="${q.id}" data-f="${k}" aria-pressed="${cur === k}">${FMT[k]}</button>`).join('')}${d.fmt && d.fmt !== defFmt(q) ? '<span class="chg">已改，命題員會照這個重寫</span>' : ''}</div>`; }
+function savedText(d) { const a = []; if (d.ver) a.push(LABEL[d.ver]); if (d.status) a.push(LABEL[d.status]); if (d.fmt) a.push(FMT[d.fmt]); return (a.length ? '已存：' + a.join('＋') : '') + ((d.tags || []).length ? '　評價：' + esc(d.tags.join(' ')) : ''); }
 function norm(v) { if (v && v.choice && !v.ver && !v.status) { if (v.choice === 'st' || v.choice === 'fun') v.ver = v.choice; else v.status = v.choice; } return v; }
 function render() {
   document.getElementById('list').innerHTML = D.map(card).join('');
@@ -109,6 +117,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.
 document.addEventListener('click', (e) => {
   const o = e.target.closest('[data-open]'); if (o) { adding = o.dataset.open; render(); document.getElementById('nt-' + adding)?.focus(); return; }
   const a = e.target.closest('[data-add]'); if (a) { addTag(a.dataset.add); return; }
+  const f = e.target.closest('[data-f]'); if (f) { save(f.dataset.q, {fmt: f.dataset.f}); return; }
   const r = e.target.closest('[data-r]');
   if (r) { const cur = new Set(dec[r.dataset.q]?.tags || []); cur.has(r.dataset.r) ? cur.delete(r.dataset.r) : cur.add(r.dataset.r); save(r.dataset.q, {tags: RATES.filter((x) => cur.has(x))}); return; }
   const b = e.target.closest('[data-c]'); if (!b) return; const id = b.dataset.q, k = b.dataset.c, d = dec[id] || {};
