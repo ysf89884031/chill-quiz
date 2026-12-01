@@ -1,5 +1,6 @@
 /* CHILL 益智問答：投影主畫面
-   流程：title → teams → loading → menu →（intro → q … → result）→ ranking */
+   流程：title → pick（選今天的題組，背景開始預載）→ teams →（loading）→ 示範題（intro → q…）→ menu
+         →（intro → gap 過場卡 → q … → result）→ ranking */
 (function () {
   const Q = window.QUIZ;
   const $ = (s, el) => (el || document).querySelector(s);
@@ -9,11 +10,12 @@
   const GENERIC_NAMES = ['答題特攻隊', '一題都不能錯', '搶答快手', '腦力全開', '分數收割機', '佛系答題', '神隊友', '冠軍預定', '靈感大爆發', '亂猜也會中'];
 
   /* ---------- 狀態 ---------- */
-  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, rankStep: 0, history: [], pending: {}, roundsDone: {} });
+  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, rankStep: 0, history: [], pending: {}, roundsDone: {}, picked: [], demoDone: false, pickFrom: '' });
   let G = fresh();
   const saved = Q.load('game', null);
   let settings = Q.getSettings();
   let blackout = false, hintsOn = true, scoresFull = false, overlay = null, sbForce = false;
+  let menuMore = false;   // 選單「其他題組與主題」展開中
   let tipN = 0, tipOut = []; // 本題已用的提示次數、提示刪去的選項
   let updateReady = false, offline = { text: '檢查離線狀態中…', ok: false };
   const T = { total: 0, left: 0, running: false, done: false, last: 0, lastSec: null, raf: 0 };
@@ -27,6 +29,73 @@
   const eff = () => Q.effective(G.set ? G.set.theme : null);
   const curQ = () => (G.set ? Q.findQ(G.set.ids[G.qi]) : null);
   const round = () => (G.set && G.set.round) || null;   // 目前是活動題組（bank/rounds.json）時的設定
+  const isDemo = () => !!(round() && round().demo);
+
+  /* ---------- 答題方式（過場卡、示範題、題目上方標示） ----------
+     一般題目看題型（type）；音樂題看玩法（play） */
+  const MUSIC_PLAYS = ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '猜主題曲', '倒放猜歌'];
+  const MODES = {
+    choice: ['選擇題', '各組比出 A／B／C／D'],
+    open: ['問答題', '舉手搶答，先舉手的組先答，答錯換其他組'],
+    truefalse: ['是非題', '各組比出 ○（對）或 ✕（錯）'],
+    fill: ['填空題', '舉手搶答，說出空格裡的答案'],
+    猜歌名: ['猜歌名', '聽音樂，舉手搶答歌名'],
+    猜歌手: ['猜歌手', '聽音樂，舉手搶答是誰唱的'],
+    歌詞填空: ['歌詞填空', '輪流接唱，答錯其他組可搶'],
+    空耳猜歌: ['空耳猜歌', '看空耳歌詞，舉手搶答原本是哪一首歌'],
+    猜主題曲: ['猜主題曲', '聽音樂，舉手搶答是哪部作品的主題曲'],
+    倒放猜歌: ['倒放猜歌', '歌倒著放，舉手搶答歌名']
+  };
+  const modeKey = (q) => (!q ? '' : MUSIC_PLAYS.includes(q.play) ? q.play : q.type);
+  function modeInfo(q, r) {
+    const k = modeKey(q);
+    let [name, how] = MODES[k] || [k, ''];
+    if (r && /全員/.test(r.mode || '') && (k === 'open' || k === 'fill')) how = '各組寫下答案，主持人喊「亮」一起公布';
+    if (r && r.demo) { if (k === 'open') name = '搶答'; else if (MUSIC_PLAYS.includes(k) && k !== '歌詞填空') name = '聽歌搶答'; }
+    return { key: k, name, how };
+  }
+  // 第 i 題前面要不要放過場卡：活動題組（示範題除外）的第一題，或答題方式和上一題不同
+  function needsGap(i) {
+    const r = round(); if (!r || r.demo || !G.set) return false;
+    if (i === 0) return true;
+    return modeKey(Q.findQ(G.set.ids[i])) !== modeKey(Q.findQ(G.set.ids[i - 1]));
+  }
+  function gapInfo(i) {
+    const ids = G.set.ids, k = modeKey(Q.findQ(ids[i]));
+    let n = 0; while (i + n < ids.length && modeKey(Q.findQ(ids[i + n])) === k) n++;
+    return Object.assign(modeInfo(Q.findQ(ids[i]), round()), { n, from: i + 1 });
+  }
+
+  /* ---------- 今天的題組（選題組畫面、選單） ---------- */
+  const playable = () => Q.rounds.filter((r) => Q.roundTheme(r));
+  // 依選擇順序，音樂題組永遠排最後
+  function pickedOrder() {
+    const ok = G.picked.map(Q.findRound).filter((r) => r && !r.demo && Q.roundTheme(r));
+    return ok.filter((r) => !r.music).concat(ok.filter((r) => r.music));
+  }
+  function savePicks() { Q.save('picked', G.picked); }
+  function togglePick(key) {
+    const r = Q.findRound(key); if (!r || r.demo) return;
+    const i = G.picked.indexOf(key);
+    if (i >= 0) G.picked.splice(i, 1); else G.picked.push(key);
+    Q.sound.play(i >= 0 ? 'minus' : 'option', G.picked.length);
+    savePicks(); preloadPicked();
+  }
+  // 隨機：4 個一般題組＋1 個音樂題組，同一個 family 只挑一個；照 rounds.json 的順序排
+  function randomPicks() {
+    const rs = playable(), fam = (r) => r.family || r.key;
+    const groups = (music) => { const g = {}; rs.filter((r) => !!r.music === music).forEach((r) => (g[fam(r)] = g[fam(r)] || []).push(r)); return Object.values(g); };
+    const one = (list) => list[Math.floor(Math.random() * list.length)];
+    const draw = () => {
+      const main = Q.shuffle(groups(false), Math.random).slice(0, 4).map(one), mus = groups(true).length ? [one(groups(true).map(one))] : [];
+      return rs.filter((r) => main.includes(r)).concat(mus).map((r) => r.key);
+    };
+    const before = pickedOrder().map((r) => r.key).join();
+    let pick = draw();
+    for (let k = 0; k < 6 && pick.join() === before; k++) pick = draw();
+    G.picked = pick; savePicks(); preloadPicked();
+    Q.sound.play('start');
+  }
   const ctxFor = (q) => ({ flow: (GALLERY && galleryFlow) || eff().reveal.flow, opts: G.set && G.set.opts && G.set.opts[q.id] });
   const planFor = (q) => Q.types[q.type].plan(q, ctxFor(q));
   let phones = 0;   // 已連線的手機數
@@ -129,7 +198,7 @@
     void screenEl.offsetWidth;
     screenEl.className = 'screen';
     RENDER[screen]();
-    renderScorebar(); renderHints(); persist(); broadcast();
+    renderExit(); renderScorebar(); renderHints(); persist(); broadcast();
   }
 
   const RENDER = {
@@ -177,6 +246,34 @@
       if (updateReady) applyUpdate();
     },
 
+    pick() {
+      applyTheme(null);
+      const rs = playable(), order = pickedOrder().map((r) => r.key);
+      const card = (r) => {
+        const t = Q.themes[Q.roundTheme(r)], k = order.indexOf(r.key);
+        return `<button type="button" class="round-card pick-card${k >= 0 ? ' on' : ''}" data-pick="${esc(r.key)}" style="--c:${t.colors.glow}" aria-pressed="${k >= 0}">
+          <span class="pk-no">${k >= 0 ? k + 1 : '＋'}</span>
+          <span class="rc-name">${esc(r.name)}</span><span class="rc-desc" title="${esc(r.desc || '')}">${esc(r.desc || '')}</span>
+          <span class="rc-meta"><span class="rc-mode">${esc(r.mode || '')}</span><span>${Q.roundQs(r).length} 題</span></span>
+        </button>`; };
+      const main = rs.filter((r) => !r.music), music = rs.filter((r) => r.music);
+      const back = G.pickFrom === 'menu';
+      screenEl.innerHTML = `
+        <div class="pick">
+          <header class="ps-head left"><h1>選擇今天的題組</h1><p>點一下選取、再點一下取消；數字是出題順序，音樂題組固定排在最後</p></header>
+          <div class="pick-scroll">
+            ${rs.length ? `<div class="round-grid">${main.map(card).join('')}</div>
+            ${music.length ? `<h2 class="rs-title music">🎵 音樂題組（壓軸，選一個就好）</h2><div class="round-grid">${music.map(card).join('')}</div>` : ''}` : '<p class="ps-foot">題組資料讀取中…</p>'}
+          </div>
+          <div class="pick-actions">
+            <button type="button" class="btn ghost" data-act="pickrandom">🎲 隨機選擇</button>
+            <button type="button" class="btn ghost" data-act="pickclear"${order.length ? '' : ' disabled'}>全部取消</button>
+            <span class="pick-count">已選 <b>${order.length}</b> 個題組${order.length ? `｜共 ${order.reduce((n, k) => n + Q.roundQs(Q.findRound(k)).length, 0)} 題` : ''}</span>
+            <button type="button" class="btn primary" data-act="pickdone">${back ? '確定，回到選單' : '開始分組 →'}</button>
+          </div>
+        </div>`;
+    },
+
     teams() {
       applyTheme(null);
       if (!G.teams.length) G.teams = Q.load('teams', null) || [];
@@ -198,7 +295,9 @@
             <button type="button" class="btn primary" data-act="teamsdone">確定，下一步</button>
           </div>
           <p class="ps-foot">比賽中按數字鍵 1～${n} 幫該組加分，Shift + 數字鍵扣分，Z 復原</p>
-        </div>`;
+        </div>
+        <div class="pl-badge" id="pl-badge" aria-live="polite"></div>`;
+      plUpdate();
       screenEl.querySelectorAll('.team-input').forEach((inp, i) => inp.addEventListener('input', () => { G.teams[i].name = inp.value; renderScorebar(); persist(); broadcast(); }));
     },
 
@@ -211,13 +310,14 @@
           <p id="load-text">準備中…</p>
           <p class="muted" id="load-offline">${esc(offline.text)}</p>
         </div>`;
-      preload().then((missing) => {
+      plUpdate();
+      preloadPicked().then((missing) => {
         const txt = $('#load-text');
-        if (!txt) return;
+        if (!txt || G.screen !== 'loading') return;
         if (missing.length) {
-          txt.innerHTML = `有 ${missing.length} 個檔案讀取失敗：<br><small>${missing.map(esc).join('<br>')}</small><br>按「下一步」仍可繼續`;
+          txt.innerHTML = `有 ${missing.length} 個檔案讀取失敗：<br><small>${missing.slice(0, 12).map(esc).join('<br>')}${missing.length > 12 ? '<br>…' : ''}</small><br>按「下一步」仍可繼續`;
           Q.sound.play('error');
-        } else { txt.textContent = '全部素材已就緒'; setTimeout(() => G.screen === 'loading' && show('menu'), 700); }
+        } else { txt.textContent = '全部素材已就緒'; setTimeout(() => G.screen === 'loading' && afterTeams(), 700); }
       });
     },
 
@@ -225,25 +325,16 @@
       applyTheme(null);
       G.set = null;
       const themes = Q.themeList();
-      const rs = Q.rounds.filter((r) => Q.roundTheme(r));
-      const rcard = (r) => {
+      const rs = playable(), today = pickedOrder(), has = today.length > 0;
+      const rcard = (r, no, add) => {
         const t = Q.themes[Q.roundTheme(r)], done = !!G.roundsDone[r.key];
-        return `<button type="button" class="round-card${done ? ' done' : ''}" data-play="round:${esc(r.key)}" style="--c:${t.colors.glow}">
+        const btn = `<button type="button" class="round-card${done ? ' done' : ''}" data-play="round:${esc(r.key)}" style="--c:${t.colors.glow}">
+          ${no ? `<span class="pk-no">${no}</span>` : ''}
           <span class="rc-name">${esc(r.name)}</span><span class="rc-desc" title="${esc(r.desc || '')}">${esc(r.desc || '')}</span>
           <span class="rc-meta"><span class="rc-mode">${esc(r.mode || '')}</span><span>${Q.roundQs(r).length} 題</span>${done ? '<span class="rc-done">✓ 已完成</span>' : ''}</span>
-        </button>`; };
-      const main = rs.filter((r) => !r.music), music = rs.filter((r) => r.music);
-      screenEl.innerHTML = `
-        <div class="menu${rs.length ? ' has-rounds' : ''}">
-          <header class="ps-head left"><h1>選擇關卡</h1><p>${rs.length ? '今天的題組照順序出題；下面的主題每次開始都會依設定隨機抽題' : '每次開始都會依設定隨機抽出題組'}</p></header>
-          <div class="menu-scroll">
-          ${rs.length ? `<section class="round-sec">
-            <h2 class="rs-title">今天的題組</h2>
-            <div class="round-grid">${main.map(rcard).join('')}</div>
-            ${music.length ? `<h2 class="rs-title music">🎵 壓軸</h2><div class="round-grid">${music.map(rcard).join('')}</div>` : ''}
-          </section>
-          <h2 class="rs-title">主題與專題</h2>` : ''}
-          <div class="theme-grid">${themes.map((t) => {
+        </button>`;
+        return add ? `<div class="rc-wrap">${btn}<button type="button" class="rc-add" data-addpick="${esc(r.key)}">＋ 加入今天</button></div>` : btn; };
+      const themeCards = `<div class="theme-grid">${themes.map((t) => {
             const all = Q.active(t.key).length, n = Math.min(Q.effective(t.key).set.count, all);
             return `
             <article class="theme-card" style="--c:${t.colors.glow}">
@@ -258,8 +349,36 @@
               <div class="tc-top"><h2>專題</h2><p>一個主角，歌曲、圖片、文字題混在一起</p></div>
               <div class="topic-chips">${Q.topicList().map((t) => `<button type="button" class="topic-chip" data-play="${esc(t.key)}"><b>${esc(t.topic.slice(1))}</b><small>${Q.active(t.key).length} 題</small></button>`).join('')}</div>
             </article>` : ''}
-          </div>
-          </div>
+          </div>`;
+      let body;
+      if (has) {
+        const others = rs.filter((r) => !today.includes(r));
+        const main = today.filter((r) => !r.music), music = today.filter((r) => r.music);
+        body = `<section class="round-sec">
+            <div class="round-grid">${main.map((r, i) => rcard(r, i + 1)).join('')}${music.map((r, i) => rcard(r, main.length + i + 1).replace('class="round-card', 'class="round-card music')).join('')}</div>
+          </section>
+          <details class="menu-more"${menuMore ? ' open' : ''}>
+            <summary>其他題組與主題<small>${others.length} 個題組、${themes.length} 個主題｜臨時要加題組按這裡</small></summary>
+            <div class="more-body">
+              ${others.length || Q.demoRound ? `<div class="round-grid">${others.map((r) => rcard(r, 0, true)).join('')}${Q.demoRound ? `<button type="button" class="round-card demo-card" data-play="round:demo" style="--c:#8FE6FF"><span class="rc-name">示範題</span><span class="rc-desc">${esc(Q.demoRound.desc || '先熟悉答題方式，不計分')}</span><span class="rc-meta"><span class="rc-mode">不計分</span><span>${Q.roundQs(Q.demoRound).length} 題</span></span></button>` : ''}</div>` : ''}
+              <h2 class="rs-title">主題與專題（隨機抽題）</h2>
+              ${themeCards}
+            </div>
+          </details>`;
+      } else {
+        const main = rs.filter((r) => !r.music), music = rs.filter((r) => r.music);
+        body = `${rs.length ? `<section class="round-sec">
+            <h2 class="rs-title">題組</h2>
+            <div class="round-grid">${main.map((r) => rcard(r)).join('')}</div>
+            ${music.length ? `<h2 class="rs-title music">🎵 壓軸</h2><div class="round-grid">${music.map((r) => rcard(r)).join('')}</div>` : ''}
+          </section>
+          <h2 class="rs-title">主題與專題</h2>` : ''}${themeCards}`;
+      }
+      screenEl.innerHTML = `
+        <div class="menu${rs.length ? ' has-rounds' : ''}">
+          <header class="menu-head"><div class="ps-head left"><h1>${has ? '今天的題組' : '選擇關卡'}</h1><p>${has ? '照順序玩；點題組卡開始' : rs.length ? '題組照順序出題；主題每次開始都會依設定隨機抽題' : '每次開始都會依設定隨機抽出題組'}</p></div>
+            ${rs.length ? `<div class="mh-act"><button type="button" class="btn small ghost" data-act="pickrandom">🎲 隨機選擇</button><button type="button" class="btn small ghost" data-act="pickedit">修改題組</button></div>` : ''}</header>
+          <div class="menu-scroll">${body}</div>
           <div class="menu-actions">
             <button type="button" class="btn primary" data-act="ranking">最終排名</button>
             <button type="button" class="btn ghost" data-act="teams">重新分組</button>
@@ -268,11 +387,25 @@
             ${phoneMode() ? '<button type="button" class="btn ghost" data-act="presenter">手機主持人</button>' : dual() ? '<button type="button" class="btn ghost" data-act="presenter">主持人視窗</button>' : ''}
           </div>
         </div>`;
+      const det = $('.menu-more'); if (det) det.addEventListener('toggle', () => { menuMore = det.open; });
     },
 
     intro() {
       const t = theme(), e = eff(), r = round();
       applyTheme(t);
+      if (r && r.demo) {
+        const steps = G.set.ids.map((id) => modeInfo(Q.findQ(id), r).name);
+        screenEl.innerHTML = `
+          <div class="intro round-intro demo-intro">
+            <p class="intro-kicker">開始之前</p>
+            <h1 class="intro-name">示範題</h1>
+            <p class="intro-tag">先熟悉答題方式，不計分</p>
+            <ol class="demo-steps">${steps.map((n, i) => `<li><i>${i + 1}</i>${esc(n)}</li>`).join('')}</ol>
+            <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">不計分</span></div>
+          </div>`;
+        Q.sound.play('whoosh');
+        return;
+      }
       if (r) {
         const cd = e.countdown.enabled ? `倒數 ${e.countdown.seconds[1]}／${e.countdown.seconds[2]}／${e.countdown.seconds[3]} 秒` : '不倒數';
         screenEl.innerHTML = `
@@ -299,18 +432,35 @@
       Q.sound.play('whoosh');
     },
 
-    q() {
-      const t = theme(), q = curQ();
+    gap() {
+      const t = theme(), r = round(), g = gapInfo(G.qi);
       applyTheme(t);
-      const n = G.set.ids.length;
+      timerReset(null, false); stage.classList.remove('is-revealed');
       screenEl.innerHTML = `
-        <div class="qs">
+        <div class="gap">
+          <p class="intro-kicker">${esc(r ? r.name : t.name)}</p>
+          <h1 class="gap-title">接下來 <b>${g.n}</b> 題</h1>
+          <div class="gap-mode">${esc(g.name)}</div>
+          ${g.how ? `<p class="gap-how">${esc(g.how)}</p>` : ''}
+          <p class="gap-range">第 ${g.from}${g.n > 1 ? `～${g.from + g.n - 1}` : ''} 題／共 ${G.set.ids.length} 題</p>
+          <p class="ps-foot">按 → 開始</p>
+        </div>`;
+      Q.sound.play('whoosh');
+    },
+
+    q() {
+      const t = theme(), q = curQ(), r = round();
+      applyTheme(t);
+      const n = G.set.ids.length, mi = r ? modeInfo(q, r) : null;
+      screenEl.innerHTML = `
+        <div class="qs${r && r.demo ? ' is-demo' : ''}">
           <header class="q-head">
-            <span class="q-pill">${esc(round() ? round().name : t.name)}</span>
-            ${round() && round().mode ? `<span class="q-mode">${esc(round().mode)}</span>` : ''}
+            <span class="q-pill">${esc(r ? r.name : t.name)}</span>
+            ${mi && mi.name ? `<span class="q-mode">${esc(mi.name)}</span>` : ''}
+            ${r && r.demo && mi.how ? `<span class="q-how">${esc(mi.how)}</span><span class="q-free">不計分</span>` : ''}
             <span class="q-no">Q${pad(G.qi + 1)}<small> / ${pad(n)}</small></span>
             <span class="q-level l${q.level}">${Q.LEVEL[q.level]}</span>
-            ${q.domain || q.category ? `<span class="q-cat">${esc(q.domain || q.category)}</span>` : ''}
+            ${!(r && r.demo) && (q.domain || q.category) ? `<span class="q-cat">${esc(q.domain || q.category)}</span>` : ''}
             <span class="grow"></span>
             <div class="timer" id="timer" hidden>
               <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr-bg" cx="60" cy="60" r="52"/><circle class="tr-fg" id="tr-fg" cx="60" cy="60" r="52"/></svg>
@@ -398,23 +548,44 @@
     Object.values(Q.bank).forEach((list) => list.forEach((q) => { if (q.status !== 'off') files.push(...Q.qMedia(q)); }));
     return [...new Set(files)];
   }
-  function preload() {
-    return Q.loadRounds().then(preloadAll);
+  // 只預載「今天選的題組＋示範題」用到的圖片、音檔（在選題組時就開始，背景進行）；之後加選的題組會接著載
+  const PL = { seen: new Set(), jobs: [], total: 0, done: 0, missing: [], pct: -1 };
+  const plReady = () => PL.done >= PL.total;
+  function preloadPicked() {
+    return Q.loadRounds().then(() => {
+      const files = [];
+      if (!PL.jobs.length) {
+        ['500 40px "Noto Sans TC"', '900 40px "Noto Sans TC"', '800 40px "CQ Display"'].forEach((f) => {
+          PL.total++; PL.jobs.push(Promise.resolve(document.fonts ? document.fonts.load(f, '冷知識ABC123').catch(() => null) : null).then(() => { PL.done++; plUpdate(); }));
+        });
+        Q.themeList().forEach((t) => { if (t.cover) files.push(t.cover); });
+      }
+      const rs = pickedOrder().concat(Q.demoRound ? [Q.demoRound] : []);
+      rs.forEach((r) => (r.ids || []).forEach((id) => { const q = Q.findQ(id); if (q) files.push(...Q.qMedia(q)); }));
+      files.forEach((f) => {
+        if (PL.seen.has(f)) return;
+        PL.seen.add(f); PL.total++;
+        PL.jobs.push(Q.preloadOne(f).then((ok) => { if (!ok) PL.missing.push(f); PL.done++; plUpdate(); }));
+      });
+      plUpdate();
+      return Promise.all(PL.jobs.slice()).then(() => PL.missing.slice());
+    });
   }
-  function preloadAll() {
-    const files = mediaList();
-    const fontJobs = ['500 40px "Noto Sans TC"', '900 40px "Noto Sans TC"', '800 40px "CQ Display"'].map((f) => (document.fonts ? document.fonts.load(f, '冷知識ABC123').catch(() => null) : null));
-    const total = files.length + fontJobs.length;
-    let done = 0; const missing = [];
-    const tick = () => {
-      done++;
-      const fill = $('#load-fill'), txt = $('#load-text');
-      if (fill) fill.style.width = `${(done / total) * 100}%`;
-      if (txt) txt.textContent = `已載入 ${done} / ${total}`;
-    };
-    const jobs = fontJobs.map((p) => Promise.resolve(p).then(tick));
-    files.forEach((f) => jobs.push(Q.preloadOne(f).then((ok) => { if (!ok) missing.push(f); tick(); })));
-    return Promise.all(jobs).then(() => missing);
+  function plUpdate() {
+    const pct = PL.total ? Math.floor((PL.done / PL.total) * 100) : 0, ready = plReady() && PL.total > 0;
+    const fill = $('#load-fill'), txt = $('#load-text'), badge = $('#pl-badge');
+    if (fill) fill.style.width = `${pct}%`;
+    if (txt && !ready) txt.textContent = `已載入 ${PL.done} / ${PL.total}`;
+    if (badge) {
+      badge.classList.toggle('ok', ready);
+      badge.innerHTML = ready ? '<b>✓ 題目已就緒</b>'
+        : `<span class="pl-top"><b>${pct}%</b><small>載入題目中</small></span><span class="pl-bar"><i style="width:${pct}%"></i></span>`;
+    }
+    if (pct !== PL.pct) { PL.pct = pct; broadcast(); }
+  }
+  function afterTeams() {
+    if (!G.demoDone && Q.demoRound && Q.roundQs(Q.demoRound).length) return startRound('round:demo');
+    show('menu');
   }
 
   /* ---------- 關卡 ---------- */
@@ -454,10 +625,12 @@
   function next() {
     switch (G.screen) {
       case 'title': return startFlow();
+      case 'pick': return pickDone();
       case 'teams': return teamsDone();
-      case 'loading': return show('menu');
+      case 'loading': return afterTeams();
       case 'menu': return;
-      case 'intro': G.qi = 0; G.step = 0; return show('q');
+      case 'intro': G.qi = 0; G.step = 0; return enterQ();
+      case 'gap': G.step = 0; return show('q');
       case 'q': {
         const q = curQ(), p = planFor(q), e = eff().countdown;
         if (G.step < p.reveal) {
@@ -465,7 +638,8 @@
           const prev = G.step; G.step++; return applyStep(prev);
         }
         if (PREVIEW) return;
-        if (G.qi < G.set.ids.length - 1) { G.qi++; G.step = 0; Q.sound.play('whoosh'); return show('q'); }
+        if (G.qi < G.set.ids.length - 1) { G.qi++; G.step = 0; if (!needsGap(G.qi)) Q.sound.play('whoosh'); return enterQ(); }
+        if (isDemo()) return demoEnd();
         return show(GALLERY ? 'gallery' : 'result');
       }
       case 'result': return show('menu');
@@ -473,23 +647,45 @@
     }
   }
   function prev() {
-    if (G.screen === 'q') {
+    if (G.screen === 'q' || G.screen === 'gap') {
       if (PREVIEW) { if (G.step > 0) { G.step--; show('q'); } return; }
+      if (G.screen === 'q' && needsGap(G.qi)) return show('gap');
       if (G.qi > 0) { G.qi--; const q = curQ(); G.step = planFor(q).reveal; return show('q'); }
       return show(GALLERY ? 'gallery' : 'intro');
     }
+    if (G.screen === 'teams' && !G.demoDone && !G.pickFrom) return show('pick');
     if (G.screen === 'intro' || G.screen === 'result') return show('menu');
     if (G.screen === 'ranking' && G.rankStep > 0) { G.rankStep--; rankApply(false); persist(); broadcast(); }
+  }
+  // 進入第 G.qi 題：答題方式換了就先放過場卡
+  function enterQ() { return show(needsGap(G.qi) ? 'gap' : 'q'); }
+  function demoEnd() {
+    G.demoDone = true; G.set = null;
+    show('menu'); flash('示範結束！接下來的題組開始計分');
   }
   function startFlow() {
     Q.sound.unlock(); Q.sound.play('start');
     G = fresh(); G.teams = Q.load('teams', null) || [];
+    G.picked = (Q.load('picked', null) || []).filter((k) => typeof k === 'string');
+    Q.loadRounds().then(() => {
+      if (!playable().length) return show('teams');
+      G.picked = G.picked.filter((k) => { const r = Q.findRound(k); return r && !r.demo && Q.roundTheme(r); });
+      if (G.picked.length) preloadPicked();
+      show('pick');
+    });
+  }
+  function pickDone() {
+    if (!pickedOrder().length) { flash('請至少選一個題組（或按「🎲 隨機選擇」）'); Q.sound.play('error'); return; }
+    preloadPicked();
+    Q.sound.play('whoosh');
+    if (G.pickFrom === 'menu') { G.pickFrom = ''; return show('menu'); }
     show('teams');
   }
   function teamsDone() {
     G.teams.forEach((t, i) => { t.name = (t.name || '').trim() || `第 ${i + 1} 組`; });
     Q.save('teams', G.teams.map((t) => ({ name: t.name, color: t.color, score: 0 })));
     Q.sound.play('whoosh');
+    if (PL.total && plReady()) return afterTeams();
     show('loading');
   }
 
@@ -502,7 +698,8 @@
   }
   function score(team, sign) {
     if (!G.teams[team]) return;
-    if (!['q', 'intro', 'result', 'menu'].includes(G.screen)) return;
+    if (!['q', 'intro', 'gap', 'result', 'menu'].includes(G.screen)) return;
+    if (isDemo() && G.screen !== 'menu') { flash('示範題不計分'); Q.sound.play('error'); return; }
     const s = eff().scoring, q = G.screen === 'q' ? curQ() : null;
     const r = round(), pen = r ? +(r.scoring || {}).penalty || 0 : (s.penalty ? +s.penaltyPoints || 1 : 0);
     const delta = sign > 0 ? points(q) : -(pen || points(q));
@@ -544,7 +741,7 @@
   }
   function renderScorebar(team, delta) {
     const bar = $('#scorebar');
-    const inScreen = G.teams.length && ['q', 'intro', 'result', 'menu'].includes(G.screen);
+    const inScreen = G.teams.length && ['q', 'intro', 'gap', 'result', 'menu'].includes(G.screen);
     const showIt = inScreen && sbVisible();
     stage.dataset.sb = showIt ? 'on' : 'off';
     bar.hidden = !showIt;
@@ -725,11 +922,11 @@
   /* ---------- 提示 / 訊息 ---------- */
   function renderHints() {
     const el = $('#hints');
-    const on = hintsOn && settings.global.display.hints && !dual() && ['q', 'intro', 'result', 'ranking'].includes(G.screen);
+    const on = hintsOn && settings.global.display.hints && !dual() && ['q', 'intro', 'gap', 'result', 'ranking'].includes(G.screen);
     el.hidden = !on;
     renderTip();
     if (!on) return;
-    let t = '→ 下一步　← 上一題　1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原　C 計分板　S 排名';
+    let t = '→ 下一步　← 上一題　' + (isDemo() ? '示範題不計分' : '1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原') + '　C 計分板　S 排名';
     if (G.screen === 'q') t += '　T 倒數開始/結束　R 重新倒數　L 重播影音　I 提示';
     t += '　Q 選單　H 隱藏提示';
     el.textContent = t;
@@ -741,8 +938,30 @@
   function toMenu() {
     if (G.screen === 'menu' || G.screen === 'gallery') return;
     if (G.screen === 'q' && Date.now() - menuArmed > 2500) { menuArmed = Date.now(); flash('再按一次 Q 回到關卡選單'); return; }
+    if (isDemo()) G.demoDone = true;
+    G.pickFrom = '';
     timerStop(); show(GALLERY ? 'gallery' : G.teams.length ? 'menu' : 'title');
   }
+
+  /* ---------- 左上角「退出」按鈕：題目、片頭、過場卡、示範題都有，按下先確認 ---------- */
+  const exitBtn = document.createElement('button');
+  exitBtn.type = 'button'; exitBtn.className = 'exit-btn'; exitBtn.dataset.act = 'exitask'; exitBtn.hidden = true;
+  exitBtn.setAttribute('aria-label', '回到選單');
+  exitBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><small>選單</small>';
+  stage.appendChild(exitBtn);
+  function renderExit() { exitBtn.hidden = PREVIEW || GALLERY || !['intro', 'q', 'gap'].includes(G.screen); }
+  function askExit() {
+    overlay = { kind: 'exit' };
+    const el = $('#overlay'); el.hidden = false;
+    el.innerHTML = `
+      <div class="ov-box exit-box" role="dialog" aria-label="回到選單？">
+        <h2>回到選單？</h2>
+        <p>${isDemo() ? '示範題不計分，之後可以在「其他題組」再看一次' : '這一關的進度會保留在結算'}</p>
+        <div class="exit-act"><button type="button" class="btn ghost" data-act="closeov">繼續</button><button type="button" class="btn primary" data-act="exitok" id="exit-ok">回到選單</button></div>
+      </div>`;
+    const ok = $('#exit-ok'); if (ok) ok.focus();
+  }
+  function exitOk() { overlay = null; $('#overlay').hidden = true; $('#overlay').innerHTML = ''; menuArmed = Date.now(); toMenu(); }
 
   /* ---------- 題組預覽 ---------- */
   function openPreview(key) {
@@ -920,18 +1139,23 @@
     let qInfo = null, nextInfo = null;
     if (q) {
       const ty = Q.types[q.type], ctx = ctxFor(q), p = ty.plan(q, ctx);
-      qInfo = { id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q) };
+      const mi = round() ? modeInfo(q, round()) : null;
+      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q) };
       const ts = tipState(); qInfo.tipLeft = ts ? ts.left : 0; qInfo.tipUsed = tipN;
     }
-    if (G.set && (G.screen === 'q' || G.screen === 'intro')) {
-      const ni = G.screen === 'intro' ? 0 : G.qi + 1;
+    if (G.set && (G.screen === 'q' || G.screen === 'intro' || G.screen === 'gap')) {
+      const ni = G.screen === 'intro' ? 0 : G.screen === 'gap' ? G.qi : G.qi + 1;
       const nq = Q.findQ(G.set.ids[ni]);
       if (nq) nextInfo = { no: ni + 1, question: Q.qText(nq), answer: Q.types[nq.type].answer(nq, ctxFor(nq)) };
     }
     return {
       from: 'main', screen: G.screen, theme: round() ? round().name : t ? t.name : '', teams: G.teams, q: qInfo, next: nextInfo,
-      round: round() ? { name: round().name, mode: round().mode, modeText: round().modeText, scoring: Q.scoringText(round().scoring) } : null,
-      rounds: Q.rounds.filter((r) => Q.roundTheme(r)).map((r) => ({ key: 'round:' + r.key, name: r.name, mode: r.mode || '', music: !!r.music, n: Q.roundQs(r).length, done: !!G.roundsDone[r.key] })),
+      round: round() ? { name: round().name, mode: round().mode, modeText: round().modeText, scoring: round().demo ? '不計分' : Q.scoringText(round().scoring), demo: !!round().demo } : null,
+      rounds: playable().map((r) => ({ key: 'round:' + r.key, id: r.key, name: r.name, mode: r.mode || '', music: !!r.music, family: r.family || r.key, n: Q.roundQs(r).length, done: !!G.roundsDone[r.key], pick: pickedOrder().indexOf(r) + 1 })),
+      demo: Q.demoRound ? { key: 'round:demo', n: Q.roundQs(Q.demoRound).length, done: !!G.demoDone } : null,
+      gap: G.screen === 'gap' && G.set ? gapInfo(G.qi) : null,
+      demoSteps: G.screen === 'intro' && isDemo() ? G.set.ids.map((id) => modeInfo(Q.findQ(id), round()).name) : null,
+      preload: { done: PL.done, total: PL.total, pct: Math.max(0, PL.pct), ready: PL.total > 0 && plReady() }, pickFrom: G.pickFrom,
       timer: { on: !!T.total && G.screen === 'q', left: Math.ceil(T.left), total: T.total, running: T.running, done: T.done },
       rank: { step: G.rankStep, n: G.teams.length }, blackout, scorebar: sbVisible(), scoresFull, display: disp, canUndo: G.history.length > 0,
       themes: Q.themeList().map((x) => ({ key: x.key, name: x.name }))
@@ -954,13 +1178,17 @@
     if (cmd === 'menu') { menuArmed = Date.now(); return toMenu(); }
     if (cmd === 'ranking') { G.rankStep = 0; return show('ranking'); }
     if (cmd === 'play') return startRound(arg);
+    if (cmd === 'pick') { if (G.screen === 'pick') { togglePick(arg); show('pick'); } return; }
+    if (cmd === 'pickRandom') { if (G.screen === 'pick' || G.screen === 'menu') { randomPicks(); show(G.screen); } return; }
+    if (cmd === 'pickEdit') { if (G.screen === 'menu') { G.pickFrom = 'menu'; show('pick'); } return; }
+    if (cmd === 'addPick') { if (G.screen === 'menu' && !G.picked.includes(arg)) { G.picked.push(arg); savePicks(); preloadPicked(); show('menu'); } return; }
     if (cmd === 'display') return setDisp(arg || {});
   }
 
   document.addEventListener('keydown', (e) => {
     const typing = e.target.closest('input, select, textarea');
     if (typing) { if (e.key === 'Enter' && G.screen === 'teams' && !overlay) { e.target.blur(); teamsDone(); } return; }
-    if (overlay) { if (e.key === 'Escape') closeOverlay(); return; }
+    if (overlay) { if (e.key === 'Escape') closeOverlay(); else if (overlay.kind === 'exit' && e.key === 'Enter') { e.preventDefault(); exitOk(); } return; }
     if (!$('#dock').hidden && e.key === 'Escape') return closeDock();
     if (sampleOn && e.key.toLowerCase() !== 'v') { e.preventDefault(); endSample(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } return; }
@@ -993,7 +1221,7 @@
   // 點一下畫面任一處＝下一步（題目、關卡說明、排名畫面；按鈕、輸入框、選單、設定開著時除外）
   document.addEventListener('click', (e) => {
     if (e.button || e.target.closest('button, a, input, select, textarea, label, .overlay, .dock, .scorebar, .scores-full')) return;
-    if (overlay || !$('#dock').hidden || sampleOn || !['q', 'intro', 'ranking'].includes(G.screen)) return;
+    if (overlay || !$('#dock').hidden || sampleOn || !['q', 'intro', 'gap', 'ranking'].includes(G.screen)) return;
     Q.sound.unlock(); next();
   });
   document.addEventListener('click', (e) => {
@@ -1006,12 +1234,20 @@
     if (d.gal) { const g = (Q.GALLERY_LIST || []).find((x) => x.tpl === d.gal); if (!g) return; Q.sound.unlock(); G.set = Q.setFromIds(G.galTheme, g.ids); G.qi = 0; G.step = 0; Q.sound.play('whoosh'); return show('q'); }
     if (d.count) { setTeamCount(+d.count); Q.sound.play('option', +d.count); return show('teams'); }
     if (d.rand != null) { const i = +d.rand; G.teams[i].name = randomName(G.teams.map((t) => t.name)); Q.sound.play('option', i); return show('teams'); }
+    if (d.pick) { togglePick(d.pick); return show('pick'); }
+    if (d.addpick) return handle('addPick', d.addpick);
     if (d.play) return startRound(d.play);
     if (d.preview) return openPreview(d.preview);
     if (d.swap != null) { if (!Q.swapInSet(G.pending[overlay.key], +d.swap)) flash('沒有其他題目可以替換'); persist(); return renderPreview(); }
     switch (d.act) {
       case 'start': return startFlow();
-      case 'resume': G = Object.assign(fresh(), saved); Q.sound.unlock(); return show(G.screen === 'q' && !G.set ? 'menu' : G.screen);
+      case 'resume': G = Object.assign(fresh(), saved); Q.sound.unlock(); Q.loadRounds().then(() => { if (pickedOrder().length) preloadPicked(); }); return show((G.screen === 'q' || G.screen === 'gap') && !G.set ? 'menu' : G.screen === 'loading' ? 'teams' : G.screen);
+      case 'pickrandom': randomPicks(); return show(G.screen === 'menu' ? 'menu' : 'pick');
+      case 'pickclear': G.picked = []; savePicks(); Q.sound.play('minus'); return show('pick');
+      case 'pickdone': return pickDone();
+      case 'pickedit': G.pickFrom = 'menu'; return show('pick');
+      case 'exitask': return askExit();
+      case 'exitok': return exitOk();
       case 'randall': { const names = []; G.teams.forEach((t) => { t.name = randomName(names); names.push(t.name); }); Q.sound.play('start'); return show('teams'); }
       case 'teamsdone': return teamsDone();
       case 'ranking': G.rankStep = 0; return show('ranking');
@@ -1143,7 +1379,7 @@
   Q.sound.config(settings.global.sound);
   Q.mediaVolume(settings.global.sound.enabled ? settings.global.sound.volume : 0);
   applyDisplay();
-  Q.loadRounds().then(() => { if (!PREVIEW && !GALLERY && G.screen === 'menu' && !overlay) show('menu'); else broadcast(); });
+  Q.loadRounds().then(() => { if (!PREVIEW && !GALLERY && (G.screen === 'menu' || G.screen === 'pick') && !overlay) show(G.screen); else broadcast(); });
   if (PREVIEW) startPreview();
   else if (GALLERY) {
     G.teams = ['#FF6B6B', '#FFB443', '#3DD6C6', '#5B8CFF'].map((color, i) => ({ name: `第 ${i + 1} 組`, color, score: 0 }));

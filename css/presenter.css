@@ -100,3 +100,25 @@ button.on { background: #000; border-color: var(--bad); color: var(--bad); }
 .round-rule { display: grid; gap: 4px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--acc); }
 .round-rule b { color: var(--ice); font-size: 20px; } .round-rule .sc { color: var(--acc); font-weight: 700; }
 .q-meta .mode { color: var(--ice); border-color: var(--ice); font-weight: 700; }
+
+/* 選擇題組、過場卡、示範題 */
+.pick-btn { opacity: .7; }
+.pick-btn.sel { opacity: 1; border-color: var(--ice); background: color-mix(in srgb, var(--ice) 14%, var(--panel)); }
+.round-btn b i { font-style: normal; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 6px; border-radius: 50%; background: var(--ice); color: #15112B; font-size: 14px; vertical-align: 2px; }
+.row-act { display: flex; flex-wrap: wrap; gap: 10px; }
+.row-act button { font-size: 18px; padding: 10px 18px; }
+.row-act .go { background: var(--text); color: var(--bg); border-color: var(--text); }
+.more { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.more summary { font-weight: 900; color: var(--acc); cursor: pointer; }
+.more[open] { display: grid; gap: 10px; }
+.add-wrap { display: inline-flex; gap: 4px; align-items: stretch; }
+.add-wrap .add { font-size: 14px; color: var(--acc); border-color: var(--acc); }
+.pl { margin: 0; color: var(--ice); font-weight: 700; }
+.pl.ok { color: var(--ok); }
+.gap-card { display: grid; gap: 4px; padding: 16px 18px; border-radius: 14px; border: 2px solid var(--ice); background: color-mix(in srgb, var(--ice) 10%, transparent); }
+.gap-card small { color: var(--muted); font-weight: 700; }
+.gap-card b { font-size: 30px; color: var(--ice); }
+.mode-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.mode-line b { font-size: 20px; color: var(--ice); }
+.demo-note { margin: 0; display: inline-block; justify-self: start; padding: 2px 12px; border-radius: 8px; background: var(--ok); color: #15112B; font-weight: 900; }
+.demo-list { margin: 0; padding-left: 1.4em; font-size: 20px; font-weight: 700; }

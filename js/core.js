@@ -114,12 +114,19 @@
   Q.rounds = [];
   Q.loadRounds = () => {
     if (Q._roundsP) return Q._roundsP;
-    const use = (d) => { const list = Array.isArray(d) ? d : (d && d.rounds) || []; Q.rounds = list.filter((r) => r && r.key && Array.isArray(r.ids)); return Q.rounds; };
+    const use = (d) => {
+      const list = Array.isArray(d) ? d : (d && d.rounds) || [];
+      Q.rounds = list.filter((r) => r && r.key && Array.isArray(r.ids));
+      // 示範題（開場熟悉答題方式，不計分）
+      Q.demoRound = d && d.demo && Array.isArray(d.demo.ids) ? Object.assign({ key: 'demo', name: '示範題' }, d.demo, { demo: true }) : null;
+      return Q.rounds;
+    };
     Q._roundsP = Q.ROUNDS ? Promise.resolve(use(Q.ROUNDS))
       : fetch('bank/rounds.json').then((r) => (r.ok ? r.json() : null)).then(use).catch(() => use(null));
     return Q._roundsP;
   };
-  Q.findRound = (key) => Q.rounds.find((r) => r.key === key) || null;
+  Q.demoRound = null;
+  Q.findRound = (key) => (key === 'demo' && Q.demoRound) || Q.rounds.find((r) => r.key === key) || null;
   Q.bankOf = (id) => Object.keys(Q.bank).find((k) => !k.startsWith('topic:') && Q.bank[k].some((q) => q.id === id)) || null;
   // 題組可以出的題目（找得到、題型存在、沒有停用）
   Q.roundQs = (r) => (r.ids || []).map(Q.findQ).filter((q) => q && q.status !== 'off' && Q.types[q.type]);
@@ -141,7 +148,7 @@
   Q.roundSet = (r) => {
     const theme = Q.roundTheme(r); if (!theme) return null;
     const set = Q.setFromIds(theme, Q.roundQs(r).map((q) => q.id));
-    set.round = { key: r.key, name: r.name, desc: r.desc || '', mode: r.mode || '', modeText: r.modeText || '', scoring: r.scoring || { fixed: 1 }, music: !!r.music };
+    set.round = { key: r.key, name: r.name, desc: r.desc || '', mode: r.mode || '', modeText: r.modeText || '', scoring: r.scoring || { fixed: 1 }, music: !!r.music, family: r.family || r.key, demo: !!r.demo };
     return set;
   };
   Q.active = (key) => (Q.bank[key] || []).filter((q) => q.status !== 'off' && Q.types[q.type]);
