@@ -1,0 +1,95 @@
+<title>出題審查卡</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: one person's decision sheet
+   IDEA a host's cue card: two wordings side by side, pick one
+   PICTURE the pair of versions per question, rigorous (cool) vs fun (warm)
+   COLOUR white ground, ink, violet lead, teal = 嚴謹, orange = 有趣
+   TYPE Noto Sans TC 900 + 400/500
+   LAYOUT laptop: two version columns per card, buttons below; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121019);--card:light-dark(#f6f4fb,#1c1928);--line:light-dark(#e2ddf0,#322c47);--ink:light-dark(#1a1626,#ece8f6);--soft:light-dark(#5d5873,#a9a3bf);--vi:light-dark(#5b3fd6,#9d87ff);--st:light-dark(#0b7285,#5fd0e0);--stBg:light-dark(#e3f4f7,#0f2a30);--fun:light-dark(#c2410c,#ff9a5c);--funBg:light-dark(#fff0e6,#33200f);--go:light-dark(#11865a,#3fd39a);--goBg:light-dark(#e3f6ee,#123326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 64px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:20px}
+h1{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.1;margin:0}
+.sub{color:var(--soft);margin:6px 0 0;font-size:15px}
+.tally{display:flex;align-items:center;gap:12px;font-weight:700}
+.bar{width:180px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--vi);transition:width .3s}
+.notice{background:var(--funBg);color:var(--fun);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-weight:500}
+.done{background:var(--goBg);color:var(--go);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+.card.picked{border-color:var(--vi)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;font-size:14px}
+.chip{padding:2px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.ans{font-size:17px;margin:0 0 12px}.ans b{color:var(--go)}
+.vers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ver{border-radius:12px;padding:12px 14px;border:2px solid transparent}
+.ver.st{background:var(--stBg)}.ver.fun{background:var(--funBg)}
+.ver.on{border-color:var(--vi)}
+.ver h3{margin:0 0 6px;font-size:14px}.ver.st h3{color:var(--st)}.ver.fun h3{color:var(--fun)}
+.ver .q{font-size:18px;font-weight:700;line-height:1.45;margin:0 0 8px}
+.ver p{margin:0 0 6px;font-size:15px}.ver .s{color:var(--soft)}
+.fix{font-size:14px;color:var(--soft);margin:10px 0 0}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.acts button{font:inherit;font-weight:700;font-size:15px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.acts button:hover{border-color:var(--vi)}
+.acts button[aria-pressed=true]{background:var(--vi);border-color:var(--vi);color:#fff}
+textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);margin-top:8px;min-height:64px}
+.saved{font-size:13px;color:var(--soft);margin-top:6px;min-height:1.2em}
+@media(max-width:700px){.vers{grid-template-columns:minmax(0,1fr)}.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="wrap">
+<header>
+ <div><h1 id="ttl">出題審查卡</h1><p class="sub" id="sub"></p></div>
+ <div class="tally"><span id="cnt"></span><span class="bar"><i id="fill" style="width:0"></i></span></div>
+</header>
+<div id="msg" class="notice" hidden></div>
+<div id="fin" class="done" hidden>全部決定了，回對話跟總監說「審完了」。</div>
+<div id="list"></div>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const B = JSON.parse(document.getElementById('data').textContent), D = B.items;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LABEL = {st:'用嚴謹版', fun:'用有趣版', adjust:'需要調整', drop:'不採用'};
+document.getElementById('ttl').textContent = B.title;
+document.getElementById('sub').textContent = B.sub;
+let dec = {}, db = null;
+const ver = (q, k, cls, name) => { const v = q[k]; return `<div class="ver ${cls}${dec[q.id]?.choice === k ? ' on' : ''}"><h3>${name}</h3><p class="q">${esc(v.question)}</p>${v.wrong?.length ? `<p class="s">錯誤選項：${esc(v.wrong.join('、'))}</p>` : ''}<p>解析：${esc(v.note)}</p>${v.tip ? `<p class="s">提示：${esc(v.tip)}</p>` : ''}</div>`; };
+const card = (q) => { const d = dec[q.id] || {};
+  return `<article class="card${d.choice ? ' picked' : ''}"><div class="meta"><span class="chip">${esc(q.no)}</span><span class="chip">${esc(q.type)}</span><span class="chip">${esc(q.level)}</span></div>
+  <p class="ans">答案：<b>${esc(q.answer)}</b></p>
+  <div class="vers">${ver(q,'st','st','嚴謹版')}${ver(q,'fun','fun','有趣版')}</div>
+  ${q.fix ? `<p class="fix">已依審題官修正：${esc(q.fix)}</p>` : ''}
+  <div class="acts">${['st','fun','adjust','drop'].map((k) => `<button type="button" data-q="${q.id}" data-c="${k}" aria-pressed="${d.choice === k}">${LABEL[k]}</button>`).join('')}</div>
+  <textarea data-note="${q.id}" placeholder="需要調整：寫下想怎麼改（選填）" ${d.choice === 'adjust' ? '' : 'hidden'}>${esc(d.note || '')}</textarea>
+  <div class="saved">${d.choice ? '已存：' + LABEL[d.choice] : ''}</div></article>`; };
+function render() {
+  document.getElementById('list').innerHTML = D.map(card).join('');
+  const n = D.filter((q) => dec[q.id]?.choice).length;
+  document.getElementById('cnt').textContent = `已決定 ${n}／${D.length}`;
+  document.getElementById('fill').style.width = (n / D.length * 100) + '%';
+  document.getElementById('fin').hidden = n < D.length;
+}
+const warn = (t) => { const m = document.getElementById('msg'); m.hidden = false; m.textContent = t; };
+async function save(id, patch) {
+  dec[id] = Object.assign({}, dec[id], patch, {at: new Date().toISOString()}); render();
+  if (!db) return warn('目前無法存檔（需要登入 claude.ai 開啟）。請把決定直接告訴總監。');
+  try { await db.doc(B.batch + '/' + id).set(dec[id]); } catch (e) { warn('存檔失敗，請再按一次'); }
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (b) save(b.dataset.q, {choice: b.dataset.c}); });
+const tm = {};
+document.addEventListener('input', (e) => { const id = e.target.dataset.note; if (!id) return; dec[id] = Object.assign({}, dec[id], {note: e.target.value}); clearTimeout(tm[id]); tm[id] = setTimeout(() => save(id, {note: e.target.value}), 900); });
+render();
+(async () => {
+  db = window.claude ? await window.claude.use('db') : null;
+  if (!db) return warn('目前無法存檔（需要登入 claude.ai 開啟）。請把決定直接告訴總監。');
+  db.collection(B.batch).onSnapshot((snap) => { snap.docs.forEach((x) => { const v = x.data(); if (document.activeElement?.dataset?.note === x.id) v.note = dec[x.id]?.note; dec[x.id] = v; }); render(); }, () => {});
+})();
+}
+</script>
