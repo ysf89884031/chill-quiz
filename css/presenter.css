@@ -1,5 +1,5 @@
 /* 主持人畫面：筆電（雙螢幕）與手機（連線程式）共用。「卡片＝按鈕」，不顯示題目。
-   手機：上方列（位置｜📊 計分板｜↶ 復原）｜主要大卡片（題目頁＝固定高度的答案卡，左上「←」、右上「▶」）｜內容／組別卡（每列 2 張）
+   手機：上方列（位置｜📊 計分板｜↶ 復原）｜主要大卡片（題目頁＝固定高度的答案卡，左上「↩」上一題、右上「⏭」跳過步驟直接公布）｜內容／組別卡（每列 2 張）
    ｜中間留白（提示訊息區）｜最下排固定 4 等份（💡｜🎵 ×2｜⚙ 設定，設定選單從底部往上展開）。
    答案卡高度固定（--ans-h），不同題目、4／6 組都一樣；只有畫面太矮放不下時才縮（最小 150px）。其他畫面的主要大卡適度長高（最多 40% 畫面）。
    寬 900 以上：左欄 主要卡片＋內容，右欄 組別；最下排置中。 */
@@ -61,7 +61,7 @@ body[data-screen="q"] .view { flex: none; overflow: visible; }
 /* 提示訊息區：組別卡與最下排之間的空白（「手機主持人已連線」等提示顯示在這裡，不蓋住答案卡和按鈕） */
 .lane { display: none; flex: 1 1 0; min-height: 0; }
 .ans-top .view:empty { display: none; }
-/* 答案卡＋角落按鈕的外框：「←」「▶」是獨立按鈕，蓋在卡片左上／右上角 */
+/* 答案卡＋角落按鈕的外框：「↩」「⏭」是獨立按鈕，蓋在卡片左上／右上角 */
 .ans-box { position: relative; display: grid; min-height: 0; }
 .corner { position: absolute; top: 5px; z-index: 2; width: 46px; height: 46px; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: 13px; border: 2px solid var(--line); background: var(--bg); color: var(--text); font-size: 24px; font-weight: 900; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
 .corner.lt { left: 5px; }
@@ -129,7 +129,7 @@ body[data-screen="q"] .view { flex: none; overflow: visible; }
 .card.ans .acc { font-size: 15px; color: var(--text); opacity: .85; font-weight: 700; overflow-wrap: anywhere; }
 .card.ans .act { font-style: normal; margin-top: 2px; padding: 3px 14px; border-radius: 999px; background: var(--ok); color: #0F2A1F; font-weight: 900; font-size: 16px; }
 .card.ans.tall { gap: 10px; }
-/* 第一行（正確答案｜已公布）跟角落按鈕同高、左右讓開，下面的大字不會被「←」「▶」蓋到 */
+/* 第一行（正確答案｜已公布）跟角落按鈕同高、左右讓開，下面的大字不會被「↩」「⏭」蓋到 */
 .card.ans .cap { min-height: 44px; display: flex; align-items: center; justify-content: center; margin: 0 48px; }
 .card.ans.done .cap { display: block; line-height: 44px; }
 .card.ans.tall .cap { font-size: 18px; }

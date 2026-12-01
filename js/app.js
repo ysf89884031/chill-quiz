@@ -1476,7 +1476,7 @@
     if (cmd === 'tip') return useTip();
     // 音效開關（M 鍵、手機主持人的「🔇 音效」）
     if (cmd === 'sound') { settings.global.sound.enabled = !settings.global.sound.enabled; Q.setSettings(settings); Q.sound.config(settings.global.sound); flash(settings.global.sound.enabled ? '音效已開啟' : '音效已關閉'); return broadcast(); }
-    // 手機主持人的卡片：答案卡＝直接公布（倒數中也公布）、倒數卡＝開始／暫停、音樂卡＝還沒播就開始播（進到下一步），播過就重播
+    // 手機主持人的卡片：答案卡右上「⏭」（reveal）＝跳過剩下的步驟直接公布（倒數中也公布；答案卡本身＝next，同 → 鍵）、倒數卡＝開始／暫停、音樂卡＝還沒播就開始播（進到下一步），播過就重播
     if (cmd === 'reveal') {
       const q = curQ(); if (G.screen !== 'q' || !q) return;
       const p = planFor(q); if (G.step >= p.reveal) return;
