@@ -51,6 +51,7 @@
     const k = modeKey(q);
     let [name, how] = MODES[k] || [k, ''];
     if (r && /全員/.test(r.mode || '') && (k === 'open' || k === 'fill')) how = '各組寫下答案，主持人喊「亮」一起公布';
+    if (r && /搶答/.test(r.mode || '') && k === 'choice') how = '舉手搶答，說出選項';
     if (r && r.demo) { if (k === 'open') name = '搶答'; else if (MUSIC_PLAYS.includes(k) && k !== '歌詞填空') name = '聽歌搶答'; }
     return { key: k, name, how };
   }
@@ -396,6 +397,8 @@
   function show(screen) {
     if (GALLERY && (screen === 'title' || screen === 'menu' || screen === 'result')) screen = 'gallery';
     Q.stopMedia(); if (!matView.hidden) { matView.hidden = true; matView.innerHTML = ''; matTimerWas = false; }
+    const tk = screen === 'q' ? 'q' + G.qi : screen;   // 換題或換畫面：收掉上一題的加分提示
+    if (tk !== toastQ) { clearScoreToasts(); toastQ = tk; }
     G.screen = screen;
     stage.dataset.screen = screen;
     screenEl.className = 'screen enter';
@@ -990,6 +993,11 @@
   };
   // 計分板隱藏時的加分提示：連按多組（全員作答）會並排顯示，同一組連按會合併成一個數字
   const toasts = {};
+  // 換題時立刻收掉上一題的加分提示（不要蓋到下一題的畫面）
+  let toastQ = null;
+  function clearScoreToasts() {
+    Object.keys(toasts).forEach((k) => { clearTimeout(toasts[k].timer); toasts[k].el.remove(); delete toasts[k]; });
+  }
   function scoreToast(team, delta) {
     const t = G.teams[team]; if (!t) return;
     let box = $('#sb-toasts');
@@ -1120,6 +1128,7 @@
     num.textContent = Math.ceil(T.left);
     el.classList.toggle('urgent', T.left <= 5 && T.left > 0);
     el.classList.toggle('paused', !T.running && !T.done && T.left < T.total);
+    el.classList.toggle('idle', !T.running);
   }
   function timerToggle() {
     if (G.screen !== 'q' || !T.total) return;

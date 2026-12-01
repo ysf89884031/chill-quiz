@@ -357,7 +357,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .has-img .f-frame { position: relative; flex: none; width: 100%; height: 100%; border-radius: 22px; overflow: hidden; background: var(--t-card); }
 .f-card { position: relative; flex: none; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 26px 14px; border-radius: 18px;
   background: color-mix(in srgb, var(--t-bg1) 93%, transparent); border: 2px solid var(--t-cardLine); box-shadow: 0 10px 40px rgba(0,0,0,.35); backdrop-filter: blur(6px); }
-.f-card.glass { --fk: 1; position: absolute; left: 50%; bottom: 3%; width: max-content; min-width: 46%; max-width: 92%; max-height: 45%; overflow: hidden; box-sizing: border-box; gap: calc(8px * var(--fk));
+.f-card.glass { --fk: 1; position: absolute; left: 50%; bottom: 3%; width: 92%;   /* 老大 2026-12-01：每題字框固定同寬 */ max-height: 45%; overflow: hidden; box-sizing: border-box; gap: calc(8px * var(--fk));
   padding: calc(16px * var(--fk)) calc(40px * var(--fk)) calc(34px * var(--fk)); border-radius: 24px;
   background: color-mix(in srgb, var(--t-bg1) 60%, transparent); border: 1.5px solid color-mix(in srgb, var(--t-text) 22%, transparent);
   box-shadow: 0 14px 50px rgba(0,0,0,.35), inset 0 1px 0 color-mix(in srgb, var(--t-text) 18%, transparent);
@@ -375,9 +375,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .blank .bn { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: .42em; font-style: normal; font-size: .4em; line-height: 1.2; font-weight: 900;
   color: var(--t-ice); letter-spacing: .06em; white-space: nowrap; text-shadow: none; transition: opacity .3s; }
 .revealed .blank .bn { opacity: 0; }
-/* 補充說明（作品、原文）公布後才放進字框，fill.js 會重新縮字 */
+/* 補充說明（作品、原文）不放進字框（老大 2026-12-01：公布時不顯示說明，字維持大） */
 .f-card.glass .q-note { display: none; }
-.revealed .f-card.glass .q-note { display: block; }
 .revealed .f-card.glass { padding-bottom: calc(20px * var(--fk)); }
 
 .ctx { margin: 0; text-align: center; font-size: calc(36px * var(--fs)); color: var(--t-muted); font-weight: 700; }
@@ -400,6 +399,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .g-stage { position: relative; padding-bottom: 52px; }
 .g-ans { width: 1300px; max-width: 100%; height: 240px; margin: 0 auto; border-radius: 30px; background: color-mix(in srgb, var(--t-ok) 16%, var(--t-bg1)); border: 3px solid var(--t-ok); opacity: 0; transform: translateY(30px) scale(.96); transition: opacity .5s, transform .6s cubic-bezier(.3,1.5,.5,1); }
 .revealed .g-ans { opacity: 1; transform: none; }
+/* 答案太長：框跟著長高、字級縮小（不讓「答案」標籤與說明壓到框線） */
+.g-ans { height: auto; min-height: 240px; box-sizing: border-box; }
+.ans-card.long .ans-body b { font-size: calc(66px * var(--fs)); }
+.ans-card.xlong .ans-body b { font-size: calc(56px * var(--fs)); }
 /* J：歌詞填空 */
 [data-tpl="J"] .g-disc { width: 180px; height: 180px; font-size: 70px; }
 [data-tpl="J"] .g-eq { height: 150px; }
@@ -609,6 +612,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .topic-chip:hover { background: #2EC4B6; color: #071A1E; }
 /* 品牌題的產品照佔滿整個畫面高度時，標題列與進度條保持在產品上面 */
 .q-head, .q-progress { position: relative; z-index: 2; }
+/* 品牌題：產品照延伸到右上角時，倒數圈固定在最上層並加深底色保持清楚；公布後倒數已停，倒數圈淡出讓產品完整露出
+   （計分板與產品照的重疊、透明效果維持原樣） */
+.qs:has(.br-prod) .timer { z-index: 3; transition: opacity .5s ease .4s; }
+.qs:has(.br-prod) .tr-bg { fill: color-mix(in srgb, var(--t-bg1) 88%, transparent); }
+#stage.is-revealed .qs:has(.br.show) .timer.idle { opacity: 0; }
 
 /* 選單：今天的題組（bank/rounds.json）；題組多時選單可以捲動，下方按鈕固定 */
 .menu.has-rounds { grid-template-rows: auto minmax(0, 1fr) auto; gap: 22px; }

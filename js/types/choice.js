@@ -30,6 +30,38 @@
     return Q.blkHTML(Object.assign({}, b, { text: '' }), { cls: 'tb-media-blk', noCap: true });
   }
 
+  // 題目太長時自動縮字：題目超過 2 行就縮小字級（最多縮到 72%）；整體放不下時依序：縮小區塊間距 →
+  // 說明（q-note）縮到 26px → 再縮題目 → 說明最小 22px。說明在公布前是透明的但已佔好位置，所以公布時版面不會跳動。
+  // 版面高度改變（例如按 C 叫出計分板）時會重新計算。
+  function fitChoice(el) {
+    const qt = el.querySelector(':scope > .q-text'), note = el.querySelector(':scope > .q-note');
+    if (!qt || !el.isConnected || !el.clientHeight) return;
+    qt.style.fontSize = ''; if (note) note.style.fontSize = ''; el.style.gap = '';
+    const fs = (e) => parseFloat(getComputedStyle(e).fontSize);
+    const cs = getComputedStyle(el);
+    const room = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const need = () => {
+      const kids = [...el.children].filter((c) => c.offsetParent !== null);
+      return kids.reduce((h, c) => h + c.offsetHeight, 0) + Math.max(0, kids.length - 1) * parseFloat(getComputedStyle(el).rowGap || 0);
+    };
+    const base = fs(qt), lhr = (parseFloat(getComputedStyle(qt).lineHeight) || base * 1.32) / base;
+    const lines = () => qt.offsetHeight / (fs(qt) * lhr);
+    let n = 0;
+    while (lines() > 2.3 && fs(qt) > base * 0.72 && n++ < 60) qt.style.fontSize = (fs(qt) - 2) + 'px';
+    const shrinkNote = (min) => { if (!note) return; let k = 0; while (need() > room && fs(note) > min && k++ < 40) note.style.fontSize = (fs(note) - 1) + 'px'; };
+    if (need() > room && parseFloat(cs.rowGap) > 32) el.style.gap = '32px';
+    shrinkNote(26);
+    n = 0; while (need() > room && fs(qt) > base * 0.6 && n++ < 60) qt.style.fontSize = (fs(qt) - 2) + 'px';
+    shrinkNote(22);
+  }
+  function watchFit(el) {
+    let h = -1;
+    const run = () => { if (el.clientHeight !== h) { h = el.clientHeight; fitChoice(el); } };
+    run();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { h = -1; run(); });
+    if (window.ResizeObserver) { if (el._fitRO) el._fitRO.disconnect(); el._fitRO = new ResizeObserver(run); el._fitRO.observe(el); }
+  }
+
   Q.types.choice = {
     label: '選擇題',
     templates: ['A', 'B', 'C'],
@@ -81,6 +113,7 @@
           <div class="opts ${cols}">${optHTML('')}</div>
           ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}`;
       }
+      watchFit(el);
     },
     step(el, q, ctx, n, prev) {
       const p = this.plan(q, ctx), opts = optsOf(q, ctx);
@@ -112,7 +145,7 @@
       if (ctx.flow === 'eliminate') { const left = len - n; return left > 2 ? `剩 ${left} 個選項，下一步刪去一個錯誤選項` : '剩 2 個選項，下一步公布答案'; }
       return '題目與選項已顯示，下一步公布答案';
     },
-    leave(el) { Q.stopMedia(el); },
+    leave(el) { Q.stopMedia(el); if (el._fitRO) { el._fitRO.disconnect(); el._fitRO = null; } },
     replay(el) { const v = el.querySelector('.tb-media video:not([loop])'); if (v) Q.playSeg(v, v.dataset.start, v.dataset.end); }
   };
 })();

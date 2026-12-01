@@ -18,7 +18,11 @@
   const ansCard = (q, cls) => {
     const a = Q.blk(q.answer);
     const media = a.image || a.anim ? Q.blkHTML(Object.assign({}, a, { text: '' }), { noCap: true, cls: 'ans-media' }) : '';
-    return `<div class="ans-card ${cls || ''}">${media}<div class="ans-body"><small>答案</small><b>${esc(a.text || Q.blkText(a))}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div></div>`;
+    // 答案字數多時縮小字級（例如「Lady Gaga & Bruno Mars〈Die With A Smile〉」），框的高度也會跟著內容長高
+    // 英數字約半個字寬，以「全形字數」估算長度
+    const txt = a.text || Q.blkText(a), len = [...txt].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);
+    const sz = len > 24 ? ' xlong' : len > 15 ? ' long' : '';
+    return `<div class="ans-card ${cls || ''}${sz}">${media}<div class="ans-body"><small>答案</small><b>${esc(txt)}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div></div>`;
   };
 
   /* ---------- E：看圖揭曉 ---------- */
@@ -163,12 +167,8 @@
     const au = el._audio, st = el.querySelector('.g-status');
     el.classList.add('playing'); el.classList.remove('ended');
     if (st) st.textContent = '播放中…';
-    if (full) {
-      el.classList.remove('j-filled');
-      const tick = () => { if (au.currentTime >= pause) { el.classList.add('j-filled'); off(); } };
-      const off = () => au.removeEventListener('timeupdate', tick);
-      au.addEventListener('timeupdate', tick); el._jt = off;
-    }
+    // 公布（從頭播完整段）時答案直接補上空格，不等歌播到暫停點（主持人很快按下一步也看得到答案）
+    if (full) el.classList.add('j-show', 'j-filled');
     Q.playSeg(au, b.start, full ? b.end : pause, () => {
       el.classList.remove('playing'); el.classList.add('ended', 'j-show');
       if (full) el.classList.add('j-filled');
