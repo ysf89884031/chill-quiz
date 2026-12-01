@@ -1,11 +1,12 @@
 /* CHILL 益智問答：主持人畫面（雙螢幕的筆電，或連線程式的手機）
    「卡片＝按鈕」：每個畫面只放主持人當下要按的卡片，不顯示題目（主持人看投影）。
    上方列：目前位置｜📊 計分板（＝C）｜↶ 復原（黃色，沒有可復原時變淡）。
-   題目頁：最上方答案卡（固定高度；公布前按＝公布答案；公布後同一張卡變成「下一題 →」；字依卡片大小自動放大縮小），
-   卡片左上角「←」＝上一步／上一題、右上角「▶」＝下一步（只在有中間步驟時出現）；兩個都是獨立按鈕，不會觸發公布
+   題目頁：最上方答案卡（固定高度；跟投影 → 鍵一樣：有中間步驟（拉遠等）時按＝做下一步，步驟用完按＝公布答案；
+   公布後同一張卡變成「下一題 →」；字依卡片大小自動放大縮小），
+   卡片左上角「↩」＝上一題（同投影 ← 鍵）、右上角「⏭」＝跳過剩下的步驟直接公布（只在還有中間步驟時出現）；兩個都是獨立按鈕，不會觸發答案卡
    → 組別卡（每列 2 張；點整張卡＝加分，「−」小按鈕＝扣分）→ 中間留白（提示訊息顯示在這裡）
    → 最下排固定 4 等份：💡 提示｜🎵 音樂操作（2 格：題目播放／停止、系列背景音樂、素材）｜⚙ 設定（選單從底部往上展開）；用不到的格子淡化、位置不跳動。
-   其他畫面：主要大按鈕在最上面（左上角同樣有「←」）。手機 390×844 題目頁不用捲動；寬螢幕（筆電）左右兩欄。 */
+   其他畫面：主要大按鈕在最上面（左上角同樣有「↩」）。手機 390×844 題目頁不用捲動；寬螢幕（筆電）左右兩欄。 */
 (function () {
   const Q = window.QUIZ;
   const $ = (s) => document.querySelector(s);
@@ -148,16 +149,19 @@
     setHTML($('#dk-mus'), g.length ? g.map((f) => f(half)).join('') : ghost('🎵'));
     $('#dk-mus').classList.toggle('split', half);
   }
-  // 答案卡（或主要大卡）的左上角「←」、右上角「▶」：獨立按鈕（不在卡片裡），按了不會觸發卡片本身
+  // 答案卡（或主要大卡）的左上角「↩」、右上角「⏭」：獨立按鈕（不在卡片裡），按了不會觸發卡片本身
   const prevOK = () => !['title', 'menu', 'pick', 'loading'].includes(S.screen);
   const corner = (side, attrs, icon, label) => `<button type="button" class="corner ${side}" ${attrs} title="${esc(label)}" aria-label="${esc(label)}">${icon}</button>`;
-  function corners() {
-    let h = prevOK() ? corner('lt', 'data-cmd="prev" data-stop', '←', '上一步／上一題') : '';
+  // 公布前還有中間步驟（選項逐一出現、圖片拉遠、提示字…）：回傳下一步的說明文字（沒有＝null）
+  function stepLeft() {
     const q = S.q;
-    if (q && !q.revealed && q.step + 1 < q.reveal) {   // 公布前還有中間步驟（選項逐一出現、圖片拉遠、提示字…）
-      const m = /下一步(.+?)(?:（|$)/.exec(q.status || '');
-      h += corner('rt', 'data-cmd="next" data-stop', '▶', m ? `下一步：${m[1]}` : '下一步');
-    }
+    if (!q || q.revealed || q.step + 1 >= q.reveal) return null;
+    const m = /下一步(.+?)(?:（|$)/.exec(q.status || '');
+    return m ? m[1] : '下一步';
+  }
+  function corners() {
+    let h = prevOK() ? corner('lt', 'data-cmd="prev" data-stop', '↩', '上一題（同投影 ← 鍵）') : '';
+    if (stepLeft() != null) h += corner('rt', 'data-cmd="reveal" data-stop', '⏭', '跳過剩下的步驟，直接公布答案');
     return h;
   }
   const boxed = (inner) => (inner ? `<div class="ans-box">${inner}${corners()}</div>` : '');
@@ -168,11 +172,12 @@
     const st = q.set;
     const nextTxt = st && st.last ? (st.bgm ? '系列小結 →' : '素材小結 →') : q.no >= q.total ? '本關結算 →' : '下一題 →';
     if (!q.revealed) {
-      return `<button type="button" class="card ans" data-cmd="reveal">
+      const nx = stepLeft();   // 有中間步驟：點答案卡＝做下一步（跟投影 → 鍵一樣）；步驟用完才公布
+      return `<button type="button" class="card ans" data-cmd="${nx != null ? 'next' : 'reveal'}">
         <small class="cap">正確答案${q.demo ? '' : `｜答對 +${q.points}`}</small>
         <b class="a-text${sizeCls(ans)}">${esc(ans)}</b>
         ${acc ? `<span class="acc">也接受：${esc(acc)}</span>` : ''}${full ? `<span class="acc">完整：${esc(full)}</span>` : ''}
-        <em class="act">按一下 → 投影公布答案</em></button>`;
+        <em class="act">按一下 → ${nx != null ? esc(nx) : '投影公布答案'}</em></button>`;
     }
     return `<button type="button" class="card ans done" data-cmd="next" data-guard>
       <small class="cap">✓ 已公布｜${esc(ans)}</small>
@@ -372,7 +377,7 @@
     if (b._held) { b._held = false; hold = null; return; }   // 長按已處理，放開不再重播
     hold = null;
     if (b.hasAttribute('data-close')) setMore(false);
-    if (b.hasAttribute('data-stop')) e.stopPropagation();   // 答案卡角落的 ←／▶：只做自己的事
+    if (b.hasAttribute('data-stop')) e.stopPropagation();   // 答案卡角落的 ↩／⏭：只做自己的事
     if (b.hasAttribute('data-guard') && Date.now() - revealAt < 800) return;
     if (b.dataset.mode) return send('display', { mode: b.dataset.mode });
     if (b.dataset.ask) return ask(b.dataset.ask);
