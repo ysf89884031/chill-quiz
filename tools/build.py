@@ -535,7 +535,8 @@ def check_rounds(banks):
     if not os.path.isfile('bank/rounds.json'):
         return
     try:
-        rounds = json.loads(read('bank/rounds.json')).get('rounds', [])
+        data = json.loads(read('bank/rounds.json'))
+        rounds = data.get('rounds', []) + ([data['demo']] if data.get('demo') else [])
     except Exception as e:
         errors.append(f'bank/rounds.json：JSON 格式錯誤（{e}）')
         return

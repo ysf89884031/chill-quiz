@@ -4,7 +4,13 @@ import json, random, sys
 d = json.load(open(sys.argv[1]))
 random.seed(20261206)
 lv = lambda q: q.get('level', 1)
-order = lambda qs: [q['id'] for q in sorted(qs, key=lambda q: (lv(q), random.random()))]
+def order(qs):
+    by = {}
+    music = all(q.get('group', '').startswith('ksong') for q in qs)
+    for q in qs: by.setdefault(q.get('play') if music else q.get('type'), []).append(q)
+    avg = {k: sum(lv(q) for q in v) / len(v) for k, v in by.items()}
+    seq = sorted(by, key=lambda k: (avg[k], -len(by[k])))
+    return [q['id'] for k in seq for q in sorted(by[k], key=lambda q: (lv(q), random.random()))]
 def one_per(qs, keyf):
     seen, out = set(), []
     for q in sorted(qs, key=lambda q: random.random()):
@@ -19,8 +25,9 @@ def spread(qs, n=20):
 el = lambda q: q.get('element') or q['id']
 HARD = '#數理考驗'
 R = []
+FAM = {'animeA': 'anime', 'animeB': 'anime', 'musicA': 'music', 'musicB': 'music', 'theme': 'music', 'jay': 'music'}
 def add(key, name, desc, mode, modeText, scoring, music, qs):
-    R.append({'key': key, 'name': name, 'desc': desc, 'mode': mode, 'modeText': modeText, 'scoring': dict(scoring, penalty=0), 'music': music, 'ids': order(qs)})
+    R.append({'key': key, 'family': FAM.get(key, key), 'name': name, 'desc': desc, 'mode': mode, 'modeText': modeText, 'scoring': dict(scoring, penalty=0), 'music': music, 'ids': order(qs)})
 GRAB = '先舉手的組先答，答錯換其他組'
 ALL = '各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分'
 MUS = '音樂一停就可以舉手搶答；歌詞填空輪流答，答錯其他組可以搶'
@@ -84,6 +91,19 @@ def music(mq, gs):
 half = len(mond) // 2
 add('musicA', '音樂 A', '空耳＋前奏、歌手、歌詞填空混合', '搶答', MUS, {'fixed': 1}, True, music(mond[:half], others[::2]))
 add('musicB', '音樂 B', '空耳＋前奏、歌手、歌詞填空混合', '搶答', MUS, {'fixed': 1}, True, music(mond[half:], others[1::2]))
-out = {'說明': '活動題組。每組固定題目、依難度由簡單到困難；music: true 的排在最後（壓軸）。scoring：fixed＝每題固定分數，level＝依難度給分；penalty＝答錯扣分。由 tools/make_rounds.py 產生，總監維護，tools/build.py 檢查。', 'rounds': R}
+used_ids = {i for r in R for i in r['ids']}
+def demo_pick(cond):
+    c = [q for k in d for q in d[k] if q['id'] not in used_ids and not q['id'].startswith('pic-018') and cond(q)]
+    c.sort(key=lambda q: (lv(q), random.random()))
+    return c[0] if c else None
+demo = [demo_pick(lambda q: q['type'] == 'choice' and q.get('play') == '冷知識'),
+        demo_pick(lambda q: q['type'] == 'open' and q.get('play') == '知識問答'),
+        demo_pick(lambda q: q['type'] == 'truefalse'),
+        demo_pick(lambda q: q.get('play') == '歌詞填空'),
+        demo_pick(lambda q: q.get('play') == '猜歌名')]
+demo = [q for q in demo if q]
+DEMO = {'key': 'demo', 'family': 'demo', 'name': '示範題', 'desc': '先熟悉各種答題方式，不計分', 'mode': '搶答', 'modeText': '示範用，不計分', 'scoring': {'fixed': 0, 'penalty': 0}, 'music': False, 'demo': True, 'ids': [q['id'] for q in demo]}
+out = {'說明': '活動題組。同一題組內同一種答題方式（type）排在一起、段內由易到難；family 相同的題組隨機選擇時只會抽一個；demo 是開場示範題（不計分）。每組固定題目、依難度由簡單到困難；music: true 的排在最後（壓軸）。scoring：fixed＝每題固定分數，level＝依難度給分；penalty＝答錯扣分。由 tools/make_rounds.py 產生，總監維護，tools/build.py 檢查。', 'demo': DEMO, 'rounds': R}
 json.dump(out, open(sys.argv[2], 'w'), ensure_ascii=False, indent=1)
-for r in R: print(r['key'], r['name'], len(r['ids']))
+for r in R: print(r['key'], r['family'], r['name'], len(r['ids']))
+print('demo', [(q['id'], q['type'], q.get('play')) for q in demo])
