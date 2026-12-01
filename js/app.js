@@ -245,6 +245,27 @@
     const c = $('.bgm-chip'); if (!c) return;
     c.classList.toggle('off', !BGM.on || blackout);
     const s = c.querySelector('.mc-state'); if (s) s.textContent = !BGM.el ? '' : !BGM.on ? '已暫停' : BGM.ducked ? '題目播放中' : bgmLoud() ? '大聲' : '小聲';
+    seriesEqState();
+  }
+  /* 系列第 1 題：題目下方的大型跳動音量條（公布前顯示，公布後收起；背景音樂暫停時停住變灰；預覽模式照常跳動） */
+  function seriesEqHTML() {
+    const N = 36, mid = (N - 1) / 2, r = Q.rng(Q.hash('series-eq'));
+    return `<div class="series-eq" aria-hidden="true"><div class="seq-bars">${Array.from({ length: N }, (_, i) => {
+      const env = 0.42 + 0.58 * Math.cos(((i - mid) / (mid + 1)) * Math.PI / 2) ** 1.4;   // 中間高、兩側低
+      return `<i style="--h:${env.toFixed(2)};--d:${(0.55 + r() * 0.5).toFixed(2)}s;--w:${-(r() * 1.2).toFixed(2)}s;--k:${i % 3}"></i>`;
+    }).join('')}</div><span class="seq-off">❚❚ 背景音樂暫停</span></div>`;
+  }
+  function seriesEqState() {
+    const e = $('.series-eq'); if (!e) return;
+    e.classList.toggle('off', !!BGM.el && (!BGM.on || blackout || BGM.ducked));
+  }
+  function seriesEqStep(revealed, instant) {
+    const e = $('.series-eq'); if (!e) return;
+    if (instant) e.style.transition = 'none';
+    const body = $('#qbody'); if (body) e.style.setProperty('--gap', getComputedStyle(body).rowGap || '0px');
+    e.classList.toggle('gone', revealed);
+    if (instant) { void e.offsetHeight; e.style.transition = ''; }
+    seriesEqState();
   }
   // 測試用：目前背景音樂的狀態
   Q.bgmState = () => (BGM.el ? { key: BGM.key, phase: BGM.phase, on: BGM.on, loud: bgmLoud(), ducked: BGM.ducked, paused: BGM.el.paused, loop: BGM.el.loop, volume: BGM.el.volume, currentTime: BGM.el.currentTime, src: BGM.el.src } : null);
@@ -706,6 +727,10 @@
         if (tv.readyState >= 1) go(); else tv.addEventListener('loadedmetadata', go, { once: true });
       }
       Q.types[q.type].mount(body, q, ctxFor(q));
+      if (sb && sb.bgm && G.qi === sb.start) {   // 系列第 1 題：放在題目文字下方
+        const qt = body.querySelector('.q-text');
+        if (qt) qt.insertAdjacentHTML('afterend', seriesEqHTML()); else body.insertAdjacentHTML('afterbegin', seriesEqHTML());
+      }
       tipN = 0; tipOut = [];
       timerReset(q, false);
       applyStep(null, G.step > 0);
@@ -847,6 +872,7 @@
     const p = planFor(q);
     if (G.step >= p.reveal) { if (!PREVIEW) Q.markUsed(q.id); timerStop(); stage.classList.add('is-revealed'); }
     else stage.classList.remove('is-revealed');
+    seriesEqStep(G.step >= p.reveal, prev == null);
     renderTip();
     if (prev != null && G.step === p.ready && G.step < p.reveal) timerStart();
     if (prev == null && G.step >= p.ready && G.step < p.reveal) timerStart();

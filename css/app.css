@@ -752,3 +752,33 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .se-title b { font-family: var(--f-display); font-size: calc(150px * var(--fs)); font-weight: 900; color: var(--t-ice); text-shadow: 0 0 80px color-mix(in srgb, var(--t-glow) 80%, transparent); }
 .se-title span { max-width: 1500px; font-size: calc(52px * var(--fs)); font-weight: 700; color: var(--t-text); }
 .se-done { margin: 0; font-size: calc(36px * var(--fs)); font-weight: 900; color: var(--t-ok); padding: 10px 36px; border-radius: 99px; background: color-mix(in srgb, var(--t-ok) 14%, transparent); border: 2px solid var(--t-ok); }
+
+/* 系列專題第 1 題：題目下方的大型跳動音量條（公布前；公布後收起，背景音樂暫停時停住變灰） */
+.series-eq { --gap: 0px; position: relative; flex: 0 1 230px; height: 230px; min-height: 110px; width: 1300px; max-width: 100%; margin: 0 auto; display: grid; place-items: end center; padding-bottom: 18px;
+  transition: height .7s cubic-bezier(.4,0,.2,1), min-height .7s cubic-bezier(.4,0,.2,1), flex-basis .7s cubic-bezier(.4,0,.2,1), margin .7s cubic-bezier(.4,0,.2,1), opacity .45s ease, transform .6s ease, filter .4s ease;
+  animation: rise .8s .15s cubic-bezier(.2,.8,.2,1) both; }
+/* 舞台：底部的光暈與地板線 */
+.series-eq::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: 0; height: 70%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--t-glow) 55%, transparent), transparent 70%); filter: blur(10px); transition: opacity .4s ease; }
+.series-eq::after { content: ''; position: absolute; left: 3%; right: 3%; bottom: 14px; height: 4px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--t-ice), var(--t-accent), var(--t-ice), transparent); box-shadow: 0 0 24px var(--t-glow); opacity: .85; }
+.seq-bars { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 12px; height: 100%; width: 100%; }
+.seq-bars i { flex: 0 1 22px; height: calc(100% * var(--h)); border-radius: 11px 11px 4px 4px; transform-origin: 50% 100%; transform: scaleY(.2);
+  background: linear-gradient(to top, var(--t-accent), var(--t-ice) 70%, color-mix(in srgb, var(--t-ice) 40%, var(--t-text)));
+  box-shadow: 0 0 22px -4px var(--t-glow), 0 0 6px -1px var(--t-ice);
+  animation: seq-a var(--d) ease-in-out var(--w) infinite alternate; will-change: transform; transition: background .4s ease, opacity .4s ease, box-shadow .4s ease; }
+.seq-bars i:nth-child(3n+2) { animation-name: seq-b; }
+.seq-bars i:nth-child(3n) { animation-name: seq-c; }
+@keyframes seq-a { 0% { transform: scaleY(.14); } 35% { transform: scaleY(.85); } 60% { transform: scaleY(.45); } 100% { transform: scaleY(1); } }
+@keyframes seq-b { 0% { transform: scaleY(.6); } 40% { transform: scaleY(.2); } 75% { transform: scaleY(.95); } 100% { transform: scaleY(.35); } }
+@keyframes seq-c { 0% { transform: scaleY(.3); } 50% { transform: scaleY(1); } 100% { transform: scaleY(.12); } }
+.seq-off { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 10px 26px; border-radius: 999px; font-size: 30px; font-weight: 900; letter-spacing: .08em; white-space: nowrap;
+  color: var(--t-text); background: color-mix(in srgb, var(--t-bg1) 80%, transparent); border: 2px solid var(--t-line); opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+/* 背景音樂暫停（G、黑畫面、題目自己的聲音播放中）：停住、變灰 */
+.series-eq.off .seq-bars i { animation-play-state: paused; background: var(--t-muted); box-shadow: none; opacity: .45; }
+.series-eq.off::before { opacity: .25; }
+.series-eq.off::after { background: var(--t-line); box-shadow: none; }
+.series-eq.off .seq-off { opacity: 1; }
+/* 公布答案：縮小淡出、收起空間（連同上方間距），答案置中清楚 */
+.series-eq.gone { flex-basis: 0; height: 0; min-height: 0; padding: 0; margin-top: calc(-1 * var(--gap)); opacity: 0; transform: scale(.55); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .seq-bars i { animation-duration: calc(var(--d) * 3); } }
