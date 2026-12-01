@@ -41,7 +41,7 @@
 - 分頁：文字｜圖片｜聲音｜影片。左側「新上傳」來自 `inbox/index.json`（build.py 產生），所以使用者上傳到 inbox 後要先跑 build.py 並推送，編輯頁才看得到。
 - 使用者貼回「【編輯結果】」或舊版「【範圍調整】」，每行一項 JSON：
   - 有 `id`：題庫中的題目，只列出改動的欄位（tags、level、status、regions、focusBox、segments、effects，素材卡另有 shows、answerTextBox），照內容取代；值是 null 表示刪除這個欄位（例如 shows: null＝全部用預設組合）。
-  - 素材卡的答案資料也可能出現在有 `id` 的行：`work`、`workNote`、`people`（[{name, pos, note}]，整組取代）、`quote`（{text, before, after}，保留原本的 original 等其他欄位）、`brand`（「中文 英文」）、`brandAsk`、`brandNote`、`move`、`item`、`place`，照內容寫回素材卡；人物改名時 regions 也會一起貼回。
+  - 素材卡的答案資料也可能出現在有 `id` 的行：`work`、`workNote`、`people`（[{name, pos, note}]，整組取代）、`quote`（只列改過的子欄位 text、before、after、blanks；值 null＝刪除該子欄位；其他欄位如 original 保留。blanks＝猜台詞指定空格，用［ ］框字）、`brand`（「中文 英文」）、`brandAsk`、`brandNote`、`move`、`item`、`place`，照內容寫回素材卡；人物改名時 regions 也會一起貼回。
   - 聲音題右欄的「歌曲資料」改的是整首歌：會以那首歌的 `file` 行貼回（answer＝歌手〈歌名〉、pop），照已出題歌曲的流程處理。
   - 有 `file`：inbox 的新檔案，含 type、answer、note、tags、regions／focusBox（圖片）、segments（聲音／影片，每段 start、end、play，一段一題）、cover（影片預覽圖秒數）。依內容新增題目；要放哪個主題、缺什麼資料用選項卡片詢問。
   - `newTags` 是使用者新打的標籤與所在欄位（專輯、歌手…），加進 `bank/tags.json` 對應類別（歌手→人物、專輯→作品、語言→語言／地區）。標籤類別見 `docs/玩法對照.md`「標籤類別」：作品、人物、品牌、場景、招式、類型、知識主題、年代、語言／地區、活動；`asks` 是類別對應的題型，`groupAliases` 是舊類別名稱。
