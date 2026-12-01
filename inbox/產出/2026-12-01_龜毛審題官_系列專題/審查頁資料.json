@@ -1,0 +1,2286 @@
+{
+ "batch": "b20261201-series",
+ "title": "系列專題（一首主題曲 × 10 題）",
+ "sub": "5 組系列專題：S01 火影疾風傳〈Hero's Come Back!!〉、S02 航海王〈Share the World〉、S03 家庭教師〈Drawing days〉、S04 名偵探柯南〈胸がドキドキ〉、S05 後宮甄嬛傳〈紅顏劫〉｜每組 10 題，第 1 題聽歌猜作品｜每題都有審題官已開原文的來源",
+ "items": [
+  {
+   "id": "G20261201-501",
+   "no": "S01-1",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "火影忍者疾風傳",
+   "accept": "火影忍者疾風傳;火影忍者;火影;疾風傳;NARUTO",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "這首歌是哪部動畫的片頭曲？",
+    "wrong": [],
+    "note": "這是《火影忍者疾風傳》第 1 首片頭曲〈Hero's Come Back!!〉，用在第 1～30 集。故事從鳴人修行兩年半、回到村子開始。",
+    "tip": "主角的夢想是當上村子的首領"
+   },
+   "fun": {
+    "question": "前奏一下，是哪部動畫？",
+    "wrong": [],
+    "note": "《火影忍者疾風傳》！鳴人修行兩年半回村，第一首片頭就是它。",
+    "tip": "有人想當村長"
+   },
+   "fix": "有趣版題幹縮短；玩法改「猜主題曲」",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Naruto Wiki〈Hero's Come Back!!〉",
+     "url": "https://naruto.fandom.com/wiki/Hero%27s_Come_Back!!",
+     "sum": "已開原文：nobodyknows+ 演唱，《疾風傳》第 1 首片頭曲，第 1～30 集，之後換〈Distance〉"
+    }
+   ],
+   "srcNote": "Naruto Wiki〈Hero's Come Back!!〉：nobodyknows+ 演唱，《疾風傳》第 1 首片頭曲，第 1～30 集，之後換〈Distance〉"
+  },
+  {
+   "id": "G20261201-502",
+   "no": "S01-2",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "九尾",
+   "accept": "九尾;九尾妖狐;九尾狐;九喇嘛",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#漩渦鳴人",
+    "#九尾"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《火影忍者》鳴人體內封印著什麼？",
+    "wrong": [],
+    "note": "鳴人出生那天，九尾妖狐就被封進他體內。九尾的本名叫「九喇嘛」。",
+    "tip": "一隻有很多條尾巴的動物"
+   },
+   "fun": {
+    "question": "鳴人肚子裡住了一位什麼房客？",
+    "wrong": [],
+    "note": "九尾妖狐！免房租還天天鬧脾氣。",
+    "tip": "尾巴數到九"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Naruto Wiki〈Kurama〉",
+     "url": "https://naruto.fandom.com/wiki/Kurama",
+     "sum": "已開原文：九尾（九喇嘛）在鳴人出生當天被封進他體內"
+    }
+   ],
+   "srcNote": "Naruto Wiki〈Kurama〉：九尾（九喇嘛）在鳴人出生當天被封進他體內"
+  },
+  {
+   "id": "G20261201-503",
+   "no": "S01-3",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "一樂拉麵",
+   "accept": "一樂拉麵;一樂",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#漩渦鳴人"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《火影忍者》鳴人最常光顧的拉麵店叫什麼？",
+    "wrong": [],
+    "note": "一樂拉麵是鳴人最愛的店，他常在出任務的空檔去吃。伊魯卡老師也常陪他一起去吃。",
+    "tip": "店名有個數字"
+   },
+   "fun": {
+    "question": "鳴人的拉麵 VIP 卡是哪一家的？",
+    "wrong": [],
+    "note": "一樂拉麵！木葉村最強補給站。",
+    "tip": "數字一"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Naruto Wiki〈Ramen Ichiraku〉",
+     "url": "https://naruto.fandom.com/wiki/Ramen_Ichiraku",
+     "sum": "已開原文：「Naruto Uzumaki's favourite dining establishment」"
+    }
+   ],
+   "srcNote": "Naruto Wiki〈Ramen Ichiraku〉：「Naruto Uzumaki's favourite dining establishment」"
+  },
+  {
+   "id": "G20261201-504",
+   "no": "S01-4",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "歷代火影的臉",
+   "accept": "歷代火影的臉;火影的臉;火影頭像;火影岩",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#漩渦鳴人"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《火影忍者》木葉村後山的岩壁上刻著什麼？",
+    "wrong": [],
+    "note": "這座「火影岩」刻著歷代火影的臉，是初代火影的構想，象徵火影永遠守護村子。",
+    "tip": "村子最偉大的人"
+   },
+   "fun": {
+    "question": "木葉村的後山，被刻成了什麼？",
+    "wrong": [],
+    "note": "歷代火影的大頭！整個村子抬頭就看得到。",
+    "tip": "村長們"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Naruto Wiki〈Hokage Rock〉",
+     "url": "https://naruto.fandom.com/wiki/Hokage_Rock",
+     "sum": "已開原文：山壁刻著歷代火影的臉，初代構想"
+    }
+   ],
+   "srcNote": "Naruto Wiki〈Hokage Rock〉：山壁刻著歷代火影的臉，初代構想"
+  },
+  {
+   "id": "G20261201-505",
+   "no": "S01-5",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "回到本體",
+   "accept": "回到本體;傳回本體;本體也學會;經驗會累積給本體",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#漩渦鳴人",
+    "#影分身之術"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《火影忍者》影分身解除後，分身學到的經驗會怎樣？",
+    "wrong": [],
+    "note": "分身消失時，經驗和剩下的查克拉會傳回本體。開一個分身練一小時，等於本體練了兩小時，所以鳴人修行狂開分身。",
+    "tip": "鳴人修行為什麼要開一堆分身？"
+   },
+   "fun": {
+    "question": "影分身解除後，分身的「學習成果」去哪了？",
+    "wrong": [],
+    "note": "全部回傳本體！分身在補習，本體在收成。",
+    "tip": "鳴人狂開分身的原因"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Naruto Wiki〈Shadow Clone Technique〉",
+     "url": "https://naruto.fandom.com/wiki/Shadow_Clone_Technique",
+     "sum": "已開原文：分身解除時經驗與剩餘查克拉傳回本體；1 個分身練 1 小時＝本體 2 小時經驗"
+    }
+   ],
+   "srcNote": "Naruto Wiki〈Shadow Clone Technique〉：分身解除時經驗與剩餘查克拉傳回本體；1 個分身練 1 小時＝本體 2 小時經驗"
+  },
+  {
+   "id": "G20261201-506",
+   "no": "S01-6",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "劃一道刮痕",
+   "accept": "劃一道刮痕;刮痕;劃一刀;劃掉;一條橫線",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#曉"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《火影忍者》曉的成員，在護額的村子標誌上做了什麼？",
+    "wrong": [],
+    "note": "曉的成員會在護額標誌上劃一道橫向刮痕，表示背棄了自己的村子。",
+    "tip": "代表他們跟村子斷絕關係"
+   },
+   "fun": {
+    "question": "曉的成員怎麼「改造」自己的護額？",
+    "wrong": [],
+    "note": "劃一刀！意思是：我跟老家斷了。",
+    "tip": "跟村子說掰掰"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Naruto Wiki〈Forehead Protector〉",
+     "url": "https://naruto.fandom.com/wiki/Forehead_Protector",
+     "sum": "已開原文：保留護額的曉成員會在標誌上劃一道長的橫向刮痕，表示背棄村子"
+    }
+   ],
+   "srcNote": "Naruto Wiki〈Forehead Protector〉：保留護額的曉成員會在標誌上劃一道長的橫向刮痕，表示背棄村子"
+  },
+  {
+   "id": "G20261201-507",
+   "no": "S01-7",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "我愛羅",
+   "accept": "我愛羅;風影;五代目風影",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#我愛羅",
+    "#曉",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《火影忍者疾風傳》開頭，鳴人一行人要救回誰？",
+    "wrong": [],
+    "note": "這段是「風影奪還篇」：已經當上風影的我愛羅被曉抓走，鳴人和卡卡西班趕去砂隱村救人。",
+    "tip": "他是別的村子的首領"
+   },
+   "fun": {
+    "question": "疾風傳一開場，鳴人一回村就要去救誰？",
+    "wrong": [],
+    "note": "我愛羅！剛當上風影就被綁走，太慘了。",
+    "tip": "砂隱村的老大"
+   },
+   "fix": "題幹縮短到 22 字",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Naruto Wiki〈Kazekage Rescue Mission〉",
+     "url": "https://naruto.fandom.com/wiki/Kazekage_Rescue_Mission",
+     "sum": "已開原文：風影奪還篇＝疾風傳第 1～32 集，救回被曉抓走的五代目風影我愛羅"
+    }
+   ],
+   "srcNote": "Naruto Wiki〈Kazekage Rescue Mission〉：風影奪還篇＝疾風傳第 1～32 集，救回被曉抓走的五代目風影我愛羅"
+  },
+  {
+   "id": "G20261201-508",
+   "no": "S01-8",
+   "type": "問答題",
+   "level": "進階",
+   "answer": "奶奶",
+   "accept": "奶奶;祖母;外婆;祖孫",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#蠍",
+    "#千代",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《火影忍者》和小櫻聯手打倒蠍的千代，是蠍的什麼人？",
+    "wrong": [],
+    "note": "千代是蠍的親奶奶，蠍父母過世後由她帶大。祖孫最後在戰場上對決。",
+    "tip": "從小把他帶大"
+   },
+   "fun": {
+    "question": "千代婆婆跟蠍，其實是什麼關係？",
+    "wrong": [],
+    "note": "親奶奶！一手帶大的孫子跑去加入曉。",
+    "tip": "家人"
+   },
+   "fix": "拿掉「傀儡術」相關文字，提示改「從小把他帶大」；題幹縮短",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Naruto Wiki〈Sasori〉",
+     "url": "https://naruto.fandom.com/wiki/Sasori",
+     "sum": "已開原文：蠍父母死後由祖母千代照顧，千代教他傀儡術"
+    },
+    {
+     "name": "Naruto Wiki〈Aesthetics of an Instant!〉（第 30 集）",
+     "url": "https://naruto.fandom.com/wiki/Aesthetics_of_an_Instant!",
+     "sum": "已開原文：片頭仍是 Hero's Come Back!!；小櫻與千代宣布已解決蠍，在本曲期間內"
+    }
+   ],
+   "srcNote": "Naruto Wiki〈Sasori〉：蠍父母死後由祖母千代照顧，千代教他傀儡術"
+  },
+  {
+   "id": "G20261201-509",
+   "no": "S01-9",
+   "type": "選擇題",
+   "level": "挑戰",
+   "answer": "岡本太郎",
+   "accept": "岡本太郎",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#迪達拉"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《火影忍者》迪達拉的「藝術就是爆炸」原本是誰說的？",
+    "wrong": [
+     "草間彌生",
+     "葛飾北齋",
+     "手塚治虫",
+     "畢卡索",
+     "達利",
+     "宮崎駿"
+    ],
+    "note": "「藝術就是爆炸」是日本藝術家岡本太郎的名言，迪達拉的爆炸黏土也受他作品啟發。",
+    "tip": "日本真實的藝術家"
+   },
+   "fun": {
+    "question": "迪達拉的「藝術就是爆炸」，是跟誰借來的？",
+    "wrong": [
+     "草間彌生",
+     "葛飾北齋",
+     "手塚治虫",
+     "畢卡索",
+     "達利",
+     "宮崎駿"
+    ],
+    "note": "岡本太郎！迪達拉只是把名言做成真炸彈。",
+    "tip": "日本藝術家"
+   },
+   "fix": "題幹縮短到 25 字",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Naruto Wiki〈Deidara〉Trivia",
+     "url": "https://naruto.fandom.com/wiki/Deidara",
+     "sum": "已開原文：迪達拉的口頭禪原本出自日本藝術家岡本太郎，他的作品也啟發迪達拉的炸彈"
+    }
+   ],
+   "srcNote": "Naruto Wiki〈Deidara〉Trivia：迪達拉的口頭禪原本出自日本藝術家岡本太郎，他的作品也啟發迪達拉的炸彈"
+  },
+  {
+   "id": "G20261201-510",
+   "no": "S01-10",
+   "type": "問答題",
+   "level": "進階",
+   "answer": "傀儡",
+   "accept": "傀儡;傀儡人偶;人偶;木偶",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#蠍"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《火影忍者》追求永恆藝術的蠍，把自己變成什麼？",
+    "wrong": [],
+    "note": "蠍把自己的身體改造成傀儡，想讓自己成為永恆的藝術品。他和迪達拉常為了藝術是「永恆」還是「瞬間」吵架。",
+    "tip": "跟他擅長的忍術有關"
+   },
+   "fun": {
+    "question": "認為藝術要永恆的蠍，對自己做了什麼改造？",
+    "wrong": [],
+    "note": "把自己做成傀儡！永不老化，但也沒有心跳。",
+    "tip": "他最會操控的東西"
+   },
+   "fix": "題幹縮短到 22 字",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Naruto Wiki〈Sasori〉",
+     "url": "https://naruto.fandom.com/wiki/Sasori",
+     "sum": "已開原文：蠍把自己的身體改造成傀儡，追求永恆的藝術；與迪達拉對藝術看法相反常爭論"
+    },
+    {
+     "name": "Naruto Wiki〈Kazekage Rescue Mission〉",
+     "url": "https://naruto.fandom.com/wiki/Kazekage_Rescue_Mission",
+     "sum": "已開原文：與小櫻、千代之戰中揭露真面目，在本篇（第 1～32 集）內"
+    }
+   ],
+   "srcNote": "Naruto Wiki〈Sasori〉：蠍把自己的身體改造成傀儡，追求永恆的藝術；與迪達拉對藝術看法相反常爭論"
+  },
+  {
+   "id": "G20261201-511",
+   "no": "S02-1",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "航海王",
+   "accept": "航海王;海賊王;ONE PIECE;One Piece",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "這首歌是哪部動畫的片頭曲？",
+    "wrong": [],
+    "note": "這是《航海王》第 11 首片頭曲〈Share the World〉，用在第 395～425 集。剛好涵蓋夏波帝諸島、女兒島到推進城開頭。",
+    "tip": "主角戴著一頂草帽"
+   },
+   "fun": {
+    "question": "聽出來了嗎？是哪部動畫？",
+    "wrong": [],
+    "note": "《航海王》！第 11 首片頭，剛好陪草帽一行人走過大分離。",
+    "tip": "草帽"
+   },
+   "fix": "有趣版題幹改成不暗示作品；玩法改「猜主題曲」",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Share the World〉",
+     "url": "https://onepiece.fandom.com/wiki/Share_the_World",
+     "sum": "已開原文：東方神起演唱，Use＝Episode 395–425（31 集）"
+    },
+    {
+     "name": "英文維基〈One Piece season 11〉",
+     "url": "https://en.wikipedia.org/wiki/One_Piece_season_11",
+     "sum": "已開原文：第 395 集起改用 Share the World；夏波帝諸島篇"
+    }
+   ],
+   "srcNote": "One Piece Wiki〈Share the World〉：東方神起演唱，Use＝Episode 395–425（31 集）"
+  },
+  {
+   "id": "G20261201-512",
+   "no": "S02-2",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "騙人布",
+   "accept": "騙人布;烏索普;狙擊王",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#騙人布"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《航海王》草帽一行人的狙擊手是誰？",
+    "wrong": [],
+    "note": "騙人布是草帽一行人的狙擊手，也是第 4 位成員。他愛吹牛，但彈弓神準。",
+    "tip": "鼻子很長"
+   },
+   "fun": {
+    "question": "草帽團裡，誰負責遠距離「狙」人？",
+    "wrong": [],
+    "note": "騙人布！鼻子長、牛皮大，彈弓更準。",
+    "tip": "長鼻子"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Usopp〉",
+     "url": "https://onepiece.fandom.com/wiki/Usopp",
+     "sum": "已開原文：草帽海賊團狙擊手，第 4 位成員"
+    }
+   ],
+   "srcNote": "One Piece Wiki〈Usopp〉：草帽海賊團狙擊手，第 4 位成員"
+  },
+  {
+   "id": "G20261201-513",
+   "no": "S02-3",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "紅髮傑克",
+   "accept": "紅髮傑克;傑克;紅髮;香克斯",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#魯夫",
+    "#紅髮傑克"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《航海王》魯夫的草帽，是誰給他的？",
+    "wrong": [],
+    "note": "魯夫小時候，紅髮傑克把草帽交給他保管，約好將來成為了不起的海賊再還。魯夫的外號「草帽小子」就是這麼來的。",
+    "tip": "他的頭髮是紅色的"
+   },
+   "fun": {
+    "question": "魯夫頭上那頂草帽，是誰寄放的？",
+    "wrong": [],
+    "note": "紅髮傑克！這頂帽子是魯夫的命根子。",
+    "tip": "紅頭髮"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Monkey D. Luffy〉",
+     "url": "https://onepiece.fandom.com/wiki/Monkey_D._Luffy",
+     "sum": "已開原文：草帽是小時候紅髮傑克借給他的（lent），傑克又得自羅傑"
+    }
+   ],
+   "srcNote": "One Piece Wiki〈Monkey D. Luffy〉：草帽是小時候紅髮傑克借給他的（lent），傑克又得自羅傑"
+  },
+  {
+   "id": "G20261201-514",
+   "no": "S02-4",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "自己拿刀刺的",
+   "accept": "自己拿刀刺的;自己刺的;自己割的;自己用刀劃的",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#魯夫",
+    "#紅髮傑克"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《航海王》魯夫左眼下的疤是怎麼來的？",
+    "wrong": [],
+    "note": "魯夫小時候拿刀刺自己的臉，想向傑克證明自己夠勇敢、能當海賊。傷口縫了兩針，留下這道招牌疤痕。",
+    "tip": "想證明自己很勇敢"
+   },
+   "fun": {
+    "question": "魯夫眼睛下那道疤，是誰幹的好事？",
+    "wrong": [],
+    "note": "他自己！為了證明夠勇敢，對自己下手。",
+    "tip": "跟別人無關"
+   },
+   "fix": "解析第二句改成「縫了兩針」的細節",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Monkey D. Luffy〉",
+     "url": "https://onepiece.fandom.com/wiki/Monkey_D._Luffy",
+     "sum": "已開原文：左眼下縫兩針的疤，是小時候為了向傑克證明夠勇敢當海賊，自己刺臉留下的（第 1 話）"
+    }
+   ],
+   "srcNote": "One Piece Wiki〈Monkey D. Luffy〉：左眼下縫兩針的疤，是小時候為了向傑克證明夠勇敢當海賊，自己刺臉留下的（第 1 話）"
+  },
+  {
+   "id": "G20261201-515",
+   "no": "S02-5",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "貝里",
+   "accept": "貝里;Berry;Belly;B",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本",
+    "#2000年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《航海王》世界裡的錢，單位是什麼？",
+    "wrong": [],
+    "note": "《航海王》的貨幣叫「貝里」，海賊的懸賞金也用貝里計算。海賊王羅傑的懸賞金超過 55 億貝里。",
+    "tip": "懸賞單上也看得到"
+   },
+   "fun": {
+    "question": "娜美最愛數的錢，單位是什麼？",
+    "wrong": [],
+    "note": "貝里！懸賞單上那串零，就是貝里。",
+    "tip": "懸賞單"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Berry〉",
+     "url": "https://onepiece.fandom.com/wiki/Berry",
+     "sum": "已開原文：《航海王》世界的貨幣，懸賞金以貝里計"
+    }
+   ],
+   "srcNote": "One Piece Wiki〈Berry〉：《航海王》世界的貨幣，懸賞金以貝里計"
+  },
+  {
+   "id": "G20261201-516",
+   "no": "S02-6",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "骨頭",
+   "accept": "骨頭;骨頭裡;骨頭裡面",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#魯夫",
+    "#三檔"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《航海王》魯夫的「三檔」，是把空氣灌進身體的哪裡？",
+    "wrong": [],
+    "note": "魯夫咬住大拇指、把空氣吹進骨頭裡，讓手臂膨脹成巨人般大。解除後身體會暫時縮小，是它的副作用。",
+    "tip": "他要先咬住大拇指"
+   },
+   "fun": {
+    "question": "三檔是魯夫往哪裡打氣？",
+    "wrong": [],
+    "note": "骨頭！把自己當氣球吹，用完還會縮水。",
+    "tip": "咬拇指吹氣"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Gear 3〉",
+     "url": "https://onepiece.fandom.com/wiki/Gear_Third",
+     "sum": "已開原文：咬住拇指關節，把大量空氣直接吹進骨頭讓肢體膨脹"
+    }
+   ],
+   "srcNote": "One Piece Wiki〈Gear 3〉：咬住拇指關節，把大量空氣直接吹進骨頭讓肢體膨脹"
+  },
+  {
+   "id": "G20261201-517",
+   "no": "S02-7",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "天龍人",
+   "accept": "天龍人;查爾羅斯聖;世界貴族",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#魯夫",
+    "#天龍人",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《航海王》魯夫在拍賣會場一拳揍飛了誰？",
+    "wrong": [],
+    "note": "魯夫一拳揍飛開槍打傷小八的天龍人查爾羅斯聖，因此引來海軍大將黃猿。",
+    "tip": "世界上地位最高的貴族"
+   },
+   "fun": {
+    "question": "魯夫在拍賣會揍了誰，惹來大將？",
+    "wrong": [],
+    "note": "天龍人！一拳打完，海軍大將直接出動。",
+    "tip": "戴泡泡頭罩的貴族"
+   },
+   "fix": "題幹縮短；八爪→小八",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Charlos〉",
+     "url": "https://onepiece.fandom.com/wiki/Charlos",
+     "sum": "已開原文：查爾羅斯聖開槍打傷 Hatchan（台灣譯小八）後，魯夫一拳把他打飛昏倒（第 396 集）"
+    },
+    {
+     "name": "中文維基〈ONE PIECE角色列表〉",
+     "url": "https://zh.wikipedia.org/wiki/ONE_PIECE角色列表",
+     "sum": "已開原文：中文譯名作「查爾羅斯聖」、章魚魚人「小八」"
+    }
+   ],
+   "srcNote": "One Piece Wiki〈Charlos〉：查爾羅斯聖開槍打傷 Hatchan（台灣譯小八）後，魯夫一拳把他打飛昏倒（第 396 集）"
+  },
+  {
+   "id": "G20261201-518",
+   "no": "S02-8",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "躲在漢考克衣服裡",
+   "accept": "躲在漢考克衣服裡",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#魯夫",
+    "#漢考克",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《航海王》魯夫是怎麼混上海軍軍艦，前往推進城的？",
+    "wrong": [
+     "躲進酒桶裡",
+     "假扮成海軍士兵",
+     "綁在軍艦船底",
+     "裝成九蛇海賊",
+     "被蛇吞進肚子裡",
+     "抓著海鷗飛過去"
+    ],
+    "note": "漢考克答應帶魯夫去推進城，把他藏在自己衣服裡上了軍艦。到了推進城，她還把要搜身的獄卒石化，讓魯夫趁機溜走。",
+    "tip": "跟女帝有關"
+   },
+   "fun": {
+    "question": "魯夫偷渡去推進城，藏在哪？",
+    "wrong": [
+     "躲進酒桶裡（第1集重演）",
+     "假扮成海軍士兵",
+     "綁在軍艦船底",
+     "裝成九蛇海賊",
+     "被蛇吞進肚子裡",
+     "抓著海鷗飛過去"
+    ],
+    "note": "躲在漢考克衣服裡！到了還幫他把獄卒石化。",
+    "tip": "女帝幫了大忙"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈One Piece season 12〉第 417 集",
+     "url": "https://en.wikipedia.org/wiki/One_Piece_season_12",
+     "sum": "已開原文：「Hancock boards Momonga's ship ... smuggling Luffy aboard inside her clothes」"
+    },
+    {
+     "name": "英文維基〈One Piece season 13〉第 423 集",
+     "url": "https://en.wikipedia.org/wiki/One_Piece_season_13",
+     "sum": "已開原文：漢考克石化 Domino 與電話蟲，讓魯夫在搜身前溜走"
+    }
+   ],
+   "srcNote": "英文維基〈One Piece season 12〉第 417 集：「Hancock boards Momonga's ship ... smuggling Luffy aboard inside her clothes」"
+  },
+  {
+   "id": "G20261201-519",
+   "no": "S02-9",
+   "type": "問答題",
+   "level": "進階",
+   "answer": "心中沒有邪念",
+   "accept": "心中沒有邪念;沒有邪念;沒有色心;對她沒有遐想;不被她迷倒",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#魯夫",
+    "#漢考克",
+    "#惡魔果實"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《航海王》漢考克的石化招式，為什麼對魯夫無效？",
+    "wrong": [],
+    "note": "漢考克的石化要對方對她「心動」才有效，魯夫完全沒有邪念，所以毫髮無傷。漢考克後來反而愛上了他。",
+    "tip": "石化要對方先「心動」"
+   },
+   "fun": {
+    "question": "女帝的石化光束打中魯夫卻沒用，為什麼？",
+    "wrong": [],
+    "note": "他心中沒有邪念！只想著肉。",
+    "tip": "她太美也沒用"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Mero Mero no Mi〉",
+     "url": "https://onepiece.fandom.com/wiki/Mero_Mero_no_Mi",
+     "sum": "已開原文：石化要靠對方的邪念或被迷倒；心地純粹、沒有邪念的人免疫（第 412 集魯夫）"
+    }
+   ],
+   "srcNote": "One Piece Wiki〈Mero Mero no Mi〉：石化要靠對方的邪念或被迷倒；心地純粹、沒有邪念的人免疫（第 412 集魯夫）"
+  },
+  {
+   "id": "G20261201-520",
+   "no": "S02-10",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "日本江戶時代",
+   "accept": "日本江戶時代;江戶時代",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#魯夫"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《航海王》大分離後插播的原創番外，背景在哪個時代？",
+    "wrong": [
+     "美國西部拓荒",
+     "中國三國時代",
+     "未來太空站",
+     "現代高中校園",
+     "中世紀歐洲",
+     "古埃及"
+    ],
+    "note": "第 406～407 集是原創番外「魯夫親分」（Boss Luffy），魯夫變成江戶時代的捕快。大分離之後，動畫先放了這兩集輕鬆番外。",
+    "tip": "時代劇"
+   },
+   "fun": {
+    "question": "大分離之後，動畫突然插播哪種時空的番外？",
+    "wrong": [
+     "美國西部拓荒",
+     "中國三國時代",
+     "未來太空站",
+     "現代高中校園",
+     "中世紀歐洲",
+     "古埃及"
+    ],
+    "note": "日本江戶時代！魯夫變捕快，前一集才剛被大熊拍飛。",
+    "tip": "武士與捕快"
+   },
+   "fix": "題幹縮短到 24 字",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈One Piece season 11〉第 406～407 集",
+     "url": "https://en.wikipedia.org/wiki/One_Piece_season_11",
+     "sum": "已開原文：「In an alternate universe set in Edo period Japan ... Boss Luffy」"
+    },
+    {
+     "name": "One Piece Wiki〈Episode 406〉",
+     "url": "https://onepiece.fandom.com/wiki/Episode_406",
+     "sum": "已開原文：時代劇特別編「ルフィ親分再び見参」，背景是江戶時代日本"
+    }
+   ],
+   "srcNote": "英文維基〈One Piece season 11〉第 406～407 集：「In an alternate universe set in Edo period Japan ... Boss Luffy」"
+  },
+  {
+   "id": "G20261201-521",
+   "no": "S03-1",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "家庭教師HITMAN REBORN!",
+   "accept": "家庭教師HITMAN REBORN!;家庭教師;REBORN;家教",
+   "tags": [
+    "#家庭教師HITMANREBORN",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "這首歌是哪部動畫的片頭曲？",
+    "wrong": [],
+    "note": "這是《家庭教師》第 1 首片頭曲〈Drawing days〉，用在第 1～26 集，涵蓋日常篇和黑曜篇。",
+    "tip": "主角是個廢柴國中生"
+   },
+   "fun": {
+    "question": "這首前奏，是哪部動畫？",
+    "wrong": [],
+    "note": "《家庭教師》！第一首片頭，陪阿綱從廢柴開始。",
+    "tip": "廢柴國中生"
+   },
+   "fix": "有趣版題幹改問作品、提示拿掉角色名；玩法改「猜主題曲」",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "日文維基〈家庭教師ヒットマンREBORN!〉主題歌",
+     "url": "https://ja.wikipedia.org/wiki/家庭教師ヒットマンREBORN!",
+     "sum": "已開原文：OP1「Drawing days」（標的1－標的26）"
+    },
+    {
+     "name": "中文維基〈家庭教師HITMAN REBORN! (動畫)〉",
+     "url": "https://zh.wikipedia.org/wiki/家庭教師HITMAN_REBORN!_(動畫)",
+     "sum": "已開原文：OP1 Drawing days（目標1－26）；台視 2007 年起播出"
+    }
+   ],
+   "srcNote": "日文維基〈家庭教師ヒットマンREBORN!〉主題歌：OP1「Drawing days」（標的1－標的26）"
+  },
+  {
+   "id": "G20261201-522",
+   "no": "S03-2",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "嬰兒",
+   "accept": "嬰兒;小嬰兒;小寶寶;寶寶;嬰兒殺手",
+   "tags": [
+    "#家庭教師HITMANREBORN",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#里包恩"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《家庭教師》阿綱的家庭教師里包恩，外表看起來是？",
+    "wrong": [],
+    "note": "里包恩自稱殺手，外表卻是個戴禮帽、穿西裝的小嬰兒。",
+    "tip": "年紀超小"
+   },
+   "fun": {
+    "question": "阿綱的家教里包恩，看起來幾歲？",
+    "wrong": [],
+    "note": "是個小嬰兒！但他是頂尖殺手。",
+    "tip": "還在包尿布的年紀"
+   },
+   "fix": "解析拿掉任務內容",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "日文維基〈家庭教師ヒットマンREBORN!〉あらすじ",
+     "url": "https://ja.wikipedia.org/wiki/家庭教師ヒットマンREBORN!",
+     "sum": "已開原文：家庭教師是自稱殺手、名叫里包恩的「赤ん坊」（嬰兒）"
+    }
+   ],
+   "srcNote": "日文維基〈家庭教師ヒットマンREBORN!〉あらすじ：家庭教師是自稱殺手、名叫里包恩的「赤ん坊」（嬰兒）"
+  },
+  {
+   "id": "G20261201-523",
+   "no": "S03-3",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "黑手黨首領",
+   "accept": "黑手黨首領;黑手黨老大;彭哥列第十代;第十代首領;彭哥列首領",
+   "tags": [
+    "#家庭教師HITMANREBORN",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#里包恩",
+    "#澤田綱吉"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《家庭教師》里包恩要把阿綱培養成什麼？",
+    "wrong": [],
+    "note": "里包恩的任務是把阿綱培養成義大利黑手黨「彭哥列家族」的第十代首領。阿綱本人一點都不想當。",
+    "tip": "義大利的組織"
+   },
+   "fun": {
+    "question": "里包恩要把阿綱教成什麼？",
+    "wrong": [],
+    "note": "黑手黨老大！但阿綱只想安靜過日子。",
+    "tip": "義大利家族"
+   },
+   "fix": "有趣版縮短",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "日文維基〈家庭教師ヒットマンREBORN!〉あらすじ",
+     "url": "https://ja.wikipedia.org/wiki/家庭教師ヒットマンREBORN!",
+     "sum": "已開原文：里包恩的目的是把阿綱培養成義大利黑手黨彭哥列家族的 10 代目ボス"
+    }
+   ],
+   "srcNote": "日文維基〈家庭教師ヒットマンREBORN!〉あらすじ：里包恩的目的是把阿綱培養成義大利黑手黨彭哥列家族的 10 代目ボス"
+  },
+  {
+   "id": "G20261201-524",
+   "no": "S03-4",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "炸藥",
+   "accept": "炸藥;炸彈;雷管;Dynamite",
+   "tags": [
+    "#家庭教師HITMANREBORN",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#獄寺隼人"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《家庭教師》獄寺隼人打架用什麼武器？",
+    "wrong": [],
+    "note": "獄寺隼人是用炸藥當武器的殺手，身上隨時藏一大把。他非常崇拜阿綱，一心想當「十代目的得力助手」。",
+    "tip": "會爆炸"
+   },
+   "fun": {
+    "question": "獄寺身上藏最多的是什麼？",
+    "wrong": [],
+    "note": "炸藥！口袋一掏就是一整排。",
+    "tip": "砰！"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "日文維基〈家庭教師ヒットマンREBORN!の登場人物〉",
+     "url": "https://ja.wikipedia.org/wiki/家庭教師ヒットマンREBORN!の登場人物",
+     "sum": "已開原文：獄寺隼人「ダイナマイトが武器の殺し屋」"
+    }
+   ],
+   "srcNote": "日文維基〈家庭教師ヒットマンREBORN!の登場人物〉：獄寺隼人「ダイナマイトが武器の殺し屋」"
+  },
+  {
+   "id": "G20261201-525",
+   "no": "S03-5",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "並盛中學",
+   "accept": "並盛中學;並盛中;並中",
+   "tags": [
+    "#家庭教師HITMANREBORN",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#澤田綱吉"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《家庭教師》阿綱就讀哪所中學？",
+    "wrong": [],
+    "note": "阿綱讀的是並盛中學，風紀委員長雲雀恭彌在這裡說了算。並盛也是阿綱住的小鎮名字。",
+    "tip": "和小鎮同名"
+   },
+   "fun": {
+    "question": "廢柴阿綱讀哪所中學？",
+    "wrong": [],
+    "note": "並盛中學！雲雀學長的地盤。",
+    "tip": "跟小鎮同名"
+   },
+   "fix": "有趣版縮短",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "日文維基〈沢田綱吉〉",
+     "url": "https://ja.wikipedia.org/wiki/沢田綱吉",
+     "sum": "已開原文：物語開始時點就讀並盛中 1 年級"
+    }
+   ],
+   "srcNote": "日文維基〈沢田綱吉〉：物語開始時點就讀並盛中 1 年級"
+  },
+  {
+   "id": "G20261201-526",
+   "no": "S03-6",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "5分鐘",
+   "accept": "5;五;5分鐘;五分鐘",
+   "tags": [
+    "#家庭教師HITMANREBORN",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#藍波",
+    "#十年火箭筒"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《家庭教師》藍波的十年火箭筒，效果維持幾分鐘？",
+    "wrong": [],
+    "note": "被十年火箭筒打中，會和十年後的自己交換 5 分鐘。愛哭的藍波一打，就換成帥氣的大人藍波。",
+    "tip": "不到泡一碗麵的兩倍"
+   },
+   "fun": {
+    "question": "藍波的十年火箭筒，換來的大人藍波能待幾分鐘？",
+    "wrong": [],
+    "note": "5 分鐘！帥不過一首歌的時間。",
+    "tip": "比一首歌還短"
+   },
+   "fix": "題幹縮短到 22 字",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "日文維基〈ランボ〉",
+     "url": "https://ja.wikipedia.org/wiki/ランボ",
+     "sum": "已開原文：10年バズーカ可與十年後的自己（大人ランボ）交換 5 分鐘"
+    },
+    {
+     "name": "中文維基〈家庭教師HITMAN REBORN! (動畫)〉",
+     "url": "https://zh.wikipedia.org/wiki/家庭教師HITMAN_REBORN!_(動畫)",
+     "sum": "已開原文：中文寫作「十年後火箭筒」"
+    }
+   ],
+   "srcNote": "日文維基〈ランボ〉：10年バズーカ可與十年後的自己（大人ランボ）交換 5 分鐘"
+  },
+  {
+   "id": "G20261201-527",
+   "no": "S03-7",
+   "type": "選擇題",
+   "level": "普通",
+   "answer": "六道骸",
+   "accept": "六道骸",
+   "tags": [
+    "#家庭教師HITMANREBORN",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#六道骸",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《家庭教師》黑曜篇的幕後主謀是誰？",
+    "wrong": [
+     "城島犬",
+     "柿本千種",
+     "雲雀恭彌",
+     "迪諾",
+     "夏馬爾",
+     "碧洋琪"
+    ],
+    "note": "黑曜篇的主謀是六道骸，他帶著越獄的手下盯上下一代彭哥列首領阿綱。這段剛好是第 1 首片頭曲的最後幾集（第 20～26 集）。",
+    "tip": "異色瞳"
+   },
+   "fun": {
+    "question": "黑曜篇一連串襲擊，幕後黑手是誰？",
+    "wrong": [
+     "城島犬",
+     "柿本千種",
+     "雲雀恭彌",
+     "迪諾",
+     "夏馬爾",
+     "碧洋琪"
+    ],
+    "note": "六道骸！頭髮造型還被粉絲叫成鳳梨。",
+    "tip": "髮型像水果"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "日文維基〈家庭教師ヒットマンREBORN!〉VS黒曜編",
+     "url": "https://ja.wikipedia.org/wiki/家庭教師ヒットマンREBORN!",
+     "sum": "已開原文：首謀為六道骸；動畫標的 20－26"
+    }
+   ],
+   "srcNote": "日文維基〈家庭教師ヒットマンREBORN!〉VS黒曜編：首謀為六道骸；動畫標的 20－26"
+  },
+  {
+   "id": "G20261201-528",
+   "no": "S03-8",
+   "type": "問答題",
+   "level": "進階",
+   "answer": "懷錶",
+   "accept": "懷錶;停止的懷錶;停住的懷錶;懷錶倒數",
+   "tags": [
+    "#家庭教師HITMANREBORN",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#六道骸",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《家庭教師》黑曜篇動畫版把「拔牙」改成留下什麼？",
+    "wrong": [],
+    "note": "原作中被襲擊的學生會被拔牙，用拔掉的顆數倒數；動畫改成留下停止的懷錶，用時間倒數。",
+    "tip": "也能用來倒數"
+   },
+   "fun": {
+    "question": "黑曜篇動畫版，把拔牙改成留下什麼？",
+    "wrong": [],
+    "note": "懷錶！原作拔牙太痛，動畫改用時鐘倒數。",
+    "tip": "會滴答響的東西"
+   },
+   "fix": "題幹縮短到 24 字",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈家庭教師HITMAN REBORN! (動畫)〉與原作的差異",
+     "url": "https://zh.wikipedia.org/wiki/家庭教師HITMAN_REBORN!_(動畫)",
+     "sum": "已開原文：黑曜篇倒數方式由「拔牙齒」改成「放置停止的懷錶」"
+    },
+    {
+     "name": "日文維基〈家庭教師ヒットマンREBORN!〉",
+     "url": "https://ja.wikipedia.org/wiki/家庭教師ヒットマンREBORN!",
+     "sum": "已開原文：アニメでは現場に懐中時計を残していった"
+    }
+   ],
+   "srcNote": "中文維基〈家庭教師HITMAN REBORN! (動畫)〉與原作的差異：黑曜篇倒數方式由「拔牙齒」改成「放置停止的懷錶」"
+  },
+  {
+   "id": "G20261201-529",
+   "no": "S03-9",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "藍寶堅尼",
+   "accept": "藍寶堅尼;Lamborghini",
+   "tags": [
+    "#家庭教師HITMANREBORN",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#藍波",
+    "#藍寶堅尼"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《家庭教師》藍波的名字和牛造型，像哪個義大利車廠？",
+    "wrong": [
+     "法拉利",
+     "瑪莎拉蒂",
+     "愛快羅密歐",
+     "飛雅特",
+     "帕加尼",
+     "杜卡迪"
+    ],
+    "note": "藍波（Lambo）的名字和家族的牛徽章，都和藍寶堅尼很像。他所屬的「波維諾家族」，義大利文就是「牛」。",
+    "tip": "標誌也是一頭牛"
+   },
+   "fun": {
+    "question": "穿乳牛裝的藍波，名字撞名哪個超跑？",
+    "wrong": [
+     "法拉利",
+     "瑪莎拉蒂",
+     "愛快羅密歐",
+     "飛雅特",
+     "帕加尼",
+     "杜卡迪"
+    ],
+    "note": "藍寶堅尼！一個是牛跑車，一個是牛小孩。",
+    "tip": "車標是牛"
+   },
+   "fix": "題幹縮短；保時捷、賓士換成帕加尼、杜卡迪",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "日文維基〈ランボ〉",
+     "url": "https://ja.wikipedia.org/wiki/ランボ",
+     "sum": "已開原文：ボヴィーノ是義大利文「牛」；和義大利車廠藍寶堅尼在名字、牛徽章上有共通點（「共通点が見られる」，不是作者明言）"
+    }
+   ],
+   "srcNote": "日文維基〈ランボ〉：ボヴィーノ是義大利文「牛」；和義大利車廠藍寶堅尼在名字、牛徽章上有共通點（「共通点が見られる」，不是作者明言）"
+  },
+  {
+   "id": "G20261201-530",
+   "no": "S03-10",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "也會說一點日文",
+   "accept": "也會說一點日文",
+   "tags": [
+    "#家庭教師HITMANREBORN",
+    "#動漫",
+    "#日本",
+    "#2000年代",
+    "#一平"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《家庭教師》原作只會說中文的一平，動畫版改成怎樣？",
+    "wrong": [
+     "改說廣東話",
+     "改成會講英文",
+     "改成男生",
+     "完全不說話",
+     "改由藍波翻譯",
+     "改成大人模樣"
+    ],
+    "note": "原作的一平只會說中文，要靠里包恩翻譯；動畫版改成會說一點日文，台詞也多了很多。",
+    "tip": "台詞變多了"
+   },
+   "fun": {
+    "question": "原作只講中文的一平，動畫版偷偷升級了什麼？",
+    "wrong": [
+     "改說廣東話",
+     "改成會講英文",
+     "改成男生",
+     "完全不說話",
+     "改由藍波翻譯",
+     "改成大人模樣"
+    ],
+    "note": "會講一點日文了！不用再等里包恩翻譯。",
+    "tip": "台詞變多"
+   },
+   "fix": "解析拿掉原因",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "日文維基〈家庭教師ヒットマンREBORN!の登場人物〉イーピン",
+     "url": "https://ja.wikipedia.org/wiki/家庭教師ヒットマンREBORN!の登場人物",
+     "sum": "已開原文：只會說中文，要靠里包恩翻譯；動畫版會說片段日文，台詞大幅增加"
+    },
+    {
+     "name": "中文維基〈家庭教師HITMAN REBORN! (動畫)〉",
+     "url": "https://zh.wikipedia.org/wiki/家庭教師HITMAN_REBORN!_(動畫)",
+     "sum": "已開原文：「一平改成會說簡單的日文（因為聲優不會中文）」，此原因沒有附來源"
+    }
+   ],
+   "srcNote": "日文維基〈家庭教師ヒットマンREBORN!の登場人物〉イーピン：只會說中文，要靠里包恩翻譯；動畫版會說片段日文，台詞大幅增加"
+  },
+  {
+   "id": "G20261201-531",
+   "no": "S04-1",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "名偵探柯南",
+   "accept": "名偵探柯南;柯南;Detective Conan",
+   "tags": [
+    "#名偵探柯南",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "這首歌是哪部動畫的片頭曲？",
+    "wrong": [],
+    "note": "這是《名偵探柯南》第 1 首片頭曲〈胸がドキドキ〉，1996 年用在第 1～30 集。2016 年的特別篇隔了約 20 年又拿來當片頭。",
+    "tip": "主角被變小了"
+   },
+   "fun": {
+    "question": "這首開場曲，是哪部動畫？",
+    "wrong": [],
+    "note": "《名偵探柯南》！最初代的片頭，1996 年就開播了。",
+    "tip": "身體變小"
+   },
+   "fix": "有趣版題幹改成不暗示作品；玩法改「猜主題曲」",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Detective Conan Wiki〈Mune ga Dokidoki〉",
+     "url": "https://detectiveconan.fandom.com/wiki/Mune_ga_Dokidoki",
+     "sum": "已開原文：THE HIGH-LOWS 演唱，第 1 首片頭曲，第 1～30 集"
+    },
+    {
+     "name": "日文維基〈胸がドキドキ〉",
+     "url": "https://ja.wikipedia.org/wiki/胸がドキドキ",
+     "sum": "已開原文：1996/1/8～8/26 使用；2016 年 Episode“ONE”約 20 年後再用，2026 年 Episode“ZERO”也用"
+    }
+   ],
+   "srcNote": "Detective Conan Wiki〈Mune ga Dokidoki〉：THE HIGH-LOWS 演唱，第 1 首片頭曲，第 1～30 集"
+  },
+  {
+   "id": "G20261201-532",
+   "no": "S04-2",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "毛利小五郎",
+   "accept": "毛利小五郎;小五郎;毛利偵探事務所;小蘭家;毛利家",
+   "tags": [
+    "#名偵探柯南",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#毛利小五郎",
+    "#江戶川柯南"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《名偵探柯南》柯南借住在哪位偵探家裡？",
+    "wrong": [],
+    "note": "阿笠博士建議柯南借住毛利小五郎家，方便打聽黑衣組織的消息。小五郎的女兒就是小蘭。",
+    "tip": "小蘭的爸爸"
+   },
+   "fun": {
+    "question": "柯南白吃白住的是哪位偵探家？",
+    "wrong": [],
+    "note": "毛利小五郎家！還順便幫他破案。",
+    "tip": "小蘭的老爸"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Detective Conan Wiki〈Conan Edogawa〉",
+     "url": "https://detectiveconan.fandom.com/wiki/Conan_Edogawa",
+     "sum": "已開原文：和小蘭與父親毛利小五郎同住，監護人 Kogoro Mouri"
+    }
+   ],
+   "srcNote": "Detective Conan Wiki〈Conan Edogawa〉：和小蘭與父親毛利小五郎同住，監護人 Kogoro Mouri"
+  },
+  {
+   "id": "G20261201-533",
+   "no": "S04-3",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "蝴蝶結變聲器",
+   "accept": "蝴蝶結變聲器;變聲蝴蝶結;蝴蝶結;變聲器",
+   "tags": [
+    "#名偵探柯南",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#江戶川柯南",
+    "#阿笠博士"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《名偵探柯南》柯南用什麼道具模仿別人的聲音？",
+    "wrong": [],
+    "note": "蝴蝶結變聲器是阿笠博士做的，可以調成任何人的聲音。柯南常用它假扮小五郎說出推理。",
+    "tip": "戴在脖子上"
+   },
+   "fun": {
+    "question": "柯南用什麼「借」小五郎的嗓子？",
+    "wrong": [],
+    "note": "蝴蝶結變聲器！史上最可愛的口技道具。",
+    "tip": "脖子上的配件"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Detective Conan Wiki〈Voice-Changing Bowtie〉",
+     "url": "https://detectiveconan.fandom.com/wiki/Voice-Changing_Bowtie",
+     "sum": "已開原文：阿笠博士做的蝴蝶結型變聲器"
+    }
+   ],
+   "srcNote": "Detective Conan Wiki〈Voice-Changing Bowtie〉：阿笠博士做的蝴蝶結型變聲器"
+  },
+  {
+   "id": "G20261201-534",
+   "no": "S04-4",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "怕連累身邊的人",
+   "accept": "怕連累身邊的人;怕小蘭有危險;怕被組織追殺;保護身邊的人;黑衣組織會滅口",
+   "tags": [
+    "#名偵探柯南",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#江戶川柯南",
+    "#黑衣組織"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《名偵探柯南》柯南為什麼不能說出自己是新一？",
+    "wrong": [],
+    "note": "阿笠博士提醒他：黑衣組織要是知道新一還活著，會連他身邊的人一起滅口。所以他連小蘭都不能說。",
+    "tip": "跟黑衣組織有關"
+   },
+   "fun": {
+    "question": "新一為什麼死都不跟小蘭相認？",
+    "wrong": [],
+    "note": "怕組織連小蘭一起下手！只好一直裝小孩。",
+    "tip": "壞人還在外面"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Detective Conan Wiki〈Conan Edogawa〉",
+     "url": "https://detectiveconan.fandom.com/wiki/Conan_Edogawa",
+     "sum": "已開原文：阿笠警告他必須隱瞞身分，組織知道真相會殺了他和所有相關的人"
+    }
+   ],
+   "srcNote": "Detective Conan Wiki〈Conan Edogawa〉：阿笠警告他必須隱瞞身分，組織知道真相會殺了他和所有相關的人"
+  },
+  {
+   "id": "G20261201-535",
+   "no": "S04-5",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "帝丹小學",
+   "accept": "帝丹小學;帝丹",
+   "tags": [
+    "#名偵探柯南",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#江戶川柯南"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《名偵探柯南》柯南就讀哪所小學？",
+    "wrong": [],
+    "note": "柯南讀帝丹小學一年級。小蘭讀的是帝丹高中，同樣是「帝丹」。",
+    "tip": "和新一的高中同名"
+   },
+   "fun": {
+    "question": "高中生新一變小後，重讀哪所小學？",
+    "wrong": [],
+    "note": "帝丹小學！從高中直接降回一年級。",
+    "tip": "跟他的高中同名"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Detective Conan Wiki〈Conan Edogawa〉",
+     "url": "https://detectiveconan.fandom.com/wiki/Conan_Edogawa",
+     "sum": "已開原文：資訊欄職業＝Teitan Elementary School Student"
+    }
+   ],
+   "srcNote": "Detective Conan Wiki〈Conan Edogawa〉：資訊欄職業＝Teitan Elementary School Student"
+  },
+  {
+   "id": "G20261201-536",
+   "no": "S04-6",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "APTX4869",
+   "accept": "APTX4869;4869;APTX",
+   "tags": [
+    "#名偵探柯南",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#江戶川柯南",
+    "#黑衣組織",
+    "#APTX4869"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《名偵探柯南》讓新一變小的毒藥，代號叫什麼？",
+    "wrong": [],
+    "note": "這種藥叫 APTX4869，原本是黑衣組織拿來殺人、不留痕跡的毒藥。「4869」日文可以念成「夏洛克」。",
+    "tip": "英文字母加四個數字"
+   },
+   "fun": {
+    "question": "把新一縮水的那顆藥，代號是？",
+    "wrong": [],
+    "note": "APTX4869！4869 念起來像「夏洛克」。",
+    "tip": "數字諧音福爾摩斯"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Detective Conan Wiki〈APTX 4869〉",
+     "url": "https://detectiveconan.fandom.com/wiki/APTX_4869",
+     "sum": "已開原文：組織用來殺人不留痕跡的毒藥，新一被琴酒、伏特加灌下"
+    }
+   ],
+   "srcNote": "Detective Conan Wiki〈APTX 4869〉：組織用來殺人不留痕跡的毒藥，新一被琴酒、伏特加灌下"
+  },
+  {
+   "id": "G20261201-537",
+   "no": "S04-7",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "遊樂園",
+   "accept": "遊樂園;熱帶樂園;遊樂場",
+   "tags": [
+    "#名偵探柯南",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#江戶川柯南",
+    "#毛利蘭",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《名偵探柯南》新一變小那天，原本和小蘭在哪裡約會？",
+    "wrong": [],
+    "note": "第 1 集新一和小蘭到「熱帶樂園」遊樂園約會，解決雲霄飛車殺人案後跟蹤黑衣人，被灌下毒藥。",
+    "tip": "坐了雲霄飛車"
+   },
+   "fun": {
+    "question": "新一最後一次以高中生身分約會，去了哪裡？",
+    "wrong": [],
+    "note": "遊樂園！約會約到變小，史上最慘。",
+    "tip": "有雲霄飛車"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Detective Conan Wiki〈Roller Coaster Murder Case〉",
+     "url": "https://detectiveconan.fandom.com/wiki/Roller_Coaster_Murder_Case",
+     "sum": "已開原文：新一和小蘭到 Tropical Land（熱帶樂園），雲霄飛車命案後跟蹤黑衣人被灌藥"
+    }
+   ],
+   "srcNote": "Detective Conan Wiki〈Roller Coaster Murder Case〉：新一和小蘭到 Tropical Land（熱帶樂園），雲霄飛車命案後跟蹤黑衣人被灌藥"
+  },
+  {
+   "id": "G20261201-538",
+   "no": "S04-8",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "灰原哀",
+   "accept": "灰原哀",
+   "tags": [
+    "#名偵探柯南",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#灰原哀",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《名偵探柯南》動畫前 30 集，哪位角色還沒登場？",
+    "wrong": [
+     "吉田步美",
+     "小嶋元太",
+     "圓谷光彥",
+     "阿笠博士",
+     "目暮警部",
+     "琴酒"
+    ],
+    "note": "灰原哀到第 129 集才登場，那時已經是 1999 年。其他角色在動畫第 1 集就出現了。",
+    "tip": "她也被變小了"
+   },
+   "fun": {
+    "question": "柯南動畫前 30 集，誰還沒來報到？",
+    "wrong": [
+     "吉田步美",
+     "小嶋元太",
+     "圓谷光彥",
+     "阿笠博士",
+     "目暮警部",
+     "琴酒"
+    ],
+    "note": "灰原哀！她要等到第 129 集才轉學過來。",
+    "tip": "另一個變小的人"
+   },
+   "fix": "改成「動畫前 30 集」",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Detective Conan Wiki〈Ai Haibara〉",
+     "url": "https://detectiveconan.fandom.com/wiki/Ai_Haibara",
+     "sum": "已開原文：anime debut＝Episode 129"
+    },
+    {
+     "name": "Detective Conan Wiki 步美／元太／光彥／目暮／琴酒／阿笠 角色頁",
+     "url": "https://detectiveconan.fandom.com/wiki/Ayumi_Yoshida",
+     "sum": "已開原文：六人的 anime debut 都是 Roller Coaster Murder Case（第 1 集）"
+    }
+   ],
+   "srcNote": "Detective Conan Wiki〈Ai Haibara〉：anime debut＝Episode 129"
+  },
+  {
+   "id": "G20261201-539",
+   "no": "S04-9",
+   "type": "問答題",
+   "level": "進階",
+   "answer": "少年偵探團",
+   "accept": "少年偵探團;步美、元太、光彥;少年偵探隊",
+   "tags": [
+    "#名偵探柯南",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#少年偵探團",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《名偵探柯南》原作漫畫裡，哪群角色哼過這首片頭曲？",
+    "wrong": [],
+    "note": "原作漫畫有一幕，少年偵探團的小朋友哼著〈胸がドキドキ〉。唱這首歌的樂團主唱也開玩笑說：「這首是柯南唱的」。",
+    "tip": "柯南的同學"
+   },
+   "fun": {
+    "question": "漫畫裡誰偷偷唱了自己的片頭曲？",
+    "wrong": [],
+    "note": "少年偵探團！角色唱自己的主題曲，超級後設。",
+    "tip": "一年級小朋友"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "日文維基〈胸がドキドキ〉",
+     "url": "https://ja.wikipedia.org/wiki/胸がドキドキ",
+     "sum": "已開原文：原作有少年偵探團成員哼這首歌的場景（單行本 25 卷）；甲本曾說「あの曲はコナンが歌ってるんだよ」"
+    }
+   ],
+   "srcNote": "日文維基〈胸がドキドキ〉：原作有少年偵探團成員哼這首歌的場景（單行本 25 卷）；甲本曾說「あの曲はコナンが歌ってるんだよ」"
+  },
+  {
+   "id": "G20261201-540",
+   "no": "S04-10",
+   "type": "選擇題",
+   "level": "挑戰",
+   "answer": "莫里斯·盧布朗",
+   "accept": "莫里斯·盧布朗;盧布朗;Maurice Leblanc",
+   "tags": [
+    "#名偵探柯南",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#毛利蘭"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《名偵探柯南》毛利蘭的名字，取自哪位推理作家？",
+    "wrong": [
+     "柯南·道爾",
+     "江戶川亂步",
+     "阿嘉莎·克莉絲蒂",
+     "艾勒里·昆恩",
+     "愛倫·坡",
+     "橫溝正史"
+    ],
+    "note": "「毛利蘭」日文念起來像「莫里斯・盧布朗」，就是《亞森・羅蘋》的作者。柯南的名字則來自柯南・道爾和江戶川亂步。",
+    "tip": "怪盜亞森・羅蘋的作者"
+   },
+   "fun": {
+    "question": "小蘭的名字，偷偷致敬了哪位作家？",
+    "wrong": [
+     "柯南·道爾",
+     "江戶川亂步",
+     "阿嘉莎·克莉絲蒂",
+     "艾勒里·昆恩",
+     "愛倫·坡",
+     "橫溝正史"
+    ],
+    "note": "莫里斯・盧布朗！偵探的女友，名字竟來自怪盜作者。",
+    "tip": "亞森・羅蘋"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Detective Conan Wiki〈Ran Mouri〉Trivia",
+     "url": "https://detectiveconan.fandom.com/wiki/Ran_Mouri",
+     "sum": "已開原文：Ran Mouri 全名取自 Maurice Leblanc（モーリス・ルブラン），亞森・羅蘋作者"
+    }
+   ],
+   "srcNote": "Detective Conan Wiki〈Ran Mouri〉Trivia：Ran Mouri 全名取自 Maurice Leblanc（モーリス・ルブラン），亞森・羅蘋作者"
+  },
+  {
+   "id": "G20261201-541",
+   "no": "S05-1",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "後宮甄嬛傳",
+   "accept": "後宮甄嬛傳;甄嬛傳;后宮甄嬛傳",
+   "tags": [
+    "#后宮甄嬛傳",
+    "#陸劇",
+    "#華語",
+    "#2010年代",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "這首歌是哪部古裝劇的片頭曲？",
+    "wrong": [],
+    "note": "這是《後宮甄嬛傳》的片頭曲〈紅顏劫〉，全劇 76 集都用它，由劉歡作曲。",
+    "tip": "宮鬥劇"
+   },
+   "fun": {
+    "question": "這首片頭，是哪部古裝劇？",
+    "wrong": [],
+    "note": "《後宮甄嬛傳》！片頭一下，宮鬥開始。",
+    "tip": "宮鬥"
+   },
+   "fix": "有趣版題幹改成不暗示作品；玩法改「猜主題曲」",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈後宮甄嬛傳〉",
+     "url": "https://zh.wikipedia.org/zh-tw/後宮甄嬛傳",
+     "sum": "已開原文：opentheme＝姚貝娜〈紅顏劫〉、76 集；曲目表〈紅顏劫〉片頭曲，作詞崔恕、劉歡作曲"
+    }
+   ],
+   "srcNote": "中文維基〈後宮甄嬛傳〉：opentheme＝姚貝娜〈紅顏劫〉、76 集；曲目表〈紅顏劫〉片頭曲，作詞崔恕、劉歡作曲"
+  },
+  {
+   "id": "G20261201-542",
+   "no": "S05-2",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "莞（ㄨㄢˇ）",
+   "accept": "莞;莞常在;莞貴人;莞嬪",
+   "tags": [
+    "#后宮甄嬛傳",
+    "#陸劇",
+    "#華語",
+    "#2010年代",
+    "#甄嬛"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》甄嬛入宮時，皇上賜她什麼封號？",
+    "wrong": [],
+    "note": "甄嬛一入宮就被封為「莞常在」，之後升到莞貴人、莞嬪。回宮後她改封「熹妃」，就不再用「莞」了。",
+    "tip": "一個字，跟草字頭有關"
+   },
+   "fun": {
+    "question": "甄嬛的第一個封號是哪個字？",
+    "wrong": [],
+    "note": "莞！莞常在、莞貴人、莞嬪一路升上去。",
+    "tip": "草字頭"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈甄嬛傳角色列表〉",
+     "url": "https://zh.wikipedia.org/zh-tw/甄嬛传角色列表",
+     "sum": "已開原文：主要身份：莞常在→莞貴人→莞嬪→…→熹妃；封號表面誇莞爾一笑，實為純元「菀菀」替身"
+    }
+   ],
+   "srcNote": "中文維基〈甄嬛傳角色列表〉：主要身份：莞常在→莞貴人→莞嬪→…→熹妃；封號表面誇莞爾一笑，實為純元「菀菀」替身"
+  },
+  {
+   "id": "G20261201-543",
+   "no": "S05-3",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "年羹堯（ㄍㄥ）",
+   "accept": "年羹堯",
+   "tags": [
+    "#后宮甄嬛傳",
+    "#陸劇",
+    "#華語",
+    "#2010年代",
+    "#華妃",
+    "#年羹堯"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》華妃的哥哥，是哪位大將軍？",
+    "wrong": [],
+    "note": "華妃本名年世蘭，是大將軍年羹堯的妹妹。她仗著哥哥的軍功，在後宮跟皇后分庭抗禮。",
+    "tip": "華妃本名年世蘭"
+   },
+   "fun": {
+    "question": "華妃那麼囂張，靠的是哪位哥哥？",
+    "wrong": [],
+    "note": "年羹堯！華妃的底氣全靠這位哥哥。",
+    "tip": "姓年"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈甄嬛傳角色列表〉",
+     "url": "https://zh.wikipedia.org/zh-tw/甄嬛传角色列表",
+     "sum": "已開原文：華妃本名年世蘭，年羹堯之妹"
+    }
+   ],
+   "srcNote": "中文維基〈甄嬛傳角色列表〉：華妃本名年世蘭，年羹堯之妹"
+  },
+  {
+   "id": "G20261201-544",
+   "no": "S05-4",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "碎玉軒",
+   "accept": "碎玉軒",
+   "tags": [
+    "#后宮甄嬛傳",
+    "#陸劇",
+    "#華語",
+    "#2010年代",
+    "#甄嬛"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》甄嬛剛入宮時住在哪座宮殿？",
+    "wrong": [],
+    "note": "華妃故意把甄嬛的住處換到偏遠的碎玉軒。後來還在院子裡挖出早被埋下的麝香。",
+    "tip": "名字裡有「玉」"
+   },
+   "fun": {
+    "question": "甄嬛的第一間「宿舍」叫什麼？",
+    "wrong": [],
+    "note": "碎玉軒！院子漂亮，樹下埋雷。",
+    "tip": "碎掉的玉"
+   },
+   "fix": "解析不寫樹種，改寫華妃換住處",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈甄嬛傳角色列表〉",
+     "url": "https://zh.wikipedia.org/zh-tw/甄嬛传角色列表",
+     "sum": "已開原文：甄嬛居所甄府→碎玉軒→…；華妃妒忌把她的住處換成偏遠的碎玉軒；碎玉軒發現麝香（甄嬛條寫海棠花下、皇后條寫梨花樹下，互相矛盾）"
+    }
+   ],
+   "srcNote": "中文維基〈甄嬛傳角色列表〉：甄嬛居所甄府→碎玉軒→…；華妃妒忌把她的住處換成偏遠的碎玉軒；碎玉軒發現麝香（甄嬛條寫海棠花下、皇后條寫梨花樹下，互相矛盾）"
+  },
+  {
+   "id": "G20261201-545",
+   "no": "S05-5",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "冰嬉（溜冰）",
+   "accept": "冰嬉;溜冰;滑冰;冰上舞蹈",
+   "tags": [
+    "#后宮甄嬛傳",
+    "#陸劇",
+    "#華語",
+    "#2010年代",
+    "#安陵容"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》安陵容嗓子壞了，靠什麼才藝復寵？",
+    "wrong": [],
+    "note": "安陵容嗓子被害到沙啞失寵後，苦練冰嬉，在除夕表演博得皇上注意。冰嬉就是在冰上滑行表演，像現在的花式滑冰。",
+    "tip": "在冬天才能表演"
+   },
+   "fun": {
+    "question": "不能唱了的安陵容，改練哪招翻身？",
+    "wrong": [],
+    "note": "冰嬉！清宮版花式滑冰。",
+    "tip": "冰上"
+   },
+   "fix": "題幹縮短到 22 字",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈甄嬛傳角色列表〉",
+     "url": "https://zh.wikipedia.org/zh-tw/甄嬛传角色列表",
+     "sum": "已開原文：安陵容聲音沙啞失寵（第 61 集），苦練冰嬉，除夕獻技復寵（第 62 集）"
+    }
+   ],
+   "srcNote": "中文維基〈甄嬛傳角色列表〉：安陵容聲音沙啞失寵（第 61 集），苦練冰嬉，除夕獻技復寵（第 62 集）"
+  },
+  {
+   "id": "G20261201-546",
+   "no": "S05-6",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "甄嬛",
+   "accept": "甄嬛;熹貴妃;熹妃",
+   "tags": [
+    "#后宮甄嬛傳",
+    "#陸劇",
+    "#華語",
+    "#2010年代",
+    "#安陵容"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》安陵容的封號「鸝」是誰提議的？",
+    "wrong": [],
+    "note": "是甄嬛提議的：表面誇她能歌善舞，其實諷刺她只是皇上養的黃鸝鳥。蘇培盛還送了五十隻黃鸝到她宮裡。",
+    "tip": "她們曾是好姊妹"
+   },
+   "fun": {
+    "question": "「鸝妃」這個帶刺的封號，是誰出的主意？",
+    "wrong": [],
+    "note": "甄嬛！明誇唱得好，暗笑她是籠中鳥。",
+    "tip": "昔日好姊妹"
+   },
+   "fix": "改問「誰提議這個封號」，答案改成甄嬛（好姊妹反目的反轉）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈甄嬛傳角色列表〉",
+     "url": "https://zh.wikipedia.org/zh-tw/甄嬛传角色列表",
+     "sum": "已開原文：封號「鸝」是甄嬛向雍正建議，表面讚她能歌善舞，實為諷刺她是皇帝豢養的黃鸝；蘇培盛送五十隻黃鸝到延禧宮"
+    }
+   ],
+   "srcNote": "中文維基〈甄嬛傳角色列表〉：封號「鸝」是甄嬛向雍正建議，表面讚她能歌善舞，實為諷刺她是皇帝豢養的黃鸝；蘇培盛送五十隻黃鸝到延禧宮"
+  },
+  {
+   "id": "G20261201-547",
+   "no": "S05-7",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "姚貝娜",
+   "accept": "姚貝娜",
+   "tags": [
+    "#后宮甄嬛傳",
+    "#陸劇",
+    "#華語",
+    "#2010年代",
+    "#姚貝娜",
+    "#劉歡",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》片頭曲〈紅顏劫〉是誰唱的？",
+    "wrong": [
+     "張靚穎",
+     "譚晶",
+     "韓紅",
+     "郁可唯",
+     "薩頂頂",
+     "王菲"
+    ],
+    "note": "〈紅顏劫〉由姚貝娜演唱、劉歡作曲。劉歡是在音樂劇《金沙》裡發現她，親自邀她來唱。",
+    "tip": "劉歡在音樂劇裡發掘她"
+   },
+   "fun": {
+    "question": "〈紅顏劫〉這把好嗓子是誰？",
+    "wrong": [
+     "張靚穎",
+     "譚晶",
+     "韓紅",
+     "郁可唯",
+     "薩頂頂",
+     "王菲"
+    ],
+    "note": "姚貝娜！劉歡親自邀來的。",
+    "tip": "劉歡挖到的寶"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈後宮甄嬛傳〉配樂與原聲帶",
+     "url": "https://zh.wikipedia.org/zh-tw/後宮甄嬛傳",
+     "sum": "已開原文：〈紅顏劫〉片頭曲由姚貝娜演唱；劉歡在音樂劇《金沙》注意到姚貝娜並邀她錄歌"
+    }
+   ],
+   "srcNote": "中文維基〈後宮甄嬛傳〉配樂與原聲帶：〈紅顏劫〉片頭曲由姚貝娜演唱；劉歡在音樂劇《金沙》注意到姚貝娜並邀她錄歌"
+  },
+  {
+   "id": "G20261201-548",
+   "no": "S05-8",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "虛構的大周",
+   "accept": "虛構的大周;大周;架空朝代",
+   "tags": [
+    "#后宮甄嬛傳",
+    "#陸劇",
+    "#華語",
+    "#2010年代",
+    "#甄嬛"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》原著小說的故事，原本發生在哪個朝代？",
+    "wrong": [
+     "清朝雍正年間",
+     "明朝",
+     "唐朝",
+     "宋朝",
+     "漢朝",
+     "元朝"
+    ],
+    "note": "原著是架空小說，設定在虛構的「大周」；拍成電視劇時才改到清朝雍正年間。",
+    "tip": "電視劇改過背景"
+   },
+   "fun": {
+    "question": "小說版甄嬛，原本活在哪個朝代？",
+    "wrong": [
+     "清朝雍正年間",
+     "明朝",
+     "唐朝",
+     "宋朝",
+     "漢朝",
+     "元朝"
+    ],
+    "note": "虛構的大周！雍正是電視劇才請來的。",
+    "tip": "不是真的朝代"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈後宮甄嬛傳〉編劇",
+     "url": "https://zh.wikipedia.org/zh-tw/後宮甄嬛傳",
+     "sum": "已開原文：小說原作背景是架空的大周朝，電視劇改為清朝雍正年間（導演原本在唐、清之間選）"
+    }
+   ],
+   "srcNote": "中文維基〈後宮甄嬛傳〉編劇：小說原作背景是架空的大周朝，電視劇改為清朝雍正年間（導演原本在唐、清之間選）"
+  },
+  {
+   "id": "G20261201-549",
+   "no": "S05-9",
+   "type": "問答題",
+   "level": "挑戰",
+   "answer": "可樂加水",
+   "accept": "可樂加水;可樂;稀釋可樂",
+   "tags": [
+    "#后宮甄嬛傳",
+    "#陸劇",
+    "#華語",
+    "#2010年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》劇中嬪妃喝的湯藥，拍攝時其實是什麼？",
+    "wrong": [],
+    "note": "劇中的藥是用可樂加水假扮的，顏色剛好像中藥。但皇后宮裡的硯台可是價值上百萬人民幣的真品。",
+    "tip": "一種汽水"
+   },
+   "fun": {
+    "question": "嬪妃們苦著臉喝的藥，其實是什麼？",
+    "wrong": [],
+    "note": "可樂加水！苦情演技，甜甜的藥。",
+    "tip": "有氣泡的飲料"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈後宮甄嬛傳〉服裝、化妝與道具",
+     "url": "https://zh.wikipedia.org/zh-tw/後宮甄嬛傳",
+     "sum": "已開原文：「喝藥的戲中，藥則用可樂加水代替」；皇后宮裡的硯台是價值超過一百萬人民幣的真品"
+    }
+   ],
+   "srcNote": "中文維基〈後宮甄嬛傳〉服裝、化妝與道具：「喝藥的戲中，藥則用可樂加水代替」；皇后宮裡的硯台是價值超過一百萬人民幣的真品"
+  },
+  {
+   "id": "G20261201-550",
+   "no": "S05-10",
+   "type": "問答題",
+   "level": "進階",
+   "answer": "6集",
+   "accept": "6;六;6集;六集",
+   "tags": [
+    "#后宮甄嬛傳",
+    "#陸劇",
+    "#華語",
+    "#2010年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》Netflix 版把 76 集剪成幾集？",
+    "wrong": [],
+    "note": "Netflix 版把 76 集剪成 6 集，每集約 90 分鐘，還配上英文版主題曲。為此還補拍了孫儷的老年妝鏡頭。",
+    "tip": "比 10 集還少"
+   },
+   "fun": {
+    "question": "76 集的甄嬛，上 Netflix 被濃縮成幾集？",
+    "wrong": [],
+    "note": "6 集！一集 90 分鐘，宮鬥快轉版。",
+    "tip": "一週少一天"
+   },
+   "fix": "題幹縮短、拿掉「美國版」；有趣版提示改「一週少一天」",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈後宮甄嬛傳〉發行",
+     "url": "https://zh.wikipedia.org/zh-tw/後宮甄嬛傳",
+     "sum": "已開原文：2015 年上線 Netflix，76 集剪成 6 集（每集 90 分鐘），補拍孫儷老年妝並配英文版主題曲"
+    }
+   ],
+   "srcNote": "中文維基〈後宮甄嬛傳〉發行：2015 年上線 Netflix，76 集剪成 6 集（每集 90 分鐘），補拍孫儷老年妝並配英文版主題曲"
+  }
+ ]
+}
