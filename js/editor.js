@@ -316,10 +316,10 @@
       const tabName = (t) => (TABS.find((x) => x[0] === t) || [, ''])[1];
       const body = () => es.map((e) => {
         if (!e.c) return row(e.it, false, e.it.tab !== ED.tab ? `<small class="cftab">${esc(tabName(e.it.tab))}</small>` : '');
-        const t = e.it, on = t && ED.cur === t;
+        const t = e.it, on = t ? ED.cur === t : ED.cfLone === e.c.id;
         return `<button type="button" class="item cf${on ? ' on' : ''}${e.chosen ? ' cfdone' : ''}" data-cf="${esc(e.c.id)}"><span class="pdtag">${e.chosen ? '✓' : '待確認'}</span><small>${esc(e.c.target || e.c.id)}${t && t.tab !== ED.tab ? `・${esc(tabName(t.tab))}` : ''}</small><span class="lb">${e.chosen ? `✓ 已選：${esc(e.chosen)}` : esc(e.c.ask || '')}</span></button>`;
       }).join('');
-      return sec('confirm', '⚠ 待確認', n, body, 'cf', true, es.some((e) => e.it && e.it === ED.cur), done ? `・已選 ${done}` : '');
+      return sec('confirm', '⚠ 待確認', n, body, 'cf', true, es.some((e) => (e.it && e.it === ED.cur) || (e.c && ED.cfLone === e.c.id)), done ? `・已選 ${done}` : '');
     };
     if (ED.cfOnly) { secs.confirm = true; $('#list').innerHTML = cfSec(); store.set(K.sec, secs); return; }
     if (by === '圖片類型') { // 圖片類型：4 類分區，每列列出實際會出題的提問方式；照片類開了 2 種以上標 ⚠
@@ -377,7 +377,7 @@
     const b = e.target.closest('.item'); if (!b) return;
     if (b.dataset.cf) { // 待確認：打開對應的題目（必要時換分頁），中欄上方顯示問題卡
       const c = ED.confirms.find((x) => x.id === b.dataset.cf), t = c && cfTarget(c);
-      if (t) ED.open(t.uid); else ED.toast(`找不到 ${c ? c.target || c.id : ''} 這一題`);
+      if (t) ED.open(t.uid); else if (c) ED.openCf(c);
       return;
     }
     if (b.dataset.g) { // 展開／收合同主題，並在中間顯示這個主題的所有圖片
@@ -426,6 +426,17 @@
       ${c.note ? `<p class="cfnote">${esc(c.note)}</p>` : ''}${media ? `<div class="cfmedia">${media}</div>` : ''}${cfSongHTML(c)}
       <div class="cfopts">${c.options.map((o) => `<button type="button" class="${o === ch ? 'on' : ''}" data-cfv="${esc(o)}">${o === ch ? '✓ ' : ''}${esc(o)}</button>`).join('')}</div>
       <p class="tip">${ch ? `已選「${esc(ch)}」，按右上角「儲存」送給總監；要改直接點別的選項。` : '點一個選項選定，可以改選。'}</p></div>`;
+  };
+  // 還沒匯入題庫的項目（例如系列專題）：中欄只顯示問題卡與素材，照樣可以選
+  ED.openCf = (c) => {
+    ED.close(); ED.cfLone = c.id;
+    $('#bar').innerHTML = `<h2>⚠ 待確認：${esc(c.target || c.id)}</h2>`;
+    $('#ctl').innerHTML = `<div class="cfcards">${cfCardHTML(c)}</div>`;
+    $('#stage').className = 'stage';
+    $('#stage').innerHTML = '<p class="tip">這一項還沒匯入題庫，所以沒有題目可以編輯。聽完或看完上面的素材，點一個選項，再按右上角「儲存」送出。</p>';
+    $('#side').innerHTML = '<p class="tip">這一項還不是題庫的題目，右欄沒有欄位可以改。</p>';
+    bindCfCards($('#ctl')); renderList();
+    const cb = $('#list .item.cf.on'); if (cb) cb.scrollIntoView({ block: 'nearest' });
   };
   function bindCfCards(root) {
     root.querySelectorAll('.cfsong').forEach((box) => {
@@ -486,7 +497,7 @@
   };
 
   /* ---------- 開啟、修改、草稿 ---------- */
-  ED.close = () => { if (ED.cur && ED.panes[ED.cur.tab] && ED.panes[ED.cur.tab].leave) ED.panes[ED.cur.tab].leave(); ED.cur = null; ED.state = null; $('#ctl').innerHTML = ''; $('#main').classList.remove('pin', 'is-off'); $('#side').classList.remove('is-off'); };
+  ED.close = () => { ED.cfLone = null; if (ED.cur && ED.panes[ED.cur.tab] && ED.panes[ED.cur.tab].leave) ED.panes[ED.cur.tab].leave(); ED.cur = null; ED.state = null; $('#ctl').innerHTML = ''; $('#main').classList.remove('pin', 'is-off'); $('#side').classList.remove('is-off'); };
   ED.open = (uid) => {
     const it = ED.items.find((x) => x.uid === uid); if (!it) return;
     ED.close();
