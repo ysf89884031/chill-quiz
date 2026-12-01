@@ -30,13 +30,17 @@ def add(key, name, desc, mode, modeText, scoring, music, qs):
     R.append({'key': key, 'family': FAM.get(key, key), 'name': name, 'desc': desc, 'mode': mode, 'modeText': modeText, 'scoring': dict(scoring, penalty=0), 'music': music, 'ids': order(qs)})
 GRAB = '先舉手的組先答，答錯換其他組'
 ALL = '各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分'
+ALL_OPEN = '各組同時寫下答案，主持人喊「亮」一起公布，答對的組都加分'
 MUS = '音樂一停就可以舉手搶答；歌詞填空輪流答，答錯其他組可以搶'
 # 圖片
-add('logo', '猜 LOGO', '看標誌猜品牌', '全員作答', ALL, {'fixed': 1}, False, d['brand'][:20])
-add('who', '我是誰', '看圖猜人物（真人與動畫角色）', '搶答', GRAB, {'fixed': 1}, False, spread(one_per(d['who'], el)))
+add('logo', '猜 LOGO', '看標誌猜品牌', '全員作答', ALL_OPEN, {'fixed': 1}, False, d['brand'][:20])
+who_pick = spread(one_per(d['who'], el))
+add('who', '我是誰', '看圖猜人物（真人與動畫角色）', '搶答', GRAB, {'fixed': 1}, False, who_pick)
+# 同一張素材卡（同一張圖）只出現在一個題組
+USED_EL = {el(q) for q in who_pick}
 # 動漫 A／B
 anime_img = [q for q in d['pic'] if '#動漫' in q['tags'] and q['play'] in ('猜作品', '猜台詞', '猜招式', '台詞填空')]
-anime_img = one_per(anime_img, el)
+anime_img = one_per([q for q in anime_img if el(q) not in USED_EL], el)
 anime_all = d['anime'] + anime_img
 anime_all = [q for q in anime_all if not (set(q['tags']) & {'#哈利波特', '#漫威', '#后宮甄嬛傳', '#周星馳'})]
 A = [q for q in anime_all if '#航海王' in q['tags'] or q['play'] == '猜招式' or '#動漫必殺技大考驗' in q['tags']]
@@ -50,7 +54,7 @@ for x, y in APART:
         ids = [q['id'] for q in L1]
         if x in ids and y in ids:
             q = next(q for q in L1 if q['id'] == y); L1.remove(q); L2.append(q)
-add('animeA', '動漫 A', '航海王與必殺技', '搶答', GRAB, {'level': {'1': 1, '2': 1, '3': 2}}, False, spread(A))
+add('animeA', '動漫 A', '熱血動漫：能力與招式', '搶答', GRAB, {'level': {'1': 1, '2': 1, '3': 2}}, False, spread(A))
 add('animeB', '動漫 B', '熱門動漫作品：角色、台詞、劇情', '搶答', GRAB, {'level': {'1': 1, '2': 1, '3': 2}}, False, spread(B))
 # 知識
 HARDS = {'#數理考驗', '#硬知識'}
@@ -59,7 +63,8 @@ hard = [q for q in d['cold'] if HARDS & set(q['tags'])]
 add('cold', '冷知識', '生活裡的「原來如此」', '全員作答', ALL, {'fixed': 1}, False, spread(cold))
 add('hard', '硬知識', '數學、物理、地理、歷史的真本事', '搶答', GRAB, {'level': {'1': 1, '2': 1, '3': 2}}, False, spread(hard))
 # 影視（備用）
-film = [q for k in d if k != 'ksong' for q in d[k] if set(q['tags']) & {'#周星馳', '#后宮甄嬛傳', '#哈利波特', '#漫威'}]
+USED_EL |= {el(q) for r in R for i in r['ids'] for k in d for q in d[k] if q['id'] == i and q.get('element')}
+film = [q for k in d if k != 'ksong' for q in d[k] if set(q['tags']) & {'#周星馳', '#后宮甄嬛傳', '#哈利波特', '#漫威'} and el(q) not in USED_EL]
 add('film', '影視作品', '周星馳、哈利波特、甄嬛傳、漫威', '搶答', GRAB, {'fixed': 1}, False, spread(one_per(film, el), 40))
 # 音樂
 ks = [q for q in d['ksong'] if q['play'] != '倒放猜歌']
@@ -71,15 +76,15 @@ for g in theme_groups:
     qs = songs[g]
     t = [q for q in qs if q['play'] == '猜主題曲'] or [q for q in qs if q['play'] == '猜歌名']
     if t: theme.append(random.choice(t))
-extra = [q for g in theme_groups for q in songs[g] if q['play'] in ('猜主題曲', '猜歌名') and q not in theme]
-random.shuffle(extra)
-theme += extra[:20 - len(theme)]
+# 同一首歌在一個題組只出 1 題
 add('theme', '主題曲', '聽前奏猜歌名或作品：華語、英文、動漫影視', '搶答', MUS, {'fixed': 1}, True, theme[:20])
 jay = [q for q in ks if '#周杰倫' in q['tags'] and q['play'] in ('猜歌名', '歌詞填空', '空耳猜歌')]
 jay_groups = {q['group'] for q in jay}
 jay_pick = []
-for pl in ['空耳猜歌', '歌詞填空', '猜歌名']:
-    jay_pick += [q for q in jay if q['play'] == pl][: {'空耳猜歌': 4, '歌詞填空': 6, '猜歌名': 10}[pl]]
+for i, g in enumerate(sorted(jay_groups)):
+    pl = ['猜歌名', '歌詞填空', '空耳猜歌'][i % 3]
+    c = [q for q in jay if q['group'] == g and q['play'] == pl] or [q for q in jay if q['group'] == g]
+    jay_pick.append(random.choice(c))
 add('jay', '周杰倫專場', '周杰倫的歌：前奏、歌詞填空、空耳', '搶答', MUS, {'fixed': 1}, True, jay_pick[:20])
 used = set(theme_groups) | jay_groups
 rest = {g: qs for g, qs in songs.items() if g not in used}
