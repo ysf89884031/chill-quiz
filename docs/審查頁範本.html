@@ -27,20 +27,24 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.1;margin:0}
 .chip{padding:2px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
 .ans{font-size:17px;margin:0 0 12px}.ans b{color:var(--go)}
 .vers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.ver{border-radius:12px;padding:12px 14px;border:2px solid transparent}
+.ver{border-radius:12px;padding:12px 14px;border:2px solid transparent;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;position:relative}
+.ver:hover{border-color:var(--line)}
+.ver:focus-visible{outline:3px solid var(--vi);outline-offset:2px}
+.ver .pick{position:absolute;top:10px;right:12px;font-size:13px;font-weight:700;color:var(--soft)}
+.ver.on .pick{color:var(--vi)}
 .ver.st{background:var(--stBg)}.ver.fun{background:var(--funBg)}
-.ver.on{border-color:var(--vi)}
+.ver.on{border-color:var(--vi);box-shadow:0 0 0 2px var(--vi)}
 .ver h3{margin:0 0 6px;font-size:14px}.ver.st h3{color:var(--st)}.ver.fun h3{color:var(--fun)}
 .ver .q{font-size:18px;font-weight:700;line-height:1.45;margin:0 0 8px}
 .ver p{margin:0 0 6px;font-size:15px}.ver .s{color:var(--soft)}
 .fix{font-size:14px;color:var(--soft);margin:10px 0 0}
-.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .acts button{font:inherit;font-weight:700;font-size:15px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .acts button:hover{border-color:var(--vi)}
 .acts button[aria-pressed=true]{background:var(--vi);border-color:var(--vi);color:#fff}
 textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);margin-top:8px;min-height:64px}
 .saved{font-size:13px;color:var(--soft);margin-top:6px;min-height:1.2em}
-@media(max-width:700px){.vers{grid-template-columns:minmax(0,1fr)}.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.vers{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div class="wrap">
 <header>
@@ -60,13 +64,13 @@ const LABEL = {st:'用嚴謹版', fun:'用有趣版', adjust:'需要調整', dro
 document.getElementById('ttl').textContent = B.title;
 document.getElementById('sub').textContent = B.sub;
 let dec = {}, db = null;
-const ver = (q, k, cls, name) => { const v = q[k]; return `<div class="ver ${cls}${dec[q.id]?.choice === k ? ' on' : ''}"><h3>${name}</h3><p class="q">${esc(v.question)}</p>${v.wrong?.length ? `<p class="s">錯誤選項：${esc(v.wrong.join('、'))}</p>` : ''}<p>解析：${esc(v.note)}</p>${v.tip ? `<p class="s">提示：${esc(v.tip)}</p>` : ''}</div>`; };
+const ver = (q, k, cls, name) => { const v = q[k]; const on = dec[q.id]?.choice === k; return `<button type="button" class="ver ${cls}${on ? ' on' : ''}" data-q="${q.id}" data-c="${k}" aria-pressed="${on}"><span class="pick">${on ? '✓ 已選' : '點這張選用'}</span><h3>${name}</h3><p class="q">${esc(v.question)}</p>${v.wrong?.length ? `<p class="s">錯誤選項：${esc(v.wrong.join('、'))}</p>` : ''}<p>解析：${esc(v.note)}</p>${v.tip ? `<p class="s">提示：${esc(v.tip)}</p>` : ''}</button>`; };
 const card = (q) => { const d = dec[q.id] || {};
   return `<article class="card${d.choice ? ' picked' : ''}"><div class="meta"><span class="chip">${esc(q.no)}</span><span class="chip">${esc(q.type)}</span><span class="chip">${esc(q.level)}</span></div>
   <p class="ans">答案：<b>${esc(q.answer)}</b></p>
   <div class="vers">${ver(q,'st','st','嚴謹版')}${ver(q,'fun','fun','有趣版')}</div>
   ${q.fix ? `<p class="fix">已依審題官修正：${esc(q.fix)}</p>` : ''}
-  <div class="acts">${['st','fun','adjust','drop'].map((k) => `<button type="button" data-q="${q.id}" data-c="${k}" aria-pressed="${d.choice === k}">${LABEL[k]}</button>`).join('')}</div>
+  <div class="acts">${['adjust','drop'].map((k) => `<button type="button" data-q="${q.id}" data-c="${k}" aria-pressed="${d.choice === k}">${LABEL[k]}</button>`).join('')}</div>
   <textarea data-note="${q.id}" placeholder="需要調整：寫下想怎麼改（選填）" ${d.choice === 'adjust' ? '' : 'hidden'}>${esc(d.note || '')}</textarea>
   <div class="saved">${d.choice ? '已存：' + LABEL[d.choice] : ''}</div></article>`; };
 function render() {
@@ -82,7 +86,7 @@ async function save(id, patch) {
   if (!db) return warn('目前無法存檔（需要登入 claude.ai 開啟）。請把決定直接告訴總監。');
   try { await db.doc(B.batch + '/' + id).set(dec[id]); } catch (e) { warn('存檔失敗，請再按一次'); }
 }
-document.addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (b) save(b.dataset.q, {choice: b.dataset.c}); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) save(b.dataset.q, {choice: b.dataset.c}); });
 const tm = {};
 document.addEventListener('input', (e) => { const id = e.target.dataset.note; if (!id) return; dec[id] = Object.assign({}, dec[id], {note: e.target.value}); clearTimeout(tm[id]); tm[id] = setTimeout(() => save(id, {note: e.target.value}), 900); });
 render();

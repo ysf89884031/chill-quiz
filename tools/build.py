@@ -161,7 +161,8 @@ ASKS = {'猜人物': (2, ['放大拉遠', '馬賽克', '遮罩'], None), '猜作
         '猜台詞': (2, ['遮罩'], ['遮罩', '馬賽克', '滑動']), '猜招式': (2, ['放大拉遠', '馬賽克'], None),
         '猜品牌': (1, ['馬賽克', '轉向'], None), '猜物品': (2, ['放大拉遠'], None), '猜地點': (2, ['滑動', '馬賽克'], None)}
 ELEMENT_KEYS = {'bleed', 'cutout', 'tips', 'id', 'domain', 'tags', 'image', 'regions', 'work', 'workNote', 'people', 'quote', 'move', 'hideWork', 'levels', 'status', 'note',
-                'shows', 'brand', 'brandAsk', 'brandNote', 'logo', 'answerImage', 'answerTextBox', 'item', 'itemAsk', 'itemNote', 'place', 'placeAsk', 'placeNote'}
+                'shows', 'brand', 'brandAsk', 'brandNote', 'logo', 'answerImage', 'answerTextBox', 'item', 'itemAsk', 'itemNote', 'place', 'placeAsk', 'placeNote', 'imgType'}
+IMG_TYPES = ['標誌', '真人', '動畫人物', '動畫場景']  # 前三種是照片類（單一提問方式），動畫場景可以多種
 REGION_KINDS = ['人物', '主體', '字幕', '作品名', '浮水印', '台標', '標誌', '文字區']
 HIDE_KINDS = ['字幕', '作品名', '浮水印', '台標', '標誌']
 PUNCT = r'[，。！？、；：…—\s,.!?「」『』（）()]'
@@ -295,6 +296,8 @@ def check_element(where, el):
     if not el.get('image'):
         errors.append(f'{where}：素材卡需要 image')
     check_media(where, el.get('image'))
+    if el.get('imgType') not in IMG_TYPES:
+        errors.append(f"{where}：imgType（圖片類型）要是 {'、'.join(IMG_TYPES)}")
     for r in el.get('regions', []):
         b = r.get('box')
         if r.get('kind') not in REGION_KINDS:
