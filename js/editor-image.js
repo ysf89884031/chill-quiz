@@ -61,7 +61,8 @@
     // 用畫面座標量：停用時 .ctl 有 filter（淡化），子元素的 offsetTop 會改成相對 .ctl，量出來是負的，按鈕區會被圖片蓋住
     const top = ctl ? ctl.getBoundingClientRect().top : 0;
     const ctlH = ctl ? [...ctl.children].reduce((m, c) => Math.max(m, c.getBoundingClientRect().bottom - top), 0) + 12 : 0;
-    const H = main.clientHeight - bar.offsetHeight - Math.max(ctlH, 70) - 32 - (tip ? tip.offsetHeight + 8 : 0);
+    const le = $('#loaderr'), leH = le && !le.hidden ? le.offsetHeight : 0; // 載入失敗的提示
+    const H = main.clientHeight - leH - bar.offsetHeight - Math.max(ctlH, 70) - 32 - (tip ? tip.offsetHeight + 8 : 0);
     const k = Math.min((s.clientWidth - 40) / img.naturalWidth, Math.max(160, H) / img.naturalHeight);
     img.style.width = Math.round(img.naturalWidth * k) + 'px'; img.style.height = Math.round(img.naturalHeight * k) + 'px';
   }

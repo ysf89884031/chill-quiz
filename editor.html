@@ -282,6 +282,39 @@
   .remlist { display: grid; gap: 6px; max-height: 300px; overflow: auto; }
   .remrow { display: flex; gap: 8px; align-items: center; } .remrow small { color: var(--muted); margin-left: 8px; font-size: 12px; }
   .remrow.done span { text-decoration: line-through; opacity: .6; } .remrow.new { color: var(--c-new); }
+  /* 載入失敗：中欄上方提示＋重新載入 */
+  .loaderr { flex: none; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 10px 16px 0; padding: 10px 14px; border-radius: 10px; background: #5A1E2A; border: 2px solid #FF5A6E; color: #fff; }
+  .loaderr[hidden] { display: none; }
+  .loaderr > div { flex: 1; min-width: 14em; display: grid; gap: 2px; }
+  .loaderr b { font-size: 15px; } .loaderr small { font-size: 12px; color: #FFC9D0; }
+  .loaderr button { background: var(--c-subject); color: #14121F; border-color: var(--c-subject); font-weight: 800; min-height: 40px; padding: 8px 18px; }
+  /* ⚠ 待確認：左欄置頂分區、紅色小標、中欄問題卡、右欄標記按鈕 */
+  .sec-h.cf { color: #FF8A8A; } .sec-h.cf .cnt { background: #FF5C5C; color: #fff; }
+  .cfbar { display: flex; gap: 6px; }
+  .cfbar button { padding: 3px 10px; border-radius: 999px; font-size: 13px; border-color: rgba(255,92,92,.6); color: #FFB3B3; }
+  .cfbar button.on { background: #FF5C5C; color: #fff; border-color: #FF5C5C; font-weight: 700; }
+  .item span.pdtag { flex: none; font-size: 11px; font-weight: 700; color: #fff; background: #E0404F; border-radius: 4px; padding: 0 5px; }
+  .item.cf .lb { white-space: nowrap; }
+  .item.cfdone { opacity: .7; } .item.cfdone span.pdtag { background: #3E9C5C; } .item.cfdone .lb { color: var(--c-subject); }
+  .item small.cftab { flex: none; font-size: 11px; }
+  .cfcards { flex-basis: 100%; display: grid; gap: 10px; }
+  .cfcard { display: grid; gap: 10px; padding: 14px 16px; border-radius: 12px; border: 2px solid #FF5C5C; background: rgba(255,92,92,.10); }
+  .cfcard.done { border-color: var(--c-subject); background: rgba(124,255,178,.07); }
+  .cfq { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .cfq b { flex: none; color: #FF8A8A; font-size: 15px; } .cfcard.done .cfq b { color: var(--c-subject); }
+  .cfq span { font-size: 20px; font-weight: 700; line-height: 1.5; }
+  .cfnote { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .cfmedia audio { width: min(520px, 100%); } .cfmedia video, .cfmedia img { max-width: 100%; max-height: 200px; border-radius: 8px; display: block; }
+  .cfopts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cfopts button { min-height: 48px; padding: 10px 22px; font-size: 17px; font-weight: 700; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); }
+  .cfopts button:hover { border-color: #FF8A8A; }
+  .cfopts button.on { background: var(--c-subject); border-color: var(--c-subject); color: #14121F; }
+  .pdbar { display: grid; gap: 8px; }
+  .pdbar > button { justify-self: start; border-color: rgba(255,92,92,.6); color: #FFB3B3; }
+  .pdbar.on { padding: 10px 12px; border-radius: 10px; border: 2px solid #FF5C5C; background: rgba(255,92,92,.12); }
+  .pdbar.on > div:first-child { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .pdbar.on b { color: #FF8A8A; flex: none; }
+  .pdbtn { display: flex; gap: 6px; }
+  .pdin { display: flex; gap: 6px; } .pdin[hidden] { display: none; } .pdin input { flex: 1; min-width: 0; }
 </style>
 </head>
 <body>
@@ -298,6 +331,7 @@
   <div class="body">
     <aside><div class="lbar" id="lbar"></div><div id="list"></div></aside>
     <main id="main">
+      <div class="loaderr" id="loaderr" hidden></div>
       <div class="bar" id="bar"><h2>請從左邊選一項</h2></div>
       <div class="ctl" id="ctl"></div>
       <div class="stage" id="stage"><p class="tip">左邊上方「新上傳」是 inbox 裡還沒做成題目的檔案；下方是題庫中的題目。</p></div>
@@ -331,15 +365,29 @@
   <div class="row"><span class="msg" id="url-msg" style="color:var(--c-hide)"></span><button type="button" id="url-close">取消</button><button type="button" class="primary" id="url-save">儲存</button></div>
 </div></div>
 <script>
-/* 編輯頁的程式每次都讀最新版：網址加上時間，避開網站與瀏覽器的舊存檔（推送後幾乎馬上生效） */
+/* 編輯頁的程式每次都讀最新版：網址加上時間，避開網站與瀏覽器的舊存檔（推送後幾乎馬上生效）
+   讀取失敗會換新的時間再試一次；還是失敗就記在 ED_FAILS，由編輯頁在中欄上方列出（編輯頁程式本身失敗就直接顯示提示） */
 (function () {
-  var t = Date.now(), list = ['js/editor.js', 'js/editor-image.js', 'js/editor-media.js'], i = 0;
-  window.ED_T = t;
+  var t = Date.now(), list = ['js/editor.js', 'js/editor-image.js', 'js/editor-media.js'], i = 0, fails = [];
+  window.ED_T = t; window.ED_FAILS = fails;
+  function boot() {
+    if (window.ED && ED.start) return ED.start();
+    var box = document.getElementById('loaderr');
+    box.hidden = false;
+    box.innerHTML = '<div><b>⚠ 載入失敗：' + fails.map(function (f) { return f === 'js/editor.js' ? '編輯頁程式（js/editor.js）' : f; }).join('、') + '</b><small>網站可能剛好在更新，等 1 分鐘再按「重新載入」。</small></div><button type="button" onclick="location.reload()">重新載入</button>';
+  }
   (function next() {
-    if (i >= list.length) return ED.start();
-    var s = document.createElement('script'); s.src = list[i++] + '?v=' + t; s.onload = next;
-    s.onerror = function () { document.body.insertAdjacentHTML('afterbegin', '<p style="padding:20px">編輯頁讀取失敗，請確認網路後重新整理。</p>'); };
-    document.body.appendChild(s);
+    if (i >= list.length) return boot();
+    var src = list[i++], tries = 0;
+    (function tryLoad() {
+      var s = document.createElement('script'); s.src = src + '?v=' + (tries ? Date.now() : t); s.onload = next;
+      s.onerror = function () {
+        s.remove(); if (!tries++) return tryLoad();
+        fails.push(src); if (src === 'js/editor.js') return boot(); // 核心程式讀不到，其他分頁程式也不用讀了
+        next();
+      };
+      document.body.appendChild(s);
+    })();
   })();
 })();
 </script>

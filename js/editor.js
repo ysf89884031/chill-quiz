@@ -26,14 +26,16 @@
   FIELDS.video = FIELDS.audio;
   // 素材卡的答案資料（作品、人物、台詞、品牌…）
   const EL_KEYS = ['work', 'workNote', 'people', 'quote', 'brand', 'brandAsk', 'brandNote', 'move', 'item', 'place'];
-  const EDIT_KEYS = EL_KEYS.concat(['pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'imgType', 'shows', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover']);
+  const EDIT_KEYS = EL_KEYS.concat(['pending', 'pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'imgType', 'shows', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover']);
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
   // 圖片類型（素材卡的 imgType）：前三種是照片類，原則上只開一種提問方式；動畫場景可以多種
   const IMG_TYPES = ['標誌', '真人', '動畫人物', '動畫場景'];
   const PHOTO = { 標誌: '猜品牌', 真人: '猜人物', 動畫人物: '猜人物' }; // 照片類 → 預設的提問方式
   const KIND_TYPE = { 標誌: '標誌', 人物: '真人', 劇照: '動畫場景' }; // inbox 檔名類型 → 圖片類型
 
-  const ED = (window.ED = { $, esc, clone, store, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {}, recent: [] });
+  const ED = (window.ED = { $, esc, clone, store, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {}, recent: [], confirms: [], loadFails: [] });
+  // 待確認：總監列的問題（bank/confirm.json）的選擇，暫存在草稿的 'confirm:<id>' 這一項
+  const CF = 'confirm:';
 
   /* ---------- 讀取題庫 ---------- */
   const blockOf = (b) => (b && typeof b === 'object' ? b : { text: b == null ? '' : String(b) });
@@ -48,7 +50,7 @@
         if (!el.image) return;
         ED.items.push({ uid: el.id, src: 'bank', tab: 'image', key, id: el.id, element: true, raw: el, file: el.image,
           label: el.work || el.brand || el.item || el.place || '', people: (el.people || []).map((p) => p.name),
-          orig: Object.assign({ imgType: el.imgType || null, tags: el.tags || [], status: el.status || 'on', regions: ED.tidyRegions(el.regions), shows: el.shows || null, answerTextBox: el.answerTextBox || null, tips: el.tips || null },
+          orig: Object.assign({ pending: el.pending || null, imgType: el.imgType || null, tags: el.tags || [], status: el.status || 'on', regions: ED.tidyRegions(el.regions), shows: el.shows || null, answerTextBox: el.answerTextBox || null, tips: el.tips || null },
             ...EL_KEYS.filter((k) => k in el).map((k) => ({ [k]: JSON.parse(JSON.stringify(el[k])) }))) });
       });
     },
@@ -57,7 +59,7 @@
         const b = blockOf(q.question), tab = q.type === 'fill' && !b.image ? 'text' : mediaTab(b);
         const a = typeof q.answer === 'boolean' ? (q.answer ? '對' : '錯') : textOf(q.answer);
         const it = { uid: q.id, src: 'bank', tab, key, id: q.id, raw: q, label: a || textOf(q.question).slice(0, 18), people: [],
-          file: b.image || b.audio || b.video || '', orig: { tags: q.tags || [], level: q.level || 1, status: q.status || 'on', tip: q.tip || '' } };
+          file: b.image || b.audio || b.video || '', orig: { pending: q.pending || null, tags: q.tags || [], level: q.level || 1, status: q.status || 'on', tip: q.tip || '' } };
         if (tab === 'text') {
           if (typeof q.question === 'string') it.orig.question = q.question;
           if (typeof q.answer === 'string' || typeof q.answer === 'boolean') it.orig.answer = q.answer;
@@ -70,9 +72,42 @@
       });
     },
   };
-  const T = window.ED_T || Date.now(), fresh = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + T;
-  const load = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = fresh(src); s.onload = ok; s.onerror = no; document.body.appendChild(s); });
-  const getJSON = (u) => fetch(fresh(u), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const T = window.ED_T || Date.now(), withV = (u, v) => u + (u.includes('?') ? '&' : '?') + 'v=' + v, fresh = (u) => withV(u, T);
+  /* ---------- 載入失敗：自動重試一次（換新的 ?v=），還是失敗就在中欄上方列出檔名＋「重新載入」，其他讀得到的照常顯示 ---------- */
+  const FAIL_NAME = { 'index.html': '題庫清單', 'bank/tags.json': '標籤字典', 'bank/songs.json': '歌曲資料', 'bank/confirm.json': '待確認清單', 'inbox/index.json': '新上傳清單',
+    'bank/reminders.json': '提醒清單', 'bank/suggest.json': 'AI 建議', 'js/editor.js': '編輯頁程式', 'js/editor-image.js': '圖片分頁程式', 'js/editor-media.js': '聲音影片分頁程式' };
+  const failName = (f) => {
+    const m = /^(bank|themes)\/([\w-]+)\.js$/.exec(f);
+    if (m) return `${(ED.themes[m[2]] || {}).name || m[2]}${m[1] === 'bank' ? '題庫' : '主題外觀'}（${f}）`;
+    return `${FAIL_NAME[f] || f}（${f}）`;
+  };
+  ED.showFails = () => {
+    const box = $('#loaderr'); if (!box) return;
+    const fs = [...new Set(ED.loadFails)];
+    box.hidden = !fs.length;
+    box.innerHTML = fs.length ? `<div><b>⚠ 載入失敗：${fs.map((f) => esc(failName(f))).join('、')}</b><small>網站可能剛好在更新，等 1 分鐘再按「重新載入」。其他讀得到的內容照常顯示。</small></div><button type="button" id="reload">重新載入</button>` : '';
+    const b = $('#reload', box); if (b) b.onclick = () => location.reload();
+  };
+  const fail = (f) => { ED.loadFails.push(f); ED.showFails(); };
+  const loadOnce = (u) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.body.appendChild(s); });
+  const load = async (src) => { try { await loadOnce(fresh(src)); } catch (e) { try { await loadOnce(withV(src, Date.now())); } catch (e2) { fail(src); } } };
+  // optional：檔案不存在（404）就當作沒有，不算失敗
+  const getJSON = async (u, optional) => {
+    for (let k = 0; k < 2; k++) {
+      try {
+        const r = await fetch(k ? withV(u, Date.now()) : fresh(u), { cache: 'no-store' });
+        if (r.status === 404 && optional) return null;
+        if (r.ok) return await r.json();
+      } catch (e) { /* 重試 */ }
+    }
+    fail(u); return null;
+  };
+  const getText = async (u) => {
+    for (let k = 0; k < 2; k++) {
+      try { const r = await fetch(k ? withV(u, Date.now()) : fresh(u), { cache: 'no-store' }); if (r.ok) return await r.text(); } catch (e) { /* 重試 */ }
+    }
+    fail(u); return '';
+  };
 
   // 檢查編輯頁讀到的是不是最新版（sw.js 一定連網讀；version.js 可能來自舊快取）
   async function checkFresh() {
@@ -156,12 +191,12 @@
   };
   ED.start = async () => {
     checkFresh();
+    (window.ED_FAILS || []).forEach((f) => ED.loadFails.push(f)); ED.showFails();
     const verP = siteVersion();
-    try {
-      const html = await (await fetch(fresh('index.html'), { cache: 'no-store' })).text();
-      const block = (html.match(/CONTENT:START[\s\S]*?CONTENT:END/) || [''])[0];
-      for (const m of block.matchAll(/src="((?:themes|bank)\/[^"]+)"/g)) await load(m[1]);
-    } catch (e) { $('#stage').innerHTML = '<p class="tip">題庫讀取失敗，請確認網路後重新整理。</p>'; return; }
+    const html = await getText('index.html');
+    const block = (html.match(/CONTENT:START[\s\S]*?CONTENT:END/) || [''])[0];
+    for (const m of block.matchAll(/src="((?:themes|bank)\/[^"]+)"/g)) await load(m[1]);
+    ED.showFails(); // 主題讀到之後，失敗的題庫改用主題名稱顯示
     ED.tags = (await getJSON('bank/tags.json')) || ED.tags;
     const inbox = (await getJSON('inbox/index.json')) || [];
     // 已經做成題目的歌曲（bank/songs.json）：預先填好答案、標籤、片段，標成「已出題」
@@ -176,6 +211,8 @@
     });
     // AI 補齊的建議（bank/suggest.json），等使用者審核
     ED.reminders = (((await getJSON('bank/reminders.json')) || {}).items) || [];
+    // 待確認（bank/confirm.json）：不存在時當作空清單
+    ED.confirms = (((await getJSON('bank/confirm.json', true)) || {}).items || []).filter((c) => c && c.id && Array.isArray(c.options));
     const sg = ((await getJSON('bank/suggest.json')) || {}).items || {};
     // AI 建議：auto＝已直接採用（只顯示，不用審核）；其他（例如查不到的待查證）仍要審核
     ED.items.forEach((it) => {
@@ -187,6 +224,8 @@
     ED.siteVer = await verP;
     const cleared = clearSent(saved, ED.siteVer);
     for (const k in saved) {
+      // 待確認的選擇：總監處理完會從 confirm.json 移除，清單裡沒有的就不留
+      if (k.startsWith(CF)) { const c = ED.confirms.find((x) => x.id === k.slice(CF.length)); if (c && saved[k] && saved[k].confirm) ED.draft[k] = saved[k]; continue; }
       const it = ED.items.find((x) => x.uid === k); if (!it) continue;
       // 已出題的歌：Claude 更新題庫之後，比它舊的暫存就清掉（避免舊內容一直被重複貼回）
       if (it.doneAt && !((dtime[k] || 0) > it.doneAt)) continue;
@@ -228,11 +267,13 @@
   // 左欄上方：分類方式（題組／標籤類別）與標籤搜尋
   function renderLbar() {
     const by = classBy(), opts = ['題組'].concat(ED.tab === 'image' ? ['圖片類型'] : [], (FIELDS[ED.tab] || []).map((f) => f[0]));
-    const bar = $('#lbar'), had = bar.dataset.tab === ED.tab && bar.dataset.by === by;
+    const bar = $('#lbar'), cfN = cfEntries().filter((e) => !e.chosen).length, had = bar.dataset.tab === ED.tab && bar.dataset.by === by && bar.dataset.cf === (ED.cfOnly ? '1' : '0') + cfN;
     if (had) return;
-    bar.dataset.tab = ED.tab; bar.dataset.by = by;
+    bar.dataset.tab = ED.tab; bar.dataset.by = by; bar.dataset.cf = (ED.cfOnly ? '1' : '0') + cfN;
     bar.innerHTML = `<div class="choice" data-choice="classby">${opts.map((o) => `<button type="button" class="${o === by ? 'on' : ''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
-      ${by === '題組' || by === '圖片類型' ? '' : `<input id="tagq" placeholder="搜尋標籤，例如 #周" value="${esc(ED.tagQ || '')}">`}`;
+      <div class="cfbar"><button type="button" id="cf-only" class="${ED.cfOnly ? 'on' : ''}">${ED.cfOnly ? '✓ ' : ''}只看待確認（${cfN}）</button></div>
+      ${ED.cfOnly || by === '題組' || by === '圖片類型' ? '' : `<input id="tagq" placeholder="搜尋標籤，例如 #周" value="${esc(ED.tagQ || '')}">`}`;
+    $('#cf-only', bar).onclick = () => { ED.cfOnly = !ED.cfOnly; renderList(); };
     ED.bindChoice(bar, 'classby', (v) => { const m = store.get(K.by, {}) || {}; m[ED.tab] = v; store.set(K.by, m); ED.tagQ = ''; ED._opening = true; renderList(); ED._opening = false; const cb = $('#list .item.on'); if (cb) cb.scrollIntoView({ block: 'center' }); });
     const qi = $('#tagq', bar); if (qi) qi.addEventListener('input', () => { ED.tagQ = qi.value; renderList(); });
   }
@@ -245,7 +286,7 @@
     const row = (it, sub, extra) => {
       const st = ED.stateOf(it), on = st.status !== 'off';
       const sw = it.src === 'bank' ? `<span class="sw${on ? ' on' : ''}" data-sw role="switch" aria-checked="${on}" title="${on ? '使用中，點一下停用' : '已停用，點一下重新啟用'}"></span>` : '';
-      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.done ? '<span class="nb done">已出題</span>' : it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}${on ? '' : '<span class="offtag">停用</span>'}<span class="lb">${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span>${extra || ''}</button>`;
+      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.done ? '<span class="nb done">已出題</span>' : it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}${cfMarked(it) ? `<span class="pdtag" title="${esc(pendOf(it) || '有待確認的問題')}">待確認</span>` : ''}${on ? '' : '<span class="offtag">停用</span>'}<span class="lb">${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span>${extra || ''}</button>`;
     };
     // 同主題（同作品、同品牌）的題目收在一起
     const bySubject = (arr) => {
@@ -268,6 +309,19 @@
       return `<button type="button" class="sec-h ${cls || ''}" data-sec="${esc(id)}"><span class="ar">${open ? '▾' : '▸'}</span><span class="nm">${esc(name)}</span><span class="cnt">${n}${sub ? ' ' + esc(sub) : ''}</span></button>` + (open ? body() : '');
     };
     const curIn = (arr) => arr.includes(ED.cur);
+    // ⚠ 待確認：不論分類方式都置頂；還沒選的在前，已選的排到最後
+    const cfSec = () => {
+      const es = cfEntries(), n = es.length, done = es.filter((e) => e.chosen).length;
+      if (!n) return ED.cfOnly ? '<p class="empty" style="padding-top:12px">目前沒有待確認的項目。</p>' : '';
+      const tabName = (t) => (TABS.find((x) => x[0] === t) || [, ''])[1];
+      const body = () => es.map((e) => {
+        if (!e.c) return row(e.it, false, e.it.tab !== ED.tab ? `<small class="cftab">${esc(tabName(e.it.tab))}</small>` : '');
+        const t = e.it, on = t && ED.cur === t;
+        return `<button type="button" class="item cf${on ? ' on' : ''}${e.chosen ? ' cfdone' : ''}" data-cf="${esc(e.c.id)}"><span class="pdtag">${e.chosen ? '✓' : '待確認'}</span><small>${esc(e.c.target || e.c.id)}${t && t.tab !== ED.tab ? `・${esc(tabName(t.tab))}` : ''}</small><span class="lb">${e.chosen ? `✓ 已選：${esc(e.chosen)}` : esc(e.c.ask || '')}</span></button>`;
+      }).join('');
+      return sec('confirm', '⚠ 待確認', n, body, 'cf', true, es.some((e) => e.it && e.it === ED.cur), done ? `・已選 ${done}` : '');
+    };
+    if (ED.cfOnly) { secs.confirm = true; $('#list').innerHTML = cfSec(); store.set(K.sec, secs); return; }
     if (by === '圖片類型') { // 圖片類型：4 類分區，每列列出實際會出題的提問方式；照片類開了 2 種以上標 ⚠
       const pool = list.filter((x) => x.element || x.src === 'inbox'), wf = store.get(K.wf, {}) || {};
       const other = list.length - pool.length;
@@ -283,7 +337,7 @@
           (shown.map((it) => row(it, false, asksTag(it))).join('') || `<p class="empty">${only ? '沒有 ⚠ 的圖片' : '沒有圖片'}</p>`), cls, true, curIn(arr), '張' + (warns.length ? `・⚠ ${warns.length}` : ''));
       };
       const none = pool.filter((it) => !IMG_TYPES.includes(ED.stateOf(it).imgType));
-      $('#list').innerHTML = `<p class="tip lsum">圖片類型：${pool.length} 張${other ? `（另有 ${other} 題舊格式圖片題不在這裡，請用「題組」查看）` : ''}</p>` +
+      $('#list').innerHTML = cfSec() + `<p class="tip lsum">圖片類型：${pool.length} 張${other ? `（另有 ${other} 題舊格式圖片題不在這裡，請用「題組」查看）` : ''}</p>` +
         IMG_TYPES.map((t) => part(t, pool.filter((it) => ED.stateOf(it).imgType === t), '', !!PHOTO[t])).join('') +
         (none.length ? part('⚠ 沒有圖片類型', none, 'new', false) : '');
       store.set(K.sec, secs); return;
@@ -295,7 +349,7 @@
       const q = (ED.tagQ || '').replace(/^#/, '').trim();
       pool.forEach((it) => { const ts = (ED.stateOf(it).tags || []).filter(inCat); if (!ts.length) none.push(it); ts.forEach((t) => (byTag[t] = byTag[t] || []).push(it)); });
       const tags = Object.keys(byTag).filter((t) => !q || t.includes(q)).sort((a, b) => byTag[b].length - byTag[a].length || a.localeCompare(b, 'zh-Hant'));
-      $('#list').innerHTML = `<p class="tip lsum">${esc(by)}：${tags.length} 個標籤・${pool.length} 項${q ? `（搜尋「${esc(q)}」）` : ''}</p>` +
+      $('#list').innerHTML = cfSec() + `<p class="tip lsum">${esc(by)}：${tags.length} 個標籤・${pool.length} 項${q ? `（搜尋「${esc(q)}」）` : ''}</p>` +
         tags.map((t) => sec(ED.tab + ':tag:' + t, t + (ED.tagGroupOf(t) ? '' : '（新）'), byTag[t].length, () => byTag[t].map((it) => row(it)).join(''), '', false, curIn(byTag[t]))).join('') +
         (q ? '' : sec(ED.tab + ':none:' + by, `⚠ 沒有「${by}」標籤`, none.length, () => none.map((it) => row(it)).join('') || '<p class="empty">全部都有標</p>', 'new', true, curIn(none))) +
         (tags.length || none.length ? '' : '<p class="empty">沒有符合的標籤</p>');
@@ -304,7 +358,7 @@
     // 題組：被歸到別的題組的素材卡（例如看圖說故事的猜人物→猜人物題組）在題組名稱旁註明
     const routed = (k) => ED.items.filter((x) => x.element && x.key !== k && x.tab === ED.tab && Object.keys(ROUTE).some((p) => ROUTE[p] === k) && (x.raw.people || []).length).length;
     const themeName = (k) => ((ED.themes[k] || {}).name || k) + (THEME_NOTE[k] ? `｜${THEME_NOTE[k]}` : '') + (routed(k) ? `（＋其他題組 ${routed(k)} 張）` : '');
-    $('#list').innerHTML = (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => rc.map((it) => row(it)).join(''), 'upd', true, false) : '') +
+    $('#list').innerHTML = cfSec() + (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => rc.map((it) => row(it)).join(''), 'upd', true, false) : '') +
       (nw.length ? sec(ED.tab + ':new', '新上傳', nw.length, () => nw.map((it) => row(it)).join(''), 'new', true, curIn(nw)) : '') +
       (songs.length ? sec(ED.tab + ':songs', '歌曲（已出題）', songs.length, () => songs.map((it) => {
         const qs = it.done.map((id) => ED.items.find((x) => x.id === id)).filter(Boolean);
@@ -321,6 +375,11 @@
     const h = e.target.closest('.sec-h');
     if (h) { const secs = store.get(K.sec, {}), open = h.querySelector('.ar').textContent === '▾'; secs[h.dataset.sec] = !open; store.set(K.sec, secs); renderList(); return; }
     const b = e.target.closest('.item'); if (!b) return;
+    if (b.dataset.cf) { // 待確認：打開對應的題目（必要時換分頁），中欄上方顯示問題卡
+      const c = ED.confirms.find((x) => x.id === b.dataset.cf), t = c && cfTarget(c);
+      if (t) ED.open(t.uid); else ED.toast(`找不到 ${c ? c.target || c.id : ''} 這一題`);
+      return;
+    }
     if (b.dataset.g) { // 展開／收合同主題，並在中間顯示這個主題的所有圖片
       const set = new Set(store.get(K.groups, [])), g = b.dataset.g;
       if (set.has(g)) set.delete(g); else { set.add(g); ED.showGroup(g); }
@@ -330,6 +389,59 @@
     if (e.target.closest('[data-sw]') && it) { ED.toggleStatus(it); return; }
     ED.open(b.dataset.uid);
   });
+  /* ---------- 待確認：總監的問題（confirm.json）＋老大自己標記的題目（pending） ---------- */
+  const cfTarget = (c) => { const t = c.target || c.id; return ED.items.find((x) => x.id === t || x.uid === t || (x.src === 'inbox' && x.file === t)); };
+  const cfChosen = (c) => (ED.draft[CF + c.id] || {}).confirm || '';
+  const pendOf = (it) => { const d = it === ED.cur && ED.state ? ED.state : ED.draft[it.uid]; return d && 'pending' in d ? d.pending || '' : it.orig.pending || ''; };
+  const cfOf = (it) => ED.confirms.filter((c) => cfTarget(c) === it);
+  const cfMarked = (it) => !!pendOf(it) || cfOf(it).some((c) => !cfChosen(c));
+  // 左欄「⚠ 待確認」的項目：還沒選的問題 → 標記的題目 → 已選的問題
+  function cfEntries() {
+    const qs = ED.confirms.map((c) => ({ c, it: cfTarget(c), chosen: cfChosen(c) }));
+    const marks = ED.items.filter((it) => pendOf(it)).map((it) => ({ it, chosen: '' }));
+    return qs.filter((e) => !e.chosen).concat(marks, qs.filter((e) => e.chosen));
+  }
+  // 中欄上方的問題卡：問題、補充、媒體、選項大按鈕（點一下選定，再點一次取消）
+  const cfCardHTML = (c) => {
+    const ch = cfChosen(c), m = c.media || {};
+    const media = m.audio ? `<audio controls preload="metadata" src="${esc(m.audio)}"></audio>` : m.video ? `<video controls preload="metadata" src="${esc(m.video)}"></video>` : m.image ? `<img src="${esc(m.image)}" alt="">` : '';
+    return `<div class="cfcard${ch ? ' done' : ''}" data-cfid="${esc(c.id)}"><div class="cfq"><b>⚠ 待確認</b><span>${esc(c.ask || '')}</span></div>
+      ${c.note ? `<p class="cfnote">${esc(c.note)}</p>` : ''}${media ? `<div class="cfmedia">${media}</div>` : ''}
+      <div class="cfopts">${c.options.map((o) => `<button type="button" class="${o === ch ? 'on' : ''}" data-cfv="${esc(o)}">${o === ch ? '✓ ' : ''}${esc(o)}</button>`).join('')}</div>
+      <p class="tip">${ch ? `已選「${esc(ch)}」，按右上角「儲存」送給總監；要改直接點別的選項。` : '點一個選項選定，可以改選。'}</p></div>`;
+  };
+  function bindCfCards(root) {
+    root.querySelectorAll('.cfcard').forEach((card) => card.querySelectorAll('[data-cfv]').forEach((b) => (b.onclick = () => {
+      const c = ED.confirms.find((x) => x.id === card.dataset.cfid); if (!c) return;
+      const k = CF + c.id, v = b.dataset.cfv;
+      if (cfChosen(c) === v) delete ED.draft[k]; else ED.draft[k] = { confirm: v };
+      saveDraft(); renderList();
+      const tmp = document.createElement('div'); tmp.innerHTML = cfCardHTML(c); const nu = tmp.firstElementChild;
+      const au = card.querySelector('.cfmedia'); if (au && nu.querySelector('.cfmedia')) nu.querySelector('.cfmedia').replaceWith(au); // 播放中的聲音不中斷
+      card.replaceWith(nu); bindCfCards(nu.parentNode);
+    })));
+  }
+  // 右欄最上方：⚠ 標記待確認（輸入一句原因）／已標記＝紅色橫幅＋修改原因、取消標記
+  ED.pendHTML = (it, st) => {
+    const why = st.pending || '';
+    return why
+      ? `<div class="pdbar on"><div><b>⚠ 待確認</b><span>${esc(why)}</span></div><div class="pdbtn"><button type="button" class="small" data-pd="edit">修改原因</button><button type="button" class="small" data-pd="off">取消標記</button></div>
+        <div class="pdin" hidden><input data-pdin value="${esc(why)}" placeholder="原因"><button type="button" class="small primary" data-pd="ok">確定</button></div></div>`
+      : `<div class="pdbar"><button type="button" data-pd="mark">⚠ 標記待確認</button><div class="pdin" hidden><input data-pdin placeholder="一句原因，例如：答案好像有爭議"><button type="button" class="small primary" data-pd="ok">確定</button><button type="button" class="small" data-pd="cancel">取消</button></div></div>`;
+  };
+  const bindPend = (root) => {
+    const bar = root && root.querySelector('.pdbar'); if (!bar) return;
+    const inBox = bar.querySelector('.pdin'), inp = bar.querySelector('[data-pdin]');
+    const set = (v) => { const it = ED.cur; if (!it) return; ED.state.pending = v; commit(it, ED.state); ED.open(it.uid); };
+    bar.querySelectorAll('[data-pd]').forEach((b) => (b.onclick = () => {
+      const a = b.dataset.pd;
+      if (a === 'mark' || a === 'edit') { inBox.hidden = false; inp.focus(); inp.select(); }
+      else if (a === 'cancel') inBox.hidden = true;
+      else if (a === 'off') set(null);
+      else if (a === 'ok') set(inp.value.trim() || '待確認');
+    }));
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); set(inp.value.trim() || '待確認'); } else if (e.key === 'Escape') inBox.hidden = true; });
+  };
   // 同主題：素材卡用作品名，品牌題用品牌標籤；文字題不分
   ED.subjectOf = (it) => {
     if (it.src !== 'bank' || it.tab === 'text') return '';
@@ -350,6 +462,7 @@
   ED.open = (uid) => {
     const it = ED.items.find((x) => x.uid === uid); if (!it) return;
     ED.close();
+    if (it.tab !== ED.tab) { ED.tab = it.tab; renderTabs(); } // 從「⚠ 待確認」打開別的分頁的題目
     ED.cur = it;
     ED.state = Object.assign(clone(it.orig), clone(ED.draft[uid] || {}));
     ED._opening = true; renderList(); ED._opening = false;
@@ -361,11 +474,13 @@
     $('#main').classList.toggle('is-off', off); $('#side').classList.toggle('is-off', off);
     ED.bindStatus($('#bar'));
     // 中欄上方：功能按鈕分區；下方是預覽
-    $('#ctl').innerHTML = `<div class="cg"><b>檢視</b><button type="button" id="viewbtn" class="${pv ? 'primary' : ''}">${pv ? '✎ 回到編輯' : '▶ 實際畫面'}</button></div>
+    const cfs = cfOf(it);
+    $('#ctl').innerHTML = (cfs.length ? `<div class="cfcards">${cfs.map(cfCardHTML).join('')}</div>` : '') + `<div class="cg"><b>檢視</b><button type="button" id="viewbtn" class="${pv ? 'primary' : ''}">${pv ? '✎ 回到編輯' : '▶ 實際畫面'}</button></div>
       <div class="cg"><b>工具</b><span id="tools" style="display:contents"></span></div>
       <div class="cg"><b>修改</b><button type="button" id="revert" title="清掉這一項還沒送出的修改，回到題庫目前的版本">還原</button></div>
       <div id="ctl-note"></div>`;
     $('#main').classList.toggle('pin', it.tab === 'image' && !pv);
+    bindCfCards($('#ctl'));
     $('#revert').onclick = () => { delete ED.draft[uid]; saveDraft(); ED.open(uid); };
     $('#viewbtn').onclick = () => { ED.view = pv ? 'edit' : 'preview'; ED.open(uid); };
     setTimeout(ED.checkNow, 0);
@@ -423,17 +538,19 @@
   ED.patchItem = (item, fn) => { const st = item === ED.cur ? ED.state : ED.stateOf(item); fn(st); commit(item, st); };
   // 右欄最上方：啟用狀態（停用＝醒目橫幅＋「重新啟用」；使用中＝「停用這題」）
   ED.statusHTML = (it, st) => {
-    if (!it || it.src !== 'bank') return '';
+    if (!it) return '';
+    if (it.src !== 'bank') return ED.pendHTML(it, st);
     const what = it.element ? '這張圖' : '這題';
-    return st.status === 'off'
+    return ED.pendHTML(it, st) + (st.status === 'off'
       ? `<div class="offbar side-off"><b>⛔ ${what}已停用（不會出題）</b><button type="button" class="big-on" data-status="on">重新啟用</button></div>`
-      : `<div class="onbar"><span>✅ ${what}使用中${it.element ? '（展開的題目都會出）' : '（會出題）'}</span><button type="button" class="big-off" data-status="off">停用${what}</button></div>`;
+      : `<div class="onbar"><span>✅ ${what}使用中${it.element ? '（展開的題目都會出）' : '（會出題）'}</span><button type="button" class="big-off" data-status="off">停用${what}</button></div>`);
   };
   ED.bindStatus = (root) => {
     (root || document).querySelectorAll('[data-status]').forEach((b) => (b.onclick = () => {
       const it = ED.cur; if (!it) return;
       ED.state.status = b.dataset.status; commit(it, ED.state); ED.open(it.uid);
     }));
+    if (root && root !== document) bindPend(root);
   };
   ED.toggleStatus = (it) => {
     const st = ED.stateOf(it); st.status = st.status === 'off' ? 'on' : 'off'; commit(it, st);
@@ -967,6 +1084,7 @@
     if (!keys.length && !extra.length) return '';
     return `【編輯結果】共 ${keys.length + extra.length} 項\n` + extra.concat(keys.map((uid) => {
       const it = ED.items.find((x) => x.uid === uid), d = ED.draft[uid];
+      if (uid.startsWith(CF)) return JSON.stringify({ id: uid.slice(CF.length), confirm: d.confirm });
       if (it.src === 'inbox') {
         const o = Object.assign({ file: it.file, type: it.tab }, norm(it, Object.assign(clone(it.orig), d)));
         if (o.review) { const rj = Object.keys(o.review).filter((p) => !o.review[p].ok); delete o.review; if (rj.length) o.reject = rj; }
