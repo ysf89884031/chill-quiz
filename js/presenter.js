@@ -176,7 +176,7 @@
       return `<button type="button" class="card ans" data-cmd="${nx != null ? 'next' : 'reveal'}">
         <small class="cap">正確答案${q.demo ? '' : `｜答對 +${q.points}`}</small>
         <b class="a-text${sizeCls(ans)}">${esc(ans)}</b>
-        ${acc ? `<span class="acc">也接受：${esc(acc)}</span>` : ''}${full ? `<span class="acc">完整：${esc(full)}</span>` : ''}
+        ${acc ? `<span class="acc">也接受：${esc(acc)}</span>` : ''}${full ? `<span class="acc full">整句：${esc(full)}</span>` : ''}
         <em class="act">按一下 → ${nx != null ? esc(nx) : '投影公布答案'}</em></button>`;
     }
     return `<button type="button" class="card ans done" data-cmd="next" data-guard>
