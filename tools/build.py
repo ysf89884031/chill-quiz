@@ -539,8 +539,8 @@ def check_sets(banks):
                 where = f"bank/{k}.js {q.get('id')}"
                 if not isinstance(q.get('set'), str) or not q.get('set'):
                     errors.append(f'{where}：set 要是組號字串'); continue
-                if q.get('setIndex') not in (1, 2, 3, 4, 5):
-                    errors.append(f'{where}：setIndex 要是 1～5')
+                if q.get('setIndex') not in range(1, 11):
+                    errors.append(f'{where}：setIndex 要是 1～10')
                 sets.setdefault(q['set'], []).append((where, q))
             elif 'material' in q:
                 errors.append(f"bank/{k}.js {q.get('id')}：只有素材題組（有 set）的題目才能有 material")
@@ -548,8 +548,8 @@ def check_sets(banks):
         idx = [q.get('setIndex') for _, q in qs]
         if len(idx) != len(set(idx)):
             errors.append(f'素材題組 {s}：setIndex 重複')
-        if sorted(idx) != list(range(1, len(idx) + 1)) or len(idx) != 5:
-            warnings.append(f'素材題組 {s}：建議剛好 5 題、setIndex 1～5 連續（現在 {sorted(i for i in idx if isinstance(i, int))}）')
+        if sorted(idx) != list(range(1, len(idx) + 1)) or len(idx) not in (5, 10):
+            warnings.append(f'素材題組 {s}：建議 5 題（素材題組）或 10 題（系列專題）、setIndex 連續（現在 {sorted(i for i in idx if isinstance(i, int))}）')
         mats = [(w, q) for w, q in qs if 'material' in q]
         if len(mats) != 1 or mats[0][1].get('setIndex') != 1:
             errors.append(f'素材題組 {s}：要剛好一題有 material，而且放在 setIndex 1')
@@ -565,7 +565,7 @@ def check_sets(banks):
                 warnings.append(f'{w}：素材文字超過 100 字')
         else:
             check_media(w, m[kinds[0]])
-            if kinds[0] in ('video', 'audio'):
+            if kinds[0] in ('video', 'audio') and not m.get('loop'):
                 st, en = m.get('start'), m.get('end')
                 if not (isinstance(st, (int, float)) and isinstance(en, (int, float)) and st < en):
                     errors.append(f'{w}：影音素材要有 start < end')
