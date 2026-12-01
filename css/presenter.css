@@ -1,5 +1,6 @@
 /* 主持人畫面：筆電（雙螢幕）與手機（連線程式）共用。「卡片＝按鈕」，不顯示題目。
-   手機：上方列｜工具卡／內容｜組別卡｜最下方主要卡片（答案→下一題），整頁剛好一個畫面高。寬 900 以上：左右兩欄。 */
+   手機：上方列｜內容｜組別卡｜最下方主要卡片，整頁剛好一個畫面高；題目頁（body.ans-top）答案卡（答案→下一題）改排在最上面，
+   接著工具卡、復原、組別卡。寬 900 以上：左右兩欄。 */
 :root { --bg: #14112A; --panel: #1E1A3C; --line: #37306A; --text: #F4F2FF; --muted: #A9A3CC; --ok: #4FE3A6; --bad: #FF7D93; --acc: #A993FF; --ice: #8FE6FF; --warn: #FFC46B; --gap: 10px; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -40,10 +41,12 @@ input { font: inherit; }
 /* ---------- 版面：內容｜組別｜主要卡片 ---------- */
 .app { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap) 10px calc(var(--gap) + env(safe-area-inset-bottom, 0px)); width: 100%; max-width: 1180px; margin: 0 auto; }
 .view { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--gap); -webkit-overflow-scrolling: touch; }
-body[data-screen="q"] .view, body[data-screen="setend"] .view { flex: 0 0 auto; overflow: visible; }
+body[data-screen="q"] .view { flex: 0 0 auto; overflow: visible; }
 .score { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .foot { flex: none; display: grid; }
 .foot:empty { display: none; }
+.ans-top .foot { order: -1; }   /* 題目頁：答案卡在頂部工具列下方第一張 */
+.ans-top .view:empty { display: none; }
 .empty, .hint { color: var(--muted); margin: 0; font-size: 16px; }
 .hint.center { text-align: center; padding: 18px 0; font-size: 18px; }
 
@@ -180,9 +183,10 @@ body[data-screen="q"] .view, body[data-screen="setend"] .view { flex: 0 0 auto; 
   .where { font-size: 19px; }
   .tools { left: auto; width: 460px; border-left: 2px solid var(--acc); border-radius: 0 0 0 18px; }
   .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "view score" "foot score"; padding: 20px; }
-  body:not(.has-score):not([data-screen="q"]):not([data-screen="setend"]) .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "view" "foot"; max-width: 860px; }
+  body:not(.has-score):not([data-screen="q"]) .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "view" "foot"; max-width: 860px; }
   .view { grid-area: view; }
-  body[data-screen="q"] .view, body[data-screen="setend"] .view { overflow-y: auto; }
+  body[data-screen="q"] .view { overflow-y: auto; }
+  .ans-top .app { grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "foot score" "view score"; }
   .score { grid-area: score; }
   .foot { grid-area: foot; }
   .cards.c4 { --n: 4; }

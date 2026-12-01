@@ -737,5 +737,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mv-foot { margin: 0; font-size: 24px; color: var(--t-muted); }
 
 .gap-set { margin: 0; font-size: calc(52px * var(--fs)); font-weight: 900; color: var(--t-ice); }
-.se-bonus { display: flex; align-items: center; gap: 28px; font-size: calc(56px * var(--fs)); font-weight: 900; padding: 24px 56px; border-radius: 28px; background: color-mix(in srgb, var(--t-ok) 14%, transparent); border: 3px solid var(--t-ok); box-shadow: 0 0 90px -20px var(--t-ok); animation: rise .8s cubic-bezier(.2,.8,.2,1) both; }
-.se-bonus b { font-family: var(--f-display); font-size: 150px; line-height: 1; color: var(--t-ok); }
+.se-kicker { margin: 0; font-size: calc(56px * var(--fs)); font-weight: 900; letter-spacing: .12em; color: var(--t-accent); }
+.se-title { margin: 0; display: grid; justify-items: center; gap: 14px; line-height: 1.1; animation: rise .8s cubic-bezier(.2,.8,.2,1) both; }
+.se-title b { font-family: var(--f-display); font-size: calc(150px * var(--fs)); font-weight: 900; color: var(--t-ice); text-shadow: 0 0 80px color-mix(in srgb, var(--t-glow) 80%, transparent); }
+.se-title span { max-width: 1500px; font-size: calc(52px * var(--fs)); font-weight: 700; color: var(--t-text); }
+.se-done { margin: 0; font-size: calc(36px * var(--fs)); font-weight: 900; color: var(--t-ok); padding: 10px 36px; border-radius: 99px; background: color-mix(in srgb, var(--t-ok) 14%, transparent); border: 2px solid var(--t-ok); }

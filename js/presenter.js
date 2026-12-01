@@ -1,7 +1,7 @@
 /* CHILL 益智問答：主持人畫面（雙螢幕的筆電，或連線程式的手機）
    「卡片＝按鈕」：每個畫面只放主持人當下要按的卡片，不顯示題目（主持人看投影）。
-   題目頁：上方工具卡（💡 提示、🎵 音樂、🎞 素材、▶ 下一步）→ 組別卡（按一下加分、長按或「−」扣分）→ 最下方答案卡
-   （公布前按＝公布答案；公布後同一張卡變成「下一題 →」）。倒數照投影自動進行，控制收在「☰ 更多」。
+   題目頁：最上方答案卡（公布前按＝公布答案；公布後同一張卡變成「下一題 →」）→ 工具卡（💡 提示、🎵 音樂、🎞 素材、▶ 下一步）
+   → 組別卡（按一下加分、長按或「−」扣分）→ 復原。倒數照投影自動進行，控制收在「☰ 更多」。
    手機 390×844 題目頁不用捲動；寬螢幕（筆電）左右兩欄。 */
 (function () {
   const Q = window.QUIZ;
@@ -48,6 +48,7 @@
     if (rv && !wasRevealed) revealAt = Date.now();
     wasRevealed = rv;
     document.body.dataset.screen = S.screen;
+    document.body.classList.toggle('ans-top', !!q);   // 題目頁：答案卡排最上面
     renderView(); renderFoot(); renderTeams(); renderDisp();
     const view = S.screen + (q ? q.no : '');
     if (view !== lastView) { lastView = view; $('#view').scrollTop = 0; window.scrollTo(0, 0); }
@@ -101,8 +102,7 @@
     }
     return `<button type="button" class="card ans done" data-cmd="next" data-guard>
       <small class="cap">✓ 已公布｜${esc(ans)}</small>
-      <b class="a-next">${nextTxt}</b>
-      ${st && st.last ? `<span class="acc">${st.n} 題全對的組有全對獎勵</span>` : ''}</button>`;
+      <b class="a-next">${nextTxt}</b></button>`;
   }
 
   /* ---------- 其他畫面 ---------- */
@@ -156,7 +156,7 @@
     else if (S.screen === 'material' && S.mat) {
       const av = S.mat.kind === 'video' || S.mat.kind === 'audio';
       h = `<p class="hint center">投影${av ? '正在播放' : '顯示'}素材：${esc(S.mat.label)}</p>${av ? big('data-cmd="matReplay"', '↺ 重播素材', '', 'alt') : ''}`;
-    } else if (S.screen === 'setend' && S.mat) h = `<div class="note-card"><b>全對獎勵 +${S.mat.bonus}</b><span>${S.mat.n} 題全對的組，按下面組別卡加分（按錯按「復原」）</span></div>`;
+    } else if (S.screen === 'setend' && S.mat) h = `<div class="note-card"><b>這組素材結束</b><span>${esc(S.mat.label)}${S.mat.caption ? `｜${esc(S.mat.caption)}` : ''}｜${S.mat.n} 題完成</span><span>按下面「${S.mat.last ? '本關結算' : '下一題'} →」繼續（小結不計分）</span></div>`;
     else if (S.screen === 'result') {
       const g = S.gain || S.teams.map(() => 0);
       const rows = S.teams.map((t, i) => ({ t, got: g[i] })).sort((a, b) => b.got - a.got);
@@ -198,7 +198,7 @@
   function renderTeams() {
     const box = $('#teams'), sec = $('#score');
     const demo = !!((S.q && S.q.demo) || (S.round && S.round.demo && ['intro', 'gap', 'q'].includes(S.screen)));
-    const here = ['q', 'setend'].includes(S.screen) && S.teams.length > 0;
+    const here = S.screen === 'q' && S.teams.length > 0;
     sec.hidden = !here;
     $('#sc-off').hidden = !(here && demo); $('#sc-off').textContent = '示範題不計分';
     const on = here && S.canScore && !demo;
