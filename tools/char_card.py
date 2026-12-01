@@ -50,6 +50,7 @@ def gradient(col):
 
 def make(src_path, out_path, force_white=False):
     src = Image.open(src_path).convert('RGB'); w, h = src.size
+    box = None
     a = np.asarray(src.resize((100, max(1, int(100 * h / w)))))
     edge = np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])
     white = (edge.min(axis=1) > 232).mean()
@@ -62,7 +63,9 @@ def make(src_path, out_path, force_white=False):
         px = np.asarray(src).reshape(-1, 3); px = px[px.min(axis=1) < 232]
         canvas = gradient(px.mean(axis=0) if len(px) else (200, 200, 210))
         s = min(H * 0.9 / ch, W * 0.9 / cw); cut = cut.resize((round(cw * s), round(ch * s)), Image.LANCZOS)
-        canvas.paste(cut, ((W - cut.size[0]) // 2, H - cut.size[1] - round(H * 0.05)), cut); mode = '去白底置中'
+        px0, py0 = (W - cut.size[0]) // 2, H - cut.size[1] - round(H * 0.05)
+        canvas.paste(cut, (px0, py0), cut); mode = '去白底置中'
+        box = [round(px0 / W * 100), round(py0 / H * 100), round(cut.size[0] / W * 100), round(cut.size[1] / H * 100)]
     else:
         s = max(W / w, H / h)
         bgim = src.resize((round(w * s), round(h * s)))
@@ -73,7 +76,7 @@ def make(src_path, out_path, force_white=False):
         canvas.paste(fg, ((W - fg.size[0]) // 2, 0)); mode = '原圖置中＋模糊延伸背景'
     canvas = canvas.filter(ImageFilter.UnsharpMask(radius=1.5, percent=60, threshold=2))
     canvas.save(out_path, quality=88)
-    return mode
+    return mode, box
 
 
 if __name__ == '__main__':
