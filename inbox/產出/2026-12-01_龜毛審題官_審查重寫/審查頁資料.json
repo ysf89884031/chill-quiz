@@ -1,7 +1,7 @@
 {
  "batch": "b20261201-redo",
- "title": "重寫與新增",
- "sub": "週末活動｜14 題｜照新出處門檻重新查證，每題都有已開原文的來源｜重寫 10 題（採用後取代舊題）＋新增 4 題",
+ "title": "重寫與新增＋查核修正",
+ "sub": "週末活動｜重寫與新增 14 題＋全面查核要修的 9 題｜每題都有已開原文的來源",
  "items": [
   {
    "id": "G20261201-131",
@@ -747,6 +747,418 @@
     }
    ],
    "srcNote": "依等比級數公式 2¹⁰－1＝1023。"
+  },
+  {
+   "id": "cold-012",
+   "no": "cold-012",
+   "type": "選擇題",
+   "level": "普通",
+   "single": true,
+   "answer": "高空低壓低濕使味覺下降",
+   "accept": "低壓低濕;氣壓低濕度低",
+   "st": {
+    "question": "飛機餐吃起來沒味道，主要原因是什麼？",
+    "wrong": [
+     "餐盒密封改變氣味",
+     "高空輻射破壞調味",
+     "廚師刻意少放鹽",
+     "飛機用水比較淡",
+     "機艙冷氣凍壞食材",
+     "高空重力讓舌頭變鈍"
+    ],
+    "note": "機艙氣壓低、濕度只有約 10～20%，鹹味和甜味的感受會下降約三成。引擎噪音也會讓甜味變淡，所以航空餐調味都會比較重。",
+    "tip": ""
+   },
+   "fun": {
+    "question": "飛機餐吃起來沒味道，主要原因是什麼？",
+    "wrong": [
+     "餐盒密封改變氣味",
+     "高空輻射破壞調味",
+     "廚師刻意少放鹽",
+     "飛機用水比較淡",
+     "機艙冷氣凍壞食材",
+     "高空重力讓舌頭變鈍"
+    ],
+    "note": "機艙氣壓低、濕度只有約 10～20%，鹹味和甜味的感受會下降約三成。引擎噪音也會讓甜味變淡，所以航空餐調味都會比較重。",
+    "tip": ""
+   },
+   "fix": "原本：錯誤選項有「引擎噪音影響感受」｜問題：研究證實機艙噪音會讓甜味變淡，這個錯誤選項其實也對，題目改問「主要原因」並換掉選項",
+   "stage": [
+    "fix"
+   ],
+   "src": [
+    {
+     "name": "Wikipedia〈Airline meal〉",
+     "url": "https://en.wikipedia.org/wiki/Airline_meal",
+     "sum": "已開原文：高空鹹甜感受下降約 30%，低濕也影響嗅覺"
+    },
+    {
+     "name": "日本語版ウィキペディア〈機内食〉",
+     "url": "https://ja.wikipedia.org/wiki/機内食",
+     "sum": "已開原文：低氣壓、低濕度使味覺變鈍，調味需加重"
+    },
+    {
+     "name": "Cornell University〈On planes, savory tomato becomes favored flavor〉",
+     "url": "https://news.cornell.edu/stories/2015/05/planes-savory-tomato-becomes-favored-flavor",
+     "sum": "只有摘要：80～85 分貝機艙噪音抑制甜味、增強鮮味"
+    }
+   ],
+   "srcNote": "維基英日文都寫低壓低濕是飛機餐變淡的主因；噪音是次要因素。"
+  },
+  {
+   "id": "cold-019",
+   "no": "cold-019",
+   "type": "選擇題",
+   "level": "進階",
+   "single": true,
+   "answer": "約 270 塊",
+   "accept": "270;270 塊",
+   "st": {
+    "question": "剛出生的嬰兒大約有幾塊骨頭？",
+    "wrong": [
+     "約 206 塊",
+     "約 100 塊",
+     "約 150 塊",
+     "約 500 塊",
+     "約 650 塊",
+     "約 1000 塊"
+    ],
+    "note": "新生兒約有 270 塊骨頭，長大後有些會慢慢癒合在一起。成人只剩約 206 塊，比嬰兒少了六十多塊。",
+    "tip": ""
+   },
+   "fun": {
+    "question": "剛出生的嬰兒大約有幾塊骨頭？",
+    "wrong": [
+     "約 206 塊",
+     "約 100 塊",
+     "約 150 塊",
+     "約 500 塊",
+     "約 650 塊",
+     "約 1000 塊"
+    ],
+    "note": "新生兒約有 270 塊骨頭，長大後有些會慢慢癒合在一起。成人只剩約 206 塊，比嬰兒少了六十多塊。",
+    "tip": ""
+   },
+   "fix": "原本：問骨骼幾歲停止生長並鈣化定型，答 25 歲｜問題：生長板多在 15～17 歲閉合、骨量 25～30 歲才達高峰，18、30 歲也說得通，解析也錯｜請老大決定：換成新題（嬰兒骨頭數）或直接停用",
+   "stage": [
+    "fix"
+   ],
+   "src": [
+    {
+     "name": "Wikipedia〈Epiphyseal plate〉",
+     "url": "https://en.wikipedia.org/wiki/Epiphyseal_plate",
+     "sum": "已開原文：生長板閉合女生約 14～15 歲、男生約 15～17 歲"
+    },
+    {
+     "name": "Wikipedia〈Human skeleton〉",
+     "url": "https://en.wikipedia.org/wiki/Human_skeleton",
+     "sum": "已開原文：出生約 270 塊骨頭，成人約 206 塊"
+    },
+    {
+     "name": "Wikipedia〈Peak bone mass〉",
+     "url": "https://en.wikipedia.org/wiki/Peak_bone_mass",
+     "sum": "已開原文：骨量在 25～30 歲左右達到最高"
+    }
+   ],
+   "srcNote": "維基〈Human skeleton〉寫新生兒約 270 塊、成人約 206 塊。"
+  },
+  {
+   "id": "anime-048",
+   "no": "anime-048",
+   "type": "選擇題",
+   "level": "進階",
+   "single": true,
+   "answer": "汎合金",
+   "accept": "振金;Vibranium",
+   "st": {
+    "question": "漫威電影裡，美國隊長的圓盾是用哪一種金屬做的？",
+    "wrong": [
+     "亞德曼合金",
+     "烏魯金屬",
+     "金鈦合金",
+     "鈀金",
+     "強化鋼",
+     "鎢鋼"
+    ],
+    "note": "電影裡的盾牌是汎合金（又譯振金）做的，產自黑豹的國家瓦干達。亞德曼合金是金鋼狼的爪子，烏魯金屬是雷神之鎚的材料。",
+    "tip": "黑豹的國家盛產這種金屬"
+   },
+   "fun": {
+    "question": "漫威電影裡，美國隊長的圓盾是用哪一種金屬做的？",
+    "wrong": [
+     "亞德曼合金",
+     "烏魯金屬",
+     "金鈦合金",
+     "鈀金",
+     "強化鋼",
+     "鎢鋼"
+    ],
+    "note": "電影裡的盾牌是汎合金（又譯振金）做的，產自黑豹的國家瓦干達。亞德曼合金是金鋼狼的爪子，烏魯金屬是雷神之鎚的材料。",
+    "tip": "黑豹的國家盛產這種金屬"
+   },
+   "fix": "原本：答案「振金」、錯誤選項「艾德曼合金」｜問題：兩個都是中國大陸譯名，台灣作「汎合金」「亞德曼合金」｜請老大決定：改成汎合金（振金列為可接受答案）或保留振金",
+   "stage": [
+    "fix"
+   ],
+   "src": [
+    {
+     "name": "Wikipedia〈Captain America's shield〉",
+     "url": "https://en.wikipedia.org/wiki/Captain_America%27s_shield",
+     "sum": "已開原文：電影版圓盾由 Vibranium 製成"
+    },
+    {
+     "name": "中文維基〈振金〉（台灣顯示）",
+     "url": "https://zh.wikipedia.org/zh-tw/振金",
+     "sum": "已開原文：台灣用字轉換後顯示為「汎合金」"
+    },
+    {
+     "name": "中文維基 美國漫畫譯名轉換表",
+     "url": "https://zh.wikipedia.org/wiki/Module:CGroup/美国漫画",
+     "sum": "已開原文：台灣譯名汎合金、亞德曼合金"
+    }
+   ],
+   "srcNote": "英文維基寫盾牌是 Vibranium，台灣譯名轉換表作汎合金。"
+  },
+  {
+   "id": "anime-045",
+   "no": "anime-045",
+   "type": "選擇題",
+   "level": "進階",
+   "single": true,
+   "answer": "還他夾著襪子的日記",
+   "accept": "還日記;把襪子夾在日記裡還他",
+   "st": {
+    "question": "《消失的密室》結尾，哈利對魯休思做了什麼，讓他氣到拔魔杖？",
+    "wrong": [
+     "當著他的面燒掉日記",
+     "用咒語打飛他的魔杖",
+     "搶走他的蛇頭手杖",
+     "送多比葛來分多圍巾",
+     "撕掉多比的工作契約",
+     "在走廊大喊他是食死人"
+    ],
+    "note": "哈利把襪子夾進日記還給魯休思，魯休思隨手塞給多比，多比就自由了。痛失僕人的魯休思當場拔魔杖，被多比擋下。",
+    "tip": "家庭小精靈最想收到的禮物"
+   },
+   "fun": {
+    "question": "《消失的密室》結尾，哈利對魯休思做了什麼，讓他氣到拔魔杖？",
+    "wrong": [
+     "當著他的面燒掉日記",
+     "用咒語打飛他的魔杖",
+     "搶走他的蛇頭手杖",
+     "送多比葛來分多圍巾",
+     "撕掉多比的工作契約",
+     "在走廊大喊他是食死人"
+    ],
+    "note": "哈利把襪子夾進日記還給魯休思，魯休思隨手塞給多比，多比就自由了。痛失僕人的魯休思當場拔魔杖，被多比擋下。",
+    "tip": "家庭小精靈最想收到的禮物"
+   },
+   "fix": "原本：錯誤選項「送多比格蘭分多圍巾」｜問題：Gryffindor 皇冠版譯作「葛來分多」，改成「送多比葛來分多圍巾」，其他不變",
+   "stage": [
+    "fix"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈List of Harry Potter characters〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Harry_Potter_characters",
+     "sum": "已開原文：哈利用襪子設計讓魯休思放走多比"
+    },
+    {
+     "name": "中文維基 哈利波特譯名轉換表",
+     "url": "https://zh.wikipedia.org/wiki/Module:CGroup/HarryPotter",
+     "sum": "已開原文：台灣皇冠譯名 Gryffindor 作葛來分多"
+    }
+   ],
+   "srcNote": "譯名轉換表的台灣皇冠譯名是葛來分多；劇情依英文維基。"
+  },
+  {
+   "id": "anime-023",
+   "no": "anime-023",
+   "type": "選擇題",
+   "level": "普通",
+   "single": true,
+   "answer": "湯姆·瑞斗的日記",
+   "accept": "瑞斗的日記;日記",
+   "st": {
+    "question": "《哈利波特》裡，哈利親手摧毀的第一個分靈體是什麼？",
+    "wrong": [
+     "史萊哲林的小金匣",
+     "赫夫帕夫的金杯",
+     "雷文克勞的冠冕",
+     "剛特家的戒指",
+     "娜吉妮",
+     "哈利體內的靈魂碎片"
+    ],
+    "note": "《消失的密室》裡，哈利在密室用蛇妖的毒牙刺穿瑞斗的日記。當時大家還不知道它是分靈體，到《混血王子的背叛》才由鄧不利多點破。",
+    "tip": "二年級在密室裡"
+   },
+   "fun": {
+    "question": "《哈利波特》裡，哈利親手摧毀的第一個分靈體是什麼？",
+    "wrong": [
+     "史萊哲林的小金匣",
+     "赫夫帕夫的金杯",
+     "雷文克勞的冠冕",
+     "剛特家的戒指",
+     "娜吉妮",
+     "哈利體內的靈魂碎片"
+    ],
+    "note": "《消失的密室》裡，哈利在密室用蛇妖的毒牙刺穿瑞斗的日記。當時大家還不知道它是分靈體，到《混血王子的背叛》才由鄧不利多點破。",
+    "tip": "二年級在密室裡"
+   },
+   "fix": "原本：錯誤選項「娜吉尼」｜問題：皇冠版譯名是「娜吉妮」，只改這個選項，其他不變",
+   "stage": [
+    "fix"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Magical objects in Harry Potter〉",
+     "url": "https://en.wikipedia.org/wiki/Magical_objects_in_Harry_Potter",
+     "sum": "已開原文：日記是第一個被摧毀的分靈體"
+    },
+    {
+     "name": "中文維基 哈利波特譯名轉換表",
+     "url": "https://zh.wikipedia.org/wiki/Module:CGroup/HarryPotter",
+     "sum": "已開原文：台灣皇冠譯名 Nagini 作娜吉妮"
+    }
+   ],
+   "srcNote": "英文維基寫日記最先被毀；譯名依台灣皇冠版。"
+  },
+  {
+   "id": "pic-024",
+   "no": "pic-024",
+   "type": "圖片素材卡",
+   "level": "普通",
+   "single": true,
+   "answer": "安妮亞・佛傑",
+   "accept": "安妮亞;阿尼亞;阿尼亞・佛傑",
+   "st": {
+    "question": "要改的欄位：people、regions 人物名稱、tags、字幕區",
+    "wrong": [],
+    "note": "人物名稱改成「安妮亞・佛傑」（說明：有讀心能力的小女孩，佛傑家的「女兒」，也接受：阿尼亞）；regions 人物名稱同步改；標籤 #阿尼亞 改 #安妮亞。理由：台灣東立漫畫、木棉花動畫譯名是安妮亞，阿尼亞是中國大陸譯名。圖上字幕也寫阿尼亞，字幕區改 hide: \"blur\"（公布也不露出），或請修圖狂改圖上文字。",
+    "tip": ""
+   },
+   "fun": {
+    "question": "要改的欄位：people、regions 人物名稱、tags、字幕區",
+    "wrong": [],
+    "note": "人物名稱改成「安妮亞・佛傑」（說明：有讀心能力的小女孩，佛傑家的「女兒」，也接受：阿尼亞）；regions 人物名稱同步改；標籤 #阿尼亞 改 #安妮亞。理由：台灣東立漫畫、木棉花動畫譯名是安妮亞，阿尼亞是中國大陸譯名。圖上字幕也寫阿尼亞，字幕區改 hide: \"blur\"（公布也不露出），或請修圖狂改圖上文字。",
+    "tip": ""
+   },
+   "fix": "原本：阿尼亞・佛傑（圖上字幕也是）｜問題：中國大陸譯名，台灣官方譯名是安妮亞・佛傑，公布答案會顯示非台灣譯名",
+   "stage": [
+    "fix"
+   ],
+   "src": [
+    {
+     "name": "維基百科《SPY×FAMILY》",
+     "url": "https://zh.wikipedia.org/wiki/SPY%C3%97FAMILY",
+     "sum": "已開原文：台灣譯名安妮亞·佛傑（東立、木棉花）"
+    }
+   ],
+   "srcNote": "中文維基台灣譯名欄寫安妮亞·佛傑。"
+  },
+  {
+   "id": "pic-026",
+   "no": "pic-026",
+   "type": "圖片素材卡",
+   "level": "普通",
+   "single": true,
+   "answer": "賓什莫克・香吉士",
+   "accept": "香吉士;山治;文斯莫克・山治",
+   "st": {
+    "question": "要改的欄位：people、regions 人物名稱、tags、字幕區",
+    "wrong": [],
+    "note": "人物名稱改成「賓什莫克・香吉士」（說明：草帽海賊團的廚師，港譯「山治」，也接受：香吉士、山治）；regions 人物名稱同步改；標籤 #山治 改 #香吉士。理由：台灣東立譯名是賓什莫克・香吉士，文斯莫克・山治是港澳譯名，台灣玩家多半回答香吉士。圖上字幕也寫山治，字幕區改 hide: \"blur\"，或請修圖狂改圖上文字。",
+    "tip": ""
+   },
+   "fun": {
+    "question": "要改的欄位：people、regions 人物名稱、tags、字幕區",
+    "wrong": [],
+    "note": "人物名稱改成「賓什莫克・香吉士」（說明：草帽海賊團的廚師，港譯「山治」，也接受：香吉士、山治）；regions 人物名稱同步改；標籤 #山治 改 #香吉士。理由：台灣東立譯名是賓什莫克・香吉士，文斯莫克・山治是港澳譯名，台灣玩家多半回答香吉士。圖上字幕也寫山治，字幕區改 hide: \"blur\"，或請修圖狂改圖上文字。",
+    "tip": ""
+   },
+   "fix": "原本：文斯莫克・山治（圖上字幕也是）｜問題：港澳譯名，台灣東立譯名是賓什莫克・香吉士，公布答案會顯示非台灣譯名",
+   "stage": [
+    "fix"
+   ],
+   "src": [
+    {
+     "name": "維基百科〈山治〉",
+     "url": "https://zh.wikipedia.org/wiki/%E5%B1%B1%E6%B2%BB",
+     "sum": "已開原文：台灣東立譯名賓什莫克·香吉士，港澳譯文斯莫克·山治"
+    }
+   ],
+   "srcNote": "中文維基〈山治〉列台灣東立譯名為賓什莫克·香吉士。"
+  },
+  {
+   "id": "ksong-s59",
+   "no": "ksong-s59",
+   "type": "歌曲資料",
+   "level": "簡單",
+   "single": true,
+   "answer": "Mena Massoud & Naomi Scott〈A Whole New World〉",
+   "accept": "A Whole New World;阿拉丁",
+   "st": {
+    "question": "要改的欄位：answer、tags（songs.json 與 ksong-347、348）",
+    "wrong": [],
+    "note": "答案改「Mena Massoud & Naomi Scott〈A Whole New World〉（《阿拉丁》）」；標籤改 #2010年代 #主題曲 #英文 #MenaMassoud #NaomiScott #阿拉丁（新標籤加進 tags.json 人物）；note 改「前奏／副歌・《阿拉丁》（2019 真人版）主題曲」。理由：音檔中繼資料是 2019 真人版 Mena Massoud、Naomi Scott 演唱，長度 2:55，不是 1992 年 Peabo Bryson & Regina Belle 版。",
+    "tip": ""
+   },
+   "fun": {
+    "question": "要改的欄位：answer、tags（songs.json 與 ksong-347、348）",
+    "wrong": [],
+    "note": "答案改「Mena Massoud & Naomi Scott〈A Whole New World〉（《阿拉丁》）」；標籤改 #2010年代 #主題曲 #英文 #MenaMassoud #NaomiScott #阿拉丁（新標籤加進 tags.json 人物）；note 改「前奏／副歌・《阿拉丁》（2019 真人版）主題曲」。理由：音檔中繼資料是 2019 真人版 Mena Massoud、Naomi Scott 演唱，長度 2:55，不是 1992 年 Peabo Bryson & Regina Belle 版。",
+    "tip": ""
+   },
+   "fix": "原本：Peabo Bryson & Regina Belle〈A Whole New World〉、#90年代｜問題：音檔其實是 2019 真人版，歌手與年代都錯｜請老大決定：改答案成 2019 版，或另給 1992 年 Peabo Bryson & Regina Belle 版音檔重剪（答案維持原樣）",
+   "stage": [
+    "fix"
+   ],
+   "src": [
+    {
+     "name": "Wikipedia〈A Whole New World〉",
+     "url": "https://en.wikipedia.org/wiki/A_Whole_New_World",
+     "sum": "已開原文：2019 真人版由 Massoud、Scott 合唱"
+    }
+   ],
+   "srcNote": "維基列出 2019 版演唱者，原始檔中繼資料也寫這兩位。"
+  },
+  {
+   "id": "ksong-s23",
+   "no": "ksong-s23",
+   "type": "歌曲資料",
+   "level": "簡單",
+   "single": true,
+   "answer": "元若藍、吳忠明〈心願便利貼〉",
+   "accept": "心願便利貼;命中注定我愛你",
+   "st": {
+    "question": "要改的欄位：answer、tags（songs.json 與 ksong-151～157）",
+    "wrong": [],
+    "note": "答案改「元若藍、吳忠明〈心願便利貼〉（《命中注定我愛你》）」；標籤加 #吳忠明（新標籤加進 tags.json 人物）；ksong-151、153、156 答案同步改，152、155、157 只改 note 開頭。若試聽只有男聲：改「吳忠明〈心願便利貼〉」或換 2008 原聲帶合唱版音檔。理由：這首是元若藍與吳忠明合唱的片尾曲，原始檔中繼資料是吳忠明 2011《Dr.Q》收錄版。合唱會讓猜歌手題改成猜歌名。",
+    "tip": ""
+   },
+   "fun": {
+    "question": "要改的欄位：answer、tags（songs.json 與 ksong-151～157）",
+    "wrong": [],
+    "note": "答案改「元若藍、吳忠明〈心願便利貼〉（《命中注定我愛你》）」；標籤加 #吳忠明（新標籤加進 tags.json 人物）；ksong-151、153、156 答案同步改，152、155、157 只改 note 開頭。若試聽只有男聲：改「吳忠明〈心願便利貼〉」或換 2008 原聲帶合唱版音檔。理由：這首是元若藍與吳忠明合唱的片尾曲，原始檔中繼資料是吳忠明 2011《Dr.Q》收錄版。合唱會讓猜歌手題改成猜歌名。",
+    "tip": ""
+   },
+   "fix": "原本：元若藍〈心願便利貼〉｜問題：這首是元若藍與吳忠明合唱，音檔還可能是吳忠明獨唱版｜請老大決定：試聽確認有沒有元若藍的聲音（有＝合唱版答案；只有男聲＝吳忠明獨唱或換音檔）",
+   "stage": [
+    "fix"
+   ],
+   "src": [
+    {
+     "name": "維基百科〈吳忠明〉",
+     "url": "https://zh.wikipedia.org/wiki/%E5%90%B3%E5%BF%A0%E6%98%8E",
+     "sum": "已開原文：與元若藍合唱片尾曲，2011《Dr.Q》收錄"
+    },
+    {
+     "name": "維基百科〈命中注定我愛你〉",
+     "url": "https://zh.wikipedia.org/wiki/%E5%91%BD%E4%B8%AD%E6%B3%A8%E5%AE%9A%E6%88%91%E6%84%9B%E4%BD%A0_%28%E5%8F%B0%E7%81%A3%E9%9B%BB%E8%A6%96%E5%8A%87%29",
+     "sum": "已開原文：片尾曲是〈心願便利貼〉"
+    }
+   ],
+   "srcNote": "維基寫〈心願便利貼〉為元若藍、吳忠明合唱的片尾曲。"
   }
  ]
 }
