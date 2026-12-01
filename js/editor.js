@@ -563,6 +563,7 @@
     Object.keys(a).forEach((k) => { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) d[k] = a[k]; });
     const NULLABLE = ['tips', 'shows', 'answerTextBox', 'effects', 'focusBox', 'workEffect', 'personEffect'];
     Object.keys(b).forEach((k) => { if (!(k in a) && k !== 'newTags') d[k] = Array.isArray(b[k]) && !NULLABLE.includes(k) ? [] : null; });
+    if (d.quote && b.quote && b.quote.blanks && !d.quote.blanks) d.quote = Object.assign({}, d.quote, { blanks: null }); // 清空指定空格＝刪除
     return d;
   }
   // 有改動時呼叫：比較原始值，更新草稿、清單與暫存提示
@@ -843,7 +844,9 @@
       if ('quote' in o || 'work' in o) {
         const qt = st.quote || {}, c = chg('quote');
         L.push(`<label class="col"><span>台詞（猜台詞的答案）</span><textarea data-qt="text" rows="2" class="${c}" placeholder="照畫面字幕寫">${esc(qt.text || '')}</textarea></label>
-          <div class="two"><label class="col"><span>前一句</span><textarea data-qt="before" rows="2" class="${c}">${esc(qt.before || '')}</textarea></label><label class="col"><span>後一句</span><textarea data-qt="after" rows="2" class="${c}">${esc(qt.after || '')}</textarea></label></div>`);
+          <div class="two"><label class="col"><span>前一句</span><textarea data-qt="before" rows="2" class="${c}">${esc(qt.before || '')}</textarea></label><label class="col"><span>後一句</span><textarea data-qt="after" rows="2" class="${c}">${esc(qt.after || '')}</textarea></label></div>
+          <label class="col"><span>指定空格 <button type="button" class="small" id="qt-fill">從台詞帶入</button></span><textarea data-qt="blanks" rows="2" class="${c}" placeholder="用［ ］框出要挖空的字，留空＝照舊整句／隨機">${esc(qt.blanks || '')}</textarea></label>
+          <p class="hint" id="qt-bl"></p>`);
       }
       if ('move' in o) L.push(inp('move', '招式名稱', ''));
       if ('item' in o) L.push(inp('item', '物品名稱', ''));
@@ -861,7 +864,25 @@
       else st[k] = n.value;
       ED.changed(); mark(n, true);
     }));
-    ef.querySelectorAll('[data-qt]').forEach((n) => n.addEventListener('input', () => { st.quote = Object.assign({}, st.quote || {}, { [n.dataset.qt]: n.value }); ED.changed(); mark(n, true); }));
+    // 指定空格：半形 [ ] 自動換成全形［ ］；下方提示空格數，框外文字和台詞不同時提醒
+    const blInfo = () => {
+      const h = $('#qt-bl', ef), q = st.quote || {}, v = q.blanks || ''; if (!h) return;
+      const n = (v.match(/［[^］]+］/g) || []).length, plain = v.replace(/［|］/g, '');
+      h.textContent = !v.trim() ? '沒有指定空格：照舊（整句作答或隨機挖空）。' : !n ? '⚠ 還沒有框字，用［ ］框出要挖空的字。'
+        : `共 ${n} 個空格。` + (q.text && plain.trim() !== String(q.text).trim() ? '⚠ 去掉［ ］後和上面的台詞不一樣，畫面會照這裡的文字顯示。' : '');
+    };
+    ef.querySelectorAll('[data-qt]').forEach((n) => n.addEventListener('input', () => {
+      if (n.dataset.qt === 'blanks' && /[\[\]]/.test(n.value)) { const p = n.selectionStart; n.value = n.value.replace(/\[/g, '［').replace(/\]/g, '］'); n.setSelectionRange(p, p); }
+      st.quote = Object.assign({}, st.quote || {}, { [n.dataset.qt]: n.value }); ED.changed(); mark(n, true); blInfo();
+    }));
+    const qf = $('#qt-fill', ef);
+    if (qf) qf.onclick = (e) => {
+      e.preventDefault();
+      const ta = $('[data-qt="blanks"]', ef), t = (st.quote || {}).text || ''; if (!ta || !t) return ED.toast('上面還沒有台詞');
+      if (ta.value.trim() && !confirm('要用上面的台詞取代現在的指定空格嗎？')) return;
+      ta.value = t; ta.dispatchEvent(new Event('input')); ta.focus();
+    };
+    blInfo();
     const ps = () => (st.people = st.people || []);
     ef.querySelectorAll('[data-pn]').forEach((n) => {
       n.addEventListener('input', () => { ps()[+n.dataset.pn].name = n.value; ED.changed(); });
@@ -1130,6 +1151,11 @@
         return JSON.stringify(o);
       }
       const o = Object.assign({ id: it.id }, d);
+      if (o.quote && typeof o.quote === 'object' && it.orig.quote) { // 台詞只貼回改過的欄位（其他欄位保留），刪掉的寫 null
+        const q0 = it.orig.quote, q = {};
+        Object.keys(Object.assign({}, q0, o.quote)).forEach((f) => { const v = f in o.quote ? o.quote[f] : null; if (JSON.stringify(v) !== JSON.stringify(q0[f] == null ? null : q0[f])) q[f] = v; });
+        if (Object.keys(q).length) o.quote = q; else delete o.quote;
+      }
       if (d.review) { // 審核結果：採用的欄位放 fill，不採用的放 reject（標籤已經算在 tags 裡）
         const fill = {}, reject = [];
         Object.keys(d.review).forEach((p) => { const r = d.review[p]; if (r.ok && !p.startsWith('tags:')) fill[p] = r.v; else if (!r.ok) reject.push(p); });
