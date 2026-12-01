@@ -1,6 +1,6 @@
 /* CHILL 益智問答：主持人畫面（雙螢幕的筆電，或連線程式的手機）
    「卡片＝按鈕」：每個畫面只放主持人當下要按的卡片，不顯示題目（主持人看投影）。
-   題目頁：最上方答案卡（公布前按＝公布答案；公布後同一張卡變成「下一題 →」）→ 組別卡（每列 2 張；點整張卡＝加分，「−」小按鈕＝扣分）
+   題目頁：最上方答案卡（公布前按＝公布答案；公布後同一張卡變成「下一題 →」；長高吃掉剩下的空間，字依卡片大小自動放大縮小）→ 組別卡（每列 2 張；點整張卡＝加分，「−」小按鈕＝扣分）
    → 最下面功能圖示列（💡 提示、▶ 下一步、🎵 題目播放／停止、🎞 素材、🎵 背景音樂＋大／小、↶ 復原），只放現在能用的。
    其他畫面：主要大按鈕在最上面。倒數照投影自動進行，控制收在「☰ 更多」。手機 390×844 題目頁不用捲動；寬螢幕（筆電）左右兩欄。 */
 (function () {
@@ -23,8 +23,40 @@
   function toast(msg) {
     let el = $('#toast');
     if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-    el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+    el.textContent = msg; el.hidden = false; placeToast(); clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
   }
+  // 題目頁：放在組別卡與圖示列之間的提示訊息區（.lane）正中間，不蓋住答案卡；其他畫面照 CSS 放在下方
+  function placeToast() {
+    const el = $('#toast'); if (!el || el.hidden) return;
+    const lane = $('#lane'), r = lane.getClientRects().length ? lane.getBoundingClientRect() : null;
+    if (r && r.top < innerHeight && r.bottom > 0) { el.style.top = Math.round(r.top + r.height / 2) + 'px'; el.style.bottom = 'auto'; el.style.transform = 'translate(-50%, -50%)'; }
+    else { el.style.top = el.style.bottom = el.style.transform = ''; }
+  }
+
+  // 主要卡片的大字：依卡片大小放到最大，放不下就縮小（不溢出、英文單字不從中間斷開）
+  function fitText() {
+    document.querySelectorAll('#foot .card').forEach((c) => {
+      const t = c.querySelector('.a-text, .a-next, :scope > b'); if (!t) return;
+      const key = c.clientWidth + 'x' + c.clientHeight; if (c._fit === key) return;   // 卡片內容與大小沒變就不重算
+      const ans = c.classList.contains('ans');
+      t.style.fontSize = '';
+      const base = parseFloat(getComputedStyle(t).fontSize);
+      const h = c.clientHeight, tall = h >= (ans ? 170 : 130);
+      c.classList.toggle('tall', tall);
+      if (!tall) { c._fit = key; return; }   // 卡片沒長高（組別多、畫面矮）：維持原本大小
+      const max = Math.max(base, Math.min(ans ? 76 : 44, Math.round(h * (ans ? 0.2 : 0.16))));
+      const words = (t.textContent.match(/[A-Za-z0-9'’\-]+/g) || []);
+      for (let f = max; f >= 16; f -= 2) {
+        t.style.fontSize = f + 'px';
+        const lines = Math.round(t.offsetHeight / (f * 1.18));
+        const wide = t.scrollWidth > t.clientWidth + 1;   // 很長的英文單字超出卡片寬
+        if (!wide && c.scrollHeight <= c.clientHeight + 1 && (lines <= 2 || f <= base || !words.length && lines <= 3)) break;
+      }
+      c._fit = c.clientWidth + 'x' + c.clientHeight;
+    });
+  }
+  addEventListener('resize', () => { fitText(); placeToast(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { document.querySelectorAll('#foot .card').forEach((c) => { c._fit = ''; }); fitText(); });
 
   // 只有內容真的變了才重畫（避免手指按下去的瞬間卡片被換掉，按了沒反應）
   const setHTML = (el, html) => { if (el._html !== html) { el._html = html; el.innerHTML = html; return true; } return false; };
@@ -50,6 +82,7 @@
     document.body.dataset.screen = S.screen;
     document.body.classList.toggle('ans-top', !!q);   // 題目頁：答案卡排最上面
     renderView(); renderFoot(); renderTeams(); renderDisp();
+    fitText(); placeToast();
     const view = S.screen + (q ? q.no : '');
     if (view !== lastView) { lastView = view; $('#view').scrollTop = 0; window.scrollTo(0, 0); }
   }
