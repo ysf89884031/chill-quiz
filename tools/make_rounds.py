@@ -3,7 +3,7 @@ bank.json 是從 index.html 匯出的展開後題目（id、play、level、tags�
 import json, random, sys
 d = json.load(open(sys.argv[1]))
 # 老大 2026-12-01：不出是非題（遊戲效果不佳），題組一律排除 truefalse
-d = {k: [q for q in v if q.get('type') != 'truefalse'] for k, v in d.items()}
+d = {k: [q for q in v if q.get('type') != 'truefalse' and not q.get('set')] for k, v in d.items()}  # 素材題組／系列專題另外排
 random.seed(20261206)
 lv = lambda q: q.get('level', 1)
 def order(qs):
