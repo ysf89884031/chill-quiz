@@ -145,9 +145,30 @@
     } else t = `答對 +${+sc.fixed || 1}`;
     return t + (+sc.penalty > 0 ? `，答錯扣 ${+sc.penalty}` : '');
   };
+  /* ---------- 素材題組：同一組（set）的題目共用一段素材（第 1 題的 material），固定照 setIndex 順序連著出 ---------- */
+  Q.SET_BONUS = 2;   // 全對獎勵（主持人判定，按數字鍵加）
+  Q.setMaterial = (q) => {
+    if (!q || !q.set) return null;
+    if (q.material) return q.material;
+    for (const k in Q.bank) { if (k.startsWith('topic:')) continue; const f = Q.bank[k].find((x) => x.set === q.set && x.material); if (f) return f.material; }
+    return null;
+  };
+  Q.matKind = (m) => (!m ? '' : m.video ? 'video' : m.audio ? 'audio' : m.image ? 'image' : m.text ? 'text' : '');
+  // 同組的題目收成一塊（放在第一次出現的位置），塊內照 setIndex 排
+  Q.orderSets = (ids) => {
+    const out = [], done = new Set();
+    ids.forEach((id) => {
+      if (done.has(id)) return;
+      const q = Q.findQ(id);
+      if (!q || !q.set) { out.push(id); done.add(id); return; }
+      const same = ids.filter((x) => { const y = Q.findQ(x); return y && y.set === q.set; });
+      same.map(Q.findQ).sort((a, b) => (+a.setIndex || 99) - (+b.setIndex || 99)).forEach((y) => { out.push(y.id); done.add(y.id); });
+    });
+    return out;
+  };
   Q.roundSet = (r) => {
     const theme = Q.roundTheme(r); if (!theme) return null;
-    const set = Q.setFromIds(theme, Q.roundQs(r).map((q) => q.id));
+    const set = Q.setFromIds(theme, Q.orderSets(Q.roundQs(r).map((q) => q.id)));
     set.round = { key: r.key, name: r.name, desc: r.desc || '', mode: r.mode || '', modeText: r.modeText || '', scoring: r.scoring || { fixed: 1 }, music: !!r.music, family: r.family || r.key, demo: !!r.demo };
     return set;
   };
@@ -219,7 +240,7 @@
     seed = seed || Math.floor(1000 + Math.random() * 9000);
     const r = Q.rng(seed);
     const used = cfg.excludeUsed ? Q.getUsed() : {};
-    const all = Q.active(themeKey);
+    const all = Q.active(themeKey).filter((q) => !q.set);   // 素材題組要整組出，只放在活動題組（rounds.json），不參加隨機抽題
     const groupOf = (q) => q.group || q.id;
     // 一般關卡：同一張素材卡／同一首歌只出一題；專題：來源較少，每個來源平均分配最多幾題
     const ng = new Set(all.map(groupOf)).size;
@@ -266,7 +287,7 @@
     const cur = Q.findQ(set.ids[idx]);
     const used = Q.effective(set.theme).set.excludeUsed ? Q.getUsed() : {};
     const usedGroups = new Set(set.ids.filter((x) => x !== cur.id).map((x) => { const qq = Q.findQ(x); return (qq && qq.group) || x; }));
-    const pool = Q.active(set.theme).filter((q) => !set.ids.includes(q.id) && !usedGroups.has(q.group || q.id));
+    const pool = Q.active(set.theme).filter((q) => !q.set && !set.ids.includes(q.id) && !usedGroups.has(q.group || q.id));
     const sameFresh = pool.filter((q) => q.level === cur.level && !used[q.id]);
     const cand = sameFresh.length ? sameFresh : pool.filter((q) => q.level === cur.level).length ? pool.filter((q) => q.level === cur.level) : pool;
     if (!cand.length) return false;

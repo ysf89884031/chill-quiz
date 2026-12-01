@@ -19,7 +19,12 @@ QUIZ.addQuestions("sample", /*BANK*/[
   {"id": "sample-016", "type": "open", "level": 2, "domain": "影視動漫", "play": "看片猜作品", "tags": ["#火影忍者"], "question": {"video": "samples/media/h-naruto.mp4", "start": 0, "end": 4, "text": "這是什麼招式？"}, "answer": {"video": "samples/media/h-naruto.mp4", "start": 4, "end": 7, "text": "千年殺"}, "note": "火影忍者"},
   {"id": "sample-017", "type": "truefalse", "level": 1, "domain": "科學自然", "play": "是非快問", "tags": ["#食物"], "question": "洋芋片袋裡充滿的是氮氣。", "answer": true, "note": "氮氣不會讓油脂氧化，還能保護洋芋片不被壓碎"},
   {"id": "sample-018", "type": "truefalse", "level": 2, "domain": "科學自然", "play": "是非快問", "tags": ["#科學迷思"], "question": "馬桶沖水的螺旋方向，是由地球自轉決定的。", "answer": false, "note": "其實是由馬桶出水口的設計決定"},
-  {"id": "sample-019", "type": "open", "template": "J", "level": 1, "domain": "音樂運動", "play": "歌詞填空", "tags": ["#童謠"], "question": {"audio": "samples/media/g-twinkle.mp3", "start": 0, "end": 6.7, "text": "空格裡唱的是什麼？"}, "lyrics": "一閃一閃亮晶晶\n滿天都是［小星星］", "pause": 4.9, "answer": "小星星", "note": "〈小星星〉"}
+  {"id": "sample-019", "type": "open", "template": "J", "level": 1, "domain": "音樂運動", "play": "歌詞填空", "tags": ["#童謠"], "question": {"audio": "samples/media/g-twinkle.mp3", "start": 0, "end": 6.7, "text": "空格裡唱的是什麼？"}, "lyrics": "一閃一閃亮晶晶\n滿天都是［小星星］", "pause": 4.9, "answer": "小星星", "note": "〈小星星〉"},
+  {"id": "sample-020", "set": "sample-set", "setIndex": 1, "material": {"audio": "samples/media/g-twinkle.mp3", "start": 0, "end": 6.7, "caption": "一段熟悉的旋律"}, "type": "open", "level": 1, "domain": "音樂運動", "play": "猜歌名", "tags": ["#童謠"], "question": "剛剛那段旋律是哪一首兒歌？", "answer": "小星星", "tip": "晚上抬頭看得到"},
+  {"id": "sample-021", "set": "sample-set", "setIndex": 2, "type": "choice", "level": 2, "domain": "音樂運動", "play": "知識問答", "tags": ["#童謠"], "question": "這段旋律最早來自哪一國的民謠？", "answer": "法國", "wrong": ["德國", "英國", "義大利"], "note": "法國民謠〈媽媽，我要告訴你〉"},
+  {"id": "sample-022", "set": "sample-set", "setIndex": 3, "type": "truefalse", "level": 2, "domain": "音樂運動", "play": "是非快問", "tags": ["#童謠"], "question": "莫札特曾用這段旋律寫過一組鋼琴變奏曲。", "answer": true, "note": "〈小星星變奏曲〉K.265"},
+  {"id": "sample-023", "set": "sample-set", "setIndex": 4, "type": "fill", "level": 1, "domain": "音樂運動", "play": "歌詞填空", "tags": ["#童謠"], "title": "〈小星星〉", "question": "一閃一閃{亮晶晶}\n滿天都是小星星"},
+  {"id": "sample-024", "set": "sample-set", "setIndex": 5, "type": "choice", "level": 3, "domain": "音樂運動", "play": "知識問答", "tags": ["#童謠"], "question": "下列哪一首歌，和這首用的是同一段旋律？", "answer": "ABC 字母歌", "wrong": ["生日快樂", "兩隻老虎", "倫敦鐵橋垮下來"], "note": "英文的〈ABC 字母歌〉也是這段旋律"}
 ]/*END*/);
 
 QUIZ.GALLERY_LIST = [
@@ -31,5 +36,6 @@ QUIZ.GALLERY_LIST = [
   { tpl: 'F', name: '歌詞填空', desc: '公布時空格逐字補上（K哥之王）', ids: ['sample-013', 'sample-014'] },
   { tpl: 'G', name: '聽音猜題', desc: '播放聲音片段，公布歌名或答案', ids: ['sample-015'] },
   { tpl: 'H', name: '影片題', desc: '播放片段後暫停出題，公布時接著播答案片段', ids: ['sample-016'] },
-  { tpl: 'I', name: '是非題', desc: '大型 ○／✕，快問快答', ids: ['sample-017', 'sample-018'] }
+  { tpl: 'I', name: '是非題', desc: '大型 ○／✕，快問快答', ids: ['sample-017', 'sample-018'] },
+  { tpl: 'S', name: '素材題組', desc: '先播素材，同一個素材出 5 題（角落可重播），最後小結全對獎勵', ids: ['sample-020', 'sample-021', 'sample-022', 'sample-023', 'sample-024'] }
 ];

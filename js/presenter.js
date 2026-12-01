@@ -5,7 +5,7 @@
   const $ = (s) => document.querySelector(s);
   const esc = Q.esc, pad = Q.pad;
   let S = null, got = false, moreOpen = false;
-  const SCREEN = { title: '標題畫面', pick: '選擇題組', gap: '過場卡', teams: '分組', loading: '素材預載', menu: '關卡選單', intro: '題組片頭', q: '答題中', result: '本關結算', ranking: '最終排名', gallery: '版型展示' };
+  const SCREEN = { title: '標題畫面', pick: '選擇題組', gap: '過場卡', teams: '分組', loading: '素材預載', menu: '關卡選單', intro: '題組片頭', material: '素材', setend: '素材小結', q: '答題中', result: '本關結算', ranking: '最終排名', gallery: '版型展示' };
 
   let net = 'local';
   const netText = { online: '● 已連線', offline: '● 連線中斷，重新連線中…', local: '' };
@@ -37,10 +37,11 @@
     const sb2 = $('#btn-sb2'); sb2.classList.toggle('on', !!S.scorebar); sb2.textContent = S.scorebar ? '計分板：開' : '計分板：關';
     renderMain(); renderTimer(); renderTeams(); renderDisp();
     const next = $('.nav .next');
-    next.textContent = S.q ? (S.q.revealed ? (S.q.no >= S.q.total ? '本關結算 →' : '下一題 →') : S.q.step + 1 >= S.q.reveal ? '公布答案 →' : '下一步 →')
+    next.textContent = S.q ? (S.q.revealed ? (S.q.set && S.q.set.last ? '素材小結 →' : S.q.no >= S.q.total ? '本關結算 →' : '下一題 →') : S.q.step + 1 >= S.q.reveal ? '公布答案 →' : '下一步 →')
       : S.screen === 'ranking' ? (S.rank.step >= S.rank.n ? '已全部揭曉' : '揭曉下一名 →')
       : S.screen === 'title' ? '開始 →' : S.screen === 'pick' ? (S.pickFrom === 'menu' ? '確定 →' : '開始分組 →')
       : S.screen === 'teams' ? '確定分組 →' : S.screen === 'intro' ? '開始第一題 →' : S.screen === 'gap' ? '進入題目 →'
+      : S.screen === 'material' ? '進入第 1 題 →' : S.screen === 'setend' ? (S.mat && S.mat.last ? '本關結算 →' : '下一題 →')
       : S.screen === 'result' ? '回到選單 →' : '下一步 →';
     next.disabled = S.screen === 'menu' || (S.screen === 'ranking' && S.rank.step >= S.rank.n);
     next.classList.toggle('reveal', !!(S.q && !S.q.revealed && S.q.step + 1 >= S.q.reveal));
@@ -59,6 +60,10 @@
 
   function viewQ() {
     const q = S.q, n = splitNote(q.note);
+    const st = q.set;
+    const setLine = st ? `<div class="set-line"><b>${esc(st.label)}｜第 ${st.no}／${st.n} 題</b>${st.caption ? `<span>${esc(st.caption)}</span>` : ''}
+        <div class="act-row"><button type="button" data-cmd="matReplay">${st.kind === 'video' || st.kind === 'audio' ? (st.open ? '↺ 從頭重播素材' : '▶ 重播素材') : '🔍 放大素材'}<span class="k"> (R)</span></button>${st.open ? '<button type="button" data-cmd="matClose">✕ 關閉素材</button>' : ''}</div>
+        ${st.last && q.revealed ? `<p class="set-tip">下一步顯示小結：${st.n} 題全對的組 +2 全對獎勵</p>` : ''}</div>` : '';
     const media = q.media ? `<div class="act-row media"><button type="button" data-cmd="replay">▶ ${q.media === 'video' ? '播放影片' : '播放音樂'}<span class="k">／重播 (L)</span></button><button type="button" data-cmd="stopMedia">■ 停止</button></div>` : '';
     const tip = q.revealed ? '' : `<div class="tip-row"><button type="button" data-cmd="tip" class="tip-btn"${q.tipLeft ? '' : ' disabled'}>💡 提示${q.tipLeft ? `（還有 ${q.tipLeft} 個）` : '（沒有了）'}</button>
         ${q.tipNext ? `<span class="tip-next">按下去會出現：<b>${esc(q.tipNext)}</b></span>` : ''}
@@ -69,13 +74,14 @@
         <span class="pill">Q${pad(q.no)} / ${pad(q.total)}</span>
         <span class="pub ${q.revealed ? 'done' : ''}">${q.revealed ? '✓ 投影已公布答案' : '投影尚未公布答案'}</span>
       </div>
+      ${setLine}
       ${q.mode ? `<div class="mode-line"><b>${esc(q.mode)}</b>${q.how ? `<span>${esc(q.how)}</span>` : ''}</div>` : ''}
       <h1 class="q-text">${esc(q.question)}</h1>
       <div class="answer"><small>正確答案</small><b>${esc(q.answer)}</b>
         ${n.accept ? `<p class="accept"><em>也接受</em>${esc(n.accept)}</p>` : ''}</div>
       <p class="status ${q.revealed ? 'done' : ''}">${q.revealed ? '✓ ' : '▸ '}${esc(q.status)}</p>
       ${media}
-      ${S.timer.on && !q.revealed ? `<div class="act-row timer"><b class="t-num" id="t-num">--</b><button type="button" data-cmd="timer" id="t-toggle">${S.timer.running ? '■ 結束倒數' : S.timer.done ? '▶ 再倒數' : '▶ 開始倒數'}<span class="k"> (T)</span></button><button type="button" data-cmd="timerRestart">↺ 重新<span class="k"> (R)</span></button></div>` : ''}
+      ${S.timer.on && !q.revealed ? `<div class="act-row timer"><b class="t-num" id="t-num">--</b><button type="button" data-cmd="timer" id="t-toggle">${S.timer.running ? '■ 結束倒數' : S.timer.done ? '▶ 再倒數' : '▶ 開始倒數'}<span class="k"> (T)</span></button><button type="button" data-cmd="timerRestart">↺ 重新${st ? '' : '<span class="k"> (R)</span>'}</button></div>` : ''}
       ${tip}
       ${q.options.length ? `<ol class="opts">${q.options.map((o) => `<li class="${o.right ? 'right' : ''}"><b>${o.key}</b>${esc(o.text)}</li>`).join('')}</ol>` : ''}
       ${n.explain ? `<div class="explain"><small>解析（公布時投影會顯示）</small><p>${esc(n.explain)}</p></div>` : ''}
@@ -132,6 +138,13 @@
     if (S.screen === 'gap' && S.gap) {
       const g = S.gap;
       h = `<p class="hint">過場卡（投影畫面顯示中）</p><div class="gap-card"><small>接下來 ${g.n} 題（第 ${g.from}${g.n > 1 ? `～${g.from + g.n - 1}` : ''} 題）</small><b>${esc(g.name)}</b>${g.how ? `<span>${esc(g.how)}</span>` : ''}</div>${upnext()}<p class="hint">按「進入題目」開始。</p>`;
+    } else if (S.screen === 'material' && S.mat) {
+      const m = S.mat, av = m.kind === 'video' || m.kind === 'audio';
+      h = `<p class="hint">素材畫面（投影${av ? '正在播放' : '顯示中'}）</p><div class="gap-card set-card"><small>素材題組｜共 ${m.n} 題</small><b>${esc(m.label)}</b>${m.caption ? `<span>${esc(m.caption)}</span>` : ''}</div>
+        ${av ? '<div class="act-row"><button type="button" data-cmd="matReplay">↺ 重播素材<span class="k"> (R)</span></button></div>' : ''}${upnext('第 1 題')}<p class="hint">看完按「進入第 1 題」。答題時可以隨時重播素材。</p>`;
+    } else if (S.screen === 'setend' && S.mat) {
+      const m = S.mat;
+      h = `<h1 class="q-text">${esc(m.label)} 結束</h1><div class="gap-card set-card bonus"><small>全對獎勵</small><b>${m.n} 題全對的組 +${m.bonus}</b><span>請按下方全對組別的「＋」加獎勵（這個畫面每按一次 +${m.bonus}；按錯按「復原」）。</span></div>${upnext()}`;
     } else if (S.screen === 'intro' && S.round && S.round.demo) {
       h = `<p class="demo-note">示範題・不計分</p><h1 class="q-text">示範題：先熟悉答題方式</h1>${S.demoSteps ? `<ol class="demo-list">${S.demoSteps.map((n) => `<li>${esc(n)}</li>`).join('')}</ol>` : ''}${upnext('第一題')}<p class="hint">示範結束後會回到選單。</p>`;
     } else if (S.screen === 'intro') {
@@ -218,7 +231,7 @@
   /* ---------- 確認對話框（回選單、最終排名） ---------- */
   let cfAct = null;
   const ASK = {
-    menu: () => (['q', 'intro', 'gap'].includes(S && S.screen) ? { t: '回到選單？', p: S.round && S.round.demo ? '示範題不計分，之後可以在「其他題組」再看一次。' : '這一關已經加的分數會保留。', ok: '回到選單' } : null),
+    menu: () => (['q', 'intro', 'gap', 'material', 'setend'].includes(S && S.screen) ? { t: '回到選單？', p: S.round && S.round.demo ? '示範題不計分，之後可以在「其他題組」再看一次。' : '這一關已經加的分數會保留。', ok: '回到選單' } : null),
     ranking: () => ({ t: '進入最終排名？', p: '投影會切到最終排名，從最後一名開始揭曉。', ok: '進入最終排名' })
   };
   function ask(kind) {
@@ -266,7 +279,8 @@
     if (map[e.key]) { e.preventDefault(); return send(map[e.key]); }
     const key = e.key.toLowerCase();
     if (key === 'q') return ask('menu');
-    const k = { z: 'undo', s: 'scores', c: 'scorebar', t: 'timer', r: 'timerRestart', b: 'blackout', '.': 'blackout', i: 'tip', l: 'replay' }[key];
+    const matR = S && (S.screen === 'material' || (S.q && S.q.set));
+    const k = { z: 'undo', s: 'scores', c: 'scorebar', t: 'timer', r: matR ? 'matReplay' : 'timerRestart', b: 'blackout', '.': 'blackout', i: 'tip', l: 'replay' }[key];
     if (k) send(k);
   });
 })();

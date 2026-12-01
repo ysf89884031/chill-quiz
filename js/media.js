@@ -33,7 +33,7 @@
   };
   // 一題用到的所有媒體檔
   Q.qMedia = (q) => {
-    const list = [].concat(Q.blkMedia(q.question), Q.blkMedia(q.answer), q.image ? [q.image] : []);
+    const list = [].concat(Q.blkMedia(q.question), Q.blkMedia(q.answer), q.image ? [q.image] : [], q.material ? Q.blkMedia(q.material) : []);
     (q.wrong || []).forEach((w) => list.push(...Q.blkMedia(w)));
     return list;
   };

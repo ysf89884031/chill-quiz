@@ -55,15 +55,106 @@
     return { key: k, name, how };
   }
   // 第 i 題前面要不要放過場卡：活動題組（示範題除外）的第一題，或答題方式和上一題不同
+  // 素材題組整組視為一塊：組的前後一定放過場卡，組內不因答題方式不同而插過場卡
   function needsGap(i) {
     const r = round(); if (!r || r.demo || !G.set) return false;
     if (i === 0) return true;
-    return modeKey(Q.findQ(G.set.ids[i])) !== modeKey(Q.findQ(G.set.ids[i - 1]));
+    const a = Q.findQ(G.set.ids[i]), b = Q.findQ(G.set.ids[i - 1]);
+    if (setKey(a) || setKey(b)) return setKey(a) !== setKey(b);
+    return modeKey(a) !== modeKey(b);
   }
   function gapInfo(i) {
-    const ids = G.set.ids, k = modeKey(Q.findQ(ids[i]));
-    let n = 0; while (i + n < ids.length && modeKey(Q.findQ(ids[i + n])) === k) n++;
+    const ids = G.set.ids, sb = setBlock(i);
+    if (sb) return { key: 'set', set: true, name: '素材題組', how: `先看素材，${sb.n} 題都跟它有關；全對的組 +${Q.SET_BONUS}`, n: sb.n, from: i + 1, label: sb.label, caption: sb.mat.caption || '' };
+    const k = modeKey(Q.findQ(ids[i]));
+    let n = 0; while (i + n < ids.length && !setKey(Q.findQ(ids[i + n])) && modeKey(Q.findQ(ids[i + n])) === k) n++;
     return Object.assign(modeInfo(Q.findQ(ids[i]), round()), { n, from: i + 1 });
+  }
+
+  /* ---------- 素材題組（set／setIndex／material）：素材畫面 → 同組題目（角落素材縮圖可重播）→ 小結 ---------- */
+  const setKey = (q) => (q && q.set ? String(q.set) : '');
+  // 第 i 題所在的素材組：起訖位置、第幾題、素材 A／B…（依本關出現順序）
+  function setBlock(i) {
+    if (!G.set) return null;
+    const ids = G.set.ids, q = Q.findQ(ids[i]), k = setKey(q); if (!k) return null;
+    let a = i, b = i;
+    while (a > 0 && setKey(Q.findQ(ids[a - 1])) === k) a--;
+    while (b < ids.length - 1 && setKey(Q.findQ(ids[b + 1])) === k) b++;
+    const keys = []; ids.forEach((id) => { const s = setKey(Q.findQ(id)); if (s && !keys.includes(s)) keys.push(s); });
+    const letter = String.fromCharCode(65 + Math.max(0, keys.indexOf(k)));
+    let no = i - a + 1, n = b - a + 1;
+    if (PREVIEW) { // 預覽只有這一題：用題庫裡同組的題數
+      const all = []; Object.keys(Q.bank).forEach((x) => { if (!x.startsWith('topic:')) Q.bank[x].forEach((y) => { if (y.set === q.set) all.push(y); }); });
+      no = +q.setIndex || 1; n = Math.max(no, all.length);
+    }
+    return { key: k, start: a, end: b, no, n, letter, label: '素材 ' + letter, mat: Q.setMaterial(q) || {} };
+  }
+  const matFirst = (i) => { const sb = setBlock(i); return !!sb && sb.start === i && !PREVIEW; };
+  const matLast = (i) => { const sb = setBlock(i); return !!sb && sb.end === i && !PREVIEW; };
+  // 素材內容（素材畫面、放大檢視共用）
+  function matHTML(m) {
+    const k = Q.matKind(m);
+    if (k === 'video') return `<div class="mat-media mat-video"><video src="${esc(Q.url(m.video))}" playsinline preload="auto"></video></div>`;
+    if (k === 'audio') return `<div class="mat-media mat-audio g-stage"><div class="g-disc"><span>♪</span></div><div class="g-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div></div>`;
+    if (k === 'image') return `<div class="mat-media mat-image"><img src="${esc(Q.url(m.image))}" alt="" draggable="false"></div>`;
+    if (k === 'text') return `<div class="mat-media mat-textbox"><p class="mat-text${[...m.text].length > 60 ? ' long' : ''}">${esc(m.text)}</p></div>`;
+    return '<div class="mat-media"><p class="mat-text">（找不到素材）</p></div>';
+  }
+  function matPlay(box, m) {
+    if (!box || !m) return;
+    const k = Q.matKind(m), st = box.querySelector('.mat-status');
+    const say = (t) => { if (st) st.textContent = t; };
+    if (k === 'video') {
+      const v = box.querySelector('video'); if (!v) return;
+      box.classList.add('playing'); say('播放中…');
+      Q.playSeg(v, m.start, m.end, () => { box.classList.remove('playing'); say('播放完畢｜按 L 重播'); });
+    } else if (k === 'audio') {
+      Q.stopMedia(box); if (box._audio) { try { box._audio.pause(); } catch (e) {} }
+      const a = box._audio = Q.audioFor(m.audio);
+      box.classList.add('playing'); say('播放中…');
+      Q.playSeg(a, m.start, m.end, () => { box.classList.remove('playing'); say('播放完畢｜按 L 重播'); });
+    }
+  }
+  function matThumb(m) {
+    const k = Q.matKind(m);
+    if (k === 'video') return `<span class="mc-thumb k-video"><video src="${esc(Q.url(m.video))}" muted playsinline preload="auto"></video><i>▶</i></span>`;
+    if (k === 'audio') return '<span class="mc-thumb k-audio"><i>♪</i></span>';
+    if (k === 'image') return `<span class="mc-thumb k-image"><img src="${esc(Q.url(m.image))}" alt="" draggable="false"></span>`;
+    if (k === 'text') return `<span class="mc-thumb k-text"><i>${esc([...m.text].slice(0, 6).join(''))}…</i></span>`;
+    return '<span class="mc-thumb"></span>';
+  }
+  // 答題中重播／放大素材（蓋在題目上，點一下或按 R／Esc 關閉；重播時倒數暫停）
+  const matView = document.createElement('div');
+  matView.className = 'matview'; matView.hidden = true;
+  let matTimerWas = false;
+  function openMatView() {
+    if (G.screen !== 'q') return;
+    const sb = setBlock(G.qi); if (!sb) return;
+    const m = sb.mat, k = Q.matKind(m);
+    if (!matView.hidden) { matPlay(matView.querySelector('.mv-body'), m); return broadcast(); }   // 開著時再按＝從頭重播
+    matTimerWas = T.running; if (T.running) timerStop();
+    Q.stopMedia($('#qbody'));
+    matView.innerHTML = `<div class="mv-box">
+        <header class="mv-head"><b>${esc(sb.label)}</b>${m.caption ? `<span>${esc(m.caption)}</span>` : ''}<em>第 ${sb.no}／${sb.n} 題</em></header>
+        <div class="mv-body">${matHTML(m)}${k === 'video' || k === 'audio' ? '<p class="mat-status"></p>' : ''}</div>
+        <p class="mv-foot">點一下或按 R 關閉${k === 'video' || k === 'audio' ? '｜L 重播' : ''}</p>
+      </div>`;
+    matView.hidden = false;
+    matPlay(matView.querySelector('.mv-body'), m);
+    if (k === 'video' || k === 'audio') Q.sound.play('whoosh');
+    broadcast();
+  }
+  function closeMatView() {
+    if (matView.hidden) return;
+    Q.stopMedia(matView); const b = matView.querySelector('.mv-body'); if (b && b._audio) { try { b._audio.pause(); } catch (e) {} }
+    matView.hidden = true; matView.innerHTML = '';
+    if (matTimerWas && G.screen === 'q') timerStart();
+    matTimerWas = false;
+    broadcast();
+  }
+  function matReplay() {
+    if (G.screen === 'material') { const sb = setBlock(G.qi); return matPlay($('.mat-body'), sb && sb.mat); }
+    if (G.screen === 'q' && setBlock(G.qi)) return openMatView();
   }
 
   /* ---------- 今天的題組（選題組畫面、選單） ---------- */
@@ -191,7 +282,7 @@
   const screenEl = $('#screen');
   function show(screen) {
     if (GALLERY && (screen === 'title' || screen === 'menu' || screen === 'result')) screen = 'gallery';
-    Q.stopMedia();
+    Q.stopMedia(); if (!matView.hidden) { matView.hidden = true; matView.innerHTML = ''; matTimerWas = false; }
     G.screen = screen;
     stage.dataset.screen = screen;
     screenEl.className = 'screen enter';
@@ -439,8 +530,9 @@
       screenEl.innerHTML = `
         <div class="gap">
           <p class="intro-kicker">${esc(r ? r.name : t.name)}</p>
-          <h1 class="gap-title">接下來 <b>${g.n}</b> 題</h1>
+          <h1 class="gap-title">接下來 <b>${g.n}</b> 題${g.set ? '：' : ''}</h1>
           <div class="gap-mode">${esc(g.name)}</div>
+          ${g.set ? `<p class="gap-set">${esc(g.label)}${g.caption ? `｜${esc(g.caption)}` : ''}</p>` : ''}
           ${g.how ? `<p class="gap-how">${esc(g.how)}</p>` : ''}
           <p class="gap-range">第 ${g.from}${g.n > 1 ? `～${g.from + g.n - 1}` : ''} 題／共 ${G.set.ids.length} 題</p>
           <p class="ps-foot">按 → 開始</p>
@@ -448,10 +540,43 @@
       Q.sound.play('whoosh');
     },
 
+    material() {
+      const t = theme(), r = round(), sb = setBlock(G.qi), m = (sb && sb.mat) || {}, k = Q.matKind(m);
+      applyTheme(t);
+      timerReset(null, false); stage.classList.remove('is-revealed');
+      screenEl.innerHTML = `
+        <div class="mat">
+          <header class="mat-head">
+            <p class="intro-kicker">${esc(r ? r.name : t.name)}</p>
+            <h1 class="mat-title"><b>${esc(sb ? sb.label : '素材')}</b>${m.caption ? `<span>｜${esc(m.caption)}</span>` : ''}</h1>
+          </header>
+          <div class="mat-body k-${k}">${matHTML(m)}${k === 'video' || k === 'audio' ? '<p class="mat-status">播放中…</p>' : ''}</div>
+          <p class="ps-foot">${sb ? `接下來 ${sb.n} 題都跟這個素材有關，答題時可以按 R 重播｜` : ''}看完按 → 進入第 1 題${k === 'video' || k === 'audio' ? '｜L 重播' : ''}</p>
+        </div>`;
+      Q.sound.play('whoosh');
+      setTimeout(() => { if (G.screen === 'material') matPlay($('.mat-body'), m); }, 450);
+    },
+
+    setend() {
+      const t = theme(), r = round(), sb = setBlock(G.qi);
+      applyTheme(t);
+      timerReset(null, false); stage.classList.remove('is-revealed');
+      const last = G.qi >= G.set.ids.length - 1;
+      screenEl.innerHTML = `
+        <div class="gap set-end">
+          <p class="intro-kicker">${esc(r ? r.name : t.name)}</p>
+          <h1 class="gap-title">${esc(sb ? sb.label : '素材')} 結束</h1>
+          <div class="se-bonus"><span>${sb ? sb.n : 5} 題全對的組</span><b>+${Q.SET_BONUS}</b><span>全對獎勵</span></div>
+          <p class="gap-how">${isDemo() ? '示範題不計分' : '主持人按全對組別的數字鍵加獎勵（按錯按 Z 復原）'}</p>
+          <p class="ps-foot">按 → ${last ? (GALLERY ? '回到版型展示' : '進入本關結算') : '繼續下一題'}</p>
+        </div>`;
+      Q.sound.play('fanfare');
+    },
+
     q() {
       const t = theme(), q = curQ(), r = round();
       applyTheme(t);
-      const n = G.set.ids.length, mi = r ? modeInfo(q, r) : null;
+      const n = G.set.ids.length, mi = r ? modeInfo(q, r) : null, sb = setBlock(G.qi);
       screenEl.innerHTML = `
         <div class="qs${r && r.demo ? ' is-demo' : ''}">
           <header class="q-head">
@@ -462,6 +587,7 @@
             <span class="q-level l${q.level}">${Q.LEVEL[q.level]}</span>
             ${!(r && r.demo) && (q.domain || q.category) ? `<span class="q-cat">${esc(q.domain || q.category)}</span>` : ''}
             <span class="grow"></span>
+            ${sb ? `<button type="button" class="mat-chip" data-act="matview" title="按一下或按 R 重播素材">${matThumb(sb.mat)}<span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small></span><span class="mc-key">${['video', 'audio'].includes(Q.matKind(sb.mat)) ? 'R 重播' : 'R 放大'}</span></button>` : ''}
             <div class="timer" id="timer" hidden>
               <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr-bg" cx="60" cy="60" r="52"/><circle class="tr-fg" id="tr-fg" cx="60" cy="60" r="52"/></svg>
               <b id="tr-num"></b>
@@ -473,6 +599,9 @@
           <div class="q-progress">${G.set.ids.map((_, i) => `<i class="${i < G.qi ? 'done' : i === G.qi ? 'cur' : ''}"></i>`).join('')}</div>
         </div>`;
       const body = $('#qbody');
+      // 素材縮圖：影片停在開始後一點點的畫面當預覽格
+      const tv = $('.mc-thumb video');
+      if (tv) { const go = () => { try { tv.currentTime = (+sb.mat.start || 0) + 0.5; } catch (e) {} }; if (tv.readyState >= 1) go(); else tv.addEventListener('loadedmetadata', go, { once: true }); }
       Q.types[q.type].mount(body, q, ctxFor(q));
       tipN = 0; tipOut = [];
       timerReset(q, false);
@@ -630,7 +759,12 @@
       case 'loading': return afterTeams();
       case 'menu': return;
       case 'intro': G.qi = 0; G.step = 0; return enterQ();
-      case 'gap': G.step = 0; return show('q');
+      case 'gap': G.step = 0; return show(matFirst(G.qi) ? 'material' : 'q');
+      case 'material': G.step = 0; return show('q');
+      case 'setend':
+        if (G.qi < G.set.ids.length - 1) { G.qi++; G.step = 0; if (!needsGap(G.qi)) Q.sound.play('whoosh'); return enterQ(); }
+        if (isDemo()) return demoEnd();
+        return show(GALLERY ? 'gallery' : 'result');
       case 'q': {
         const q = curQ(), p = planFor(q), e = eff().countdown;
         if (G.step < p.reveal) {
@@ -638,6 +772,7 @@
           const prev = G.step; G.step++; return applyStep(prev);
         }
         if (PREVIEW) return;
+        if (matLast(G.qi)) return show('setend');
         if (G.qi < G.set.ids.length - 1) { G.qi++; G.step = 0; if (!needsGap(G.qi)) Q.sound.play('whoosh'); return enterQ(); }
         if (isDemo()) return demoEnd();
         return show(GALLERY ? 'gallery' : 'result');
@@ -647,10 +782,12 @@
     }
   }
   function prev() {
-    if (G.screen === 'q' || G.screen === 'gap') {
+    if (G.screen === 'setend') { G.step = planFor(curQ()).reveal; return show('q'); }
+    if (G.screen === 'q' || G.screen === 'gap' || G.screen === 'material') {
       if (PREVIEW) { if (G.step > 0) { G.step--; show('q'); } return; }
-      if (G.screen === 'q' && needsGap(G.qi)) return show('gap');
-      if (G.qi > 0) { G.qi--; const q = curQ(); G.step = planFor(q).reveal; return show('q'); }
+      if (G.screen === 'q' && matFirst(G.qi)) return show('material');
+      if (G.screen !== 'gap' && needsGap(G.qi)) return show('gap');
+      if (G.qi > 0) { G.qi--; if (matLast(G.qi)) return show('setend'); const q = curQ(); G.step = planFor(q).reveal; return show('q'); }
       return show(GALLERY ? 'gallery' : 'intro');
     }
     if (G.screen === 'teams' && !G.demoDone && !G.pickFrom) return show('pick');
@@ -658,7 +795,7 @@
     if (G.screen === 'ranking' && G.rankStep > 0) { G.rankStep--; rankApply(false); persist(); broadcast(); }
   }
   // 進入第 G.qi 題：答題方式換了就先放過場卡
-  function enterQ() { return show(needsGap(G.qi) ? 'gap' : 'q'); }
+  function enterQ() { return show(needsGap(G.qi) ? 'gap' : matFirst(G.qi) ? 'material' : 'q'); }
   function demoEnd() {
     G.demoDone = true; G.set = null;
     show('menu'); flash('示範結束！接下來的題組開始計分');
@@ -694,13 +831,15 @@
     const s = eff().scoring;
     return s.mode === 'level' ? +s.level[q ? q.level : 1] || 1 : +s.fixed || 1;
   }
+  const SCORE_SCREENS = ['q', 'intro', 'gap', 'material', 'setend', 'result', 'menu'];
   function score(team, sign) {
     if (!G.teams[team]) return;
-    if (!['q', 'intro', 'gap', 'result', 'menu'].includes(G.screen)) return;
+    if (!SCORE_SCREENS.includes(G.screen)) return;
     if (isDemo() && G.screen !== 'menu') { flash('示範題不計分'); Q.sound.play('error'); return; }
     const s = eff().scoring, q = G.screen === 'q' ? curQ() : null;
     const r = round(), pen = r ? +(r.scoring || {}).penalty || 0 : (s.penalty ? +s.penaltyPoints || 1 : 0);
-    const delta = sign > 0 ? points(q) : -(pen || points(q));
+    // 素材組小結畫面：數字鍵＝全對獎勵（Shift＋數字＝收回獎勵）
+    const delta = G.screen === 'setend' ? sign * Q.SET_BONUS : sign > 0 ? points(q) : -(pen || points(q));
     G.teams[team].score += delta;
     G.history.push({ team, delta });
     Q.sound.play(delta > 0 ? 'plus' : 'minus');
@@ -739,7 +878,7 @@
   }
   function renderScorebar(team, delta) {
     const bar = $('#scorebar');
-    const inScreen = G.teams.length && ['q', 'intro', 'gap', 'result', 'menu'].includes(G.screen);
+    const inScreen = G.teams.length && SCORE_SCREENS.includes(G.screen);
     const showIt = inScreen && sbVisible();
     stage.dataset.sb = showIt ? 'on' : 'off';
     bar.hidden = !showIt;
@@ -920,12 +1059,14 @@
   /* ---------- 提示 / 訊息 ---------- */
   function renderHints() {
     const el = $('#hints');
-    const on = hintsOn && settings.global.display.hints && !dual() && ['q', 'intro', 'gap', 'result', 'ranking'].includes(G.screen);
+    const on = hintsOn && settings.global.display.hints && !dual() && ['q', 'intro', 'gap', 'material', 'setend', 'result', 'ranking'].includes(G.screen);
     el.hidden = !on;
     renderTip();
     if (!on) return;
     let t = '→ 下一步　← 上一題　' + (isDemo() ? '示範題不計分' : '1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原') + '　C 計分板　S 排名';
-    if (G.screen === 'q') t += '　T 倒數開始/結束　R 重新倒數　L 重播影音　I 提示';
+    if (G.screen === 'q') t += setBlock(G.qi) ? '　T 倒數開始/結束　R 重播素材　L 重播影音　I 提示' : '　T 倒數開始/結束　R 重新倒數　L 重播影音　I 提示';
+    if (G.screen === 'material') t += '　L／R 重播素材';
+    if (G.screen === 'setend') t = '→ 下一步　1～' + G.teams.length + ` 全對獎勵 +${Q.SET_BONUS}　Shift+數字 收回　Z 復原　C 計分板　S 排名`;
     t += '　Q 選單　H 隱藏提示';
     el.textContent = t;
   }
@@ -950,7 +1091,9 @@
   exitBtn.setAttribute('aria-label', '回到選單');
   exitBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><small>選單</small>';
   stage.appendChild(exitBtn);
-  function renderExit() { exitBtn.hidden = PREVIEW || GALLERY || !['intro', 'q', 'gap'].includes(G.screen); }
+  function renderExit() { exitBtn.hidden = PREVIEW || GALLERY || !['intro', 'q', 'gap', 'material', 'setend'].includes(G.screen); }
+  stage.appendChild(matView);
+  matView.addEventListener('click', (e) => { e.stopPropagation(); closeMatView(); });
   function askExit() {
     overlay = { kind: 'exit' };
     const el = $('#overlay'); el.hidden = false;
@@ -1151,14 +1294,21 @@
       // 有聲音／影片的題目：手機主持人顯示播放、停止按鈕
       const mb = [Q.blk(q.question), Q.blk(q.answer)];
       qInfo.media = ty.replay ? (mb.some((b) => b.audio) ? 'audio' : mb.some((b) => b.video) ? 'video' : '') : '';
+      const sb = setBlock(G.qi);
+      if (sb) qInfo.set = { label: sb.label, caption: sb.mat.caption || '', kind: Q.matKind(sb.mat), no: sb.no, n: sb.n, last: sb.end === G.qi, open: !matView.hidden };
     }
-    if (G.set && (G.screen === 'q' || G.screen === 'intro' || G.screen === 'gap')) {
-      const ni = G.screen === 'intro' ? 0 : G.screen === 'gap' ? G.qi : G.qi + 1;
+    let matInfo = null;
+    if (G.set && (G.screen === 'material' || G.screen === 'setend')) {
+      const sb = setBlock(G.qi);
+      if (sb) matInfo = { label: sb.label, caption: sb.mat.caption || '', kind: Q.matKind(sb.mat), n: sb.n, bonus: Q.SET_BONUS, last: G.qi >= G.set.ids.length - 1 };
+    }
+    if (G.set && ['q', 'intro', 'gap', 'material', 'setend'].includes(G.screen)) {
+      const ni = G.screen === 'intro' ? 0 : G.screen === 'gap' || G.screen === 'material' ? G.qi : G.qi + 1;
       const nq = Q.findQ(G.set.ids[ni]);
       if (nq) nextInfo = { no: ni + 1, question: Q.qText(nq), answer: Q.types[nq.type].answer(nq, ctxFor(nq)) };
     }
     return {
-      from: 'main', screen: G.screen, theme: round() ? round().name : t ? t.name : '', teams: G.teams, q: qInfo, next: nextInfo,
+      from: 'main', screen: G.screen, theme: round() ? round().name : t ? t.name : '', teams: G.teams, q: qInfo, next: nextInfo, mat: matInfo,
       round: round() ? { name: round().name, mode: round().mode, modeText: round().modeText, scoring: round().demo ? '不計分' : Q.scoringText(round().scoring), demo: !!round().demo } : null,
       rounds: playable().map((r) => ({ key: 'round:' + r.key, id: r.key, name: r.name, mode: r.mode || '', music: !!r.music, family: r.family || r.key, n: Q.roundQs(r).length, done: !!G.roundsDone[r.key], pick: pickedOrder().indexOf(r) + 1 })),
       demo: Q.demoRound ? { key: 'round:demo', n: Q.roundQs(Q.demoRound).length, done: !!G.demoDone } : null,
@@ -1169,8 +1319,8 @@
       rank: { step: G.rankStep, n: G.teams.length }, blackout, scorebar: sbVisible(), scoresFull, display: disp, canUndo: G.history.length > 0,
       themes: Q.themeList().map((x) => ({ key: x.key, name: x.name })),
       // 手機主持人用：計分按鈕顯示的分數、可不可以計分、最後一次計分、本關得分、題組題數、能不能繼續上次的比賽
-      pts: { plus: points(q), minus: (() => { const r = round(), s = eff().scoring, pen = r ? +(r.scoring || {}).penalty || 0 : (s.penalty ? +s.penaltyPoints || 1 : 0); return pen || points(q); })() },
-      canScore: G.teams.length > 0 && ['q', 'intro', 'gap', 'result', 'menu'].includes(G.screen) && !(isDemo() && G.screen !== 'menu'),
+      pts: G.screen === 'setend' ? { plus: Q.SET_BONUS, minus: Q.SET_BONUS } : { plus: points(q), minus: (() => { const r = round(), s = eff().scoring, pen = r ? +(r.scoring || {}).penalty || 0 : (s.penalty ? +s.penaltyPoints || 1 : 0); return pen || points(q); })() },
+      canScore: G.teams.length > 0 && SCORE_SCREENS.includes(G.screen) && !(isDemo() && G.screen !== 'menu'),
       last: G.history.length ? G.history[G.history.length - 1] : null,
       gain: G.screen === 'result' && G.roundStart ? G.teams.map((tm, i) => tm.score - (G.roundStart[i] || 0)) : null,
       setN: G.set ? G.set.ids.length : 0,
@@ -1191,6 +1341,8 @@
     if (cmd === 'scores') { scoresFull = !scoresFull; renderScoresFull(); return broadcast(); }
     if (cmd === 'scorebar') { sbForce = !sbForce; renderScorebar(); return broadcast(); }
     if (cmd === 'tip') return useTip();
+    if (cmd === 'matReplay') return matReplay();
+    if (cmd === 'matClose') return closeMatView();
     if (cmd === 'menu') { menuArmed = Date.now(); return toMenu(); }
     if (cmd === 'ranking') { G.rankStep = 0; return show('ranking'); }
     if (cmd === 'play') return startRound(arg);
@@ -1222,7 +1374,7 @@
   function resumeGame() {
     G = Object.assign(fresh(), saved); Q.sound.unlock();
     Q.loadRounds().then(() => { if (pickedOrder().length) preloadPicked(); });
-    return show((G.screen === 'q' || G.screen === 'gap') && !G.set ? 'menu' : G.screen === 'loading' ? 'teams' : G.screen);
+    return show(['q', 'gap', 'material', 'setend'].includes(G.screen) && !G.set ? 'menu' : G.screen === 'loading' ? 'teams' : G.screen);
   }
 
   document.addEventListener('keydown', (e) => {
@@ -1235,6 +1387,12 @@
     const k = e.key;
     const digit = /^Digit([1-6])$/.exec(e.code);
     if (digit) { e.preventDefault(); return score(+digit[1] - 1, e.shiftKey ? -1 : 1); }
+    if (!matView.hidden) { // 素材放大中：R／Esc／→ 關閉，L 從頭重播
+      const kk = k.toLowerCase();
+      if (['r', 'escape', 'arrowright', 'enter', ' ', 'pagedown', 'arrowdown'].includes(kk)) { e.preventDefault(); return closeMatView(); }
+      if (kk === 'l') return matReplay();
+      if (!['b', '.', 'c', 's', 'z', 'f', 'h', 'm'].includes(kk)) return;
+    }
     switch (k) {
       case 'ArrowRight': case 'PageDown': case ' ': case 'Enter': case 'ArrowDown': e.preventDefault(); return next();
       case 'ArrowLeft': case 'PageUp': case 'ArrowUp': e.preventDefault(); return prev();
@@ -1244,7 +1402,7 @@
       case 's': return handle('scores');
       case 'c': return handle('scorebar');
       case 't': return timerToggle();
-      case 'r': return timerRestart();
+      case 'r': return G.screen === 'material' || (G.screen === 'q' && setBlock(G.qi)) ? matReplay() : timerRestart();
       case 'b': case '.': return handle('blackout');
       case 'f': return toggleFullscreen();
       case 'p': return openPresenter();
@@ -1253,15 +1411,15 @@
       case 'q': case 'escape': return toMenu();
       case 'o': return openSettings(G.set ? G.set.theme : 'global');
       case 'i': return useTip();
-      case 'l': { const q = curQ(), body = $('#qbody'); if (G.screen === 'q' && q && body && Q.types[q.type].replay) Q.types[q.type].replay(body, q, ctxFor(q)); return; }
+      case 'l': { if (G.screen === 'material') return matReplay(); const q = curQ(), body = $('#qbody'); if (G.screen === 'q' && q && body && Q.types[q.type].replay) Q.types[q.type].replay(body, q, ctxFor(q)); return; }
       case 'v': return $('#dock').hidden ? openDock() : closeDock();
     }
   });
 
   // 點一下畫面任一處＝下一步（題目、關卡說明、排名畫面；按鈕、輸入框、選單、設定開著時除外）
   document.addEventListener('click', (e) => {
-    if (e.button || e.target.closest('button, a, input, select, textarea, label, .overlay, .dock, .scorebar, .scores-full')) return;
-    if (overlay || !$('#dock').hidden || sampleOn || !['q', 'intro', 'gap', 'ranking'].includes(G.screen)) return;
+    if (e.button || e.target.closest('button, a, input, select, textarea, label, .overlay, .dock, .scorebar, .scores-full, .matview')) return;
+    if (overlay || !$('#dock').hidden || sampleOn || !matView.hidden || !['q', 'intro', 'gap', 'material', 'setend', 'ranking'].includes(G.screen)) return;
     Q.sound.unlock(); next();
   });
   document.addEventListener('click', (e) => {
@@ -1271,7 +1429,7 @@
     if (d.mode) return setDisp({ mode: d.mode });
     if (d.ip != null) { phoneIdx = +d.ip; return renderPhone(); }
     if (d.gflow) { galleryFlow = d.gflow; return show('gallery'); }
-    if (d.gal) { const g = (Q.GALLERY_LIST || []).find((x) => x.tpl === d.gal); if (!g) return; Q.sound.unlock(); G.set = Q.setFromIds(G.galTheme, g.ids); G.qi = 0; G.step = 0; Q.sound.play('whoosh'); return show('q'); }
+    if (d.gal) { const g = (Q.GALLERY_LIST || []).find((x) => x.tpl === d.gal); if (!g) return; Q.sound.unlock(); G.set = Q.setFromIds(G.galTheme, Q.orderSets(g.ids)); G.qi = 0; G.step = 0; Q.sound.play('whoosh'); return show(matFirst(0) ? 'material' : 'q'); }
     if (d.count) { setTeamCount(+d.count); Q.sound.play('option', +d.count); return show('teams'); }
     if (d.rand != null) { const i = +d.rand; G.teams[i].name = randomName(G.teams.map((t) => t.name)); Q.sound.play('option', i); return show('teams'); }
     if (d.pick) { togglePick(d.pick); return show('pick'); }
@@ -1304,6 +1462,7 @@
       case 'editor': window.open('editor.html', '_blank'); return;
       case 'closedock': return closeDock();
       case 'tip': return useTip();
+      case 'matview': return openMatView();
       case 'dockreset': return setDisp(Object.assign({}, Q.DISPLAY_DEFAULT));
       case 'docksample': return showSample();
     }
