@@ -43,11 +43,19 @@ A = [q for q in anime_all if '#航海王' in q['tags'] or q['play'] == '猜招�
 B = [q for q in anime_all if q not in A]
 while len(A) > 20 and len(B) < 20:
     B.append(A.pop())
+# 同一場不要同時出的題目（前一題會洩漏答案）
+APART = [('anime-015', 'anime-042'), ('anime-023', 'anime-045')]
+for x, y in APART:
+    for L1, L2 in ((A, B), (B, A)):
+        ids = [q['id'] for q in L1]
+        if x in ids and y in ids:
+            q = next(q for q in L1 if q['id'] == y); L1.remove(q); L2.append(q)
 add('animeA', '動漫 A', '航海王與必殺技', '搶答', GRAB, {'level': {'1': 1, '2': 1, '3': 2}}, False, spread(A))
 add('animeB', '動漫 B', '熱門動漫作品：角色、台詞、劇情', '搶答', GRAB, {'level': {'1': 1, '2': 1, '3': 2}}, False, spread(B))
 # 知識
-cold = [q for q in d['cold'] if HARD not in q['tags']]
-hard = [q for q in d['cold'] if HARD in q['tags']]
+HARDS = {'#數理考驗', '#硬知識'}
+cold = [q for q in d['cold'] if not HARDS & set(q['tags'])]
+hard = [q for q in d['cold'] if HARDS & set(q['tags'])]
 add('cold', '冷知識', '生活裡的「原來如此」', '全員作答', ALL, {'fixed': 1}, False, spread(cold))
 add('hard', '硬知識', '數學、物理、地理、歷史的真本事', '搶答', GRAB, {'level': {'1': 1, '2': 1, '3': 2}}, False, spread(hard))
 # 影視（備用）
