@@ -264,10 +264,11 @@
   .onbar span { flex: 1; min-width: 9em; color: var(--c-subject); font-weight: 700; font-size: 14px; }
   .onbar .big-off { min-height: 44px; padding: 8px 18px; font-weight: 700; border: 2px solid #FF7D8C; color: #FFB3BC; }
   .onbar .big-off:hover { background: #5A1E2A; color: #fff; }
-  main.is-off .stage, main.is-off .ctl { opacity: .45; filter: grayscale(.7); transition: opacity .2s; }
-  main.is-off .stage:hover, main.is-off .ctl:hover { opacity: .8; }
-  .side.is-off > :not(.side-off) { opacity: .45; filter: grayscale(.7); transition: opacity .2s; }
-  .side.is-off:hover > :not(.side-off) { opacity: .8; }
+  /* 淡化只是視覺：功能按鈕不淡化；圖片淡化＋灰階，滑過或操作時恢復原色；右欄只降低透明度（不灰階，選中的按鈕、改過的黃框才看得出來） */
+  main.is-off .stage { opacity: .5; filter: grayscale(.7); transition: opacity .2s, filter .2s; }
+  main.is-off .stage:hover, main.is-off .stage:focus-within { opacity: 1; filter: none; }
+  .side.is-off > :not(.side-off) { opacity: .6; transition: opacity .2s; }
+  .side.is-off:hover > :not(.side-off), .side.is-off:focus-within > :not(.side-off) { opacity: 1; }
   .ed-toast { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 100; padding: 10px 22px; border-radius: 999px; background: var(--c-subject); color: #14121F; font-weight: 700; box-shadow: 0 8px 30px rgba(0,0,0,.5); transition: opacity .5s; }
   .ed-toast.out { opacity: 0; }
   .item.sub { padding-left: 30px; }

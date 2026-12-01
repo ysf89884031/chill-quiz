@@ -7,7 +7,7 @@
   const TEXT = '文字區';
   const KINDS = ['人物', '主體', ...HIDE, TEXT];
   const FOCUS = '放大起點';
-  let it = null, st = null, boxes = [], sel = -1, preview = false, drag = null, ansMode = false;
+  let it = null, st = null, boxes = [], sel = -1, preview = false, drag = null, ansMode = false, lastUid = '';
   // 答案圖（公布時換上的圖）：只編輯它的文字區 answerTextBox
   const ansImage = () => { const q = it && it.raw; if (!q) return ''; if (q.answerImage) return q.answerImage; const a = q.answer; return a && typeof a === 'object' && a.image && q.question && a.image !== q.question.image ? a.image : ''; };
 
@@ -32,6 +32,9 @@
 
   ED.panes.image = {
     open(item, state) {
+      // 換到另一題時右欄回到最上面（同一題重畫才保留捲動位置）
+      if (!lastUid || lastUid !== item.uid) $('#side').scrollTop = 0;
+      lastUid = item.uid;
       it = item; st = state; st.regions = ED.tidyRegions(st.regions);
       if (!ansImage()) ansMode = false;
       boxes = fromState(); sel = -1;
@@ -44,7 +47,7 @@
       st2.innerHTML = `${ansMode ? '<p class="tip" style="text-align:center">答案圖：公布答案時換上這張圖，答案會寫在「文字區」裡</p>' : ''}<div class="canvas${preview ? ' pv' : ''}" id="cv"><img src="${esc(ansMode ? ai : it.file)}" alt="" draggable="false"></div>`;
       side(); // 先畫好右欄和上方說明，預覽圖才算得出剩下的空間
       const img = $('#cv img');
-      const go = () => { fit(); draw(); };
+      const go = () => { fit(); draw(); requestAnimationFrame(refit); };
       if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
       img.addEventListener('error', () => { st2.innerHTML = '<p class="tip">圖片讀取失敗</p>'; }, { once: true });
     },
@@ -55,7 +58,9 @@
   function fit() {
     const img = $('#cv img'), s = $('#stage'), main = $('#main'); if (!img || !img.naturalWidth) return;
     const ctl = $('#ctl'), bar = $('#bar'), tip = s.querySelector('.tip');
-    const ctlH = ctl ? [...ctl.children].reduce((m, c) => Math.max(m, c.offsetTop + c.offsetHeight), 0) - ctl.offsetTop + 24 : 0;
+    // 用畫面座標量：停用時 .ctl 有 filter（淡化），子元素的 offsetTop 會改成相對 .ctl，量出來是負的，按鈕區會被圖片蓋住
+    const top = ctl ? ctl.getBoundingClientRect().top : 0;
+    const ctlH = ctl ? [...ctl.children].reduce((m, c) => Math.max(m, c.getBoundingClientRect().bottom - top), 0) + 12 : 0;
     const H = main.clientHeight - bar.offsetHeight - Math.max(ctlH, 70) - 32 - (tip ? tip.offsetHeight + 8 : 0);
     const k = Math.min((s.clientWidth - 40) / img.naturalWidth, Math.max(160, H) / img.naturalHeight);
     img.style.width = Math.round(img.naturalWidth * k) + 'px'; img.style.height = Math.round(img.naturalHeight * k) + 'px';
@@ -186,5 +191,9 @@
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); del(); }
     else if (e.key === 'Escape') { sel = -1; draw(); side(); }
   });
-  window.addEventListener('resize', () => { if (it) { fit(); if (preview) mosaic(); } });
+  // 版面變動時重算預覽大小：視窗縮放、上方標題列變高（停用橫幅、字型載入後換行）
+  const refit = () => { if (it && $('#cv img')) { fit(); if (preview) mosaic(); } };
+  window.addEventListener('resize', refit);
+  if (window.ResizeObserver) new ResizeObserver(refit).observe($('#bar'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
 })();
