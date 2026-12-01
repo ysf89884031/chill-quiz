@@ -726,6 +726,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mc-txt { display: grid; text-align: left; line-height: 1.2; }
 .mc-txt b { font-size: 30px; font-weight: 900; color: var(--t-ice); white-space: nowrap; }
 .mc-txt small { font-size: 24px; font-weight: 700; color: var(--t-text); white-space: nowrap; }
+/* 系列專題：角落標示（系列 A｜第 3／10 題），點一下＝背景音樂開／關 */
+.bgm-chip .mc-thumb { width: 84px; }
+.bgm-chip .mc-thumb.k-audio i { animation: bgm-bob 1.6s ease-in-out infinite; }
+.bgm-chip.off .mc-thumb.k-audio i { animation: none; opacity: .4; }
+.bgm-chip .mc-key { display: grid; text-align: center; line-height: 1.25; }
+.bgm-chip .mc-state { font-style: normal; font-size: 16px; color: var(--t-ice); }
+.bgm-chip.off .mc-state { color: var(--t-muted); }
+@keyframes bgm-bob { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-6px) rotate(6deg); } }
+.set-end .se-eq { height: 170px; }
+.set-end .se-eq i { opacity: .9; animation: eq .9s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -73ms); }
 .mc-key { font-size: 18px; font-weight: 700; color: var(--t-muted); padding: 4px 10px; border-radius: 8px; border: 1.5px solid var(--t-line); white-space: nowrap; }
 
 .matview { position: absolute; inset: 0; z-index: 35; display: flex; flex-direction: column; padding: 48px 96px; background: color-mix(in srgb, var(--t-bg1) 88%, transparent); backdrop-filter: blur(8px); cursor: pointer; animation: rise .3s ease both; }

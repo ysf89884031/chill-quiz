@@ -65,6 +65,7 @@
   }
   function gapInfo(i) {
     const ids = G.set.ids, sb = setBlock(i);
+    if (sb && sb.bgm) return { key: 'set', set: true, bgm: true, name: '系列專題', how: `先聽主題曲猜作品，接下來 ${sb.n} 題都跟這部作品有關，每題依難度給分`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 曲名不先公布（第 1 題要猜）
     if (sb) return { key: 'set', set: true, name: '素材題組', how: `先看素材，${sb.n} 題都跟它有關，每題依難度給分`, n: sb.n, from: i + 1, label: sb.label, caption: sb.mat.caption || '' };
     const k = modeKey(Q.findQ(ids[i]));
     let n = 0; while (i + n < ids.length && !setKey(Q.findQ(ids[i + n])) && modeKey(Q.findQ(ids[i + n])) === k) n++;
@@ -80,16 +81,20 @@
     let a = i, b = i;
     while (a > 0 && setKey(Q.findQ(ids[a - 1])) === k) a--;
     while (b < ids.length - 1 && setKey(Q.findQ(ids[b + 1])) === k) b++;
-    const keys = []; ids.forEach((id) => { const s = setKey(Q.findQ(id)); if (s && !keys.includes(s)) keys.push(s); });
+    const mat = Q.setMaterial(q) || {}, bgm = isBgmMat(mat);
+    // 素材題組、系列專題各自依本關出現順序編 A／B…
+    const keys = []; ids.forEach((id) => { const y = Q.findQ(id), s = setKey(y); if (s && !keys.includes(s) && isBgmMat(Q.setMaterial(y)) === bgm) keys.push(s); });
     const letter = String.fromCharCode(65 + Math.max(0, keys.indexOf(k)));
     let no = i - a + 1, n = b - a + 1;
     if (PREVIEW) { // 預覽只有這一題：用題庫裡同組的題數
       const all = []; Object.keys(Q.bank).forEach((x) => { if (!x.startsWith('topic:')) Q.bank[x].forEach((y) => { if (y.set === q.set) all.push(y); }); });
       no = +q.setIndex || 1; n = Math.max(no, all.length);
     }
-    return { key: k, start: a, end: b, no, n, letter, label: '素材 ' + letter, mat: Q.setMaterial(q) || {} };
+    return { key: k, start: a, end: b, no, n, letter, bgm, label: (bgm ? '系列 ' : '素材 ') + letter, mat };
   }
-  const matFirst = (i) => { const sb = setBlock(i); return !!sb && sb.start === i && !PREVIEW; };
+  // 系列專題：第 1 題的素材是背景音樂（material.bgm），不另外放素材畫面，第 1 題直接播
+  const isBgmMat = (m) => !!(m && m.bgm && m.audio);
+  const matFirst = (i) => { const sb = setBlock(i); return !!sb && sb.start === i && !PREVIEW && !sb.bgm; };
   const matLast = (i) => { const sb = setBlock(i); return !!sb && sb.end === i && !PREVIEW; };
   // 素材內容（素材畫面、放大檢視共用）
   function matHTML(m) {
@@ -129,7 +134,7 @@
   let matTimerWas = false;
   function openMatView() {
     if (G.screen !== 'q') return;
-    const sb = setBlock(G.qi); if (!sb) return;
+    const sb = setBlock(G.qi); if (!sb || sb.bgm) return;
     const m = sb.mat, k = Q.matKind(m);
     if (!matView.hidden) { matPlay(matView.querySelector('.mv-body'), m); return broadcast(); }   // 開著時再按＝從頭重播
     matTimerWas = T.running; if (T.running) timerStop();
@@ -156,6 +161,93 @@
     if (G.screen === 'material') { const sb = setBlock(G.qi); return matPlay($('.mat-body'), sb && sb.mat); }
     if (G.screen === 'q' && setBlock(G.qi)) return openMatView();
   }
+  const matReplayable = () => { if (G.screen === 'material') return true; if (G.screen !== 'q') return false; const sb = setBlock(G.qi); return !!sb && !sb.bgm; };
+
+  /* ---------- 系列專題：背景音樂（素材題組第 1 題 material 有 bgm: true） ----------
+     第 1 題正常音量從頭播 → 公布後平滑轉小聲當背景，換題不中斷、不重播
+     → 其他題目自己的聲音／影片播放時先淡出暫停，結束後接回
+     → 小結畫面回到正常音量、循環播放 → 離開小結、回選單、退出題組時淡出停止。
+     黑畫面時淡出暫停、關掉黑畫面再接回；主持人可開／關（G）、切換大／小聲（K）。預覽模式不播（照舊靜音）。 */
+  const BGM_SMALL = 0.25;   // 背景小聲＝正常音量的 25%
+  const BGM = { el: null, key: '', phase: '', on: true, user: '', ducked: false, resumeT: 0 };
+  function bgmWant() {
+    if (PREVIEW || !G.set || !['q', 'setend'].includes(G.screen)) return null;
+    const sb = setBlock(G.qi); if (!sb || !sb.bgm) return null;
+    const q = curQ();
+    const phase = G.screen === 'setend' ? 'end' : G.qi === sb.start && q && G.step < planFor(q).reveal ? 'q1' : 'bg';
+    return { key: sb.key, mat: sb.mat, phase };
+  }
+  const bgmLoud = () => (BGM.user ? BGM.user === 'big' : BGM.phase !== 'bg');
+  const bgmTarget = () => (Q.getMediaVolume ? Q.getMediaVolume() : 0.8) * (bgmLoud() ? 1 : BGM_SMALL);
+  const bgmShould = () => !!BGM.el && BGM.on && !blackout && !BGM.ducked;
+  function bgmFade(a, to, ms, done) {
+    clearInterval(a._fade);
+    const from = a.volume, t0 = performance.now();
+    if (!(ms > 0)) { a.volume = Math.max(0, Math.min(1, to)); if (done) done(); return; }
+    a._fade = setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      a.volume = Math.max(0, Math.min(1, from + (to - from) * k));
+      if (k >= 1) { clearInterval(a._fade); if (done) done(); }
+    }, 30);
+  }
+  function bgmApply(ms) {
+    const a = BGM.el; if (!a) return;
+    if (bgmShould()) {
+      if (a.paused) { if (ms !== 0) a.volume = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); }
+      bgmFade(a, bgmTarget(), ms == null ? 700 : ms);
+    } else if (!a.paused) bgmFade(a, 0, ms == null ? 400 : ms, () => { if (BGM.el === a && !bgmShould()) a.pause(); });
+    bgmChip();
+  }
+  function bgmStop() {
+    const a = BGM.el; if (!a) return;
+    clearTimeout(BGM.resumeT);
+    Object.assign(BGM, { el: null, key: '', phase: '', on: true, user: '', ducked: false });
+    if (a.paused) { clearInterval(a._fade); return; }
+    bgmFade(a, 0, 900, () => { a.pause(); a.removeAttribute('src'); try { a.load(); } catch (e) {} });
+  }
+  function bgmSync() {
+    const w = bgmWant();
+    if (!w) { if (BGM.el) bgmStop(); return; }
+    let ms;
+    if (!BGM.el || BGM.key !== w.key) {
+      if (BGM.el) bgmStop();
+      const a = new Audio(Q.url(w.mat.audio)); a.preload = 'auto';
+      Object.assign(BGM, { el: a, key: w.key, phase: w.phase, on: true, user: '', ducked: Q.mediaBusy() });
+      ms = 0;   // 第 1 題直接用正常音量從頭播
+    } else if (BGM.phase !== w.phase) {
+      BGM.phase = w.phase; BGM.user = ''; if (w.phase === 'end') BGM.on = true;   // 自動轉換（公布第 1 題→小聲、小結→正常）時取消手動的大／小
+      ms = 1500;
+    }
+    BGM.el.loop = !!w.mat.loop || w.phase === 'end';
+    bgmApply(ms);
+  }
+  // 題目自己的聲音／影片開始播：背景音樂淡出暫停；停止後 0.4 秒接回
+  Q.onMediaChange = () => {
+    if (!BGM.el) return;
+    clearTimeout(BGM.resumeT);
+    if (Q.mediaBusy()) { if (!BGM.ducked) { BGM.ducked = true; bgmApply(300); broadcast(); } }
+    else if (BGM.ducked) BGM.resumeT = setTimeout(() => { if (BGM.el && !Q.mediaBusy()) { BGM.ducked = false; bgmApply(1000); broadcast(); } }, 400);
+  };
+  Q.onVolume = () => { if (BGM.el) bgmApply(200); };
+  function bgmToggle() {
+    if (!BGM.el) return flash('目前沒有背景音樂');
+    BGM.on = !BGM.on; bgmApply();
+    flash(BGM.on ? '背景音樂：播放' : '背景音樂：暫停'); broadcast();
+  }
+  function bgmLevel(lv) {
+    if (!BGM.el) return flash('目前沒有背景音樂');
+    BGM.user = lv === 'big' || lv === 'small' ? lv : bgmLoud() ? 'small' : 'big';
+    BGM.on = true; bgmApply(500);
+    flash(`背景音樂：${BGM.user === 'big' ? '大聲' : '小聲'}`); broadcast();
+  }
+  const bgmInfo = () => (BGM.el ? { on: BGM.on, loud: bgmLoud(), ducked: BGM.ducked, black: blackout } : null);
+  function bgmChip() {
+    const c = $('.bgm-chip'); if (!c) return;
+    c.classList.toggle('off', !BGM.on || blackout);
+    const s = c.querySelector('.mc-state'); if (s) s.textContent = !BGM.el ? '' : !BGM.on ? '已暫停' : BGM.ducked ? '題目播放中' : bgmLoud() ? '大聲' : '小聲';
+  }
+  // 測試用：目前背景音樂的狀態
+  Q.bgmState = () => (BGM.el ? { key: BGM.key, phase: BGM.phase, on: BGM.on, loud: bgmLoud(), ducked: BGM.ducked, paused: BGM.el.paused, loop: BGM.el.loop, volume: BGM.el.volume, currentTime: BGM.el.currentTime, src: BGM.el.src } : null);
 
   /* ---------- 今天的題組（選題組畫面、選單） ---------- */
   const playable = () => Q.rounds.filter((r) => Q.roundTheme(r));
@@ -289,6 +381,7 @@
     void screenEl.offsetWidth;
     screenEl.className = 'screen';
     RENDER[screen]();
+    bgmSync();
     renderExit(); renderScorebar(); renderHints(); persist(); broadcast();
   }
 
@@ -561,12 +654,13 @@
       const t = theme(), r = round(), sb = setBlock(G.qi);
       applyTheme(t);
       timerReset(null, false); stage.classList.remove('is-revealed');
-      const last = G.qi >= G.set.ids.length - 1;
+      const last = G.qi >= G.set.ids.length - 1, bgm = !!(sb && sb.bgm);
       screenEl.innerHTML = `
-        <div class="gap set-end">
+        <div class="gap set-end${bgm ? ' is-bgm' : ''}">
           <p class="intro-kicker">${esc(r ? r.name : t.name)}</p>
-          <p class="se-kicker">這組素材結束</p>
-          <h1 class="se-title"><b>${esc(sb ? sb.label : '素材')}</b>${sb && sb.mat.caption ? `<span>${esc(sb.mat.caption)}</span>` : ''}</h1>
+          <p class="se-kicker">${bgm ? '這個系列結束' : '這組素材結束'}</p>
+          <h1 class="se-title"><b>${esc(sb ? sb.label : '素材')}</b>${sb && sb.mat.caption ? `<span>${bgm ? '♪ ' : ''}${esc(sb.mat.caption)}</span>` : ''}</h1>
+          ${bgm ? `<div class="g-eq se-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>` : ''}
           <p class="se-done">${sb ? sb.n : 5} 題完成 ✓</p>
           <p class="ps-foot">按 → ${last ? (GALLERY ? '回到版型展示' : '進入本關結算') : '繼續下一題'}</p>
         </div>`;
@@ -587,7 +681,8 @@
             <span class="q-level l${q.level}">${Q.LEVEL[q.level]}</span>
             ${!(r && r.demo) && (q.domain || q.category) ? `<span class="q-cat">${esc(q.domain || q.category)}</span>` : ''}
             <span class="grow"></span>
-            ${sb ? `<button type="button" class="mat-chip" data-act="matview" title="按一下或按 R 重播素材">${matThumb(sb.mat)}<span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small></span><span class="mc-key">${['video', 'audio'].includes(Q.matKind(sb.mat)) ? 'R 重播' : 'R 放大'}</span></button>` : ''}
+            ${sb && sb.bgm ? `<button type="button" class="mat-chip bgm-chip" data-act="bgm" title="按一下或按 G 開／關背景音樂"><span class="mc-thumb k-audio"><i>♪</i></span><span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small></span><span class="mc-key">G 背景音樂<em class="mc-state"></em></span></button>` : ''}
+            ${sb && !sb.bgm ? `<button type="button" class="mat-chip" data-act="matview" title="按一下或按 R 重播素材">${matThumb(sb.mat)}<span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small></span><span class="mc-key">${['video', 'audio'].includes(Q.matKind(sb.mat)) ? 'R 重播' : 'R 放大'}</span></button>` : ''}
             <div class="timer" id="timer" hidden>
               <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr-bg" cx="60" cy="60" r="52"/><circle class="tr-fg" id="tr-fg" cx="60" cy="60" r="52"/></svg>
               <b id="tr-num"></b>
@@ -755,7 +850,7 @@
     renderTip();
     if (prev != null && G.step === p.ready && G.step < p.reveal) timerStart();
     if (prev == null && G.step >= p.ready && G.step < p.reveal) timerStart();
-    renderHints(); persist(); broadcast();
+    bgmSync(); renderHints(); persist(); broadcast();
   }
 
   /* ---------- 前進 / 後退 ---------- */
@@ -1072,9 +1167,10 @@
     renderTip();
     if (!on) return;
     let t = '→ 下一步　← 上一題　' + (isDemo() ? '示範題不計分' : '1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原') + '　C 計分板　S 排名';
-    if (G.screen === 'q') t += setBlock(G.qi) ? '　T 倒數開始/結束　R 重播素材　L 重播影音　I 提示' : '　T 倒數開始/結束　R 重新倒數　L 重播影音　I 提示';
+    if (G.screen === 'q') t += matReplayable() ? '　T 倒數開始/結束　R 重播素材　L 重播影音　I 提示' : '　T 倒數開始/結束　R 重新倒數　L 重播影音　I 提示';
     if (G.screen === 'material') t += '　L／R 重播素材';
     if (G.screen === 'setend') t = '→ 下一步　← 回上一題　Z 復原　C 計分板　S 排名';
+    if (BGM.el) t += '　G 背景音樂開／關　K 大／小聲';
     t += '　Q 選單　H 隱藏提示';
     el.textContent = t;
   }
@@ -1304,12 +1400,12 @@
       qInfo.media = ty.replay ? (mb.some((b) => b.audio) ? 'audio' : mb.some((b) => b.video) ? 'video' : '') : '';
       qInfo.ready = p.ready; qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
       const sb = setBlock(G.qi);
-      if (sb) qInfo.set = { label: sb.label, caption: sb.mat.caption || '', kind: Q.matKind(sb.mat), no: sb.no, n: sb.n, last: sb.end === G.qi, open: !matView.hidden };
+      if (sb) qInfo.set = { label: sb.label, caption: sb.mat.caption || '', kind: Q.matKind(sb.mat), bgm: sb.bgm, no: sb.no, n: sb.n, last: sb.end === G.qi, open: !matView.hidden };
     }
     let matInfo = null;
     if (G.set && (G.screen === 'material' || G.screen === 'setend')) {
       const sb = setBlock(G.qi);
-      if (sb) matInfo = { label: sb.label, caption: sb.mat.caption || '', kind: Q.matKind(sb.mat), n: sb.n, last: G.qi >= G.set.ids.length - 1 };
+      if (sb) matInfo = { label: sb.label, caption: sb.mat.caption || '', kind: Q.matKind(sb.mat), bgm: sb.bgm, n: sb.n, last: G.qi >= G.set.ids.length - 1 };
     }
     if (G.set && ['q', 'intro', 'gap', 'material', 'setend'].includes(G.screen)) {
       const ni = G.screen === 'intro' ? 0 : G.screen === 'gap' || G.screen === 'material' ? G.qi : G.qi + 1;
@@ -1332,7 +1428,7 @@
       canScore: G.teams.length > 0 && SCORE_SCREENS.includes(G.screen) && !(isDemo() && G.screen !== 'menu'),
       last: G.history.length ? G.history[G.history.length - 1] : null,
       gain: G.screen === 'result' && G.roundStart ? G.teams.map((tm, i) => tm.score - (G.roundStart[i] || 0)) : null,
-      setN: G.set ? G.set.ids.length : 0,
+      setN: G.set ? G.set.ids.length : 0, bgm: bgmInfo(),
       canResume: G.screen === 'title' && !!(saved && saved.teams && saved.teams.length && saved.screen !== 'title')
     };
   }
@@ -1346,7 +1442,9 @@
     if (cmd === 'undo') return undo();
     if (cmd === 'timer') return timerToggle();
     if (cmd === 'timerRestart') return timerRestart();
-    if (cmd === 'blackout') { blackout = !blackout; $('#blackout').hidden = !blackout; return broadcast(); }
+    if (cmd === 'blackout') { blackout = !blackout; $('#blackout').hidden = !blackout; bgmApply(); return broadcast(); }
+    if (cmd === 'bgmToggle') return bgmToggle();
+    if (cmd === 'bgmLevel' || cmd === 'bgmBig' || cmd === 'bgmSmall') return bgmLevel(cmd === 'bgmBig' ? 'big' : cmd === 'bgmSmall' ? 'small' : arg);
     if (cmd === 'scores') { scoresFull = !scoresFull; renderScoresFull(); return broadcast(); }
     if (cmd === 'scorebar') { sbForce = !sbForce; renderScorebar(); return broadcast(); }
     if (cmd === 'tip') return useTip();
@@ -1429,7 +1527,9 @@
       case 's': return handle('scores');
       case 'c': return handle('scorebar');
       case 't': return timerToggle();
-      case 'r': return G.screen === 'material' || (G.screen === 'q' && setBlock(G.qi)) ? matReplay() : timerRestart();
+      case 'r': return matReplayable() ? matReplay() : timerRestart();
+      case 'g': return bgmToggle();
+      case 'k': return bgmLevel();
       case 'b': case '.': return handle('blackout');
       case 'f': return toggleFullscreen();
       case 'p': return openPresenter();
@@ -1490,6 +1590,7 @@
       case 'closedock': return closeDock();
       case 'tip': return useTip();
       case 'matview': return openMatView();
+      case 'bgm': return bgmToggle();
       case 'dockreset': return setDisp(Object.assign({}, Q.DISPLAY_DEFAULT));
       case 'docksample': return showSample();
     }

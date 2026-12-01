@@ -32,7 +32,7 @@
   let lastView = '', revealAt = 0, wasRevealed = false;
   function render() {
     const q = S.q;
-    $('#where').textContent = q ? `Q${pad(q.no)}/${pad(q.total)}｜${S.theme}` : `${SCREEN[S.screen] || S.screen}${S.theme && !['menu', 'pick', 'ranking', 'title'].includes(S.screen) ? '｜' + S.theme : ''}`;
+    $('#where').textContent = q ? `Q${pad(q.no)}/${pad(q.total)}${q.set ? `｜${q.set.label} ${q.set.no}／${q.set.n}` : ''}｜${S.theme}` : `${SCREEN[S.screen] || S.screen}${S.theme && !['menu', 'pick', 'ranking', 'title'].includes(S.screen) ? '｜' + S.theme : ''}`;
     $('#black-ind').hidden = !S.blackout;
     const tg = (id, on, txt) => { const b = $(id); b.classList.toggle('on', on); b.innerHTML = txt; };
     tg('#btn-black', S.blackout, `黑畫面：${S.blackout ? '開' : '關'}<span class="k"> (B)</span>`);
@@ -60,6 +60,16 @@
   // 卡片：icon、主文字、副文字
   const card = (attrs, cls, main, sub) => `<button type="button" class="card ${cls}" ${attrs}><b>${main}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
 
+  /* ---------- 系列專題的背景音樂卡（跟題目的 🎵 播放卡分開）：點卡片＝開／關，右邊「大／小」切換音量 ---------- */
+  function bgmCard() {
+    const b = S.bgm; if (!b) return '';
+    const st = !b.on ? '已暫停｜點一下繼續' : b.black ? '黑畫面中（暫停）' : b.ducked ? '題目聲音播放中（暫停）' : `播放中｜${b.loud ? '大聲' : '小聲'}｜點一下暫停`;
+    return `<div class="bgm-wrap${b.on ? ' on' : ''}">
+      <button type="button" class="card bgm" data-cmd="bgmToggle" aria-pressed="${b.on}"><b>🎵 背景音樂 ${b.on ? '開' : '關'}</b><small>${st}</small></button>
+      <div class="bgm-vol" role="group" aria-label="背景音樂音量"><button type="button" class="${b.loud ? 'on' : ''}" data-cmd="bgmBig" aria-pressed="${b.loud}">大</button><button type="button" class="${b.loud ? '' : 'on'}" data-cmd="bgmSmall" aria-pressed="${!b.loud}">小</button></div>
+    </div>`;
+  }
+
   /* ---------- 題目頁 ---------- */
   function toolCards(q) {
     const c = [];
@@ -72,7 +82,7 @@
       c.push(`<div class="card-wrap"><button type="button" class="card media" data-cmd="mediaPlay" data-hold="stopMedia"><b>${q.media === 'video' ? '🎬' : '🎵'} ${first ? '播放' : '重播'}</b><small>長按停止</small></button><button type="button" class="corner" data-cmd="stopMedia" aria-label="停止播放">■</button></div>`);
     }
     const st = q.set;
-    if (st) {
+    if (st && !st.bgm) {
       const av = st.kind === 'video' || st.kind === 'audio';
       c.push(st.open ? card('data-cmd="matClose"', 'mat on', '✕ 關閉素材', `${st.no}／${st.n} 題`) : card('data-cmd="matReplay"', 'mat', av ? '🎞 重播素材' : '🔍 放大素材', `${esc(st.label)}｜${st.no}／${st.n}`));
     }
@@ -85,14 +95,14 @@
   }
   function viewQ() {
     const q = S.q, c = toolCards(q);
-    return `${c.length ? `<div class="cards c${c.length}">${c.join('')}</div>` : ''}`;
+    return `${bgmCard()}${c.length ? `<div class="cards c${c.length}">${c.join('')}</div>` : ''}`;
   }
   function footQ() {
     const q = S.q, acc = accept(q.note);
     let ans = q.answer, full = '';
     const fm = /^(.*?)（完整：(.+)）$/.exec(ans); if (fm) { ans = fm[1]; full = fm[2]; }
     const st = q.set;
-    const nextTxt = st && st.last ? '素材小結 →' : q.no >= q.total ? '本關結算 →' : '下一題 →';
+    const nextTxt = st && st.last ? (st.bgm ? '系列小結 →' : '素材小結 →') : q.no >= q.total ? '本關結算 →' : '下一題 →';
     if (!q.revealed) {
       return `<button type="button" class="card ans" data-cmd="reveal">
         <small class="cap">正確答案${q.demo ? '' : `｜答對 +${q.points}`}</small>
@@ -156,7 +166,7 @@
     else if (S.screen === 'material' && S.mat) {
       const av = S.mat.kind === 'video' || S.mat.kind === 'audio';
       h = `<p class="hint center">投影${av ? '正在播放' : '顯示'}素材：${esc(S.mat.label)}</p>${av ? big('data-cmd="matReplay"', '↺ 重播素材', '', 'alt') : ''}`;
-    } else if (S.screen === 'setend' && S.mat) h = `<div class="note-card"><b>這組素材結束</b><span>${esc(S.mat.label)}${S.mat.caption ? `｜${esc(S.mat.caption)}` : ''}｜${S.mat.n} 題完成</span><span>按下面「${S.mat.last ? '本關結算' : '下一題'} →」繼續（小結不計分）</span></div>`;
+    } else if (S.screen === 'setend' && S.mat) h = `${bgmCard()}<div class="note-card"><b>${S.mat.bgm ? '這個系列結束' : '這組素材結束'}</b><span>${esc(S.mat.label)}${S.mat.caption ? `｜${esc(S.mat.caption)}` : ''}｜${S.mat.n} 題完成</span><span>按下面「${S.mat.last ? '本關結算' : '下一題'} →」繼續（小結不計分）</span></div>`;
     else if (S.screen === 'result') {
       const g = S.gain || S.teams.map(() => 0);
       const rows = S.teams.map((t, i) => ({ t, got: g[i] })).sort((a, b) => b.got - a.got);
@@ -317,8 +327,8 @@
     if (map[e.key]) { e.preventDefault(); return send(map[e.key]); }
     const key = e.key.toLowerCase();
     if (key === 'q') return ask('menu');
-    const matR = S && (S.screen === 'material' || (S.q && S.q.set));
-    const k = { z: 'undo', s: 'scores', c: 'scorebar', t: 'timer', r: matR ? 'matReplay' : 'timerRestart', b: 'blackout', '.': 'blackout', i: 'tip', l: 'replay' }[key];
+    const matR = S && (S.screen === 'material' || (S.q && S.q.set && !S.q.set.bgm));
+    const k = { z: 'undo', s: 'scores', c: 'scorebar', t: 'timer', r: matR ? 'matReplay' : 'timerRestart', b: 'blackout', '.': 'blackout', i: 'tip', l: 'replay', g: 'bgmToggle', k: 'bgmLevel' }[key];
     if (k) send(k);
   });
 })();

@@ -69,8 +69,16 @@
 
   /* ---------- 播放控制 ---------- */
   let volume = 0.8;
-  Q.mediaVolume = (v) => { volume = v; document.querySelectorAll('video:not([muted]), audio').forEach((m) => { m.volume = v; }); };
+  Q.mediaVolume = (v) => { volume = v; document.querySelectorAll('video:not([muted]), audio').forEach((m) => { m.volume = v; }); if (Q.onVolume) Q.onVolume(v); };
+  Q.getMediaVolume = () => volume;
   const players = new Set();
+  // 題目自己的聲音／影片開始或停止時通知（系列專題的背景音樂要先淡出、結束後接回）
+  const watched = new WeakSet();
+  const watch = (el) => {
+    if (watched.has(el)) return; watched.add(el);
+    ['play', 'pause', 'ended', 'emptied'].forEach((ev) => el.addEventListener(ev, () => { if (Q.onMediaChange) Q.onMediaChange(); }));
+  };
+  Q.mediaBusy = () => { for (const m of players) { if (!m.paused && !m.ended && !m.muted) return true; } return false; };
 
   // 播放一段（影片元素或聲音），結束時呼叫 onEnd
   Q.playSeg = (el, start, end, onEnd) => {
@@ -81,11 +89,12 @@
     el.addEventListener('timeupdate', tick);
     el.addEventListener('ended', done);
     el.volume = volume;
+    watch(el);
     const go = () => { try { el.currentTime = s; } catch (err) {} const p = el.play(); if (p && p.catch) p.catch(() => {}); };
     if (el.readyState >= 1) go(); else el.addEventListener('loadedmetadata', go, { once: true });
     players.add(el);
   };
-  Q.audioFor = (src) => { const a = new Audio(Q.url(src)); a.preload = 'auto'; players.add(a); return a; };
+  Q.audioFor = (src) => { const a = new Audio(Q.url(src)); a.preload = 'auto'; players.add(a); watch(a); return a; };
   Q.stopMedia = (root) => {
     players.forEach((m) => { if (!root || !m.isConnected || root.contains(m)) { try { m.pause(); } catch (e) {} } });
     players.forEach((m) => { if (!m.isConnected) players.delete(m); });
