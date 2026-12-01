@@ -36,7 +36,13 @@
    "stage": [
     "recheck"
    ],
-   "replaces": "anime-002"
+   "replaces": "anime-002",
+   "src": [
+    {
+     "name": "Wikipedia〈Tony Tony Chopper〉",
+     "url": "https://en.wikipedia.org/wiki/Tony_Tony_Chopper"
+    }
+   ]
   },
   {
    "id": "G20261201-132",
@@ -72,7 +78,21 @@
     "recheck",
     "pending"
    ],
-   "replaces": "anime-030"
+   "replaces": "anime-030",
+   "src": [
+    {
+     "name": "TheTVDB《後宮甄嬛傳》第 42 集劇情摘要（經搜尋摘要查閱，網站本身在此環境無法連線）",
+     "url": "https://www.thetvdb.com/series/empresses-in-the-palace/episodes/4328798"
+    },
+    {
+     "name": "三立新聞網 歡宜香相關報導",
+     "url": "https://www.setn.com/klist/433499"
+    },
+    {
+     "name": "Wikipedia〈Empresses in the Palace〉",
+     "url": "https://en.wikipedia.org/wiki/Empresses_in_the_Palace"
+    }
+   ]
   },
   {
    "id": "G20261201-133",
@@ -107,7 +127,13 @@
    "stage": [
     "recheck"
    ],
-   "replaces": "anime-038"
+   "replaces": "anime-038",
+   "src": [
+    {
+     "name": "anihk〈虎杖悠仁與宿儺關係解析〉（原來源）",
+     "url": "https://anihk.com/blogs/characters/yuji-itadori-sukuna-relationship-analysis"
+    }
+   ]
   },
   {
    "id": "G20261201-134",
@@ -155,7 +181,29 @@
    "stage": [
     "recheck"
    ],
-   "replaces": "anime-040"
+   "replaces": "anime-040",
+   "src": [
+    {
+     "name": "4Gamers《SPY×FAMILY》動畫報導（台灣譯名）",
+     "url": "https://www.4gamers.com.tw/news/detail/52675/spy-x-family-animation-new-record"
+    },
+    {
+     "name": "Epicstream〈Why Is Yor So Bad at Cooking〉",
+     "url": "https://epicstream.com/article/why-is-yor-bad-at-cooking"
+    },
+    {
+     "name": "第 1 季第 16 集「約兒的廚房」與第 27 集「彭德的生存戰略」劇評",
+     "url": "https://thegeekiary.com/spy-x-family-1x16-review-yors-kitchen-the-informants-great-romance-plan/112225"
+    },
+    {
+     "name": "Wikipedia〈List of Spy × Family characters〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Spy_%C3%97_Family_characters"
+    },
+    {
+     "name": "MyAnimeList〈Bond Forger〉",
+     "url": "https://myanimelist.net/character/203871"
+    }
+   ]
   },
   {
    "id": "G20261201-135",
@@ -204,7 +252,17 @@
    "stage": [
     "recheck"
    ],
-   "replaces": "anime-043"
+   "replaces": "anime-043",
+   "src": [
+    {
+     "name": "ciatr〈青い彼岸花〉整理（原來源）",
+     "url": "https://ciatr.jp/topics/327808"
+    },
+    {
+     "name": "pixiv 百科〈鬼滅の刃〉（搜尋摘要）",
+     "url": "https://dic.pixiv.net/a/鬼滅の刃"
+    }
+   ]
   },
   {
    "id": "G20261201-136",
@@ -250,7 +308,25 @@
    "stage": [
     "recheck"
    ],
-   "replaces": "cold-022"
+   "replaces": "cold-022",
+   "src": [
+    {
+     "name": "Scientific American〈Explore the POP in popcorn〉",
+     "url": "https://www.scientificamerican.com/article/explore-the-pop-in-popcorn"
+    },
+    {
+     "name": "Purdue Agriculture〈What’s under the shell of this popular snack?〉",
+     "url": "https://ag.purdue.edu/news/2020/02/whats-under-the-shell-of-this-popular-snack.html"
+    },
+    {
+     "name": "Britannica〈Why do corn kernels pop?〉",
+     "url": "https://www.britannica.com/question/Why-do-corn-kernels-pop"
+    },
+    {
+     "name": "Live Science〈Why Does Popcorn Pop?〉",
+     "url": "https://www.livescience.com/32098-why-does-popcorn-pop.html"
+    }
+   ]
   },
   {
    "id": "G20261201-137",
@@ -296,7 +372,13 @@
    "stage": [
     "recheck"
    ],
-   "replaces": "cold-028"
+   "replaces": "cold-028",
+   "src": [
+    {
+     "name": "Wikipedia〈Birthday problem〉",
+     "url": "https://en.wikipedia.org/wiki/Birthday_problem"
+    }
+   ]
   },
   {
    "id": "G20261201-138",
@@ -341,7 +423,17 @@
    "stage": [
     "recheck"
    ],
-   "replaces": "cold-030"
+   "replaces": "cold-030",
+   "src": [
+    {
+     "name": "自行重算（時針每分鐘 0.5 度、分針每分鐘 6 度）",
+     "url": ""
+    },
+    {
+     "name": "原創計算（時針每分鐘 0.5 度、分針每分鐘 6 度）",
+     "url": ""
+    }
+   ]
   },
   {
    "id": "G20261201-139",
@@ -388,7 +480,13 @@
    "stage": [
     "recheck"
    ],
-   "replaces": "cold-033"
+   "replaces": "cold-033",
+   "src": [
+    {
+     "name": "JavaLab〈Straw principle〉（原來源）",
+     "url": "https://javalab.org/en/tag/straw-principle/"
+    }
+   ]
   },
   {
    "id": "G20261201-140",
@@ -435,7 +533,17 @@
    "stage": [
     "recheck"
    ],
-   "replaces": "cold-042"
+   "replaces": "cold-042",
+   "src": [
+    {
+     "name": "History.com〈Magellan killed in the Philippines〉",
+     "url": "https://www.history.com/this-day-in-history/April-27/magellan-killed-in-the-philippines"
+    },
+    {
+     "name": "Origins (OSU)〈Magellan circumnavigation〉",
+     "url": "https://origins.osu.edu/milestones/magellan-circumnavigation-earth"
+    }
+   ]
   },
   {
    "id": "G20261201-141",
@@ -470,6 +578,20 @@
    "fix": "解析原說開死門會賠上性命，但凱被鳴人救活，改成「照理必死，凱靠鳴人撿回一命」",
    "stage": [
     "new"
+   ],
+   "src": [
+    {
+     "name": "Narutopedia〈Eight Gates〉（鏡像頁內容）",
+     "url": "https://breezewiki.discard.no/naruto/wiki/Eight_Gates"
+    },
+    {
+     "name": "Narutopedia〈Might Guy〉",
+     "url": "https://naruto.fandom.com/wiki/Might_Guy"
+    },
+    {
+     "name": "Narutopedia〈Chakra Pathway System〉",
+     "url": "https://naruto.fandom.com/wiki/Chakra_Pathway_System"
+    }
    ]
   },
   {
@@ -500,6 +622,12 @@
    "fix": "審題官沒有修改",
    "stage": [
     "new"
+   ],
+   "src": [
+    {
+     "name": "Wikipedia〈Factorial〉",
+     "url": "https://en.wikipedia.org/wiki/Factorial"
+    }
    ]
   },
   {
@@ -530,6 +658,16 @@
    "fix": "解析改成「希臘字母 sigma 的大寫 Σ」，未查證的課綱單元改成「高中數學會學到」",
    "stage": [
     "new"
+   ],
+   "src": [
+    {
+     "name": "Wikipedia〈Summation〉",
+     "url": "https://en.wikipedia.org/wiki/Summation"
+    },
+    {
+     "name": "Wikipedia〈Sigma〉",
+     "url": "https://en.wikipedia.org/wiki/Sigma"
+    }
    ]
   },
   {
@@ -560,6 +698,12 @@
    "fix": "審題官沒有修改",
    "stage": [
     "new"
+   ],
+   "src": [
+    {
+     "name": "Wikipedia〈Geometric series〉",
+     "url": "https://en.wikipedia.org/wiki/Geometric_series"
+    }
    ]
   }
  ]

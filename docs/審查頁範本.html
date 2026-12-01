@@ -55,6 +55,12 @@ textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);b
 .wl>div{overflow:hidden}
 .wl ol{margin:8px 0 0;padding-left:1.4em;font-size:15px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
 .wl .lab{font-size:13px;color:var(--soft);margin-top:8px}
+.src{margin-top:10px;font-size:14px;color:var(--soft)}
+.src b{color:var(--ink)}
+.src ul{margin:4px 0 0;padding-left:1.2em}
+.src li{margin:2px 0;overflow-wrap:anywhere}
+.src a{color:var(--vi)}
+.src .none{color:#c62828;font-weight:700}
 .asset{width:100%;font:inherit;font-size:16px;border:1.5px dashed var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);margin-top:10px;min-height:44px}
 @media(max-width:700px){.stage{position:static;max-width:none;justify-content:flex-start;margin-bottom:8px}.wl ol{grid-template-columns:minmax(0,1fr)}}
 .fmt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--soft)}
@@ -98,6 +104,7 @@ const card = (q) => { const d = dec[q.id] || {};
   ${q.fix ? `<p class="fix">修改說明：${esc(q.fix)}</p>` : ''}
   ${fmtRow(q, d)}
   ${ansBox(q, d)}
+  ${srcHTML(q)}
   <textarea class="asset" data-asset="${q.id}" rows="1" placeholder="補充素材：圖片、影片、音效、連結或說明（選填）">${esc(d.asset || '')}</textarea>
   <div class="acts">${['adjust','drop'].map((k) => `<button type="button" data-q="${q.id}" data-c="${k}" aria-pressed="${d.status === k}">${LABEL[k]}</button>`).join('')}</div>
   <textarea data-note="${q.id}" placeholder="需要調整：寫下想怎麼改（選填）" ${d.status === 'adjust' ? '' : 'hidden'}>${esc(d.note || '')}</textarea>
@@ -107,6 +114,8 @@ const FMT = {choice: '選擇題', open: '搶答（問答）'};
 const defFmt = (q) => /選擇/.test(q.type) ? 'choice' : 'open';
 const STAGE = {new: ['🆕 新題目', ''], recheck: ['🔁 重新審查', 's-redo'], short: ['✂️ 縮短版', 's-short'], fix: ['🛠 查核修正', 's-fix'], pending: ['⏳ 待查核', 's-pending']};
 function stageHTML(q) { const st = [].concat(q.stage || 'new').map((s) => STAGE[s] ? `<span class="${STAGE[s][1]}">${STAGE[s][0]}</span>` : ''); if (q.replaces) st.push(`<span class="s-rep">🔀 取代 ${esc(q.replaces)}</span>`); return `<div class="stage">${st.join('')}</div>`; }
+function srcHTML(q) { const s = q.src || []; const ok = (u) => /^https:\/\//.test(u || '');
+  return `<div class="src"><b>來源出處</b>${s.length ? `<ul>${s.map((x) => `<li>${ok(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name || x.url)}</a>` : esc(x.name)}</li>`).join('')}</ul>` : '<span class="none">　沒有來源，請留意</span>'}</div>`; }
 function ansBox(q, d) { const cur = d.fmt || defFmt(q); const v = q[d.ver || 'st'] || q.st; const w = (v.wrong && v.wrong.length ? v.wrong : (q.st.wrong || []));
   return `<div class="ansbox"><div class="a">正確答案：<b>${esc(q.answer)}</b></div>${q.accept ? `<div class="acc">也接受：${esc(String(q.accept).split(';').filter((x) => x && x !== q.answer).join('、'))}</div>` : ''}
   <div class="wl${cur === 'choice' ? ' open' : ''}"><div><div class="lab">錯誤選項（畫面隨機抽 3 個）${d.ver === 'fun' ? '｜有趣版' : ''}</div>${w.length ? `<ol>${w.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : '<div class="lab">還沒有錯誤選項，選擇題會請命題員補 6 個</div>'}</div></div></div>`; }
