@@ -12,6 +12,9 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     z.write(lst, f'{root}/00_清單.md')
     for f in sorted(glob.glob('inbox/待修復/看圖說故事/風格範本/*.jpg')):
         z.write(f, f'{root}/風格範本/{os.path.basename(f)}')
+    same = os.path.join(os.path.dirname(lst), '同作品範本')
+    for f in sorted(glob.glob(os.path.join(same, '*.jpg'))):
+        z.write(f, f'{root}/同作品範本/{os.path.basename(f)}')
     for f in refs:
         z.write(f, f'{root}/參考圖/{os.path.basename(f)}')
 print(out, len(refs), '張參考圖')
