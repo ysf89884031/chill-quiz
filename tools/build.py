@@ -236,7 +236,25 @@ def expand_element(el):
         if effects:
             common = dict(type='fill', image=el['image'], quote=qt['text'], segments=split_quote(qt['text']), before=qt.get('before', ''), after=qt.get('after', ''), effects=effects, focusBox=subject)
             long = quote_len(qt['text']) > 10
-            if qt.get('fill'):
+            bl = qt.get('blanks') if isinstance(qt.get('blanks'), str) else ''
+            if 'blanks' in qt and qt['blanks'] is not None:
+                where = f"素材卡 {el.get('id')} quote.blanks"
+                if not isinstance(qt['blanks'], str) or not re.search(r'［[^［］]+］', qt['blanks']):
+                    errors.append(f'{where}：至少要有一組［ ］框起來的空格'); bl = ''
+                else:
+                    depth = 0
+                    for ch in bl:
+                        depth += (ch == '［') - (ch == '］')
+                        if depth not in (0, 1): break
+                    if depth != 0 or bl.count('［') != bl.count('］'):
+                        errors.append(f'{where}：［ ］沒有成對'); bl = ''
+                    elif re.sub(r'[［］]', '', bl) != qt['text']:
+                        warnings.append(f'{where}：拿掉［ ］後跟 quote.text 不一樣（畫面以 blanks 為準），檢查有沒有打錯字')
+            if bl:
+                plain = re.sub(r'[［］]', '', bl)
+                out.append(dict(base('quote', '猜台詞'), **dict(common, quote=plain, segments=split_quote(plain)),
+                                question=re.sub(r'［([^］]+)］', r'{\1}', bl), ask=qt.get('ask') or '空格裡的台詞是什麼？', title=el.get('work', ''), note=join(work, qt.get('original'), qt.get('note'))))
+            elif qt.get('fill'):
                 out.append(dict(base('quote', '台詞填空', '猜台詞'), **common, mode='pick', ask=qt.get('ask') or '台詞填空', title=el.get('work', ''), note=join(qt.get('original'), qt.get('note'))))
             else:
                 out.append(dict(base('quote', '猜台詞'), **common, mode='all', hints=2 if long else 0,
