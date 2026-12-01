@@ -12,7 +12,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   };
-  const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', url: 'chill-claude-url', saved: 'chill-editor-saved-at', rem: 'chill-editor-remind', groups: 'chill-editor-groups', sec: 'chill-editor-sections', by: 'chill-editor-classby', wf: 'chill-editor-warnfilter' };
+  const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', sentMeta: 'chill-editor-sent-meta', url: 'chill-claude-url', saved: 'chill-editor-saved-at', rem: 'chill-editor-remind', groups: 'chill-editor-groups', sec: 'chill-editor-sections', by: 'chill-editor-classby', wf: 'chill-editor-warnfilter' };
   // 題組說明（左欄「題組」分類時顯示）
   const THEME_NOTE = { pic: '看圖回答問題' };
 
@@ -86,8 +86,45 @@
       }
     } catch (e) { /* 離線時略過 */ }
   }
+  // 目前網站版本（js/version.js 的 version 與 built，built 是台灣時間「YYYY-MM-DD HH:MM」）
+  async function siteVersion() {
+    try {
+      const vj = await (await fetch(fresh('js/version.js'), { cache: 'no-store' })).text();
+      const v = (/"version": "([^"]+)"/.exec(vj) || [])[1], b = (/"built": "([^"]+)"/.exec(vj) || [])[1];
+      return v ? { version: v, built: b || '' } : null;
+    } catch (e) { return null; }
+  }
+  const nowTW = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Taipei', hour12: false }).slice(0, 16);
+  // 已送出的暫存：網站在送出之後更新過（總監處理並推送了），就清掉「送出時的內容、之後沒再改」的欄位；送出後又改的欄位保留
+  function clearSent(saved, ver) {
+    if (!ver) return 0; // 離線、讀不到版本時不動
+    const sent = store.get(K.sent, {}) || {}, meta = store.get(K.sentMeta, {}) || {};
+    let n = 0;
+    Object.keys(sent).forEach((k) => {
+      const m = meta[k];
+      // 舊版沒有記錄送出版本的，視為送出時是比現在舊的版本
+      const handled = !m || (m.ver !== ver.version && (!m.tw || !ver.built || ver.built >= m.tw));
+      if (!handled) return;
+      const d = saved[k], s = sent[k] || {};
+      if (d) {
+        let cut = false;
+        Object.keys(s).forEach((f) => { if (f in d && JSON.stringify(d[f]) === JSON.stringify(s[f])) { delete d[f]; cut = true; } });
+        if (d.newTags && !d.tags) delete d.newTags;
+        if (!Object.keys(d).length) delete saved[k];
+        if (cut) n++;
+      }
+      delete sent[k]; delete meta[k];
+    });
+    store.set(K.sent, sent); store.set(K.sentMeta, meta);
+    return n;
+  }
+  ED.toast = (msg) => {
+    const t = document.createElement('div'); t.className = 'ed-toast'; t.textContent = msg; document.body.appendChild(t);
+    setTimeout(() => t.classList.add('out'), 3600); setTimeout(() => t.remove(), 4200);
+  };
   ED.start = async () => {
     checkFresh();
+    const verP = siteVersion();
     try {
       const html = await (await fetch(fresh('index.html'), { cache: 'no-store' })).text();
       const block = (html.match(/CONTENT:START[\s\S]*?CONTENT:END/) || [''])[0];
@@ -115,6 +152,8 @@
     });
     // 草稿：已經套用到題庫的修改、已經不存在的建議自動清掉
     const saved = store.get(K.draft, {}), dtime = store.get(DRAFT_T, {});
+    ED.siteVer = await verP;
+    const cleared = clearSent(saved, ED.siteVer);
     for (const k in saved) {
       const it = ED.items.find((x) => x.uid === k); if (!it) continue;
       // 已出題的歌：Claude 更新題庫之後，比它舊的暫存就清掉（避免舊內容一直被重複貼回）
@@ -125,6 +164,7 @@
       if (Object.keys(diffOf(it, Object.assign(clone(it.orig), d))).length) ED.draft[k] = d;
     }
     saveDraft(true);
+    if (cleared) ED.toast(`已清除 ${cleared} 項已處理的暫存`);
     // 本次更新：網址 ?open=題號,題號
     const want = (new URLSearchParams(location.search).get('open') || '').split(',').map((s) => s.trim()).filter(Boolean);
     ED.recent = want.map((id) => ED.items.find((x) => x.id === id || x.uid === id || x.file === id)).filter(Boolean);
@@ -172,8 +212,8 @@
     list.filter((x) => x.src === 'bank' && !songOf[x.id]).forEach((x) => (groups[x.key] = groups[x.key] || []).push(x));
     const row = (it, sub, extra) => {
       const st = ED.stateOf(it), on = st.status !== 'off';
-      const sw = it.src === 'bank' ? `<span class="sw${on ? ' on' : ''}" data-sw title="${on ? '使用中，點一下暫停' : '暫停中，點一下啟用'}"></span>` : '';
-      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.done ? '<span class="nb done">已出題</span>' : it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}<span>${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span>${extra || ''}</button>`;
+      const sw = it.src === 'bank' ? `<span class="sw${on ? ' on' : ''}" data-sw role="switch" aria-checked="${on}" title="${on ? '使用中，點一下停用' : '已停用，點一下重新啟用'}"></span>` : '';
+      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.done ? '<span class="nb done">已出題</span>' : it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}${on ? '' : '<span class="offtag">停用</span>'}<span class="lb">${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span>${extra || ''}</button>`;
     };
     // 同主題（同作品、同品牌）的題目收在一起
     const bySubject = (arr) => {
@@ -269,12 +309,12 @@
     const [k, subject] = gid.split('|'), list = ED.items.filter((x) => x.key === k && x.src === 'bank' && ED.subjectOf(x) === subject);
     ED.close(); $('#bar').innerHTML = `<h2>${esc(subject)}：${list.length} 題</h2>`; $('#side').innerHTML = '<p class="tip">點一張圖打開那一題。</p>';
     $('#stage').className = 'stage';
-    $('#stage').innerHTML = `<div class="ggrid">${list.map((it) => { const st = ED.stateOf(it); return `<button type="button" class="gcard${st.status === 'off' ? ' paused' : ''}" data-open="${esc(it.uid)}">${it.file && it.tab === 'image' ? `<img src="${esc(it.file)}" alt="">` : ''}<b>${esc(it.id)}　${esc(it.label)}</b><small>${st.status === 'off' ? '暫停中' : '使用中'}</small></button>`; }).join('')}</div>`;
+    $('#stage').innerHTML = `<div class="ggrid">${list.map((it) => { const st = ED.stateOf(it); return `<button type="button" class="gcard${st.status === 'off' ? ' paused' : ''}" data-open="${esc(it.uid)}">${it.file && it.tab === 'image' ? `<img src="${esc(it.file)}" alt="">` : ''}<b>${esc(it.id)}　${esc(it.label)}</b><small>${st.status === 'off' ? '⛔ 已停用' : '使用中'}</small></button>`; }).join('')}</div>`;
     $('#stage').querySelectorAll('[data-open]').forEach((b) => (b.onclick = () => ED.open(b.dataset.open)));
   };
 
   /* ---------- 開啟、修改、草稿 ---------- */
-  ED.close = () => { if (ED.cur && ED.panes[ED.cur.tab] && ED.panes[ED.cur.tab].leave) ED.panes[ED.cur.tab].leave(); ED.cur = null; ED.state = null; $('#ctl').innerHTML = ''; $('#main').classList.remove('pin'); };
+  ED.close = () => { if (ED.cur && ED.panes[ED.cur.tab] && ED.panes[ED.cur.tab].leave) ED.panes[ED.cur.tab].leave(); ED.cur = null; ED.state = null; $('#ctl').innerHTML = ''; $('#main').classList.remove('pin', 'is-off'); $('#side').classList.remove('is-off'); };
   ED.open = (uid) => {
     const it = ED.items.find((x) => x.uid === uid); if (!it) return;
     ED.close();
@@ -284,7 +324,10 @@
     const cb = $('#list .item.on'); if (cb) cb.scrollIntoView({ block: 'nearest' });
     const title = it.done ? `已出題：${it.file.replace(/^inbox\//, '')}（${it.done.length} 題）` : it.src === 'inbox' ? `新上傳：${it.file.replace(/^inbox\//, '')}` : `${it.id}　${it.label}`;
     const pv = ED.view === 'preview';
-    $('#bar').innerHTML = `<h2>${esc(title)}</h2>`;
+    const off = it.src === 'bank' && ED.state.status === 'off';
+    $('#bar').innerHTML = `<h2>${esc(title)}</h2>` + (off ? `<div class="offbar"><b>⛔ ${it.element ? '這張圖' : '這題'}已停用（不會出題）</b><button type="button" class="big-on" data-status="on">重新啟用</button></div>` : '');
+    $('#main').classList.toggle('is-off', off); $('#side').classList.toggle('is-off', off);
+    ED.bindStatus($('#bar'));
     // 中欄上方：功能按鈕分區；下方是預覽
     $('#ctl').innerHTML = `<div class="cg"><b>檢視</b><button type="button" id="viewbtn" class="${pv ? 'primary' : ''}">${pv ? '✎ 回到編輯' : '▶ 實際畫面'}</button></div>
       <div class="cg"><b>工具</b><span id="tools" style="display:contents"></span></div>
@@ -346,6 +389,20 @@
   };
   // 改另一項的內容（例如在題目裡改整首歌的歌名、歌手）
   ED.patchItem = (item, fn) => { const st = item === ED.cur ? ED.state : ED.stateOf(item); fn(st); commit(item, st); };
+  // 右欄最上方：啟用狀態（停用＝醒目橫幅＋「重新啟用」；使用中＝「停用這題」）
+  ED.statusHTML = (it, st) => {
+    if (!it || it.src !== 'bank') return '';
+    const what = it.element ? '這張圖' : '這題';
+    return st.status === 'off'
+      ? `<div class="offbar side-off"><b>⛔ ${what}已停用（不會出題）</b><button type="button" class="big-on" data-status="on">重新啟用</button></div>`
+      : `<div class="onbar"><span>✅ ${what}使用中${it.element ? '（展開的題目都會出）' : '（會出題）'}</span><button type="button" class="big-off" data-status="off">停用${what}</button></div>`;
+  };
+  ED.bindStatus = (root) => {
+    (root || document).querySelectorAll('[data-status]').forEach((b) => (b.onclick = () => {
+      const it = ED.cur; if (!it) return;
+      ED.state.status = b.dataset.status; commit(it, ED.state); ED.open(it.uid);
+    }));
+  };
   ED.toggleStatus = (it) => {
     const st = ED.stateOf(it); st.status = st.status === 'off' ? 'on' : 'off'; commit(it, st);
     if (it === ED.cur) ED.open(it.uid);
@@ -444,8 +501,7 @@
     const tipHTML = it.element
       ? `<div class="fld col"><b>自訂提示（選填）</b>${Object.keys(ASKS).filter((a) => ASKS[a].has(it.raw)).map((a) => `<label class="col"><span class="tip">${esc(a)}</span><input data-tipask="${esc(a)}" value="${esc((st.tips || {})[a] || '')}" placeholder="例如：日本動畫，主角是咒術師"></label>`).join('')}</div>`
       : `<label class="col"><span class="tip">自訂提示（選填，按「💡 提示」時先顯示）</span><input id="f-tip" value="${esc(st.tip || '')}" placeholder="例如：2000 年的偶像劇主題曲"></label>`;
-    return `<div class="fld"><b>難度</b>${ED.choiceHTML('level', LEVELS, st.level)}</div>
-      <div class="fld"><b>使用</b>${ED.choiceHTML('status', [['on', '使用中'], ['off', '暫停使用']], st.status === 'off' ? 'off' : 'on')}</div>${tipHTML}`;
+    return `<div class="fld"><b>難度</b>${ED.choiceHTML('level', LEVELS, st.level)}</div>${tipHTML}`;
   };
   ED.bindBasics = (root, st) => {
     const on = (id, ev, fn) => { const n = $(id, root); if (n) n.addEventListener(ev, fn); };
@@ -456,7 +512,8 @@
     on('#f-tip', 'input', (e) => { st.tip = e.target.value.trim(); ED.changed(); });
     root.querySelectorAll('[data-tipask]').forEach((n) => n.addEventListener('input', () => { st.tips = Object.assign({}, st.tips || {}, { [n.dataset.tipask]: n.value.trim() }); ED.changed(); }));
     const pick = (id, key, conv) => ED.bindChoice(root, id, (v) => { st[key] = conv(v); ED.changed(); $(`[data-choice="${id}"]`, root).querySelectorAll('button[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); });
-    pick('level', 'level', Number); pick('status', 'status', String); pick('pop', 'pop', String);
+    pick('level', 'level', Number); pick('pop', 'pop', String);
+    ED.bindStatus(root);
   };
   // 標籤編輯：依欄位列出已選與建議，可以輸入新標籤
   ED.tagEditor = (root, tab, st) => {
@@ -679,7 +736,7 @@
         if ($('#t-wadd')) $('#t-wadd').onclick = () => { st.wrong = (st.wrong || []).concat(''); draw(); const ins = $('#stage').querySelectorAll('[data-w]'); ins[ins.length - 1].focus(); };
       };
       draw();
-      $('#side').innerHTML = `<div id="review"></div>${ED.basicsHTML(it, st)}<hr><div id="tags"></div>${ED.aiHTML()}`;
+      $('#side').innerHTML = `${ED.statusHTML(it, st)}<div id="review"></div>${ED.basicsHTML(it, st)}<hr><div id="tags"></div>${ED.aiHTML()}`;
       ED.bindBasics($('#side'), st);
       ED.review($('#review'), it, st, () => ED.tagEditor($('#tags'), 'text', st));
       ED.tagEditor($('#tags'), 'text', st);
@@ -814,7 +871,7 @@
       stage.innerHTML = `<div class="pv-card big${on ? '' : ' off'}"><div class="pv-h"><b>${esc(it.raw.play || '')}　${esc(it.label)}</b>${ED.choiceHTML('on0', [['1', '開'], ['0', '關']], on ? '1' : '0')}</div>
         <div class="pv-frame"><iframe src="${src}" title="預覽"></iframe></div>
         <div class="pv-ctl"><button type="button" class="small" data-pv="prev">◀ 上一步</button><button type="button" class="small" data-pv="next">下一步 ▶</button><button type="button" class="small" data-pv="reset">↺ 重來</button></div></div>`;
-      ED.bindChoice(stage, 'on0', (v) => { st.status = v === '1' ? 'on' : 'off'; ED.changed(); ED.renderPreview(); });
+      ED.bindChoice(stage, 'on0', (v) => { st.status = v === '1' ? 'on' : 'off'; ED.changed(); ED.open(it.uid); });
     }
     stage.querySelectorAll('[data-pv]').forEach((b) => (b.onclick = () => {
       const f = stage.querySelector('iframe'); if (f && f.contentWindow) f.contentWindow.postMessage({ chillPreview: b.dataset.pv }, location.origin);
@@ -918,7 +975,13 @@
   $('#copy').onclick = () => {
     const t = resultText();
     if (!t) { $('#out-title').textContent = '修改結果'; $('#out').value = '還沒有修改任何項目。'; $('#msg').textContent = ''; $('#m-copy').hidden = $('#m-go').hidden = true; $('#modal').hidden = false; return; }
-    send(t, '儲存：修改結果', () => { store.set(K.sent, ED.draft); updateStatus(); });
+    send(t, '儲存：修改結果', () => {
+      // 記下送出的內容與當時的網站版本；之後網站更新（總監處理並推送）就自動清掉這些暫存
+      const old = store.get(K.sent, {}) || {}, meta = store.get(K.sentMeta, {}) || {}, v = ED.siteVer || {}, tw = nowTW();
+      Object.keys(ED.draft).forEach((k) => { if (!meta[k] || JSON.stringify(old[k]) !== JSON.stringify(ED.draft[k])) meta[k] = { ver: v.version || '', tw }; });
+      Object.keys(meta).forEach((k) => { if (!(k in ED.draft)) delete meta[k]; });
+      store.set(K.sent, ED.draft); store.set(K.sentMeta, meta); updateStatus();
+    });
   };
   $('#selall').onclick = () => $('#out').select();
   $('#close').onclick = () => ($('#modal').hidden = true);
@@ -926,7 +989,7 @@
     const b = e.target;
     if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = '再按一次確認清除'; return; }
     delete b.dataset.armed; b.textContent = '清除所有修改';
-    ED.draft = {}; store.set(K.sent, {}); store.set(K.rem, {}); saveDraft(); $('#modal').hidden = true;
+    ED.draft = {}; store.set(K.sent, {}); store.set(K.sentMeta, {}); store.set(K.rem, {}); saveDraft(); $('#modal').hidden = true;
     if (ED.cur) ED.open(ED.cur.uid); else renderList();
   };
   /* ---------- 提醒：之後要補的內容，跟著修改結果一起送給 Claude ---------- */
