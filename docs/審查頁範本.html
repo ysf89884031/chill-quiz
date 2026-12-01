@@ -43,6 +43,9 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.1;margin:0}
 .acts button:hover{border-color:var(--vi)}
 .acts button[aria-pressed=true]{background:var(--vi);border-color:var(--vi);color:#fff}
 textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);margin-top:8px;min-height:64px}
+.rate{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.rate button{font:inherit;font-size:14px;padding:4px 12px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--soft);cursor:pointer}
+.rate button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
 .saved{font-size:13px;color:var(--soft);margin-top:6px;min-height:1.2em}
 @media(max-width:700px){.vers{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -60,6 +63,7 @@ textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);b
 {
 const B = JSON.parse(document.getElementById('data').textContent), D = B.items;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RATES = ['#好笑','#有梗','#長知識','#太簡單','#太難','#太冷門','#題目太長','#選項太弱','#有爭議','#不適合聚會'];
 const LABEL = {st:'用嚴謹版', fun:'用有趣版', adjust:'需要調整', drop:'不採用'};
 document.getElementById('ttl').textContent = B.title;
 document.getElementById('sub').textContent = B.sub;
@@ -72,7 +76,8 @@ const card = (q) => { const d = dec[q.id] || {};
   ${q.fix ? `<p class="fix">已依審題官修正：${esc(q.fix)}</p>` : ''}
   <div class="acts">${['adjust','drop'].map((k) => `<button type="button" data-q="${q.id}" data-c="${k}" aria-pressed="${d.choice === k}">${LABEL[k]}</button>`).join('')}</div>
   <textarea data-note="${q.id}" placeholder="需要調整：寫下想怎麼改（選填）" ${d.choice === 'adjust' ? '' : 'hidden'}>${esc(d.note || '')}</textarea>
-  <div class="saved">${d.choice ? '已存：' + LABEL[d.choice] : ''}</div></article>`; };
+  <div class="rate">${RATES.map((r) => `<button type="button" data-q="${q.id}" data-r="${r}" aria-pressed="${(d.tags || []).includes(r)}">${r}</button>`).join('')}</div>
+  <div class="saved">${d.choice ? '已存：' + LABEL[d.choice] : ''}${(d.tags || []).length ? '　評價：' + esc(d.tags.join(' ')) : ''}</div></article>`; };
 function render() {
   document.getElementById('list').innerHTML = D.map(card).join('');
   const n = D.filter((q) => dec[q.id]?.choice).length;
@@ -86,7 +91,11 @@ async function save(id, patch) {
   if (!db) return warn('目前無法存檔（需要登入 claude.ai 開啟）。請把決定直接告訴總監。');
   try { await db.doc(B.batch + '/' + id).set(dec[id]); } catch (e) { warn('存檔失敗，請再按一次'); }
 }
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) save(b.dataset.q, {choice: b.dataset.c}); });
+document.addEventListener('click', (e) => {
+  const r = e.target.closest('[data-r]');
+  if (r) { const cur = new Set(dec[r.dataset.q]?.tags || []); cur.has(r.dataset.r) ? cur.delete(r.dataset.r) : cur.add(r.dataset.r); save(r.dataset.q, {tags: RATES.filter((x) => cur.has(x))}); return; }
+  const b = e.target.closest('[data-c]'); if (b) save(b.dataset.q, {choice: b.dataset.c});
+});
 const tm = {};
 document.addEventListener('input', (e) => { const id = e.target.dataset.note; if (!id) return; dec[id] = Object.assign({}, dec[id], {note: e.target.value}); clearTimeout(tm[id]); tm[id] = setTimeout(() => save(id, {note: e.target.value}), 900); });
 render();
