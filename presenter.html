@@ -12,13 +12,15 @@
 <body>
 <header class="top">
   <div class="bar">
-    <b class="brand">CHILL 主持人畫面</b>
     <span id="where" class="where">連線中…</span>
-    <span id="black-ind" class="black-ind" hidden>投影黑畫面中</span>
+    <span id="black-ind" class="black-ind" hidden>黑畫面中</span>
     <span id="net" class="net"></span>
     <button type="button" class="more-btn" id="btn-more" aria-expanded="false">☰ 更多</button>
   </div>
   <div class="tools" id="tools">
+    <button type="button" data-cmd="prev" id="btn-prev" data-close>← 上一步／上一題</button>
+    <button type="button" data-cmd="timerPause" id="btn-tps" data-close>⏸ 暫停倒數</button>
+    <button type="button" data-cmd="timerRestart" id="btn-trs" data-close>↺ 重新倒數</button>
     <button type="button" data-cmd="scorebar" id="btn-sb" data-close>主畫面計分板<span class="k"> (C)</span></button>
     <button type="button" data-cmd="scores" id="btn-scores" data-close>投影完整排名<span class="k"> (S)</span></button>
     <button type="button" data-cmd="blackout" id="btn-black" data-close>黑畫面<span class="k"> (B)</span></button>
@@ -35,21 +37,14 @@
     </details>
   </div>
 </header>
-<main class="layout">
-  <section class="main" id="main"><p class="empty">等待投影畫面…</p></section>
-  <aside class="dock" id="dock">
-    <div class="sc-head" id="sc-head">
-      <b>計分</b><span class="sc-pts" id="sc-pts"></span><span class="grow"></span>
-      <button type="button" data-cmd="scorebar" id="btn-sb2" class="mini">計分板</button>
-      <button type="button" class="mini undo" data-cmd="undo" id="undo">↶ 復原</button>
-    </div>
+<main class="app" id="app">
+  <section class="view" id="view"><p class="empty">等待投影畫面…</p></section>
+  <section class="score" id="score" hidden>
     <p class="sc-off" id="sc-off" hidden></p>
+    <button type="button" class="undo" data-cmd="undo" id="undo">↶ 復原</button>
     <div class="teams" id="teams"></div>
-    <div class="nav">
-      <button type="button" class="prev" data-cmd="prev">← 上一步</button>
-      <button type="button" class="next" data-cmd="next">下一步 →</button>
-    </div>
-  </aside>
+  </section>
+  <footer class="foot" id="foot"></footer>
 </main>
 <div class="confirm" id="confirm" hidden>
   <div class="cf-box" role="dialog" aria-modal="true">

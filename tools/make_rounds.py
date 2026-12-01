@@ -7,10 +7,10 @@ lv = lambda q: q.get('level', 1)
 def order(qs):
     by = {}
     music = all(q.get('group', '').startswith('ksong') for q in qs)
-    for q in qs: by.setdefault(q.get('play') if music else q.get('type'), []).append(q)
+    for q in qs: by.setdefault(('set', q['set']) if q.get('set') else (q.get('play') if music else q.get('type')), []).append(q)
     avg = {k: sum(lv(q) for q in v) / len(v) for k, v in by.items()}
     seq = sorted(by, key=lambda k: (avg[k], -len(by[k])))
-    return [q['id'] for k in seq for q in sorted(by[k], key=lambda q: (lv(q), random.random()))]
+    return [q['id'] for k in seq for q in sorted(by[k], key=lambda q: (q.get('setIndex', 0), lv(q), random.random()))]
 def one_per(qs, keyf):
     seen, out = set(), []
     for q in sorted(qs, key=lambda q: random.random()):

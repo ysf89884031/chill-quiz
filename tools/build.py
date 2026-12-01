@@ -530,6 +530,49 @@ def build_topics(banks):
     return sorted(out, key=lambda x: (-x['groups'], -x['n']))
 
 
+def check_sets(banks):
+    """素材題組：set／setIndex／material（docs/素材題組.md）"""
+    sets = {}
+    for k, v in banks.items():
+        for q in v:
+            if 'set' in q or 'setIndex' in q:
+                where = f"bank/{k}.js {q.get('id')}"
+                if not isinstance(q.get('set'), str) or not q.get('set'):
+                    errors.append(f'{where}：set 要是組號字串'); continue
+                if q.get('setIndex') not in (1, 2, 3, 4, 5):
+                    errors.append(f'{where}：setIndex 要是 1～5')
+                sets.setdefault(q['set'], []).append((where, q))
+            elif 'material' in q:
+                errors.append(f"bank/{k}.js {q.get('id')}：只有素材題組（有 set）的題目才能有 material")
+    for s, qs in sets.items():
+        idx = [q.get('setIndex') for _, q in qs]
+        if len(idx) != len(set(idx)):
+            errors.append(f'素材題組 {s}：setIndex 重複')
+        if sorted(idx) != list(range(1, len(idx) + 1)) or len(idx) != 5:
+            warnings.append(f'素材題組 {s}：建議剛好 5 題、setIndex 1～5 連續（現在 {sorted(i for i in idx if isinstance(i, int))}）')
+        mats = [(w, q) for w, q in qs if 'material' in q]
+        if len(mats) != 1 or mats[0][1].get('setIndex') != 1:
+            errors.append(f'素材題組 {s}：要剛好一題有 material，而且放在 setIndex 1')
+            continue
+        w, q = mats[0]; m = q['material']
+        kinds = [x for x in ('video', 'audio', 'image', 'text') if x in m]
+        if len(kinds) != 1:
+            errors.append(f'{w}：material 只能有 video、audio、image、text 其中一種'); continue
+        if not str(m.get('caption', '')).strip():
+            errors.append(f'{w}：material 要有 caption（素材標題）')
+        if kinds[0] == 'text':
+            if len(m['text']) > 100:
+                warnings.append(f'{w}：素材文字超過 100 字')
+        else:
+            check_media(w, m[kinds[0]])
+            if kinds[0] in ('video', 'audio'):
+                st, en = m.get('start'), m.get('end')
+                if not (isinstance(st, (int, float)) and isinstance(en, (int, float)) and st < en):
+                    errors.append(f'{w}：影音素材要有 start < end')
+                elif not 8 <= en - st <= 22:
+                    warnings.append(f'{w}：影音素材建議 10～20 秒（現在 {en - st:.1f} 秒）')
+
+
 def check_rounds(banks):
     """bank/rounds.json：活動題組，題號要存在而且啟用"""
     if not os.path.isfile('bank/rounds.json'):
@@ -629,6 +672,7 @@ def main():
     args = sys.argv[1:]
     themes, banks = load_all()
     check_rounds(banks)
+    check_sets(banks)
     for w in warnings:
         print('注意：' + w)
     if errors:

@@ -599,9 +599,17 @@
           <div class="q-progress">${G.set.ids.map((_, i) => `<i class="${i < G.qi ? 'done' : i === G.qi ? 'cur' : ''}"></i>`).join('')}</div>
         </div>`;
       const body = $('#qbody');
-      // 素材縮圖：影片停在開始後一點點的畫面當預覽格
+      // 素材縮圖：取影片片段中間的一格畫成靜態預覽圖
       const tv = $('.mc-thumb video');
-      if (tv) { const go = () => { try { tv.currentTime = (+sb.mat.start || 0) + 0.5; } catch (e) {} }; if (tv.readyState >= 1) go(); else tv.addEventListener('loadedmetadata', go, { once: true }); }
+      if (tv) {
+        const s0 = +sb.mat.start || 0, at = sb.mat.end != null ? (s0 + +sb.mat.end) / 2 : s0 + 1;
+        tv.addEventListener('seeked', () => {
+          try { const c = document.createElement('canvas'); c.width = 300; c.height = 168; const g = c.getContext('2d'), r = Math.max(300 / tv.videoWidth, 168 / tv.videoHeight);
+            g.drawImage(tv, (300 - tv.videoWidth * r) / 2, (168 - tv.videoHeight * r) / 2, tv.videoWidth * r, tv.videoHeight * r); tv.replaceWith(c); } catch (e) {}
+        }, { once: true });
+        const go = () => { try { tv.currentTime = at; } catch (e) {} };
+        if (tv.readyState >= 1) go(); else tv.addEventListener('loadedmetadata', go, { once: true });
+      }
       Q.types[q.type].mount(body, q, ctxFor(q));
       tipN = 0; tipOut = [];
       timerReset(q, false);
@@ -1294,6 +1302,7 @@
       // 有聲音／影片的題目：手機主持人顯示播放、停止按鈕
       const mb = [Q.blk(q.question), Q.blk(q.answer)];
       qInfo.media = ty.replay ? (mb.some((b) => b.audio) ? 'audio' : mb.some((b) => b.video) ? 'video' : '') : '';
+      qInfo.ready = p.ready; qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
       const sb = setBlock(G.qi);
       if (sb) qInfo.set = { label: sb.label, caption: sb.mat.caption || '', kind: Q.matKind(sb.mat), no: sb.no, n: sb.n, last: sb.end === G.qi, open: !matView.hidden };
     }
@@ -1341,6 +1350,24 @@
     if (cmd === 'scores') { scoresFull = !scoresFull; renderScoresFull(); return broadcast(); }
     if (cmd === 'scorebar') { sbForce = !sbForce; renderScorebar(); return broadcast(); }
     if (cmd === 'tip') return useTip();
+    // 手機主持人的卡片：答案卡＝直接公布（倒數中也公布）、倒數卡＝開始／暫停、音樂卡＝還沒播就開始播（進到下一步），播過就重播
+    if (cmd === 'reveal') {
+      const q = curQ(); if (G.screen !== 'q' || !q) return;
+      const p = planFor(q); if (G.step >= p.reveal) return;
+      if (T.running) timerStop();
+      const pv = G.step; G.step = p.reveal; return applyStep(pv);
+    }
+    if (cmd === 'timerPause') {
+      if (G.screen !== 'q' || !T.total) return;
+      if (T.running) return timerStop();
+      if (T.done) return timerReset(curQ(), true);
+      return timerStart();
+    }
+    if (cmd === 'mediaPlay') {
+      const q = curQ(); if (G.screen !== 'q' || !q) return;
+      const p = planFor(q); if (G.step === 0 && p.ready >= 1 && p.reveal > 1) return next();
+      return handle('replay');
+    }
     if (cmd === 'matReplay') return matReplay();
     if (cmd === 'matClose') return closeMatView();
     if (cmd === 'menu') { menuArmed = Date.now(); return toMenu(); }
