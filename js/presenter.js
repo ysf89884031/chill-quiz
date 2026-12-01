@@ -1,7 +1,7 @@
 /* CHILL 益智問答：主持人畫面（雙螢幕的筆電，或連線程式的手機）
    「卡片＝按鈕」：每個畫面只放主持人當下要按的卡片，不顯示題目（主持人看投影）。
-   題目頁：上方工具卡（💡 提示、🎵 音樂、🎞 素材、▶ 下一步）→ 組別卡（按一下加分、長按或「−」扣分）→ 最下方答案卡
-   （公布前按＝公布答案；公布後同一張卡變成「下一題 →」）。倒數照投影自動進行，控制收在「☰ 更多」。
+   題目頁：最上方答案卡（公布前按＝公布答案；公布後同一張卡變成「下一題 →」）→ 工具卡（💡 提示、🎵 音樂、🎞 素材、▶ 下一步）
+   → 組別卡（點整張卡＝加分，分數旁有「＋」圖示；分數左邊的「−」小按鈕＝扣分）→ 復原。倒數照投影自動進行，控制收在「☰ 更多」。
    手機 390×844 題目頁不用捲動；寬螢幕（筆電）左右兩欄。 */
 (function () {
   const Q = window.QUIZ;
@@ -48,6 +48,7 @@
     if (rv && !wasRevealed) revealAt = Date.now();
     wasRevealed = rv;
     document.body.dataset.screen = S.screen;
+    document.body.classList.toggle('ans-top', !!q);   // 題目頁：答案卡排最上面
     renderView(); renderFoot(); renderTeams(); renderDisp();
     const view = S.screen + (q ? q.no : '');
     if (view !== lastView) { lastView = view; $('#view').scrollTop = 0; window.scrollTo(0, 0); }
@@ -101,8 +102,7 @@
     }
     return `<button type="button" class="card ans done" data-cmd="next" data-guard>
       <small class="cap">✓ 已公布｜${esc(ans)}</small>
-      <b class="a-next">${nextTxt}</b>
-      ${st && st.last ? `<span class="acc">${st.n} 題全對的組有全對獎勵</span>` : ''}</button>`;
+      <b class="a-next">${nextTxt}</b></button>`;
   }
 
   /* ---------- 其他畫面 ---------- */
@@ -156,7 +156,7 @@
     else if (S.screen === 'material' && S.mat) {
       const av = S.mat.kind === 'video' || S.mat.kind === 'audio';
       h = `<p class="hint center">投影${av ? '正在播放' : '顯示'}素材：${esc(S.mat.label)}</p>${av ? big('data-cmd="matReplay"', '↺ 重播素材', '', 'alt') : ''}`;
-    } else if (S.screen === 'setend' && S.mat) h = `<div class="note-card"><b>全對獎勵 +${S.mat.bonus}</b><span>${S.mat.n} 題全對的組，按下面組別卡加分（按錯按「復原」）</span></div>`;
+    } else if (S.screen === 'setend' && S.mat) h = `<div class="note-card"><b>這組素材結束</b><span>${esc(S.mat.label)}${S.mat.caption ? `｜${esc(S.mat.caption)}` : ''}｜${S.mat.n} 題完成</span><span>按下面「${S.mat.last ? '本關結算' : '下一題'} →」繼續（小結不計分）</span></div>`;
     else if (S.screen === 'result') {
       const g = S.gain || S.teams.map(() => 0);
       const rows = S.teams.map((t, i) => ({ t, got: g[i] })).sort((a, b) => b.got - a.got);
@@ -198,7 +198,7 @@
   function renderTeams() {
     const box = $('#teams'), sec = $('#score');
     const demo = !!((S.q && S.q.demo) || (S.round && S.round.demo && ['intro', 'gap', 'q'].includes(S.screen)));
-    const here = ['q', 'setend'].includes(S.screen) && S.teams.length > 0;
+    const here = S.screen === 'q' && S.teams.length > 0;
     sec.hidden = !here;
     $('#sc-off').hidden = !(here && demo); $('#sc-off').textContent = '示範題不計分';
     const on = here && S.canScore && !demo;
@@ -210,8 +210,11 @@
     const P = S.pts || { plus: 1, minus: 1 };
     setHTML(box, S.teams.map((t, i) => `
       <div class="tcard" style="--c:${t.color}">
-        <button type="button" class="tc-main" data-score="${i}" data-sign="1" data-hold-score="${i}" aria-label="${esc(t.name)} 加 ${P.plus} 分"><span class="name">${esc(t.name)}</span><span class="bot"><small class="plus">按一下 +${P.plus}</small><b class="score"></b></span></button>
-        <button type="button" class="corner minus" data-score="${i}" data-sign="-1" aria-label="${esc(t.name)} 扣 ${P.minus} 分">−${P.minus}</button>
+        <button type="button" class="tc-main" data-score="${i}" data-sign="1" aria-label="${esc(t.name)} 加 ${P.plus} 分"><span class="name">${esc(t.name)}</span></button>
+        <div class="tc-dock">
+          <button type="button" class="tc-minus" data-score="${i}" data-sign="-1" aria-label="${esc(t.name)} 扣 ${P.minus} 分">${P.minus > 1 ? '−' + P.minus : '−'}</button>
+          <b class="score" aria-hidden="true"></b><span class="tc-plus" aria-hidden="true">${P.plus > 1 ? '+' + P.plus : '＋'}</span>
+        </div>
       </div>`).join(''));
     box.querySelectorAll('.tcard').forEach((c, i) => {
       const t = S.teams[i];
@@ -263,7 +266,7 @@
   const setMore = (on) => { document.body.classList.toggle('tools-open', on); $('#btn-more').setAttribute('aria-expanded', on); $('#btn-more').textContent = on ? '✕ 關閉' : '☰ 更多'; };
   $('#btn-more').addEventListener('click', () => setMore(!document.body.classList.contains('tools-open')));
 
-  /* ---------- 按下回饋：變色＋震動；長按（組別卡＝扣分、音樂卡＝停止） ---------- */
+  /* ---------- 按下回饋：變色＋震動；長按（音樂卡＝停止） ---------- */
   const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
   let hold = null;
   const clearHold = () => { if (hold) { clearTimeout(hold.t); hold = null; } };
@@ -273,12 +276,11 @@
     setTimeout(() => b.classList.remove('hit'), 260);
     buzz(12);
     clearHold();
-    if (b.dataset.holdScore != null || b.dataset.hold) {
+    if (b.dataset.hold) {
       b._held = false;
       hold = { b, x: e.clientX, y: e.clientY, t: setTimeout(() => {
         b._held = true; buzz([30, 40, 30]);
-        if (b.dataset.holdScore != null) send('score', { team: +b.dataset.holdScore, sign: -1 });
-        else send(b.dataset.hold);
+        send(b.dataset.hold);
         b.classList.add('held'); setTimeout(() => b.classList.remove('held'), 400);
       }, 550) };
     }
@@ -290,14 +292,14 @@
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b.id === 'btn-more' || b.closest('#confirm')) return;
-    if (b._held) { b._held = false; hold = null; return; }   // 長按已處理，放開不再加分
+    if (b._held) { b._held = false; hold = null; return; }   // 長按已處理，放開不再重播
     hold = null;
     if (b.hasAttribute('data-close')) setMore(false);
     if (b.hasAttribute('data-guard') && Date.now() - revealAt < 800) return;
     if (b.dataset.mode) return send('display', { mode: b.dataset.mode });
     if (b.dataset.ask) return ask(b.dataset.ask);
     if (b.dataset.cmd) return send(b.dataset.cmd);
-    if (b.dataset.score != null) return send('score', { team: +b.dataset.score, sign: +b.dataset.sign });
+    if (b.dataset.score != null) { e.stopPropagation(); return send('score', { team: +b.dataset.score, sign: +b.dataset.sign }); } // 「−」是獨立按鈕（不在加分卡裡），按它只扣分
     if (b.dataset.play) return send('play', b.dataset.play);
     if (b.dataset.pick) return send('pick', b.dataset.pick);
     if (b.dataset.addpick) return send('addPick', b.dataset.addpick);

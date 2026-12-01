@@ -65,7 +65,7 @@
   }
   function gapInfo(i) {
     const ids = G.set.ids, sb = setBlock(i);
-    if (sb) return { key: 'set', set: true, name: '素材題組', how: `先看素材，${sb.n} 題都跟它有關；全對的組 +${Q.SET_BONUS}`, n: sb.n, from: i + 1, label: sb.label, caption: sb.mat.caption || '' };
+    if (sb) return { key: 'set', set: true, name: '素材題組', how: `先看素材，${sb.n} 題都跟它有關，每題依難度給分`, n: sb.n, from: i + 1, label: sb.label, caption: sb.mat.caption || '' };
     const k = modeKey(Q.findQ(ids[i]));
     let n = 0; while (i + n < ids.length && !setKey(Q.findQ(ids[i + n])) && modeKey(Q.findQ(ids[i + n])) === k) n++;
     return Object.assign(modeInfo(Q.findQ(ids[i]), round()), { n, from: i + 1 });
@@ -565,9 +565,9 @@
       screenEl.innerHTML = `
         <div class="gap set-end">
           <p class="intro-kicker">${esc(r ? r.name : t.name)}</p>
-          <h1 class="gap-title">${esc(sb ? sb.label : '素材')} 結束</h1>
-          <div class="se-bonus"><span>${sb ? sb.n : 5} 題全對的組</span><b>+${Q.SET_BONUS}</b><span>全對獎勵</span></div>
-          <p class="gap-how">${isDemo() ? '示範題不計分' : '主持人按全對組別的數字鍵加獎勵（按錯按 Z 復原）'}</p>
+          <p class="se-kicker">這組素材結束</p>
+          <h1 class="se-title"><b>${esc(sb ? sb.label : '素材')}</b>${sb && sb.mat.caption ? `<span>${esc(sb.mat.caption)}</span>` : ''}</h1>
+          <p class="se-done">${sb ? sb.n : 5} 題完成 ✓</p>
           <p class="ps-foot">按 → ${last ? (GALLERY ? '回到版型展示' : '進入本關結算') : '繼續下一題'}</p>
         </div>`;
       Q.sound.play('fanfare');
@@ -839,15 +839,15 @@
     const s = eff().scoring;
     return s.mode === 'level' ? +s.level[q ? q.level : 1] || 1 : +s.fixed || 1;
   }
-  const SCORE_SCREENS = ['q', 'intro', 'gap', 'material', 'setend', 'result', 'menu'];
+  const SCORE_SCREENS = ['q', 'intro', 'gap', 'material', 'result', 'menu'];   // 素材小結（setend）只是過場，不計分
   function score(team, sign) {
     if (!G.teams[team]) return;
+    if (G.screen === 'setend') { flash('小結畫面不加分（要補分請按 ← 回到上一題）'); return; }
     if (!SCORE_SCREENS.includes(G.screen)) return;
     if (isDemo() && G.screen !== 'menu') { flash('示範題不計分'); Q.sound.play('error'); return; }
     const s = eff().scoring, q = G.screen === 'q' ? curQ() : null;
     const r = round(), pen = r ? +(r.scoring || {}).penalty || 0 : (s.penalty ? +s.penaltyPoints || 1 : 0);
-    // 素材組小結畫面：數字鍵＝全對獎勵（Shift＋數字＝收回獎勵）
-    const delta = G.screen === 'setend' ? sign * Q.SET_BONUS : sign > 0 ? points(q) : -(pen || points(q));
+    const delta = sign > 0 ? points(q) : -(pen || points(q));
     G.teams[team].score += delta;
     G.history.push({ team, delta });
     Q.sound.play(delta > 0 ? 'plus' : 'minus');
@@ -1074,7 +1074,7 @@
     let t = '→ 下一步　← 上一題　' + (isDemo() ? '示範題不計分' : '1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原') + '　C 計分板　S 排名';
     if (G.screen === 'q') t += setBlock(G.qi) ? '　T 倒數開始/結束　R 重播素材　L 重播影音　I 提示' : '　T 倒數開始/結束　R 重新倒數　L 重播影音　I 提示';
     if (G.screen === 'material') t += '　L／R 重播素材';
-    if (G.screen === 'setend') t = '→ 下一步　1～' + G.teams.length + ` 全對獎勵 +${Q.SET_BONUS}　Shift+數字 收回　Z 復原　C 計分板　S 排名`;
+    if (G.screen === 'setend') t = '→ 下一步　← 回上一題　Z 復原　C 計分板　S 排名';
     t += '　Q 選單　H 隱藏提示';
     el.textContent = t;
   }
@@ -1309,7 +1309,7 @@
     let matInfo = null;
     if (G.set && (G.screen === 'material' || G.screen === 'setend')) {
       const sb = setBlock(G.qi);
-      if (sb) matInfo = { label: sb.label, caption: sb.mat.caption || '', kind: Q.matKind(sb.mat), n: sb.n, bonus: Q.SET_BONUS, last: G.qi >= G.set.ids.length - 1 };
+      if (sb) matInfo = { label: sb.label, caption: sb.mat.caption || '', kind: Q.matKind(sb.mat), n: sb.n, last: G.qi >= G.set.ids.length - 1 };
     }
     if (G.set && ['q', 'intro', 'gap', 'material', 'setend'].includes(G.screen)) {
       const ni = G.screen === 'intro' ? 0 : G.screen === 'gap' || G.screen === 'material' ? G.qi : G.qi + 1;
@@ -1328,7 +1328,7 @@
       rank: { step: G.rankStep, n: G.teams.length }, blackout, scorebar: sbVisible(), scoresFull, display: disp, canUndo: G.history.length > 0,
       themes: Q.themeList().map((x) => ({ key: x.key, name: x.name })),
       // 手機主持人用：計分按鈕顯示的分數、可不可以計分、最後一次計分、本關得分、題組題數、能不能繼續上次的比賽
-      pts: G.screen === 'setend' ? { plus: Q.SET_BONUS, minus: Q.SET_BONUS } : { plus: points(q), minus: (() => { const r = round(), s = eff().scoring, pen = r ? +(r.scoring || {}).penalty || 0 : (s.penalty ? +s.penaltyPoints || 1 : 0); return pen || points(q); })() },
+      pts: { plus: points(q), minus: (() => { const r = round(), s = eff().scoring, pen = r ? +(r.scoring || {}).penalty || 0 : (s.penalty ? +s.penaltyPoints || 1 : 0); return pen || points(q); })() },
       canScore: G.teams.length > 0 && SCORE_SCREENS.includes(G.screen) && !(isDemo() && G.screen !== 'menu'),
       last: G.history.length ? G.history[G.history.length - 1] : null,
       gain: G.screen === 'result' && G.roundStart ? G.teams.map((tm, i) => tm.score - (G.roundStart[i] || 0)) : null,

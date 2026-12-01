@@ -146,7 +146,6 @@
     return t + (+sc.penalty > 0 ? `，答錯扣 ${+sc.penalty}` : '');
   };
   /* ---------- 素材題組：同一組（set）的題目共用一段素材（第 1 題的 material），固定照 setIndex 順序連著出 ---------- */
-  Q.SET_BONUS = 2;   // 全對獎勵（主持人判定，按數字鍵加）
   Q.setMaterial = (q) => {
     if (!q || !q.set) return null;
     if (q.material) return q.material;

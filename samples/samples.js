@@ -37,5 +37,5 @@ QUIZ.GALLERY_LIST = [
   { tpl: 'G', name: '聽音猜題', desc: '播放聲音片段，公布歌名或答案', ids: ['sample-015'] },
   { tpl: 'H', name: '影片題', desc: '播放片段後暫停出題，公布時接著播答案片段', ids: ['sample-016'] },
   { tpl: 'I', name: '是非題', desc: '大型 ○／✕，快問快答', ids: ['sample-017', 'sample-018'] },
-  { tpl: 'S', name: '素材題組', desc: '先播素材，同一個素材出 5 題（角落可重播），最後小結全對獎勵', ids: ['sample-020', 'sample-021', 'sample-022', 'sample-023', 'sample-024'] }
+  { tpl: 'S', name: '素材題組', desc: '先播素材，同一個素材出 5 題（角落可重播），最後是小結過場', ids: ['sample-020', 'sample-021', 'sample-022', 'sample-023', 'sample-024'] }
 ];
