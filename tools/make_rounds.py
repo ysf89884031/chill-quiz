@@ -2,6 +2,8 @@
 bank.json 是從 index.html 匯出的展開後題目（id、play、level、tags、group、element、type）。"""
 import json, random, sys
 d = json.load(open(sys.argv[1]))
+# 老大 2026-12-01：不出是非題（遊戲效果不佳），題組一律排除 truefalse
+d = {k: [q for q in v if q.get('type') != 'truefalse'] for k, v in d.items()}
 random.seed(20261206)
 lv = lambda q: q.get('level', 1)
 def order(qs):
@@ -105,13 +107,16 @@ half = len(mond) // 2
 add('musicA', '音樂 A', '空耳＋前奏、歌手、歌詞填空混合', '搶答', MUS, {'fixed': 1}, True, music(mond[:half], others[::2]))
 add('musicB', '音樂 B', '空耳＋前奏、歌手、歌詞填空混合', '搶答', MUS, {'fixed': 1}, True, music(mond[half:], others[1::2]))
 used_ids = {i for r in R for i in r['ids']}
+Q_ALL = {q['id']: q for k in d for q in d[k]}
+gk = lambda q: q.get('group') or el(q)
+used_els = {gk(Q_ALL[i]) for i in used_ids if i in Q_ALL}
 def demo_pick(cond):
-    c = [q for k in d for q in d[k] if q['id'] not in used_ids and not q['id'].startswith('pic-018') and cond(q)]
+    c = [q for k in d for q in d[k] if q['id'] not in used_ids and gk(q) not in used_els and cond(q)]
     c.sort(key=lambda q: (lv(q), random.random()))
     return c[0] if c else None
 demo = [demo_pick(lambda q: q['type'] == 'choice' and q.get('play') == '冷知識'),
         demo_pick(lambda q: q['type'] == 'open' and q.get('play') == '知識問答'),
-        demo_pick(lambda q: q['type'] == 'truefalse'),
+        demo_pick(lambda q: q['type'] == 'fill' and q.get('play') != '歌詞填空'),
         demo_pick(lambda q: q.get('play') == '歌詞填空'),
         demo_pick(lambda q: q.get('play') == '猜歌名')]
 demo = [q for q in demo if q]
