@@ -1140,6 +1140,14 @@
       const mi = round() ? modeInfo(q, round()) : null;
       qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q) };
       const ts = tipState(); qInfo.tipLeft = ts ? ts.left : 0; qInfo.tipUsed = tipN;
+      if (ts) {
+        const nx = ts.steps[tipN], shown = ts.steps.slice(0, tipN).filter((x) => x.text);
+        qInfo.tipNext = nx ? (nx.elim ? '刪去一個錯誤選項' : nx.text || '') : '';
+        qInfo.tipShown = [shown.length ? shown[shown.length - 1].text : '', tipOut.length ? `已刪去 ${tipOut.length} 個錯誤選項` : ''].filter(Boolean);
+      }
+      // 有聲音／影片的題目：手機主持人顯示播放、停止按鈕
+      const mb = [Q.blk(q.question), Q.blk(q.answer)];
+      qInfo.media = ty.replay ? (mb.some((b) => b.audio) ? 'audio' : mb.some((b) => b.video) ? 'video' : '') : '';
     }
     if (G.set && (G.screen === 'q' || G.screen === 'intro' || G.screen === 'gap')) {
       const ni = G.screen === 'intro' ? 0 : G.screen === 'gap' ? G.qi : G.qi + 1;
@@ -1156,7 +1164,14 @@
       preload: { done: PL.done, total: PL.total, pct: Math.max(0, PL.pct), ready: PL.total > 0 && plReady() }, pickFrom: G.pickFrom,
       timer: { on: !!T.total && G.screen === 'q', left: Math.ceil(T.left), total: T.total, running: T.running, done: T.done },
       rank: { step: G.rankStep, n: G.teams.length }, blackout, scorebar: sbVisible(), scoresFull, display: disp, canUndo: G.history.length > 0,
-      themes: Q.themeList().map((x) => ({ key: x.key, name: x.name }))
+      themes: Q.themeList().map((x) => ({ key: x.key, name: x.name })),
+      // 手機主持人用：計分按鈕顯示的分數、可不可以計分、最後一次計分、本關得分、題組題數、能不能繼續上次的比賽
+      pts: { plus: points(q), minus: (() => { const r = round(), s = eff().scoring, pen = r ? +(r.scoring || {}).penalty || 0 : (s.penalty ? +s.penaltyPoints || 1 : 0); return pen || points(q); })() },
+      canScore: G.teams.length > 0 && ['q', 'intro', 'gap', 'result', 'menu'].includes(G.screen) && !(isDemo() && G.screen !== 'menu'),
+      last: G.history.length ? G.history[G.history.length - 1] : null,
+      gain: G.screen === 'result' && G.roundStart ? G.teams.map((tm, i) => tm.score - (G.roundStart[i] || 0)) : null,
+      setN: G.set ? G.set.ids.length : 0,
+      canResume: G.screen === 'title' && !!(saved && saved.teams && saved.teams.length && saved.screen !== 'title')
     };
   }
   function broadcast() { if (!PREVIEW) bus.post(snapshot()); }
@@ -1181,6 +1196,30 @@
     if (cmd === 'pickEdit') { if (G.screen === 'menu') { G.pickFrom = 'menu'; show('pick'); } return; }
     if (cmd === 'addPick') { if (G.screen === 'menu' && !G.picked.includes(arg)) { G.picked.push(arg); savePicks(); preloadPicked(); show('menu'); } return; }
     if (cmd === 'display') return setDisp(arg || {});
+    if (cmd === 'resume') { if (G.screen === 'title') resumeGame(); return; }
+    if (cmd === 'replay') { const q = curQ(), body = $('#qbody'); if (G.screen === 'q' && q && body && Q.types[q.type].replay) Q.types[q.type].replay(body, q, ctxFor(q)); return; }
+    if (cmd === 'stopMedia') {
+      if (G.screen !== 'q') return;
+      Q.stopMedia(); const body = $('#qbody');
+      if (body) { body.classList.remove('playing'); const st = body.querySelector('.g-status'); if (st) st.textContent = '已停止｜按 L 重播'; }
+      return;
+    }
+    // 分組（手機上也能改組數與組名）
+    if (G.screen !== 'teams') return;
+    if (cmd === 'teamCount') { const n = +arg; if (n >= 2 && n <= 6) { setTeamCount(n); Q.sound.play('option', n); show('teams'); } return; }
+    if (cmd === 'teamRand') { const i = +arg; if (G.teams[i]) { G.teams[i].name = randomName(G.teams.map((t) => t.name)); Q.sound.play('option', i); show('teams'); } return; }
+    if (cmd === 'teamRandAll') { const names = []; G.teams.forEach((t) => { t.name = randomName(names); names.push(t.name); }); Q.sound.play('start'); return show('teams'); }
+    if (cmd === 'teamName') {
+      const t = arg && G.teams[+arg.i]; if (!t) return;
+      t.name = String(arg.name || '').slice(0, 10);
+      const inp = $('#team-' + arg.i); if (inp && document.activeElement !== inp) inp.value = t.name;
+      renderScorebar(); persist(); broadcast();
+    }
+  }
+  function resumeGame() {
+    G = Object.assign(fresh(), saved); Q.sound.unlock();
+    Q.loadRounds().then(() => { if (pickedOrder().length) preloadPicked(); });
+    return show((G.screen === 'q' || G.screen === 'gap') && !G.set ? 'menu' : G.screen === 'loading' ? 'teams' : G.screen);
   }
 
   document.addEventListener('keydown', (e) => {
@@ -1239,7 +1278,7 @@
     if (d.swap != null) { if (!Q.swapInSet(G.pending[overlay.key], +d.swap)) flash('沒有其他題目可以替換'); persist(); return renderPreview(); }
     switch (d.act) {
       case 'start': return startFlow();
-      case 'resume': G = Object.assign(fresh(), saved); Q.sound.unlock(); Q.loadRounds().then(() => { if (pickedOrder().length) preloadPicked(); }); return show((G.screen === 'q' || G.screen === 'gap') && !G.set ? 'menu' : G.screen === 'loading' ? 'teams' : G.screen);
+      case 'resume': return resumeGame();
       case 'pickrandom': randomPicks(); return show(G.screen === 'menu' ? 'menu' : 'pick');
       case 'pickclear': G.picked = []; savePicks(); Q.sound.play('minus'); return show('pick');
       case 'pickdone': return pickDone();

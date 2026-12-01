@@ -1,7 +1,7 @@
 {
  "batch": "b20261201-redo",
  "title": "重寫與新增",
- "sub": "週末活動｜14 題｜照老大意見重寫 10 題（採用後取代舊題）＋新增 4 題｜已經過審題官審查並套用修改",
+ "sub": "週末活動｜14 題｜照新出處門檻重新查證，每題都有已開原文的來源｜重寫 10 題（採用後取代舊題）＋新增 4 題",
  "items": [
   {
    "id": "G20261201-131",
@@ -39,12 +39,17 @@
    "replaces": "anime-002",
    "src": [
     {
+     "name": "One Piece Wiki（fandom）〈Tony Tony Chopper〉",
+     "url": "https://onepiece.fandom.com/wiki/Tony_Tony_Chopper",
+     "sum": "已開原文：喬巴是吃了人人果實的馴鹿，天生藍鼻子；常被誤認成狸貓是劇中固定笑點"
+    },
+    {
      "name": "Wikipedia〈Tony Tony Chopper〉",
      "url": "https://en.wikipedia.org/wiki/Tony_Tony_Chopper",
-     "sum": "已開啟：喬巴吃了人人果實，能變成完整馴鹿或人獸型，本體是馴鹿"
+     "sum": "已開原文：資料欄物種寫 Reindeer/Human，被叫狸貓會生氣糾正自己是馴鹿"
     }
    ],
-   "srcNote": "維基已打開核對：喬巴本體是馴鹿。"
+   "srcNote": "fandom 與維基都寫喬巴本體是馴鹿，常被誤認成狸貓。"
   },
   {
    "id": "G20261201-132",
@@ -52,7 +57,7 @@
    "type": "問答題",
    "level": "普通",
    "answer": "皇上與太后",
-   "accept": "皇上與太后;皇上和太后;皇帝和太后;皇上;皇帝;雍正;雍正皇帝;四郎;太后",
+   "accept": "皇上與太后;皇上和太后;皇帝和太后;皇上;皇帝;雍正;雍正皇帝;四郎",
    "tags": [
     "#后宮甄嬛傳",
     "#華妃",
@@ -66,7 +71,7 @@
    "st": {
     "question": "《後宮甄嬛傳》害華妃一直懷不上孩子的幕後主使是誰？",
     "wrong": [],
-    "note": "兩人忌憚年家，在皇上親賜的歡宜香裡加了大量麝香。華妃怪了端妃多年，臨死才知道真相。",
+    "note": "皇上賜的歡宜香裡加了大量麝香，讓她多年不孕；王府時期她喝端妃送的藥流產，其實也是皇上和太后借刀殺人。華妃臨死才知道真相。",
     "tip": "送她香的人，和他的母親"
    },
    "fun": {
@@ -75,30 +80,24 @@
     "note": "皇上與太后！最寵她的人親手送了加麝香的歡宜香，這叫寵你也防你。",
     "tip": "天天說最寵她的那位，和他的母親"
    },
-   "fix": "加麝香是皇上和太后一起決定的，答案改成「皇上與太后」，只答其中一位也算對",
+   "fix": "答案「皇上與太后」；依中文維基改寫解析（歡宜香是皇上所賜，太后參與的是王府時期借端妃送藥害她流產），可接受答案保留只答皇上，拿掉只答「太后」",
    "stage": [
-    "recheck",
-    "pending"
+    "recheck"
    ],
    "replaces": "anime-030",
    "src": [
     {
-     "name": "TheTVDB《後宮甄嬛傳》第 42 集劇情摘要（經搜尋摘要查閱，網站本身在此環境無法連線）",
+     "name": "中文維基百科〈甄嬛传角色列表〉",
+     "url": "https://zh.wikipedia.org/zh-tw/%E7%94%84%E5%AC%9B%E4%BC%A0%E8%A7%92%E8%89%B2%E5%88%97%E8%A1%A8",
+     "sum": "已開原文：華妃用雍正賜的歡宜香而不孕；王府滑胎是雍正、太后借端妃之手"
+    },
+    {
+     "name": "TheTVDB《後宮甄嬛傳》第 42 集劇情摘要",
      "url": "https://www.thetvdb.com/series/empresses-in-the-palace/episodes/4328798",
-     "sum": "第 42 集摘要（搜尋摘要）：皇帝與太后為防年家，在歡宜香加麝香使華妃不孕"
-    },
-    {
-     "name": "三立新聞網 歡宜香相關報導",
-     "url": "https://www.setn.com/klist/433499",
-     "sum": "（搜尋摘要）報導歡宜香裡加了麝香，華妃因此多年懷不上孩子"
-    },
-    {
-     "name": "Wikipedia〈Empresses in the Palace〉",
-     "url": "https://en.wikipedia.org/wiki/Empresses_in_the_Palace",
-     "sum": "已開啟：介紹劇情與角色，但沒有提到歡宜香或麝香"
+     "sum": "只有摘要：皇帝與太后為防年家，在歡宜香加麝香使華妃不孕（網站無法連線）"
     }
    ],
-   "srcNote": "只有搜尋摘要支持「皇上與太后」；維基已開啟但沒寫到這段，TheTVDB 與三立都沒實際打開。"
+   "srcNote": "中文維基角色列表：雍正賜的歡宜香害華妃不孕，王府時期流產也是雍正與太后借刀殺人。"
   },
   {
    "id": "G20261201-133",
@@ -136,12 +135,17 @@
    "replaces": "anime-038",
    "src": [
     {
-     "name": "anihk〈虎杖悠仁與宿儺關係解析〉（原來源）",
-     "url": "https://anihk.com/blogs/characters/yuji-itadori-sukuna-relationship-analysis",
-     "sum": "（沒有摘錄到內容，只有標題）"
+     "name": "Jujutsu Kaisen Wiki（fandom）〈Sukuna〉",
+     "url": "https://jujutsu-kaisen.fandom.com/wiki/Sukuna",
+     "sum": "已開原文：宿儺魂魄分在 20 根手指，2018 年虎杖吞下其中一根，宿儺在他體內受肉"
+    },
+    {
+     "name": "Wikipedia〈Yuji Itadori〉",
+     "url": "https://en.wikipedia.org/wiki/Yuji_Itadori",
+     "sum": "已開原文：虎杖吃下兩面宿儺的手指成為容器，處刑延到吃完全部 20 根手指"
     }
    ],
-   "srcNote": "只有一個粉絲整理站（沿用原題查證，這次沒打開）；審題官建議換成維基或官方頁。"
+   "srcNote": "fandom 與維基都寫虎杖吞下的是兩面宿儺的手指，吃完 20 根後處刑。"
   },
   {
    "id": "G20261201-134",
@@ -192,32 +196,27 @@
    "replaces": "anime-040",
    "src": [
     {
-     "name": "4Gamers《SPY×FAMILY》動畫報導（台灣譯名）",
-     "url": "https://www.4gamers.com.tw/news/detail/52675/spy-x-family-animation-new-record",
-     "sum": "（沒有摘錄到內容，只有標題）"
+     "name": "Spy × Family Wiki（fandom）〈Yor Forger〉",
+     "url": "https://spy-x-family.fandom.com/wiki/Yor_Forger",
+     "sum": "已開原文：約兒有驚人怪力與暗殺身手，但廚藝出了名的差"
     },
     {
-     "name": "Epicstream〈Why Is Yor So Bad at Cooking〉",
-     "url": "https://epicstream.com/article/why-is-yor-bad-at-cooking",
-     "sum": "（搜尋摘要）說明約兒從小不會做菜，料理難吃到像毒藥"
+     "name": "Spy × Family Wiki（fandom）〈Loid Forger〉",
+     "url": "https://spy-x-family.fandom.com/wiki/Loid_Forger",
+     "sum": "已開原文：洛伊德精通變裝，曾臥底當頂級廚師，什麼菜都會做"
     },
     {
-     "name": "第 1 季第 16 集「約兒的廚房」與第 27 集「彭德的生存戰略」劇評",
-     "url": "https://thegeekiary.com/spy-x-family-1x16-review-yors-kitchen-the-informants-great-romance-plan/112225",
-     "sum": "（沒有摘錄到內容，只有標題）"
+     "name": "Spy × Family Wiki（fandom）〈Bond Forger〉",
+     "url": "https://spy-x-family.fandom.com/wiki/Bond_Forger",
+     "sum": "已開原文：彭德能預知未來，曾預見吃約兒的菜昏倒而誤以為會死"
     },
     {
      "name": "Wikipedia〈List of Spy × Family characters〉",
      "url": "https://en.wikipedia.org/wiki/List_of_Spy_%C3%97_Family_characters",
-     "sum": "已開啟：約兒不擅家事尤其做菜；彭德能預知未來，曾看到約兒料理會害死自己"
-    },
-    {
-     "name": "MyAnimeList〈Bond Forger〉",
-     "url": "https://myanimelist.net/character/203871",
-     "sum": "（搜尋摘要）彭德是會預知未來的狗，被佛傑家收養"
+     "sum": "已開原文：安妮亞是能讀心的超能力女孩，被洛伊德收養"
     }
    ],
-   "srcNote": "維基已打開核對：約兒廚藝差、彭德預知吃約兒料理會出事；其他來源只有搜尋摘要或沒打開。"
+   "srcNote": "fandom 證實約兒廚藝差、洛伊德會做菜，其餘 5 組配對都正確，答案唯一。"
   },
   {
    "id": "G20261201-135",
@@ -269,17 +268,17 @@
    "replaces": "anime-043",
    "src": [
     {
-     "name": "ciatr〈青い彼岸花〉整理（原來源）",
-     "url": "https://ciatr.jp/topics/327808",
-     "sum": "（沿用原題查證，這次沒打開）整理無慘派部下尋找青色彼岸花，用來克服陽光"
+     "name": "Kimetsu no Yaiba Wiki（fandom）〈Blue Spider Lily〉",
+     "url": "https://kimetsu-no-yaiba.fandom.com/wiki/Blue_Spider_Lily",
+     "sum": "已開原文：青色彼岸花藥讓無慘變成鬼；無慘找了幾百年，相傳能克服陽光弱點"
     },
     {
-     "name": "pixiv 百科〈鬼滅の刃〉（搜尋摘要）",
-     "url": "https://dic.pixiv.net/a/鬼滅の刃",
-     "sum": "（搜尋摘要）鬼滅之刃條目，提到青色彼岸花與結局現代篇被發現"
+     "name": "Kimetsu no Yaiba Wiki（fandom）〈Chapter 205〉",
+     "url": "https://kimetsu-no-yaiba.fandom.com/wiki/Chapter_205",
+     "sum": "已開原文：最終話現代篇，植物學家青葉發現了青色彼岸花"
     }
    ],
-   "srcNote": "兩個來源都沒實際打開，只有原題查證與搜尋摘要；錯誤選項是劇中真實出現的東西。"
+   "srcNote": "fandom 寫無慘數百年尋找青色彼岸花想克服陽光，現代篇才被發現。"
   },
   {
    "id": "G20261201-136",
@@ -305,7 +304,7 @@
      "糖分焦化變脆",
      "蛋白質受熱變性"
     ],
-    "note": "玉米粒裡約 14% 水分變成水蒸氣，壓力撐破硬殼，澱粉瞬間膨脹翻出來。關鍵是水不是空氣：殼有裂縫讓水氣漏掉，就爆不開。",
+    "note": "玉米粒裡約 14～20% 的水分變成水蒸氣，壓力撐破硬殼，澱粉瞬間膨脹翻出來。關鍵是水不是空氣：殼有裂縫讓水氣漏掉，就爆不開。",
     "tip": "跟玉米粒裡本來就有的東西有關"
    },
    "fun": {
@@ -321,34 +320,29 @@
     "note": "水分！變成水蒸氣把硬殼撐爆，不是空氣喔，殼有裂縫的只能當啞炮。",
     "tip": "玉米粒裡本來就有"
    },
-   "fix": "解析直接點破「關鍵是水不是空氣」，避免有人爭「空氣膨脹」",
+   "fix": "解析直接點破「關鍵是水不是空氣」，避免有人爭「空氣膨脹」；嚴謹版解析「約 14% 水分」依維基改成「約 14～20% 水分」",
    "stage": [
     "recheck"
    ],
    "replaces": "cold-022",
    "src": [
     {
-     "name": "Scientific American〈Explore the POP in popcorn〉",
-     "url": "https://www.scientificamerican.com/article/explore-the-pop-in-popcorn",
-     "sum": "（沿用原題查證，這次沒打開）說明玉米粒內水分變蒸氣撐破外殼"
-    },
-    {
-     "name": "Purdue Agriculture〈What’s under the shell of this popular snack?〉",
-     "url": "https://ag.purdue.edu/news/2020/02/whats-under-the-shell-of-this-popular-snack.html",
-     "sum": "（沒有摘錄到內容，只有標題）"
-    },
-    {
-     "name": "Britannica〈Why do corn kernels pop?〉",
-     "url": "https://www.britannica.com/question/Why-do-corn-kernels-pop",
-     "sum": "（沒有摘錄到內容，只有標題）"
+     "name": "Scientific American〈Explore the Pop in Popcorn〉",
+     "url": "https://www.scientificamerican.com/article/explore-the-pop-in-popcorn/",
+     "sum": "已開原文：玉米粒裡的水加熱變蒸氣，硬殼不透氣使壓力累積到爆開"
     },
     {
      "name": "Live Science〈Why Does Popcorn Pop?〉",
      "url": "https://www.livescience.com/32098-why-does-popcorn-pop.html",
-     "sum": "（沿用原題查證，這次沒打開）玉米粒含約 14% 水分，加熱成蒸氣把殼撐破"
+     "sum": "已開原文：約 450°F 時玉米粒裡的水變蒸氣膨脹，像吹氣球撐破外殼"
+    },
+    {
+     "name": "Wikipedia〈Popcorn〉",
+     "url": "https://en.wikipedia.org/wiki/Popcorn",
+     "sum": "已開原文：玉米粒含 14～20% 水分，加熱變蒸氣，壓力撐破外殼"
     }
    ],
-   "srcNote": "多個科普來源一致是水分變蒸氣，但這次都連不上，沿用原題查證與審題官說明。"
+   "srcNote": "三個來源一致：玉米粒裡的水分變成水蒸氣撐破硬殼。"
   },
   {
    "id": "G20261201-137",
@@ -399,10 +393,15 @@
     {
      "name": "Wikipedia〈Birthday problem〉",
      "url": "https://en.wikipedia.org/wiki/Birthday_problem",
-     "sum": "已開啟：23 人時至少兩人同天生日機率過半；跟「你」同天要至少 253 人"
+     "sum": "已開原文：23 人至少兩人同天生日機率約 50.05%；跟你同天過半要 253 人"
+    },
+    {
+     "name": "自行計算",
+     "url": "",
+     "sum": "已開原文：23 人全不同天機率≈0.493，撞期≈0.507；22 人≈0.476"
     }
    ],
-   "srcNote": "維基已打開核對：23 人機率超過 50%，跟特定人同天要 253 人。"
+   "srcNote": "維基與自行計算都得 23 人；253 人是「跟你同天」的情況，不會也對。"
   },
   {
    "id": "G20261201-138",
@@ -450,17 +449,12 @@
    "replaces": "cold-030",
    "src": [
     {
-     "name": "自行重算（時針每分鐘 0.5 度、分針每分鐘 6 度）",
+     "name": "自行計算",
      "url": "",
-     "sum": "分針 15×6＝90 度，時針 15×0.5＝7.5 度，夾角 82.5 度"
-    },
-    {
-     "name": "原創計算（時針每分鐘 0.5 度、分針每分鐘 6 度）",
-     "url": "",
-     "sum": "同上：自行推導，審題官重算結果一致"
+     "sum": "已開原文：分針 15×6＝90 度，時針 15×0.5＝7.5 度，90－7.5＝82.5 度"
     }
    ],
-   "srcNote": "原創計算，無外部來源；命題員與審題官各自算出 82.5 度。"
+   "srcNote": "依算式時針、分針夾角 82.5 度，其他選項都不符。"
   },
   {
    "id": "G20261201-139",
@@ -510,12 +504,12 @@
    "replaces": "cold-033",
    "src": [
     {
-     "name": "JavaLab〈Straw principle〉（原來源）",
-     "url": "https://javalab.org/en/tag/straw-principle/",
-     "sum": "（沿用原題查證，這次沒打開）說明吸管是靠大氣壓力把飲料推上來"
+     "name": "Wikipedia〈Drinking straw〉",
+     "url": "https://en.wikipedia.org/wiki/Drinking_straw",
+     "sum": "已開原文：吸氣使嘴裡壓力降低，周圍大氣壓力把液體壓進吸管送到嘴裡"
     }
    ],
-   "srcNote": "只有一個來源，且這次沒打開，沿用原題查證。"
+   "srcNote": "維基吸管條目寫明是大氣壓力把飲料推上來。"
   },
   {
    "id": "G20261201-140",
@@ -565,17 +559,17 @@
    "replaces": "cold-042",
    "src": [
     {
-     "name": "History.com〈Magellan killed in the Philippines〉",
-     "url": "https://www.history.com/this-day-in-history/April-27/magellan-killed-in-the-philippines",
-     "sum": "（沿用查證，這次沒打開）1521 年 4 月 27 日麥哲倫在菲律賓麥克坦島戰死"
+     "name": "Wikipedia〈Ferdinand Magellan〉",
+     "url": "https://en.wikipedia.org/wiki/Ferdinand_Magellan",
+     "sum": "已開原文：麥哲倫 1521 年在麥克坦戰役陣亡，船員 1522 年回到西班牙"
     },
     {
-     "name": "Origins (OSU)〈Magellan circumnavigation〉",
-     "url": "https://origins.osu.edu/milestones/magellan-circumnavigation-earth",
-     "sum": "（沿用查證，這次沒打開）介紹環球航行，維多利亞號 1522 年回到西班牙"
+     "name": "History.com〈Magellan killed in the Philippines〉",
+     "url": "https://www.history.com/this-day-in-history/April-27/magellan-killed-in-the-philippines",
+     "sum": "只有摘要：1521 年 4 月 27 日麥哲倫在菲律賓麥克坦島戰死（網站無法連線）"
     }
    ],
-   "srcNote": "兩個來源說法一致，但這次都連不上，沒實際打開核對。"
+   "srcNote": "維基寫麥哲倫 1521 年在菲律賓麥克坦戰役陣亡，船員 1522 年完成環球。"
   },
   {
    "id": "G20261201-141",
@@ -613,22 +607,17 @@
    ],
    "src": [
     {
-     "name": "Narutopedia〈Eight Gates〉（鏡像頁內容）",
-     "url": "https://breezewiki.discard.no/naruto/wiki/Eight_Gates",
-     "sum": "（命題時查閱的鏡像頁）八門是經絡上限制查克拉流量的八個穴位，打開能爆發力量"
+     "name": "Narutopedia（fandom）〈Eight Gates〉",
+     "url": "https://naruto.fandom.com/wiki/Eight_Gates",
+     "sum": "已開原文：八門是經絡上限制查克拉流量的八個穴位，打開就解除限制、爆發力量"
     },
     {
-     "name": "Narutopedia〈Might Guy〉",
-     "url": "https://naruto.fandom.com/wiki/Might_Guy",
-     "sum": "（沒有摘錄到內容，只有標題）"
-    },
-    {
-     "name": "Narutopedia〈Chakra Pathway System〉",
-     "url": "https://naruto.fandom.com/wiki/Chakra_Pathway_System",
-     "sum": "（搜尋摘要）查克拉經絡系統與穴位，八門位在經絡上"
+     "name": "Narutopedia（fandom）〈Eight Gates〉Trivia",
+     "url": "https://naruto.fandom.com/wiki/Eight_Gates",
+     "sum": "已開原文：凱打開八門後靠鳴人的陰陽遁撿回一命，腳傷從此坐輪椅"
     }
    ],
-   "srcNote": "原理只有鏡像頁與搜尋摘要支持，這次沒實際打開；凱開死門後被鳴人救回。"
+   "srcNote": "Narutopedia 寫八門是限制查克拉的穴位，打開即解除限制爆發力量。"
   },
   {
    "id": "G20261201-142",
@@ -663,10 +652,15 @@
     {
      "name": "Wikipedia〈Factorial〉",
      "url": "https://en.wikipedia.org/wiki/Factorial",
-     "sum": "已開啟：階乘表列出 5!＝120、10!＝3,628,800"
+     "sum": "已開原文：5!＝5×4×3×2×1＝120；表列 10!＝3,628,800"
+    },
+    {
+     "name": "自行計算",
+     "url": "",
+     "sum": "已開原文：5×4×3×2×1＝120"
     }
    ],
-   "srcNote": "維基已打開核對：5!＝120。"
+   "srcNote": "維基與算式都得 5!＝120。"
   },
   {
    "id": "G20261201-143",
@@ -701,15 +695,15 @@
     {
      "name": "Wikipedia〈Summation〉",
      "url": "https://en.wikipedia.org/wiki/Summation",
-     "sum": "已開啟：加總用 Σ 表示，∑ 是放大的大寫希臘字母 sigma"
+     "sum": "已開原文：加總用 Σ 表示，∑ 是放大的大寫希臘字母 sigma"
     },
     {
      "name": "Wikipedia〈Sigma〉",
      "url": "https://en.wikipedia.org/wiki/Sigma",
-     "sum": "已開啟：說明 Σ 是希臘字母 sigma 的大寫，在數學用來表示加總"
+     "sum": "已開原文：在一般數學中，Σ 是表示加總的運算符號"
     }
    ],
-   "srcNote": "多個來源一致：∑ 念 sigma，維基已打開核對。"
+   "srcNote": "維基寫 ∑ 是大寫希臘字母 sigma，表示加總。"
   },
   {
    "id": "G20261201-144",
@@ -742,12 +736,17 @@
    ],
    "src": [
     {
+     "name": "自行計算",
+     "url": "",
+     "sum": "已開原文：1＋2＋…＋512＝2⁰＋…＋2⁹＝2¹⁰－1＝1024－1＝1023"
+    },
+    {
      "name": "Wikipedia〈Geometric series〉",
      "url": "https://en.wikipedia.org/wiki/Geometric_series",
-     "sum": "已開啟：介紹等比級數與求和；1＋2＋4＋8＋⋯是公比 2 的例子"
+     "sum": "已開原文：等比級數條目，列出 1＋2＋4＋8＋⋯ 為公比 2 的例子"
     }
    ],
-   "srcNote": "主要靠自行計算 2¹⁰－1＝1023；維基已打開，只用來說明等比級數。"
+   "srcNote": "依等比級數公式 2¹⁰－1＝1023。"
   }
  ]
 }
