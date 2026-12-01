@@ -61,6 +61,8 @@ textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);b
 .src li{margin:2px 0;overflow-wrap:anywhere}
 .src a{color:var(--vi)}
 .src .sum{color:var(--ink);font-size:14px;margin:2px 0 6px}
+.src .ok{color:#11865a;font-weight:700}
+.src .warn{color:#c62828;font-weight:700}
 .src .srcnote{color:var(--ink);font-weight:500;margin:4px 0}
 .src .none{color:#c62828;font-weight:700}
 .asset{width:100%;font:inherit;font-size:16px;border:1.5px dashed var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);margin-top:10px;min-height:44px}
@@ -117,7 +119,7 @@ const defFmt = (q) => /選擇/.test(q.type) ? 'choice' : 'open';
 const STAGE = {new: ['🆕 新題目', ''], recheck: ['🔁 重新審查', 's-redo'], short: ['✂️ 縮短版', 's-short'], fix: ['🛠 查核修正', 's-fix'], pending: ['⏳ 待查核', 's-pending']};
 function stageHTML(q) { const st = [].concat(q.stage || 'new').map((s) => STAGE[s] ? `<span class="${STAGE[s][1]}">${STAGE[s][0]}</span>` : ''); if (q.replaces) st.push(`<span class="s-rep">🔀 取代 ${esc(q.replaces)}</span>`); return `<div class="stage">${st.join('')}</div>`; }
 function srcHTML(q) { const s = q.src || []; const ok = (u) => /^https:\/\//.test(u || '');
-  return `<div class="src"><b>來源出處</b>${q.srcNote ? `<div class="srcnote">${esc(q.srcNote)}</div>` : ''}${s.length ? `<ul>${s.map((x) => `<li>${ok(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name || x.url)}</a>` : esc(x.name)}${x.sum ? `<div class="sum">${esc(x.sum)}</div>` : ''}</li>`).join('')}</ul>` : '<span class="none">　沒有來源，請留意</span>'}</div>`; }
+  return `<div class="src"><b>來源出處</b>${q.srcNote ? `<div class="srcnote">${esc(q.srcNote)}</div>` : ''}${s.length ? `<ul>${s.map((x) => `<li>${ok(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name || x.url)}</a>` : esc(x.name)}${x.sum ? `<div class="sum">${/^已開|^✅/.test(x.sum) ? '<span class="ok">✅ 已開原文</span> ' : '<span class="warn">⚠ 只有摘要</span> '}${esc(x.sum.replace(/^(已開啟|已開原文)[：:]?\s*/, ''))}</div>` : '<div class="sum"><span class="warn">⚠ 沒有摘要</span></div>'}</li>`).join('')}</ul>` : '<span class="none">　沒有來源，請留意</span>'}</div>`; }
 function ansBox(q, d) { const cur = d.fmt || defFmt(q); const v = q[d.ver || 'st'] || q.st; const w = (v.wrong && v.wrong.length ? v.wrong : (q.st.wrong || []));
   return `<div class="ansbox"><div class="a">正確答案：<b>${esc(q.answer)}</b></div>${q.accept ? `<div class="acc">也接受：${esc(String(q.accept).split(';').filter((x) => x && x !== q.answer).join('、'))}</div>` : ''}
   <div class="wl${cur === 'choice' ? ' open' : ''}"><div><div class="lab">錯誤選項（畫面隨機抽 3 個）${d.ver === 'fun' ? '｜有趣版' : ''}</div>${w.length ? `<ol>${w.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : '<div class="lab">還沒有錯誤選項，選擇題會請命題員補 6 個</div>'}</div></div></div>`; }
