@@ -477,6 +477,127 @@
     "path": "pop",
     "auto": true
    }
+  ],
+  "brand-002": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-004": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-005": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-006": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-008": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-010": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-012": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-013": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-014": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-015": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-016": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-017": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-018": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-019": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-020": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-021": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-022": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-023": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-024": [
+   {
+    "path": "brandNote",
+    "auto": true
+   }
+  ],
+  "brand-025": [
+   {
+    "path": "brandNote",
+    "v": "2020年在台中創立的手搖飲品牌，主打三種焙火程度的烏龍茶，店名取自行得正、坐得正。",
+    "s": "check"
+   }
   ]
  }
 }
