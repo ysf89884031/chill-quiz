@@ -1,0 +1,1995 @@
+{
+ "batch": "b20261201-animset",
+ "title": "素材題組（動畫／電影）",
+ "sub": "8 組素材題組（M01～M03 改寫＋新組 M09～M13，每組 5 題）｜沒改寫的題目標「保留」一起列出，讓你看整組｜每題都有審題官已開原文的來源",
+ "items": [
+  {
+   "id": "G20261201-201",
+   "no": "M01-1",
+   "type": "問答題",
+   "level": "入門",
+   "answer": "地圖上",
+   "accept": "地圖;地圖上;世界地圖;航海圖;紙上的地圖",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#主題曲"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "片段中，Q 版的船在什麼上面航行？",
+    "wrong": [],
+    "note": "Q 版小船是在世界地圖上「航行」，不是在海上。船身還會像橡皮一樣伸縮前進。",
+    "tip": "不是在海上"
+   },
+   "fun": {
+    "question": "Q 版小船開在哪裡？",
+    "wrong": [],
+    "note": "地圖上！連船都學魯夫，伸縮自如。",
+    "tip": "不是海"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "recheck"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈We Are!〉",
+     "url": "https://onepiece.fandom.com/wiki/We_Are!",
+     "sum": "已開原文：原版片頭段落：梅利號被海王類包圍→船頭特寫→Q 版梅利號像會伸縮的小玩具在世界地圖上「航行」→四人迎戰敵方海賊→魯夫打近海之主。順序與素材描述一致"
+    }
+   ],
+   "srcNote": "【素材】影片：《航海王》第 1 首片頭〈We Are!〉原版中段約 20 秒（沿用），新第 1 題靠 Q 版梅利號在世界地圖上航行的鏡頭，老大提供，時間碼未看過。One Piece Wiki〈We Are!〉：原版片頭段落：梅利號被海王類包圍→船頭特寫→Q 版梅利號像會伸縮的小玩具在世界地圖上「航行」→四人迎戰敵方海賊→魯夫打近海之主。順序與素材描述一致"
+  },
+  {
+   "id": "G20261201-202",
+   "no": "M01-2",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "前進梅利號",
+   "accept": "梅利號;黃金梅利號;前進梅利號;Going Merry;梅莉號",
+   "tags": [
+    "#航海王",
+    "#主題曲",
+    "#動漫",
+    "#日本",
+    "#90年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "片頭裡草帽一行人搭的這艘船叫什麼？",
+    "wrong": [],
+    "note": "是前進梅利號，羊頭船首是最大特徵。它是可雅為了感謝一行人擊退黑貓海賊團送的船。",
+    "tip": "船頭是一隻羊"
+   },
+   "fun": {
+    "question": "草帽海賊團這艘羊頭船叫什麼？",
+    "wrong": [],
+    "note": "前進梅利號！羊頭可愛，但這艘船陪他們走過最熱血的前半段。",
+    "tip": "羊頭船"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "kept"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Going Merry〉",
+     "url": "https://onepiece.fandom.com/wiki/Going_Merry",
+     "sum": "已開原文：梅利號是可雅家為謝擊退黑貓海賊團送的船"
+    },
+    {
+     "name": "One Piece Wiki〈We Are!〉",
+     "url": "https://onepiece.fandom.com/wiki/We_Are!",
+     "sum": "已開原文：片頭有海王類包圍、魯夫倒掛船首、四人打鬥、打飛近海之主"
+    }
+   ],
+   "srcNote": "fandom 寫前進梅利號是可雅家送給一行人的羊頭船。"
+  },
+  {
+   "id": "G20261201-203",
+   "no": "M01-3",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "喬巴變大隻擋下敵人",
+   "accept": "喬巴變大隻擋下敵人",
+   "tags": [
+    "#航海王",
+    "#喬巴",
+    "#索隆",
+    "#香吉士",
+    "#主題曲",
+    "#動漫"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "片段中，下列哪一幕沒有出現？",
+    "wrong": [
+     "船被巨大海王類包圍",
+     "索隆用三把刀對付一群人",
+     "香吉士倒立旋轉踢人",
+     "騙人布射出雞蛋星",
+     "娜美用棍子補上一擊",
+     "魯夫一拳打向大海怪"
+    ],
+    "note": "喬巴沒有出現，第一首片頭只有魯夫、索隆、娜美、騙人布、香吉士五人。喬巴要到磁鼓島篇才上船。",
+    "tip": "數數看片段裡有幾個夥伴"
+   },
+   "fun": {
+    "question": "片段裡，哪一幕是你腦補的？",
+    "wrong": [
+     "船被巨大海王類包圍",
+     "索隆用三把刀對付一群人",
+     "香吉士倒立旋轉踢人",
+     "騙人布射出雞蛋星",
+     "娜美用棍子補上一擊",
+     "魯夫一拳打向大海怪"
+    ],
+    "note": "喬巴！第一首片頭他還沒上船，這時候還在磁鼓島當醫生。",
+    "tip": "有一位夥伴還沒加入"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "kept"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈We Are!〉",
+     "url": "https://onepiece.fandom.com/wiki/We_Are!",
+     "sum": "已開原文：片頭有海王類包圍、魯夫倒掛船首、四人打鬥、打飛近海之主"
+    },
+    {
+     "name": "One Piece Wiki〈Tony Tony Chopper〉",
+     "url": "https://onepiece.fandom.com/wiki/Tony_Tony_Chopper",
+     "sum": "已開原文：喬巴在磁鼓島才加入，第一首片頭時還沒上船"
+    }
+   ],
+   "srcNote": "fandom 片頭描述的 6 個場景都有，喬巴第一首片頭還沒加入。"
+  },
+  {
+   "id": "G20261201-204",
+   "no": "M01-4",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "千陽號",
+   "accept": "千陽號;千陽;萬里陽光號;桑尼號;Thousand Sunny",
+   "tags": [
+    "#航海王",
+    "#主題曲",
+    "#動漫",
+    "#日本",
+    "#2020年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "動畫第 1000 集重製這段片頭，船換成哪艘？",
+    "wrong": [],
+    "note": "第 1000 集用〈We Are!〉照原版構圖重做片頭，梅利號換成千陽號。原本 5 人的畫面也變成 10 人。",
+    "tip": "草帽一行人的第二艘船"
+   },
+   "fun": {
+    "question": "第 1000 集翻拍片頭，誰搶走梅利號的位子？",
+    "wrong": [],
+    "note": "千陽號！同一個鏡頭，船換了，人也從 5 個變 10 個。",
+    "tip": "第二艘船"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "recheck"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈We Are!〉",
+     "url": "https://onepiece.fandom.com/wiki/We_Are!",
+     "sum": "已開原文：第 1000 集版「starts the same way as the original」，梅利號的鏡頭全部換成千陽號，Q 版小船在地圖上航行的鏡頭也換成千陽號；結尾兩個鏡頭由 3＋2 人變 5＋5 人；打近海之主換成打凱多"
+    }
+   ],
+   "srcNote": "One Piece Wiki〈We Are!〉：第 1000 集版「starts the same way as the original」，梅利號的鏡頭全部換成千陽號，Q 版小船在地圖上航行的鏡頭也換成千陽"
+  },
+  {
+   "id": "G20261201-205",
+   "no": "M01-5",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "法文的肉品部位",
+   "accept": "法文的肉品部位;肉的部位;法文菜名",
+   "tags": [
+    "#航海王",
+    "#香吉士",
+    "#動漫",
+    "#日本"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "香吉士的踢技招式，名稱多半取自什麼？",
+    "wrong": [
+     "義大利麵的種類",
+     "法國甜點的名字",
+     "葡萄酒的產區",
+     "芭蕾舞的動作",
+     "西洋劍的術語",
+     "法國城市的名字"
+    ],
+    "note": "像「Côtelette」是肋排、「Mouton」是羊肉，都是法文的肉品部位。他只用腳打，是因為廚師的手不能受傷。",
+    "tip": "跟他的職業有關"
+   },
+   "fun": {
+    "question": "香吉士踢人喊的招式名，其實是什麼？",
+    "wrong": [
+     "義大利麵的種類",
+     "法國甜點的名字",
+     "葡萄酒的產區",
+     "芭蕾舞的動作",
+     "西洋劍的術語",
+     "法國城市的名字"
+    ],
+    "note": "法文肉品部位！邊踢人邊報菜單，不愧是廚師。",
+    "tip": "廚房裡找得到"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "recheck"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Black Leg Style〉",
+     "url": "https://onepiece.fandom.com/wiki/Black_Leg_Style",
+     "sum": "已開原文：寫明「Most of Sanji's attack names are French words for cuts of meat or various dishes」，例 Collier＝頸肉、Côtelette＝肋排肉、Poitrine＝胸肉；只用腳是因為手受傷對廚師是災難"
+    },
+    {
+     "name": "One Piece Wiki〈We Are!〉",
+     "url": "https://onepiece.fandom.com/wiki/We_Are!",
+     "sum": "已開原文：原版片頭有香吉士倒立旋轉踢（an upside-down spin kick），本題和素材有連結"
+    }
+   ],
+   "srcNote": "One Piece Wiki〈Black Leg Style〉：寫明「Most of Sanji's attack names are French words for cuts of meat or various dis"
+  },
+  {
+   "id": "G20261201-206",
+   "no": "M02-1",
+   "type": "問答題",
+   "level": "入門",
+   "answer": "雨打傘的聲音",
+   "accept": "雨聲;雨滴聲;雨打傘的聲音;雨滴打在傘上的聲音;聽雨聲;聽雨打在傘上;跳起來讓雨滴打在傘上;雨滴打傘",
+   "tags": [
+    "#龍貓",
+    "#宮崎駿",
+    "#動漫",
+    "#電影",
+    "#日本",
+    "#80年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "龍貓撐起傘後，最喜歡什麼？",
+    "wrong": [],
+    "note": "龍貓在意的不是淋濕，而是雨滴打在傘上「咚咚」的聲音。牠最後還拿著傘直接走了。",
+    "tip": "用耳朵聽"
+   },
+   "fun": {
+    "question": "龍貓拿到傘，最愛的竟然是？",
+    "wrong": [],
+    "note": "雨打傘的聲音！不是怕濕，是在聽 ASMR。",
+    "tip": "聽聽看"
+   },
+   "fix": "題幹「哪件事」改成「什麼」；可接受答案補「跳起來讓雨滴打在傘上」「雨滴打傘」",
+   "stage": [
+    "recheck"
+   ],
+   "src": [
+    {
+     "name": "日文維基〈となりのトトロ〉",
+     "url": "https://ja.wikipedia.org/wiki/となりのトトロ",
+     "sum": "已開原文：あらすじ：「ずぶぬれのトトロを見かねてサツキが父の傘を貸してやると、トトロは傘に落ちる雨粒の音を気に入ったらしく、それを持ったままお礼に木の実が入ったササの葉の包みを渡し」→ 龍貓喜歡雨滴打在傘上的聲音、拿著傘走了"
+    }
+   ],
+   "srcNote": "【素材】影片：《龍貓》雨中公車站約 20～25 秒，結尾延到龍貓回送果實、貓公車入鏡，老大提供，時間碼未看過。日文維基〈となりのトトロ〉：あらすじ：「ずぶぬれのトトロを見かねてサツキが父の傘を貸してやると、トトロは傘に落ちる雨粒の音を気に入ったらしく、それを持ったままお礼に木の実が入ったササの葉の"
+  },
+  {
+   "id": "G20261201-207",
+   "no": "M02-2",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "爸爸",
+   "accept": "爸爸;父親;草壁達郎;她們的爸爸",
+   "tags": [
+    "#龍貓",
+    "#宮崎駿",
+    "#動漫",
+    "#電影",
+    "#日本",
+    "#80年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "片段中，姊妹倆在公車站等的是誰？",
+    "wrong": [],
+    "note": "她們在等下班搭公車回家的爸爸，爸爸那班車誤點了。等著等著，等到的是龍貓。",
+    "tip": "她們在等誰下班？"
+   },
+   "fun": {
+    "question": "姊妹在公車站苦等的人是誰？",
+    "wrong": [],
+    "note": "爸爸！公車誤點，結果先等到一隻龍貓。",
+    "tip": "她們在等誰下班？"
+   },
+   "fix": "總監採用審題官建議：提示改成「她們在等誰下班？」，避免讓 208 變簡單",
+   "stage": [
+    "kept"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈My Neighbor Totoro〉",
+     "url": "https://en.wikipedia.org/wiki/My_Neighbor_Totoro",
+     "sum": "已開原文：姊妹在公車站等爸爸，龍貓頂葉子出現，小月借出爸爸的傘"
+    },
+    {
+     "name": "日文維基〈となりのトトロ〉",
+     "url": "https://ja.wikipedia.org/wiki/となりのトトロ",
+     "sum": "已開原文：龍貓站到姊妹旁邊、喜歡雨打傘聲；這場戲原本不配樂"
+    }
+   ],
+   "srcNote": "英日文維基都寫姊妹在公車站等誤點的爸爸。"
+  },
+  {
+   "id": "G20261201-208",
+   "no": "M02-3",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "小月把自己的傘借給龍貓",
+   "accept": "小月把自己的傘借給龍貓",
+   "tags": [
+    "#龍貓",
+    "#宮崎駿",
+    "#動漫",
+    "#電影",
+    "#日本",
+    "#80年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "關於這段片段，下列何者為非？",
+    "wrong": [
+     "小梅在姊姊背上睡著",
+     "龍貓頭上頂著一片葉子",
+     "天色越來越暗",
+     "爸爸的公車遲遲沒來",
+     "龍貓全身濕透",
+     "龍貓回送一包果實"
+    ],
+    "note": "小月借出去的是爸爸的傘，她本來就是帶傘來接爸爸的。龍貓回送的果實，後來種出了大樹。",
+    "tip": "那把大傘是誰的？"
+   },
+   "fun": {
+    "question": "這段片段，哪一個是假的？",
+    "wrong": [
+     "小梅在姊姊背上睡著",
+     "龍貓頭上頂著一片葉子",
+     "天色越來越暗",
+     "爸爸的公車遲遲沒來",
+     "龍貓全身濕透",
+     "龍貓回送一包果實"
+    ],
+    "note": "傘是爸爸的！小月很大方，拿爸爸的傘做人情。",
+    "tip": "傘的主人不在場"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "recheck"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈My Neighbor Totoro〉",
+     "url": "https://en.wikipedia.org/wiki/My_Neighbor_Totoro",
+     "sum": "已開原文：Plot：姊妹等誤點的公車、小梅在小月背上睡著、龍貓頭上只有一片葉子、小月借出「her father's umbrella」、龍貓回送一包果實種子、貓公車到站"
+    },
+    {
+     "name": "日文維基〈となりのトトロ〉",
+     "url": "https://ja.wikipedia.org/wiki/となりのトトロ",
+     "sum": "已開原文：あらすじ：「次第に辺りが暗くなってくる」、「ずぶぬれのトトロ」、借的是「父の傘」"
+    }
+   ],
+   "srcNote": "英文維基〈My Neighbor Totoro〉：Plot：姊妹等誤點的公車、小梅在小月背上睡著、龍貓頭上只有一片葉子、小月借出「her father's umbrella」、龍貓回送一包果實種子、貓公車到站"
+  },
+  {
+   "id": "G20261201-209",
+   "no": "M02-4",
+   "type": "問答題",
+   "level": "進階",
+   "answer": "1個",
+   "accept": "1;一;1個;一個;一位;只有一個",
+   "tags": [
+    "#龍貓",
+    "#宮崎駿",
+    "#動漫",
+    "#電影",
+    "#日本",
+    "#80年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "揭曉圖：《龍貓》1988 劇場海報（雨中公車站、一個女孩撐傘站在龍貓旁）（IMG-20261201-31）",
+   "st": {
+    "question": "《龍貓》海報上和龍貓等公車的，有幾個女孩？",
+    "wrong": [],
+    "note": "海報上只有一個女孩，是宮崎駿初期構想的主角，電影裡沒有她。後來主角才拆成小月和小梅兩姊妹。",
+    "tip": "跟片段裡的人數不一樣"
+   },
+   "fun": {
+    "question": "龍貓海報上等車的女孩有幾個？",
+    "wrong": [],
+    "note": "只有 1 個！她是初期設定的女孩，電影裡根本找不到她。",
+    "tip": "比你想的少"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "recheck"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈My Neighbor Totoro〉",
+     "url": "https://en.wikipedia.org/wiki/My_Neighbor_Totoro",
+     "sum": "已開原文：Production：「Only one young girl, rather than two sisters, is depicted in … the theatrical release poster」"
+    },
+    {
+     "name": "日文維基〈となりのトトロ〉",
+     "url": "https://ja.wikipedia.org/wiki/となりのトトロ",
+     "sum": "已開原文：サツキとメイの誕生：初期構想只有一個女孩，外表像小梅、服裝像小月；這張圖用在劇場資料等；引 HuffPost 日本版〈ポスターの少女は映画に登場しない〉"
+    }
+   ],
+   "srcNote": "英文維基〈My Neighbor Totoro〉：Production：「Only one young girl, rather than two sisters, is depicted in … the t"
+  },
+  {
+   "id": "G20261201-210",
+   "no": "M02-5",
+   "type": "問答題",
+   "level": "進階",
+   "answer": "五月",
+   "accept": "五月;5月;May;皐月",
+   "tags": [
+    "#龍貓",
+    "#宮崎駿",
+    "#動漫",
+    "#電影",
+    "#日本",
+    "#80年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "小月和小梅的名字是同一個意思，是什麼？",
+    "wrong": [],
+    "note": "小月（サツキ）取自五月的古名「皐月」，小梅（メイ）是英文的 May。兩姊妹的名字都是「五月」。",
+    "tip": "一年中的某個月"
+   },
+   "fun": {
+    "question": "小月和小梅的名字其實撞了，是什麼？",
+    "wrong": [],
+    "note": "都是五月！一個日文、一個英文，取名很省事。",
+    "tip": "某個月份"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "recheck"
+   ],
+   "src": [
+    {
+     "name": "日文維基〈となりのトトロ〉",
+     "url": "https://ja.wikipedia.org/wiki/となりのトトロ",
+     "sum": "已開原文：登場人物：小月「名前の由来は皐月（5月）から」；小梅「名前の由来は英語で五月を表すMay（メイ）」（小說版）"
+    }
+   ],
+   "srcNote": "日文維基〈となりのトトロ〉：登場人物：小月「名前の由来は皐月（5月）から」；小梅「名前の由来は英語で五月を表すMay（メイ）」（小說版）"
+  },
+  {
+   "id": "G20261201-211",
+   "no": "M03-1",
+   "type": "問答題",
+   "level": "入門",
+   "answer": "騎士",
+   "accept": "騎士;馬;黑騎士;騎士棋",
+   "tags": [
+    "#哈利波特",
+    "#榮恩",
+    "#電影",
+    "#歐美",
+    "#2000年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "這盤巫師棋，榮恩當哪一顆棋？",
+    "wrong": [],
+    "note": "榮恩當騎士，哈利當主教、妙麗當城堡。三人都頂替了黑棋的位置。",
+    "tip": "長得像一匹馬"
+   },
+   "fun": {
+    "question": "榮恩在棋局裡當哪顆棋？",
+    "wrong": [],
+    "note": "騎士！別人站著下棋，他直接騎上去指揮。",
+    "tip": "長得像馬"
+   },
+   "fix": "題幹改成完整問句；兩版解析拿掉「原著／電影不同」，避免預告第 3 題",
+   "stage": [
+    "recheck"
+   ],
+   "src": [
+    {
+     "name": "Harry Potter Wiki〈Chessboard Chamber〉",
+     "url": "https://harrypotter.fandom.com/wiki/Chessboard_Chamber",
+     "sum": "已開原文：Players：Harry－bishop、Ronald－knight、Hermione－queenside rook；電影版「Ron is actually riding the black knight」"
+    }
+   ],
+   "srcNote": "【素材】影片：《哈利波特：神秘的魔法石》巫師棋最後一幕約 20 秒（沿用），老大提供，時間碼未看過。Harry Potter Wiki〈Chessboard Chamber〉：Players：Harry－bishop、Ronald－knight、Hermione－queenside rook；電影版「Ron is actually r"
+  },
+  {
+   "id": "G20261201-212",
+   "no": "M03-2",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "魔法石",
+   "accept": "魔法石;賢者之石;Philosopher's Stone",
+   "tags": [
+    "#哈利波特",
+    "#霍格華茲",
+    "#電影",
+    "#歐美",
+    "#2000年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "三人闖這盤巫師棋，是為了保護什麼？",
+    "wrong": [],
+    "note": "這盤棋是守護魔法石的關卡之一，三人以為石內卜要偷石頭才闖進去。真正的小偷其實是奎若。",
+    "tip": "就在第一集的片名裡"
+   },
+   "fun": {
+    "question": "三人拚命下這盤棋，是要守住什麼寶貝？",
+    "wrong": [],
+    "note": "魔法石！第一集片名就寫了，答錯的請重看片頭。",
+    "tip": "第一集片名"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "kept"
+   ],
+   "src": [
+    {
+     "name": "Harry Potter Wiki〈Chessboard Chamber〉",
+     "url": "https://harrypotter.fandom.com/wiki/Chessboard_Chamber",
+     "sum": "已開原文：麥教授設的第四關，電影版國王丟下劍，榮恩獲加 50 分"
+    },
+    {
+     "name": "Harry Potter Wiki〈Underground Chambers〉",
+     "url": "https://harrypotter.fandom.com/wiki/Underground_Chambers",
+     "sum": "已開原文：守護魔法石的七道關卡由海格、芽菜、麥教授等人設下"
+    }
+   ],
+   "srcNote": "fandom 寫巫師棋是守護魔法石的第四道關卡。"
+  },
+  {
+   "id": "G20261201-213",
+   "no": "M03-3",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "白國王摘下王冠投降",
+   "accept": "白國王摘下王冠投降",
+   "tags": [
+    "#哈利波特",
+    "#榮恩",
+    "#妙麗",
+    "#電影",
+    "#歐美",
+    "#2000年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "關於這段片段，下列何者為非？",
+    "wrong": [
+     "三人在黑棋這一方",
+     "榮恩被白皇后打下馬",
+     "被吃掉的棋子會碎裂",
+     "白棋的臉被盔甲遮住",
+     "哈利最後喊出「將死」",
+     "妙麗也站在棋盤上"
+    ],
+    "note": "電影裡白國王是丟下手中的劍；丟王冠是原著小說的寫法。這盤棋還是西洋棋大師設計的。",
+    "tip": "電影和原著不一樣"
+   },
+   "fun": {
+    "question": "這段片段，哪一個是看小說記錯的？",
+    "wrong": [
+     "三人在黑棋這一方",
+     "榮恩被白皇后打下馬",
+     "被吃掉的棋子會碎裂",
+     "白棋的臉被盔甲遮住",
+     "哈利最後喊出「將死」",
+     "妙麗也站在棋盤上"
+    ],
+    "note": "白國王丟的是劍不是王冠！王冠是小說版，電影國王比較想保住頭上的東西。",
+    "tip": "電影版跟小說不一樣"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "kept"
+   ],
+   "src": [
+    {
+     "name": "Harry Potter Wiki〈Chessboard Chamber〉",
+     "url": "https://harrypotter.fandom.com/wiki/Chessboard_Chamber",
+     "sum": "已開原文：麥教授設的第四關，電影版國王丟下劍，榮恩獲加 50 分"
+    }
+   ],
+   "srcNote": "fandom 寫電影版白國王丟下的是劍，原著才是王冠。"
+  },
+  {
+   "id": "G20261201-214",
+   "no": "M03-4",
+   "type": "選擇題",
+   "level": "挑戰",
+   "answer": "麥教授",
+   "accept": "麥教授;麥米奈娃;麥格教授;McGonagall",
+   "tags": [
+    "#哈利波特",
+    "#麥教授",
+    "#霍格華茲",
+    "#電影",
+    "#歐美"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "這座巨大巫師棋盤，是誰施咒設下的關卡？",
+    "wrong": [
+     "石內卜教授",
+     "孚立維教授",
+     "芽菜教授",
+     "奎若教授",
+     "海格",
+     "鄧不利多"
+    ],
+    "note": "是麥教授施咒讓棋子活過來的。其他選項的人也各自負責了守護魔法石的其他關卡。",
+    "tip": "葛來分多的導師"
+   },
+   "fun": {
+    "question": "這盤會打人的巨型棋，是哪位老師的作品？",
+    "wrong": [
+     "石內卜教授",
+     "孚立維教授",
+     "芽菜教授",
+     "奎若教授",
+     "海格",
+     "鄧不利多"
+    ],
+    "note": "麥教授！難怪下得這麼狠，標準的嚴師作風。",
+    "tip": "會變貓的那位"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "kept"
+   ],
+   "src": [
+    {
+     "name": "Harry Potter Wiki〈Underground Chambers〉",
+     "url": "https://harrypotter.fandom.com/wiki/Underground_Chambers",
+     "sum": "已開原文：守護魔法石的七道關卡由海格、芽菜、麥教授等人設下"
+    },
+    {
+     "name": "Harry Potter Wiki〈Chessboard Chamber〉",
+     "url": "https://harrypotter.fandom.com/wiki/Chessboard_Chamber",
+     "sum": "已開原文：麥教授設的第四關，電影版國王丟下劍，榮恩獲加 50 分"
+    }
+   ],
+   "srcNote": "fandom 寫棋盤由麥教授施咒，其他選項的人各設其他關卡。"
+  },
+  {
+   "id": "G20261201-215",
+   "no": "M03-5",
+   "type": "問答題",
+   "level": "挑戰",
+   "answer": "50分",
+   "accept": "50;五十;50分;五十分",
+   "tags": [
+    "#哈利波特",
+    "#榮恩",
+    "#鄧不利多",
+    "#霍格華茲",
+    "#歐美"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "學期末，鄧不利多為了這盤棋給榮恩加幾分？",
+    "wrong": [],
+    "note": "鄧不利多稱讚這是霍格華茲多年來最精彩的一盤棋，給榮恩加 50 分。",
+    "tip": "剛好是一百的一半"
+   },
+   "fun": {
+    "question": "下贏這盤棋，鄧不利多賞了榮恩幾分？",
+    "wrong": [],
+    "note": "50 分！被打下馬換 50 分，榮恩覺得很值得。",
+    "tip": "半百"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "kept"
+   ],
+   "src": [
+    {
+     "name": "Harry Potter Wiki〈Chessboard Chamber〉",
+     "url": "https://harrypotter.fandom.com/wiki/Chessboard_Chamber",
+     "sum": "已開原文：麥教授設的第四關，電影版國王丟下劍，榮恩獲加 50 分"
+    }
+   ],
+   "srcNote": "fandom 寫學期末鄧不利多為這盤棋給榮恩 50 分。"
+  },
+  {
+   "id": "G20261201-301",
+   "no": "M09-1",
+   "type": "問答題",
+   "level": "入門",
+   "answer": "藍綠色",
+   "accept": "藍綠色;綠色;青綠色;碧綠色;藍色;湖水綠",
+   "tags": [
+    "#七龍珠",
+    "#孫悟空",
+    "#動漫",
+    "#日本",
+    "#90年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "悟空變身後，眼睛變成什麼顏色？",
+    "wrong": [],
+    "note": "頭髮變金色，眼睛也從黑色變成藍綠色。大家常只記得金髮，忽略了眼睛。",
+    "tip": "不是金色"
+   },
+   "fun": {
+    "question": "變身後，悟空的眼睛換成什麼色？",
+    "wrong": [],
+    "note": "藍綠色！金髮配藍綠眼，帥度直接翻倍。",
+    "tip": "不是金色"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Dragon Ball Wiki〈Transformed at Last〉（第 95 集）",
+     "url": "https://dragonball.fandom.com/wiki/Transformed_at_Last",
+     "sum": "已開原文：Summary：第 95 集悟空變身「gaining a golden aura, golden-blonde hair, and bluish-green eyes」"
+    }
+   ],
+   "srcNote": "【素材】影片：《七龍珠Z》第 95 集（日本 1991-06-12 首播）悟空第一次變成超級賽亞人約 20 秒，不剪克林被炸、不剪下一集開打，老大提供，時間碼未看過。Dragon Ball Wiki〈Transformed at Last〉（第 95 集）：Summary：第 95 集悟空變身「gaining a golden aura, golden-blonde hair, and bluish-green e"
+  },
+  {
+   "id": "G20261201-302",
+   "no": "M09-2",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "克林",
+   "accept": "克林;庫林;Krillin",
+   "tags": [
+    "#七龍珠",
+    "#孫悟空",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#克林"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "悟空是因為哪位好友被殺，才氣到變身？",
+    "wrong": [],
+    "note": "弗利沙殺了克林，悟空在怒火中第一次變成超級賽亞人。克林死過一次，地球的龍珠救不回他。",
+    "tip": "光頭、額頭有六個點"
+   },
+   "fun": {
+    "question": "誰被殺，讓悟空氣到頭髮變色？",
+    "wrong": [],
+    "note": "克林！地球龍珠救不了他第二次，難怪悟空抓狂。",
+    "tip": "光頭好朋友"
+   },
+   "fix": "解析「弗利札」改「弗利沙」（台灣譯名）；本組其他題同步",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Dragon Ball Wiki〈Transformed at Last〉（第 95 集）",
+     "url": "https://dragonball.fandom.com/wiki/Transformed_at_Last",
+     "sum": "已開原文：Summary／Major Events：「Krillin is killed by Frieza」，悟空因克林被殺、而且地球龍珠救不回（已死過一次）而第一次變身"
+    },
+    {
+     "name": "中文維基〈弗力札〉各地譯名",
+     "url": "https://zh.wikipedia.org/zh-tw/弗利沙",
+     "sum": "已開原文：各地譯名：台灣「弗力札、弗利沙、飛里沙」"
+    }
+   ],
+   "srcNote": "Dragon Ball Wiki〈Transformed at Last〉（第 95 集）：Summary／Major Events：「Krillin is killed by Frieza」，悟空因克林被殺、而且地球龍珠救不回（已死過一次）而第一次變"
+  },
+  {
+   "id": "G20261201-303",
+   "no": "M09-3",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "變身後立刻揍飛弗利沙",
+   "accept": "變身後立刻揍飛弗利沙",
+   "tags": [
+    "#七龍珠",
+    "#孫悟空",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#弗利沙"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "關於這段片段，下列何者為非？",
+    "wrong": [
+     "天空變得昏暗",
+     "閃電打在悟空四周",
+     "地面跟著崩裂",
+     "頭髮變成金色豎起",
+     "悟飯在一旁嚇呆",
+     "弗利沙一臉驚訝"
+    ],
+    "note": "變身後悟空先叫悟飯帶比克離開，真正開打是下一集。天空變暗、閃電、地裂都是動畫加的，漫畫幾乎一瞬間就變身。",
+    "tip": "想想動畫的節奏"
+   },
+   "fun": {
+    "question": "這段片段，哪一個是假的？",
+    "wrong": [
+     "天空變得昏暗",
+     "閃電打在悟空四周",
+     "地面跟著崩裂",
+     "頭髮變成金色豎起",
+     "悟飯在一旁嚇呆",
+     "弗利沙一臉驚訝"
+    ],
+    "note": "沒有馬上開打！悟空先趕悟飯走，拳頭留到下一集。",
+    "tip": "動畫很會拖"
+   },
+   "fix": "答案與選項的「弗利札」改「弗利沙」；標籤改 #弗利沙",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Dragon Ball Wiki〈Transformed at Last〉（第 95 集）",
+     "url": "https://dragonball.fandom.com/wiki/Transformed_at_Last",
+     "sum": "已開原文：Summary：變身後悟空叫悟飯帶比克離開，「sets his furious eyes on a still-surprised Frieza」，本集沒有開打；Differences：動畫版「the sky darkens, lightning strikes around Goku, and the ground crumbles」，漫畫是「near-instantaneous」；悟飯 frozen in fear"
+    }
+   ],
+   "srcNote": "Dragon Ball Wiki〈Transformed at Last〉（第 95 集）：Summary：變身後悟空叫悟飯帶比克離開，「sets his furious eyes on a still-surprised Frieza」，本集沒有開打"
+  },
+  {
+   "id": "G20261201-304",
+   "no": "M09-4",
+   "type": "問答題",
+   "level": "進階",
+   "answer": "省去塗黑頭髮",
+   "accept": "省時間;不用塗黑;懶得塗黑;省去塗黑頭髮;節省上色時間;助手不用塗黑頭髮",
+   "tags": [
+    "#七龍珠",
+    "#孫悟空",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#超級賽亞人",
+    "#鳥山明"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "鳥山明讓超級賽亞人變金髮，理由是？",
+    "wrong": [],
+    "note": "鳥山明說主要是讓助手不用再花時間把悟空的頭髮塗黑。金髮剛好也讓悟空看起來更強，一舉兩得。",
+    "tip": "跟畫漫畫的工作量有關"
+   },
+   "fun": {
+    "question": "超級賽亞人變金髮，真正原因是？",
+    "wrong": [],
+    "note": "為了少塗黑！史上最強變身，起點是幫助手省時間。",
+    "tip": "畫家的偷懶"
+   },
+   "fix": "題幹合成一句",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Dragon Ball Wiki〈Super Saiyan〉",
+     "url": "https://dragonball.fandom.com/wiki/Super_Saiyan",
+     "sum": "已開原文：Concept and creation：「The primary reason why Akira Toriyama created the Super Saiyan state with blond hair was so that his assistant would no longer have to spend so much time coloring Goku's hair black」（引《Dragon Ball: Super Exciting Guide》2009）"
+    },
+    {
+     "name": "英文維基〈Goku〉",
+     "url": "https://en.wikipedia.org/wiki/Goku",
+     "sum": "已開原文：Creation：超級賽亞人金髮是因為助手塗黑悟空頭髮很花時間（引 Super Exciting Guide）"
+    }
+   ],
+   "srcNote": "Dragon Ball Wiki〈Super Saiyan〉：Concept and creation：「The primary reason why Akira Toriyama created the Super Sa"
+  },
+  {
+   "id": "G20261201-305",
+   "no": "M09-5",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "銳利的眼神",
+   "accept": "眼神;銳利的眼神;瞪人的眼神",
+   "tags": [
+    "#七龍珠",
+    "#孫悟空",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#超級賽亞人",
+    "#李小龍"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "超級賽亞人的哪個部分參考了李小龍？",
+    "wrong": [
+     "豎起的髮型",
+     "金色的氣場",
+     "結實的肌肉",
+     "手上的護腕",
+     "腳上的功夫鞋",
+     "身上的道服"
+    ],
+    "note": "變身後銳利的眼神，參考李小龍讓人動彈不得的瞪視。難怪悟空光瞪一眼就很有壓迫感。",
+    "tip": "靈魂之窗"
+   },
+   "fun": {
+    "question": "超級賽亞人哪裡偷學李小龍？",
+    "wrong": [
+     "豎起的髮型",
+     "金色的氣場",
+     "結實的肌肉",
+     "手上的護腕",
+     "腳上的功夫鞋",
+     "身上的道服"
+    ],
+    "note": "眼神！一瞪就讓人腿軟，這招是跟李小龍學的。",
+    "tip": "靈魂之窗"
+   },
+   "fix": "題幹拿掉「鳥山明說」（原話查不到）；錯誤選項「握拳的姿勢」換成「手上的護腕」（山室直儀說過姿勢也像李小龍）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Goku〉",
+     "url": "https://en.wikipedia.org/wiki/Goku",
+     "sum": "已開原文：Creation：「Goku's piercing eyes in Super Saiyan form were inspired by Bruce Lee's paralyzing glare」（引 CBR 2018）；也寫悟空整體受李小龍、成龍功夫片影響"
+    },
+    {
+     "name": "Dragon Ball Wiki〈Super Saiyan〉",
+     "url": "https://dragonball.fandom.com/wiki/Super_Saiyan",
+     "sum": "已開原文：Concept and creation：寫「According to Toriyama」眼神參考李小龍（引 CBR），另引山室直儀「slanting pose with that scowling look in his eyes is all Bruce Lee」（引 Kanzenshuu）"
+    },
+    {
+     "name": "CBR〈Comic Legends: Why Did Goku's Hair Turn Blonde?〉",
+     "url": "https://www.cbr.com/goku-dragon-ball-blonde/",
+     "sum": "只有搜尋摘要（網域被擋，打不開）：CBR 原文：本環境連不上（www.cbr.com、www.kanzenshuu.com、web.archive.org 都被擋），無法確認鳥山明原話與出處"
+    }
+   ],
+   "srcNote": "英文維基〈Goku〉：Creation：「Goku's piercing eyes in Super Saiyan form were inspired by Bruce Lee's"
+  },
+  {
+   "id": "G20261201-306",
+   "no": "M10-1",
+   "type": "問答題",
+   "level": "入門",
+   "answer": "領結",
+   "accept": "領結;蝴蝶結;蝴蝶領結;蝶形領結",
+   "tags": [
+    "#天外奇蹟",
+    "#皮克斯",
+    "#電影",
+    "#歐美",
+    "#2000年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "片段中，艾莉最後一次幫卡爾打的是什麼？",
+    "wrong": [],
+    "note": "前面都是領帶，最後一次換成領結，卡爾之後整部片都戴著它。片中暗示卡爾自己不會打領帶。",
+    "tip": "不是領帶"
+   },
+   "fun": {
+    "question": "艾莉最後一次幫卡爾打的是？",
+    "wrong": [],
+    "note": "領結！卡爾從此戴到片尾，八成是自己不會打領帶。",
+    "tip": "不是領帶"
+   },
+   "fix": "有趣版解析改成推測語氣",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Up opening sequence〉",
+     "url": "https://en.wikipedia.org/wiki/Up_opening_sequence",
+     "sum": "已開原文：Plot：「A montage of Ellie tying Carl's ties through the years… the last one she ties is a bow tie, which Carl wears for the rest of the film (it's implied that he doesn't know how to tie a tie)」"
+    }
+   ],
+   "srcNote": "【素材】影片：《天外奇蹟》開場蒙太奇後半約 25 秒：存錢罐被打破→打領帶→老了慢舞，不剪醫院與艾莉過世，老大提供，時間碼未看過。英文維基〈Up opening sequence〉：Plot：「A montage of Ellie tying Carl's ties through the years… the last one she t"
+  },
+  {
+   "id": "G20261201-307",
+   "no": "M10-2",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "仙境瀑布",
+   "accept": "仙境瀑布;天堂瀑布;Paradise Falls;南美的瀑布;委內瑞拉的瀑布",
+   "tags": [
+    "#天外奇蹟",
+    "#皮克斯",
+    "#電影",
+    "#歐美",
+    "#2000年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "卡爾和艾莉存錢，是想去哪裡？",
+    "wrong": [],
+    "note": "他們想去南美的仙境瀑布，那是艾莉從小的夢想。瀑布設在委內瑞拉，靈感來自當地的平頂山。",
+    "tip": "在南美洲"
+   },
+   "fun": {
+    "question": "卡爾夫妻存錢，夢想要去哪？",
+    "wrong": [],
+    "note": "仙境瀑布！存了一輩子，最後是整棟房子飛過去。",
+    "tip": "南美洲"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Up opening sequence〉",
+     "url": "https://en.wikipedia.org/wiki/Up_opening_sequence",
+     "sum": "已開原文：Plot：「keep a spare change jar to save up for Ellie's dream trip to Paradise Falls」"
+    },
+    {
+     "name": "中文維基〈天外奇蹟〉",
+     "url": "https://zh.wikipedia.org/zh-tw/天外奇蹟",
+     "sum": "已開原文：台灣譯名：仙境瀑布在南美洲，原型是安赫爾瀑布；卡爾、艾莉、小羅"
+    },
+    {
+     "name": "英文維基〈Up (2009 film)〉",
+     "url": "https://en.wikipedia.org/wiki/Up_(2009_film)",
+     "sum": "已開原文：Paradise Falls in Venezuela；團隊 2004 年去委內瑞拉平頂山取材"
+    }
+   ],
+   "srcNote": "英文維基〈Up opening sequence〉：Plot：「keep a spare change jar to save up for Ellie's dream trip to Paradise Fall"
+  },
+  {
+   "id": "G20261201-308",
+   "no": "M10-3",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "卡爾被動物園開除",
+   "accept": "卡爾被動物園開除",
+   "tags": [
+    "#天外奇蹟",
+    "#皮克斯",
+    "#電影",
+    "#歐美",
+    "#2000年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "片段中，下列哪一幕沒有出現？",
+    "wrong": [
+     "車子爆胎",
+     "卡爾摔斷了腿",
+     "暴風雨打壞房子",
+     "艾莉幫卡爾打領帶",
+     "兩人老了在家慢舞",
+     "存錢罐被擱上架子"
+    ],
+    "note": "卡爾一直在動物園賣氣球，沒有被開除。存錢罐是被爆胎、斷腿、暴風雨這些意外一次次打破的。",
+    "tip": "他的工作很穩定"
+   },
+   "fun": {
+    "question": "哪一幕是你腦補的？",
+    "wrong": [
+     "車子爆胎",
+     "卡爾摔斷了腿",
+     "暴風雨打壞房子",
+     "艾莉幫卡爾打領帶",
+     "兩人老了在家慢舞",
+     "存錢罐被擱上架子"
+    ],
+    "note": "沒被開除！賣氣球賣到退休，最後還把整棟房子綁上氣球。",
+    "tip": "工作很穩"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Up opening sequence〉",
+     "url": "https://en.wikipedia.org/wiki/Up_opening_sequence",
+     "sum": "已開原文：Plot：兩人在動物園工作（Carl as a balloon salesman）；flat tire、Carl breaking his leg、house damaged during a storm 讓存錢罐一再被打破；艾莉幫卡爾打領帶的蒙太奇；老了在家慢舞、存錢罐被擱著忘了"
+    }
+   ],
+   "srcNote": "英文維基〈Up opening sequence〉：Plot：兩人在動物園工作（Carl as a balloon salesman）；flat tire、Carl breaking his leg、house "
+  },
+  {
+   "id": "G20261201-309",
+   "no": "M10-4",
+   "type": "問答題",
+   "level": "進階",
+   "answer": "揍他一拳",
+   "accept": "打他;揍他;揍他一拳;一拳打他的臉;出拳打他;打他的臉",
+   "tags": [
+    "#天外奇蹟",
+    "#皮克斯",
+    "#電影",
+    "#歐美",
+    "#2000年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "早期劇本裡，艾莉初次見到卡爾時做了什麼？",
+    "wrong": [],
+    "note": "早期版本中，卡爾想用陷阱抓鳥，艾莉一拳打在他臉上、大喊保護動物。原本還要發展成兩人一輩子互相偷襲出拳的梗。",
+    "tip": "很暴力的見面禮"
+   },
+   "fun": {
+    "question": "舊劇本裡，艾莉跟卡爾怎麼初見面？",
+    "wrong": [],
+    "note": "一拳揍下去！還好改掉，不然愛情片會變格鬥片。",
+    "tip": "動手不動口"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Up opening sequence〉",
+     "url": "https://en.wikipedia.org/wiki/Up_opening_sequence",
+     "sum": "已開原文：Background：「In an early draft… Carl is trying to capture a bird with a trap and Ellie punches him in the face, yelling about animal rights」，後面接「lifelong sneak-attack punching game」（引 HuffPost）"
+    }
+   ],
+   "srcNote": "英文維基〈Up opening sequence〉：Background：「In an early draft… Carl is trying to capture a bird with a trap and "
+  },
+  {
+   "id": "G20261201-310",
+   "no": "M10-5",
+   "type": "選擇題",
+   "level": "挑戰",
+   "answer": "約2萬顆",
+   "accept": "約2萬顆;兩萬;2萬;20622",
+   "tags": [
+    "#天外奇蹟",
+    "#皮克斯",
+    "#電影",
+    "#歐美",
+    "#2000年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "房子升空那一幕，動畫畫了大約幾顆氣球？",
+    "wrong": [
+     "約500顆",
+     "約2000顆",
+     "約5000顆",
+     "約20萬顆",
+     "約200萬顆",
+     "約2300萬顆"
+    ],
+    "note": "升空那一幕用了 20,622 顆，平常飛行的畫面約 1 萬顆。技術總監算過，真要讓房子飛起來得用 2300 萬顆。",
+    "tip": "萬字頭"
+   },
+   "fun": {
+    "question": "房子起飛那一幕，總共綁了幾顆氣球？",
+    "wrong": [
+     "約500顆",
+     "約2000顆",
+     "約5000顆",
+     "約20萬顆",
+     "約200萬顆",
+     "約2300萬顆"
+    ],
+    "note": "約 2 萬顆！真要飛起來得 2300 萬顆，卡爾會先賣到破產。",
+    "tip": "萬字頭"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Up (2009 film)〉",
+     "url": "https://en.wikipedia.org/wiki/Up_(2009_film)",
+     "sum": "已開原文：Animation：「to make Carl's house fly, he would require 23 million balloons… 10,297 balloons for shots of the house just flying, 20,622 balloons for the lift-off sequence」"
+    }
+   ],
+   "srcNote": "英文維基〈Up (2009 film)〉：Animation：「to make Carl's house fly, he would require 23 million balloons… 10,29"
+  },
+  {
+   "id": "G20261201-311",
+   "no": "M11-1",
+   "type": "問答題",
+   "level": "入門",
+   "answer": "美國隊長",
+   "accept": "美國隊長;美隊;史蒂夫;史蒂夫·羅傑斯;Captain America;克里斯·伊凡",
+   "tags": [
+    "#復仇者聯盟",
+    "#漫威",
+    "#電影",
+    "#歐美",
+    "#2010年代",
+    "#美國隊長"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "片段中，誰一直用手擋著臉吃東西？",
+    "wrong": [],
+    "note": "美國隊長全程用手擋著臉，看起來像累壞了。其實另有隱情。",
+    "tip": "拿盾牌的那位"
+   },
+   "fun": {
+    "question": "誰吃東西一直遮臉，超可疑？",
+    "wrong": [],
+    "note": "美國隊長！看起來像累壞了，其實他在藏東西。",
+    "tip": "拿盾牌的"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Marvel Database〈Marvel's The Avengers〉",
+     "url": "https://marvel.fandom.com/wiki/Marvel%27s_The_Avengers",
+     "sum": "已開原文：Notes：彩蛋是「six Avengers eating at the shawarma restaurant」，克里斯·伊凡戴假臉遮鬍子，「further conceals the mask behind his hand as he eats」"
+    }
+   ],
+   "srcNote": "【素材】影片：《復仇者聯盟》（2012）片尾第二個彩蛋：六人在沙威瑪店默默吃飯，15～20 秒，用有收錄的家用／串流版，老大提供，時間碼未看過。Marvel Database〈Marvel's The Avengers〉：Notes：彩蛋是「six Avengers eating at the shawarma restaurant」，克里斯·伊凡戴假臉遮鬍子，「further "
+  },
+  {
+   "id": "G20261201-312",
+   "no": "M11-2",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "復仇者聯盟",
+   "accept": "復仇者聯盟;復仇者聯盟1;The Avengers;Avengers;Marvel's The Avengers",
+   "tags": [
+    "#復仇者聯盟",
+    "#漫威",
+    "#電影",
+    "#歐美",
+    "#2010年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "這段片尾彩蛋出自哪部電影？",
+    "wrong": [],
+    "note": "這是 2012 年《復仇者聯盟》片尾的第二個彩蛋。大戰時鋼鐵人提過想吃沙威瑪，大家最後真的去了。",
+    "tip": "六位英雄第一次合體"
+   },
+   "fun": {
+    "question": "這頓宵夜是哪部電影的彩蛋？",
+    "wrong": [],
+    "note": "《復仇者聯盟》！打完外星人，鋼鐵人最想吃的是沙威瑪。",
+    "tip": "英雄第一次集合"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Marvel Database〈Marvel's The Avengers〉",
+     "url": "https://marvel.fandom.com/wiki/Marvel%27s_The_Avengers",
+     "sum": "已開原文：Synopsis：「in the second post-credits scene, the Avengers eat in silence at a Shawarma restaurant」；沙威瑪店是史塔克先前提過的"
+    }
+   ],
+   "srcNote": "Marvel Database〈Marvel's The Avengers〉：Synopsis：「in the second post-credits scene, the Avengers eat in silence at a Sha"
+  },
+  {
+   "id": "G20261201-313",
+   "no": "M11-3",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "尼克·福瑞",
+   "accept": "尼克·福瑞;福瑞;Nick Fury",
+   "tags": [
+    "#復仇者聯盟",
+    "#漫威",
+    "#電影",
+    "#歐美",
+    "#2010年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "下列哪一位沒有坐在這張餐桌上？",
+    "wrong": [
+     "鋼鐵人",
+     "美國隊長",
+     "雷神索爾",
+     "浩克",
+     "黑寡婦",
+     "鷹眼"
+    ],
+    "note": "餐桌上是六位復仇者，找他們集合的局長尼克·福瑞沒有出現。全程幾乎沒人說話，大家只是默默吃。",
+    "tip": "他戴著眼罩"
+   },
+   "fun": {
+    "question": "這頓沙威瑪，誰沒被揪？",
+    "wrong": [
+     "鋼鐵人",
+     "美國隊長",
+     "雷神索爾",
+     "浩克",
+     "黑寡婦",
+     "鷹眼"
+    ],
+    "note": "尼克·福瑞！局長沒來，六個英雄默默吃完。",
+    "tip": "戴眼罩的老闆"
+   },
+   "fix": "錯誤選項「布魯斯·班納」改「浩克」",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Marvel Database〈Marvel's The Avengers〉",
+     "url": "https://marvel.fandom.com/wiki/Marvel%27s_The_Avengers",
+     "sum": "已開原文：Notes：彩蛋是「the six Avengers」；Cast 列 Iron Man、Captain America、Hulk/Bruce Banner、Thor、Black Widow、Hawkeye，尼克·福瑞是神盾局長、不在六人裡"
+    }
+   ],
+   "srcNote": "Marvel Database〈Marvel's The Avengers〉：Notes：彩蛋是「the six Avengers」；Cast 列 Iron Man、Captain America、Hulk/Bruce Banner、Th"
+  },
+  {
+   "id": "G20261201-314",
+   "no": "M11-4",
+   "type": "問答題",
+   "level": "進階",
+   "answer": "遮住鬍子",
+   "accept": "遮鬍子;藏鬍子;遮住鬍子;他留了鬍子;遮假下巴;戴了假下巴",
+   "tags": [
+    "#復仇者聯盟",
+    "#漫威",
+    "#電影",
+    "#歐美",
+    "#2010年代",
+    "#美國隊長"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "美國隊長為什麼要用手擋著臉？",
+    "wrong": [],
+    "note": "演員克里斯·伊凡當時已經留了鬍子，只好戴上假下巴。吃東西時再用手擋著，遮得更徹底。",
+    "tip": "跟臉上的毛有關"
+   },
+   "fun": {
+    "question": "美隊吃飯一直遮臉，在藏什麼？",
+    "wrong": [],
+    "note": "鬍子！演員留了鬍子，只好戴假下巴再用手擋。",
+    "tip": "臉上的毛"
+   },
+   "fix": "嚴謹版解析拿掉「假下巴不夠自然」",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈The Avengers (2012 film)〉",
+     "url": "https://en.wikipedia.org/wiki/The_Avengers_(2012_film)",
+     "sum": "已開原文：Post-production：「Evans wore a prosthetic jaw during the scene to conceal the beard he had grown」"
+    },
+    {
+     "name": "Marvel Database〈Marvel's The Avengers〉",
+     "url": "https://marvel.fandom.com/wiki/Marvel%27s_The_Avengers",
+     "sum": "已開原文：Notes：「had to wear a prosthetic face mask to hide his beard growth and further conceals the mask behind his hand」"
+    }
+   ],
+   "srcNote": "英文維基〈The Avengers (2012 film)〉：Post-production：「Evans wore a prosthetic jaw during the scene to conceal the bea"
+  },
+  {
+   "id": "G20261201-315",
+   "no": "M11-5",
+   "type": "選擇題",
+   "level": "挑戰",
+   "answer": "全球首映的隔天",
+   "accept": "首映隔天;首映後",
+   "tags": [
+    "#復仇者聯盟",
+    "#漫威",
+    "#電影",
+    "#歐美",
+    "#2010年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "這段沙威瑪彩蛋是什麼時候拍的？",
+    "wrong": [
+     "開拍的第一天",
+     "殺青的前一天",
+     "預告片上線那天",
+     "試映會的前一週",
+     "續集開拍時",
+     "上映一個月後"
+    ],
+    "note": "首映隔天（2012 年 4 月 12 日）才補拍，部分國家的首輪放映來不及放。彩蛋上映後，洛杉磯等地的沙威瑪銷量大增。",
+    "tip": "電影其實已經做完了"
+   },
+   "fun": {
+    "question": "沙威瑪彩蛋是哪時候拍的？",
+    "wrong": [
+     "開拍的第一天",
+     "殺青的前一天",
+     "預告片上線那天",
+     "試映會的前一週",
+     "續集開拍時",
+     "上映一個月後"
+    ],
+    "note": "首映隔天！電影都首映了才補拍，堪稱最趕的一頓宵夜。",
+    "tip": "比你想的晚"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈The Avengers (2012 film)〉",
+     "url": "https://en.wikipedia.org/wiki/The_Avengers_(2012_film)",
+     "sum": "已開原文：Post-production：「filmed on April 12, 2012, a day after the world premiere」；上映後洛杉磯、聖路易、波士頓沙威瑪銷量大增"
+    },
+    {
+     "name": "Marvel Database〈Marvel's The Avengers〉",
+     "url": "https://marvel.fandom.com/wiki/Marvel%27s_The_Avengers",
+     "sum": "已開原文：Notes：國際版 4 月 25 日上映時還沒做好，很多國家的版本沒有這段"
+    }
+   ],
+   "srcNote": "英文維基〈The Avengers (2012 film)〉：Post-production：「filmed on April 12, 2012, a day after the world premiere」；上映後洛杉"
+  },
+  {
+   "id": "G20261201-316",
+   "no": "M12-1",
+   "type": "問答題",
+   "level": "入門",
+   "answer": "古琴",
+   "accept": "古琴;古箏;琴;箏",
+   "tags": [
+    "#功夫",
+    "#周星馳",
+    "#港片",
+    "#華語",
+    "#2000年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "片段中，兩名殺手用什麼樂器攻擊？",
+    "wrong": [],
+    "note": "兩名殺手靠彈琴發出音波，琴聲就能傷人。英文資料多寫成古箏（guzheng）。",
+    "tip": "要用手指撥的"
+   },
+   "fun": {
+    "question": "兩個殺手拿什麼樂器打架？",
+    "wrong": [],
+    "note": "古琴！別人練拳，他們練才藝。",
+    "tip": "用手指撥"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈功夫 (2004年電影)〉",
+     "url": "https://zh.wikipedia.org/zh-tw/功夫_(2004年電影)",
+     "sum": "已開原文：劇情：琴魔兄弟「彈奏古琴發出音波攻擊」；演員表：天殘「靠彈出古琴音波殺人」"
+    },
+    {
+     "name": "英文維基〈Kung Fu Hustle〉",
+     "url": "https://en.wikipedia.org/wiki/Kung_Fu_Hustle",
+     "sum": "已開原文：Plot：「two harpists that use a magical guzheng as their weapon」→ 英文寫古箏，可接受答案已收"
+    }
+   ],
+   "srcNote": "【素材】影片：《功夫》（2004）包租公、包租婆對戰琴魔兄弟約 20 秒，不剪三位高手被殺與重傷的畫面；香港 IIB 級，總監看片確認，老大提供，時間碼未看過。中文維基〈功夫 (2004年電影)〉：劇情：琴魔兄弟「彈奏古琴發出音波攻擊」；演員表：天殘「靠彈出古琴音波殺人」"
+  },
+  {
+   "id": "G20261201-317",
+   "no": "M12-2",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "獅吼功",
+   "accept": "獅吼功;獅子吼",
+   "tags": [
+    "#功夫",
+    "#周星馳",
+    "#港片",
+    "#華語",
+    "#2000年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "包租婆這招大吼的功夫叫什麼？",
+    "wrong": [],
+    "note": "包租婆用獅吼功一吼，聲波就把敵人震飛。她和包租公原本隱居城寨，這一戰才露出真功夫。",
+    "tip": "跟一種猛獸有關"
+   },
+   "fun": {
+    "question": "包租婆的大絕招叫什麼？",
+    "wrong": [],
+    "note": "獅吼功！罵房客罵出來的功力。",
+    "tip": "森林之王"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈功夫 (2004年電影)〉",
+     "url": "https://zh.wikipedia.org/zh-tw/功夫_(2004年電影)",
+     "sum": "已開原文：演員表：包租婆「獅吼功高手，豬籠城寨業主夫人」；劇情：夫妻露出「太極拳和獅吼功兩大功夫」打退琴魔兄弟"
+    }
+   ],
+   "srcNote": "中文維基〈功夫 (2004年電影)〉：演員表：包租婆「獅吼功高手，豬籠城寨業主夫人」；劇情：夫妻露出「太極拳和獅吼功兩大功夫」打退琴魔兄弟"
+  },
+  {
+   "id": "G20261201-318",
+   "no": "M12-3",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "包租公一個人打退殺手",
+   "accept": "包租公一個人打退殺手",
+   "tags": [
+    "#功夫",
+    "#周星馳",
+    "#港片",
+    "#華語",
+    "#2000年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "關於片段中的人物，下列何者為非？",
+    "wrong": [
+     "其中一人眼睛看不見",
+     "兩人靠琴聲傷人",
+     "兩人是斧頭幫請來的",
+     "包租公用的是太極拳",
+     "包租婆是城寨房東",
+     "殺手最後被打跑"
+    ],
+    "note": "是包租公和包租婆聯手，才把琴魔兄弟打跑。包租公用太極拳、包租婆用獅吼功，兩人原本低調當城寨房東。",
+    "tip": "出手的不只一個人"
+   },
+   "fun": {
+    "question": "關於這群人，哪個是假的？",
+    "wrong": [
+     "其中一人眼睛看不見",
+     "兩人靠琴聲傷人",
+     "兩人是斧頭幫請來的",
+     "包租公用的是太極拳",
+     "包租婆是城寨房東",
+     "殺手最後被打跑"
+    ],
+    "note": "包租公不是一個人！夫妻聯手，一個打太極、一個開嗓。",
+    "tip": "不只一個人"
+   },
+   "fix": "答案改成片段裡看得到的「包租公一個人打退殺手」（實際是夫妻聯手），真敘述換成片段裡有或來源寫明的細節；剪輯時確認片段有夫妻兩人出手",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈功夫 (2004年電影)〉",
+     "url": "https://zh.wikipedia.org/zh-tw/功夫_(2004年電影)",
+     "sum": "已開原文：劇情：斧頭幫請來琴魔兄弟，彈古琴發出音波攻擊；包租公、包租婆露出太極拳和獅吼功，把琴魔兄弟打得狼狽逃走；演員表：天殘是盲人；包租公、包租婆是豬籠城寨業主"
+    },
+    {
+     "name": "英文維基〈Kung Fu Hustle〉",
+     "url": "https://en.wikipedia.org/wiki/Kung_Fu_Hustle",
+     "sum": "已開原文：Plot：harpists「are destroyed by the landlady and her husband the landlord」→ 夫妻兩人一起出手"
+    }
+   ],
+   "srcNote": "中文維基〈功夫 (2004年電影)〉：劇情：斧頭幫請來琴魔兄弟，彈古琴發出音波攻擊；包租公、包租婆露出太極拳和獅吼功，把琴魔兄弟打得狼狽逃走；演員表：天殘是盲人；包租公、包租婆是豬籠城寨業主"
+  },
+  {
+   "id": "G20261201-319",
+   "no": "M12-4",
+   "type": "問答題",
+   "level": "進階",
+   "answer": "陪朋友試鏡被看中",
+   "accept": "陪朋友試鏡;陪考被選中;陪朋友試鏡被看中;在旁邊抽菸被看中;沒試鏡就被選上",
+   "tags": [
+    "#功夫",
+    "#周星馳",
+    "#港片",
+    "#華語",
+    "#2000年代",
+    "#元秋"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "演包租婆的元秋，是怎麼被選上的？",
+    "wrong": [],
+    "note": "她陪朋友來試鏡，站在一旁叼著菸、一臉不屑，這副模樣讓她拿到角色。她還天天吃宵夜增胖，只為貼近包租婆的形象。",
+    "tip": "她本來沒打算演"
+   },
+   "fun": {
+    "question": "元秋怎麼拿到包租婆這角色？",
+    "wrong": [],
+    "note": "陪朋友試鏡！在旁邊叼菸一臉不屑，直接本色錄取。",
+    "tip": "本來沒打算演"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Kung Fu Hustle〉",
+     "url": "https://en.wikipedia.org/wiki/Kung_Fu_Hustle",
+     "sum": "已開原文：Casting：「Yuen Qiu, who did not audition, was spotted during her friend's screen test smoking a cigarette with a sarcastic expression on her face, which won her the part」；為角色天天吃宵夜增胖"
+    },
+    {
+     "name": "中文維基〈元秋〉",
+     "url": "https://zh.wikipedia.org/zh-tw/元秋",
+     "sum": "已開原文：兩個月吃宵夜增胖近 14 公斤；2005 年第 42 屆金馬獎最佳女配角"
+    }
+   ],
+   "srcNote": "英文維基〈Kung Fu Hustle〉：Casting：「Yuen Qiu, who did not audition, was spotted during her friend's screen "
+  },
+  {
+   "id": "G20261201-320",
+   "no": "M12-5",
+   "type": "選擇題",
+   "level": "挑戰",
+   "answer": "007 系列",
+   "accept": "007;007系列;金槍人;詹姆士龐德",
+   "tags": [
+    "#功夫",
+    "#周星馳",
+    "#港片",
+    "#華語",
+    "#2000年代",
+    "#元秋"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "演包租婆的元秋，年輕時演過哪個系列？",
+    "wrong": [
+     "不可能的任務",
+     "星際大戰",
+     "印第安納瓊斯",
+     "倩女幽魂",
+     "玩命關頭",
+     "神鬼奇航"
+    ],
+    "note": "她在 1974 年的 007 電影《金槍人》演出，戲裡還出手救了龐德。淡出影壇近 20 年後，她靠包租婆拿下金馬獎最佳女配角。",
+    "tip": "主角是英國特務"
+   },
+   "fun": {
+    "question": "包租婆年輕時，演過哪個系列？",
+    "wrong": [
+     "不可能的任務",
+     "星際大戰",
+     "印第安納瓊斯",
+     "倩女幽魂",
+     "玩命關頭",
+     "神鬼奇航"
+    ],
+    "note": "007！包租婆年輕時還出手救過龐德。",
+    "tip": "英國特務"
+   },
+   "fix": "題幹拿掉「18 歲」（和出生年矛盾）；錯誤選項「黃飛鴻」「警察故事」換成「玩命關頭」「神鬼奇航」",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Yuen Qiu〉",
+     "url": "https://en.wikipedia.org/wiki/Yuen_Qiu",
+     "sum": "已開原文：生日 1950-04-19；1974《The Man with the Golden Gun》飾 Nara、「rescuing Roger Moore as James Bond」（未掛名）；作品表 1981 有《Dreadnaught》（勇者無懼）"
+    },
+    {
+     "name": "中文維基〈元秋〉",
+     "url": "https://zh.wikipedia.org/zh-tw/元秋",
+     "sum": "已開原文：曾在 007《金槍人》飾 Lieutenant Hip 的姪女 Nara；1985 年後退出影壇；2005 年以《功夫》奪第 42 屆金馬獎最佳女配角"
+    },
+    {
+     "name": "英文維基〈Kung Fu Hustle〉",
+     "url": "https://en.wikipedia.org/wiki/Kung_Fu_Hustle",
+     "sum": "已開原文：Casting：寫她「at the age of 18」演出《金槍人》，與生日推算矛盾，所以題目不寫年紀"
+    }
+   ],
+   "srcNote": "英文維基〈Yuen Qiu〉：生日 1950-04-19；1974《The Man with the Golden Gun》飾 Nara、「rescuing Roger Moore as J"
+  },
+  {
+   "id": "G20261201-321",
+   "no": "M13-1",
+   "type": "問答題",
+   "level": "入門",
+   "answer": "雪花",
+   "accept": "雪花;一片雪花;雪花圖案;大雪花;雪花結晶",
+   "tags": [
+    "#冰雪奇緣",
+    "#艾莎",
+    "#迪士尼",
+    "#電影",
+    "#歐美",
+    "#2010年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "艾莎蓋冰宮時，腳下的地板是什麼形狀？",
+    "wrong": [],
+    "note": "冰宮的地基是一片巨大的雪花，整座宮殿也照雪花結晶的方式長出來。這是製作人約翰·拉薩特出的點子。",
+    "tip": "天上會飄下來的"
+   },
+   "fun": {
+    "question": "艾莎一跺腳，地上出現什麼？",
+    "wrong": [],
+    "note": "一朵大雪花！冰宮連地基都是雪花造型。",
+    "tip": "冬天會飄的"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Elsa (Frozen)〉",
+     "url": "https://en.wikipedia.org/wiki/Elsa_(Frozen)",
+     "sum": "已開原文：Design：Lasseter 建議以雪花為冰宮結構，「an enormous snowflake would serve as the foundation, and the palace would be hexagon-shaped」"
+    }
+   ],
+   "srcNote": "【素材】影片：《冰雪奇緣》〈Let It Go〉後半：一跺腳出現大雪花→冰宮長高→換造型→甩上大門，約 30 秒（要縮短就跳剪冰宮長高），老大提供，時間碼未看過。英文維基〈Elsa (Frozen)〉：Design：Lasseter 建議以雪花為冰宮結構，「an enormous snowflake would serve as the foundation,"
+  },
+  {
+   "id": "G20261201-322",
+   "no": "M13-2",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "安娜",
+   "accept": "安娜;妹妹;Anna",
+   "tags": [
+    "#冰雪奇緣",
+    "#艾莎",
+    "#迪士尼",
+    "#電影",
+    "#歐美",
+    "#2010年代",
+    "#安娜"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "艾莎逃上雪山前，是誰扯下了她的手套？",
+    "wrong": [],
+    "note": "加冕宴會上姊妹吵架，安娜扯下艾莎一隻手套，魔法當眾失控。艾莎因此逃上北山。",
+    "tip": "跟她吵架的人"
+   },
+   "fun": {
+    "question": "誰扯掉了艾莎的手套？",
+    "wrong": [],
+    "note": "安娜！姊妹吵架扯手套，扯出一整個永冬。",
+    "tip": "吵架的人"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Elsa (Frozen)〉",
+     "url": "https://en.wikipedia.org/wiki/Elsa_(Frozen)",
+     "sum": "已開原文：Appearances：「During the continuing quarrel, Anna pulls off one of Elsa's gloves, and she unleashes her power in anger. She then flees」"
+    }
+   ],
+   "srcNote": "英文維基〈Elsa (Frozen)〉：Appearances：「During the continuing quarrel, Anna pulls off one of Elsa's gloves,"
+  },
+  {
+   "id": "G20261201-323",
+   "no": "M13-3",
+   "type": "選擇題",
+   "level": "進階",
+   "answer": "她把頭髮剪短了",
+   "accept": "她把頭髮剪短了",
+   "tags": [
+    "#冰雪奇緣",
+    "#艾莎",
+    "#迪士尼",
+    "#電影",
+    "#歐美",
+    "#2010年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "關於這段片段，下列何者為非？",
+    "wrong": [
+     "她甩掉頭上的王冠",
+     "換上冰做的新禮服",
+     "披風像一大片雪花",
+     "冰宮從地面長高",
+     "最後她把大門甩上",
+     "她獨自待在雪山上"
+    ],
+    "note": "艾莎是把盤起的頭髮放下來，沒有剪短。造型組說，唱這首歌前她全身包得緊緊的，唱完整個人都放開了。",
+    "tip": "看她的頭髮"
+   },
+   "fun": {
+    "question": "這段片段，哪一個是假的？",
+    "wrong": [
+     "她甩掉頭上的王冠",
+     "換上冰做的新禮服",
+     "披風像一大片雪花",
+     "冰宮從地面長高",
+     "最後她把大門甩上",
+     "她獨自待在雪山上"
+    ],
+    "note": "沒剪頭髮！她是把頭髮放下來，造型師聽了會哭。",
+    "tip": "看頭髮"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Let It Go〉",
+     "url": "https://en.wikipedia.org/wiki/Let_It_Go",
+     "sum": "已開原文：「She sheds her royal accessories… builds an ice castle」；作曲家堅持結尾「Elsa should slam the palace doors」"
+    },
+    {
+     "name": "英文維基〈Elsa (Frozen)〉",
+     "url": "https://en.wikipedia.org/wiki/Elsa_(Frozen)",
+     "sum": "已開原文：Design：Bill Schwab「Before 'Let It Go', Elsa is really buttoned up, her hair is up… her hair is more wild」；「Her cape itself is a large snowflake」"
+    }
+   ],
+   "srcNote": "英文維基〈Let It Go〉：「She sheds her royal accessories… builds an ice castle」；作曲家堅持結尾「Elsa should slam"
+  },
+  {
+   "id": "G20261201-324",
+   "no": "M13-4",
+   "type": "問答題",
+   "level": "進階",
+   "answer": "反派",
+   "accept": "反派;壞人;大反派;壞皇后;邪惡的冰雪女王",
+   "tags": [
+    "#冰雪奇緣",
+    "#艾莎",
+    "#迪士尼",
+    "#電影",
+    "#歐美",
+    "#2010年代"
+   ],
+   "topic": "影視娛樂",
+   "img": "揭曉圖（選用）：艾莎早期反派概念圖（IMG-20261201-32，需確認授權）",
+   "st": {
+    "question": "艾莎在最早的劇本裡，是什麼角色？",
+    "wrong": [],
+    "note": "艾莎原本是反派，作曲家寫出這首歌後，導演重寫整部電影，她才變成主角。她早期造型還是藍皮膚、黑色刺蝟頭。",
+    "tip": "跟現在完全相反"
+   },
+   "fun": {
+    "question": "舊劇本裡的艾莎是什麼身分？",
+    "wrong": [],
+    "note": "大反派！一首歌讓她從壞人翻身變女主角。",
+    "tip": "完全相反"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Let It Go〉",
+     "url": "https://en.wikipedia.org/wiki/Let_It_Go",
+     "sum": "已開原文：「Although Elsa was originally written as a villain… rewrote Elsa into one of the film's protagonists after \"Let It Go\" was composed」"
+    },
+    {
+     "name": "英文維基〈Elsa (Frozen)〉",
+     "url": "https://en.wikipedia.org/wiki/Elsa_(Frozen)",
+     "sum": "已開原文：早期「drawn in a style similar to other Disney villains, with blue skin and spiky black hair」"
+    }
+   ],
+   "srcNote": "英文維基〈Let It Go〉：「Although Elsa was originally written as a villain… rewrote Elsa into one of the"
+  },
+  {
+   "id": "G20261201-325",
+   "no": "M13-5",
+   "type": "選擇題",
+   "level": "挑戰",
+   "answer": "約2萬7千根",
+   "accept": "約2萬7千根;2萬7千;27000",
+   "tags": [
+    "#冰雪奇緣",
+    "#艾莎",
+    "#迪士尼",
+    "#電影",
+    "#歐美",
+    "#2010年代",
+    "#魔髮奇緣"
+   ],
+   "topic": "影視娛樂",
+   "img": "",
+   "st": {
+    "question": "艾莎有 42 萬根頭髮，長髮公主樂佩有幾根？",
+    "wrong": [
+     "約100萬根",
+     "約84萬根",
+     "約50萬根",
+     "約14萬根",
+     "約200萬根",
+     "約60萬根"
+    ],
+    "note": "樂佩頭髮雖長，電腦裡只有約 27,000 根，安娜也只有約 14 萬根。艾莎的髮量多到要另外開發新軟體來做。",
+    "tip": "比艾莎少很多"
+   },
+   "fun": {
+    "question": "艾莎 42 萬根頭髮，那樂佩呢？",
+    "wrong": [
+     "約100萬根",
+     "約84萬根",
+     "約50萬根",
+     "約14萬根",
+     "約200萬根",
+     "約60萬根"
+    ],
+    "note": "約 2.7 萬根！長度第一，根數卻輸艾莎十幾倍。",
+    "tip": "少很多"
+   },
+   "fix": "審題官沒有修改",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Elsa (Frozen)〉",
+     "url": "https://en.wikipedia.org/wiki/Elsa_(Frozen)",
+     "sum": "已開原文：Design：艾莎頭髮「required 420,000 CGI threads」，安娜約 140,000 根，《魔髮奇緣》樂佩「only required 27,000」；為此開發新程式 Tonic"
+    }
+   ],
+   "srcNote": "英文維基〈Elsa (Frozen)〉：Design：艾莎頭髮「required 420,000 CGI threads」，安娜約 140,000 根，《魔髮奇緣》樂佩「only required 2"
+  }
+ ]
+}
