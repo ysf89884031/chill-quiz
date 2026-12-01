@@ -1,8 +1,8 @@
 /* CHILL 益智問答：主持人畫面（雙螢幕的筆電，或連線程式的手機）
    「卡片＝按鈕」：每個畫面只放主持人當下要按的卡片，不顯示題目（主持人看投影）。
-   題目頁：最上方答案卡（公布前按＝公布答案；公布後同一張卡變成「下一題 →」）→ 工具卡（💡 提示、🎵 音樂、🎞 素材、▶ 下一步）
-   → 組別卡（點整張卡＝加分，分數旁有「＋」圖示；分數左邊的「−」小按鈕＝扣分）→ 復原。倒數照投影自動進行，控制收在「☰ 更多」。
-   手機 390×844 題目頁不用捲動；寬螢幕（筆電）左右兩欄。 */
+   題目頁：最上方答案卡（公布前按＝公布答案；公布後同一張卡變成「下一題 →」）→ 組別卡（每列 2 張；點整張卡＝加分，「−」小按鈕＝扣分）
+   → 最下面功能圖示列（💡 提示、▶ 下一步、🎵 題目播放／停止、🎞 素材、🎵 背景音樂＋大／小、↶ 復原），只放現在能用的。
+   其他畫面：主要大按鈕在最上面。倒數照投影自動進行，控制收在「☰ 更多」。手機 390×844 題目頁不用捲動；寬螢幕（筆電）左右兩欄。 */
 (function () {
   const Q = window.QUIZ;
   const $ = (s) => document.querySelector(s);
@@ -60,43 +60,51 @@
   // 卡片：icon、主文字、副文字
   const card = (attrs, cls, main, sub) => `<button type="button" class="card ${cls}" ${attrs}><b>${main}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
 
-  /* ---------- 系列專題的背景音樂卡（跟題目的 🎵 播放卡分開）：點卡片＝開／關，右邊「大／小」切換音量 ---------- */
-  function bgmCard() {
+  /* ---------- 功能圖示列（題目頁最下面）：圖示＋小字標籤，只放現在能用的 ---------- */
+  const ib = (attrs, cls, icon, label) => `<button type="button" class="ib ${cls}" ${attrs}><i aria-hidden="true">${icon}</i><span>${label}</span></button>`;
+  const ibar = (items) => (items.length ? `<div class="ibar">${items.join('')}</div>` : '');
+  // 系列專題的背景音樂（跟題目的 🎵 播放分開）：圖示＝開／關，旁邊小切換鈕＝大／小
+  function bgmItem() {
     const b = S.bgm; if (!b) return '';
-    const st = !b.on ? '已暫停｜點一下繼續' : b.black ? '黑畫面中（暫停）' : b.ducked ? '題目聲音播放中（暫停）' : `播放中｜${b.loud ? '大聲' : '小聲'}｜點一下暫停`;
-    return `<div class="bgm-wrap${b.on ? ' on' : ''}">
-      <button type="button" class="card bgm" data-cmd="bgmToggle" aria-pressed="${b.on}"><b>🎵 背景音樂 ${b.on ? '開' : '關'}</b><small>${st}</small></button>
-      <div class="bgm-vol" role="group" aria-label="背景音樂音量"><button type="button" class="${b.loud ? 'on' : ''}" data-cmd="bgmBig" aria-pressed="${b.loud}">大</button><button type="button" class="${b.loud ? '' : 'on'}" data-cmd="bgmSmall" aria-pressed="${!b.loud}">小</button></div>
-    </div>`;
+    const st = !b.on ? '背景 關' : b.black || b.ducked ? '背景 暫停' : '背景 開';
+    const why = !b.on ? '背景音樂已暫停，點一下繼續' : b.black ? '黑畫面中（暫停）' : b.ducked ? '題目聲音播放中（暫停）' : `背景音樂播放中（${b.loud ? '大聲' : '小聲'}），點一下暫停`;
+    return `<div class="ib-bgm${b.on ? ' on' : ''}">${ib(`data-cmd="bgmToggle" aria-pressed="${b.on}" title="${why}" aria-label="${why}"`, 'bgm', '🎵', st)}<div class="ib-vol" role="group" aria-label="背景音樂音量"><button type="button" class="${b.loud ? 'on' : ''}" data-cmd="bgmBig" aria-pressed="${b.loud}">大</button><button type="button" class="${b.loud ? '' : 'on'}" data-cmd="bgmSmall" aria-pressed="${!b.loud}">小</button></div></div>`;
+  }
+  // 目前可以加分（題目頁、有組別、不是示範題）
+  const scoreOn = () => !!(S.screen === 'q' && S.teams.length > 0 && S.canScore && !((S.q && S.q.demo) || (S.round && S.round.demo)));
+  function undoItem() {
+    const l = S.last && S.teams[S.last.team];
+    const tip = l ? `復原：${l.name} ${S.last.delta > 0 ? '+' : ''}${S.last.delta}` : '沒有可以復原的加分';
+    return ib(`data-cmd="undo"${S.canUndo ? '' : ' disabled'} title="${esc(tip)}" aria-label="${esc(tip)}"${l ? ` style="--c:${l.color}"` : ''}`, 'undo', '↶', l && S.canUndo ? `復原 <em>${S.last.delta > 0 ? '+' : ''}${S.last.delta}</em>` : '復原');
   }
 
   /* ---------- 題目頁 ---------- */
-  function toolCards(q) {
+  function toolItems(q) {
     const c = [];
-    if (!q.revealed) {
+    if (!q.revealed && q.tipTotal) {
       const tl = q.tipLeft || 0;
-      c.push(card(`data-cmd="tip"${tl ? '' : ' disabled'}`, 'tip', '💡 提示', q.tipTotal ? (tl ? `還剩 ${tl} 個` : '已用完') : '沒有提示'));
-    }
-    if (q.media) {
-      const first = q.step === 0 && q.ready >= 1 && !q.revealed;
-      c.push(`<div class="card-wrap"><button type="button" class="card media" data-cmd="mediaPlay" data-hold="stopMedia"><b>${q.media === 'video' ? '🎬' : '🎵'} ${first ? '播放' : '重播'}</b><small>長按停止</small></button><button type="button" class="corner" data-cmd="stopMedia" aria-label="停止播放">■</button></div>`);
-    }
-    const st = q.set;
-    if (st && !st.bgm) {
-      const av = st.kind === 'video' || st.kind === 'audio';
-      c.push(st.open ? card('data-cmd="matClose"', 'mat on', '✕ 關閉素材', `${st.no}／${st.n} 題`) : card('data-cmd="matReplay"', 'mat', av ? '🎞 重播素材' : '🔍 放大素材', `${esc(st.label)}｜${st.no}／${st.n}`));
+      c.push(ib(`data-cmd="tip"${tl ? '' : ' disabled'}`, 'tip', '💡', tl ? `提示 ${tl}` : '提示用完'));
     }
     // 公布前還有中間步驟（選項逐一出現、圖片拉遠、提示字…）
     if (!q.revealed && q.step + 1 < q.reveal) {
       const m = /下一步(.+?)(?:（|$)/.exec(q.status || '');
-      c.push(card('data-cmd="next"', 'step', '▶ 下一步', m ? esc(m[1]) : ''));
+      c.push(ib('data-cmd="next"', 'step', '▶', m ? esc(m[1]) : '下一步'));
     }
+    if (q.media) {
+      const first = q.step === 0 && q.ready >= 1 && !q.revealed;
+      c.push(ib('data-cmd="mediaPlay" data-hold="stopMedia" title="長按停止"', 'media', q.media === 'video' ? '🎬' : '🎵', first ? '題目播放' : '題目重播'));
+      c.push(ib('data-cmd="stopMedia"', 'media', '■', '停止'));
+    }
+    const st = q.set;
+    if (st && !st.bgm) {
+      const av = st.kind === 'video' || st.kind === 'audio';
+      c.push(st.open ? ib('data-cmd="matClose"', 'mat on', '✕', '關閉素材') : ib('data-cmd="matReplay"', 'mat', av ? '🎞' : '🔍', av ? '重播素材' : '放大素材'));
+    }
+    const bg = bgmItem(); if (bg) c.push(bg);
+    if (scoreOn()) c.push(undoItem());
     return c;
   }
-  function viewQ() {
-    const q = S.q, c = toolCards(q);
-    return `${bgmCard()}${c.length ? `<div class="cards c${c.length}">${c.join('')}</div>` : ''}`;
-  }
+  const viewQ = () => ibar(toolItems(S.q));
   function footQ() {
     const q = S.q, acc = accept(q.note);
     let ans = q.answer, full = '';
@@ -166,7 +174,7 @@
     else if (S.screen === 'material' && S.mat) {
       const av = S.mat.kind === 'video' || S.mat.kind === 'audio';
       h = `<p class="hint center">投影${av ? '正在播放' : '顯示'}素材：${esc(S.mat.label)}</p>${av ? big('data-cmd="matReplay"', '↺ 重播素材', '', 'alt') : ''}`;
-    } else if (S.screen === 'setend' && S.mat) h = `${bgmCard()}<div class="note-card"><b>${S.mat.bgm ? '這個系列結束' : '這組素材結束'}</b><span>${esc(S.mat.label)}${S.mat.caption ? `｜${esc(S.mat.caption)}` : ''}｜${S.mat.n} 題完成</span><span>按下面「${S.mat.last ? '本關結算' : '下一題'} →」繼續（小結不計分）</span></div>`;
+    } else if (S.screen === 'setend' && S.mat) h = `<div class="note-card"><b>${S.mat.bgm ? '這個系列結束' : '這組素材結束'}</b><span>${esc(S.mat.label)}${S.mat.caption ? `｜${esc(S.mat.caption)}` : ''}｜${S.mat.n} 題完成</span><span>按上面「${S.mat.last ? '本關結算' : '下一題'} →」繼續（小結不計分）</span></div>${ibar(S.bgm ? [bgmItem()] : [])}`;
     else if (S.screen === 'result') {
       const g = S.gain || S.teams.map(() => 0);
       const rows = S.teams.map((t, i) => ({ t, got: g[i] })).sort((a, b) => b.got - a.got);
@@ -212,10 +220,8 @@
     sec.hidden = !here;
     $('#sc-off').hidden = !(here && demo); $('#sc-off').textContent = '示範題不計分';
     const on = here && S.canScore && !demo;
-    box.hidden = !on; $('#undo').hidden = !on;
+    box.hidden = !on;
     document.body.classList.toggle('has-score', on);
-    const u = $('#undo'); u.disabled = !S.canUndo;
-    u.textContent = S.last && S.teams[S.last.team] ? `↶ 復原（${S.teams[S.last.team].name} ${S.last.delta > 0 ? '+' : ''}${S.last.delta}）` : '↶ 復原';
     box.dataset.n = S.teams.length;
     const P = S.pts || { plus: 1, minus: 1 };
     setHTML(box, S.teams.map((t, i) => `
