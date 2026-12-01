@@ -1,0 +1,29 @@
+﻿素材卡 id,欄位,來源名稱,來源網址,查證狀態
+pic-004,work／quote,維基百科《破壞之王》,https://zh.wikipedia.org/wiki/%E7%A0%B4%E5%A3%9E%E4%B9%8B%E7%8E%8B,已查證（台詞）；圖片來源待查核
+pic-006,people／quote,維基百科《破壞之王》角色表（黑熊）,https://zh.wikipedia.org/wiki/%E7%A0%B4%E5%A3%9E%E4%B9%8B%E7%8E%8B,已查證
+pic-005,people／quote,維基百科《九品芝麻官》,https://zh.wikipedia.org/wiki/%E4%B9%9D%E5%93%81%E8%8A%9D%E9%BA%BB%E5%AE%98,已查證（角色）；note 名句待查核
+pic-005,quote,鏡週刊〈天生神力我常威 鄒兆龍〉,https://www.mirrormedia.mg/story/20170512ent010,佐證
+pic-007,people／quote,維基百科《台灣龍捲風》（方岑飾葉美琪）,https://zh.wikipedia.org/wiki/%E5%8F%B0%E7%81%A3%E9%BE%8D%E6%8D%B2%E9%A2%A8,已查證
+pic-007,quote,鏡週刊（敢按呢迷因）,https://www.mirrormedia.mg/story/20200722web009,已查證
+pic-007,quote,自由時報（甘安捏 77 次）,https://news.ltn.com.tw/news/life/breakingnews/3256570,已查證
+pic-008／pic-028,people,維基百科《少林足球》角色表,https://zh.wikipedia.org/wiki/%E5%B0%91%E6%9E%97%E8%B6%B3%E7%90%83,已查證
+pic-009／pic-011,work／people,維基百科《後宮甄嬛傳》（zh-tw 片名、華視 2012 首播）,https://zh.wikipedia.org/wiki/%E5%BE%8C%E5%AE%AE%E7%94%84%E5%AC%9B%E5%82%B3,已查證
+pic-017,people.note,維基百科「木之本櫻」,https://zh.wikipedia.org/wiki/%E6%9C%A8%E4%B9%8B%E6%9C%AC%E6%AB%BB,已查證
+pic-018,people／move,維基百科「長門 (火影忍者)」,https://zh.wikipedia.org/wiki/%E9%95%B7%E9%96%80_(%E7%81%AB%E5%BD%B1%E5%BF%8D%E8%80%85),已查證（佩恩／培因兩種寫法並存）
+pic-018,image,assets/img/pic/pic-018.jpg（實際開圖檢視）,assets/img/pic/pic-018.jpg,已檢視
+pic-019,people／workNote,維基百科《夜市人生 (2009年電視劇)》,https://zh.wikipedia.org/wiki/%E5%A4%9C%E5%B8%82%E4%BA%BA%E7%94%9F_(2009%E5%B9%B4%E9%9B%BB%E8%A6%96%E5%8A%87),已查證
+pic-024,people.name,維基百科《SPY×FAMILY》（安妮亞·佛傑）,https://zh.wikipedia.org/wiki/SPY%C3%97FAMILY,已查證
+pic-026,people.name,維基百科「山治」（台灣譯名：賓什莫克·香吉士〔東立〕；港澳：文斯莫克·山治）,https://zh.wikipedia.org/wiki/%E5%B1%B1%E6%B2%BB,已查證
+who-002,people.note,維基百科「李多慧 (啦啦隊)」,https://zh.wikipedia.org/wiki/%E6%9D%8E%E5%A4%9A%E6%85%A7_(%E5%95%A6%E5%95%A6%E9%9A%8A),已查證
+brand-002,brandNote,Wikipedia: Pepsi,https://en.wikipedia.org/wiki/Pepsi,已查證
+brand-005,image,giant-bicycles.com（About us）,https://www.giant-bicycles.com/tw/about-us,部分查證（標誌意涵官方未說明）
+brand-008,brandNote,Wikipedia: Mizuno,https://en.wikipedia.org/wiki/Mizuno,已查證
+brand-010,brandNote,Wikipedia: Swarovski,https://en.wikipedia.org/wiki/Swarovski,已查證
+brand-017,brandNote,Wikipedia: Gucci,https://en.wikipedia.org/wiki/Gucci,部分查證（雙G設計者未明載）
+brand-020,brandNote,Wikipedia: Hermès,https://en.wikipedia.org/wiki/Herm%C3%A8s,已查證
+brand-023,brandNote,Wikipedia: KFC,https://en.wikipedia.org/wiki/KFC,已查證
+brand-024,brandNote,Wikipedia: Red Bull,https://en.wikipedia.org/wiki/Red_Bull,已查證
+brand-025,brandNote,UPtoGo〈得正在紅什麼〉,https://uptogo.com.tw/?p=270265,已查證
+brand-025,brandNote,TVBS 食尚玩家 得正菜單,https://supertaste.tvbs.com.tw/hot/350077,已查證
+其他品牌（004、006、013～016、018、019、021、022）,brandNote,審題官既有知識比對，未逐一開網頁,,未開網頁（資料與一般百科一致，未發現矛盾）
+其他動漫卡（001～003、012～016、020～023、025、027）,people／quote,審題官既有知識比對，未逐一開網頁,,未開網頁
