@@ -1,0 +1,31 @@
+{
+  "batch_id": null,
+  "defaults": {
+    "width": 1920,
+    "height": 1080,
+    "format": "JPEG",
+    "variants": 2,
+    "position": "置中（身體中心約在寬度 50%）",
+    "subject_height_ratio": "0.75～0.90",
+    "head_top_margin": "≥ 5%"
+  },
+  "items": [
+    {
+      "id": "題號",
+      "character": "角色代號與外觀描述",
+      "source_images": [],
+      "chosen_angle": null,
+      "operation": "重繪｜去字幕／局部修補｜畫質提升",
+      "overrides": {},
+      "status": "pending",
+      "variants": [],
+      "selected_variant": null,
+      "output_file": null,
+      "measured": {"width": null, "height": null, "format": null, "subject_height_ratio": null, "subject_area_ratio": null},
+      "selection_ui_shown": false,
+      "quality_check_passed": null,
+      "accepted_exceptions": [],
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "batch_id": null,
+  "defaults": {
+    "width": 1920,
+    "height": 1080,
+    "format": "JPEG",
+    "variants": 2,
+    "position": "center",
+    "subject_area_ratio": null,
+    "subject_height_ratio": null
+  },
+  "items": [
+    {
+      "id": null,
+      "source_image": null,
+      "operation": null,
+      "overrides": {},
+      "status": "pending",
+      "variants": [],
+      "selected_variants": [],
+      "output_files": [],
+      "selection_ui_shown": false,
+      "quality_check_passed": null,
+      "accepted_exceptions": [],
+      "errors": []
+    }
+  ]
+}
