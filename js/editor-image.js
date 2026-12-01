@@ -108,9 +108,10 @@
         <div class="legend"><span style="--c:var(--c-person)">人物：猜人物從這裡開始拉遠</span><span style="--c:var(--c-subject)">主體：猜作品、猜招式的鏡頭範圍</span>
         <span style="--c:var(--c-hide)">遮罩：字幕、作品名、標誌等，出題時蓋住</span><span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span><span style="--c:var(--c-text)">文字區：圖上留白處，題目和答案會寫在這裡</span></div>`;
     const keep = $('#side').scrollTop;
-    $('#side').innerHTML = box + '<div id="review"></div>' + ED.elementFormHTML(it, st) + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>' + ED.aiHTML();
+    $('#side').innerHTML = ED.imgTypeHTML(it, st) + box + '<div id="review"></div>' + ED.elementFormHTML(it, st) + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>' + ED.aiHTML();
     $('#side').scrollTop = keep;
     ED.bindBasics($('#side'), st);
+    ED.bindImgType($('#side'), it, st, side);
     ED.bindElement($('#side'), it, st, () => { boxes = fromState(); draw(); side(); });
     ED.review($('#review'), it, st, () => ED.tagEditor($('#tags'), 'image', st));
     ED.bindAI($('#side'));

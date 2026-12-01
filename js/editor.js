@@ -12,7 +12,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   };
-  const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', url: 'chill-claude-url', saved: 'chill-editor-saved-at', rem: 'chill-editor-remind', groups: 'chill-editor-groups', sec: 'chill-editor-sections', by: 'chill-editor-classby' };
+  const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', url: 'chill-claude-url', saved: 'chill-editor-saved-at', rem: 'chill-editor-remind', groups: 'chill-editor-groups', sec: 'chill-editor-sections', by: 'chill-editor-classby', wf: 'chill-editor-warnfilter' };
   // 題組說明（左欄「題組」分類時顯示）
   const THEME_NOTE = { pic: '看圖回答問題' };
 
@@ -26,8 +26,12 @@
   FIELDS.video = FIELDS.audio;
   // 素材卡的答案資料（作品、人物、台詞、品牌…）
   const EL_KEYS = ['work', 'workNote', 'people', 'quote', 'brand', 'brandAsk', 'brandNote', 'move', 'item', 'place'];
-  const EDIT_KEYS = EL_KEYS.concat(['pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'shows', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover']);
+  const EDIT_KEYS = EL_KEYS.concat(['pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'imgType', 'shows', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover']);
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
+  // 圖片類型（素材卡的 imgType）：前三種是照片類，原則上只開一種提問方式；動畫場景可以多種
+  const IMG_TYPES = ['標誌', '真人', '動畫人物', '動畫場景'];
+  const PHOTO = { 標誌: '猜品牌', 真人: '猜人物', 動畫人物: '猜人物' }; // 照片類 → 預設的提問方式
+  const KIND_TYPE = { 標誌: '標誌', 人物: '真人', 劇照: '動畫場景' }; // inbox 檔名類型 → 圖片類型
 
   const ED = (window.ED = { $, esc, clone, store, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {}, recent: [] });
 
@@ -44,7 +48,7 @@
         if (!el.image) return;
         ED.items.push({ uid: el.id, src: 'bank', tab: 'image', key, id: el.id, element: true, raw: el, file: el.image,
           label: el.work || el.brand || el.item || el.place || '', people: (el.people || []).map((p) => p.name),
-          orig: Object.assign({ tags: el.tags || [], status: el.status || 'on', regions: ED.tidyRegions(el.regions), shows: el.shows || null, answerTextBox: el.answerTextBox || null, tips: el.tips || null },
+          orig: Object.assign({ imgType: el.imgType || null, tags: el.tags || [], status: el.status || 'on', regions: ED.tidyRegions(el.regions), shows: el.shows || null, answerTextBox: el.answerTextBox || null, tips: el.tips || null },
             ...EL_KEYS.filter((k) => k in el).map((k) => ({ [k]: JSON.parse(JSON.stringify(el[k])) }))) });
       });
     },
@@ -96,6 +100,8 @@
     inbox.forEach((f) => {
       const name = f.file.split('/').pop(), done = songs[f.file];
       const orig = Object.assign({ answer: '', note: '', tags: [] }, f.type === 'image' ? { regions: [], focusBox: null } : { segments: [] }, f.type === 'video' ? { cover: null } : {});
+      // 新上傳的圖片：依檔名類型預設圖片類型（標誌→標誌、人物→真人、劇照→動畫場景），可以在右欄改
+      if (f.type === 'image' && KIND_TYPE[f.kind]) orig.imgType = KIND_TYPE[f.kind];
       if (done) Object.assign(orig, { answer: done.answer || '', tags: (done.tags || []).slice(), segments: JSON.parse(JSON.stringify(done.segments || [])), pop: done.pop || '熱門' });
       ED.items.unshift({ uid: 'inbox:' + f.file, src: 'inbox', tab: f.type, key: '', id: '', file: f.file, info: f, done: done ? done.questions || [] : null, doneAt: done && done.updated ? Date.parse(done.updated) : 0, label: name.replace(/\.[^.]+$/, ''), people: [], orig });
     });
@@ -146,16 +152,16 @@
   // 題號 → 所屬的已出題歌曲
   ED.songOf = () => { const m = {}; ED.items.forEach((it) => (it.done || []).forEach((id) => { m[id] = it; })); return m; };
   const ROUTE = { 猜人物: 'who' }; // 和 js/core.js 的 Q.ROUTE 相同
-  const classBy = () => { const v = (store.get(K.by, {}) || {})[ED.tab]; return v && (v === '題組' || (FIELDS[ED.tab] || []).some((f) => f[0] === v)) ? v : '題組'; };
+  const classBy = () => { const v = (store.get(K.by, {}) || {})[ED.tab]; return v && (v === '題組' || (v === '圖片類型' && ED.tab === 'image') || (FIELDS[ED.tab] || []).some((f) => f[0] === v)) ? v : '題組'; };
   // 左欄上方：分類方式（題組／標籤類別）與標籤搜尋
   function renderLbar() {
-    const by = classBy(), opts = ['題組'].concat((FIELDS[ED.tab] || []).map((f) => f[0]));
+    const by = classBy(), opts = ['題組'].concat(ED.tab === 'image' ? ['圖片類型'] : [], (FIELDS[ED.tab] || []).map((f) => f[0]));
     const bar = $('#lbar'), had = bar.dataset.tab === ED.tab && bar.dataset.by === by;
     if (had) return;
     bar.dataset.tab = ED.tab; bar.dataset.by = by;
     bar.innerHTML = `<div class="choice" data-choice="classby">${opts.map((o) => `<button type="button" class="${o === by ? 'on' : ''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
-      ${by === '題組' ? '' : `<input id="tagq" placeholder="搜尋標籤，例如 #周" value="${esc(ED.tagQ || '')}">`}`;
-    ED.bindChoice(bar, 'classby', (v) => { const m = store.get(K.by, {}) || {}; m[ED.tab] = v; store.set(K.by, m); ED.tagQ = ''; renderList(); });
+      ${by === '題組' || by === '圖片類型' ? '' : `<input id="tagq" placeholder="搜尋標籤，例如 #周" value="${esc(ED.tagQ || '')}">`}`;
+    ED.bindChoice(bar, 'classby', (v) => { const m = store.get(K.by, {}) || {}; m[ED.tab] = v; store.set(K.by, m); ED.tagQ = ''; ED._opening = true; renderList(); ED._opening = false; const cb = $('#list .item.on'); if (cb) cb.scrollIntoView({ block: 'center' }); });
     const qi = $('#tagq', bar); if (qi) qi.addEventListener('input', () => { ED.tagQ = qi.value; renderList(); });
   }
   function renderList() {
@@ -164,10 +170,10 @@
     const songOf = ED.songOf(), songs = list.filter((x) => x.done);
     const rc = ED.recent.filter((x) => x.tab === ED.tab), nw = list.filter((x) => x.src === 'inbox' && !x.done), groups = {};
     list.filter((x) => x.src === 'bank' && !songOf[x.id]).forEach((x) => (groups[x.key] = groups[x.key] || []).push(x));
-    const row = (it, sub) => {
+    const row = (it, sub, extra) => {
       const st = ED.stateOf(it), on = st.status !== 'off';
       const sw = it.src === 'bank' ? `<span class="sw${on ? ' on' : ''}" data-sw title="${on ? '使用中，點一下暫停' : '暫停中，點一下啟用'}"></span>` : '';
-      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.done ? '<span class="nb done">已出題</span>' : it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}<span>${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span></button>`;
+      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.done ? '<span class="nb done">已出題</span>' : it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}<span>${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span>${extra || ''}</button>`;
     };
     // 同主題（同作品、同品牌）的題目收在一起
     const bySubject = (arr) => {
@@ -190,6 +196,26 @@
       return `<button type="button" class="sec-h ${cls || ''}" data-sec="${esc(id)}"><span class="ar">${open ? '▾' : '▸'}</span><span class="nm">${esc(name)}</span><span class="cnt">${n}${sub ? ' ' + esc(sub) : ''}</span></button>` + (open ? body() : '');
     };
     const curIn = (arr) => arr.includes(ED.cur);
+    if (by === '圖片類型') { // 圖片類型：4 類分區，每列列出實際會出題的提問方式；照片類開了 2 種以上標 ⚠
+      const pool = list.filter((x) => x.element || x.src === 'inbox'), wf = store.get(K.wf, {}) || {};
+      const other = list.length - pool.length;
+      const asksTag = (it) => {
+        if (it.src === 'inbox') return '';
+        const st = ED.stateOf(it), as = ED.activeAsks(it, st), warn = ED.imgWarn(it, st);
+        return `${warn ? '<b class="iw" title="照片類開了 2 種以上的提問方式">⚠</b>' : ''}<em class="asks">${as.map((a) => `<u>${esc(a)}</u>`).join('') || '<u class="none">不出題</u>'}</em>`;
+      };
+      const part = (name, arr, cls, photo) => {
+        const id = ED.tab + ':img:' + name, warns = arr.filter((it) => ED.imgWarn(it, ED.stateOf(it))), only = photo && wf[id];
+        const shown = only ? warns : arr;
+        return sec(id, name, arr.length, () => (photo ? `<div class="wfbar" data-wf="${esc(id)}"><button type="button" class="${only ? '' : 'on'}" data-wv="0">全部</button><button type="button" class="${only ? 'on' : ''}" data-wv="1">只看 ⚠（${warns.length}）</button></div>` : '') +
+          (shown.map((it) => row(it, false, asksTag(it))).join('') || `<p class="empty">${only ? '沒有 ⚠ 的圖片' : '沒有圖片'}</p>`), cls, true, curIn(arr), '張' + (warns.length ? `・⚠ ${warns.length}` : ''));
+      };
+      const none = pool.filter((it) => !IMG_TYPES.includes(ED.stateOf(it).imgType));
+      $('#list').innerHTML = `<p class="tip lsum">圖片類型：${pool.length} 張${other ? `（另有 ${other} 題舊格式圖片題不在這裡，請用「題組」查看）` : ''}</p>` +
+        IMG_TYPES.map((t) => part(t, pool.filter((it) => ED.stateOf(it).imgType === t), '', !!PHOTO[t])).join('') +
+        (none.length ? part('⚠ 沒有圖片類型', none, 'new', false) : '');
+      store.set(K.sec, secs); return;
+    }
     if (by !== '題組') { // 標籤分類：依選的類別把題目分到每個標籤底下，最後列出沒有這類標籤的題目
       const fld = (FIELDS[ED.tab] || []).find((f) => f[0] === by), gs = fld ? fld[1] : [], last = fld === (FIELDS[ED.tab] || []).slice(-1)[0];
       const inCat = (t) => gs.some((g) => (ED.tags.groups[g] || []).includes(t)) || (last && !ED.tagGroupOf(t));
@@ -218,6 +244,8 @@
     store.set(K.sec, secs);
   }
   $('#list').addEventListener('click', (e) => {
+    const wb = e.target.closest('[data-wv]');
+    if (wb) { const m = store.get(K.wf, {}) || {}; m[wb.parentNode.dataset.wf] = wb.dataset.wv === '1'; store.set(K.wf, m); renderList(); return; }
     const h = e.target.closest('.sec-h');
     if (h) { const secs = store.get(K.sec, {}), open = h.querySelector('.ar').textContent === '▾'; secs[h.dataset.sec] = !open; store.set(K.sec, secs); renderList(); return; }
     const b = e.target.closest('.item'); if (!b) return;
@@ -667,7 +695,7 @@
   const ASKS = {
     猜人物: { suffix: 'person1', def: ['放大拉遠', '馬賽克', '遮罩'], has: (q) => (q.people || []).length },
     猜作品: { suffix: 'work', def: ['滑動', '馬賽克'], has: (q) => q.work && !q.hideWork },
-    猜台詞: { suffix: 'quote', def: ['遮罩'], only: ['遮罩', '馬賽克', '滑動'], has: (q) => q.quote },
+    猜台詞: { suffix: 'quote', def: ['遮罩'], only: ['遮罩', '馬賽克', '滑動'], has: (q) => q.quote && q.quote.text },
     猜招式: { suffix: 'move', def: ['放大拉遠', '馬賽克'], has: (q) => q.move },
     猜品牌: { suffix: 'brand', def: ['馬賽克', '轉向'], has: (q) => q.brand },
     猜物品: { suffix: 'item', def: ['放大拉遠'], has: (q) => q.item },
@@ -677,16 +705,73 @@
   const showsOf = (st, ask) => (st.shows && Array.isArray(st.shows[ask]) ? st.shows[ask] : ASKS[ask].def);
   ED.view = 'edit';
   let pvSel = null;
+
+  /* ---------- 圖片類型：照片類只開一種提問方式，動畫場景可以多種 ---------- */
+  // 這張素材卡有資料的提問方式（用編輯中的答案資料判斷）、實際會出題的提問方式（有資料且有開展示方式）
+  const dataAsks = (it, st) => (it.element ? Object.keys(ASKS).filter((a) => ASKS[a].has(Object.assign({}, it.raw, st))) : []);
+  const onShows = (st, a) => showsOf(st, a).filter((x) => !ASKS[a].only || ASKS[a].only.includes(x));
+  ED.activeAsks = (it, st) => dataAsks(it, st).filter((a) => onShows(st, a).length);
+  ED.imgWarn = (it, st) => !!(it.element && PHOTO[st.imgType] && ED.activeAsks(it, st).length > 1);
+  // shows 整理：和預設相同的提問不寫，全部預設就是 null
+  const tidyShows = (sh) => { Object.keys(sh).forEach((a) => { if (JSON.stringify(sh[a]) === JSON.stringify(ASKS[a].def)) delete sh[a]; }); return Object.keys(sh).length ? sh : null; };
+  // 照片類：只留一種提問方式（其他有資料的提問關閉；留下的那種沿用目前的展示方式，沒有就用預設）
+  const keepOnly = (it, st, ask) => {
+    const sh = Object.assign({}, st.shows || {});
+    dataAsks(it, st).forEach((a) => { sh[a] = a === ask ? (onShows(st, a).length ? onShows(st, a) : ASKS[a].def.slice()) : []; });
+    st.shows = tidyShows(sh);
+  };
+  ED.imgTypeHTML = (it, st) => {
+    if (it.tab !== 'image' || !(it.element || it.src === 'inbox')) return '';
+    const t = st.imgType, photo = PHOTO[t];
+    let body = '';
+    if (it.src === 'inbox') body = '<p class="hint">依檔名類型預設，可以改；加入題庫後再設定提問方式。</p>';
+    else {
+      const asks = dataAsks(it, st), act = ED.activeAsks(it, st), cols = Object.keys(SHOWS);
+      if (!asks.length) body = '<p class="hint">還沒有作品、人物、台詞、品牌等答案資料，所以沒有提問方式。</p>';
+      else if (photo) {
+        const warn = act.length > 1, one = act.length === 1 ? act[0] : '';
+        body = (warn ? `<div class="iwarn"><b>⚠ 照片類目前開了 ${act.length} 種提問方式（${act.map(esc).join('、')}）</b><p class="hint">照片類原則上只出一種。可以只留一種，或改成「動畫場景」保留多種。不會刪除任何題目。</p>
+            <div class="choice"><button type="button" id="it-keep">只留一種…</button><button type="button" id="it-scene">改成場景</button></div>
+            <div class="choice" id="it-keeps" hidden>${act.map((a) => `<button type="button" data-keep="${esc(a)}">留「${esc(a)}」</button>`).join('')}</div></div>` : '') +
+          `<div class="fld"><b>提問方式（單選）</b><div class="choice" data-choice="it-ask">${asks.map((a) => `<button type="button" class="${act.includes(a) ? 'on' : ''}" data-v="${esc(a)}">${esc(a)}${a === photo ? '（預設）' : ''}</button>`).join('')}</div></div>` +
+          (!act.length ? `<p class="hint">目前不會出題，點一種提問方式就會開啟（預設：${esc(asks.includes(photo) ? photo : asks[0])}）。</p>` : '') +
+          (one ? `<div class="fld"><b>展示方式（${esc(one)}）</b><div class="choice" id="it-shows">${cols.filter((c) => !ASKS[one].only || ASKS[one].only.includes(c)).map((c) => `<button type="button" class="${onShows(st, one).includes(c) ? 'on' : ''}" data-show="${esc(c)}" title="${esc(SHOW_TIP[c])}">${esc(c)}</button>`).join('')}</div><p class="hint">出題時從開啟的展示方式隨機挑一種；至少留一種。</p></div>` : '');
+      } else if (t === '動畫場景') {
+        body = `<div class="fld"><b>提問方式</b><div class="chips">${act.map((a) => `<span class="askchip">${esc(a)}・${onShows(st, a).length} 種展示</span>`).join('') || '<span class="tip">（都關閉，不會出題）</span>'}</div></div>
+          <p class="hint">動畫場景可以多種提問，各自設定展示方式${ED.view === 'preview' ? '：在中間的開關表設定。' : '。'}</p>${ED.view === 'preview' ? '' : '<button type="button" id="it-mx">▶ 開啟提問 × 展示開關表</button>'}`;
+      } else body = '<p class="hint">請先選圖片類型。</p>';
+    }
+    return `<h3>圖片類型</h3><div class="ef" id="itf">${ED.choiceHTML('imgtype', IMG_TYPES, t || '')}${body}</div><hr>`;
+  };
+  // redraw：改完要重畫右欄（圖片分頁傳入）
+  ED.bindImgType = (root, it, st, redraw) => {
+    const f = $('#itf', root); if (!f) return;
+    const done = () => { ED.changed(); if (redraw) redraw(); if (ED.view === 'preview') ED.renderPreview(); };
+    ED.bindChoice(f, 'imgtype', (v) => { if (st.imgType === v) return; st.imgType = v; done(); });
+    ED.bindChoice(f, 'it-ask', (v) => { keepOnly(it, st, v); pvSel = null; done(); });
+    f.querySelectorAll('[data-show]').forEach((b) => (b.onclick = () => {
+      const a = ED.activeAsks(it, st)[0], c = b.dataset.show, cur = new Set(onShows(st, a));
+      if (cur.has(c)) { if (cur.size === 1) return; cur.delete(c); } else cur.add(c);
+      st.shows = tidyShows(Object.assign({}, st.shows || {}, { [a]: Object.keys(SHOWS).filter((x) => cur.has(x)) }));
+      pvSel = [a, c]; done();
+    }));
+    const k = $('#it-keep', f); if (k) k.onclick = () => { $('#it-keeps', f).hidden = !$('#it-keeps', f).hidden; };
+    f.querySelectorAll('[data-keep]').forEach((b) => (b.onclick = () => { keepOnly(it, st, b.dataset.keep); pvSel = null; done(); }));
+    const sc = $('#it-scene', f); if (sc) sc.onclick = () => { st.imgType = '動畫場景'; done(); };
+    const mx = $('#it-mx', f); if (mx) mx.onclick = () => { ED.view = 'preview'; ED.open(it.uid); };
+  };
   // 素材卡：提問方式 × 展示方式的開關表；點一格預覽那個組合
   function renderMatrix(it, st, stage) {
-    const q = it.raw, asks = Object.keys(ASKS).filter((a) => ASKS[a].has(q)), cols = Object.keys(SHOWS);
+    const q = it.raw, cols = Object.keys(SHOWS), all = dataAsks(it, st), act = ED.activeAsks(it, st), photo = PHOTO[st.imgType];
+    // 照片類：只列出目前開啟的提問（沒有開啟就列預設那一種），切換提問方式在右欄
+    const asks = photo ? (act.length ? act : all.filter((a) => a === photo).concat(all).slice(0, 1)) : all;
     if (!asks.length) { stage.innerHTML = '<p class="tip">這張素材卡還沒有作品、人物、台詞、招式、品牌等資料，所以沒有提問方式。</p>'; return; }
     if (!pvSel || !asks.includes(pvSel[0])) { const a = asks[0]; pvSel = [a, showsOf(st, a)[0] || (ASKS[a].only || cols)[0]]; }
     const [pa, ps] = pvSel;
     const fxv = pa === '猜台詞' ? (ps === '遮罩' ? 'mask' : SHOWS[ps]) : SHOWS[ps];
     const src = `index.html?preview=${encodeURIComponent(`${q.id}-${ASKS[pa].suffix}`)}&effect=${fxv}&t=${Date.now()}`;
     const on = showsOf(st, pa).includes(ps);
-    stage.innerHTML = `<p class="tip">每張圖片出題時只出一題：從「開」的格子裡隨機挑一種提問＋展示。點格子可以預覽，點「開／關」決定要不要出。</p>
+    stage.innerHTML = `<p class="tip">每張圖片出題時只出一題：從「開」的格子裡隨機挑一種提問＋展示。點格子可以預覽，點「開／關」決定要不要出。${photo ? `<br>這張是照片類（${esc(st.imgType)}），只出一種提問方式；要換提問方式請用右欄的「提問方式」。` : ''}</p>
       <table class="mx"><thead><tr><th>提問 ＼ 展示</th>${cols.map((c) => `<th title="${esc(SHOW_TIP[c])}">${esc(c)}<small>${esc(SHOW_TIP[c])}</small></th>`).join('')}</tr></thead><tbody>
       ${asks.map((a) => `<tr><th>${esc(a)}<small>${showsOf(st, a).length ? `開 ${showsOf(st, a).length} 種` : '不出這種提問'}</small></th>${cols.map((c) => {
         const ok = !(ASKS[a].only && !ASKS[a].only.includes(c)), v = ok && showsOf(st, a).includes(c), cur = a === pa && c === ps;
