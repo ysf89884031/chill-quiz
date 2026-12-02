@@ -746,6 +746,9 @@ def check_rounds(banks):
             r = rmap[k]
             for i in r.get('ids', []):
                 q = qall.get(i, {})
+                if q.get('from') in qall:          # 系列題沿用既有題目：視為同一題
+                    q = qall[q['from']]
+                    i = q['id']
                 gk = q.get('group') or i
                 if gk in seen and seen[gk] != k:
                     warnings.append(f'{gw}：同一張圖／同一首歌（{gk}）在 {seen[gk]}、{k} 重複出現')
