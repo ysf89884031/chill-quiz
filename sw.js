@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.12.02-9cba59';
+const VERSION = '2026.12.02-37eabd';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -437,8 +437,8 @@ self.addEventListener('message', (e) => {
 });
 
 // 先用快取（離線、不受網速影響），快取沒有才連網
-// 例外：題庫編輯頁與它的預覽（editor.html、js/editor*.js、editor 開的頁面、?preview=）一律先連網讀最新版，離線才用快取
-const isEditorUrl = (u) => /\/editor\.html$|\/js\/editor[^/]*\.js$/.test(new URL(u).pathname) || /[?&]preview=/.test(u);
+// 例外：題庫編輯頁與它的預覽（editor.html、js/editor*.js、editor 開的頁面、?preview=）、版型展示頁 templates.html 與它載入的檔案（老大 2026-12-02）一律先連網讀最新版，離線才用快取
+const isEditorUrl = (u) => /\/(editor|templates)\.html$|\/js\/editor[^/]*\.js$/.test(new URL(u).pathname) || /[?&]preview=/.test(u);
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
