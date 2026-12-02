@@ -2,6 +2,8 @@
 
 ## 2026-12-02　動漫影視：anime-019 加揭曉影片
 - anime-019（選擇題）加 reveal 漂浮咒片段；anime-024 鋼鐵人片段已會在公布時播放。
+## 2026-12-02　題庫檢查：揭曉影片
+- build.py 檢查 reveal（選擇／是非題公布時播的影片：video 必填且檔案存在、只能有 video/start/end/text、end>start、超過 30 秒警告）與問答題 answer 為另一支影片時必須有 text。
 
 ## 2026-12-02　畫面：揭曉影片、T 鍵暫停
 - 問答題 answer 是另一支影片（anime-024）或選擇題／是非題加 reveal: {video,start,end} 時，公布 1 秒後影片放大播放，播完回答案畫面，L 重播、手機可停止。

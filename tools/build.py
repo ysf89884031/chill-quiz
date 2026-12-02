@@ -95,6 +95,35 @@ def check_block(where, b, label):
         errors.append(f'{where}：{label} 有不認得的欄位 {", ".join(sorted(unknown))}')
 
 
+def check_reveal(where, q):
+    """公布時播的揭曉影片：選擇／是非題用 reveal，問答題的 answer 是另一支影片（浮誇舞台師 2026-12-02）"""
+    r = q.get('reveal')
+    if r is not None:
+        if not isinstance(r, dict) or not r.get('video'):
+            errors.append(f'{where}：reveal 要是 {{"video": 路徑, "start": 秒, "end": 秒}}，video 必填'); return
+        unknown = set(r) - {'video', 'start', 'end', 'text'}
+        if unknown:
+            errors.append(f'{where}：reveal 有不認得的欄位 {", ".join(sorted(unknown))}')
+        check_media(where, r['video'])
+        seg_check(where, r, 'reveal')
+    a, qb = q.get('answer'), q.get('question')
+    if isinstance(a, dict) and a.get('video'):
+        qv = qb.get('video') if isinstance(qb, dict) else None
+        if a['video'] != qv:
+            if not str(a.get('text', '')).strip():
+                errors.append(f'{where}：answer 是另一支影片時要有 text（公布時顯示的答案文字）')
+            seg_check(where, a, 'answer')
+
+
+def seg_check(where, b, label):
+    st, en = b.get('start', 0), b.get('end')
+    if en is not None:
+        if not (isinstance(st, (int, float)) and isinstance(en, (int, float)) and en > st):
+            errors.append(f'{where}：{label} 的 end 要大於 start')
+        elif en - st > 30:
+            warnings.append(f'{where}：{label} 影片片段 {en - st:.0f} 秒，建議 30 秒內')
+
+
 def check_choice(where, q):
     check_block(where, q.get('answer'), 'answer')
     wrong = q.get('wrong')
@@ -496,6 +525,7 @@ def load_all():
                 errors.append(f'{where}：status 只能是 "on" 或 "off"')
             if t in CHECKERS:
                 CHECKERS[t](where, q)
+            check_reveal(where, q)
         if is_el and not sample:
             # 題組依標籤歸類：素材卡的猜人物題一律歸到「猜人物」題組（key: who）（和 js/core.js 的 Q.ROUTE 相同）
             for q in qs:
