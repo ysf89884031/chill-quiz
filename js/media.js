@@ -28,7 +28,8 @@
   Q.qText = (q) => {
     if (q.segments) return `${q.mode === 'pick' ? '台詞填空' : (q.ask || '猜台詞')}${q.title ? '｜' + q.title : ''}${q.before ? '　前文：' + q.before : ''}`;
     const b = Q.blk(q.question);
-    const t = (b.text || '').replace(/\{([^}]*)\}/g, (_, s) => '＿'.repeat(Math.min(8, Math.max(2, s.length))));
+    const t = (b.text || '').replace(/\{([^}]*)\}/g, (_, s) => '＿'.repeat(Math.min(8, Math.max(2, s.length))))
+      .replace(/［([^］|]*)\|[^］|]*\|[^］]*］/g, '$1');   // 錯棚現場：只顯示畫面上的錯詞
     return (q.title ? q.title + '：' : '') + (t || Q.blkText(b));
   };
   // 一題用到的所有媒體檔

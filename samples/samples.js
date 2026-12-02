@@ -34,7 +34,9 @@ QUIZ.addQuestions("sample", /*BANK*/[
   {"id": "sample-031", "set": "sample-series", "setIndex": 7, "type": "fill", "level": 1, "domain": "音樂運動", "play": "知識問答", "title": "唱名", "question": "Do Re Mi Fa {Sol} La Si"},
   {"id": "sample-032", "set": "sample-series", "setIndex": 8, "type": "choice", "level": 2, "domain": "音樂運動", "play": "知識問答", "question": "下列哪一種樂器屬於打擊樂器？", "answer": "木琴", "wrong": ["長笛", "小提琴", "小號"]},
   {"id": "sample-033", "set": "sample-series", "setIndex": 9, "type": "truefalse", "level": 2, "domain": "音樂運動", "play": "是非快問", "question": "一般的古典吉他有 6 條弦。", "answer": true},
-  {"id": "sample-034", "set": "sample-series", "setIndex": 10, "type": "open", "level": 3, "domain": "音樂運動", "play": "知識問答", "question": "表示「每分鐘幾拍」的英文縮寫是什麼？", "answer": "BPM", "note": "Beats Per Minute"}
+  {"id": "sample-034", "set": "sample-series", "setIndex": 10, "type": "open", "level": 3, "domain": "音樂運動", "play": "知識問答", "question": "表示「每分鐘幾拍」的英文縮寫是什麼？", "answer": "BPM", "note": "Beats Per Minute"},
+  {"id": "sample-035", "type": "open", "level": 1, "domain": "影視動漫", "play": "錯棚現場", "tags": ["#鬼滅之刃"], "question": {"image": "assets/img/pic/pic-023.jpg", "text": "伊之助戴著［草帽|野豬頭套|航海王］衝進森林，揮舞雙刀使出［螺旋丸|獸之呼吸|火影忍者］！"}, "note": "伊之助自創的劍技是獸之呼吸"},
+  {"id": "sample-036", "type": "open", "level": 3, "domain": "影視動漫", "play": "錯棚現場", "tags": ["#火影忍者"], "question": {"image": "assets/img/pic/pic-030.jpg", "text": "鳴人在［霍格華茲|木葉村|哈利波特］吃完［銅鑼燒|一樂拉麵|哆啦A夢］，結印變出一堆［替身|影分身|JOJO的奇妙冒險］。他召喚［皮卡丘|蛤蟆文太|精靈寶可夢］，再用［龜派氣功|螺旋丸|七龍珠］打倒敵人！"}}
 ]/*END*/);
 
 QUIZ.GALLERY_LIST = [
@@ -48,5 +50,6 @@ QUIZ.GALLERY_LIST = [
   { tpl: 'H', name: '影片題', desc: '播放片段後暫停出題，公布時接著播答案片段', ids: ['sample-016'] },
   { tpl: 'I', name: '是非題', desc: '大型 ○／✕，快問快答', ids: ['sample-017', 'sample-018'] },
   { tpl: 'S', name: '素材題組', desc: '先播素材，同一個素材出 5 題（角落可重播），最後是小結過場', ids: ['sample-020', 'sample-021', 'sample-022', 'sample-023', 'sample-024'] },
+  { tpl: 'K', name: '錯棚現場', desc: '作品圖＋一句話，句子裡混進其他作品的詞；每按一下由左到右揭開一個錯詞（劃掉、換正確詞、標出處）', ids: ['sample-035', 'sample-036'] },
   { tpl: 'T', name: '系列專題', desc: '第 1 題聽主題曲猜作品，公布後主題曲轉小聲當背景音樂、換題不中斷，共 10 題，小結循環播放', ids: ['sample-025', 'sample-026', 'sample-027', 'sample-028', 'sample-029', 'sample-030', 'sample-031', 'sample-032', 'sample-033', 'sample-034'] }
 ];
