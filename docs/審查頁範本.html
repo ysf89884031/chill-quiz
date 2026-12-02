@@ -45,7 +45,7 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.1;margin:0}
 .acts button[aria-pressed=true]{background:var(--vi);border-color:var(--vi);color:#fff}
 textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);margin-top:8px;min-height:64px}
 .card{position:relative}
-.stage{position:absolute;top:14px;right:16px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:55%}
+.stage{position:absolute;top:14px;right:112px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:45%}
 .stage span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--vi);color:#fff;white-space:nowrap}
 .stage span.s-fix{background:#c62828}.stage span.s-pending{background:#9a6400}.stage span.s-short{background:#0b7285}.stage span.s-redo{background:#c2410c}.stage span.s-rep{background:var(--soft)}
 .ansbox{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
@@ -66,8 +66,20 @@ textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);b
 .src .warn{color:#c62828;font-weight:700}
 .src .srcnote{color:var(--ink);font-weight:500;margin:4px 0}
 .src .none{color:#c62828;font-weight:700}
+.drop{position:absolute;top:12px;right:12px;font:inherit;font-weight:700;font-size:14px;min-height:36px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--soft);cursor:pointer}
+.drop:hover{border-color:var(--fun);color:var(--fun)}
+.fb{display:block;margin-top:12px;border-radius:12px;padding:10px 12px 12px}
+.fb>b{display:block;font-size:14px;margin-bottom:2px}
+.fb>small{display:block;font-size:12px;color:var(--soft)}
+.fb textarea{margin-top:6px}
+.fb.adj{background:var(--funBg);border:1.5px solid var(--fun)}.fb.adj>b{color:var(--fun)}
+.fb.adj textarea{border-color:var(--fun);min-height:64px}
+.fb.ast{background:var(--stBg);border:1.5px dashed var(--st)}.fb.ast>b{color:var(--st)}
+.fb.ast textarea{border:1.5px dashed var(--st);min-height:44px;margin-top:6px}
+.undo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:16px;color:var(--soft);font-size:14px}
+.undo button{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--vi);background:var(--bg);color:var(--vi);cursor:pointer}
 .asset{width:100%;font:inherit;font-size:16px;border:1.5px dashed var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);margin-top:10px;min-height:44px}
-@media(max-width:700px){.stage{position:static;max-width:none;justify-content:flex-start;margin-bottom:8px}.wl ol{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.card .meta{padding-right:96px}.stage{position:static;max-width:none;justify-content:flex-start;margin-bottom:8px}.wl ol{grid-template-columns:minmax(0,1fr)}}
 .fmt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--soft)}
 .fmt button{font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .fmt button[aria-pressed=true]{background:var(--st);border-color:var(--st);color:#fff}
@@ -98,21 +110,21 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':
 const BASE = ['#好笑','#有梗','#長知識','#無聊','#廢話','#太簡單','#太難','#太冷門','#題目太長','#選項太弱','#有爭議','#不適合聚會'];
 let extra = []; let RATES = BASE.slice(); let adding = null;
 const setRates = () => { RATES = BASE.concat(extra.filter((x) => !BASE.includes(x))); };
-const LABEL = {st:'用嚴謹版', fun:'用有趣版', adjust:'需要調整', drop:'不採用'};
+const LABEL = {st:'用嚴謹版', fun:'用有趣版', adjust:'需要調整', drop:'不要'};
+let lastDrop = null; // 這次按「不要」移除的最後一張，可以復原
 document.getElementById('ttl').textContent = B.title;
 document.getElementById('sub').textContent = B.sub;
 let dec = {}, db = null;
 const ver = (q, k, cls, name) => { const v = q[k]; const on = dec[q.id]?.ver === k; return `<button type="button" class="ver ${cls}${on ? ' on' : ''}" data-q="${q.id}" data-c="${k}" aria-pressed="${on}"><span class="pick">${on ? '✓ 已選' : '點這張選用'}</span><h3>${name}</h3><p class="q">${esc(v.question)}</p><p>解析：${esc(v.note)}</p>${v.tip ? `<p class="s">提示：${esc(v.tip)}</p>` : ''}</button>`; };
 const card = (q) => { const d = dec[q.id] || {};
-  return `<article class="card${d.ver || d.status ? ' picked' : ''}" id="card-${q.id}"><div class="meta"><span class="chip">${esc(q.no)}</span><span class="chip">${esc(q.type)}</span><span class="chip">${esc(q.level)}</span></div>${stageHTML(q)}
+  return `<article class="card${d.ver || d.status ? ' picked' : ''}" id="card-${q.id}"><button type="button" class="drop" data-q="${q.id}" data-c="drop" title="這題不要，從清單移除">✕ 不要</button><div class="meta"><span class="chip">${esc(q.no)}</span><span class="chip">${esc(q.type)}</span><span class="chip">${esc(q.level)}</span></div>${stageHTML(q)}
   <div class="vers${q.single ? ' one' : ''}">${q.single ? ver(q,'st','st','修正版') : ver(q,'st','st','嚴謹版') + ver(q,'fun','fun','有趣版')}</div>
   ${q.fix ? `<p class="fix">修改說明：${esc(q.fix)}</p>` : ''}
   ${fmtRow(q, d)}
   ${ansBox(q, d)}
   ${srcHTML(q)}
-  <textarea class="asset" data-asset="${q.id}" rows="1" placeholder="補充素材：圖片、影片、音效、連結或說明（選填）">${esc(d.asset || '')}</textarea>
-  <div class="acts">${['adjust','drop'].map((k) => `<button type="button" data-q="${q.id}" data-c="${k}" aria-pressed="${d.status === k}">${LABEL[k]}</button>`).join('')}</div>
-  <textarea data-note="${q.id}" placeholder="需要調整：寫下想怎麼改（選填）" ${d.status === 'adjust' ? '' : 'hidden'}>${esc(d.note || '')}</textarea>
+  <label class="fb adj"><b>✏️ 修改建議</b><small>有寫字就算「需要調整」，命題員照這裡重寫；清空就取消。</small><textarea data-note="${q.id}" placeholder="想怎麼改？例如：題目太長、換個問法、答案要更精準…">${esc(d.note || '')}</textarea></label>
+  <label class="fb ast"><b>📎 補充素材</b><small>選填：要用的圖片、影片、音效、連結或說明。</small><textarea class="asset" data-asset="${q.id}" rows="1" placeholder="例如：用電影第 3 集的劇照">${esc(d.asset || '')}</textarea></label>
   <div class="rate">${RATES.map((r) => `<button type="button" data-q="${q.id}" data-r="${r}" aria-pressed="${(d.tags || []).includes(r)}">${r}</button>`).join('')}${adding === q.id ? `<span class="addtag"><input id="nt-${q.id}" type="text" maxlength="12" placeholder="新標籤"><button type="button" data-add="${q.id}">加入</button></span>` : `<button type="button" class="plus" data-open="${q.id}">＋ 新增</button>`}</div>
   <div class="saved" id="sv-${q.id}">${savedText(d)}</div></article>`; };
 const FMT = {choice: '選擇題', open: '搶答（問答）'};
@@ -128,7 +140,13 @@ function fmtRow(q, d) { const cur = d.fmt || defFmt(q); return `<div class="fmt"
 function savedText(d) { const a = []; if (d.ver) a.push(LABEL[d.ver]); if (d.status) a.push(LABEL[d.status]); if (d.fmt) a.push(FMT[d.fmt]); if (d.asset) a.push('有補充素材'); return (a.length ? '已存：' + a.join('＋') : '') + ((d.tags || []).length ? '　評價：' + esc(d.tags.join(' ')) : ''); }
 function norm(v) { if (v && v.choice && !v.ver && !v.status) { if (v.choice === 'st' || v.choice === 'fun') v.ver = v.choice; else v.status = v.choice; } return v; }
 function render() {
-  document.getElementById('list').innerHTML = D.map(card).join('');
+  // 按「不要」的卡片直接從畫面移除（資料庫照樣存 status: drop，重新整理也不顯示）
+  const drops = D.filter((q) => dec[q.id]?.status === 'drop');
+  const lq = lastDrop && D.find((q) => q.id === lastDrop && dec[q.id]?.status === 'drop');
+  document.getElementById('list').innerHTML = (drops.length ? `<div class="undo">已移除 ${drops.length} 張（不要）${lq ? `<button type="button" data-undo="${lq.id}">↶ 復原 ${esc(lq.no)}</button>` : ''}</div>` : '') + D.filter((q) => dec[q.id]?.status !== 'drop').map(card).join('');
+  tally();
+}
+function tally() {
   const n = D.filter((q) => dec[q.id]?.ver || dec[q.id]?.status).length;
   document.getElementById('cnt').textContent = `已決定 ${n}／${D.length}`;
   document.getElementById('fill').style.width = (n / D.length * 100) + '%';
@@ -154,13 +172,19 @@ document.addEventListener('click', (e) => {
   const f = e.target.closest('[data-f]'); if (f) { save(f.dataset.q, {fmt: f.dataset.f}); return; }
   const r = e.target.closest('[data-r]');
   if (r) { const cur = new Set(dec[r.dataset.q]?.tags || []); cur.has(r.dataset.r) ? cur.delete(r.dataset.r) : cur.add(r.dataset.r); save(r.dataset.q, {tags: RATES.filter((x) => cur.has(x))}); return; }
-  const b = e.target.closest('[data-c]'); if (!b) return; const id = b.dataset.q, k = b.dataset.c, d = dec[id] || {};
+  const u = e.target.closest('[data-undo]'); if (u) { const id = u.dataset.undo; lastDrop = null; save(id, {status: (dec[id]?.note || '').trim() ? 'adjust' : null}); return; }
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  if (b.dataset.c === 'drop') lastDrop = b.dataset.q; const id = b.dataset.q, k = b.dataset.c, d = dec[id] || {};
   if (k === 'st' || k === 'fun') save(id, {ver: d.ver === k ? null : k, status: d.status === 'drop' ? null : d.status});
   else save(id, {status: d.status === k ? null : k, ver: k === 'drop' ? null : d.ver});
-  if (k === 'adjust' && d.status !== 'adjust') setTimeout(() => document.querySelector(`[data-note="${id}"]`)?.focus({preventScroll: true}), 0);
 });
 const tm = {};
-document.addEventListener('input', (e) => { if (e.target.dataset.asset) { const id = e.target.dataset.asset; dec[id] = Object.assign({}, dec[id], {asset: e.target.value}); clearTimeout(tm['a' + id]); tm['a' + id] = setTimeout(() => save(id, {asset: e.target.value}, true), 900); return; } const id = e.target.dataset.note; if (!id) return; dec[id] = Object.assign({}, dec[id], {note: e.target.value}); clearTimeout(tm[id]); tm[id] = setTimeout(() => save(id, {note: e.target.value}, true), 900); });
+document.addEventListener('input', (e) => { if (e.target.dataset.asset) { const id = e.target.dataset.asset; dec[id] = Object.assign({}, dec[id], {asset: e.target.value}); clearTimeout(tm['a' + id]); tm['a' + id] = setTimeout(() => save(id, {asset: e.target.value}, true), 900); return; } const id = e.target.dataset.note; if (!id) return;
+  // 修改建議：有字＝需要調整，清空＝取消（不動「不要」）
+  const st = e.target.value.trim() ? 'adjust' : (dec[id]?.status === 'adjust' ? null : dec[id]?.status || null);
+  dec[id] = Object.assign({}, dec[id], {note: e.target.value, status: st});
+  document.getElementById('card-' + id)?.classList.toggle('picked', !!(dec[id].ver || dec[id].status)); tally();
+  clearTimeout(tm[id]); tm[id] = setTimeout(() => save(id, {note: e.target.value, status: st}, true), 900); });
 try { history.scrollRestoration = 'manual'; } catch (e) {}
 render(); window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0));
 (async () => {
