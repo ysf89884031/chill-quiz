@@ -1152,6 +1152,11 @@
       // 歌詞填空：直接把字一格一格填進方框（最後一個字不填）
       const k = $('#qbody') ? $('#qbody').querySelectorAll('.j-blank .ch').length : 0;
       for (let r = 1; r < k; r++) steps.push({ boxes: r, text: `已提示 ${r} 個字` });
+    } else if (Q.mixPairs && Q.types[q.type].template(q) === 'K') {
+      // 錯棚現場：先說有幾個錯詞，再依序說每個錯詞來自哪部作品
+      const ps = Q.mixPairs(q);
+      if (ps.length) steps.push({ text: `句子裡有 ${ps.length} 個錯詞` });
+      ps.forEach((x, i) => steps.push({ text: `第 ${i + 1} 個錯詞來自《${x.from}》` }));
     } else if (q.type !== 'truefalse') {
       const ans = String(Q.types[q.type].answer(q, ctxFor(q)) || '').replace(/（完整：.*$/, ''), chars = [...ans], k = chars.filter(isCh).length;
       if (k) for (let r = 0; r < Math.max(1, k - 1); r++) {

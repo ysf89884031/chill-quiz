@@ -1,6 +1,8 @@
 /* 題型：open 問答題（沒有選項，公布答案）
-   版型：D 問答揭曉｜E 看圖揭曉｜G 聽音猜題｜H 影片題
-   自動判斷：題目有聲音 → G；有影片 → H；有圖片 → E；其他 → D（可用 "template" 指定）
+   版型：D 問答揭曉｜E 看圖揭曉｜G 聽音猜題｜H 影片題｜J 歌詞填空｜K 錯棚現場
+   自動判斷：play 是「錯棚現場」或題目文字有［錯詞|正確詞|出處］→ K；有聲音 → G；有影片 → H；有圖片 → E；其他 → D（可用 "template" 指定）
+   K 錯棚現場：question = {"image": 作品圖, "text": 句子}，錯詞寫成［錯詞|正確詞|錯詞出處作品］；每一步由左到右揭開一個錯詞，
+     揭完最後一個＝公布答案。answer 可省略（自動用正確詞以「、」連接）
    E 的揭曉效果 "effect"：zoom 從主題範圍拉遠｜pan 在主題範圍內平移｜mosaic 馬賽克→清晰｜silhouette 剪影→顯現
      ｜rotate 轉向（顛倒翻轉→逐步轉正）｜mosaic-rotate 馬賽克加轉向｜swap 換成答案圖（預設）
      "effects": ["mosaic", "rotate", …] 每次出題從清單隨機挑一個（build 時決定，同一個題組固定）
@@ -249,11 +251,84 @@
     });
   }
 
+  /* ---------- K：錯棚現場（句子裡的錯詞寫成［錯詞|正確詞|錯詞出處作品］，每一步由左到右揭開一個） ---------- */
+  const MIX_RE = /［([^］|]*)\|([^］|]*)\|([^］]*)］/g;
+  // 拆成 [文字, {bad, fix, from}, 文字, …]
+  function mixParts(text) {
+    const out = [], s = String(text || ''), re = new RegExp(MIX_RE.source, 'g');
+    let last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) out.push(s.slice(last, m.index));
+      out.push({ bad: m[1].trim(), fix: m[2].trim(), from: m[3].trim() });
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) out.push(s.slice(last));
+    return out;
+  }
+  const mixPairs = (q) => mixParts(Q.blk(q.question).text).filter((x) => typeof x === 'object');
+  Q.mixPairs = mixPairs;
+  const isMix = (q) => new RegExp(MIX_RE.source).test(Q.blk(q.question).text || '');
+  function mixHTML(text) {
+    let i = 0;
+    return mixParts(text).map((x) => (typeof x === 'string' ? esc(x).replace(/\n/g, '<br>')
+      : `<span class="k-w" data-i="${i++}"><b class="k-fix">${esc(x.fix)}</b><span class="k-sub"><s class="k-bad">${esc(x.bad)}</s><small class="k-from">來自：${esc(x.from)}</small></span></span>`)).join('');
+  }
+  // 字級：以「全部揭開」的高度計算（揭曉時版面不跳動、圖片不縮放）；句子區最多佔題目區 56%
+  function fitK(el) {
+    const say = el.querySelector('.k-say'), p = say && say.querySelector('p'), stage = el.querySelector('.k-stage');
+    if (!p || !el.isConnected || !el.clientHeight) return;
+    const ws = [...p.querySelectorAll('.k-w')], was = ws.map((w) => w.classList.contains('on'));
+    el.classList.add('k-measure');
+    ws.forEach((w) => w.classList.add('on'));
+    say.style.minHeight = ''; p.style.fontSize = '';
+    const room = Q.bodyRoom(el) * 0.56;
+    let fs = parseFloat(getComputedStyle(p).fontSize), n = 0;
+    while ((say.offsetHeight > room || p.scrollWidth > p.clientWidth + 1) && fs > 30 && n++ < 60) { fs -= 2; p.style.fontSize = fs + 'px'; }
+    spaceK(p, ws);
+    say.style.minHeight = say.offsetHeight + 'px';
+    ws.forEach((w, i) => w.classList.toggle('on', was[i]));
+    void el.offsetHeight; el.classList.remove('k-measure');
+    // 作品圖：依剩餘空間與圖片比例放到最大
+    const fr = el.querySelector('.k-frame'), img = fr && fr.querySelector('.fig-img');
+    const size = () => {
+      const W = stage.clientWidth, H = stage.clientHeight, r = img.naturalWidth / img.naturalHeight; if (!W || !H || !r) return;
+      let w = W, h = W / r; if (h > H) { h = H; w = H * r; }
+      fr.style.width = Math.round(w) + 'px'; fr.style.height = Math.round(h) + 'px';
+      Q.figMount(fr.querySelector('.fig'));
+    };
+    if (img) { if (img.complete && img.naturalWidth) size(); else img.addEventListener('load', size, { once: true }); }
+  }
+  // 下方小字（錯詞＋出處）不佔寬度：同一行相鄰的小字重疊就把後面的詞往右推；超出句子框就往內移
+  function spaceK(p, ws) {
+    const pr = p.getBoundingClientRect(), gap = parseFloat(getComputedStyle(p).fontSize) * 0.4;
+    ws.forEach((w) => { w.style.removeProperty('--kml'); w.style.removeProperty('--kmr'); w.style.removeProperty('--kx'); });
+    ws.forEach((w, i) => {
+      const r = w.querySelector('.k-sub > s').getBoundingClientRect(), f = w.querySelector('.k-from').getBoundingClientRect();
+      const L = Math.min(r.left, f.left), R = Math.max(r.right, f.right);
+      if (L < pr.left) w.style.setProperty('--kx', Math.ceil(pr.left - L) + 'px');
+      else if (R > pr.right) w.style.setProperty('--kx', -Math.ceil(R - pr.right) + 'px');
+      if (!i) return;
+      const a = ws[i - 1].querySelector('.k-from').getBoundingClientRect();
+      if (Math.abs(a.top - f.top) < 4 && L < a.right + gap) w.style.setProperty('--kml', `calc(.1em + ${Math.ceil(a.right + gap - L)}px)`);
+    });
+  }
+  function stepK(el, n, prev) {
+    const ws = [...el.querySelectorAll('.k-w')], first = prev == null, from = first ? n : Math.min(prev, n);
+    ws.forEach((w, i) => {
+      const on = i < n;
+      // 一次揭開好幾個（⏭）時，依序錯開出現
+      w.style.setProperty('--kd', first || !on || i < from ? '0ms' : `${(i - from) * 280}ms`);
+      w.classList.toggle('on', on);
+    });
+    el.classList.toggle('k-still', first);   // 重新進到題目（例如上一題回來）：直接顯示，不播動畫
+  }
+
   Q.types.open = {
     label: '問答題',
-    templates: ['D', 'E', 'G', 'H', 'J'],
+    templates: ['D', 'E', 'G', 'H', 'J', 'K'],
     template(q) {
       if (q.template) return q.template;
+      if (q.play === '錯棚現場' || isMix(q)) return 'K';
       const b = Q.blk(q.question);
       if (b.audio) return 'G';
       if (b.video) return 'H';
@@ -263,6 +338,7 @@
     plan(q, ctx) {
       const t = this.template(q);
       if (t === 'G' || t === 'H' || t === 'J') return { ready: 1, reveal: 2 };
+      if (t === 'K') return { ready: 0, reveal: Math.max(1, mixPairs(q).length) };
       const e = effectOf(q, ctx);
       if (t === 'E' && (STEPPED.includes(e) || (e === 'zoom' && camBoxOf(q, e)))) return { ready: 0, reveal: hintsOf(q) + 1 };
       return { ready: 0, reveal: 1 };
@@ -275,6 +351,14 @@
     mount(el, q, ctx) {
       const t = this.template(q), b = Q.blk(q.question), a = Q.blk(q.answer);
       el.dataset.tpl = t;
+      if (t === 'K') {
+        const len = [...String(b.text || '').replace(new RegExp(MIX_RE.source, 'g'), '$1')].length;
+        el.innerHTML = `
+          <div class="k-stage"><div class="k-frame">${b.image ? Q.figHTML(b.image, q.regions) : ''}</div></div>
+          <div class="k-say${len > 40 ? ' xlong' : len > 28 ? ' long' : ''}"><p>${mixHTML(b.text)}</p>${q.note ? `<span class="k-note">${esc(q.note)}</span>` : ''}</div>`;
+        Q.watchFit(el, () => fitK(el));
+        return;
+      }
       if (t === 'E' && q.layout === 'brand') {
         // 品牌題：題目頁「標誌｜題目」，公布時轉場成「答案｜去背產品照」
         const eff = effectOf(q, ctx);
@@ -382,6 +466,12 @@
       const t = this.template(q), p = this.plan(q, ctx), revealed = n >= p.reveal;
       const first = prev == null;
       el.classList.toggle('revealed', revealed);
+      if (t === 'K') {
+        stepK(el, n, prev);
+        Q.figReveal(el.querySelector('.fig'), revealed);
+        if (first || n <= prev) return null;
+        return revealed ? 'reveal' : 'option';
+      }
       if (t === 'E') {
         el._n = n; el._rev = revealed;
         sizeE(el, !first);
@@ -426,11 +516,20 @@
       if (ad.audio && revealed && !first && prev < p.reveal) { if (!el._audio) el._audio = Q.audioFor(ad.audio); Q.playSeg(el._audio, ad.start, ad.end); }
       return revealed && n !== prev && (first || prev < 1) ? 'reveal' : null;
     },
-    answer(q) { return Q.blkText(q.answer); },
+    answer(q) {
+      if (this.template(q) !== 'K') return Q.blkText(q.answer);
+      // 錯棚現場：答案＝正確詞（題庫有寫 answer 就用題庫的）；（完整：…）＝每組「✓正確詞（出處）」（老大 2026-12-02：手機只列正確詞與出處），手機答案卡列在下方
+      const ps = mixPairs(q), base = q.answer != null ? Q.blkText(q.answer) : ps.map((x) => x.fix).join('、');
+      return ps.length ? `${base}（完整：${ps.map((x) => `✓${x.fix}（${x.from}）`).join('／')}）` : base;
+    },
     options() { return []; },
     describe(q, ctx, n) {
       const t = this.template(q), p = this.plan(q, ctx);
       if (n >= p.reveal) return '已公布答案';
+      if (t === 'K') {
+        const N = p.reveal, k = n + 1;
+        return `${n ? `已揭開 ${n}／${N} 個錯詞` : `題目已顯示（共 ${N} 個錯詞）`}，下一步${k < N ? `揭開第 ${k} 個錯詞` : N > 1 ? '揭開最後一個錯詞並公布答案' : '揭開錯詞並公布答案'}`;
+      }
       if (t === 'G') return n === 0 ? '下一步開始播放聲音（播放中按 L 可重播）' : '聲音播放中，下一步公布答案';
       if (t === 'J') return n === 0 ? '下一步開始播放，播到空格前會停下並顯示歌詞' : '歌詞空格已顯示，下一步從頭播放並填入答案';
       if (t === 'H') return n === 0 ? '下一步開始播放影片' : '影片播放中／已暫停，下一步公布答案';

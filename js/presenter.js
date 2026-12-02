@@ -50,7 +50,10 @@
       const was = c.querySelector('.a-was');   // 公布後的答案（長答案先縮這行，「下一題 →」永遠完整）
       if (was) was.style.fontSize = '';
       const fitWas = () => { if (!was) return; let f = parseFloat(getComputedStyle(was).fontSize); while (f > 12 && (c.scrollHeight > c.clientHeight + 1 || was.scrollWidth > was.clientWidth + 1)) { f -= 1; was.style.fontSize = f + 'px'; } };
-      if (!tall) { fitWas(); c._fit = key; return; }   // 卡片沒長高（組別多、畫面矮）：維持原本大小
+      const acc = c.querySelector('.acc.pairs'); if (acc) acc.style.fontSize = '';
+      // 錯棚現場的錯詞清單：卡片放不下時先縮清單（最小 11px）
+      const fitAcc = () => { if (acc) for (let f = parseFloat(getComputedStyle(acc).fontSize); c.scrollHeight > c.clientHeight + 1 && f > 11; f--) acc.style.fontSize = (f - 1) + 'px'; };
+      if (!tall) { fitAcc(); fitWas(); c._fit = key; return; }   // 卡片沒長高（組別多、畫面矮）：維持原本大小
       const max = Math.max(base, Math.min(ans ? 76 : 44, Math.round(h * (ans ? 0.2 : 0.16))));
       const words = (t.textContent.match(/[A-Za-z0-9'’\-]+/g) || []);
       for (let f = max; f >= 16; f -= 2) {
@@ -59,6 +62,7 @@
         const wide = t.scrollWidth > t.clientWidth + 1;   // 很長的英文單字超出卡片寬
         if (!wide && c.scrollHeight <= c.clientHeight + 1 && (lines <= 2 || f <= base || !words.length && lines <= 3)) break;
         if (was && f <= base) { fitWas(); if (c.scrollHeight <= c.clientHeight + 1 && !wide) break; }
+        if (acc && f <= 22) { fitAcc(); if (c.scrollHeight <= c.clientHeight + 1) break; }
       }
       fitWas();
       c._fit = c.clientWidth + 'x' + c.clientHeight;
@@ -181,7 +185,7 @@
       return `<button type="button" class="card ans" data-cmd="${nx != null ? 'next' : 'reveal'}">
         <small class="cap">正確答案${q.demo ? '' : `｜答對 +${q.points}`}</small>
         <b class="a-text${sizeCls(ans)}">${esc(ans)}</b>
-        ${acc ? `<span class="acc">也接受：${esc(acc)}</span>` : ''}${full ? `<span class="acc full">整句：${esc(full)}</span>` : ''}
+        ${acc ? `<span class="acc">也接受：${esc(acc)}</span>` : ''}${full ? `<span class="acc full${full.startsWith('✓') ? ' pairs' : ''}">${full.startsWith('✓') ? `正確詞（錯詞來自）：<br>${full.split('／').map((x) => esc(x.slice(1))).join('<br>')}` : `整句：${esc(full)}`}</span>` : ''}
         <em class="act">按一下 → ${nx != null ? esc(nx) : '投影公布答案'}</em></button>`;
     }
     return `<button type="button" class="card ans done" data-cmd="next" data-guard>
