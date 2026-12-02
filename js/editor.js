@@ -188,18 +188,49 @@
     const t = document.createElement('div'); t.className = 'ed-toast'; t.textContent = msg; document.body.appendChild(t);
     setTimeout(() => t.classList.add('out'), 3600); setTimeout(() => t.remove(), 4200);
   };
+  // 載入畫面（editor.html 的 #boot）：顯示目前步驟與進度，讀完淡出
+  const boot = (msg, frac) => { if (window.ED_BOOT) window.ED_BOOT(msg, frac); };
+  const bootDone = () => {
+    clearTimeout(window.ED_BOOT_T); boot('完成', 1);
+    const b = $('#boot'); if (!b) return;
+    b.classList.add('out'); setTimeout(() => { b.hidden = true; }, 400);
+  };
+  const bootErr = (e) => {
+    clearTimeout(window.ED_BOOT_T);
+    const b = $('#boot'); if (!b) return;
+    b.classList.add('err'); $('#boot-t').textContent = '⚠ 開啟時發生問題';
+    $('#boot-s').textContent = '網站可能剛好在更新，等 1 分鐘再按「重新載入」。' + (e && e.message ? `（${e.message}）` : '');
+    $('#boot-slow').hidden = true; $('#boot-re').hidden = false;
+  };
   ED.start = async () => {
+    try { await start(); bootDone(); } catch (e) { console.error(e); bootErr(e); }
+  };
+  const start = async () => {
     checkFresh();
     (window.ED_FAILS || []).forEach((f) => ED.loadFails.push(f)); ED.showFails();
     const verP = siteVersion();
+    boot('讀取題庫清單', 0.14);
     const html = await getText('index.html');
     const block = (html.match(/CONTENT:START[\s\S]*?CONTENT:END/) || [''])[0];
-    for (const m of block.matchAll(/src="((?:themes|bank)\/[^"]+)"/g)) await load(m[1]);
+    const srcs = [...block.matchAll(/src="((?:themes|bank)\/[^"]+)"/g)].map((m) => m[1]);
+    // 資料檔先同時開始下載（讀題庫時一起進行），之後依序取用
+    const JS = ['bank/tags.json', 'inbox/index.json', 'bank/songs.json', 'bank/reminders.json', 'bank/confirm.json', 'bank/suggest.json'];
+    let jsonDone = 0;
+    const jp = {}; JS.forEach((u) => { jp[u] = getJSON(u, u === 'bank/confirm.json').then((v) => { jsonDone++; return v; }); });
+    const BN = { themes: '主題外觀', bank: '題庫' };
+    for (let i = 0; i < srcs.length; i++) {
+      const m = /^(themes|bank)\/([\w-]+)/.exec(srcs[i]) || [], nm = (m[1] === 'bank' && (ED.themes[m[2]] || {}).name) || m[2] || '';
+      boot(`讀取${BN[m[1]] || '資料'}（${i + 1}／${srcs.length}）${nm && m[1] === 'bank' ? '：' + nm : ''}`, 0.15 + 0.6 * (i / srcs.length));
+      await load(srcs[i]);
+    }
+    boot('讀取標籤、新上傳、待確認…', 0.78);
+    const tick = setInterval(() => boot(`讀取標籤、新上傳、待確認…（${jsonDone}／${JS.length}）`, 0.78 + 0.14 * (jsonDone / JS.length)), 150);
+    await Promise.all(Object.values(jp)); clearInterval(tick);
     ED.showFails(); // 主題讀到之後，失敗的題庫改用主題名稱顯示
-    ED.tags = (await getJSON('bank/tags.json')) || ED.tags;
-    const inbox = (await getJSON('inbox/index.json')) || [];
+    ED.tags = (await jp['bank/tags.json']) || ED.tags;
+    const inbox = (await jp['inbox/index.json']) || [];
     // 已經做成題目的歌曲（bank/songs.json）：預先填好答案、標籤、片段，標成「已出題」
-    const songs = ((await getJSON('bank/songs.json')) || {}).items || {};
+    const songs = ((await jp['bank/songs.json']) || {}).items || {};
     inbox.forEach((f) => {
       const name = f.file.split('/').pop(), done = songs[f.file];
       const orig = Object.assign({ answer: '', note: '', tags: [] }, f.type === 'image' ? { regions: [], focusBox: null } : { segments: [] }, f.type === 'video' ? { cover: null } : {});
@@ -209,10 +240,11 @@
       ED.items.unshift({ uid: 'inbox:' + f.file, src: 'inbox', tab: f.type, key: '', id: '', file: f.file, info: f, done: done ? done.questions || [] : null, doneAt: done && done.updated ? Date.parse(done.updated) : 0, label: name.replace(/\.[^.]+$/, ''), people: [], orig });
     });
     // AI 補齊的建議（bank/suggest.json），等使用者審核
-    ED.reminders = (((await getJSON('bank/reminders.json')) || {}).items) || [];
+    ED.reminders = (((await jp['bank/reminders.json']) || {}).items) || [];
     // 待確認（bank/confirm.json）：不存在時當作空清單
-    ED.confirms = (((await getJSON('bank/confirm.json', true)) || {}).items || []).filter((c) => c && c.id && Array.isArray(c.options));
-    const sg = ((await getJSON('bank/suggest.json')) || {}).items || {};
+    ED.confirms = (((await jp['bank/confirm.json']) || {}).items || []).filter((c) => c && c.id && Array.isArray(c.options));
+    boot('整理暫存的修改', 0.94);
+    const sg = ((await jp['bank/suggest.json']) || {}).items || {};
     // AI 建議：auto＝已直接採用（只顯示，不用審核）；其他（例如查不到的待查證）仍要審核
     ED.items.forEach((it) => {
       const x = it.src === 'inbox' ? sg[it.file] : sg[it.id]; if (!x) return;

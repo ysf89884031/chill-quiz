@@ -309,6 +309,22 @@
   /* 載入失敗：中欄上方提示＋重新載入 */
   .loaderr { flex: none; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 10px 16px 0; padding: 10px 14px; border-radius: 10px; background: #5A1E2A; border: 2px solid #FF5A6E; color: #fff; }
   .loaderr[hidden] { display: none; }
+  /* 開啟時的載入畫面：一打開就顯示，讀完淡出 */
+  .boot { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(20,18,31,.92); transition: opacity .35s; }
+  .boot.out { opacity: 0; pointer-events: none; }
+  .boot[hidden] { display: none; }
+  .bootcard { width: min(420px, calc(100vw - 32px)); display: grid; justify-items: center; gap: 12px; padding: 28px 24px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.4); text-align: center; }
+  .bootcard .spin { width: 46px; height: 46px; border-radius: 50%; border: 5px solid var(--line); border-top-color: var(--accent); animation: bootspin .9s linear infinite; }
+  .boot.err .spin { animation: none; border-color: #FF5A6E; }
+  @keyframes bootspin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .bootcard .spin { animation-duration: 3s; } }
+  .bootcard b { font-size: 18px; }
+  .bootcard .bbar { width: 100%; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .bootcard .bbar i { display: block; height: 100%; width: 3%; border-radius: 4px; background: var(--accent); transition: width .3s; }
+  .boot.err .bbar i { background: #FF5A6E; }
+  .bootcard small { color: var(--muted); font-size: 13px; min-height: 1.4em; }
+  .bootcard .slow { color: var(--c-focus); font-size: 13px; }
+  .bootcard button { min-height: 40px; padding: 8px 18px; }
   .loaderr > div { flex: 1; min-width: 14em; display: grid; gap: 2px; }
   .loaderr b { font-size: 15px; } .loaderr small { font-size: 12px; color: #FFC9D0; }
   .loaderr button { background: var(--c-subject); color: #14121F; border-color: var(--c-subject); font-weight: 800; min-height: 40px; padding: 8px 18px; }
@@ -345,6 +361,12 @@
 </style>
 </head>
 <body>
+<div class="boot" id="boot" role="status" aria-live="polite"><div class="bootcard">
+  <div class="spin"></div><b id="boot-t">正在開啟題庫編輯…</b>
+  <div class="bbar"><i id="boot-p"></i></div><small id="boot-s">讀取編輯頁程式</small>
+  <p class="slow" id="boot-slow" hidden>比平常久一點，網路可能比較慢，請稍等。</p>
+  <button type="button" id="boot-re" hidden onclick="location.reload()">重新載入</button>
+</div></div>
 <div class="app">
   <header class="top">
     <h1>題庫編輯</h1>
@@ -397,15 +419,24 @@
 (function () {
   var t = Date.now(), list = ['js/editor.js', 'js/editor-image.js', 'js/editor-media.js'], i = 0, fails = [];
   window.ED_T = t; window.ED_FAILS = fails;
+  // 載入畫面：ED.boot(文字, 進度 0～1)；ED.start 接手後續步驟
+  window.ED_BOOT = function (msg, frac) {
+    var s = document.getElementById('boot-s'), p = document.getElementById('boot-p');
+    if (s && msg != null) s.textContent = msg;
+    if (p && frac != null) p.style.width = Math.max(3, Math.min(100, frac * 100)) + '%';
+  };
+  window.ED_BOOT_T = setTimeout(function () { var x = document.getElementById('boot-slow'), r = document.getElementById('boot-re'); if (x) x.hidden = false; if (r) r.hidden = false; }, 15000);
   function boot() {
     if (window.ED && ED.start) return ED.start();
-    var box = document.getElementById('loaderr');
+    var box = document.getElementById('loaderr'), bt = document.getElementById('boot');
+    if (bt) bt.hidden = true; clearTimeout(window.ED_BOOT_T);
     box.hidden = false;
     box.innerHTML = '<div><b>⚠ 載入失敗：' + fails.map(function (f) { return f === 'js/editor.js' ? '編輯頁程式（js/editor.js）' : f; }).join('、') + '</b><small>網站可能剛好在更新，等 1 分鐘再按「重新載入」。</small></div><button type="button" onclick="location.reload()">重新載入</button>';
   }
   (function next() {
     if (i >= list.length) return boot();
     var src = list[i++], tries = 0;
+    ED_BOOT('讀取編輯頁程式（' + i + '／' + list.length + '）', 0.04 * i);
     (function tryLoad() {
       var s = document.createElement('script'); s.src = src + '?v=' + (tries ? Date.now() : t); s.onload = next;
       s.onerror = function () {
