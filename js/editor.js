@@ -39,6 +39,8 @@
   /* ---------- 讀取題庫 ---------- */
   const blockOf = (b) => (b && typeof b === 'object' ? b : { text: b == null ? '' : String(b) });
   const textOf = (b) => blockOf(b).text || '';
+  // 錯棚現場：play 是「錯棚現場」，或題目文字有［錯詞|正確詞|出處］（和 js/types/open.js 的判斷相同）
+  ED.isMix = (q, st) => ((st && st.play) || q.play) === '錯棚現場' || /［[^［］]*\|[^［］]*\|[^［］]*］/.test(st && st.question != null ? String(st.question) : textOf(q.question));
   const mediaTab = (b) => (b.audio ? 'audio' : b.video ? 'video' : b.image ? 'image' : 'text');
   // 原始資料的 hide: "mask" 是預設值，一律省略，方便比較
   ED.tidyRegions = (rs) => (rs || []).map((r) => { const o = Object.assign({}, r); if (o.hide === 'mask') delete o.hide; return o; });
@@ -55,12 +57,14 @@
     },
     addQuestions(key, list) {
       list.forEach((q) => {
-        const b = blockOf(q.question), tab = q.type === 'fill' && !b.image ? 'text' : mediaTab(b);
+        // 錯棚現場（題目有作品圖）也放在文字分頁：主要編輯的是句子裡的［錯詞|正確詞|出處］
+        const b = blockOf(q.question), tab = ED.isMix(q) || (q.type === 'fill' && !b.image) ? 'text' : mediaTab(b);
         const a = typeof q.answer === 'boolean' ? (q.answer ? '對' : '錯') : textOf(q.answer);
         const it = { uid: q.id, src: 'bank', tab, key, id: q.id, raw: q, label: a || textOf(q.question).slice(0, 18), people: [],
           file: b.image || b.audio || b.video || '', orig: { pending: q.pending || null, tags: q.tags || [], level: q.level || 1, status: q.status || 'on', tip: q.tip || '' } };
         if (tab === 'text') {
           if (typeof q.question === 'string') it.orig.question = q.question;
+          else if (ED.isMix(q)) it.orig.question = b.text || ''; // 只編輯句子（question.text），作品圖不動
           if (typeof q.answer === 'string' || typeof q.answer === 'boolean') it.orig.answer = q.answer;
           if (Array.isArray(q.wrong) && q.wrong.every((w) => typeof w === 'string')) it.orig.wrong = q.wrong.slice();
           it.orig.note = q.note || '';
@@ -997,9 +1001,11 @@
       const q = it.raw;
       const draw = () => {
         const canQ = 'question' in it.orig, canA = 'answer' in it.orig, canW = 'wrong' in it.orig;
+        const mix = canQ && ED.isMix(q, st);
         $('#stage').innerHTML = `<div class="tq">
-          <div class="meta">${esc((ED.themes[it.key] || {}).name || '')}・${esc(q.play || '')}・${esc(q.domain || '')}${q.title ? `・${esc(q.title)}` : ''}</div>
-          <label class="col"><b>題目</b>${canQ ? `<textarea id="t-q" rows="3">${esc(st.question)}</textarea>` : `<div class="q">${esc(textOf(q.question))}</div>`}</label>
+          <div class="meta">${esc((ED.themes[it.key] || {}).name || '')}・${esc(st.play || q.play || '')}・${esc(q.domain || '')}${q.title ? `・${esc(q.title)}` : ''}</div>
+          ${mix ? '<div id="mx" class="mx"></div>' : ''}
+          <label class="col"><b>題目${mix ? '（錯詞寫成［錯詞|正確詞|出處］）' : ''}</b>${canQ ? `<textarea id="t-q" rows="3">${esc(st.question)}</textarea>` : `<div class="q">${esc(textOf(q.question))}</div>`}</label>
           ${q.type === 'fill' ? '<p class="tip">填空題用 {大括號} 標出空格。</p>' : ''}
           ${canA ? (typeof it.orig.answer === 'boolean'
             ? `<div class="fld"><b>答案</b>${ED.choiceHTML('t-tf', [['true', '對'], ['false', '錯']], String(st.answer))}</div>`
@@ -1008,7 +1014,8 @@
             <button type="button" id="t-wadd">＋ 新增錯誤選項</button></div>` : ''}
           <label class="col"><b>補充說明（公布答案後顯示）</b><textarea id="t-n" rows="2">${esc(st.note)}</textarea></label></div>`;
         const on = (s, fn) => { const n = $(s); if (n) n.addEventListener('input', fn); };
-        on('#t-q', (e) => { st.question = e.target.value.trim(); ED.changed(); });
+        on('#t-q', (e) => { st.question = e.target.value.trim(); ED.changed(); if (mix) ED.mixPane(it, st, false); });
+        if (mix) ED.mixPane(it, st, true);
         on('#t-a', (e) => { st.answer = e.target.value.trim(); ED.changed(); });
         on('#t-n', (e) => { st.note = e.target.value.trim(); ED.changed(); });
         ED.bindChoice($('#stage'), 't-tf', (v) => { st.answer = v === 'true'; ED.changed(); draw(); });
@@ -1022,7 +1029,106 @@
       ED.review($('#review'), it, st, () => ED.tagEditor($('#tags'), 'text', st));
       ED.tagEditor($('#tags'), 'text', st);
       ED.bindAI($('#side'));
+      // 右欄改難度後，錯棚現場的難度建議跟著更新
+      $('#side').addEventListener('click', (e) => { if (e.target.closest('[data-choice="level"]') && $('#mx')) setTimeout(() => ED.mixPane(it, st, false), 0); });
     },
+  };
+
+  /* ---------- 錯棚現場：錯棚預覽＋錯詞表格（句子裡的錯詞寫成［錯詞|正確詞|錯詞出處作品］） ---------- */
+  // 拆句子：一般文字 {s}、錯詞組 {g: [錯詞, 正確詞, 出處], raw}；errs＝格式錯誤；broken＝［ ］沒配對（表格不能用）
+  ED.parseMix = (text) => {
+    const parts = [], errs = []; let i = 0, buf = '', k = 0, broken = false;
+    const flush = () => { if (buf) parts.push({ s: buf }); buf = ''; };
+    while (i < text.length) {
+      const ch = text[i];
+      if (ch === '［') {
+        const close = text.indexOf('］', i + 1), open2 = text.indexOf('［', i + 1);
+        if (close < 0 || (open2 >= 0 && open2 < close)) { errs.push(`第 ${k + 1} 個「［」沒有對應的「］」：「${text.slice(i, i + 12)}…」`); broken = true; buf += ch; i++; continue; }
+        flush(); k++;
+        const raw = text.slice(i + 1, close), g = raw.split('|');
+        if (g.length !== 3) errs.push(`第 ${k} 組「［${raw}］」要剛好 3 段（錯詞|正確詞|出處），現在是 ${g.length} 段`);
+        else if (g.some((x) => !x.trim())) errs.push(`第 ${k} 組「［${raw}］」${['錯詞', '正確詞', '出處'].filter((_, j) => !g[j].trim()).join('、')}還沒填`);
+        else if (g[0].trim() === g[1].trim()) errs.push(`第 ${k} 組「［${raw}］」錯詞和正確詞一樣，請把錯詞換成別部作品的詞`);
+        parts.push({ g: [g[0] || '', g[1] || '', g.slice(2).join('|')], raw, n: g.length });
+        i = close + 1; continue;
+      }
+      if (ch === '］') { errs.push(`有多出來的「］」：「…${text.slice(Math.max(0, i - 8), i + 1)}」`); broken = true; }
+      buf += ch; i++;
+    }
+    flush();
+    return { parts, errs, broken, groups: parts.filter((p) => p.g) };
+  };
+  ED.joinMix = (parts) => parts.map((p) => (p.g ? `［${p.g.join('|')}］` : p.s)).join('');
+  ED.mixLevel = (n) => (n <= 2 ? 1 : n <= 4 ? 2 : 3);
+  // full＝重畫表格；打字時（false）表格裡有焦點就不重畫，只更新預覽與提示
+  ED.mixPane = (it, st, full) => {
+    const box = $('#mx'); if (!box) return;
+    const text = String(st.question || ''), P = ED.parseMix(text), n = P.groups.length;
+    const plain = P.parts.map((p) => (p.g ? p.g[0] : p.s)).join(''), len = plain.replace(/\s/g, '').length;
+    const want = ED.mixLevel(n), LV = { 1: '簡單', 2: '中等', 3: '困難' };
+    const img = blockOf(it.raw.question).image;
+    const pv = P.parts.map((p) => (p.g ? `<mark class="mx-w" tabindex="0" data-tip="正確：${esc(p.g[1] || '（未填）')}｜來自：${esc(p.g[2] || '（未填）')}">${esc(p.g[0] || '（空白）')}</mark>` : esc(p.s))).join('');
+    const info = `<div class="mx-info">
+        <span>錯詞 <b>${n}</b> 個</span>
+        <span class="${len > 50 ? 'mx-bad' : ''}">句子 <b>${len}</b> 字${len > 50 ? '　⚠ 超過 50 字，投影會太擠' : '（50 字內）'}</span>
+        ${n ? (st.level === want ? `<span>難度 ${LV[want]}，符合錯詞數</span>` : `<span class="mx-bad">⚠ ${n} 個錯詞建議「${LV[want]}」（目前 ${LV[st.level] || '未設'}）</span><button type="button" class="small primary" id="mx-lv">套用難度 ${LV[want]}</button>`) : ''}
+      </div>
+      <p class="tip">難度建議：1～2 個錯詞＝簡單、3～4 個＝中等、5 個以上＝困難。</p>
+      ${P.errs.length ? `<div class="mx-err">${P.errs.map((m) => `<div>⚠ ${esc(m)}</div>`).join('')}</div>` : ''}`;
+    if (full || !box.querySelector('.mx-tbl')) {
+      box.innerHTML = `<b class="mx-h">錯棚預覽</b>
+        <div class="mx-top">${img ? `<img class="mx-img" src="${esc(img)}" alt="">` : ''}<div class="mx-pv"></div></div>
+        <div class="mx-infobox"></div>
+        <div class="mx-tbl"></div>`;
+    }
+    box.querySelector('.mx-pv').innerHTML = pv || '<span class="tip">（題目還沒有文字）</span>';
+    box.querySelector('.mx-infobox').innerHTML = info;
+    const lvb = $('#mx-lv', box);
+    if (lvb) lvb.onclick = () => {
+      st.level = want; ED.changed();
+      $('#side').querySelectorAll('[data-choice="level"] button[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === String(want)));
+      ED.mixPane(it, st, false);
+    };
+    const tbl = box.querySelector('.mx-tbl');
+    if (!full && tbl.contains(document.activeElement)) return; // 正在表格裡打字：不重畫
+    const sig = JSON.stringify([P.broken, P.groups.map((p) => p.g)]);
+    if (!full && tbl.dataset.sig === sig) return;
+    tbl.dataset.sig = sig;
+    if (P.broken) { tbl.innerHTML = '<p class="tip">［ ］沒有配對，請先在下面的題目文字修正，才能用錯詞表格。</p>'; return; }
+    tbl.innerHTML = `<div class="mx-row mx-head"><span>#</span><span>錯詞（畫面上顯示）</span><span>正確詞</span><span>錯詞出處作品</span><span></span></div>
+      ${P.groups.map((p, k) => `<div class="mx-row"><span>${k + 1}</span>${p.g.map((v, j) => `<input data-mx="${k}" data-f="${j}" value="${esc(v)}" placeholder="${['錯詞', '正確詞', '例如：死神'][j]}">`).join('')}<button type="button" class="small" data-mxdel="${k}" title="把這個錯詞還原成正確詞">刪除</button></div>`).join('')}
+      <div class="mx-add"><button type="button" id="mx-add">＋ 新增錯詞</button><span class="tip">先在下面的題目文字選取一個詞，再按這個按鈕。</span></div>`;
+    const ta = $('#t-q');
+    const write = (parts, keepTable) => {
+      st.question = ED.joinMix(parts).trim(); if (ta) ta.value = st.question; ED.changed(); ED.mixPane(it, st, !keepTable);
+    };
+    const cur = () => ED.parseMix(String(st.question || ''));
+    tbl.querySelectorAll('[data-mx]').forEach((n) => n.addEventListener('input', () => {
+      const p = cur(), g = p.groups[+n.dataset.mx]; if (!g || p.broken) return;
+      g.g[+n.dataset.f] = n.value.replace(/[［］|]/g, '');
+      write(p.parts, true);
+    }));
+    tbl.querySelectorAll('[data-mxdel]').forEach((b) => (b.onclick = () => {
+      const p = cur(), g = p.groups[+b.dataset.mxdel]; if (!g) return;
+      delete g.g; g.s = g.raw.split('|')[1] || g.raw.split('|')[0] || ''; // 還原成正確詞
+      write(p.parts, false);
+    }));
+    const add = $('#mx-add', tbl);
+    add.addEventListener('mousedown', (e) => e.preventDefault()); // 按按鈕時不要讓題目文字失去選取
+    add.onclick = () => {
+      if (!ta) return;
+      const a = ta.selectionStart, z = ta.selectionEnd, v = ta.value, sel = v.slice(a, z);
+      if (a === z || !sel.trim()) { ED.toast('請先在題目文字裡選取一個詞，再按「＋ 新增錯詞」'); ta.focus(); return; }
+      const before = v.slice(0, a);
+      if (/[［］|\n]/.test(sel) || (before.split('［').length - before.split('］').length) > 0) { ED.toast('選取的範圍不能包含或位在已經標好的［錯詞］裡，請重新選取'); return; }
+      const s0 = sel.match(/^\s*/)[0], s1 = sel.match(/\s*$/)[0], w = sel.trim();
+      ta.value = before + s0 + `［${w}|${w}|］` + s1 + v.slice(z);
+      st.question = ta.value.trim(); ED.changed(); ED.mixPane(it, st, true);
+      const k = before.split('［').length - 1; // 新錯詞前面有幾組＝它的序號
+      const inp = $(`#mx [data-mx="${k}"][data-f="0"]`); // 表格已重畫，要重新找
+      if (inp) { inp.focus(); inp.select(); }
+      ED.toast('已加入錯詞：請把「錯詞」改成別部作品的詞，並填出處');
+    };
   };
 
   /* ---------- 實際畫面：這個素材產生的每一題，用投影畫面預覽 ---------- */
@@ -1255,6 +1361,9 @@
         return JSON.stringify(o);
       }
       const o = Object.assign({ id: it.id }, d);
+      // 題目是 {image, text}（例如錯棚現場）時，編輯頁只改 text：貼回完整物件，作品圖才不會掉
+      const q0 = it.raw && it.raw.question;
+      if (typeof o.question === 'string' && q0 && typeof q0 === 'object') o.question = Object.assign({}, q0, { text: o.question });
       if (o.quote && typeof o.quote === 'object' && it.orig.quote) { // 台詞只貼回改過的欄位（其他欄位保留），刪掉的寫 null
         const q0 = it.orig.quote, q = {};
         Object.keys(Object.assign({}, q0, o.quote)).forEach((f) => { const v = f in o.quote ? o.quote[f] : null; if (JSON.stringify(v) !== JSON.stringify(q0[f] == null ? null : q0[f])) q[f] = v; });
