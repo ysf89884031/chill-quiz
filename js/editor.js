@@ -899,7 +899,7 @@
     // 自訂提問（asksCustom）：題目文字、答案、補充說明、難度（levels[名稱]，預設 2）
     (st.asksCustom || []).forEach((c, i) => {
       const lv = (st.levels || {})[c.name] || 2, o0 = (o.asksCustom || []).find((x) => x.name === c.name);
-      L.push(`<div class="pcard cq${JSON.stringify(c) !== JSON.stringify(o0) ? ' chg' : ''}"><div class="ph2"><b>自訂提問：${esc(c.name)}</b><button type="button" class="small" data-cdel="${i}">刪除這個提問</button></div>
+      L.push(`<div class="pcard cq${JSON.stringify(c) !== JSON.stringify(o0) ? ' chg' : ''}"><div class="ph2"><b>自訂提問：${esc(c.name)}</b></div><p class="hint">不需要時，在上方「提問方式」把它關掉就好（不能刪除，題號才不會跑掉）。</p>
         <label class="col"><span>題目文字</span><input data-cn="${esc(c.name)}" data-cf="ask" value="${esc(c.ask || '')}" placeholder="這是什麼？"></label>
         <label class="col"><span>答案</span><input data-cn="${esc(c.name)}" data-cf="answer" value="${esc(c.answer || '')}" placeholder="必填，沒填不會出題"></label>
         <label class="col"><span>補充說明（公布答案時顯示）</span><textarea data-cn="${esc(c.name)}" data-cf="note" rows="2">${esc(c.note || '')}</textarea></label>

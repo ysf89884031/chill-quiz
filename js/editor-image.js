@@ -15,7 +15,7 @@
   const TAB_NAME = Object.fromEntries(TABS);
   const FXL = { zoom: '放大起點', pan: '移動範圍', mosaic: '馬賽克範圍', tiles: '遮罩範圍', silhouette: '剪影範圍' };
   const FXD = {
-    zoom: '放大拉遠從這個範圍開始，慢慢拉遠到整張圖。', pan: '滑動時鏡頭在這個範圍裡移動。', mosaic: '只在這個範圍打馬賽克，範圍外一直清楚。',
+    zoom: '放大拉遠從這個範圍開始，慢慢拉遠到整張圖。不要框太小（寬、高至少約整張圖的 1/6），最多只放大 6 倍，框太小畫面會模糊。', pan: '滑動時鏡頭在這個範圍裡移動。', mosaic: '只在這個範圍打馬賽克，範圍外一直清楚。',
     tiles: '色塊只蓋住這個範圍，逐步掀開。', silhouette: '只把這個範圍變成剪影。',
   };
   const WHOLE = ['mosaic', 'tiles', 'silhouette']; // 沒設定時用整張圖
@@ -35,7 +35,8 @@
     tab = k ? k[0] : 'cover';
   };
   // 對象：猜人物每位人物一個（key「人物:名字」），其他提問一個（key＝提問名稱，含自訂提問）
-  const targets = (fx) => fxAsks(fx).flatMap((a) => (a === '猜人物'
+  const targets = (fx) => fxAsks(fx).filter((a) => !(fx === 'tiles' && a === '猜台詞')).flatMap( // 猜台詞的遮罩只蓋字幕，不用範圍
+    (a) => (a === '猜人物'
     ? [...new Set((st.people || []).map((p) => String(p.name || '').trim()).filter(Boolean))].map((n) => ({ key: '人物:' + n, name: n, ask: a, person: n }))
     : [{ key: a, name: a, ask: a }]));
   const union = (bs) => { const x1 = Math.min(...bs.map((b) => b[0])), y1 = Math.min(...bs.map((b) => b[1])); return [x1, y1, Math.max(...bs.map((b) => b[0] + b[2])) - x1, Math.max(...bs.map((b) => b[1] + b[3])) - y1]; };
@@ -242,8 +243,10 @@
     if (tab === 'rotate') return '<h3>轉向</h3><p class="hint">轉向用整張圖，不用框。</p><hr>';
     const set = fxSet(tab), keys = boxes.map((b) => b.t.key), stale = Object.keys(set).filter((k) => !keys.includes(k));
     const nm = (b) => (b.t.person ? `猜人物：${esc(b.t.name)}` : esc(b.t.name) + (ED.isCustomAsk(st, b.t.name) ? '（自訂）' : ''));
-    return `<h3>${esc(TAB_NAME[tab])}的範圍</h3><p class="hint">${FXD[tab]}沒另外框的用預設（虛線框）。</p>
-      <div class="fxl">${boxes.map((b, i) => row(i, nm(b), b.def ? `預設（${b.dn}）` : '✓ 已設定', !b.def,
+    const small = (b) => tab === 'zoom' && !b.def && (b.box[2] < 16.7 || b.box[3] < 16.7);
+    const silWarn = tab === 'silhouette' && !(it.raw && it.raw.cutout) ? '<p class="hint" style="color:var(--c-focus)">⚠ 這張圖沒有去背：只框局部的剪影會變成一塊黑色方塊，建議用整張圖（預設）。</p>' : '';
+    return `<h3>${esc(TAB_NAME[tab])}的範圍</h3><p class="hint">${FXD[tab]}沒另外框的用預設（虛線框）。</p>${silWarn}
+      <div class="fxl">${boxes.map((b, i) => row(i, nm(b), b.def ? `預設（${b.dn}）` : small(b) ? '⚠ 太小，會模糊' : '✓ 已設定', !b.def && !small(b),
         b.def ? `<button type="button" class="small" data-mk="${i}">＋ 框出</button>` : `<button type="button" class="small" data-rs="${i}">恢復預設</button>`) + (i === sel ? `<div class="fxdet">${numsHTML(b)}</div>` : '')).join('') || '<p class="tip">沒有開這個特效的提問。</p>'}
       ${stale.map((k) => row(-1, esc(k.replace(/^人物:/, '猜人物：')), '目前沒出這題（已設定）', false, `<button type="button" class="small" data-rm="${esc(k)}">刪除</button>`)).join('')}</div><hr>`;
   }
