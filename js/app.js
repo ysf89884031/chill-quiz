@@ -1451,6 +1451,8 @@
       qInfo.media = ty.replay ? (mb.some((b) => b.audio) ? 'audio' : mb.some((b) => b.video) ? 'video' : '') : '';
       // 只有揭曉影片（題目本身沒有影音）：公布前不給手機「題目重播」，公布後才出現重播／停止（2026-12-02 老大）
       if (qInfo.media && !qInfo.revealed && Q.revealVid(q) && !mb[0].audio && !mb[0].video) qInfo.media = '';
+      // 公布後播的是揭曉影片：手機重播卡寫「重播畫面：<名稱>」（2026-12-02 老大）
+      if (qInfo.media && qInfo.revealed && Q.revealVid(q)) qInfo.rvName = (q.reveal && q.reveal.text) || Q.blkText(q.answer) || '';
       qInfo.ready = p.ready; qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
       const sb = setBlock(G.qi);
       if (sb) qInfo.set = { label: sb.label, caption: sb.mat.caption || '', kind: Q.matKind(sb.mat), bgm: sb.bgm, no: sb.no, n: sb.n, last: sb.end === G.qi, open: !matView.hidden };
