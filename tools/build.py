@@ -688,6 +688,10 @@ def check_sets(banks):
                     warnings.append(f'{w}：影音素材建議 10～20 秒（現在 {en - st:.1f} 秒）')
 
 
+ROUND_TYPES = {'choice': ('choice',), 'open': ('open', 'fill'), 'mixed': None}
+ROUND_SLOTS = ('demo', 'warmup', 'main', 'music')
+
+
 def check_rounds(banks):
     """bank/rounds.json：活動題組，題號要存在而且啟用"""
     if not os.path.isfile('bank/rounds.json'):
@@ -700,11 +704,35 @@ def check_rounds(banks):
         return
     on = {q['id'] for v in banks.values() for q in v if q.get('status', 'on') != 'off'}
     every = {q['id'] for v in banks.values() for q in v}
+    prog = data.get('program')
+    if prog is not None:
+        sl = prog.get('slots', [])
+        if not sl or any(x not in ROUND_SLOTS for x in sl):
+            errors.append(f'bank/rounds.json program：slots 只能用 {"、".join(ROUND_SLOTS)}')
+        if any(x not in ('topic', 'type') for x in prog.get('adjacentDiff', [])):
+            errors.append('bank/rounds.json program：adjacentDiff 只能是 topic、type')
+        have = {x.get('slot') for x in data.get('rounds', [])}
+        for x in set(sl) - {'demo'}:
+            if x not in have:
+                errors.append(f'bank/rounds.json program：沒有任何關卡的 slot 是 {x}')
     for r in rounds:
         where = f"bank/rounds.json「{r.get('name', r.get('key'))}」"
-        if r.get('mode') not in ('搶答', '全員作答', '輪流'):
-            errors.append(f'{where}：mode 只能是 搶答、全員作答、輪流')
+        if r.get('mode') not in ('搶答', '所有人答', '全員作答'):
+            errors.append(f'{where}：mode 只能是 搶答（問答）或 所有人答（選擇）')
         ids = r.get('ids', [])
+        is_demo = r is data.get('demo')
+        rt = r.get('type')
+        if rt is not None and rt not in ROUND_TYPES:
+            errors.append(f'{where}：type 只能是 choice（選擇）、open（問答）、mixed（系列關卡）')
+        if r.get('slot') is not None and r['slot'] not in ROUND_SLOTS:
+            errors.append(f'{where}：slot 只能是 {"、".join(ROUND_SLOTS)}')
+        if not is_demo and rt in ('choice', 'open'):
+            qmap0 = {q['id']: q for v in banks.values() for q in v}
+            bad = [i for i in ids if i in qmap0 and ROUND_TYPES[rt] and qmap0[i].get('type') not in ROUND_TYPES[rt]]
+            if bad:
+                warnings.append(f'{where}：關卡是{"選擇" if rt == "choice" else "問答"}，但 {"、".join(bad[:5])} 的作答方式不同')
+        if not is_demo and 'pick' not in r and rt != 'mixed' and len(ids) != 10:
+            warnings.append(f'{where}：一關應為 10 題，目前 {len(ids)} 題')
         if len(ids) != len(set(ids)):
             errors.append(f'{where}：有重複的題號')
         for i in ids:
