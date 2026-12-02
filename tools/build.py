@@ -161,7 +161,7 @@ ASKS = {'猜人物': (2, ['放大拉遠', '馬賽克', '遮罩'], None), '猜作
         '猜台詞': (2, ['遮罩'], ['遮罩', '馬賽克', '滑動']), '猜招式': (2, ['放大拉遠', '馬賽克'], None),
         '猜品牌': (1, ['馬賽克', '轉向'], None), '猜物品': (2, ['放大拉遠'], None), '猜地點': (2, ['滑動', '馬賽克'], None)}
 ELEMENT_KEYS = {'bleed', 'cutout', 'tips', 'id', 'domain', 'tags', 'image', 'regions', 'work', 'workNote', 'people', 'quote', 'move', 'hideWork', 'levels', 'status', 'note',
-                'shows', 'brand', 'brandAsk', 'brandNote', 'logo', 'answerImage', 'answerTextBox', 'item', 'itemAsk', 'itemNote', 'place', 'placeAsk', 'placeNote', 'imgType'}
+                'shows', 'brand', 'brandAsk', 'brandNote', 'logo', 'answerImage', 'answerTextBox', 'item', 'itemAsk', 'itemNote', 'place', 'placeAsk', 'placeNote', 'imgType', 'fxBoxes'}
 IMG_TYPES = ['標誌', '真人', '動畫人物', '動畫場景']  # 前三種是照片類（單一提問方式），動畫場景可以多種
 REGION_KINDS = ['人物', '主體', '字幕', '作品名', '浮水印', '台標', '標誌', '文字區']
 HIDE_KINDS = ['字幕', '作品名', '浮水印', '台標', '標誌']
@@ -311,6 +311,17 @@ def check_element(where, el):
     unknown = set(el) - ELEMENT_KEYS
     if unknown:
         errors.append(f'{where}：素材卡有不認得的欄位 {", ".join(sorted(unknown))}')
+    fb = el.get('fxBoxes')
+    if fb is not None:
+        if not isinstance(fb, dict):
+            errors.append(f'{where}：fxBoxes 要是 {{特效: {{對象: [左, 上, 寬, 高]}}}}')
+        else:
+            for fxn, tg in fb.items():
+                if not isinstance(tg, dict):
+                    errors.append(f'{where}：fxBoxes.{fxn} 要是 {{對象: [左, 上, 寬, 高]}}'); continue
+                for who, bx in tg.items():
+                    if not (isinstance(bx, list) and len(bx) == 4 and all(isinstance(v, (int, float)) and 0 <= v <= 100 for v in bx)):
+                        errors.append(f'{where}：fxBoxes.{fxn}.{who} 要是 [左, 上, 寬, 高]，數字 0～100')
     if not el.get('image'):
         errors.append(f'{where}：素材卡需要 image')
     check_media(where, el.get('image'))
