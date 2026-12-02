@@ -76,12 +76,13 @@ body[data-screen="q"] .view { flex: none; overflow: visible; }
 .corner.lt { left: 5px; }
 .corner.rt { right: 5px; border-color: var(--acc); background: color-mix(in srgb, var(--acc) 30%, var(--bg)); color: var(--text); }
 
-/* ---------- 題目評價：公布後答案卡正下方 5 顆大星星（每顆至少 48px），選了才能按「下一題 →」 ---------- */
+/* ---------- 題目評價：公布後答案卡正下方 5 顆大星星（每顆至少 48px），點星＝評價並自動下一題；沒評不能按「下一題 →」 ---------- */
 .ans-box:has(.rate) { grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
 .rate { display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 12px; border-radius: 16px; border: 2px solid var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--panel)); }
 .rate.done { border-color: var(--line); background: var(--panel); }
 .rt-label { flex: none; font-size: 15px; font-weight: 900; color: var(--warn); margin-right: auto; white-space: nowrap; }
 .rate.done .rt-label { color: var(--muted); }
+.rt-two { display: block; font-size: 13px; line-height: 1.25; }
 .rt-star { flex: 0 1 52px; min-width: 44px; min-height: 48px; height: 48px; padding: 0; border: 0; background: transparent; font-size: 34px; line-height: 1; color: color-mix(in srgb, var(--muted) 45%, transparent); }
 .rt-star.on { color: var(--warn); }
 .rt-star:hover { border: 0; }

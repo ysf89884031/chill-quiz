@@ -196,10 +196,11 @@
       <span class="a-was${sizeCls(ans)}">${esc(ans)}</span>
       <b class="a-next">${nextTxt}</b></button>${need ? rateRow(cur) : ''}`;
   }
-  /* 題目評價：公布後答案卡正下方 5 顆大星星，選了才能按「下一題 →」（已評過可改） */
+  /* 題目評價：公布後答案卡正下方 5 顆大星星；點星＝記錄並自動下一題（投影收到後星星先亮 0.3 秒再換題）。
+     沒評價不能按「下一題 →」；已評過（← 回來）可以直接下一題，再點星＝改評並下一題。投影畫面不顯示評價。 */
   let rateLocal = null;   // 剛點的星數（投影回傳前先顯示）：{ id, n }
   const myRate = (q) => (rateLocal && rateLocal.id === q.id && rateLocal.n) || (q.rate && q.rate.stars) || 0;
-  const rateRow = (cur) => `<div class="rate${cur ? ' done' : ''}" id="rate" role="group" aria-label="這題評價"><span class="rt-label">${cur ? '已評價' : '這題評價'}</span>${[1, 2, 3, 4, 5].map((k) => `<button type="button" class="rt-star${k <= cur ? ' on' : ''}" data-rate="${k}" data-stop aria-label="${k} 星" aria-pressed="${k === cur}">★</button>`).join('')}</div>`;
+  const rateRow = (cur) => `<div class="rate${cur ? ' done' : ''}" id="rate" role="group" aria-label="這題評價"><span class="rt-label">${cur ? '已評價' : '<span class="rt-two">點星評價<br>自動下一題</span>'}</span>${[1, 2, 3, 4, 5].map((k) => `<button type="button" class="rt-star${k <= cur ? ' on' : ''}" data-rate="${k}" data-stop aria-label="${k} 星" aria-pressed="${k === cur}">★</button>`).join('')}</div>`;
   // 還沒評價就要進下一題：星星抖一下＋提示
   function needRate() {
     const q = S && S.q;

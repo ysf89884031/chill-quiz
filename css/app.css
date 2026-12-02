@@ -872,23 +872,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rv.on .rv-box { transform: scale(1); }
 .rv-box video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
 
-/* ---------- 題目評價（公布後 1～5 星；沒評價不能進下一題） ----------
-   投影右下的小星星列（不搶答案的視覺；有主持人畫面時隱藏）、按 → 沒評價時跳出的評價框、最終排名的下載鈕 */
-.rate-bar { position: absolute; right: 40px; bottom: 30px; z-index: 30; display: flex; align-items: center; gap: 2px; padding: 4px 10px 4px 16px; border-radius: 999px; background: color-mix(in srgb, var(--t-bg1) 72%, transparent); border: 1.5px solid var(--t-line); opacity: .82; transition: opacity .2s ease; }
-.rate-bar:hover, .rate-bar.done { opacity: 1; }
-.rb-label { font-size: 18px; font-weight: 700; color: var(--t-muted); margin-right: 6px; white-space: nowrap; }
-.rb-star, .rk-star { font: inherit; line-height: 1; background: none; border: 0; padding: 0 3px; cursor: pointer; color: color-mix(in srgb, var(--t-muted) 45%, transparent); transition: color .15s ease, transform .15s ease; }
-.rb-star { font-size: 34px; }
-.rb-star.on, .rk-star.on { color: var(--t-l2); }
-.rate-bar:hover .rb-star:hover, .rate-big .rk-star:hover { transform: scale(1.2); }
-.rate-bar:has(.rb-star:hover) .rb-star, .rate-big:has(.rk-star:hover) .rk-star { color: color-mix(in srgb, var(--t-muted) 45%, transparent); }
-.rate-bar .rb-star:has(~ .rb-star:hover), .rate-bar .rb-star:hover, .rate-big .rk-star:has(~ .rk-star:hover), .rate-big .rk-star:hover { color: var(--t-l2); }
-.rate-bar.shake, .rate-big.shake { animation: shake .45s ease; }
-.ov-box.rate-box { width: 760px; justify-items: center; text-align: center; gap: 18px; padding: 34px 40px 30px; }
-.rate-box h2 { margin: 0; font-size: 46px; }
-.rate-big { display: flex; gap: 8px; }
-.rk-star { font-size: 96px; }
-.rate-box p { margin: 0; color: var(--t-muted); font-size: 24px; }
-.rate-box p b { color: var(--t-text); }
+/* ---------- 題目評價：只在主持人畫面（手機）評，投影不顯示評價介面；這裡只有最終排名的下載鈕 ---------- */
 .ranking .fb-down { position: absolute; right: 40px; bottom: 24px; opacity: .55; }
 .ranking .fb-down:hover { opacity: 1; }
