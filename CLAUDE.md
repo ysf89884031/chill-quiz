@@ -40,7 +40,7 @@
 - 「▶ 實際畫面」：在 iframe 開 `index.html?preview=<題號>[&effect=效果]`（app.js 預覽模式：只顯示這一題、套用編輯頁草稿、不存狀態、不計使用紀錄、靜音），可開關玩法（plays）、效果（effects）、選揭曉效果。
 - 分頁：文字｜圖片｜聲音｜影片。左側「新上傳」來自 `inbox/index.json`（build.py 產生），所以使用者上傳到 inbox 後要先跑 build.py 並推送，編輯頁才看得到。
 - 使用者貼回「【編輯結果】」或舊版「【範圍調整】」，每行一項 JSON：
-  - 有 `id`：題庫中的題目，只列出改動的欄位（tags、level、status、regions、focusBox、segments、effects，素材卡另有 shows、answerTextBox），照內容取代；值是 null 表示刪除這個欄位（例如 shows: null＝全部用預設組合）。
+  - 有 `id`：題庫中的題目，只列出改動的欄位（tags、level、status、regions、focusBox、segments、effects，素材卡另有 shows、answerTextBox、fxBoxes（{特效:{對象:[左,上,寬,高]}}，對象＝「人物:名稱」或提問名稱，整組取代）、asksCustom（自訂提問 [{name, ask, answer, note}]，整組取代；展開成 play「自訂提問」、題號「素材卡-c1」起）、levels（{提問名稱: 1～3}））（2026-12-02），照內容取代；值是 null 表示刪除這個欄位（例如 shows: null＝全部用預設組合）。
   - 素材卡的答案資料也可能出現在有 `id` 的行：`work`、`workNote`、`people`（[{name, pos, note}]，整組取代）、`quote`（只列改過的子欄位 text、before、after、blanks；值 null＝刪除該子欄位；其他欄位如 original 保留。blanks＝猜台詞指定空格，用［ ］框字）、`brand`（「中文 英文」）、`brandAsk`、`brandNote`、`move`、`item`、`place`，照內容寫回素材卡；人物改名時 regions 也會一起貼回。
   - 聲音題右欄的「歌曲資料」改的是整首歌：會以那首歌的 `file` 行貼回（answer＝歌手〈歌名〉、pop），照已出題歌曲的流程處理。
   - 有 `file`：inbox 的新檔案，含 type、answer、note、tags、regions／focusBox（圖片）、segments（聲音／影片，每段 start、end、play，一段一題）、cover（影片預覽圖秒數）。依內容新增題目；要放哪個主題、缺什麼資料用選項卡片詢問。

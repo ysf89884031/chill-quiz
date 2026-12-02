@@ -66,7 +66,7 @@ def check_media(where, path):
 
 
 DOMAINS = ['生活', '科學自然', '人文歷史', '語文', '社會財經', '品牌', '影視動漫', '音樂運動']
-PLAYS = {'圖片': ['猜人物', '猜作品', '猜台詞', '台詞填空', '猜招式', '猜品牌', '猜物品', '猜地點', '猜LOGO', '真假LOGO', '局部特寫', '童年照', '觀察題', '找不同'], '歌曲／聲音': ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '倒放猜歌', '猜主題曲', '聽音效'], '影片': ['看片猜作品', '猜劇情', '靜音猜台詞', '廣告猜品牌'], '文字': ['冷知識', '是非快問', '知識問答', '成語填空', '腦筋急轉彎', '猜燈謎', '數字估算', '排序'], '動畫': ['猜梗出處', '猜情境']}
+PLAYS = {'圖片': ['猜人物', '猜作品', '猜台詞', '台詞填空', '猜招式', '猜品牌', '猜物品', '猜地點', '自訂提問', '猜LOGO', '真假LOGO', '局部特寫', '童年照', '觀察題', '找不同'], '歌曲／聲音': ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '倒放猜歌', '猜主題曲', '聽音效'], '影片': ['看片猜作品', '猜劇情', '靜音猜台詞', '廣告猜品牌'], '文字': ['冷知識', '是非快問', '知識問答', '成語填空', '腦筋急轉彎', '猜燈謎', '數字估算', '排序'], '動畫': ['猜梗出處', '猜情境']}
 PLAY_LIST = [x for v in PLAYS.values() for x in v]
 MEDIA_KEYS = ('image', 'video', 'audio', 'anim')
 
@@ -161,7 +161,7 @@ ASKS = {'猜人物': (2, ['放大拉遠', '馬賽克', '遮罩'], None), '猜作
         '猜台詞': (2, ['遮罩'], ['遮罩', '馬賽克', '滑動']), '猜招式': (2, ['放大拉遠', '馬賽克'], None),
         '猜品牌': (1, ['馬賽克', '轉向'], None), '猜物品': (2, ['放大拉遠'], None), '猜地點': (2, ['滑動', '馬賽克'], None)}
 ELEMENT_KEYS = {'bleed', 'cutout', 'tips', 'id', 'domain', 'tags', 'image', 'regions', 'work', 'workNote', 'people', 'quote', 'move', 'hideWork', 'levels', 'status', 'note',
-                'shows', 'brand', 'brandAsk', 'brandNote', 'logo', 'answerImage', 'answerTextBox', 'item', 'itemAsk', 'itemNote', 'place', 'placeAsk', 'placeNote', 'imgType'}
+                'shows', 'brand', 'brandAsk', 'brandNote', 'logo', 'answerImage', 'answerTextBox', 'item', 'itemAsk', 'itemNote', 'place', 'placeAsk', 'placeNote', 'imgType', 'fxBoxes', 'asksCustom'}
 IMG_TYPES = ['標誌', '真人', '動畫人物', '動畫場景']  # 前三種是照片類（單一提問方式），動畫場景可以多種
 REGION_KINDS = ['人物', '主體', '字幕', '作品名', '浮水印', '台標', '標誌', '文字區']
 HIDE_KINDS = ['字幕', '作品名', '浮水印', '台標', '標誌']
@@ -195,8 +195,13 @@ def asks_of(el):
     return [a for a in ASKS if has[a]]
 
 
+CUSTOM_SHOWS = ['馬賽克', '遮罩']  # 自訂提問預設展示方式（js/core.js 同步）
+
+
 def shows_of(el, ask):
     s = (el.get('shows') or {}).get(ask)
+    if ask not in ASKS:  # 自訂提問（asksCustom 的 name）
+        return [x for x in (s if isinstance(s, list) else CUSTOM_SHOWS) if x in SHOWS]
     s = ASKS[ask][1] if not isinstance(s, list) else s
     only = ASKS[ask][2] or list(SHOWS)
     return [x for x in s if x in only]
@@ -266,6 +271,11 @@ def expand_element(el):
         opn('brand', '猜品牌', el.get('brandAsk') or '這是哪個品牌？', ans, note=el.get('brandNote', ''), focusBox=subject, answerTextBox=el.get('answerTextBox'))
     if '猜物品' in asks:
         opn('item', '猜物品', el.get('itemAsk') or '放大的是什麼東西？', el['item'], note=el.get('itemNote', ''), focusBox=subject)
+    for i, c in enumerate(el.get('asksCustom') or []):  # 自訂提問：id「素材卡-c1」、play「自訂提問」、問答題（js/core.js 同步）
+        effects = fx(c.get('name'))
+        if effects and c.get('ask') and c.get('answer'):
+            out.append(dict(base(f'c{i + 1}', '自訂提問', '猜人物'), level=(el.get('levels') or {}).get(c['name']) or 2, type='open', question=img(c['ask']),
+                            answer=c['answer'], note=join(work, c.get('note')), effects=effects, focusBox=box_of(c['name']) or subject))
     if '猜地點' in asks:
         opn('place', '猜地點', el.get('placeAsk') or '這是哪裡？', el['place'], note=el.get('placeNote', ''), focusBox=subject)
     for q in out:
@@ -311,6 +321,17 @@ def check_element(where, el):
     unknown = set(el) - ELEMENT_KEYS
     if unknown:
         errors.append(f'{where}：素材卡有不認得的欄位 {", ".join(sorted(unknown))}')
+    fb = el.get('fxBoxes')
+    if fb is not None:
+        if not isinstance(fb, dict):
+            errors.append(f'{where}：fxBoxes 要是 {{特效: {{對象: [左, 上, 寬, 高]}}}}')
+        else:
+            for fxn, tg in fb.items():
+                if not isinstance(tg, dict):
+                    errors.append(f'{where}：fxBoxes.{fxn} 要是 {{對象: [左, 上, 寬, 高]}}'); continue
+                for who, bx in tg.items():
+                    if not (isinstance(bx, list) and len(bx) == 4 and all(isinstance(v, (int, float)) and 0 <= v <= 100 for v in bx)):
+                        errors.append(f'{where}：fxBoxes.{fxn}.{who} 要是 [左, 上, 寬, 高]，數字 0～100')
     if not el.get('image'):
         errors.append(f'{where}：素材卡需要 image')
     check_media(where, el.get('image'))
@@ -325,8 +346,22 @@ def check_element(where, el):
         if r.get('hide') not in (None, 'mask', 'mosaic', 'blur'):
             errors.append(f'{where}：區域 hide 只能是 mask、mosaic 或 blur')
     names = {r.get('name') for r in el.get('regions', [])}
+    customs = el.get('asksCustom')
+    cnames = set()
+    if customs is not None:
+        if not isinstance(customs, list):
+            errors.append(f'{where}：asksCustom 要是清單 [{{name, ask, answer, note}}]'); customs = []
+        for c in customs:
+            if not isinstance(c, dict) or not all(str(c.get(k, '')).strip() for k in ('name', 'ask', 'answer')):
+                errors.append(f'{where}：asksCustom 每一項都要有 name、ask、answer'); continue
+            if c['name'] in ASKS or c['name'] in cnames:
+                errors.append(f'{where}：asksCustom 的 name「{c["name"]}」和內建提問方式或其他自訂提問重複')
+            cnames.add(c['name'])
     for ask, lst in (el.get('shows') or {}).items():
-        if ask not in ASKS:
+        if ask in cnames:
+            if not isinstance(lst, list) or any(x not in SHOWS for x in lst):
+                errors.append(f'{where}：shows「{ask}」的展示方式只能是 {"、".join(SHOWS)}')
+        elif ask not in ASKS:
             errors.append(f'{where}：shows 的提問方式只能是 {"、".join(ASKS)}')
         elif not isinstance(lst, list) or any(x not in SHOWS for x in lst):
             errors.append(f'{where}：shows「{ask}」的展示方式只能是 {"、".join(SHOWS)}')
