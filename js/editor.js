@@ -321,7 +321,7 @@
     const row = (it, sub, extra) => {
       const st = ED.stateOf(it), on = st.status !== 'off';
       const sw = it.src === 'bank' ? `<span class="sw${on ? ' on' : ''}" data-sw role="switch" aria-checked="${on}" title="${on ? '使用中，點一下停用' : '已停用，點一下重新啟用'}"></span>` : '';
-      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.done ? '<span class="nb done">已出題</span>' : it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}${cfMarked(it) ? `<span class="pdtag" title="${esc(pendOf(it) || '有待確認的問題')}">待確認</span>` : ''}${on ? '' : '<span class="offtag">停用</span>'}<span class="lb">${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span>${extra || ''}</button>`;
+      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.done ? '<span class="nb done">已出題</span>' : it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}${repOf(it) ? '<span class="rptag">需要修圖</span>' : ''}${cfMarked(it) ? `<span class="pdtag" title="${esc(pendOf(it) || '有待確認的問題')}">待確認</span>` : ''}${on ? '' : '<span class="offtag">停用</span>'}<span class="lb">${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span>${extra || ''}</button>`;
     };
     // 同主題（同作品、同品牌）的題目收在一起
     const bySubject = (arr) => {
@@ -360,6 +360,11 @@
       }).join('');
       return sec('confirm', '⚠ 待確認', n, body, 'cf', true, es.some((e) => (e.it && e.it === ED.cur) || (e.c && ED.cfLone === e.c.id)), done ? `・已選 ${done}` : '');
     };
+    const repSec = () => {
+      const rs = repEntries(ED.tab); if (!rs.length) return '';
+      const body = () => rs.map((e) => `<button type="button" class="item cf rp${(e.it ? ED.cur === e.it : ED.cfLone === e.c.id) ? ' on' : ''}" data-cf="${esc(e.c.id)}"><span class="rptag">需要修圖</span><small>${esc(e.c.target || e.c.id)}</small><span class="lb">${esc((e.c.ask || '').replace(/^新照片：/, '').replace(/，?資料與範圍框正確嗎？$/, ''))}</span></button>`).join('');
+      return sec('repair', '🛠 需要修圖', rs.length, body, 'rp', false, rs.some((e) => e.it && e.it === ED.cur), '張');
+    };
     if (ED.cfOnly) { secs.confirm = true; $('#list').innerHTML = cfSec(); store.set(K.sec, secs); return; }
     if (by === '答題方式') { // 答題方式：依題型分區（素材卡依開啟的提問方式，猜台詞＝填空；歌曲依它的題目），同一項可能出現在多區
       const TYPE_N = [['choice', '選擇題'], ['open', '問答題（搶答）'], ['truefalse', '是非題'], ['fill', '填空題']];
@@ -371,7 +376,7 @@
       };
       pool.forEach((it) => typesOf(it).forEach((t) => (by_t[t] = by_t[t] || []).push(it)));
       const known = TYPE_N.map((x) => x[0]), others = Object.keys(by_t).filter((t) => !known.includes(t));
-      $('#list').innerHTML = cfSec() + `<p class="tip lsum">答題方式：${pool.length} 項（素材卡開了幾種提問就會出現在幾區）</p>` +
+      $('#list').innerHTML = cfSec() + repSec() + `<p class="tip lsum">答題方式：${pool.length} 項（素材卡開了幾種提問就會出現在幾區）</p>` +
         TYPE_N.filter(([t]) => by_t[t]).map(([t, nm]) => sec(ED.tab + ':type:' + t, nm, by_t[t].length, () => by_t[t].map((it) => row(it)).join(''), '', false, curIn(by_t[t]))).join('') +
         others.map((t) => sec(ED.tab + ':type:' + t, t ? `其他（${t}）` : '⚠ 沒有答題方式', by_t[t].length, () => by_t[t].map((it) => row(it)).join(''), 'new', false, curIn(by_t[t]))).join('') +
         (pool.length ? '' : '<p class="empty">這個分頁沒有題目</p>');
@@ -390,7 +395,7 @@
         return sec(id, name, arr.length, () => arr.map((it) => row(it, false, asksTag(it))).join('') || '<p class="empty">沒有圖片</p>', cls, true, curIn(arr), '張');
       };
       const none = pool.filter((it) => !IMG_TYPES.includes(ED.stateOf(it).imgType));
-      $('#list').innerHTML = cfSec() + `<p class="tip lsum">圖片類型：${pool.length} 張${other ? `（另有 ${other} 題舊格式圖片題不在這裡，請用「題組」查看）` : ''}</p>` +
+      $('#list').innerHTML = cfSec() + repSec() + `<p class="tip lsum">圖片類型：${pool.length} 張${other ? `（另有 ${other} 題舊格式圖片題不在這裡，請用「題組」查看）` : ''}</p>` +
         IMG_TYPES.map((t) => part(t, pool.filter((it) => ED.stateOf(it).imgType === t), '')).join('') +
         (none.length ? part('⚠ 沒有圖片類型', none, 'new') : '');
       store.set(K.sec, secs); return;
@@ -402,7 +407,7 @@
       const q = (ED.tagQ || '').replace(/^#/, '').trim();
       pool.forEach((it) => { const ts = (ED.stateOf(it).tags || []).filter(inCat); if (!ts.length) none.push(it); ts.forEach((t) => (byTag[t] = byTag[t] || []).push(it)); });
       const tags = Object.keys(byTag).filter((t) => !q || t.includes(q)).sort((a, b) => byTag[b].length - byTag[a].length || a.localeCompare(b, 'zh-Hant'));
-      $('#list').innerHTML = cfSec() + `<p class="tip lsum">${esc(by)}：${tags.length} 個標籤・${pool.length} 項${q ? `（搜尋「${esc(q)}」）` : ''}</p>` +
+      $('#list').innerHTML = cfSec() + repSec() + `<p class="tip lsum">${esc(by)}：${tags.length} 個標籤・${pool.length} 項${q ? `（搜尋「${esc(q)}」）` : ''}</p>` +
         tags.map((t) => sec(ED.tab + ':tag:' + t, t + (ED.tagGroupOf(t) ? '' : '（新）'), byTag[t].length, () => byTag[t].map((it) => row(it)).join(''), '', false, curIn(byTag[t]))).join('') +
         (q ? '' : sec(ED.tab + ':none:' + by, `⚠ 沒有「${by}」標籤`, none.length, () => none.map((it) => row(it)).join('') || '<p class="empty">全部都有標</p>', 'new', true, curIn(none))) +
         (tags.length || none.length ? '' : '<p class="empty">沒有符合的標籤</p>');
@@ -411,7 +416,7 @@
     // 題組：被歸到別的題組的素材卡（例如看圖說故事的猜人物→猜人物題組）在題組名稱旁註明
     const routed = (k) => ED.items.filter((x) => x.element && x.key !== k && x.tab === ED.tab && Object.keys(ROUTE).some((p) => ROUTE[p] === k) && (x.raw.people || []).length).length;
     const themeName = (k) => ((ED.themes[k] || {}).name || k) + (THEME_NOTE[k] ? `｜${THEME_NOTE[k]}` : '') + (routed(k) ? `（＋其他題組 ${routed(k)} 張）` : '');
-    $('#list').innerHTML = cfSec() + (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => rc.map((it) => row(it)).join(''), 'upd', true, false) : '') +
+    $('#list').innerHTML = cfSec() + repSec() + (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => rc.map((it) => row(it)).join(''), 'upd', true, false) : '') +
       (nw.length ? sec(ED.tab + ':new', '新上傳', nw.length, () => nw.map((it) => row(it)).join(''), 'new', true, curIn(nw)) : '') +
       (songs.length ? sec(ED.tab + ':songs', '歌曲（已出題）', songs.length, () => songs.map((it) => {
         const qs = it.done.map((id) => ED.items.find((x) => x.id === id)).filter(Boolean);
@@ -464,18 +469,22 @@
     return `<div class="cfsong"><b>聽這首歌</b>${btn(song.file, '原曲（整首）')}${clips.map((x) => btn(x.src, x.name)).join('')}${here ? '' : `<button type="button" class="small" data-cfsong="${esc(song.uid)}">打開這首歌 →</button>`}
       <audio controls preload="none" hidden></audio></div>`;
   };
-  const cfMarked = (it) => !!pendOf(it) || cfOf(it).some((c) => !cfChosen(c));
+  const cfMarked = (it) => !!pendOf(it) || cfOf(it).some((c) => !c.repair && !cfChosen(c));
   // 左欄「⚠ 待確認」的項目：還沒選的問題 → 標記的題目 → 已選的問題
   // tab：只列這個分頁的（題目所在分頁；還沒匯入的項目依附的素材判斷，沒有素材算文字）；不給＝全部
   const cfTab = (c, it) => { if (it) return it.tab; const m = c.media || {}; return m.audio ? 'audio' : m.video ? 'video' : m.image ? 'image' : 'text'; };
+  // 🛠 需要修圖（confirm.json 有 repair 欄位）：等修圖狂，不用老大選，不算待確認
+  const repEntries = (tab) => ED.confirms.filter((c) => c.repair).map((c) => { const it = cfTarget(c); return { c, it, tab: cfTab(c, it) }; }).filter((e) => !tab || e.tab === tab);
+  const repOf = (it) => ED.confirms.some((c) => c.repair && cfTarget(c) === it);
   function cfEntries(tab) {
-    const qs = ED.confirms.map((c) => { const it = cfTarget(c); return { c, it, chosen: cfChosen(c), tab: cfTab(c, it) }; });
+    const qs = ED.confirms.filter((c) => !c.repair).map((c) => { const it = cfTarget(c); return { c, it, chosen: cfChosen(c), tab: cfTab(c, it) }; });
     const marks = ED.items.filter((it) => pendOf(it)).map((it) => ({ it, chosen: '', tab: it.tab }));
     const all = qs.filter((e) => !e.chosen).concat(marks, qs.filter((e) => e.chosen));
     return tab ? all.filter((e) => e.tab === tab) : all;
   }
   // 中欄上方的問題卡：問題、補充、媒體、選項大按鈕（點一下選定，再點一次取消）
   const cfCardHTML = (c) => {
+    if (c.repair) return `<div class="cfcard rp"><div class="cfq"><b>🛠 需要修圖</b><span>${esc(c.repair)}</span></div><p class="cfnote">這張圖交給修圖狂處理中，不用選。修好重新入庫後會變回待確認卡，再請您確認一次。</p></div>`;
     const ch = cfChosen(c), m = c.media || {};
     const media = m.audio ? `<audio controls preload="metadata" src="${esc(m.audio)}"></audio>` : m.video ? `<video controls preload="metadata" src="${esc(m.video)}"></video>` : m.image ? `<img src="${esc(m.image)}" alt="">` : '';
     return `<div class="cfcard${ch ? ' done' : ''}" data-cfid="${esc(c.id)}"><div class="cfq"><b>⚠ 待確認</b><span>${esc(c.ask || '')}</span></div>
