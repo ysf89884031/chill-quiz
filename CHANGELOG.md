@@ -1,5 +1,8 @@
 # 修改紀錄
 
+## 2026-12-02　題庫檢查：自訂提問 asksCustom
+- 素材卡新欄位 asksCustom [{name, ask, answer, note}]：每項展開成問答題，題號「素材卡-c1」起，play「自訂提問」，難度預設 2（levels[name] 可改），展示方式預設馬賽克、遮罩（shows[name] 可改）。build.py 檢查必填與名稱不可重複；docs/玩法對照.md 新增「自訂提問」。
+
 ## 2026-12-02　題庫檢查：素材卡 fxBoxes
 - build.py 允許素材卡新欄位 fxBoxes（依展示特效分別設定各對象範圍），並檢查格式 {特效:{對象:[左,上,寬,高]}}。
 
