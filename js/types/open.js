@@ -99,7 +99,7 @@
       return n > 0 && sum / n < 90;
     } catch (e) { return false; }
   }
-  // 深色標誌的淺色底盤：依標誌實際有顏色的範圍決定底盤位置與大小（% 相對於標誌框）
+  // 品牌標誌的淺色底盤（全部標誌都加）：依標誌實際有顏色的範圍決定底盤位置與大小（% 相對於標誌框）
   // 接近正方形的標誌用圓形，寬（或高）的標誌用圓角長條
   function logoPlate(im, br) {
     try {
@@ -290,7 +290,7 @@
           </div>`;
         if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id, fxBoxOf(q, 'tiles'));
         // 深色標誌（例如香奈兒）在深色背景上：標誌後面加半透明淺色底盤（2026-12-02 老大選定）
-        ratioOf(b.image).then((im) => { const br = el.querySelector('.br'); if (br && im && darkLogo(im)) { br.classList.add('dark'); logoPlate(im, br); } });
+        ratioOf(b.image).then((im) => { const br = el.querySelector('.br'); if (br && im) { if (darkLogo(im)) br.classList.add('dark'); logoPlate(im, br); } });   // 老大 2026-12-02：20 個品牌標誌全部加淡色底盤
         // 從右側進入的產品要佔滿整個畫面高度：記下展示區到畫面上下緣的距離
         requestAnimationFrame(() => {
           const br = el.querySelector('.br'), stage = document.getElementById('stage'); if (!br || !stage) return;
