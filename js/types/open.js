@@ -79,6 +79,7 @@
     fr.style.transition = animate ? '' : 'none';
     fr.style.width = sz[0] + 'px'; fr.style.height = sz[1] + 'px';
     if (el._rev) setTimeout(() => fitText(el.querySelector('.e-banner.in-box')), animate ? 750 : 0);
+    fitBanner(el);
   }
   // 不透明部分的平均亮度偏暗 → 深色標誌
   function darkLogo(im) {
@@ -122,6 +123,48 @@
     if (sp) sp.style.display = '';
     const base = parseFloat(getComputedStyle(b).fontSize);
     if (shrink() < base * 0.6 && sp) { sp.style.display = 'none'; shrink(); } // 補充說明太擠就先拿掉，讓答案保持大字
+  }
+
+  // 答案框（非文字區）的說明：框的高度不超過圖片框高度減上下各 28px；用目標尺寸計算（圖片框換答案圖時有 .7 秒動畫）
+  function fitBanner(el) {
+    const fr = el.querySelector('.e-frame, .h-frame'), bn = fr && fr.querySelector(':scope > .e-banner:not(.in-box)');
+    if (!bn) return;
+    const W = parseFloat(fr.style.width) || fr.clientWidth, H = parseFloat(fr.style.height) || fr.clientHeight;
+    if (!W || !H) return;
+    bn.style.maxWidth = Math.round(W * 0.92) + 'px';
+    Q.fitNote(bn.querySelector('span'), () => bn.offsetHeight <= H - 56);
+  }
+  // D 翻牌：答案卡放不下說明時先把卡片長高（最多到題目區剩餘高度），再縮說明字級、限制行數
+  function fitFlip(el) {
+    const flip = el.querySelector(':scope > .flip'), back = flip && flip.querySelector('.flip-back');
+    const card = back && back.querySelector('.ans-card'), body = card && card.querySelector('.ans-body');
+    if (!body || !el.isConnected || !el.clientHeight) return;
+    flip.style.height = ''; el.style.gap = '';
+    const note = body.querySelector('span');
+    if (note) { note.style.fontSize = ''; note.style.webkitLineClamp = ''; note.classList.remove('note-clamp'); }
+    const room = Q.bodyRoom(el), base = flip.offsetHeight;
+    const cc = getComputedStyle(card), bc = getComputedStyle(back);
+    const padV = parseFloat(cc.paddingTop) + parseFloat(cc.paddingBottom) + parseFloat(bc.borderTopWidth) + parseFloat(bc.borderBottomWidth);
+    const fits = () => {
+      flip.style.height = base + 'px';
+      const avail = room - (Q.bodyNeed(el) - base), want = Math.ceil(body.offsetHeight + padV);
+      const h = Math.max(base, Math.min(want, avail));
+      flip.style.height = h + 'px';
+      return want <= h;
+    };
+    if (fits()) return;
+    if (parseFloat(getComputedStyle(el).rowGap) > 32) el.style.gap = '32px';
+    Q.fitNote(note, fits, { keep: true });
+  }
+  // 品牌題：答案區（品牌名稱＋說明）放不下時縮說明
+  function fitBrand(el) {
+    const ans = el.querySelector('.br-ans'); if (!ans || !ans.clientHeight) return;
+    const fits = () => {
+      const cs = getComputedStyle(ans);
+      const h = [...ans.children].reduce((t, c) => { const s = getComputedStyle(c); return t + c.offsetHeight + parseFloat(s.marginTop) + parseFloat(s.marginBottom); }, 0);
+      return h + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) <= ans.clientHeight;
+    };
+    Q.fitNote(ans.querySelector(':scope > span'), fits);
   }
 
   /* ---------- G：聽音 ---------- */
@@ -226,6 +269,7 @@
           br.style.setProperty('--br-bot', Math.round((sr.bottom - r.bottom) / k) + 'px');
         });
         fitE(el, b.image, null, null, null, () => Q.figMount(el.querySelector('.fig'), () => viewE(el, q, el._n || 0, false)), false);
+        Q.watchFit(el, () => fitBrand(el));
         return;
       }
       if (t === 'E') {
@@ -250,6 +294,7 @@
           </div>`;
         if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id);
         fitE(el, b.image, swap ? a.image : null, tbox, abox, () => Q.figMount(el.querySelector('.fig'), () => viewE(el, q, el._n || 0, false)), q.feather);
+        Q.watchFit(el, () => fitBanner(el));
         return;
       }
       if (t === 'J') {
@@ -261,6 +306,7 @@
           </div>
           <h2 class="q-text sm center">${esc(b.text || '')}</h2>
           <div class="j-lyrics${[...(q.lyrics || '')].length > 56 ? ' xlong' : [...(q.lyrics || '')].length > 36 ? ' long' : ''}"><p>${lyricsHTML(q.lyrics)}</p>${q.note ? `<span class="j-note">${esc(q.note)}</span>` : ''}</div>`;
+        Q.watchFit(el, () => Q.fitBodyNote(el, el.querySelector('.j-note')));
         return;
       }
       if (t === 'G') {
@@ -272,6 +318,9 @@
           </div>
           <h2 class="q-text sm center">${esc(b.text || '')}</h2>
           ${ansCard(q, 'g-ans')}`;
+        // 答案框已經是最小高度（240px）時，再縮說明也不會讓版面變小，就停在這裡
+        const gAns = el.querySelector('.g-ans');
+        Q.watchFit(el, () => Q.fitBodyNote(el, el.querySelector('.g-ans .ans-body span'), () => gAns.offsetHeight <= parseFloat(getComputedStyle(gAns).minHeight) + 1));
         return;
       }
       if (t === 'H') {
@@ -284,6 +333,7 @@
         const v = el.querySelector('video');
         const seek = () => { try { v.currentTime = +b.start || 0; } catch (e) {} };
         if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true });
+        Q.watchFit(el, () => fitBanner(el));
         return;
       }
       // D
@@ -296,6 +346,7 @@
           <div class="flip-front"><small>答案</small><b>?</b></div>
           <div class="flip-back">${ansCard(q, 'flat')}</div>
         </div></div>`;
+      Q.watchFit(el, () => fitFlip(el));
     },
     step(el, q, ctx, n, prev) {
       const t = this.template(q), p = this.plan(q, ctx), revealed = n >= p.reveal;

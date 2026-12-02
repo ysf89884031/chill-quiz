@@ -343,6 +343,57 @@
     };
   };
 
+  /* ---------- 公布答案區的說明自動縮字（所有題型共用） ----------
+     Q.fitNote(說明, fits, {min})：fits() 為真就停；否則說明字級每次縮 1px，最小到 min（預設 22px）；
+     縮到最小仍放不下就限制行數，多的用「…」省略（.note-clamp）。opt.keep：不先還原字級（接著前面的縮字繼續）；opt.noClamp：只縮字不限行數。
+     Q.bodyRoom／Q.bodyNeed：題目區（.q-body）可用高度／內容需要的高度。
+     Q.watchFit(el, fn)：題目區高度改變（例如按 C 叫出計分板）或字型載入完成時重算；el 離開畫面後自動停止。 */
+  Q.fitNote = function (note, fits, opt) {
+    if (!note) return;
+    const min = (opt && opt.min) || 22;
+    if (!(opt && opt.keep)) { note.style.fontSize = ''; note.style.webkitLineClamp = ''; note.classList.remove('note-clamp'); }
+    if (!note.isConnected || note.offsetParent === null || fits()) return;
+    let fs = parseFloat(getComputedStyle(note).fontSize), k = 0;
+    while (!fits() && fs > min && k++ < 80) { fs = Math.max(min, fs - 1); note.style.fontSize = fs + 'px'; }
+    if (fits() || (opt && opt.noClamp)) return;
+    const lh = parseFloat(getComputedStyle(note).lineHeight) || fs * 1.4;
+    let lines = Math.max(1, Math.round(note.offsetHeight / lh));
+    note.classList.add('note-clamp');
+    k = 0;
+    do { note.style.webkitLineClamp = String(lines); } while (!fits() && --lines >= 1 && k++ < 40);
+    if (lines < 1) note.style.webkitLineClamp = '1';
+  };
+  Q.bodyRoom = (el) => { const cs = getComputedStyle(el); return el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
+  Q.bodyNeed = (el) => {
+    const kids = [...el.children].filter((c) => c.offsetParent !== null && getComputedStyle(c).position !== 'absolute');
+    return kids.reduce((h, c) => h + c.offsetHeight, 0) + Math.max(0, kids.length - 1) * (parseFloat(getComputedStyle(el).rowGap) || 0);
+  };
+  // 題目區放不下時：區塊間距縮到 32px → 說明縮字／限制行數
+  // enough()：另外的停止條件（例如說明所在的框已經是最小高度，再縮也不會讓版面變小）
+  Q.fitBodyNote = function (el, note, enough) {
+    if (!el || !el.isConnected || !el.clientHeight) return;
+    el.style.gap = '';
+    if (!note) return;
+    note.style.fontSize = ''; note.style.webkitLineClamp = ''; note.classList.remove('note-clamp');
+    const room = Q.bodyRoom(el), fits = () => Q.bodyNeed(el) <= room || !!(enough && enough());
+    if (!fits() && parseFloat(getComputedStyle(el).rowGap) > 32) el.style.gap = '32px';
+    Q.fitNote(note, fits, { keep: true });
+  };
+  Q.watchFit = function (el, fn) {
+    if (el._fitRO) { el._fitRO.disconnect(); el._fitRO = null; }
+    let h = -1, raf = 0;
+    const run = () => { if (el.clientHeight && el.clientHeight !== h) { h = el.clientHeight; fn(); } };
+    run();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (el.isConnected) { h = -1; run(); } });
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => {
+        if (!el.isConnected) { ro.disconnect(); return; }
+        cancelAnimationFrame(raf); raf = requestAnimationFrame(run);
+      });
+      ro.observe(el); el._fitRO = ro;
+    }
+  };
+
   Q.esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   Q.pad = (n) => String(n).padStart(2, '0');
 })();

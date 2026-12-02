@@ -99,7 +99,7 @@
       el._fx = fxOf(q, ctx);
       // 猜台詞：整句台詞的前 2 個字一開始就顯示（台詞 6 個字以上才給）
       const pre = (root) => { if (q.mode !== 'all' || n < 6) return; [...root.querySelectorAll('.blank .ch')].slice(0, 2).forEach((c) => c.classList.add('pre')); };
-      if (!q.image) { el.innerHTML = text; pre(el); return; }
+      if (!q.image) { el.innerHTML = text; pre(el); Q.watchFit(el, () => Q.fitBodyNote(el, el.querySelector(':scope > .q-note'))); return; }
       // 有圖片：圖片在題目標頭與進度列之間放到最大（維持比例），毛玻璃字框疊在圖上
       const tb = ((q.regions || []).find((r) => r.kind === '文字區') || {}).box || q.answerTextBox;
       el._tb = tb; el._fitRev = false;
