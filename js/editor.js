@@ -16,6 +16,7 @@
   // 題組說明（左欄「題組」分類時顯示）
   const THEME_NOTE = { pic: '看圖回答問題' };
 
+  const DOMAINS = ['生活', '科學自然', '人文歷史', '語文', '社會財經', '品牌', '影視動漫', '音樂', '運動']; // 領域 9 類（docs/名詞定義.md）
   const TABS = [['text', '文字'], ['image', '圖片'], ['audio', '聲音'], ['video', '影片']];
   // 標籤欄位：[欄位名稱, 對應 tags.json 的分組]；不屬於任何欄位的標籤放在最後一欄「其他」
   const FIELDS = {
@@ -298,16 +299,16 @@
   // 題號 → 所屬的已出題歌曲
   ED.songOf = () => { const m = {}; ED.items.forEach((it) => (it.done || []).forEach((id) => { m[id] = it; })); return m; };
   const ROUTE = { 猜人物: 'who' }; // 和 js/core.js 的 Q.ROUTE 相同
-  const classBy = () => { const v = (store.get(K.by, {}) || {})[ED.tab]; return v && (v === '題組' || v === '答題方式' || (v === '圖片類型' && ED.tab === 'image') || (FIELDS[ED.tab] || []).some((f) => f[0] === v)) ? v : '題組'; };
+  const classBy = () => { const v = (store.get(K.by, {}) || {})[ED.tab]; return v && (v === '題組' || v === '作答方式' || v === '領域' || (v === '圖片類型' && ED.tab === 'image') || (FIELDS[ED.tab] || []).some((f) => f[0] === v)) ? v : '題組'; };
   // 左欄上方：分類方式（題組／標籤類別）與標籤搜尋
   function renderLbar() {
-    const by = classBy(), opts = ['題組', '答題方式'].concat(ED.tab === 'image' ? ['圖片類型'] : [], (FIELDS[ED.tab] || []).map((f) => f[0]));
+    const by = classBy(), opts = ['題組', '領域', '作答方式'].concat(ED.tab === 'image' ? ['圖片類型'] : [], (FIELDS[ED.tab] || []).map((f) => f[0]));
     const bar = $('#lbar'), cfN = cfEntries(ED.tab).filter((e) => !e.chosen).length, had = bar.dataset.tab === ED.tab && bar.dataset.by === by && bar.dataset.cf === (ED.cfOnly ? '1' : '0') + cfN;
     if (had) return;
     bar.dataset.tab = ED.tab; bar.dataset.by = by; bar.dataset.cf = (ED.cfOnly ? '1' : '0') + cfN;
-    bar.innerHTML = `<div class="choice" data-choice="classby">${opts.map((o) => `<button type="button" class="${o === by ? 'on' : ''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+    bar.innerHTML = `<div class="choice" data-choice="classby">${opts.map((o) => `<button type="button" class="${o === by ? 'on' : ''}" data-v="${esc(o)}">${esc(o === '題組' ? '題庫檔' : o)}</button>`).join('')}</div>
       <div class="cfbar"><button type="button" id="cf-only" class="${ED.cfOnly ? 'on' : ''}">${ED.cfOnly ? '✓ ' : ''}只看待確認（${cfN}）</button></div>
-      ${ED.cfOnly || by === '題組' || by === '答題方式' || by === '圖片類型' ? '' : `<input id="tagq" placeholder="搜尋標籤，例如 #周" value="${esc(ED.tagQ || '')}">`}`;
+      ${ED.cfOnly || by === '題組' || by === '作答方式' || by === '領域' || by === '圖片類型' ? '' : `<input id="tagq" placeholder="搜尋標籤，例如 #周" value="${esc(ED.tagQ || '')}">`}`;
     $('#cf-only', bar).onclick = () => { ED.cfOnly = !ED.cfOnly; renderList(); };
     ED.bindChoice(bar, 'classby', (v) => { const m = store.get(K.by, {}) || {}; m[ED.tab] = v; store.set(K.by, m); ED.tagQ = ''; ED._opening = true; renderList(); ED._opening = false; const cb = $('#list .item.on'); if (cb) cb.scrollIntoView({ block: 'center' }); });
     const qi = $('#tagq', bar); if (qi) qi.addEventListener('input', () => { ED.tagQ = qi.value; renderList(); });
@@ -366,19 +367,24 @@
       return sec('repair', '🛠 需要修圖', rs.length, body, 'rp', false, rs.some((e) => e.it && e.it === ED.cur), '張');
     };
     if (ED.cfOnly) { secs.confirm = true; $('#list').innerHTML = cfSec(); store.set(K.sec, secs); return; }
-    if (by === '答題方式') { // 答題方式：依題型分區（素材卡依開啟的提問方式，猜台詞＝填空；歌曲依它的題目），同一項可能出現在多區
-      const TYPE_N = [['choice', '選擇題'], ['open', '問答題（搶答）'], ['truefalse', '是非題'], ['fill', '填空題']];
-      const pool = list.filter((x) => (x.src === 'bank' ? !songOf[x.id] : x.done)), by_t = {};
-      const typesOf = (it) => {
-        if (it.done) return [...new Set(it.done.map((id) => ((ED.items.find((x) => x.id === id) || {}).raw || {}).type).filter(Boolean))];
-        if (it.element) { const st = ED.stateOf(it); return [...new Set(ED.openAsks(it, st).map((a) => (a === '猜台詞' ? 'fill' : 'open')))]; }
-        return [(ED.stateOf(it).type || (it.raw || {}).type || '')];
+    // 作答方式（名詞定義 2026-12-02）：只有兩種——選擇＝所有人一起答；問答＝搶答（填空也算問答）。圖卡依開啟的提問方式，歌曲依它的題目
+    if (by === '作答方式' || by === '領域') {
+      const pool = list.filter((x) => (x.src === 'bank' ? !songOf[x.id] : x.done)), grp = {};
+      const qOf = (it) => (it.done ? it.done.map((id) => (ED.items.find((x) => x.id === id) || {}).raw || {}) : [it.raw || {}]);
+      const keysOf = (it) => {
+        if (by === '領域') return [...new Set(qOf(it).map((q) => q.domain || ''))];
+        const t = (x) => (x === 'choice' ? 'choice' : x === 'open' || x === 'fill' ? 'open' : x || '');
+        if (it.element && !it.done) { const st = ED.stateOf(it); return ED.openAsks(it, st).length ? ['open'] : []; }
+        if (it.done) return [...new Set(qOf(it).map((q) => t(q.type)))];
+        return [t(ED.stateOf(it).type || (it.raw || {}).type)];
       };
-      pool.forEach((it) => typesOf(it).forEach((t) => (by_t[t] = by_t[t] || []).push(it)));
-      const known = TYPE_N.map((x) => x[0]), others = Object.keys(by_t).filter((t) => !known.includes(t));
-      $('#list').innerHTML = cfSec() + repSec() + `<p class="tip lsum">答題方式：${pool.length} 項（素材卡開了幾種提問就會出現在幾區）</p>` +
-        TYPE_N.filter(([t]) => by_t[t]).map(([t, nm]) => sec(ED.tab + ':type:' + t, nm, by_t[t].length, () => by_t[t].map((it) => row(it)).join(''), '', false, curIn(by_t[t]))).join('') +
-        others.map((t) => sec(ED.tab + ':type:' + t, t ? `其他（${t}）` : '⚠ 沒有答題方式', by_t[t].length, () => by_t[t].map((it) => row(it)).join(''), 'new', false, curIn(by_t[t]))).join('') +
+      pool.forEach((it) => keysOf(it).forEach((k) => (grp[k] = grp[k] || []).push(it)));
+      const ORDER = by === '領域' ? DOMAINS.map((d) => [d, d]) : [['choice', '選擇（所有人一起答）'], ['open', '問答（搶答）']];
+      const known = ORDER.map((x) => x[0]), others = Object.keys(grp).filter((k) => !known.includes(k));
+      const otherName = (k) => (!k ? `⚠ 沒有${by}` : by === '作答方式' ? (k === 'truefalse' ? '是非（已停用）' : `其他（${k}）`) : `${k}（不在 9 類）`);
+      $('#list').innerHTML = cfSec() + repSec() + `<p class="tip lsum">${by}：${pool.length} 項${by === '作答方式' ? '（填空算問答）' : ''}</p>` +
+        ORDER.filter(([k]) => grp[k]).map(([k, nm]) => sec(ED.tab + ':' + by + ':' + k, nm, grp[k].length, () => grp[k].map((it) => row(it)).join(''), '', false, curIn(grp[k]))).join('') +
+        others.map((k) => sec(ED.tab + ':' + by + ':' + k, otherName(k), grp[k].length, () => grp[k].map((it) => row(it)).join(''), 'new', false, curIn(grp[k]))).join('') +
         (pool.length ? '' : '<p class="empty">這個分頁沒有題目</p>');
       store.set(K.sec, secs); return;
     }
@@ -395,7 +401,7 @@
         return sec(id, name, arr.length, () => arr.map((it) => row(it, false, asksTag(it))).join('') || '<p class="empty">沒有圖片</p>', cls, true, curIn(arr), '張');
       };
       const none = pool.filter((it) => !IMG_TYPES.includes(ED.stateOf(it).imgType));
-      $('#list').innerHTML = cfSec() + repSec() + `<p class="tip lsum">圖片類型：${pool.length} 張${other ? `（另有 ${other} 題舊格式圖片題不在這裡，請用「題組」查看）` : ''}</p>` +
+      $('#list').innerHTML = cfSec() + repSec() + `<p class="tip lsum">圖片類型：${pool.length} 張${other ? `（另有 ${other} 題舊格式圖片題不在這裡，請用「題庫檔」查看）` : ''}</p>` +
         IMG_TYPES.map((t) => part(t, pool.filter((it) => ED.stateOf(it).imgType === t), '')).join('') +
         (none.length ? part('⚠ 沒有圖片類型', none, 'new') : '');
       store.set(K.sec, secs); return;
@@ -1031,7 +1037,7 @@
           <div class="meta">${esc((ED.themes[it.key] || {}).name || '')}・${esc(st.play || q.play || '')}・${esc(q.domain || '')}${q.title ? `・${esc(q.title)}` : ''}</div>
           ${mix ? '<div id="mx" class="mx"></div>' : ''}
           <label class="col"><b>題目${mix ? '（錯詞寫成［錯詞|正確詞|出處］）' : ''}</b>${canQ ? `<textarea id="t-q" rows="3">${esc(st.question)}</textarea>` : `<div class="q">${esc(textOf(q.question))}</div>`}</label>
-          ${q.type === 'fill' ? '<p class="tip">填空題用 {大括號} 標出空格。</p>' : ''}
+          ${q.type === 'fill' ? '<p class="tip">填空用 {大括號} 標出空格。</p>' : ''}
           ${canA ? (typeof it.orig.answer === 'boolean'
             ? `<div class="fld"><b>答案</b>${ED.choiceHTML('t-tf', [['true', '對'], ['false', '錯']], String(st.answer))}</div>`
             : `<label class="col"><b>答案</b><input id="t-a" value="${esc(st.answer)}"></label>`) : ''}
