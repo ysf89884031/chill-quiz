@@ -575,7 +575,7 @@
       // 特效範圍：{特效: {對象: [左, 上, 寬, 高]}}，空的特效不寫，全空＝不輸出（原本有就變成 null＝刪除）
       if (k === 'fxBoxes') {
         const r = {};
-        Object.keys(v).sort().forEach((f) => { const t = {}; Object.keys(v[f] || {}).sort().forEach((n) => { const b = v[f][n]; if (Array.isArray(b) && b.length === 4) t[n] = b.map((x) => Math.round(+x)); }); if (Object.keys(t).length) r[f] = t; });
+        Object.keys(v).sort().filter((f) => Object.values(SHOWS).includes(f)).forEach((f) => { const t = {}; Object.keys(v[f] || {}).sort().forEach((n) => { const b = v[f][n]; if (Array.isArray(b) && b.length === 4) t[n] = b.map((x) => Math.round(+x)); }); if (Object.keys(t).length) r[f] = t; });
         if (Object.keys(r).length) o[k] = r; return;
       }
       if (k === 'tips') { const t = {}; Object.keys(v).forEach((a) => { if (v[a]) t[a] = v[a]; }); if (Object.keys(t).length) o[k] = t; return; }
@@ -1022,7 +1022,7 @@
   const FX = { mosaic: '馬賽克', rotate: '轉向', 'mosaic-rotate': '馬賽克＋轉向', silhouette: '剪影', zoom: '拉遠', pan: '平移', swap: '不動' };
   ED.view = 'edit';
   // 圖片題規格（和 js/core.js 的 Q.ASKS、Q.SHOWS 相同）
-  const SHOWS = { 馬賽克: 'mosaic', 滑動: 'pan', 遮罩: 'tiles', 放大拉遠: 'zoom', 轉向: 'rotate', 剪影: 'silhouette' };
+  const SHOWS = { 馬賽克: 'mosaic', 滑動: 'pan', 遮罩: 'tiles', 放大拉遠: 'zoom', 轉向: 'rotate' }; // 剪影已取消（2026-12-02 老大）
   const ASKS = {
     猜人物: { suffix: 'person1', def: ['放大拉遠', '馬賽克', '遮罩'], has: (q) => (q.people || []).length },
     猜作品: { suffix: 'work', def: ['滑動', '馬賽克'], has: (q) => q.work && !q.hideWork },
@@ -1032,7 +1032,7 @@
     猜物品: { suffix: 'item', def: ['放大拉遠'], has: (q) => q.item },
     猜地點: { suffix: 'place', def: ['滑動', '馬賽克'], has: (q) => q.place },
   };
-  const SHOW_TIP = { 馬賽克: '格子模糊→清楚', 滑動: '鏡頭在範圍內移動', 遮罩: '色塊逐步掀開', 放大拉遠: '從範圍放大→拉遠', 轉向: '顛倒→轉正', 剪影: '只看輪廓（需要去背圖）' };
+  const SHOW_TIP = { 馬賽克: '格子模糊→清楚', 滑動: '鏡頭在範圍內移動', 遮罩: '色塊逐步掀開', 放大拉遠: '從範圍放大→拉遠', 轉向: '顛倒→轉正' };
   // 自訂提問方式（素材卡的 asksCustom）：展示方式沒寫時預設馬賽克＋遮罩、難度預設 2（levels[name]）；題號「素材卡-c1」起（和 js/core.js、tools/build.py 相同）
   const CUSTOM_DEF = ['馬賽克', '遮罩'];
   const customOf = (st) => (Array.isArray(st.asksCustom) ? st.asksCustom : []);
@@ -1041,7 +1041,7 @@
   const hasData = (it, st, a) => (ASKS[a] ? !!ASKS[a].has(Object.assign({}, it.raw, st)) : customOf(st).some((c) => c.name === a && String(c.answer || '').trim() && String(c.ask || '').trim()));
   // 展示方式：shows 有寫照寫；內建提問沒資料又沒寫＝關閉；其他用預設
   const showsOf = (st, ask, it) => {
-    if (st.shows && Array.isArray(st.shows[ask])) return st.shows[ask];
+    if (st.shows && Array.isArray(st.shows[ask])) return st.shows[ask].filter((x) => x in SHOWS); // 舊草稿的剪影等已取消的展示方式不算
     if (ASKS[ask] && it && !hasData(it, st, ask)) return [];
     return askDef(st, ask).def;
   };
