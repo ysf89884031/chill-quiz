@@ -769,7 +769,25 @@ def check_rounds(banks):
             bad = [i for i in ids if i in qmap0 and ROUND_TYPES[rt] and qmap0[i].get('type') not in ROUND_TYPES[rt]]
             if bad:
                 warnings.append(f'{where}：關卡是{"選擇" if rt == "choice" else "問答"}，但 {"、".join(bad[:5])} 的作答方式不同')
-        if not is_demo and 'pick' not in r and rt != 'mixed' and len(ids) != 10:
+        if r.get('series'):
+            if len(ids) != 10:
+                errors.append(f'{where}：系列關卡要剛好 10 題（目前 {len(ids)} 題）')
+            qmap1 = {q['id']: q for v in banks.values() for q in v}
+            for oid, ov in (r.get('override') or {}).items():
+                if oid not in ids:
+                    errors.append(f'{where}：override 的 {oid} 不在這一關的題目裡')
+                    continue
+                if not isinstance(ov, dict):
+                    errors.append(f'{where}：override 的 {oid} 格式要是物件')
+                    continue
+                base = (ov.get('base') or {}).get('answer')
+                if base is None:
+                    warnings.append(f'{where}：override 的 {oid} 沒有記 base.answer（原題更新時無法提醒）')
+                elif oid in qmap1 and qmap1[oid].get('answer') != base:
+                    warnings.append(f'{where}：{oid} 原題答案已更新，請檢查系列問法')
+        elif r.get('override'):
+            errors.append(f'{where}：只有系列關卡（series: true）可以寫 override')
+        if not is_demo and 'pick' not in r and rt != 'mixed' and not r.get('series') and len(ids) != 10:
             warnings.append(f'{where}：一關應為 10 題，目前 {len(ids)} 題')
         if len(ids) != len(set(ids)):
             errors.append(f'{where}：有重複的題號')

@@ -1,5 +1,9 @@
 # 修改紀錄
 
+## 2026-12-02（總監）系列關卡改用 rounds 記錄
+- build.py：series 關卡剛好 10 題、override 題號要在 ids 內、只有系列關卡能寫 override、原題答案與 base.answer 不同時提醒。
+- docs/系列關卡模板.md 資料格式改為 rounds.json ids＋series＋override（工具人方案）。
+
 ## 2026-12-02（總監）系列關卡可沿用既有題目
 - docs/系列關卡模板.md：與既有題目重疊時直接沿用、調整問法與排版，系列題記 from；build.py 題組檢查把 from 視為同一題，避免同題組重複。
 
