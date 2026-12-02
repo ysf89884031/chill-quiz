@@ -12,7 +12,8 @@
    - answer(q, ctx)               主持人畫面的答案文字
    - options(q, ctx)              主持人畫面的選項清單
    - describe(q, ctx, n)          主持人畫面的步驟說明
-   - leave(el) / replay(el, q)    停止或重播影音（可省略） */
+   - leave(el) / replay(el, q)    停止或重播影音（可省略）
+   揭曉影片 "reveal": {"video", "start", "end"}：公布時先亮正確選項，約 1 秒後影片放大播放（js/media.js Q.rvPlay） */
 (function () {
   const Q = window.QUIZ;
   const L = 'ABCDEF';
@@ -102,6 +103,7 @@
           <div class="opts ${cols}">${optHTML('')}</div>
           ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}`;
       }
+      Q.rvMount(el, q);   // 揭曉影片（reveal）：公布後放大播放
       Q.watchFit(el, () => fitChoice(el));
     },
     step(el, q, ctx, n, prev) {
@@ -121,6 +123,8 @@
       // 圖片選項：公布時每張圖下方才出現名稱（題目時只看圖），版面變高 → 重新縮字，不壓到進度條
       if (el.dataset.tpl === 'C' && revealed !== !!el._capOn) { el._capOn = revealed; requestAnimationFrame(() => fitChoice(el)); }
       Q.figReveal(el.querySelector('.fig'), revealed);
+      if (!revealed) Q.rvStop(el);
+      else if (prev != null && prev < p.reveal) Q.rvPlay(el, q, 1000);   // 先亮正確選項，約 1 秒後放大播放揭曉影片
       if (n === prev) return null;
       if (revealed && (prev == null || prev < p.reveal)) return 'reveal';
       if (ctx.flow === 'stagger' && n > (prev || 0) && n <= opts.length) return ['option', n - 1];
@@ -137,6 +141,9 @@
       return '題目與選項已顯示，下一步公布答案';
     },
     leave(el) { Q.stopMedia(el); if (el._fitRO) { el._fitRO.disconnect(); el._fitRO = null; } },
-    replay(el) { const v = el.querySelector('.tb-media video:not([loop])'); if (v) Q.playSeg(v, v.dataset.start, v.dataset.end); }
+    replay(el, q) {
+      if (el.classList.contains('revealed') && Q.rvPlay(el, q, 0)) return;
+      const v = el.querySelector('.tb-media video:not([loop])'); if (v) Q.playSeg(v, v.dataset.start, v.dataset.end);
+    }
   };
 })();

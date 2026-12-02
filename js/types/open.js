@@ -8,7 +8,8 @@
      "effects": ["mosaic", "rotate", …] 每次出題從清單隨機挑一個（build 時決定，同一個題組固定）
      "focusBox": [左, 上, 寬, 高] 主題範圍（百分比）；舊寫法 "focus": [x, y] 放大中心
      "regions"：字幕、作品名等區域，出題時蓋住、公布時露出（見 js/figure.js）
-     "hints": 揭曉前的提示段數（zoom／mosaic，預設 2） */
+     "hints": 揭曉前的提示段數（zoom／mosaic，預設 2）
+   answer = {"video", "start", "end", "text"}：影片和題目相同 → H 公布時接著播後段；不同（或題目沒有影片）→ 公布後放大播放這支影片 */
 (function () {
   const Q = window.QUIZ;
   const esc = Q.esc;
@@ -466,6 +467,12 @@
       const t = this.template(q), p = this.plan(q, ctx), revealed = n >= p.reveal;
       const first = prev == null;
       el.classList.toggle('revealed', revealed);
+      // 答案是另一支影片（和題目不同）：公布時先顯示答案，約 1 秒後放大播放，播完回到答案畫面（js/media.js Q.rvPlay）
+      if (Q.revealVid(q)) {
+        if (first) Q.rvMount(el, q);
+        if (!revealed) Q.rvStop(el);
+        else if (!first && prev < p.reveal) Q.rvPlay(el, q, 1000);
+      }
       if (t === 'K') {
         stepK(el, n, prev);
         Q.figReveal(el.querySelector('.fig'), revealed);
@@ -539,6 +546,7 @@
     },
     leave(el) { if (el._jt) { el._jt(); el._jt = null; } const f = el.querySelector('.fig'); if (f) Q.figStop(f); Q.stopMedia(el); if (el._audio) { try { el._audio.pause(); } catch (e) {} } },
     replay(el, q) {
+      if (el.classList.contains('revealed') && Q.rvPlay(el, q, 0)) return;
       const t = this.template(q);
       if (t === 'G') playAudio(el, q);
       if (t === 'D' && el._audio && el.classList.contains('revealed')) { const ad = Q.blk(q.answer); Q.playSeg(el._audio, ad.start, ad.end); }

@@ -411,7 +411,7 @@
     const key = e.key.toLowerCase();
     if (key === 'q') return ask('menu');
     const matR = S && (S.screen === 'material' || (S.q && S.q.set && !S.q.set.bgm));
-    const k = { z: 'undo', s: 'scores', c: 'scorebar', m: 'sound', t: 'timer', r: matR ? 'matReplay' : 'timerRestart', b: 'blackout', '.': 'blackout', i: 'tip', l: 'replay', g: 'bgmToggle', k: 'bgmLevel' }[key];
+    const k = { z: 'undo', s: 'scores', c: 'scorebar', m: 'sound', t: 'timerPause', r: matR ? 'matReplay' : 'timerRestart', b: 'blackout', '.': 'blackout', i: 'tip', l: 'replay', g: 'bgmToggle', k: 'bgmLevel' }[key];
     if (k) send(k);
   });
 })();

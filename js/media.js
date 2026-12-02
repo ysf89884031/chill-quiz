@@ -34,7 +34,7 @@
   };
   // 一題用到的所有媒體檔
   Q.qMedia = (q) => {
-    const list = [].concat(Q.blkMedia(q.question), Q.blkMedia(q.answer), q.image ? [q.image] : [], q.material ? Q.blkMedia(q.material) : []);
+    const list = [].concat(Q.blkMedia(q.question), Q.blkMedia(q.answer), q.image ? [q.image] : [], q.material ? Q.blkMedia(q.material) : [], q.reveal ? Q.blkMedia(q.reveal) : []);
     (q.wrong || []).forEach((w) => list.push(...Q.blkMedia(w)));
     return list;
   };
@@ -97,10 +97,55 @@
   };
   Q.audioFor = (src) => { const a = new Audio(Q.url(src)); a.preload = 'auto'; players.add(a); watch(a); return a; };
   Q.stopMedia = (root) => {
+    (root || document).querySelectorAll('.rv').forEach((o) => { clearTimeout(o._t); o._seq = (o._seq || 0) + 1; o.classList.remove('on'); if (o.parentNode) o.parentNode.classList.remove('rv-playing'); });
     players.forEach((m) => { if (!root || !m.isConnected || root.contains(m)) { try { m.pause(); } catch (e) {} } });
     players.forEach((m) => { if (!m.isConnected) players.delete(m); });
     if (root) root.querySelectorAll('video').forEach((v) => { try { v.pause(); } catch (e) {} });
   };
+
+  /* ---------- 公布答案時放大播放另一支影片（2026-12-02 老大選：公布後自動放大播） ----------
+     問答題：answer = {"video", "start", "end", "text"} 且影片和題目不同（或題目沒有影片）
+     選擇題／是非題：題目欄位 "reveal": {"video", "start", "end"}
+     公布時先顯示答案，約 1 秒後影片放大播放，播完自動收起回到答案畫面；L 鍵／手機 🎵 卡重播、■ 停止 */
+  Q.revealVid = (q) => {
+    if (q.reveal) { const r = Q.blk(q.reveal); return r.video ? r : null; }
+    if (q.type !== 'open') return null;
+    const a = Q.blk(q.answer), b = Q.blk(q.question);
+    return a.video && a.video !== b.video ? a : null;
+  };
+  const rvEl = (el, r) => {
+    let o = el.querySelector(':scope > .rv');
+    if (!o) {
+      el.classList.add('has-rv');
+      el.insertAdjacentHTML('beforeend', `<div class="rv" aria-hidden="true"><div class="rv-box"><video src="${esc(Q.url(r.video))}" playsinline preload="auto"></video></div></div>`);
+      o = el.querySelector(':scope > .rv');
+      const v = o.querySelector('video'), seek = () => { try { v.currentTime = +r.start || 0; } catch (e) {} };
+      if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true });
+    }
+    return o;
+  };
+  // 畫面建立時先放好（影片先載入、停在開頭），公布時才放大
+  Q.rvMount = (el, q) => { const r = Q.revealVid(q); if (r && el) rvEl(el, r); };
+  // delay 毫秒後放大播放；播完收起
+  Q.rvPlay = (el, q, delay) => {
+    const r = Q.revealVid(q); if (!r || !el) return false;
+    const o = rvEl(el, r), v = o.querySelector('video');
+    clearTimeout(o._t);
+    el.querySelectorAll('video').forEach((x) => { if (x !== v && !x.loop) { try { x.pause(); } catch (e) {} } });
+    const go = () => {
+      o.classList.add('on'); el.classList.add('rv-playing');
+      Q.playSeg(v, r.start, r.end, () => { if (o._seq === seq) { o.classList.remove('on'); el.classList.remove('rv-playing'); } });
+    };
+    const seq = o._seq = (o._seq || 0) + 1;
+    if (delay) o._t = setTimeout(go, delay); else go();
+    return true;
+  };
+  Q.rvStop = (el) => {
+    const o = el && el.querySelector(':scope > .rv'); if (!o) return;
+    clearTimeout(o._t); o._seq = (o._seq || 0) + 1; o.classList.remove('on'); el.classList.remove('rv-playing');
+    const v = o.querySelector('video'); try { v.pause(); } catch (e) {}
+  };
+  Q.rvOn = (el) => !!(el && el.querySelector(':scope > .rv.on'));
 
   // 依題號產生固定的亂數種子（投影與主持人畫面一致）
   Q.hash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };

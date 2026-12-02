@@ -901,7 +901,7 @@
       case 'q': {
         const q = curQ(), p = planFor(q), e = eff().countdown;
         if (G.step < p.reveal) {
-          if (G.step + 1 === p.reveal && T.running && e.enabled && e.lockReveal) { flash('倒數中，按 T 可提前結束倒數'); Q.sound.play('error'); return; }
+          if (G.step + 1 === p.reveal && T.running && e.enabled && e.lockReveal) { flash('倒數中，按 T 暫停倒數後就能公布答案'); Q.sound.play('error'); return; }
           const prev = G.step; G.step++; return applyStep(prev);
         }
         if (PREVIEW) return;
@@ -1131,10 +1131,11 @@
     el.classList.toggle('paused', !T.running && !T.done && T.left < T.total);
     el.classList.toggle('idle', !T.running);
   }
+  // T 鍵＝倒數暫停／繼續（2026-12-02 老大：跟手機 ⚙「⏸ 暫停倒數」一致；重新倒數用 R）；倒數已結束時按 T＝再倒數一次
   function timerToggle() {
     if (G.screen !== 'q' || !T.total) return;
-    if (T.running) { T.running = false; T.left = 0; T.done = true; drawTimer(); flash('已結束倒數'); broadcast(); return; }
-    if (T.done) { timerReset(curQ(), true); return; }
+    if (T.running) { timerStop(); flash('倒數暫停｜按 T 繼續'); return; }
+    if (T.done) return timerReset(curQ(), true);
     timerStart();
   }
   function timerRestart() { if (G.screen === 'q') timerReset(curQ(), true); }
@@ -1208,7 +1209,7 @@
     renderTip();
     if (!on) return;
     let t = '→ 下一步　← 上一題　' + (isDemo() ? '示範題不計分' : '1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原') + '　C 計分板　S 排名';
-    if (G.screen === 'q') t += matReplayable() ? '　T 倒數開始/結束　R 重播素材　L 重播影音　I 提示' : '　T 倒數開始/結束　R 重新倒數　L 重播影音　I 提示';
+    if (G.screen === 'q') t += matReplayable() ? '　T 暫停／繼續倒數　R 重播素材　L 重播影音　I 提示' : '　T 暫停／繼續倒數　R 重新倒數　L 重播影音　I 提示';
     if (G.screen === 'material') t += '　L／R 重播素材';
     if (G.screen === 'setend') t = '→ 下一步　← 回上一題　Z 復原　C 計分板　S 排名';
     if (BGM.el) t += '　G 背景音樂開／關　K 大／小聲';
@@ -1284,7 +1285,7 @@
   const SCHEMA = [
     { sec: 'countdown', title: '倒數計時', fields: [
       ['enabled', 'bool', '啟用倒數'], ['seconds.1', 'num', '簡單題（秒）', 3, 600], ['seconds.2', 'num', '中等題（秒）', 3, 600], ['seconds.3', 'num', '困難題（秒）', 3, 600],
-      ['tick', 'bool', '倒數滴答音效'], ['autoReveal', 'bool', '時間到自動公布答案'], ['lockReveal', 'bool', '倒數結束前不能公布答案（按 T 可提前結束）']] },
+      ['tick', 'bool', '倒數滴答音效'], ['autoReveal', 'bool', '時間到自動公布答案'], ['lockReveal', 'bool', '倒數結束前不能公布答案（按 T 暫停倒數後可公布）']] },
     { sec: 'reveal', title: '公布答案流程', fields: [
       ['flow', 'select', '流程', [['direct', '題目和選項一起出現，按一次公布'], ['stagger', '選項逐一出現，再公布'], ['eliminate', '逐一刪去錯誤選項，再公布']]]] },
     { sec: 'scoring', title: '計分', fields: [
@@ -1437,7 +1438,7 @@
         qInfo.tipShown = [shown.length ? shown[shown.length - 1].text : '', tipOut.length ? `已刪去 ${tipOut.length} 個錯誤選項` : ''].filter(Boolean);
       }
       // 有聲音／影片的題目：手機主持人顯示播放、停止按鈕
-      const mb = [Q.blk(q.question), Q.blk(q.answer)];
+      const mb = [Q.blk(q.question), Q.blk(q.answer), Q.blk(q.reveal)];
       qInfo.media = ty.replay ? (mb.some((b) => b.audio) ? 'audio' : mb.some((b) => b.video) ? 'video' : '') : '';
       qInfo.ready = p.ready; qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
       const sb = setBlock(G.qi);
@@ -1498,12 +1499,7 @@
       if (T.running) timerStop();
       const pv = G.step; G.step = p.reveal; return applyStep(pv);
     }
-    if (cmd === 'timerPause') {
-      if (G.screen !== 'q' || !T.total) return;
-      if (T.running) return timerStop();
-      if (T.done) return timerReset(curQ(), true);
-      return timerStart();
-    }
+    if (cmd === 'timerPause') return timerToggle();
     if (cmd === 'mediaPlay') {
       const q = curQ(); if (G.screen !== 'q' || !q) return;
       const p = planFor(q); if (G.step === 0 && p.ready >= 1 && p.reveal > 1) return next();
@@ -1716,7 +1712,7 @@
       // 重新展開，並照題組歸類（猜人物→猜人物題組）放回
       Q.expandElement(el).forEach((q) => { const k = Q.ROUTE[q.play] && Q.ROUTE[q.play] !== key ? Q.ROUTE[q.play] : key; (Q.bank[k] = Q.bank[k] || []).push(Object.assign({ level: 1, status: 'on' }, q)); });
     });
-    for (const key in Q.bank) Q.bank[key].forEach((q) => { const x = d[q.id]; if (x && !q.element) put(q, x, ['regions', 'focusBox', 'answerTextBox', 'effects', 'effect', 'hints', 'level', 'question', 'answer', 'wrong', 'note', 'tip']); });
+    for (const key in Q.bank) Q.bank[key].forEach((q) => { const x = d[q.id]; if (x && !q.element) put(q, x, ['regions', 'focusBox', 'answerTextBox', 'effects', 'effect', 'hints', 'level', 'question', 'answer', 'wrong', 'note', 'tip', 'reveal']); });
   }
   function startPreview() {
     applyEditorDraft();
