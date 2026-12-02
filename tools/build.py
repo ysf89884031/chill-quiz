@@ -90,7 +90,9 @@ def check_block(where, b, label):
     for k in ('start', 'end'):
         if k in b and not isinstance(b[k], (int, float)):
             errors.append(f'{where}：{label} 的 {k} 要是秒數')
-    unknown = set(b) - set(MEDIA_KEYS) - {'text', 'start', 'end'}
+    if 'muted' in b and not isinstance(b['muted'], bool):
+        errors.append(f'{where}：{label} 的 muted 只能是 true 或 false')
+    unknown = set(b) - set(MEDIA_KEYS) - {'text', 'start', 'end', 'muted'}
     if unknown:
         errors.append(f'{where}：{label} 有不認得的欄位 {", ".join(sorted(unknown))}')
 
@@ -710,6 +712,15 @@ def check_rounds(banks):
                 errors.append(f'{where}：找不到題號 {i}')
             elif i not in on:
                 errors.append(f'{where}：題號 {i} 已停用')
+        if 'pick' in r:
+            pk = r['pick']
+            if not (isinstance(pk, int) and not isinstance(pk, bool) and pk > 0):
+                errors.append(f'{where}：pick 要是正整數（每次從題組抽幾題／幾部作品）')
+            else:
+                qmap = {q['id']: q for v in banks.values() for q in v}
+                groups = {(qmap[i].get('set') or qmap[i].get('group') or i) for i in ids if i in qmap}
+                if pk > len(groups):
+                    warnings.append(f'{where}：pick {pk} 大於可出的作品／題目數 {len(groups)}')
 
 
 def build_version(themes, banks):
