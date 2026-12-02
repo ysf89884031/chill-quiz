@@ -1,5 +1,8 @@
 # 修改紀錄
 
+## 2026-12-02　K 歌之王：〈A Whole New World〉改成 2019 真人版歌手
+- ksong-347、348 與 songs.json：答案改 Mena Massoud & Naomi Scott，年代改 #2010年代（全面查核 🔴，老大選方案 A）。電梯體重計重寫題老大不採用。
+
 ## 2026-12-02　規則：修圖全部改用 Gemini
 - Gemini 網頁版測試（pic-042 馬雷補背景、pic-013 DoReMi 重繪）效果好，老大決定修復、重繪、補背景全部改用 Gemini，GPT 與 Canva 停用；測試結果存 inbox/待修復/Gemini測試/。
 
