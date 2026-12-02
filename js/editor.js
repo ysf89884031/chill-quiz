@@ -281,8 +281,8 @@
   function renderTabs() {
     $('#tabs').innerHTML = TABS.map(([t, n]) => {
       const so = ED.songOf(), all = ED.items.filter((x) => x.tab === t && !(x.src === 'bank' && so[x.id])), nw = all.filter((x) => x.src === 'inbox' && !x.done).length, rc = ED.recent.filter((x) => x.tab === t).length;
-      const rv = all.filter((x) => ED.undecided(x) > 0).length;
-      return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${all.length}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}${rv ? `・待審 ${rv}` : ''}</em></button>`;
+      const rv = all.filter((x) => ED.undecided(x) > 0).length, cf = cfEntries(t).filter((e) => !e.chosen).length;
+      return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${all.length}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}${rv ? `・待審 ${rv}` : ''}${cf ? `・<b class="tcf">待確認 ${cf}</b>` : ''}</em></button>`;
     }).join('');
   }
   $('#tabs').addEventListener('click', (e) => {
@@ -298,7 +298,7 @@
   // 左欄上方：分類方式（題組／標籤類別）與標籤搜尋
   function renderLbar() {
     const by = classBy(), opts = ['題組'].concat(ED.tab === 'image' ? ['圖片類型'] : [], (FIELDS[ED.tab] || []).map((f) => f[0]));
-    const bar = $('#lbar'), cfN = cfEntries().filter((e) => !e.chosen).length, had = bar.dataset.tab === ED.tab && bar.dataset.by === by && bar.dataset.cf === (ED.cfOnly ? '1' : '0') + cfN;
+    const bar = $('#lbar'), cfN = cfEntries(ED.tab).filter((e) => !e.chosen).length, had = bar.dataset.tab === ED.tab && bar.dataset.by === by && bar.dataset.cf === (ED.cfOnly ? '1' : '0') + cfN;
     if (had) return;
     bar.dataset.tab = ED.tab; bar.dataset.by = by; bar.dataset.cf = (ED.cfOnly ? '1' : '0') + cfN;
     bar.innerHTML = `<div class="choice" data-choice="classby">${opts.map((o) => `<button type="button" class="${o === by ? 'on' : ''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
@@ -342,8 +342,12 @@
     const curIn = (arr) => arr.includes(ED.cur);
     // ⚠ 待確認：不論分類方式都置頂；還沒選的在前，已選的排到最後
     const cfSec = () => {
-      const es = cfEntries(), n = es.length, done = es.filter((e) => e.chosen).length;
-      if (!n) return ED.cfOnly ? '<p class="empty" style="padding-top:12px">目前沒有待確認的項目。</p>' : '';
+      const es = cfEntries(ED.tab), n = es.length, done = es.filter((e) => e.chosen).length;
+      if (!n) {
+        if (!ED.cfOnly) return '';
+        const other = TABS.filter(([t]) => t !== ED.tab).map(([t, nm]) => [nm, cfEntries(t).filter((e) => !e.chosen).length]).filter((x) => x[1]);
+        return `<p class="empty" style="padding-top:12px">這個分頁沒有待確認的項目。${other.length ? `其他分頁：${other.map((x) => `${x[0]} ${x[1]} 項`).join('、')}` : ''}</p>`;
+      }
       const tabName = (t) => (TABS.find((x) => x[0] === t) || [, ''])[1];
       const body = () => es.map((e) => {
         if (!e.c) return row(e.it, false, e.it.tab !== ED.tab ? `<small class="cftab">${esc(tabName(e.it.tab))}</small>` : '');
@@ -442,10 +446,13 @@
   };
   const cfMarked = (it) => !!pendOf(it) || cfOf(it).some((c) => !cfChosen(c));
   // 左欄「⚠ 待確認」的項目：還沒選的問題 → 標記的題目 → 已選的問題
-  function cfEntries() {
-    const qs = ED.confirms.map((c) => ({ c, it: cfTarget(c), chosen: cfChosen(c) }));
-    const marks = ED.items.filter((it) => pendOf(it)).map((it) => ({ it, chosen: '' }));
-    return qs.filter((e) => !e.chosen).concat(marks, qs.filter((e) => e.chosen));
+  // tab：只列這個分頁的（題目所在分頁；還沒匯入的項目依附的素材判斷，沒有素材算文字）；不給＝全部
+  const cfTab = (c, it) => { if (it) return it.tab; const m = c.media || {}; return m.audio ? 'audio' : m.video ? 'video' : m.image ? 'image' : 'text'; };
+  function cfEntries(tab) {
+    const qs = ED.confirms.map((c) => { const it = cfTarget(c); return { c, it, chosen: cfChosen(c), tab: cfTab(c, it) }; });
+    const marks = ED.items.filter((it) => pendOf(it)).map((it) => ({ it, chosen: '', tab: it.tab }));
+    const all = qs.filter((e) => !e.chosen).concat(marks, qs.filter((e) => e.chosen));
+    return tab ? all.filter((e) => e.tab === tab) : all;
   }
   // 中欄上方的問題卡：問題、補充、媒體、選項大按鈕（點一下選定，再點一次取消）
   const cfCardHTML = (c) => {
@@ -483,7 +490,7 @@
       const c = ED.confirms.find((x) => x.id === card.dataset.cfid); if (!c) return;
       const k = CF + c.id, v = b.dataset.cfv;
       if (cfChosen(c) === v) delete ED.draft[k]; else ED.draft[k] = { confirm: v };
-      saveDraft(); renderList();
+      saveDraft(); renderList(); renderTabs();
       const tmp = document.createElement('div'); tmp.innerHTML = cfCardHTML(c); const nu = tmp.firstElementChild;
       ['.cfmedia', '.cfsong'].forEach((s) => { const au = card.querySelector(s); if (au && nu.querySelector(s)) nu.querySelector(s).replaceWith(au); }); // 播放中的聲音不中斷
       card.replaceWith(nu); bindCfCards(nu.parentNode);
