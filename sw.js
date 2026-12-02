@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.12.02-00a950';
+const VERSION = '2026.12.02-a6c5f5';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -240,6 +240,16 @@ const ASSETS = [
   "assets/fonts/tc-900-4.woff2",
   "assets/fonts/tc-900-5.woff2",
   "assets/icon.svg",
+  "assets/img/anime/anime-059_deidara.jpg",
+  "assets/img/anime/anime-060_sasori.jpg",
+  "assets/img/anime/badges/anime-103_garrison.png",
+  "assets/img/anime/badges/anime-103_hogwarts.png",
+  "assets/img/anime/badges/anime-103_konoha.png",
+  "assets/img/anime/badges/anime-103_mp.png",
+  "assets/img/anime/badges/anime-103_strawhat.png",
+  "assets/img/anime/badges/anime-103_survey.png",
+  "assets/img/anime/badges/anime-103_training.png",
+  "assets/img/anime/m09_ssj_goku.jpg",
   "assets/img/brand/adidas-cut.webp",
   "assets/img/brand/adidas-logo.webp",
   "assets/img/brand/asus-cut.webp",
