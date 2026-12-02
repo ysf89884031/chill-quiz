@@ -145,7 +145,10 @@
       const list = Array.isArray(d) ? d : (d && d.rounds) || [];
       Q.rounds = list.filter((r) => r && r.key && Array.isArray(r.ids));
       // 示範題（開場熟悉答題方式，不計分）
-      Q.demoRound = d && d.demo && Array.isArray(d.demo.ids) ? Object.assign({ key: 'demo', name: '示範題' }, d.demo, { demo: true }) : null;
+      Q.demoRound = d && d.demo && Array.isArray(d.demo.ids) ? Object.assign({ key: 'demo', name: '示範關' }, d.demo, { demo: true }) : null;
+      // 題組（一場活動＝10 個關卡串成、共用積分）：開場讓主持人選一個；沒有 groups 時由 Q.autoGroup() 自動排一組
+      Q.groups = (d && Array.isArray(d.groups) ? d.groups : []).filter((g) => g && g.key && Array.isArray(g.rounds) && g.rounds.length);
+      Q.program = d && d.program && typeof d.program === 'object' ? d.program : null;
       return Q.rounds;
     };
     Q._roundsP = Q.ROUNDS ? Promise.resolve(use(Q.ROUNDS))
@@ -153,11 +156,13 @@
     return Q._roundsP;
   };
   Q.demoRound = null;
+  Q.groups = [];
+  Q.program = null;
   Q.findRound = (key) => (key === 'demo' && Q.demoRound) || Q.rounds.find((r) => r.key === key) || null;
   Q.bankOf = (id) => Object.keys(Q.bank).find((k) => !k.startsWith('topic:') && Q.bank[k].some((q) => q.id === id)) || null;
   // 題組可以出的題目（找得到、題型存在、沒有停用）
   Q.roundQs = (r) => (r.ids || []).map(Q.findQ).filter((q) => q && q.status !== 'off' && Q.types[q.type]);
-  /* 每次抽題上限（題組欄位 "pick": 10，猜動畫）：題目多於 pick 時隨機抽 pick 題，同一個 group（同作品／同素材卡）一場只出一題；
+  /* 每次抽題上限（關卡欄位 "pick": 10，看片猜作品）：題目多於 pick 時隨機抽 pick 題，同一個 group（同作品／同素材卡）一場只出一題；
      抽到的題目維持 rounds.json 原本的順序（由易到難）。抽好的題號由 app.js 存在比賽狀態（G.roundPicks），重新整理／續玩不變。
      沒寫 pick 的題組照舊：全部題目都出。 */
   Q.roundLimit = (r) => { const n = Math.floor(+(r && r.pick)); return n > 0 ? n : 0; };
@@ -187,6 +192,66 @@
     (r.ids || []).forEach((id) => { const k = Q.bankOf(id); if (k && Q.themes[k]) { n[k] = (n[k] || 0) + 1; if (!best || n[k] > n[best]) best = k; } });
     return best;
   };
+  /* ---------- 關卡屬性（題組排程、畫面標示共用） ----------
+     作答方式只有兩種：選擇＝所有人一起回答；問答（open、fill）＝搶答（docs/名詞定義.md）。
+     關卡欄位 type（choice｜open｜mixed；mixed＝系列關卡）、topic、slot（warmup｜main｜music）可省略，省略時由題目與舊欄位推算。 */
+  Q.ANSWER_LABEL = { choice: '所有人一起回答', open: '搶答', mixed: '所有人一起回答＋搶答' };
+  const ansOf = (q) => (q.type === 'choice' || q.type === 'truefalse' ? 'choice' : 'open');
+  // 依題目實際的題型：全選擇＝choice、全問答＝open、混合＝mixed
+  Q.roundAnswer = (r) => {
+    if (!r) return '';
+    const ts = new Set(Q.roundQs(r).map(ansOf));
+    if (ts.size === 1) return [...ts][0];
+    if (ts.size > 1) return 'mixed';
+    return r.type === 'choice' ? 'choice' : r.type === 'mixed' ? 'mixed' : /全員|所有人/.test(r.mode || '') ? 'choice' : 'open';
+  };
+  Q.roundType = (r) => (r && ['choice', 'open', 'mixed'].includes(r.type) ? r.type : Q.roundAnswer(r));
+  Q.roundModeLabel = (r) => (!r ? '' : r.demo ? '示範，不計分' : Q.ANSWER_LABEL[Q.roundAnswer(r)] || '');
+  Q.roundTopic = (r) => (r ? String(r.topic || r.family || r.key) : '');
+  Q.roundSlot = (r) => {
+    if (!r) return '';
+    if (r.demo) return 'demo';
+    if (r.slot) return r.slot;
+    if (r.music && !Q.roundQs(r).some((q) => q.set)) return 'music';   // 系列關卡（主題曲背景音樂）算主關卡
+    return /^cold/.test(r.key) && Q.roundType(r) === 'choice' ? 'warmup' : 'main';
+  };
+  // 素材組（一段素材 × 5 題，已取消）：開場自動排題組時不排；系列關卡（背景音樂）照常
+  Q.roundHasMat = (r) => Q.roundQs(r).some((q) => q.set && !((Q.setMaterial(q) || {}).bgm));
+  Q.DEFAULT_SLOTS = ['demo', 'warmup', 'main', 'main', 'main', 'main', 'main', 'main', 'music', 'music'];
+  /* 沒有 groups 時自動排一組：照 program.slots（沒有就用預設：示範→暖場→6 個主關卡→2 個音樂），
+     相鄰兩關 program.adjacentDiff（預設 topic、type）盡量不同（音樂關卡之間不比 type）、同 family 盡量不重複；試多次取違規最少的排法 */
+  Q.autoGroup = (rnd) => {
+    rnd = rnd || Math.random;
+    const prog = Q.program || {};
+    const slots = Array.isArray(prog.slots) && prog.slots.length ? prog.slots : Q.DEFAULT_SLOTS;
+    const diff = Array.isArray(prog.adjacentDiff) ? prog.adjacentDiff : ['topic', 'type'];
+    const val = { topic: Q.roundTopic, type: Q.roundType };
+    const pool = Q.rounds.filter((r) => !r.demo && Q.roundTheme(r) && Q.roundN(r) > 0 && !Q.roundHasMat(r));
+    const by = {}; pool.forEach((r) => (by[Q.roundSlot(r)] = by[Q.roundSlot(r)] || []).push(r));
+    let best = null, bestS = Infinity;
+    for (let k = 0; k < 500 && bestS > 0; k++) {
+      const used = new Set(), out = [], fams = {}; let s = 0;
+      slots.forEach((slot) => {
+        if (slot === 'demo') { if (Q.demoRound) out.push(Q.demoRound); return; }
+        const free = (list) => (list || []).filter((r) => !used.has(r.key));
+        let c = free(by[slot]);
+        if (!c.length && slot === 'warmup') c = free(by.main).filter((r) => Q.roundType(r) === 'choice');
+        if (!c.length && slot !== 'music') c = free(by.main);
+        if (!c.length) { s += 100; return; }
+        const r = c[Math.floor(rnd() * c.length)];
+        used.add(r.key); out.push(r);
+        const f = r.family || r.key; if (fams[f]) s += 0.5; fams[f] = 1;
+      });
+      for (let i = 1; i < out.length; i++) {
+        const a = out[i - 1], b = out[i]; if (a.demo || b.demo) continue;
+        diff.forEach((f) => { if (f === 'type' && Q.roundSlot(a) === 'music' && Q.roundSlot(b) === 'music') return; if (val[f] && val[f](a) === val[f](b)) s += 1; });   // 最後兩個音樂關卡都是搶答，只要求主題不同
+      }
+      if (s < bestS) { bestS = s; best = out; }
+    }
+    return { key: 'auto', name: '預設題組', desc: '依關卡排法自動組成（示範關→暖場→主關卡→音樂壓軸）', auto: true, rounds: (best || []).map((r) => r.key) };
+  };
+  // 題組裡找得到的關卡（依順序）
+  Q.groupRounds = (g) => ((g && g.rounds) || []).map(Q.findRound).filter((r) => r && (r.demo || Q.roundTheme(r)));
   // 計分規則文字：「答對 +1」「答對 +1，困難題 +2」「答錯扣 1」
   Q.scoringText = (sc) => {
     sc = sc || {}; let t;

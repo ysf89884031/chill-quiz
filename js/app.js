@@ -1,6 +1,6 @@
 /* CHILL 益智問答：投影主畫面
-   流程：title → pick（選今天的題組，背景開始預載）→ teams →（loading）→ 示範題（intro → q…）→ menu
-         →（intro → gap 過場卡 → q … → result）→ ranking */
+   流程：title → pick（選一個題組＝一場活動的 10 個關卡；選好顯示 10 關清單，背景開始預載）→ teams →（loading）
+         → 示範關（intro → q…）→ menu（這個題組的 10 關，依序）→（intro → gap 過場卡 → q … → result）→ ranking */
 (function () {
   const Q = window.QUIZ;
   const $ = (s, el) => (el || document).querySelector(s);
@@ -10,12 +10,12 @@
   const GENERIC_NAMES = ['答題特攻隊', '一題都不能錯', '搶答快手', '腦力全開', '分數收割機', '佛系答題', '神隊友', '冠軍預定', '靈感大爆發', '亂猜也會中'];
 
   /* ---------- 狀態 ---------- */
-  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, rankStep: 0, history: [], pending: {}, roundsDone: {}, roundPicks: {}, picked: [], demoDone: false, pickFrom: '', sid: Date.now().toString(36) });   // sid＝這一場（題目評價：同一場同一題改評就覆蓋）
+  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, rankStep: 0, history: [], pending: {}, roundsDone: {}, roundPicks: {}, picked: [], demoDone: false, pickFrom: '', group: '', groupName: '', groupDesc: '', groupRounds: [], auto: null, pickView: 'cards', pickSel: 0, pickPrev: null, sid: Date.now().toString(36) });   // sid＝這一場（題目評價：同一場同一題改評就覆蓋）
   let G = fresh();
   const saved = Q.load('game', null);
   let settings = Q.getSettings();
   let blackout = false, hintsOn = true, scoresFull = false, overlay = null, sbForce = false;
-  let menuMore = false;   // 選單「其他題組與主題」展開中
+  let menuMore = false;   // 選單「其他：主題隨機抽題」展開中
   let tipN = 0, tipOut = []; // 本題已用的提示次數、提示刪去的選項
   let updateReady = false, offline = { text: '檢查離線狀態中…', ok: false };
   const T = { total: 0, left: 0, running: false, done: false, last: 0, lastSec: null, raf: 0 };
@@ -31,27 +31,29 @@
   const round = () => (G.set && G.set.round) || null;   // 目前是活動題組（bank/rounds.json）時的設定
   const isDemo = () => !!(round() && round().demo);
 
-  /* ---------- 答題方式（過場卡、示範題、題目上方標示） ----------
-     一般題目看題型（type）；音樂題看玩法（play） */
-  const MUSIC_PLAYS = ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '猜主題曲', '倒放猜歌'];
+  /* ---------- 作答方式（過場卡、示範關、題目上方標示） ----------
+     作答方式只有兩種（docs/名詞定義.md）：選擇題＝所有人一起回答；問答題、填空＝搶答。
+     一般題目看題型（type）；音樂題與看片猜作品看玩法（play）。是非題已停用，說明保留。 */
+  const MUSIC_PLAYS = ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '猜主題曲', '倒放猜歌', '聽片頭曲猜作品'];
+  const PLAY_MODES = MUSIC_PLAYS.concat(['看片猜作品']);
   const MODES = {
-    choice: ['選擇題', '各組比出 A／B／C／D'],
-    open: ['問答題', '舉手搶答，先舉手的組先答，答錯換其他組'],
-    truefalse: ['是非題', '各組比出 ○（對）或 ✕（錯）'],
-    fill: ['填空題', '舉手搶答，說出空格裡的答案'],
-    猜歌名: ['猜歌名', '聽音樂，舉手搶答歌名'],
-    猜歌手: ['猜歌手', '聽音樂，舉手搶答是誰唱的'],
-    歌詞填空: ['歌詞填空', '輪流接唱，答錯其他組可搶'],
-    空耳猜歌: ['空耳猜歌', '看空耳歌詞，舉手搶答原本是哪一首歌'],
-    猜主題曲: ['猜主題曲', '聽音樂，舉手搶答是哪部作品的主題曲'],
-    倒放猜歌: ['倒放猜歌', '歌倒著放，舉手搶答歌名']
+    choice: ['選擇題', '所有人一起回答'],
+    open: ['問答題', '搶答'],
+    truefalse: ['是非題', '所有人一起回答，比出 ○（對）或 ✕（錯）'],
+    fill: ['填空題', '搶答'],
+    猜歌名: ['猜歌名', '聽音樂，搶答歌名'],
+    猜歌手: ['猜歌手', '聽音樂，搶答是誰唱的'],
+    歌詞填空: ['歌詞填空', '搶答，說出空格裡的歌詞'],
+    空耳猜歌: ['空耳猜歌', '看空耳歌詞，搶答原本是哪一首歌'],
+    猜主題曲: ['猜主題曲', '聽音樂，搶答是哪部作品的主題曲'],
+    倒放猜歌: ['倒放猜歌', '歌倒著放，搶答歌名'],
+    看片猜作品: ['看片猜作品', '看片段，搶答作品名稱'],
+    聽片頭曲猜作品: ['聽片頭曲猜作品', '聽片頭曲，搶答作品名稱']
   };
-  const modeKey = (q) => (!q ? '' : MUSIC_PLAYS.includes(q.play) ? q.play : q.type);
+  const modeKey = (q) => (!q ? '' : PLAY_MODES.includes(q.play) ? q.play : q.type);
   function modeInfo(q, r) {
     const k = modeKey(q);
     let [name, how] = MODES[k] || [k, ''];
-    if (r && /全員/.test(r.mode || '') && (k === 'open' || k === 'fill')) how = '各組寫下答案，主持人喊「亮」一起公布';
-    if (r && /搶答/.test(r.mode || '') && k === 'choice') how = '舉手搶答，說出選項';
     if (r && r.demo) { if (k === 'open') name = '搶答'; else if (MUSIC_PLAYS.includes(k) && k !== '歌詞填空') name = '聽歌搶答'; }
     return { key: k, name, how };
   }
@@ -66,7 +68,7 @@
   }
   function gapInfo(i) {
     const ids = G.set.ids, sb = setBlock(i);
-    if (sb && sb.bgm) return { key: 'set', set: true, bgm: true, name: '系列專題', how: `先聽主題曲猜作品，接下來 ${sb.n} 題都跟這部作品有關，每題依難度給分`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 曲名不先公布（第 1 題要猜）
+    if (sb && sb.bgm) return { key: 'set', set: true, bgm: true, name: '系列關卡', how: `先聽主題曲猜作品，接下來 ${sb.n} 題都跟這部作品有關；選擇題所有人一起回答、問答題搶答`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 曲名不先公布（第 1 題要猜）
     if (sb) return { key: 'set', set: true, name: '素材題組', how: `先看素材，${sb.n} 題都跟它有關，每題依難度給分`, n: sb.n, from: i + 1, label: sb.label, caption: sb.mat.caption || '' };
     const k = modeKey(Q.findQ(ids[i]));
     let n = 0; while (i + n < ids.length && !setKey(Q.findQ(ids[i + n])) && modeKey(Q.findQ(ids[i + n])) === k) n++;
@@ -271,14 +273,64 @@
   // 測試用：目前背景音樂的狀態
   Q.bgmState = () => (BGM.el ? { key: BGM.key, phase: BGM.phase, on: BGM.on, loud: bgmLoud(), ducked: BGM.ducked, paused: BGM.el.paused, loop: BGM.el.loop, volume: BGM.el.volume, currentTime: BGM.el.currentTime, src: BGM.el.src } : null);
 
-  /* ---------- 今天的題組（選題組畫面、選單） ---------- */
+  /* ---------- 題組（一場活動＝10 個關卡，開場選一個；選單只列這 10 關） ---------- */
   const playable = () => Q.rounds.filter((r) => Q.roundTheme(r));
-  // 依選擇順序，音樂題組永遠排最後
-  function pickedOrder() {
-    const ok = G.picked.map(Q.findRound).filter((r) => r && !r.demo && Q.roundTheme(r));
-    return ok.filter((r) => !r.music).concat(ok.filter((r) => r.music));
+  // 可以選的題組：bank/rounds.json 的 groups；還沒有 groups 時自動排一組「預設題組」（存在比賽狀態，重新整理不變）
+  function groupList() {
+    if (Q.groups && Q.groups.length) return Q.groups;
+    if (!G.auto && playable().length) { G.auto = Q.autoGroup(); persist(); }
+    return G.auto ? [G.auto] : [];
   }
+  // 這一場選定的關卡（依順序，含示範關）
+  const groupRoundObjs = () => (G.groupRounds || []).map(Q.findRound).filter((r) => r && (r.demo || Q.roundTheme(r)));
+  const roundDone = (r) => (r.demo ? !!G.demoDone : !!G.roundsDone[r.key]);
+  // 下一個還沒玩的關卡（選單按 → 直接開始）
+  const nextRoundObj = () => groupRoundObjs().find((r) => !roundDone(r)) || null;
+  // 預載、手機清單用：示範關以外的關卡
+  function pickedOrder() { return groupRoundObjs().filter((r) => !r.demo); }
   function savePicks() { Q.save('picked', G.picked); }
+  // 打開第 i 個題組：顯示 10 關清單，背景開始預載
+  function openGroup(i) {
+    const list = groupList(), g = list[i]; if (!g) return;
+    G.pickSel = i; G.pickView = 'detail';
+    G.group = g.key; G.groupName = g.name || ''; G.groupDesc = g.desc || '';
+    G.groupRounds = Q.groupRounds(g).map((r) => r.key);
+    Q.sound.play('option', i);
+    preloadPicked();
+    show('pick');
+  }
+  function pickBack() {
+    if (G.pickView === 'detail') { G.pickView = 'cards'; Q.sound.play('minus'); return show('pick'); }
+    if (G.pickFrom === 'menu') {   // 從選單來換題組：取消就還原
+      if (G.pickPrev) Object.assign(G, G.pickPrev);
+      G.pickPrev = null; G.pickFrom = ''; return show('menu');
+    }
+  }
+  function pickEdit() {
+    G.pickPrev = { group: G.group, groupName: G.groupName, groupDesc: G.groupDesc, groupRounds: (G.groupRounds || []).slice(), pickSel: G.pickSel };
+    G.pickFrom = 'menu'; G.pickView = 'cards'; show('pick');
+  }
+  function pickMove(d) {
+    const n = groupList().length; if (!n) return;
+    G.pickSel = Math.max(0, Math.min(n - 1, (G.pickSel || 0) + d));
+    screenEl.querySelectorAll('[data-group]').forEach((c, i) => { c.classList.toggle('on', i === G.pickSel); c.setAttribute('aria-pressed', i === G.pickSel); });
+    Q.sound.play('option', G.pickSel); persist(); broadcast();
+  }
+  // 選題組畫面的鍵盤：方向鍵移動、數字直接選、Enter／→ 確定；10 關清單裡 ←／Esc 回到題組卡
+  function pickKey(e) {
+    const k = e.key, n = groupList().length;
+    const d = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
+    if (d) { e.preventDefault(); if (+d[1] <= n) openGroup(+d[1] - 1); return true; }
+    if (G.pickView === 'detail') {
+      if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Escape', 'Backspace'].includes(k)) { e.preventDefault(); pickBack(); return true; }
+      return false;   // → ／ Enter 交給 next()
+    }
+    const cols = Math.min(n, 5), mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[k];
+    if (mv != null) { e.preventDefault(); pickMove(mv); return true; }
+    if (k === 'Escape' && G.pickFrom === 'menu') { e.preventDefault(); pickBack(); return true; }
+    return false;
+  }
+  /* 舊的多選題組（已不顯示，程式保留） */
   function togglePick(key) {
     const r = Q.findRound(key); if (!r || r.demo) return;
     const i = G.picked.indexOf(key);
@@ -456,28 +508,50 @@
 
     pick() {
       applyTheme(null);
-      const rs = playable(), order = pickedOrder().map((r) => r.key);
-      const card = (r) => {
-        const t = Q.themes[Q.roundTheme(r)], k = order.indexOf(r.key);
-        return `<button type="button" class="round-card pick-card${k >= 0 ? ' on' : ''}" data-pick="${esc(r.key)}" style="--c:${t.colors.glow}" aria-pressed="${k >= 0}">
-          <span class="pk-no">${k >= 0 ? k + 1 : '＋'}</span>
-          <span class="rc-name">${esc(r.name)}</span><span class="rc-desc" title="${esc(r.desc || '')}">${esc(r.desc || '')}</span>
-          <span class="rc-meta"><span class="rc-mode">${esc(r.mode || '')}</span><span>${Q.roundN(r)} 題</span></span>
-        </button>`; };
-      const main = rs.filter((r) => !r.music), music = rs.filter((r) => r.music);
-      const back = G.pickFrom === 'menu';
+      const list = groupList(), n = list.length, back = G.pickFrom === 'menu';
+      const color = (i) => TEAM_COLORS[i % TEAM_COLORS.length];
+      if (G.pickView === 'detail' && G.groupRounds && G.groupRounds.length) {
+        const rs = groupRoundObjs(), auto = G.group === 'auto';
+        screenEl.innerHTML = `
+          <div class="pick grp-detail" style="--c:${color(G.pickSel || 0)}">
+            <header class="ps-head left">${n > 1 && G.groupName !== `題組 ${(G.pickSel || 0) + 1}` ? `<p class="intro-kicker">題組 ${(G.pickSel || 0) + 1}</p>` : ''}<h1>${esc(G.groupName || '題組')}</h1>${G.groupDesc ? `<p>${esc(G.groupDesc)}</p>` : ''}</header>
+            <ol class="gd-list">${rs.map((r, i) => `
+              <li class="gd-row${r.demo ? ' demo' : ''}${r.music ? ' music' : ''}">
+                <span class="gd-no">第 ${i + 1} 關</span>
+                <span class="gd-name">${esc(r.name)}</span>
+                <span class="gd-mode${r.demo ? ' free' : ''}">${esc(Q.roundModeLabel(r))}</span>
+                <span class="gd-n">${Q.roundN(r)} 題</span>
+                <span class="gd-music">${r.music ? '🎵' : ''}</span>
+              </li>`).join('')}
+            </ol>
+            <div class="pick-actions">
+              <button type="button" class="btn ghost" data-act="pickback">← ${n > 1 ? '換一個題組' : '回到題組'}</button>
+              ${auto ? '<button type="button" class="btn ghost" data-act="pickshuffle">🎲 重新排一組</button>' : ''}
+              <span class="pick-count">共 <b>${rs.length}</b> 關｜${rs.reduce((t, r) => t + Q.roundN(r), 0)} 題</span>
+              <button type="button" class="btn primary" data-act="pickdone">${back ? '確定，回到選單' : '開始 →'}</button>
+            </div>
+          </div>`;
+        return;
+      }
+      G.pickView = 'cards';
+      const sel = Math.max(0, Math.min(n - 1, G.pickSel || 0));
       screenEl.innerHTML = `
-        <div class="pick">
-          <header class="ps-head left"><h1>選擇今天的題組</h1><p>點一下選取、再點一下取消；數字是出題順序，音樂題組固定排在最後</p></header>
+        <div class="pick grp-pick">
+          <header class="ps-head left"><h1>選一個題組</h1><p>一個題組＝一場活動的 10 個關卡｜方向鍵或數字鍵選擇、Enter 確定，也可以直接點</p></header>
           <div class="pick-scroll">
-            ${rs.length ? `<div class="round-grid">${main.map(card).join('')}</div>
-            ${music.length ? `<h2 class="rs-title music">🎵 音樂題組（壓軸，選一個就好）</h2><div class="round-grid">${music.map(card).join('')}</div>` : ''}` : '<p class="ps-foot">題組資料讀取中…</p>'}
+            ${n ? `<div class="grp-grid c${Math.min(n, 5)}">${list.map((g, i) => {
+              const rs = Q.groupRounds(g);
+              return `<button type="button" class="grp-card${i === sel ? ' on' : ''}" data-group="${i}" style="--c:${color(i)}" aria-pressed="${i === sel}">
+                <span class="pk-no">${i + 1}</span>
+                <span class="gc-name">${esc(g.name || g.key)}</span>
+                ${g.desc ? `<span class="gc-desc">${esc(g.desc)}</span>` : ''}
+                <ol class="gc-list">${rs.map((r) => `<li class="${r.demo ? 'demo' : ''}">${esc(r.name)}${r.music ? ' 🎵' : ''}</li>`).join('')}</ol>
+              </button>`; }).join('')}</div>` : '<p class="ps-foot">題組資料讀取中…</p>'}
           </div>
           <div class="pick-actions">
-            <button type="button" class="btn ghost" data-act="pickrandom">🎲 隨機選擇</button>
-            <button type="button" class="btn ghost" data-act="pickclear"${order.length ? '' : ' disabled'}>全部取消</button>
-            <span class="pick-count">已選 <b>${order.length}</b> 個題組${order.length ? `｜共 ${order.reduce((n, k) => n + Q.roundN(Q.findRound(k)), 0)} 題` : ''}</span>
-            <button type="button" class="btn primary" data-act="pickdone">${back ? '確定，回到選單' : '開始分組 →'}</button>
+            ${back ? '<button type="button" class="btn ghost" data-act="pickback">取消，回到選單</button>' : ''}
+            <span class="pick-count">${n} 個題組</span>
+            <button type="button" class="btn primary" data-act="pickdone"${n ? '' : ' disabled'}>看這組的 10 關 →</button>
           </div>
         </div>`;
     },
@@ -533,15 +607,7 @@
       applyTheme(null);
       G.set = null;
       const themes = Q.themeList();
-      const rs = playable(), today = pickedOrder(), has = today.length > 0;
-      const rcard = (r, no, add) => {
-        const t = Q.themes[Q.roundTheme(r)], done = !!G.roundsDone[r.key];
-        const btn = `<button type="button" class="round-card${done ? ' done' : ''}" data-play="round:${esc(r.key)}" style="--c:${t.colors.glow}">
-          ${no ? `<span class="pk-no">${no}</span>` : ''}
-          <span class="rc-name">${esc(r.name)}</span><span class="rc-desc" title="${esc(r.desc || '')}">${esc(r.desc || '')}</span>
-          <span class="rc-meta"><span class="rc-mode">${esc(r.mode || '')}</span><span>${Q.roundN(r)} 題</span>${done ? '<span class="rc-done">✓ 已完成</span>' : ''}</span>
-        </button>`;
-        return add ? `<div class="rc-wrap">${btn}<button type="button" class="rc-add" data-addpick="${esc(r.key)}">＋ 加入今天</button></div>` : btn; };
+      const list = groupRoundObjs(), has = list.length > 0, nx = nextRoundObj();
       const themeCards = `<div class="theme-grid">${themes.map((t) => {
             const all = Q.active(t.key).length, n = Math.min(Q.effective(t.key).set.count, all);
             return `
@@ -560,32 +626,25 @@
           </div>`;
       let body;
       if (has) {
-        const others = rs.filter((r) => !today.includes(r));
-        const main = today.filter((r) => !r.music), music = today.filter((r) => r.music);
-        body = `<section class="round-sec">
-            <div class="round-grid">${main.map((r, i) => rcard(r, i + 1)).join('')}${music.map((r, i) => rcard(r, main.length + i + 1).replace('class="round-card', 'class="round-card music')).join('')}</div>
-          </section>
+        const card = (r, i) => {
+          const t = r.demo ? null : Q.themes[Q.roundTheme(r)], done = roundDone(r), isNext = nx === r;
+          return `<button type="button" class="round-card${done ? ' done' : ''}${r.music ? ' music' : ''}${r.demo ? ' demo-card' : ''}${isNext ? ' next' : ''}" data-play="round:${esc(r.key)}" style="--c:${t ? t.colors.glow : '#8FE6FF'}">
+            <span class="pk-no">${i + 1}</span>
+            <span class="rc-no">第 ${i + 1} 關${r.music ? ' 🎵' : ''}</span>
+            <span class="rc-name">${esc(r.name)}</span>
+            <span class="rc-meta"><span class="rc-mode">${esc(Q.roundModeLabel(r))}</span><span>${Q.roundN(r)} 題</span>${done ? '<span class="rc-done">✓ 已完成</span>' : isNext ? '<span class="rc-next">下一關</span>' : ''}</span>
+          </button>`; };
+        body = `<section class="round-sec"><div class="round-grid grp-menu">${list.map(card).join('')}</div></section>
           <details class="menu-more"${menuMore ? ' open' : ''}>
-            <summary>其他題組與主題<small>${others.length} 個題組、${themes.length} 個主題｜臨時要加題組按這裡</small></summary>
-            <div class="more-body">
-              ${others.length || Q.demoRound ? `<div class="round-grid">${others.map((r) => rcard(r, 0, true)).join('')}${Q.demoRound ? `<button type="button" class="round-card demo-card" data-play="round:demo" style="--c:#8FE6FF"><span class="rc-name">示範題</span><span class="rc-desc">${esc(Q.demoRound.desc || '先熟悉答題方式，不計分')}</span><span class="rc-meta"><span class="rc-mode">不計分</span><span>${Q.roundN(Q.demoRound)} 題</span></span></button>` : ''}</div>` : ''}
-              <h2 class="rs-title">主題與專題（隨機抽題）</h2>
-              ${themeCards}
-            </div>
+            <summary>其他：主題隨機抽題<small>不在這個題組裡，臨時加玩才用</small></summary>
+            <div class="more-body">${themeCards}</div>
           </details>`;
-      } else {
-        const main = rs.filter((r) => !r.music), music = rs.filter((r) => r.music);
-        body = `${rs.length ? `<section class="round-sec">
-            <h2 class="rs-title">題組</h2>
-            <div class="round-grid">${main.map((r) => rcard(r)).join('')}</div>
-            ${music.length ? `<h2 class="rs-title music">🎵 壓軸</h2><div class="round-grid">${music.map((r) => rcard(r)).join('')}</div>` : ''}
-          </section>
-          <h2 class="rs-title">主題與專題</h2>` : ''}${themeCards}`;
-      }
+      } else body = themeCards;
+      const nxNo = nx ? list.indexOf(nx) + 1 : 0;
       screenEl.innerHTML = `
-        <div class="menu${rs.length ? ' has-rounds' : ''}">
-          <header class="menu-head"><div class="ps-head left"><h1>${has ? '今天的題組' : '選擇關卡'}</h1><p>${has ? '照順序玩；點題組卡開始' : rs.length ? '題組照順序出題；主題每次開始都會依設定隨機抽題' : '每次開始都會依設定隨機抽出題組'}</p></div>
-            ${rs.length ? `<div class="mh-act"><button type="button" class="btn small ghost" data-act="pickrandom">🎲 隨機選擇</button><button type="button" class="btn small ghost" data-act="pickedit">修改題組</button></div>` : ''}</header>
+        <div class="menu${has ? ' has-rounds has-group' : ''}">
+          <header class="menu-head"><div class="ps-head left"><h1>${has ? esc(G.groupName || '題組') : '選擇關卡'}</h1><p>${has ? (nx ? `照順序玩：按 → 開始第 ${nxNo} 關「${esc(nx.name)}」；也可以直接點任一關` : '10 關都完成了！按 → 看最終排名') : '每次開始都會依設定隨機抽題'}</p></div>
+            ${has || groupList().length ? '<div class="mh-act"><button type="button" class="btn small ghost" data-act="pickedit">換題組</button></div>' : ''}</header>
           <div class="menu-scroll">${body}</div>
           <div class="menu-actions">
             <button type="button" class="btn primary" data-act="ranking">最終排名</button>
@@ -606,8 +665,8 @@
         screenEl.innerHTML = `
           <div class="intro round-intro demo-intro">
             <p class="intro-kicker">開始之前</p>
-            <h1 class="intro-name">示範題</h1>
-            <p class="intro-tag">先熟悉答題方式，不計分</p>
+            <h1 class="intro-name">示範關</h1>
+            <p class="intro-tag">先熟悉作答方式，不計分</p>
             <ol class="demo-steps">${steps.map((n, i) => `<li><i>${i + 1}</i>${esc(n)}</li>`).join('')}</ol>
             <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">不計分</span></div>
           </div>`;
@@ -616,12 +675,13 @@
       }
       if (r) {
         const cd = e.countdown.enabled ? `倒數 ${e.countdown.seconds[1]}／${e.countdown.seconds[2]}／${e.countdown.seconds[3]} 秒` : '不倒數';
+        const no = (G.groupRounds || []).indexOf(r.key) + 1, ans = Q.roundAnswer(r);
         screenEl.innerHTML = `
           <div class="intro round-intro">
-            <p class="intro-kicker">${r.music ? '🎵 壓軸題組' : '今天的題組'}</p>
+            <p class="intro-kicker">${no ? `第 ${no} 關` : '關卡'}${r.music ? '｜🎵 音樂' : ''}</p>
             <h1 class="intro-name">${esc(r.name)}</h1>
             ${r.desc ? `<p class="intro-tag">${esc(r.desc)}</p>` : ''}
-            <div class="intro-mode"><b>作答方式：${esc(r.mode)}</b>${r.modeText ? `<span>${esc(r.modeText)}</span>` : ''}</div>
+            <div class="intro-mode"><b>作答方式：${esc(Q.roundModeLabel(r))}</b>${ans === 'mixed' ? '<span>選擇題所有人一起回答；問答題搶答</span>' : ''}</div>
             <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">${esc(Q.scoringText(r.scoring))}</span><span>${cd}</span></div>
           </div>`;
         Q.sound.play('whoosh');
@@ -865,7 +925,7 @@
     if (key.startsWith('round:')) {
       const r = Q.findRound(key.slice(6));
       set = r && Q.roundSet(r, roundIds(r));
-      if (!set) { toast('找不到這個題組'); return; }
+      if (!set) { toast('找不到這個關卡'); return; }
     } else {
       if (!Q.themes[key]) return;
       set = G.pending[key] || Q.makeSet(key);
@@ -899,7 +959,7 @@
       case 'pick': return pickDone();
       case 'teams': return teamsDone();
       case 'loading': return afterTeams();
-      case 'menu': return;
+      case 'menu': { if (!groupRoundObjs().length) return; const nx = nextRoundObj(); if (nx) return startRound('round:' + nx.key); G.rankStep = 0; return show('ranking'); }
       case 'intro': G.qi = 0; G.step = 0; return enterQ();
       case 'gap': G.step = 0; return show(matFirst(G.qi) ? 'material' : 'q');
       case 'material': G.step = 0; return show('q');
@@ -933,6 +993,7 @@
       if (G.qi > 0) { G.qi--; if (matLast(G.qi)) return show('setend'); const q = curQ(); G.step = planFor(q).reveal; return show('q'); }
       return show(GALLERY ? 'gallery' : 'intro');
     }
+    if (G.screen === 'pick') return pickBack();
     if (G.screen === 'teams' && !G.demoDone && !G.pickFrom) return show('pick');
     if (G.screen === 'intro' || G.screen === 'result') return show('menu');
     if (G.screen === 'ranking' && G.rankStep > 0) { G.rankStep--; rankApply(false); persist(); broadcast(); }
@@ -941,19 +1002,22 @@
   function enterQ() { return show(needsGap(G.qi) ? 'gap' : matFirst(G.qi) ? 'material' : 'q'); }
   function demoEnd() {
     G.demoDone = true; G.set = null;
-    show('menu'); flash('示範結束！接下來的題組開始計分');
+    show('menu'); flash('示範結束！接下來的關卡開始計分');
   }
   function startFlow() {
     Q.sound.unlock(); Q.sound.play('start');
     G = fresh(); G.teams = Q.load('teams', null) || [];
     G.picked = []; savePicks();   // 每次開始都從空白選起（「繼續上次的比賽」仍保留原本的選擇）
     Q.loadRounds().then(() => {
-      if (!playable().length) return show('teams');
+      if (!groupList().length) return show('teams');
       show('pick');
     });
   }
+  // 選題組畫面的「下一步」：題組卡→打開 10 關清單；10 關清單→開始（分組）
   function pickDone() {
-    if (!pickedOrder().length) { flash('請至少選一個題組（或按「🎲 隨機選擇」）'); Q.sound.play('error'); return; }
+    if (G.pickView !== 'detail') return openGroup(G.pickSel || 0);
+    if (!groupRoundObjs().length) { flash('這個題組沒有可以玩的關卡'); Q.sound.play('error'); return; }
+    G.pickPrev = null;
     preloadPicked();
     Q.sound.play('whoosh');
     if (G.pickFrom === 'menu') { G.pickFrom = ''; return show('menu'); }
@@ -1266,7 +1330,7 @@
     el.innerHTML = `
       <div class="ov-box exit-box" role="dialog" aria-label="回到選單？">
         <h2>回到選單？</h2>
-        <p>${isDemo() ? '示範題不計分，之後可以在「其他題組」再看一次' : '這一關的進度會保留在結算'}</p>
+        <p>${isDemo() ? '示範關不計分，之後可以在選單的第 1 關再看一次' : '這一關的進度會保留在結算'}</p>
         <div class="exit-act"><button type="button" class="btn ghost" data-act="closeov">繼續</button><button type="button" class="btn primary" data-act="exitok" id="exit-ok">回到選單</button></div>
       </div>`;
     const ok = $('#exit-ok'); if (ok) ok.focus();
@@ -1521,7 +1585,7 @@
       if (qInfo.media && !qInfo.revealed && Q.revealVid(q) && !mb[0].audio && !mb[0].video) qInfo.media = '';
       // 公布後播的是揭曉影片：手機重播卡寫「重播畫面：<名稱>」（2026-12-02 老大）
       if (qInfo.media && qInfo.revealed && Q.revealVid(q)) qInfo.rvName = (q.reveal && q.reveal.text) || Q.blkText(q.answer) || '';
-      // 題目是靜音片段（猜動畫）：手機音樂格照樣 🎬，標「靜音」；公布後播揭曉影片就不標
+      // 題目是靜音片段（看片猜作品）：手機音樂格照樣 🎬，標「靜音」；公布後播揭曉影片就不標
       if (qInfo.media === 'video' && mb[0].video && mb[0].muted && qInfo.rvName == null) qInfo.muted = true;
       qInfo.rate = { need: qInfo.revealed && rateNeed(), stars: rateOf(q.id) };   // 題目評價（公布後才需要）
       qInfo.ready = p.ready; qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
@@ -1540,8 +1604,11 @@
     }
     return {
       from: 'main', screen: G.screen, theme: round() ? round().name : t ? t.name : '', teams: G.teams, q: qInfo, next: nextInfo, mat: matInfo,
-      round: round() ? { name: round().name, mode: round().mode, modeText: round().modeText, scoring: round().demo ? '不計分' : Q.scoringText(round().scoring), demo: !!round().demo } : null,
-      rounds: playable().map((r) => ({ key: 'round:' + r.key, id: r.key, name: r.name, mode: r.mode || '', music: !!r.music, family: r.family || r.key, n: Q.roundN(r), done: !!G.roundsDone[r.key], pick: pickedOrder().indexOf(r) + 1 })),
+      round: round() ? { name: round().name, mode: Q.roundModeLabel(round()), modeText: '', scoring: round().demo ? '不計分' : Q.scoringText(round().scoring), demo: !!round().demo } : null,
+      rounds: groupRoundObjs().map((r, i) => ({ key: 'round:' + r.key, id: r.key, no: i + 1, name: r.name, mode: Q.roundModeLabel(r), music: !!r.music, demo: !!r.demo, n: Q.roundN(r), done: roundDone(r), next: nextRoundObj() === r })),
+      group: G.groupRounds && G.groupRounds.length ? { key: G.group, name: G.groupName, desc: G.groupDesc, auto: G.group === 'auto' } : null,
+      groups: G.screen === 'pick' ? groupList().map((g, i) => ({ i, key: g.key, name: g.name || g.key, desc: g.desc || '', rounds: Q.groupRounds(g).map((r) => ({ name: r.name, music: !!r.music, demo: !!r.demo })) })) : null,
+      pickView: G.pickView, pickSel: G.pickSel || 0,
       demo: Q.demoRound ? { key: 'round:demo', n: Q.roundN(Q.demoRound), done: !!G.demoDone } : null,
       gap: G.screen === 'gap' && G.set ? gapInfo(G.qi) : null,
       demoSteps: G.screen === 'intro' && isDemo() ? G.set.ids.map((id) => modeInfo(Q.findQ(id), round()).name) : null,
@@ -1597,10 +1664,11 @@
     if (cmd === 'menu') { menuArmed = Date.now(); return toMenu(); }
     if (cmd === 'ranking') { G.rankStep = 0; return show('ranking'); }
     if (cmd === 'play') return startRound(arg);
-    if (cmd === 'pick') { if (G.screen === 'pick') { togglePick(arg); show('pick'); } return; }
-    if (cmd === 'pickRandom') { if (G.screen === 'pick' || G.screen === 'menu') { randomPicks(); show(G.screen); } return; }
-    if (cmd === 'pickEdit') { if (G.screen === 'menu') { G.pickFrom = 'menu'; show('pick'); } return; }
-    if (cmd === 'addPick') { if (G.screen === 'menu' && !G.picked.includes(arg)) { G.picked.push(arg); savePicks(); preloadPicked(); show('menu'); } return; }
+    // 選題組（手機主持人）：group＝打開第 arg 個題組的 10 關清單；pickBack＝回上一步；pickShuffle＝預設題組重新排
+    if (cmd === 'group') { if (G.screen === 'pick') openGroup(+arg); return; }
+    if (cmd === 'pickBack') { if (G.screen === 'pick') pickBack(); return; }
+    if (cmd === 'pickShuffle') { if (G.screen === 'pick' && G.group === 'auto') { G.auto = Q.autoGroup(); openGroup(0); } return; }
+    if (cmd === 'pickEdit') { if (G.screen === 'menu') pickEdit(); return; }
     if (cmd === 'display') return setDisp(arg || {});
     if (cmd === 'resume') { if (G.screen === 'title') resumeGame(); return; }
     if (cmd === 'replay') { const q = curQ(), body = $('#qbody'); if (G.screen === 'q' && q && body && Q.types[q.type].replay) Q.types[q.type].replay(body, q, ctxFor(q)); return; }
@@ -1624,6 +1692,8 @@
   }
   function resumeGame() {
     G = Object.assign(fresh(), saved); Q.sound.unlock();
+    // 舊版存檔（多選題組）：把當時選的題組接在示範關後面
+    if (!(G.groupRounds && G.groupRounds.length) && G.picked && G.picked.length) { G.groupRounds = ['demo'].concat(G.picked); G.group = 'old'; G.groupName = '上次選的關卡'; }
     Q.loadRounds().then(() => { if (pickedOrder().length) preloadPicked(); });
     return show(['q', 'gap', 'material', 'setend'].includes(G.screen) && !G.set ? 'menu' : G.screen === 'loading' ? 'teams' : G.screen);
   }
@@ -1635,6 +1705,7 @@
     if (!$('#dock').hidden && e.key === 'Escape') return closeDock();
     if (sampleOn && e.key.toLowerCase() !== 'v') { e.preventDefault(); endSample(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } return; }
+    if (G.screen === 'pick' && !sampleOn && pickKey(e)) return;
     const k = e.key;
     const digit = /^Digit([1-6])$/.exec(e.code);
     if (digit) { e.preventDefault(); return score(+digit[1] - 1, e.shiftKey ? -1 : 1); }
@@ -1686,18 +1757,17 @@
     if (d.gal) { const g = (Q.GALLERY_LIST || []).find((x) => x.tpl === d.gal); if (!g) return; Q.sound.unlock(); G.set = Q.setFromIds(G.galTheme, Q.orderSets(g.ids)); G.qi = 0; G.step = 0; Q.sound.play('whoosh'); return show(matFirst(0) ? 'material' : 'q'); }
     if (d.count) { setTeamCount(+d.count); Q.sound.play('option', +d.count); return show('teams'); }
     if (d.rand != null) { const i = +d.rand; G.teams[i].name = randomName(G.teams.map((t) => t.name)); Q.sound.play('option', i); return show('teams'); }
-    if (d.pick) { togglePick(d.pick); return show('pick'); }
-    if (d.addpick) return handle('addPick', d.addpick);
+    if (d.group != null) return openGroup(+d.group);
     if (d.play) return startRound(d.play);
     if (d.preview) return openPreview(d.preview);
     if (d.swap != null) { if (!Q.swapInSet(G.pending[overlay.key], +d.swap)) flash('沒有其他題目可以替換'); persist(); return renderPreview(); }
     switch (d.act) {
       case 'start': return startFlow();
       case 'resume': return resumeGame();
-      case 'pickrandom': randomPicks(); return show(G.screen === 'menu' ? 'menu' : 'pick');
-      case 'pickclear': G.picked = []; savePicks(); Q.sound.play('minus'); return show('pick');
       case 'pickdone': return pickDone();
-      case 'pickedit': G.pickFrom = 'menu'; return show('pick');
+      case 'pickback': return pickBack();
+      case 'pickshuffle': return handle('pickShuffle');
+      case 'pickedit': return pickEdit();
       case 'exitask': return askExit();
       case 'exitok': return exitOk();
       case 'randall': { const names = []; G.teams.forEach((t) => { t.name = randomName(names); names.push(t.name); }); Q.sound.play('start'); return show('teams'); }

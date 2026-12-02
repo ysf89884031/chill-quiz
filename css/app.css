@@ -723,6 +723,46 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pick-count b { color: var(--t-text); font-size: 34px; }
 .btn:disabled { opacity: .4; cursor: default; transform: none; }
 
+/* 選一個題組：題組卡（名稱、介紹、10 關小清單）→ 10 關清單 */
+.grp-grid { display: grid; gap: 22px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.grp-grid.c1 { grid-template-columns: minmax(0, 720px); justify-content: center; }
+.grp-grid.c2 { grid-template-columns: repeat(2, minmax(0, 620px)); justify-content: center; }
+.grp-grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grp-grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grp-card { position: relative; min-width: 0; display: grid; gap: 8px; align-content: start; text-align: left; padding: 20px 22px 18px; border-radius: 24px; color: var(--t-text); opacity: .7;
+  background: linear-gradient(160deg, var(--t-card), color-mix(in srgb, var(--c) 26%, transparent)); border: 2px solid color-mix(in srgb, var(--c) 60%, transparent); transition: transform .15s ease, box-shadow .2s ease, opacity .15s ease; }
+.grp-card:hover { opacity: 1; transform: translateY(-3px); }
+.grp-card.on { opacity: 1; border-width: 4px; border-color: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 30%, transparent), 0 14px 40px -16px var(--c); }
+.grp-card .pk-no { border: 0; background: var(--c); color: var(--t-bg1); }
+.gc-name { font-size: 42px; font-weight: 900; line-height: 1.15; padding-right: 64px; }
+.gc-desc { font-size: 20px; color: var(--t-muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gc-list { margin: 6px 0 0; padding: 10px 0 0; list-style: none; counter-reset: gc; display: grid; gap: 3px; border-top: 1px solid var(--t-line); }
+.gc-list li { counter-increment: gc; font-size: 21px; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gc-list li::before { content: counter(gc); display: inline-block; width: 30px; color: var(--c); font-family: var(--f-display); font-weight: 800; }
+.gc-list li.demo { color: var(--t-muted); }
+.grp-detail .ps-head .intro-kicker { margin: 0; color: var(--c); }
+.grp-detail .ps-head h1 { font-size: 60px; }
+.gd-list { margin: 0; padding: 0 6px 0 0; list-style: none; display: grid; gap: 8px; align-content: start; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
+.gd-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 360px 100px 50px; align-items: center; gap: 18px; padding: 4px 24px; min-height: 58px; border-radius: 16px; background: var(--t-card); border: 2px solid var(--t-line); }
+.gd-row.demo { border-style: dashed; }
+.gd-row.music { border-color: color-mix(in srgb, var(--t-l2) 60%, transparent); }
+.gd-no { font-size: 26px; font-weight: 900; color: var(--c); }
+.gd-name { font-size: 30px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gd-mode { justify-self: start; font-size: 22px; font-weight: 700; padding: 4px 16px; border-radius: 99px; border: 2px solid var(--t-ice); color: var(--t-ice); white-space: nowrap; }
+.gd-mode.free { border-color: var(--t-ok); color: var(--t-ok); }
+.gd-n { font-size: 22px; color: var(--t-muted); text-align: right; }
+.gd-music { font-size: 28px; text-align: center; }
+/* 選單：這個題組的 10 關（依序） */
+.round-grid.grp-menu { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+.grp-menu .round-card { padding: 16px 20px; padding-right: 72px; gap: 4px; }
+.grp-menu .pk-no { width: 46px; height: 46px; font-size: 26px; top: 14px; right: 14px; }
+.grp-menu .rc-no { font-size: 20px; font-weight: 700; color: var(--t-muted); }
+.grp-menu .rc-name { font-size: 30px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em; }
+.grp-menu .rc-meta > span { font-size: 17px; }
+.grp-menu .round-card.next { border-width: 4px; border-color: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 30%, transparent), 0 14px 40px -16px var(--c); }
+.rc-meta .rc-next { border-color: var(--t-accent); color: var(--t-accent); font-weight: 900; }
+.menu.has-group .ps-head p { display: block; font-size: 24px; margin-top: 2px; }
+
 /* 分組畫面右上角：題目載入進度 */
 .pl-badge { position: absolute; top: 30px; right: 44px; width: 300px; display: grid; gap: 8px; padding: 14px 20px; border-radius: 18px; background: var(--t-card); border: 2px solid var(--t-line); }
 .pl-badge:empty { display: none; }

@@ -2,7 +2,7 @@
    題目、選項、答案都是「內容區塊」：
      "文字"                                      純文字
      {"image": "路徑", "text": "說明"}            圖片（可加說明）
-     {"video": "路徑", "start": 0, "end": 5}      影片（可只播一段）；加 "muted": true＝靜音播放（猜動畫的靜音片段）
+     {"video": "路徑", "start": 0, "end": 5}      影片（可只播一段）；加 "muted": true＝靜音播放（看片猜作品的靜音片段）
      {"audio": "路徑", "start": 0, "end": 10}     聲音
      {"anim": "路徑"}                             動畫（循環播放的短片，MP4／WebM）
    預載後的影片與聲音存在記憶體（blob），播放不受網速影響。 */
@@ -106,7 +106,7 @@
 
   /* ---------- 公布答案時放大播放另一支影片（2026-12-02 老大選：公布後自動放大播） ----------
      問答題：answer = {"video", "start", "end", "text"} 且影片和題目不同（或題目沒有影片）
-     選擇題／是非題／問答題：題目欄位 "reveal": {"video", "start", "end", "text"}（問答題有 reveal 時優先用 reveal，例：猜動畫的答案頁 OP）
+     選擇題／是非題／問答題：題目欄位 "reveal": {"video", "start", "end", "text"}（問答題有 reveal 時優先用 reveal，例：看片猜作品的答案頁片頭）
      公布時先顯示答案，約 1 秒後影片放大播放，播完自動收起回到答案畫面；L 鍵／手機 🎵 卡重播、■ 停止 */
   Q.revealVid = (q) => {
     if (q.reveal) { const r = Q.blk(q.reveal); return r.video ? r : null; }

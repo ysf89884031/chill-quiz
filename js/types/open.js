@@ -10,7 +10,7 @@
      "regions"：字幕、作品名等區域，出題時蓋住、公布時露出（見 js/figure.js）
      "hints": 揭曉前的提示段數（zoom／mosaic，預設 2）
    answer = {"video", "start", "end", "text"}：影片和題目相同 → H 公布時接著播後段；不同（或題目沒有影片）→ 公布後放大播放這支影片
-   "reveal": {"video", "start", "end", "text"}：揭曉影片（猜動畫的答案頁 OP），E／G／H／D 都可用，優先於 answer 的影片
+   "reveal": {"video", "start", "end", "text"}：揭曉影片（看片猜作品／聽片頭曲猜作品的答案頁片頭），E／G／H／D 都可用，優先於 answer 的影片
    H：question.video 加 "muted": true＝靜音片段（重播也靜音、背景音樂不讓位、右上角標「🔇 靜音片段」）；
      "regions" 的字幕／作品名／台標…（百分比＝16:9 畫面）在影片上蓋遮罩，公布時露出 */
 (function () {

@@ -310,3 +310,9 @@ body[data-screen="q"] .view { flex: none; overflow: visible; }
   .teams .tc-dock .score { font-size: 40px; }
   .list { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* 選一個題組：題組卡的 10 關小清單、10 關清單（只顯示，不可點） */
+.card.round.grp { gap: 4px; grid-column: 1 / -1; }
+.card.round.grp > b { font-size: 20px; }
+.card.round.grp small.gl { font-size: 12px; line-height: 1.5; opacity: .8; }
+.card.round.static { cursor: default; min-height: 52px; border: 2px solid var(--line); background: var(--panel); }
