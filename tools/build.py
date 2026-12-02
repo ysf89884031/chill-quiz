@@ -156,7 +156,7 @@ TEMPLATES = {'choice': 'ABC', 'open': 'DEGHJ', 'fill': 'F', 'truefalse': 'I'}
 
 
 # 圖片題規格：提問方式 × 展示方式（和 js/core.js 的 Q.ASKS、Q.SHOWS 相同）
-SHOWS = {'馬賽克': 'mosaic', '滑動': 'pan', '遮罩': 'tiles', '放大拉遠': 'zoom', '轉向': 'rotate', '剪影': 'silhouette'}
+SHOWS = {'馬賽克': 'mosaic', '滑動': 'pan', '遮罩': 'tiles', '放大拉遠': 'zoom', '轉向': 'rotate'}
 ASKS = {'猜人物': (2, ['放大拉遠', '馬賽克', '遮罩'], None), '猜作品': (1, ['滑動', '馬賽克'], None),
         '猜台詞': (2, ['遮罩'], ['遮罩', '馬賽克', '滑動']), '猜招式': (2, ['放大拉遠', '馬賽克'], None),
         '猜品牌': (1, ['馬賽克', '轉向'], None), '猜物品': (2, ['放大拉遠'], None), '猜地點': (2, ['滑動', '馬賽克'], None)}
