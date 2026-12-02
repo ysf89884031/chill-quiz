@@ -1,133 +1,153 @@
-"""依題庫產生 bank/rounds.json（週末活動題組）。用法：python3 -I tools/make_rounds.py <bank.json> bank/rounds.json
-bank.json 是從 index.html 匯出的展開後題目（id、play、level、tags、group、element、type）。"""
+"""依題庫產生 bank/rounds.json（關卡與題組）。用法：python3 -I tools/make_rounds.py <bank.json> bank/rounds.json
+bank.json 是從 index.html 匯出的展開後題目（id、play、level、tags、group、element、type、set、setIndex）。
+用詞見 docs/名詞定義.md（2026-12-02 老大定案）：
+- 關卡＝10 題、有一個共同元素（同主題／同素材／同作答方式）；選擇＝所有人答（type choice），問答＝搶答（type open，含填空）。
+- 題組＝一場 10 關：第 1 關示範關、第 2 關冷知識選擇題（warmup）、第 3～8 關隨機（main）、第 9～10 關音樂（music）；
+  相鄰兩關 topic 不同、type 不同（畫面照 program 排）。
+- 同一張圖（element）、同一首歌（group）在所有關卡之間全域只出現一次，所以任意組合都不會撞。
+"""
 import json, random, sys
 d = json.load(open(sys.argv[1]))
-# 老大 2026-12-01：不出是非題（遊戲效果不佳），題組一律排除 truefalse
-d = {k: [q for q in v if q.get('type') != 'truefalse' and not q.get('set')] for k, v in d.items()}  # 素材題組／系列專題另外排
+# 不出是非題（2026-12-01 老大）
+d = {k: [q for q in v if q.get('type') != 'truefalse'] for k, v in d.items()}
 random.seed(20261206)
+N = 10
 lv = lambda q: q.get('level', 1)
+kind = lambda q: 'choice' if q['type'] == 'choice' else 'open'
+el = lambda q: q.get('element') or q.get('group') or q['id']
+ALLQ = [q for k in d for q in d[k]]
+USED = set()   # 已用的圖／歌（全域唯一）
+R = []
+# mode 值暫用 build.py 認得的舊值（全員作答＝所有人答）；畫面顯示 modeText
+MODE = {'choice': ('全員作答', '選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分'),
+        'open': ('搶答', '問答題搶答：先舉手的組先答，答錯換其他組'),
+        'mixed': ('搶答', '選擇題所有人一起答；問答題搶答')}
+# 同一場不要同時出的題目（前一題會洩漏答案）→ 放到不同關卡
+APART = [('anime-015', 'anime-042'), ('anime-023', 'anime-045'), ('anime-103', 'anime-173'), ('anime-254', 'anime-189'), ('anime-257', 'anime-191'), ('anime-245', 'anime-168'), ('anime-246', 'anime-169'), ('anime-265', 'anime-223'), ('anime-267', 'anime-218'), ('anime-230', 'anime-134'), ('anime-230', 'anime-136'), ('anime-236', 'anime-143'), ('anime-237', 'anime-143'), ('anime-235', 'anime-146'), ('anime-263', 'anime-204'), ('anime-268', 'anime-225'), ('anime-266', 'anime-218'), ('anime-249', 'anime-159'), ('anime-250', 'anime-159'), ('anime-249', 'anime-250'), ('anime-272', 'anime-274')]
+BAD = {}
+for x, y in APART: BAD.setdefault(x, set()).add(y); BAD.setdefault(y, set()).add(x)
+
 def order(qs):
-    by = {}
-    music = all(q.get('group', '').startswith('ksong') for q in qs)
-    for q in qs: by.setdefault(('set', q['set']) if q.get('set') else (q.get('play') if music else q.get('type')), []).append(q)
-    avg = {k: sum(lv(q) for q in v) / len(v) for k, v in by.items()}
-    seq = sorted(by, key=lambda k: (avg[k], -len(by[k])))
-    return [q['id'] for k in seq for q in sorted(by[k], key=lambda q: (q.get('setIndex', 0), lv(q), random.random()))]
-def one_per(qs, keyf):
+    return [q['id'] for q in sorted(qs, key=lambda q: (q.get('setIndex', 0), lv(q), random.random()))]
+
+def fresh(qs):
+    """去掉已用過的圖／歌，同一張圖／歌只留一題"""
     seen, out = set(), []
     for q in sorted(qs, key=lambda q: random.random()):
-        k = keyf(q)
-        if k not in seen: seen.add(k); out.append(q)
+        e = el(q)
+        if e in USED or e in seen: continue
+        seen.add(e); out.append(q)
     return out
-def spread(qs, n=20):
-    want = {1: 8, 2: 7, 3: 5}; out = []
-    for L in (1, 2, 3): out += [q for q in qs if lv(q) == L][:want[L]]
-    out += [q for q in qs if q not in out][:n - len(out)]
-    return out[:n]
-el = lambda q: q.get('element') or q['id']
-HARD = '#數理考驗'
-R = []
-FAM = {'animeA': 'anime', 'animeB': 'anime', 'musicA': 'music', 'musicB': 'music', 'theme': 'music', 'jay': 'music'}
-def add(key, name, desc, mode, modeText, scoring, music, qs):
-    R.append({'key': key, 'family': FAM.get(key, key), 'name': name, 'desc': desc, 'mode': mode, 'modeText': modeText, 'scoring': dict(scoring, penalty=0), 'music': music, 'ids': order(qs)})
-GRAB = '先舉手的組先答，答錯換其他組'
-ALL = '各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分'
-ALL_OPEN = '各組同時寫下答案，主持人喊「亮」一起公布，答對的組都加分'
-MUS = '音樂一停就可以舉手搶答；歌詞填空輪流答，答錯其他組可以搶'
-# 圖片
-add('logo', '猜 LOGO', '看標誌猜品牌', '全員作答', ALL_OPEN, {'fixed': 1}, False, d['brand'][:20])
-who_pick = spread(one_per(d['who'], el))
-add('who', '我是誰', '看圖猜人物（真人與動畫角色）', '搶答', GRAB, {'fixed': 1}, False, who_pick)
-# 同一張素材卡（同一張圖）只出現在一個題組
-USED_EL = {el(q) for q in who_pick}
-# 動漫 A／B
-anime_img = [q for q in d['pic'] if '#動漫' in q['tags'] and q['play'] in ('猜作品', '猜台詞', '猜招式', '台詞填空')]
-anime_img = one_per([q for q in anime_img if el(q) not in USED_EL], el)
-anime_all = [q for q in d['anime'] if q.get('play') != '猜動畫'] + anime_img
-anime_all = [q for q in anime_all if not (set(q['tags']) & {'#哈利波特', '#漫威', '#后宮甄嬛傳', '#周星馳'})]
-A = [q for q in anime_all if '#航海王' in q['tags'] or q['play'] == '猜招式' or '#動漫必殺技大考驗' in q['tags']]
-B = [q for q in anime_all if q not in A]
-while len(A) > 20 and len(B) < 20:
-    B.append(A.pop())
-# 同一場不要同時出的題目（前一題會洩漏答案）
-APART = [('anime-015', 'anime-042'), ('anime-023', 'anime-045'), ('anime-103', 'anime-173'), ('anime-254', 'anime-189'), ('anime-257', 'anime-191'), ('anime-245', 'anime-168'), ('anime-246', 'anime-169'), ('anime-265', 'anime-223'), ('anime-267', 'anime-218'), ('anime-230', 'anime-134'), ('anime-230', 'anime-136'), ('anime-236', 'anime-143'), ('anime-237', 'anime-143'), ('anime-235', 'anime-146'), ('anime-263', 'anime-204'), ('anime-268', 'anime-225'), ('anime-266', 'anime-218'), ('anime-249', 'anime-159'), ('anime-250', 'anime-159'), ('anime-249', 'anime-250'), ('anime-272', 'anime-274')]
-for x, y in APART:
-    for L1, L2 in ((A, B), (B, A)):
-        ids = [q['id'] for q in L1]
-        if x in ids and y in ids:
-            q = next(q for q in L1 if q['id'] == y); L1.remove(q); L2.append(q)
-add('animeA', '動漫 A', '熱血動漫：能力與招式', '搶答', GRAB, {'level': {'1': 1, '2': 1, '3': 2}}, False, spread(A))
-add('animeB', '動漫 B', '熱門動漫作品：角色、台詞、劇情', '搶答', GRAB, {'level': {'1': 1, '2': 1, '3': 2}}, False, spread(B))
-# 知識
+
+def chunks(qs, maxn=99):
+    """切成每關 10 題（難度平均分散、避開 APART），不足 10 題的捨棄"""
+    qs = sorted(qs, key=lambda q: (lv(q), random.random()))
+    n = min(len(qs) // N, maxn)
+    if not n: return []
+    groups = [[] for _ in range(n)]
+    for i, q in enumerate(qs[:n * N * 3]):
+        cand = [g for g in groups if len(g) < N and not any(x['id'] in BAD.get(q['id'], ()) for x in g)]
+        if not cand: continue
+        min(cand, key=len).append(q)
+    return [g for g in groups if len(g) == N]
+
+def add(key, name, desc, typ, topic, slot, qs, scoring=None, music=False, extra=None):
+    m, mt = MODE[typ]
+    r = {'key': key, 'family': key, 'name': name, 'desc': desc, 'mode': m, 'modeText': mt,
+         'scoring': dict(scoring or {'fixed': 1}, penalty=0), 'music': music,
+         'type': typ, 'topic': topic, 'slot': slot, 'ids': order(qs)}
+    if extra: r.update(extra)
+    R.append(r)
+    USED.update(el(q) for q in qs)
+
+def series(name, base, typ, topic, slot, qs, desc, maxn=99, **kw):
+    for i, g in enumerate(chunks(fresh(qs), maxn), 1):
+        add(f'{base}{i}', f'{name} {i}' if True else name, desc, typ, topic, slot, g, **kw)
+
+LVS = {'level': {'1': 1, '2': 1, '3': 2}}
 HARDS = {'#數理考驗', '#硬知識'}
-cold = [q for q in d['cold'] if not HARDS & set(q['tags'])]
-hard = [q for q in d['cold'] if HARDS & set(q['tags'])]
-add('cold', '冷知識', '生活裡的「原來如此」', '全員作答', ALL, {'fixed': 1}, False, spread(cold))
-add('hard', '硬知識', '數學、物理、地理、歷史的真本事', '搶答', GRAB, {'level': {'1': 1, '2': 1, '3': 2}}, False, spread(hard))
-# 影視（備用）
-USED_EL |= {el(q) for r in R for i in r['ids'] for k in d for q in d[k] if q['id'] == i and q.get('element')}
-film = [q for k in d if k != 'ksong' for q in d[k] if set(q['tags']) & {'#周星馳', '#后宮甄嬛傳', '#哈利波特', '#漫威'} and el(q) not in USED_EL]
-add('film', '影視作品', '周星馳、哈利波特、甄嬛傳、漫威', '搶答', GRAB, {'fixed': 1}, False, spread(one_per(film, el), 40))
-# 猜動畫（docs/猜動畫.md）：全部搶答、同作品（group）一場一題、每次抽 10 題；有題目才產生
-guess = [q for k in d for q in d[k] if q.get('play') == '猜動畫']
-if guess:
-    add('guessAnime', '猜動畫', '看截圖、聽旁白或 OP，搶答動畫名稱', '搶答', GRAB, {'fixed': 1}, False, one_per(guess, lambda q: q.get('group') or q['id']))
-    R[-1]['pick'] = 10
-# 音樂
-ks = [q for q in d['ksong'] if q['play'] != '倒放猜歌']
-songs = {}
-for q in ks: songs.setdefault(q['group'], []).append(q)
-theme_groups = [g for g, qs in songs.items() if any('#主題曲' in q['tags'] for q in qs)]
-theme = []
-for g in theme_groups:
-    qs = songs[g]
-    t = [q for q in qs if q['play'] == '猜主題曲'] or [q for q in qs if q['play'] == '猜歌名']
-    if t: theme.append(random.choice(t))
-# 同一首歌在一個題組只出 1 題
-add('theme', '主題曲', '聽前奏猜歌名或作品：華語、英文、動漫影視', '搶答', MUS, {'fixed': 1}, True, theme[:20])
-jay = [q for q in ks if '#周杰倫' in q['tags'] and q['play'] in ('猜歌名', '歌詞填空', '空耳猜歌')]
-jay_groups = {q['group'] for q in jay}
-jay_pick = []
-for i, g in enumerate(sorted(jay_groups)):
-    pl = ['猜歌名', '歌詞填空', '空耳猜歌'][i % 3]
-    c = [q for q in jay if q['group'] == g and q['play'] == pl] or [q for q in jay if q['group'] == g]
-    jay_pick.append(random.choice(c))
-add('jay', '周杰倫專場', '周杰倫的歌：前奏、歌詞填空、空耳', '搶答', MUS, {'fixed': 1}, True, jay_pick[:20])
-used = set(theme_groups) | jay_groups
-rest = {g: qs for g, qs in songs.items() if g not in used}
-mond = [q for g, qs in rest.items() for q in qs if q['play'] == '空耳猜歌']
-mond = one_per(mond, lambda q: q['group'])
-random.shuffle(mond)
-others = [g for g in rest if g not in {q['group'] for q in mond}]
-random.shuffle(others)
-def music(mq, gs):
-    out = list(mq); plays = ['猜歌名', '猜歌手', '歌詞填空']; i = 0
-    for g in gs:
-        if len(out) >= 20: break
-        pl = plays[i % 3]; i += 1
-        c = [q for q in rest[g] if q['play'] == pl] or [q for q in rest[g] if q['play'] in plays]
-        if c: out.append(random.choice(c))
-    return out
-half = len(mond) // 2
-add('musicA', '音樂 A', '空耳＋前奏、歌手、歌詞填空混合', '搶答', MUS, {'fixed': 1}, True, music(mond[:half], others[::2]))
-add('musicB', '音樂 B', '空耳＋前奏、歌手、歌詞填空混合', '搶答', MUS, {'fixed': 1}, True, music(mond[half:], others[1::2]))
-used_ids = {i for r in R for i in r['ids']}
-Q_ALL = {q['id']: q for k in d for q in d[k]}
-gk = lambda q: q.get('group') or el(q)
-used_els = {gk(Q_ALL[i]) for i in used_ids if i in Q_ALL}
+FILM = {'#哈利波特', '#漫威', '#后宮甄嬛傳', '#周星馳'}
+has = lambda q, s: bool(set(q.get('tags', [])) & s)
+
+# ── 示範關：涵蓋所有作答方式與素材效果（不計分、不受全域唯一限制，但避開已排進關卡的題）
+used_ids = set()
 def demo_pick(cond):
-    c = [q for k in d for q in d[k] if q['id'] not in used_ids and gk(q) not in used_els and cond(q)]
+    c = [q for q in ALLQ if q['id'] not in used_ids and el(q) not in USED and not q.get('set') and cond(q)]
     c.sort(key=lambda q: (lv(q), random.random()))
-    if c: used_els.add(gk(c[0]))
+    if c: used_ids.add(c[0]['id']); USED.add(el(c[0]))
     return c[0] if c else None
-demo = [demo_pick(lambda q: q['type'] == 'choice' and q.get('play') == '冷知識'),
-        demo_pick(lambda q: q['type'] == 'open' and q.get('play') == '知識問答'),
-        demo_pick(lambda q: q['type'] == 'fill' and q.get('play') != '歌詞填空'),
-        demo_pick(lambda q: q.get('play') == '歌詞填空'),
-        demo_pick(lambda q: q.get('play') == '猜歌名')]
+demo = [demo_pick(lambda q: q['type'] == 'choice' and q.get('play') == '冷知識'),          # 選擇（文字）
+        demo_pick(lambda q: q['type'] == 'open' and q.get('play') == '知識問答'),          # 問答（文字）
+        demo_pick(lambda q: q['type'] == 'choice' and q.get('imgopt')),   # 圖片選項
+        demo_pick(lambda q: q['type'] == 'fill' and q.get('play') == '台詞填空'),          # 填空（文字）
+        demo_pick(lambda q: q.get('play') == '猜人物'),                                    # 圖片
+        demo_pick(lambda q: q.get('play') in ('猜台詞',)),                                 # 圖片＋填空
+        demo_pick(lambda q: q.get('play') == '猜品牌'),                                    # 標誌
+        demo_pick(lambda q: q.get('play') == '猜歌名'),                                    # 音樂
+        demo_pick(lambda q: q.get('play') == '歌詞填空'),                                  # 音樂＋填空
+        demo_pick(lambda q: q.get('play') == '錯棚現場')]                                  # 錯棚現場
 demo = [q for q in demo if q]
-DEMO = {'key': 'demo', 'family': 'demo', 'name': '示範題', 'desc': '先熟悉各種答題方式，不計分', 'mode': '搶答', 'modeText': '示範用，不計分', 'scoring': {'fixed': 0, 'penalty': 0}, 'music': False, 'demo': True, 'ids': [q['id'] for q in demo]}
-out = {'說明': '活動題組。同一題組內同一種答題方式（type）排在一起、段內由易到難；family 相同的題組隨機選擇時只會抽一個；demo 是開場示範題（不計分）。每組固定題目、依難度由簡單到困難；music: true 的排在最後（壓軸）。scoring：fixed＝每題固定分數，level＝依難度給分；penalty＝答錯扣分。由 tools/make_rounds.py 產生，總監維護，tools/build.py 檢查。', 'demo': DEMO, 'rounds': R}
+# ── warmup：冷知識選擇題（第 2 關）
+cold = [q for q in d['cold'] if not has(q, HARDS)]
+series('冷知識選擇題', 'coldChoice', 'choice', '冷知識', 'warmup', [q for q in cold if kind(q) == 'choice'], '生活裡的「原來如此」，所有人一起答')
+
+# ── main
+series('冷知識問答', 'coldOpen', 'open', '冷知識', 'main', [q for q in cold if kind(q) == 'open'], '生活常識搶答')
+hard = [q for q in d['cold'] if has(q, HARDS)]
+series('硬知識', 'hard', 'open', '硬知識', 'main', hard if len([q for q in hard if kind(q) == 'open']) < N else [q for q in hard if kind(q) == 'open'], '數學、物理、地理、歷史的真本事', scoring=LVS)
+series('猜 LOGO', 'logo', 'open', '品牌', 'main', d['brand'], '看標誌猜品牌')
+series('我是誰', 'who', 'open', '猜人物', 'main', d['who'], '看圖猜人物（真人與動畫角色）', maxn=3)
+pic = [q for q in d['pic'] if q.get('play') in ('猜作品', '猜地點', '猜台詞', '台詞填空')]
+series('看圖猜作品', 'pic', 'open', '看圖', 'main', pic, '看劇照猜作品、接台詞')
+# 系列關卡（主題曲 × 10 題，題目自己決定作答方式）
+sets = {}
+for q in ALLQ:
+    if q.get('set'): sets.setdefault(q['set'], []).append(q)
+for s in sorted(sets):
+    qs = sorted(sets[s], key=lambda q: q.get('setIndex', 0))
+    t = next((q.get('tags', []) for q in qs if q.get('tags')), [])
+    work = next((x[1:] for x in t if x not in ('#動漫', '#日本', '#主題曲', '#陸劇', '#華語')), s)
+    add(f'series{s}', f'系列關卡：{work}', '聽主題曲猜作品，接著 9 題環環相扣', 'mixed', work, 'main', qs, music=True)
+# 影視動漫：同作品 10 題以上做成作品關卡，其餘依作答方式
+anime = [q for q in d['anime'] + d['pic'] if not q.get('set') and q.get('play') not in ('看片猜作品', '聽片頭曲猜作品') and el(q) not in USED and (q in d['anime'] or has(q, {'#動漫'}))]
+anime = [q for q in anime if q['id'] not in {i for r in R for i in r['ids']} | used_ids]
+film = [q for q in anime if has(q, FILM)]
+anime = [q for q in anime if q not in film]
+WN = [0]
+for typ, tn in (('choice', '選擇題'), ('open', '問答')):
+    pool = [q for q in anime if kind(q) == typ]
+    works = {}
+    for q in pool:
+        w = next((x for x in q.get('tags', []) if x not in ('#動漫', '#日本', '#電影', '#歐美')), None)
+        works.setdefault(w, []).append(q)
+    for w, qs in sorted(works.items(), key=lambda x: -len(x[1])):
+        if w and len(fresh(qs)) >= N:
+            WN[0] += 1; series(f'{w[1:]}（{tn}）', f'work{WN[0]}_', typ, w[1:], 'main', qs, f'{w[1:]}：角色、招式、劇情', maxn=2, scoring=LVS)
+    rest = [q for q in pool if q['id'] not in {i for r in R for i in r['ids']}]
+    series(f'動漫{tn}', f'anime{typ.title()}', typ, '動漫', 'main', rest, '熱門動漫作品：角色、台詞、劇情、招式', scoring=LVS)
+for typ, tn in (('choice', '選擇題'), ('open', '問答')):
+    series(f'影視作品{tn}', f'film{typ.title()}', typ, '影視', 'main', [q for q in film if kind(q) == typ], '周星馳、哈利波特、甄嬛傳、漫威')
+# 動畫片頭大考驗（看片猜作品、聽片頭曲猜作品；同作品一題、每次抽 10 題）
+op = [q for q in ALLQ if q.get('play') in ('看片猜作品', '聽片頭曲猜作品')]
+if op:
+    add('animeOP', '動畫片頭大考驗', '看片段、聽片頭曲，搶答動畫名稱', 'open', '動畫片頭', 'main', fresh(op), extra={'pick': N})
+
+# ── music（第 9～10 關）：同一首歌全域只出一題
+ks = [q for q in d['ksong'] if q.get('play') != '倒放猜歌']
+def songs(cond):
+    return [q for q in ks if cond(q)]
+series('主題曲', 'theme', 'open', '音樂', 'music', songs(lambda q: '#主題曲' in q.get('tags', []) and q['play'] in ('猜主題曲', '猜歌名')), '聽前奏猜歌名或作品', music=True, maxn=2)
+series('周杰倫專場', 'jay', 'open', '音樂', 'music', songs(lambda q: '#周杰倫' in q.get('tags', []) and q['play'] in ('猜歌名', '歌詞填空', '空耳猜歌')), '周杰倫的歌：前奏、歌詞填空、空耳', music=True, maxn=1)
+series('空耳猜歌', 'mondegreen', 'open', '音樂', 'music', songs(lambda q: q['play'] == '空耳猜歌'), '聽空耳歌詞猜原曲', music=True, maxn=1)
+series('歌詞填空', 'lyrics', 'open', '音樂', 'music', songs(lambda q: q['play'] == '歌詞填空'), '歌唱到一半停住，接下一句', music=True)
+series('猜歌名', 'songName', 'open', '音樂', 'music', songs(lambda q: q['play'] == '猜歌名'), '聽前奏猜歌名', music=True)
+series('猜歌手', 'singer', 'open', '音樂', 'music', songs(lambda q: q['play'] == '猜歌手'), '聽歌猜歌手', music=True)
+
+DEMO = {'key': 'demo', 'family': 'demo', 'name': '示範關', 'desc': '先熟悉各種作答方式與畫面，不計分', 'mode': '搶答', 'modeText': '示範用，不計分',
+        'scoring': {'fixed': 0, 'penalty': 0}, 'music': False, 'demo': True, 'type': 'mixed', 'topic': '示範', 'slot': 'demo', 'ids': [q['id'] for q in demo]}
+out = {'說明': '關卡與題組（docs/名詞定義.md）。每個 round 是一個關卡（10 題，type：choice＝所有人答、open＝搶答、mixed＝系列關卡依題目）；slot 決定能排在題組的哪一段；program 是一場題組的固定排法，相鄰兩關 topic、type 不同。同一張圖、同一首歌在所有關卡之間只出現一次。由 tools/make_rounds.py 產生，命題員維護，tools/build.py 檢查。',
+       'program': {'slots': ['demo', 'warmup', 'main', 'main', 'main', 'main', 'main', 'main', 'music', 'music'], 'adjacentDiff': ['topic', 'type']},
+       'demo': DEMO, 'rounds': R}
 json.dump(out, open(sys.argv[2], 'w'), ensure_ascii=False, indent=1)
-for r in R: print(r['key'], r['family'], r['name'], len(r['ids']))
+for r in R: print(r['slot'], r['type'], r['key'], r['name'], len(r['ids']))
 print('demo', [(q['id'], q['type'], q.get('play')) for q in demo])
