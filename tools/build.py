@@ -715,6 +715,41 @@ def check_rounds(banks):
         for x in set(sl) - {'demo'}:
             if x not in have:
                 errors.append(f'bank/rounds.json program：沒有任何關卡的 slot 是 {x}')
+    rmap = {r.get('key'): r for r in data.get('rounds', [])}
+    if data.get('demo'):
+        rmap['demo'] = data['demo']
+    qall = {q['id']: q for v in banks.values() for q in v}
+    for g in data.get('groups', []):
+        gw = f"bank/rounds.json 題組「{g.get('name', g.get('key'))}」"
+        keys = g.get('rounds', [])
+        miss = [k for k in keys if k not in rmap]
+        if miss:
+            errors.append(f'{gw}：找不到關卡 {"、".join(miss)}')
+            continue
+        if len(keys) != 10:
+            warnings.append(f'{gw}：題組應為 10 關，目前 {len(keys)} 關')
+        if keys and keys[0] != 'demo':
+            warnings.append(f'{gw}：第 1 關應為示範關')
+        if len(keys) > 1 and rmap[keys[1]].get('slot') != 'warmup':
+            warnings.append(f'{gw}：第 2 關應為冷知識選擇題（warmup）')
+        if len(keys) >= 10 and any(rmap[k].get('slot') != 'music' for k in keys[8:10]):
+            warnings.append(f'{gw}：第 9～10 關應為音樂關卡')
+        for a, b in zip(keys[1:], keys[2:]):
+            ra, rb = rmap[a], rmap[b]
+            if ra.get('slot') == rb.get('slot') == 'music':
+                continue
+            same = [w for w, f in (('主題', 'topic'), ('作答方式', 'type')) if ra.get(f) and ra.get(f) == rb.get(f)]
+            if same:
+                warnings.append(f'{gw}：相鄰的 {a}、{b} {"、".join(same)}相同')
+        seen = {}
+        for k in keys[1:]:
+            r = rmap[k]
+            for i in r.get('ids', []):
+                q = qall.get(i, {})
+                gk = q.get('group') or i
+                if gk in seen and seen[gk] != k:
+                    warnings.append(f'{gw}：同一張圖／同一首歌（{gk}）在 {seen[gk]}、{k} 重複出現')
+                seen.setdefault(gk, k)
     for r in rounds:
         where = f"bank/rounds.json「{r.get('name', r.get('key'))}」"
         if r.get('mode') not in ('搶答', '所有人答', '全員作答'):
