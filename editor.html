@@ -361,6 +361,32 @@
   .item.cf .lb { white-space: nowrap; }
   .item.cfdone { opacity: .7; } .item.cfdone span.pdtag { background: #3E9C5C; } .item.cfdone .lb { color: var(--c-subject); }
   .item small.cftab { flex: none; font-size: 11px; }
+  /* 🔒 系列關卡（rounds.json series: true）：左欄唯讀清單、中欄「出現在關卡」資訊列 */
+  .sec-h.ser { color: var(--c-person); } .sec-h.ser .cnt { background: var(--c-person); }
+  .sec-h.sersub { position: static; padding-left: 30px; font-size: 13px; color: var(--text); background: rgba(79,195,247,.06); }
+  .sec-h.sersub .cnt { background: var(--line); color: var(--text); }
+  .serlock { margin: 0; padding: 6px 16px 4px 30px; font-size: 12px; color: var(--muted); }
+  .item.ser { padding-left: 30px; flex-wrap: wrap; row-gap: 3px; }
+  .item.ser .lb { min-width: 6em; }
+  .item.ser.miss { opacity: .6; }
+  .item.ser b.sn { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--line); color: var(--text); }
+  .item em.ovtag, .item em.sttag { flex: none; font-style: normal; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 0 5px; }
+  .item em.ovtag { background: var(--c-person); color: #14121F; }
+  .item em.sttag { background: #E0404F; color: #fff; }
+  .rinfo { flex-basis: 100%; display: grid; gap: 8px; }
+  .rline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+  .rline > b { color: var(--muted); font-size: 13px; margin-right: 4px; }
+  .rchip { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+  .rchip.ser { border-color: var(--c-person); color: var(--c-person); font-weight: 700; }
+  .rchip small { color: var(--muted); font-weight: 400; }
+  .rnone { color: var(--muted); }
+  .rwarn { font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px dashed var(--c-person); color: var(--c-person); }
+  .rwarn.hot { border: 2px solid var(--c-focus); color: var(--c-focus); background: rgba(255,216,77,.10); font-weight: 700; }
+  .ovcard { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--c-person); background: rgba(79,195,247,.07); font-size: 14px; }
+  .ovcard > b { color: var(--c-person); font-size: 13px; }
+  .ovcard p { margin: 4px 0 0; } .ovcard .ovw, .ovcard .ovn { font-size: 13px; color: var(--muted); }
+  .ovcard.stale { border: 2px solid #FF5C5C; background: rgba(255,92,92,.10); }
+  .ovcard .ovst { color: #FF8A8A; font-weight: 700; }
   .cfcards { flex-basis: 100%; display: grid; gap: 10px; }
   .cfcard { display: grid; gap: 10px; padding: 14px 16px; border-radius: 12px; border: 2px solid #FF5C5C; background: rgba(255,92,92,.10); }
   .cfcard.done { border-color: var(--c-subject); background: rgba(124,255,178,.07); }

@@ -78,7 +78,7 @@
   };
   const T = window.ED_T || Date.now(), withV = (u, v) => u + (u.includes('?') ? '&' : '?') + 'v=' + v, fresh = (u) => withV(u, T);
   /* ---------- 載入失敗：自動重試一次（換新的 ?v=），還是失敗就在中欄上方列出檔名＋「重新載入」，其他讀得到的照常顯示 ---------- */
-  const FAIL_NAME = { 'index.html': '題庫清單', 'bank/tags.json': '標籤字典', 'bank/songs.json': '歌曲資料', 'bank/confirm.json': '待確認清單', 'inbox/index.json': '新上傳清單',
+  const FAIL_NAME = { 'index.html': '題庫清單', 'bank/tags.json': '標籤字典', 'bank/songs.json': '歌曲資料', 'bank/confirm.json': '待確認清單', 'bank/rounds.json': '關卡清單', 'inbox/index.json': '新上傳清單',
     'bank/reminders.json': '提醒清單', 'bank/suggest.json': 'AI 建議', 'js/editor.js': '編輯頁程式', 'js/editor-image.js': '圖片分頁程式', 'js/editor-media.js': '聲音影片分頁程式' };
   const failName = (f) => {
     const m = /^(bank|themes)\/([\w-]+)\.js$/.exec(f);
@@ -219,9 +219,9 @@
     const block = (html.match(/CONTENT:START[\s\S]*?CONTENT:END/) || [''])[0];
     const srcs = [...block.matchAll(/src="((?:themes|bank)\/[^"]+)"/g)].map((m) => m[1]);
     // 資料檔先同時開始下載（讀題庫時一起進行），之後依序取用
-    const JS = ['bank/tags.json', 'inbox/index.json', 'bank/songs.json', 'bank/reminders.json', 'bank/confirm.json', 'bank/suggest.json'];
+    const JS = ['bank/tags.json', 'inbox/index.json', 'bank/songs.json', 'bank/reminders.json', 'bank/confirm.json', 'bank/suggest.json', 'bank/rounds.json'];
     let jsonDone = 0;
-    const jp = {}; JS.forEach((u) => { jp[u] = getJSON(u, u === 'bank/confirm.json').then((v) => { jsonDone++; return v; }); });
+    const jp = {}; JS.forEach((u) => { jp[u] = getJSON(u, u === 'bank/confirm.json' || u === 'bank/rounds.json').then((v) => { jsonDone++; return v; }); });
     const BN = { themes: '主題外觀', bank: '題庫' };
     for (let i = 0; i < srcs.length; i++) {
       const m = /^(themes|bank)\/([\w-]+)/.exec(srcs[i]) || [], nm = (m[1] === 'bank' && (ED.themes[m[2]] || {}).name) || m[2] || '';
@@ -248,6 +248,8 @@
     ED.reminders = (((await jp['bank/reminders.json']) || {}).items) || [];
     // 待確認（bank/confirm.json）：不存在時當作空清單
     ED.confirms = (((await jp['bank/confirm.json']) || {}).items || []).filter((c) => c && c.id && Array.isArray(c.options));
+    // 關卡（bank/rounds.json）：「出現在關卡」資訊列與左欄「🔒 系列關卡」用；不存在時當作沒有關卡
+    { const rj = (await jp['bank/rounds.json']) || {}; ED.rounds = [].concat(rj.demo && Array.isArray(rj.demo.ids) ? [rj.demo] : [], (rj.rounds || []).filter((r) => r && Array.isArray(r.ids))); }
     boot('整理暫存的修改', 0.94);
     const sg = ((await jp['bank/suggest.json']) || {}).items || {};
     // AI 建議：auto＝已直接採用（只顯示，不用審核）；其他（例如查不到的待查證）仍要審核
@@ -366,6 +368,17 @@
       const body = () => rs.map((e) => `<button type="button" class="item cf rp${(e.it ? ED.cur === e.it : ED.cfLone === e.c.id) ? ' on' : ''}" data-cf="${esc(e.c.id)}"><span class="rptag">需要修圖</span><small>${esc(e.c.target || e.c.id)}</small><span class="lb">${esc((e.c.ask || '').replace(/^新照片：/, '').replace(/，?資料與範圍框正確嗎？$/, ''))}</span></button>`).join('');
       return sec('repair', '🛠 需要修圖', rs.length, body, 'rp', false, rs.some((e) => e.it && e.it === ED.cur), '張');
     };
+    // 🔒 系列關卡：每個分頁都列（系列題可能在別的分頁）；預設收合，組內照 1→10、不能改順序
+    const serSec = () => {
+      const ss = ED.series(); if (!ss.length) return '';
+      const tabName = (t) => (TABS.find((x) => x[0] === t) || [, ''])[1];
+      const body = () => ss.map((r) => sec('series:' + r.key, `🔒 ${r.key}　${r.name || ''}`, r.ids.length, () => `<p class="serlock">🔒 順序與組合鎖定（要調整請告訴命題員）</p>` + r.ids.map((id, i) => {
+        const it = ED.itemOfQid(id), ov = (r.override || {})[id], stale = ov && ED.overrideStale(id, ov);
+        if (!it) return `<div class="item ser miss"><b class="sn">${i + 1}</b><small>${esc(id)}</small><span class="lb">⚠ 題庫裡找不到這題</span></div>`;
+        return `<button type="button" class="item ser${ED.cur === it ? ' on' : ''}" data-uid="${esc(it.uid)}"><b class="sn">${i + 1}</b><small>${esc(id)}</small><span class="lb" title="${esc(ov && ov.question ? '系列問法：' + ov.question : '')}">${esc(ED.qLabel(id, it))}</span>${ov ? '<em class="ovtag">改問法</em>' : ''}${stale ? '<em class="sttag" title="原題答案和寫系列問法時不同">⚠ 原題已更新</em>' : ''}${it.tab !== ED.tab ? `<small class="cftab">${esc(tabName(it.tab))}</small>` : ''}</button>`;
+      }).join(''), 'sersub', false, false, '題')).join('');
+      return sec('series', '🔒 系列關卡', ss.length, body, 'ser', false, false, '組');
+    };
     if (ED.cfOnly) { secs.confirm = true; $('#list').innerHTML = cfSec(); store.set(K.sec, secs); return; }
     // 作答方式（名詞定義 2026-12-02）：只有兩種——選擇＝所有人一起答；問答＝搶答（填空也算問答）。圖卡依開啟的提問方式，歌曲依它的題目
     if (by === '作答方式' || by === '領域') {
@@ -382,7 +395,7 @@
       const ORDER = by === '領域' ? DOMAINS.map((d) => [d, d]) : [['choice', '選擇（所有人一起答）'], ['open', '問答（搶答）']];
       const known = ORDER.map((x) => x[0]), others = Object.keys(grp).filter((k) => !known.includes(k));
       const otherName = (k) => (!k ? `⚠ 沒有${by}` : by === '作答方式' ? (k === 'truefalse' ? '是非（已停用）' : `其他（${k}）`) : `${k}（不在 9 類）`);
-      $('#list').innerHTML = cfSec() + repSec() + `<p class="tip lsum">${by}：${pool.length} 項${by === '作答方式' ? '（填空算問答）' : ''}</p>` +
+      $('#list').innerHTML = cfSec() + repSec() + serSec() + `<p class="tip lsum">${by}：${pool.length} 項${by === '作答方式' ? '（填空算問答）' : ''}</p>` +
         ORDER.filter(([k]) => grp[k]).map(([k, nm]) => sec(ED.tab + ':' + by + ':' + k, nm, grp[k].length, () => grp[k].map((it) => row(it)).join(''), '', false, curIn(grp[k]))).join('') +
         others.map((k) => sec(ED.tab + ':' + by + ':' + k, otherName(k), grp[k].length, () => grp[k].map((it) => row(it)).join(''), 'new', false, curIn(grp[k]))).join('') +
         (pool.length ? '' : '<p class="empty">這個分頁沒有題目</p>');
@@ -401,7 +414,7 @@
         return sec(id, name, arr.length, () => arr.map((it) => row(it, false, asksTag(it))).join('') || '<p class="empty">沒有圖片</p>', cls, true, curIn(arr), '張');
       };
       const none = pool.filter((it) => !IMG_TYPES.includes(ED.stateOf(it).imgType));
-      $('#list').innerHTML = cfSec() + repSec() + `<p class="tip lsum">圖片類型：${pool.length} 張${other ? `（另有 ${other} 題舊格式圖片題不在這裡，請用「題庫檔」查看）` : ''}</p>` +
+      $('#list').innerHTML = cfSec() + repSec() + serSec() + `<p class="tip lsum">圖片類型：${pool.length} 張${other ? `（另有 ${other} 題舊格式圖片題不在這裡，請用「題庫檔」查看）` : ''}</p>` +
         IMG_TYPES.map((t) => part(t, pool.filter((it) => ED.stateOf(it).imgType === t), '')).join('') +
         (none.length ? part('⚠ 沒有圖片類型', none, 'new') : '');
       store.set(K.sec, secs); return;
@@ -413,7 +426,7 @@
       const q = (ED.tagQ || '').replace(/^#/, '').trim();
       pool.forEach((it) => { const ts = (ED.stateOf(it).tags || []).filter(inCat); if (!ts.length) none.push(it); ts.forEach((t) => (byTag[t] = byTag[t] || []).push(it)); });
       const tags = Object.keys(byTag).filter((t) => !q || t.includes(q)).sort((a, b) => byTag[b].length - byTag[a].length || a.localeCompare(b, 'zh-Hant'));
-      $('#list').innerHTML = cfSec() + repSec() + `<p class="tip lsum">${esc(by)}：${tags.length} 個標籤・${pool.length} 項${q ? `（搜尋「${esc(q)}」）` : ''}</p>` +
+      $('#list').innerHTML = cfSec() + repSec() + serSec() + `<p class="tip lsum">${esc(by)}：${tags.length} 個標籤・${pool.length} 項${q ? `（搜尋「${esc(q)}」）` : ''}</p>` +
         tags.map((t) => sec(ED.tab + ':tag:' + t, t + (ED.tagGroupOf(t) ? '' : '（新）'), byTag[t].length, () => byTag[t].map((it) => row(it)).join(''), '', false, curIn(byTag[t]))).join('') +
         (q ? '' : sec(ED.tab + ':none:' + by, `⚠ 沒有「${by}」標籤`, none.length, () => none.map((it) => row(it)).join('') || '<p class="empty">全部都有標</p>', 'new', true, curIn(none))) +
         (tags.length || none.length ? '' : '<p class="empty">沒有符合的標籤</p>');
@@ -422,7 +435,7 @@
     // 題組：被歸到別的題組的素材卡（例如看圖說故事的猜人物→猜人物題組）在題組名稱旁註明
     const routed = (k) => ED.items.filter((x) => x.element && x.key !== k && x.tab === ED.tab && Object.keys(ROUTE).some((p) => ROUTE[p] === k) && (x.raw.people || []).length).length;
     const themeName = (k) => ((ED.themes[k] || {}).name || k) + (THEME_NOTE[k] ? `｜${THEME_NOTE[k]}` : '') + (routed(k) ? `（＋其他題組 ${routed(k)} 張）` : '');
-    $('#list').innerHTML = cfSec() + repSec() + (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => rc.map((it) => row(it)).join(''), 'upd', true, false) : '') +
+    $('#list').innerHTML = cfSec() + repSec() + serSec() + (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => rc.map((it) => row(it)).join(''), 'upd', true, false) : '') +
       (nw.length ? sec(ED.tab + ':new', '新上傳', nw.length, () => nw.map((it) => row(it)).join(''), 'new', true, curIn(nw)) : '') +
       (songs.length ? sec(ED.tab + ':songs', '歌曲（已出題）', songs.length, () => songs.map((it) => {
         const qs = it.done.map((id) => ED.items.find((x) => x.id === id)).filter(Boolean);
@@ -453,6 +466,45 @@
     if (e.target.closest('[data-sw]') && it) { ED.toggleStatus(it); return; }
     ED.open(b.dataset.uid);
   });
+  /* ---------- 關卡（rounds.json）：系列關卡（series: true）與「出現在關卡」 ---------- */
+  ED.rounds = [];
+  ED.series = () => ED.rounds.filter((r) => r.series);
+  // 關卡裡的題號 → 編輯頁的項目（圖卡展開的題號如 pic-040-person1 對到圖卡 pic-040）
+  ED.itemOfQid = (id) => ED.items.find((x) => x.src === 'bank' && x.id === id) || ED.items.find((x) => x.element && id.startsWith(x.id + '-')) || null;
+  const ansText = (a) => (typeof a === 'boolean' ? (a ? '對' : '錯') : a && typeof a === 'object' ? a.text || '' : a == null ? '' : String(a));
+  // 題庫目前的答案（不含草稿）；圖卡展開的題目沒有單一答案欄，回傳 null
+  ED.bankAnswer = (id) => { const it = ED.itemOfQid(id); return it && it.id === id && it.raw && 'answer' in it.raw ? ansText(it.raw.answer) : null; };
+  ED.qLabel = (id, it) => (it.id === id ? it.label : `${it.label}・${id.slice(it.id.length + 1)}`);
+  // 原題答案和寫 override 時記下的 base.answer 不同 → ⚠ 原題已更新
+  ED.overrideStale = (id, ov) => { const b = ov && ov.base && 'answer' in ov.base ? ansText(ov.base.answer) : null, now = ED.bankAnswer(id); return b != null && now != null && b.trim() !== now.trim(); };
+  // 這個項目出現在哪些關卡：[{r, n（第幾題）, id}]
+  ED.roundsOf = (it) => {
+    const out = [];
+    ED.rounds.forEach((r) => r.ids.forEach((id, i) => { if (id === it.id || (it.element && id.startsWith(it.id + '-'))) out.push({ r, n: i + 1, id }); }));
+    return out;
+  };
+  // 中欄上方的「出現在關卡」資訊列（改答案草稿時即時更新）
+  function roundInfoHTML(it) {
+    if (!it || it.src !== 'bank') return '';
+    const hits = ED.roundsOf(it), ser = hits.filter((h) => h.r.series);
+    const chip = (h) => `<span class="rchip${h.r.series ? ' ser' : ''}" title="${esc(h.r.key)}${h.id !== it.id ? '・' + esc(h.id) : ''}">${h.r.series ? '🔒 ' : ''}${esc(h.r.name || h.r.key)}・第 ${h.n} 題${h.id !== it.id ? `<small>（${esc(h.id.slice(it.id.length + 1))}）</small>` : ''}</span>`;
+    let h = `<div class="rline"><b>出現在關卡</b>${hits.length ? hits.map(chip).join('') : '<span class="rnone">目前不在任何關卡</span>'}</div>`;
+    if (!ser.length) return h;
+    const st = ED.cur === it && ED.state ? ED.state : ED.stateOf(it);
+    const draftAns = 'answer' in it.orig && ansText(st.answer) !== ansText(it.orig.answer);
+    h += draftAns
+      ? `<div class="rwarn hot">⚠ 你改了答案（${esc(ansText(it.orig.answer))} → ${esc(ansText(st.answer))}）：這題在系列關卡中使用，送出後請告訴命題員檢查系列的問法與錯誤選項</div>`
+      : `<div class="rwarn">🔒 這題在系列關卡中使用，改答案會影響系列（欄位照常可改，題目也可能單獨出題）</div>`;
+    ser.forEach((x) => {
+      const ov = (x.r.override || {})[x.id]; if (!ov) return;
+      const stale = ED.overrideStale(x.id, ov), wr = Array.isArray(ov.wrong) ? ov.wrong : [];
+      h += `<div class="ovcard${stale ? ' stale' : ''}"><b>🔒 系列 ${esc(x.r.key)} 第 ${x.n} 題的問法（唯讀）</b>
+        <p>${esc(ov.question || '（沿用原題題目）')}</p>${wr.length ? `<p class="ovw">錯誤選項：${wr.map(esc).join('、')}</p>` : ''}${ov.note ? `<p class="ovn">說明：${esc(ov.note)}</p>` : ''}
+        ${stale ? `<p class="ovst">⚠ 原題答案已改（寫系列問法時：${esc(ansText(ov.base.answer))}；現在：${esc(ED.bankAnswer(x.id))}），請檢查系列問法（告訴命題員）</p>` : ''}</div>`;
+    });
+    return h;
+  }
+  const refreshRoundInfo = () => { const b = $('#rinfo'); if (b && ED.cur) b.innerHTML = roundInfoHTML(ED.cur); };
   /* ---------- 待確認：總監的問題（confirm.json）＋老大自己標記的題目（pending） ---------- */
   const cfTarget = (c) => { const t = c.target || c.id; return ED.items.find((x) => x.id === t || x.uid === t || (x.src === 'inbox' && x.file === t)); };
   const cfChosen = (c) => (ED.draft[CF + c.id] || {}).confirm || '';
@@ -585,7 +637,8 @@
     ED.bindStatus($('#bar'));
     // 中欄上方：功能按鈕分區；下方是預覽
     const cfs = cfOf(it);
-    $('#ctl').innerHTML = (cfs.length ? `<div class="cfcards">${cfs.map(cfCardHTML).join('')}</div>` : '') + `<div class="cg"><b>檢視</b><button type="button" id="viewbtn" class="${pv ? 'primary' : ''}">${pv ? '✎ 回到編輯' : '▶ 實際畫面'}</button></div>
+    const ri = roundInfoHTML(it);
+    $('#ctl').innerHTML = (cfs.length ? `<div class="cfcards">${cfs.map(cfCardHTML).join('')}</div>` : '') + (ri ? `<div id="rinfo" class="rinfo">${ri}</div>` : '') + `<div class="cg"><b>檢視</b><button type="button" id="viewbtn" class="${pv ? 'primary' : ''}">${pv ? '✎ 回到編輯' : '▶ 實際畫面'}</button></div>
       <div class="cg"><b>工具</b><span id="tools" style="display:contents"></span></div>
       <div class="cg"><b>修改</b><button type="button" id="revert" title="清掉這一項還沒送出的修改，回到題庫目前的版本">還原</button></div>
       <div id="ctl-note"></div>`;
@@ -655,7 +708,7 @@
     const d = diffOf(it, st);
     if (Object.keys(d).length) ED.draft[it.uid] = d; else delete ED.draft[it.uid];
     const dt = store.get(DRAFT_T, {}); dt[it.uid] = Date.now(); store.set(DRAFT_T, dt);
-    saveDraft(); renderList(); renderTabs();
+    saveDraft(); renderList(); renderTabs(); refreshRoundInfo();
   };
   // 改另一項的內容（例如在題目裡改整首歌的歌名、歌手）
   ED.patchItem = (item, fn) => { const st = item === ED.cur ? ED.state : ED.stateOf(item); fn(st); commit(item, st); };
