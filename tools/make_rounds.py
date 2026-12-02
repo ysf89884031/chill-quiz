@@ -43,7 +43,7 @@ USED_EL = {el(q) for q in who_pick}
 # 動漫 A／B
 anime_img = [q for q in d['pic'] if '#動漫' in q['tags'] and q['play'] in ('猜作品', '猜台詞', '猜招式', '台詞填空')]
 anime_img = one_per([q for q in anime_img if el(q) not in USED_EL], el)
-anime_all = d['anime'] + anime_img
+anime_all = [q for q in d['anime'] if q.get('play') != '猜動畫'] + anime_img
 anime_all = [q for q in anime_all if not (set(q['tags']) & {'#哈利波特', '#漫威', '#后宮甄嬛傳', '#周星馳'})]
 A = [q for q in anime_all if '#航海王' in q['tags'] or q['play'] == '猜招式' or '#動漫必殺技大考驗' in q['tags']]
 B = [q for q in anime_all if q not in A]
@@ -68,6 +68,11 @@ add('hard', '硬知識', '數學、物理、地理、歷史的真本事', '搶�
 USED_EL |= {el(q) for r in R for i in r['ids'] for k in d for q in d[k] if q['id'] == i and q.get('element')}
 film = [q for k in d if k != 'ksong' for q in d[k] if set(q['tags']) & {'#周星馳', '#后宮甄嬛傳', '#哈利波特', '#漫威'} and el(q) not in USED_EL]
 add('film', '影視作品', '周星馳、哈利波特、甄嬛傳、漫威', '搶答', GRAB, {'fixed': 1}, False, spread(one_per(film, el), 40))
+# 猜動畫（docs/猜動畫.md）：全部搶答、同作品（group）一場一題、每次抽 10 題；有題目才產生
+guess = [q for k in d for q in d[k] if q.get('play') == '猜動畫']
+if guess:
+    add('guessAnime', '猜動畫', '看截圖、聽旁白或 OP，搶答動畫名稱', '搶答', GRAB, {'fixed': 1}, False, one_per(guess, lambda q: q.get('group') or q['id']))
+    R[-1]['pick'] = 10
 # 音樂
 ks = [q for q in d['ksong'] if q['play'] != '倒放猜歌']
 songs = {}
