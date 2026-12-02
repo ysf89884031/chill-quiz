@@ -1,0 +1,85 @@
+{
+ "batch": "b20261202-rereview",
+ "title": "需要重審 2 題",
+ "sub": "全面查核和之前「需要調整」還沒處理完的只剩這 2 題；其他 🔴（哈利波特譯名、振金、安妮亞、香吉士、心願便利貼、歌曲年代）都已經改好",
+ "items": [
+  {
+   "id": "R-elevator",
+   "no": "重審｜電梯體重計（舊題 G20261201-044）",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "變大",
+   "accept": "變大;變重;增加;數字變大",
+   "tags": [
+    "#物理",
+    "#生活科學",
+    "#數理考驗"
+   ],
+   "topic": "自然科學",
+   "img": "",
+   "st": {
+    "question": "電梯剛開始往上時，體重計上的數字會怎麼變？",
+    "wrong": [],
+    "note": "電梯往上加速時，地板要多推你一把，體重計數字會變大；等速移動時就回到原本的數字。",
+    "tip": "想想電梯一啟動、腳底被往上頂的感覺"
+   },
+   "fun": {
+    "question": "站在體重計上搭電梯，往上衝那一下數字會怎樣？",
+    "wrong": [],
+    "note": "變大！不是你變胖，是電梯在推你。等速之後就恢復了。",
+    "tip": "腳底被往上頂的感覺"
+   },
+   "fix": "你之前標「需要調整」（選項太弱）：照你的備註改成直接問「往上時數字怎麼變」，改成問答題",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "✅ 英文維基〈Apparent weight〉",
+     "url": "https://en.wikipedia.org/wiki/Apparent_weight",
+     "sum": "已開原文：電梯開始上升時，用磅秤量會看到物體的重量變重（視重變大）。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "R-ksong-s59",
+   "no": "重審｜〈A Whole New World〉ksong-347、348",
+   "type": "猜歌名",
+   "level": "—",
+   "answer": "方案二選一（點字卡選）",
+   "accept": "",
+   "tags": [
+    "#阿拉丁",
+    "#主題曲",
+    "#英文"
+   ],
+   "topic": "音樂知識",
+   "img": "",
+   "st": {
+    "question": "方案 A：照現在的音檔改答案",
+    "wrong": [],
+    "note": "音檔其實是 2019 真人版《阿拉丁》的 Mena Massoud & Naomi Scott 版。答案改成「Mena Massoud & Naomi Scott〈A Whole New World〉」，標籤 #90年代 改 #2010年代。",
+    "tip": ""
+   },
+   "fun": {
+    "question": "方案 B：答案不動，換回 1992 年版音檔",
+    "wrong": [],
+    "note": "保留 Peabo Bryson & Regina Belle（1992 動畫版片尾曲）。要請你上傳 1992 年版音檔，素材控重剪；音檔到之前兩題先停用。",
+    "tip": ""
+   },
+   "fix": "全面查核找到：揭曉的歌手和音檔版本不符（目前畫面會公布錯的歌手）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "✅ 原始音檔資訊",
+     "url": "",
+     "sum": "檔案標示 artist=Mena Massoud, Naomi Scott、album=Aladdin（2019）、長度 2:55"
+    }
+   ],
+   "srcNote": ""
+  }
+ ]
+}
