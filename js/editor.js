@@ -298,16 +298,16 @@
   // 題號 → 所屬的已出題歌曲
   ED.songOf = () => { const m = {}; ED.items.forEach((it) => (it.done || []).forEach((id) => { m[id] = it; })); return m; };
   const ROUTE = { 猜人物: 'who' }; // 和 js/core.js 的 Q.ROUTE 相同
-  const classBy = () => { const v = (store.get(K.by, {}) || {})[ED.tab]; return v && (v === '題組' || (v === '圖片類型' && ED.tab === 'image') || (FIELDS[ED.tab] || []).some((f) => f[0] === v)) ? v : '題組'; };
+  const classBy = () => { const v = (store.get(K.by, {}) || {})[ED.tab]; return v && (v === '題組' || v === '答題方式' || (v === '圖片類型' && ED.tab === 'image') || (FIELDS[ED.tab] || []).some((f) => f[0] === v)) ? v : '題組'; };
   // 左欄上方：分類方式（題組／標籤類別）與標籤搜尋
   function renderLbar() {
-    const by = classBy(), opts = ['題組'].concat(ED.tab === 'image' ? ['圖片類型'] : [], (FIELDS[ED.tab] || []).map((f) => f[0]));
+    const by = classBy(), opts = ['題組', '答題方式'].concat(ED.tab === 'image' ? ['圖片類型'] : [], (FIELDS[ED.tab] || []).map((f) => f[0]));
     const bar = $('#lbar'), cfN = cfEntries(ED.tab).filter((e) => !e.chosen).length, had = bar.dataset.tab === ED.tab && bar.dataset.by === by && bar.dataset.cf === (ED.cfOnly ? '1' : '0') + cfN;
     if (had) return;
     bar.dataset.tab = ED.tab; bar.dataset.by = by; bar.dataset.cf = (ED.cfOnly ? '1' : '0') + cfN;
     bar.innerHTML = `<div class="choice" data-choice="classby">${opts.map((o) => `<button type="button" class="${o === by ? 'on' : ''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
       <div class="cfbar"><button type="button" id="cf-only" class="${ED.cfOnly ? 'on' : ''}">${ED.cfOnly ? '✓ ' : ''}只看待確認（${cfN}）</button></div>
-      ${ED.cfOnly || by === '題組' || by === '圖片類型' ? '' : `<input id="tagq" placeholder="搜尋標籤，例如 #周" value="${esc(ED.tagQ || '')}">`}`;
+      ${ED.cfOnly || by === '題組' || by === '答題方式' || by === '圖片類型' ? '' : `<input id="tagq" placeholder="搜尋標籤，例如 #周" value="${esc(ED.tagQ || '')}">`}`;
     $('#cf-only', bar).onclick = () => { ED.cfOnly = !ED.cfOnly; renderList(); };
     ED.bindChoice(bar, 'classby', (v) => { const m = store.get(K.by, {}) || {}; m[ED.tab] = v; store.set(K.by, m); ED.tagQ = ''; ED._opening = true; renderList(); ED._opening = false; const cb = $('#list .item.on'); if (cb) cb.scrollIntoView({ block: 'center' }); });
     const qi = $('#tagq', bar); if (qi) qi.addEventListener('input', () => { ED.tagQ = qi.value; renderList(); });
@@ -361,6 +361,22 @@
       return sec('confirm', '⚠ 待確認', n, body, 'cf', true, es.some((e) => (e.it && e.it === ED.cur) || (e.c && ED.cfLone === e.c.id)), done ? `・已選 ${done}` : '');
     };
     if (ED.cfOnly) { secs.confirm = true; $('#list').innerHTML = cfSec(); store.set(K.sec, secs); return; }
+    if (by === '答題方式') { // 答題方式：依題型分區（素材卡依開啟的提問方式，猜台詞＝填空；歌曲依它的題目），同一項可能出現在多區
+      const TYPE_N = [['choice', '選擇題'], ['open', '問答題（搶答）'], ['truefalse', '是非題'], ['fill', '填空題']];
+      const pool = list.filter((x) => (x.src === 'bank' ? !songOf[x.id] : x.done)), by_t = {};
+      const typesOf = (it) => {
+        if (it.done) return [...new Set(it.done.map((id) => ((ED.items.find((x) => x.id === id) || {}).raw || {}).type).filter(Boolean))];
+        if (it.element) { const st = ED.stateOf(it); return [...new Set(ED.openAsks(it, st).map((a) => (a === '猜台詞' ? 'fill' : 'open')))]; }
+        return [(ED.stateOf(it).type || (it.raw || {}).type || '')];
+      };
+      pool.forEach((it) => typesOf(it).forEach((t) => (by_t[t] = by_t[t] || []).push(it)));
+      const known = TYPE_N.map((x) => x[0]), others = Object.keys(by_t).filter((t) => !known.includes(t));
+      $('#list').innerHTML = cfSec() + `<p class="tip lsum">答題方式：${pool.length} 項（素材卡開了幾種提問就會出現在幾區）</p>` +
+        TYPE_N.filter(([t]) => by_t[t]).map(([t, nm]) => sec(ED.tab + ':type:' + t, nm, by_t[t].length, () => by_t[t].map((it) => row(it)).join(''), '', false, curIn(by_t[t]))).join('') +
+        others.map((t) => sec(ED.tab + ':type:' + t, t ? `其他（${t}）` : '⚠ 沒有答題方式', by_t[t].length, () => by_t[t].map((it) => row(it)).join(''), 'new', false, curIn(by_t[t]))).join('') +
+        (pool.length ? '' : '<p class="empty">這個分頁沒有題目</p>');
+      store.set(K.sec, secs); return;
+    }
     if (by === '圖片類型') { // 圖片類型：4 類分區，每列列出開啟的提問方式（缺答案資料的標虛線）
       const pool = list.filter((x) => x.element || x.src === 'inbox');
       const other = list.length - pool.length;
