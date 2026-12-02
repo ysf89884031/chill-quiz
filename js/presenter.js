@@ -318,8 +318,13 @@
     const d = S.display; if (!d) return;
     setHTML($('#d-modes'), Q.MODES.map(([k, n]) => `<button type="button" class="${d.mode === k ? 'on' : ''}" data-mode="${k}">${n}</button>`).join(''));
     $('#d-custom-row').hidden = d.mode !== 'custom';
+    setHTML($('#d-swatches'), Q.CUSTOM_COLORS.map(([h, n]) => `<button type="button" class="${d.custom === h ? 'on' : ''}" data-swatch="${h}" style="--sw:${h}"><i></i>${n}</button>`).join(''));
+    // 亮度範圍跟著深淺系（深色 −60～+20、淺色 −20～+60、高對比不調整）
+    const [bl, bh] = Q.brightRange(d), br = $('#d-bright');
+    br.min = bl; br.max = bh; br.disabled = bl === bh;
+    $('#d-bright-r').textContent = bl === bh ? '（高對比不調整）' : `（${bl}～+${bh}）`;
     const set = (id, v) => { const el = $(id); if (document.activeElement !== el) el.value = v; };
-    set('#d-custom', d.custom); set('#d-bright', d.bright); set('#d-fs', d.fs); set('#d-margin', d.margin);
+    set('#d-bright', d.bright); set('#d-fs', d.fs); set('#d-margin', d.margin);
     $('#d-decor').checked = d.decor; $('#d-decor').disabled = d.mode === 'contrast';
     $('#d-bright-v').textContent = (d.bright > 0 ? '+' : '') + d.bright; $('#d-fs-v').textContent = d.fs + '%'; $('#d-margin-v').textContent = d.margin + '%';
   }
@@ -392,6 +397,7 @@
     if (b.hasAttribute('data-stop')) e.stopPropagation();   // 答案卡角落的 ↩／⏭：只做自己的事
     if (b.hasAttribute('data-guard') && Date.now() - revealAt < 800) return;
     if (b.dataset.mode) return send('display', { mode: b.dataset.mode });
+    if (b.dataset.swatch) return send('display', { custom: b.dataset.swatch });
     if (b.dataset.ask) return ask(b.dataset.ask);
     if (b.dataset.cmd) return send(b.dataset.cmd);
     if (b.dataset.score != null) { e.stopPropagation(); return send('score', { team: +b.dataset.score, sign: +b.dataset.sign }); } // 「−」是獨立按鈕（不在加分卡裡），按它只扣分

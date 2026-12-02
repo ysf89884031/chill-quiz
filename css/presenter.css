@@ -52,6 +52,11 @@ input { font: inherit; }
 .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
 .seg button { padding: 6px 0; font-size: 15px; min-height: 44px; }
 .seg button.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.disp label small { margin-left: 6px; color: var(--muted); font-size: 13px; }
+.seg.swatches { grid-template-columns: repeat(3, 1fr); }
+.seg.swatches button { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.seg.swatches button i { flex: none; width: 20px; height: 20px; border-radius: 5px; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+.disp input[type="range"]:disabled { opacity: .35; }
 
 /* ---------- 版面：主要卡片（最上）｜內容｜組別｜中間留白｜最下排（.bot） ---------- */
 .app { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap) 10px; width: 100%; max-width: 1180px; margin: 0 auto; overflow-y: auto; }

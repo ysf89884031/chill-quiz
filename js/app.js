@@ -375,7 +375,7 @@
   function openDock() { $('#dock').hidden = false; renderDock(); }
   function closeDock() { $('#dock').hidden = true; $('#dock').innerHTML = ''; endSample(); }
   function renderDock() {
-    const d = disp, el = $('#dock');
+    const d = disp, el = $('#dock'), [bl, bh] = Q.brightRange(d);
     el.innerHTML = `
       <div class="dock-box">
         <header><h2>投影調整</h2><button type="button" class="btn small ghost" data-act="closedock">完成</button></header>
@@ -383,8 +383,8 @@
         <div class="dock-row"><span>背景模式</span>
           <div class="seg">${Q.MODES.map(([k, n]) => `<button type="button" class="${d.mode === k ? 'on' : ''}" data-mode="${k}">${n}</button>`).join('')}</div>
         </div>
-        ${d.mode === 'custom' ? `<label class="dock-row"><span>背景顏色</span><input type="color" id="d-custom" value="${d.custom}" data-disp="custom"></label>` : ''}
-        <label class="dock-row"><span>背景亮度 <b>${d.bright > 0 ? '+' : ''}${d.bright}</b></span><input type="range" id="d-bright" min="-60" max="60" step="5" value="${d.bright}" data-disp="bright"></label>
+        ${d.mode === 'custom' ? `<div class="dock-row"><span>背景顏色</span><div class="swatches">${Q.CUSTOM_COLORS.map(([h, n]) => `<button type="button" class="${d.custom === h ? 'on' : ''}" data-swatch="${h}" style="--sw:${h}"><i></i>${n}</button>`).join('')}</div></div>` : ''}
+        <label class="dock-row"><span>背景亮度<small>${bl === bh ? '（高對比模式不調整）' : `（${bl}～+${bh}）`}</small><b>${d.bright > 0 ? '+' : ''}${d.bright}</b></span><input type="range" id="d-bright" min="${bl}" max="${bh}" step="5" value="${d.bright}" data-disp="bright" ${bl === bh ? 'disabled' : ''}></label>
         <label class="dock-row"><span>文字大小 <b>${d.fs}%</b></span><input type="range" id="d-fs" min="80" max="130" step="5" value="${d.fs}" data-disp="fs"></label>
         <label class="dock-row"><span>畫面邊界 <b>${d.margin}%</b></span><input type="range" id="d-margin" min="0" max="12" step="1" value="${d.margin}" data-disp="margin"></label>
         <label class="dock-check"><input type="checkbox" id="d-decor" data-disp="decor" ${d.decor ? 'checked' : ''} ${d.mode === 'contrast' ? 'disabled' : ''}> 背景裝飾動畫${d.mode === 'contrast' ? '（高對比模式不顯示）' : ''}</label>
@@ -1020,6 +1020,7 @@
     const showIt = inScreen && sbVisible();
     stage.dataset.sb = showIt ? 'on' : 'off';
     bar.hidden = !showIt;
+    if (showIt) clearScoreToasts();   // 叫出計分板時立刻收掉加分提示（計分板本身會顯示分數）
     if (!showIt) { if (inScreen && team != null && delta) scoreToast(team, delta); renderScoresFull(); return; }
     // 同樣的組數只更新分數，前一組的加分動畫不會被蓋掉（全員作答連按多組時每組都看得到 +1）
     const cells = bar.querySelectorAll('.sb-team');
@@ -1607,6 +1608,7 @@
     Q.sound.unlock();
     const d = b.dataset;
     if (d.mode) return setDisp({ mode: d.mode });
+    if (d.swatch) return setDisp({ custom: d.swatch });
     if (d.ip != null) { phoneIdx = +d.ip; return renderPhone(); }
     if (d.gflow) { galleryFlow = d.gflow; return show('gallery'); }
     if (d.gal) { const g = (Q.GALLERY_LIST || []).find((x) => x.tpl === d.gal); if (!g) return; Q.sound.unlock(); G.set = Q.setFromIds(G.galTheme, Q.orderSets(g.ids)); G.qi = 0; G.step = 0; Q.sound.play('whoosh'); return show(matFirst(0) ? 'material' : 'q'); }
