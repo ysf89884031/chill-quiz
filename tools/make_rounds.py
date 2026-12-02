@@ -50,7 +50,7 @@ B = [q for q in anime_all if q not in A]
 while len(A) > 20 and len(B) < 20:
     B.append(A.pop())
 # 同一場不要同時出的題目（前一題會洩漏答案）
-APART = [('anime-015', 'anime-042'), ('anime-023', 'anime-045')]
+APART = [('anime-015', 'anime-042'), ('anime-023', 'anime-045'), ('anime-103', 'anime-173')]
 for x, y in APART:
     for L1, L2 in ((A, B), (B, A)):
         ids = [q['id'] for q in L1]
