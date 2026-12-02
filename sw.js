@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.12.02-4d167b';
+const VERSION = '2026.12.02-f97636';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -327,15 +327,26 @@ const ASSETS = [
   "assets/img/pic/pic-033.jpg",
   "assets/img/pic/pic-034.jpg",
   "assets/img/pic/pic-035.jpg",
+  "assets/img/pic/pic-036.jpg",
   "assets/img/pic/pic-037.jpg",
   "assets/img/pic/pic-038.jpg",
   "assets/img/pic/pic-039.jpg",
   "assets/img/pic/pic-040.jpg",
   "assets/img/pic/pic-041.jpg",
   "assets/img/pic/pic-042.jpg",
+  "assets/img/pic/pic-043.jpg",
+  "assets/img/pic/pic-045.jpg",
   "assets/img/pic/pic-046.jpg",
   "assets/img/pic/pic-047.jpg",
   "assets/img/pic/pic-048.jpg",
+  "assets/img/pic/pic-049.jpg",
+  "assets/img/pic/pic-050.jpg",
+  "assets/img/pic/pic-051.jpg",
+  "assets/img/pic/pic-052.jpg",
+  "assets/img/pic/pic-054.jpg",
+  "assets/img/pic/pic-055.jpg",
+  "assets/img/pic/pic-056.jpg",
+  "assets/img/pic/pic-057.jpg",
   "assets/img/pic/pic-062.jpg",
   "assets/img/pic/pic-063.jpg",
   "assets/img/who/who-001.jpg",
