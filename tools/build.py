@@ -66,7 +66,7 @@ def check_media(where, path):
 
 
 DOMAINS = ['生活', '科學自然', '人文歷史', '語文', '社會財經', '品牌', '影視動漫', '音樂運動']
-PLAYS = {'圖片': ['猜人物', '猜作品', '猜台詞', '台詞填空', '猜招式', '猜品牌', '猜物品', '猜地點', '自訂提問', '猜LOGO', '真假LOGO', '局部特寫', '童年照', '觀察題', '找不同'], '歌曲／聲音': ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '倒放猜歌', '猜主題曲', '聽音效'], '影片': ['看片猜作品', '猜劇情', '靜音猜台詞', '廣告猜品牌'], '文字': ['冷知識', '是非快問', '知識問答', '成語填空', '腦筋急轉彎', '猜燈謎', '數字估算', '排序'], '動畫': ['猜梗出處', '猜情境']}
+PLAYS = {'圖片': ['猜人物', '猜作品', '猜台詞', '台詞填空', '猜招式', '猜品牌', '猜物品', '猜地點', '自訂提問', '猜LOGO', '真假LOGO', '局部特寫', '童年照', '觀察題', '找不同'], '歌曲／聲音': ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '倒放猜歌', '猜主題曲', '聽音效'], '影片': ['看片猜作品', '猜劇情', '靜音猜台詞', '廣告猜品牌'], '文字': ['錯棚現場', '冷知識', '是非快問', '知識問答', '成語填空', '腦筋急轉彎', '猜燈謎', '數字估算', '排序'], '動畫': ['猜梗出處', '猜情境']}
 PLAY_LIST = [x for v in PLAYS.values() for x in v]
 MEDIA_KEYS = ('image', 'video', 'audio', 'anim')
 
@@ -116,7 +116,34 @@ def check_truefalse(where, q):
 EFFECTS = ('zoom', 'pan', 'mosaic', 'silhouette', 'swap', 'rotate', 'mosaic-rotate', 'tiles')
 
 
+def check_mixup(where, q):
+    """錯棚現場：question.text 裡錯詞寫成［錯詞|正確詞|出處作品］（docs/錯棚現場.md）"""
+    b = q.get('question') if isinstance(q.get('question'), dict) else {}
+    if not b.get('image'):
+        errors.append(f'{where}：錯棚現場的 question 一定要有 image（主角作品圖）')
+    text = str(b.get('text', '') if b else q.get('question', ''))
+    if text.count('［') != text.count('］') or re.search(r'［[^］]*［|］[^［]*］', text):
+        errors.append(f'{where}：錯棚現場的［ ］沒有成對'); return
+    groups = re.findall(r'［([^］]*)］', text)
+    if not groups:
+        errors.append(f'{where}：錯棚現場至少要有 1 組［錯詞|正確詞|出處作品］'); return
+    for g in groups:
+        parts = g.split('|')
+        if len(parts) != 3 or not all(x.strip() for x in parts):
+            errors.append(f'{where}：錯棚現場「［{g}］」要剛好 3 段：錯詞|正確詞|出處作品')
+        elif parts[0].strip() == parts[1].strip():
+            errors.append(f'{where}：錯棚現場「［{g}］」錯詞不能等於正確詞')
+    n = len(groups)
+    want = 1 if n <= 2 else 2 if n <= 4 else 3  # 老大：簡單換 2、普通換 3、困難換 5
+    if q.get('level') not in (None, want):
+        warnings.append(f'{where}：錯棚現場換了 {n} 個詞，建議難度 {want}（現在 {q.get("level")}）')
+
+
 def check_open(where, q):
+    if q.get('play') == '錯棚現場':
+        check_mixup(where, q)
+        if q.get('answer') is None:
+            return
     check_block(where, q.get('answer'), 'answer')
     if q.get('effect') not in (None,) + EFFECTS:
         errors.append(f'{where}：effect 只能是 {"、".join(EFFECTS)}')
