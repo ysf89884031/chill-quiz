@@ -30,21 +30,60 @@
   // 有圖片：第 0 步只有圖片，第 1 步才出現字框，之後的步驟往後挪一步
   const lead = (q) => (q.image ? 1 : 0);
 
+  // 斷行規則（2026-12-02）：標點不放行首（黏在前一個字或空格後面）、開括號黏後面；
+  // 標點之間的一小段字（6 字以內，例如「痛苦吧」）不從中間斷；較長的一段用 Intl.Segmenter 依詞語斷。
+  // 每個不可斷的單位包成 <span class="lu">（white-space: nowrap），單位之間才可以換行。
+  const CLOSE = /[，。、！？；：…」』）》〉】,.!?;:)\]—～~·・’”]/, OPEN = /[「『（《〈【(\[‘“]/;
+  const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('zh-Hant', { granularity: 'word' }) : null;
+  function lineUnits(toks) {
+    // toks：{ b: 空格 HTML } ／{ t: 文字 } ／{ br: true }，拆成「原子」：空格、一般字、標點、換行
+    const at = [];
+    toks.forEach((o) => {
+      if (o.b != null || o.br) { at.push(o); return; }
+      const s = String(o.t || ''); let run = '';
+      const flush = () => {
+        if (!run) return;
+        const words = [...run].length <= 6 || !seg ? [run] : [...seg.segment(run)].map((x) => x.segment);
+        words.forEach((w, k) => at.push({ w, sep: k > 0 }));
+        run = '';
+      };
+      for (const c of s) { if (CLOSE.test(c) || OPEN.test(c) || /\s/.test(c)) { flush(); at.push({ p: c, open: OPEN.test(c), sp: /\s/.test(c) }); } else run += c; }
+      flush();
+    });
+    // 組成單位：開括號＋（空格｜一段字）＋後面緊接的標點
+    const units = []; let cur = null, pend = '';
+    const close = () => { if (cur != null) units.push(`<span class="lu">${cur}</span>`); cur = null; };
+    at.forEach((a) => {
+      if (a.br) { close(); if (pend) { units.push(pend); pend = ''; } units.push('<br>'); return; }
+      if (a.p != null) {
+        if (a.sp) { close(); units.push(esc(a.p)); return; }
+        if (a.open) { close(); pend += esc(a.p); return; }
+        if (cur == null) cur = pend; pend = '';
+        cur += esc(a.p); return;
+      }
+      close();
+      cur = pend + (a.b != null ? a.b : esc(a.w)); pend = '';
+    });
+    close(); if (pend) units.push(pend);
+    return units.join('');
+  }
+
   function lineHTML(q, ctx) {
     if (q.mode === 'pick') {
       const p = pickOf(q, ctx);
-      return q.segments.map((s, i) => {
-        if (i !== p.blank) return esc(s.t) + esc(s.p);
+      return lineUnits(q.segments.flatMap((s, i) => {
+        if (i !== p.blank) return [{ t: s.t + s.p }];
         const a = [...s.t];
-        return esc(a.slice(0, p.start).join('')) + blank(a.slice(p.start, p.start + p.len).join(''), 0) + esc(a.slice(p.start + p.len).join('')) + esc(s.p);
-      }).join('');
+        return [{ t: a.slice(0, p.start).join('') }, { b: blank(a.slice(p.start, p.start + p.len).join(''), 0) }, { t: a.slice(p.start + p.len).join('') + s.p }];
+      }));
     }
-    if (q.mode === 'all') return q.segments.map((s, i) => blank(s.t, i) + esc(s.p)).join('');
+    if (q.mode === 'all') return lineUnits(q.segments.flatMap((s, i) => [{ b: blank(s.t, i) }, { t: s.p }]));
     let k = 0;
-    return String(Q.blk(q.question).text || '').split(/(\{[^}]*\})/).map((part) => {
+    return lineUnits(String(Q.blk(q.question).text || '').split(/(\{[^}]*\})/).flatMap((part) => {
       const m = /^\{([^}]*)\}$/.exec(part);
-      return m ? blank(m[1], k++) : esc(part).replace(/\n/g, '<br>');
-    }).join('');
+      if (m) return [{ b: blank(m[1], k++) }];
+      return part.split('\n').flatMap((x, j) => (j ? [{ br: true }, { t: x }] : [{ t: x }]));
+    }));
   }
   const answerText = (q, ctx) => {
     if (q.mode === 'pick') { const p = pickOf(q, ctx); return [...q.segments[p.blank].t].slice(p.start, p.start + p.len).join(''); }

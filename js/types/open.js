@@ -99,6 +99,27 @@
       return n > 0 && sum / n < 90;
     } catch (e) { return false; }
   }
+  // 深色標誌的淺色底盤：依標誌實際有顏色的範圍決定底盤位置與大小（% 相對於標誌框）
+  // 接近正方形的標誌用圓形，寬（或高）的標誌用圓角長條
+  function logoPlate(im, br) {
+    try {
+      const N = 96, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+      g.drawImage(im, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data;
+      let x0 = N, y0 = N, x1 = -1, y1 = -1;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (d[(y * N + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < 0) return;
+      const W = im.naturalWidth, H = im.naturalHeight;   // 換成原圖像素，才能判斷真正的長寬比
+      const bx = x0 / N * W, by = y0 / N * H, bw = (x1 - x0 + 1) / N * W, bh = (y1 - y0 + 1) / N * H;
+      const cx = bx + bw / 2, cy = by + bh / 2, r = bw / bh;
+      let pw, ph;
+      if (r > 0.6 && r < 1.75) { pw = ph = Math.hypot(bw, bh) * 0.92 + Math.max(bw, bh) * 0.12; }   // 圓形
+      else { const pad = Math.min(bw, bh) * 0.32 + Math.max(bw, bh) * 0.05; pw = bw + pad * 2; ph = bh + pad * 2; }   // 圓角長條
+      const pct = (v, t) => (v / t * 100).toFixed(2) + '%';
+      br.style.setProperty('--pl-l', pct(cx - pw / 2, W)); br.style.setProperty('--pl-t', pct(cy - ph / 2, H));
+      br.style.setProperty('--pl-w', pct(pw, W)); br.style.setProperty('--pl-h', pct(ph, H));
+      br.classList.add('plate');
+    } catch (e) { /* 讀不到像素就不加底盤，維持白色外光 */ }
+  }
   function hasAlpha(im) {
     try {
       const c = document.createElement('canvas'); c.width = 16; c.height = 16;
@@ -268,8 +289,8 @@
             ${a.image ? `<div class="br-prod${(q.bleed || []).map((x) => ' bl-' + x).join('')}"><img src="${esc(Q.url(a.image))}" alt="" draggable="false"></div>` : ''}
           </div>`;
         if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id, fxBoxOf(q, 'tiles'));
-        // 深色標誌（例如香奈兒）在深色背景上加白色外光
-        ratioOf(b.image).then((im) => { const br = el.querySelector('.br'); if (br && im && darkLogo(im)) br.classList.add('dark'); });
+        // 深色標誌（例如香奈兒）在深色背景上：標誌後面加半透明淺色底盤（2026-12-02 老大選定）
+        ratioOf(b.image).then((im) => { const br = el.querySelector('.br'); if (br && im && darkLogo(im)) { br.classList.add('dark'); logoPlate(im, br); } });
         // 從右側進入的產品要佔滿整個畫面高度：記下展示區到畫面上下緣的距離
         requestAnimationFrame(() => {
           const br = el.querySelector('.br'), stage = document.getElementById('stage'); if (!br || !stage) return;

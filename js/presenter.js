@@ -47,7 +47,10 @@
       const base = parseFloat(getComputedStyle(t).fontSize);
       const h = c.clientHeight, tall = h >= (ans ? 170 : 130);
       c.classList.toggle('tall', tall);
-      if (!tall) { c._fit = key; return; }   // 卡片沒長高（組別多、畫面矮）：維持原本大小
+      const was = c.querySelector('.a-was');   // 公布後的答案（長答案先縮這行，「下一題 →」永遠完整）
+      if (was) was.style.fontSize = '';
+      const fitWas = () => { if (!was) return; let f = parseFloat(getComputedStyle(was).fontSize); while (f > 12 && (c.scrollHeight > c.clientHeight + 1 || was.scrollWidth > was.clientWidth + 1)) { f -= 1; was.style.fontSize = f + 'px'; } };
+      if (!tall) { fitWas(); c._fit = key; return; }   // 卡片沒長高（組別多、畫面矮）：維持原本大小
       const max = Math.max(base, Math.min(ans ? 76 : 44, Math.round(h * (ans ? 0.2 : 0.16))));
       const words = (t.textContent.match(/[A-Za-z0-9'’\-]+/g) || []);
       for (let f = max; f >= 16; f -= 2) {
@@ -55,7 +58,9 @@
         const lines = Math.round(t.offsetHeight / (f * 1.18));
         const wide = t.scrollWidth > t.clientWidth + 1;   // 很長的英文單字超出卡片寬
         if (!wide && c.scrollHeight <= c.clientHeight + 1 && (lines <= 2 || f <= base || !words.length && lines <= 3)) break;
+        if (was && f <= base) { fitWas(); if (c.scrollHeight <= c.clientHeight + 1 && !wide) break; }
       }
+      fitWas();
       c._fit = c.clientWidth + 'x' + c.clientHeight;
     });
   }
@@ -180,7 +185,8 @@
         <em class="act">按一下 → ${nx != null ? esc(nx) : '投影公布答案'}</em></button>`;
     }
     return `<button type="button" class="card ans done" data-cmd="next" data-guard>
-      <small class="cap">✓ 已公布｜${esc(ans)}</small>
+      <small class="cap">✓ 已公布</small>
+      <span class="a-was${sizeCls(ans)}">${esc(ans)}</span>
       <b class="a-next">${nextTxt}</b></button>`;
   }
 

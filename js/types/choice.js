@@ -78,7 +78,8 @@
       const optHTML = (cls) => opts.map((r, k) => `
         <div class="opt ${cls}" data-oi="${r}" style="--d:${k * 70}ms">
           <span class="opt-key">${L[k]}</span>
-          <span class="opt-txt">${t === 'C' ? Q.blkHTML(block(q, r), { cls: 'opt-media' }) : esc(Q.blkText(block(q, r)))}</span>
+          <span class="opt-txt">${t === 'C' ? Q.blkHTML(block(q, r), { cls: 'opt-media', noCap: true }) : esc(Q.blkText(block(q, r)))}</span>
+          ${t === 'C' && Q.blk(block(q, r)).text ? `<span class="opt-cap">${esc(Q.blk(block(q, r)).text)}</span>` : ''}
           <span class="opt-mark" aria-hidden="true"></span>
         </div>`).join('');
       el.dataset.tpl = t;
@@ -117,6 +118,8 @@
         o.classList.toggle('dim', revealed && r !== 'a');
       });
       el.classList.toggle('revealed', revealed);
+      // 圖片選項：公布時每張圖下方才出現名稱（題目時只看圖），版面變高 → 重新縮字，不壓到進度條
+      if (el.dataset.tpl === 'C' && revealed !== !!el._capOn) { el._capOn = revealed; requestAnimationFrame(() => fitChoice(el)); }
       Q.figReveal(el.querySelector('.fig'), revealed);
       if (n === prev) return null;
       if (revealed && (prev == null || prev < p.reveal)) return 'reveal';

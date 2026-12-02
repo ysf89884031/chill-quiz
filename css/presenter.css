@@ -53,7 +53,7 @@ input { font: inherit; }
 /* ---------- 版面：主要卡片（最上）｜內容｜組別｜中間留白｜最下排（.bot） ---------- */
 .app { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); padding: var(--gap) 10px; width: 100%; max-width: 1180px; margin: 0 auto; overflow-y: auto; }
 .view { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--gap); -webkit-overflow-scrolling: touch; }
-.foot { flex: none; display: grid; order: -1; }   /* 主要大卡片一律在最上面（題目頁＝答案卡） */
+.foot { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); order: -1; }   /* 主要大卡片一律在最上面（題目頁＝答案卡） */
 .foot:empty { display: none; }
 .score { flex: none; display: flex; flex-direction: column; gap: 8px; }
 /* 題目頁：答案卡（固定高度）｜組別卡｜提示訊息區（.lane，吃掉多出來的空白）；最下排在 .app 外面 */
@@ -62,7 +62,8 @@ body[data-screen="q"] .view { flex: none; overflow: visible; }
 .lane { display: none; flex: 1 1 0; min-height: 0; }
 .ans-top .view:empty { display: none; }
 /* 答案卡＋角落按鈕的外框：「↩」「⏭」是獨立按鈕，蓋在卡片左上／右上角 */
-.ans-box { position: relative; display: grid; min-height: 0; }
+.ans-box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; min-width: 0; }
+.ans-box > .card { min-width: 0; }
 .corner { position: absolute; top: 5px; z-index: 2; width: 46px; height: 46px; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: 13px; border: 2px solid var(--line); background: var(--bg); color: var(--text); font-size: 24px; font-weight: 900; line-height: 1; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
 .corner.lt { left: 5px; }
 .corner.rt { right: 5px; border-color: var(--acc); background: color-mix(in srgb, var(--acc) 30%, var(--bg)); color: var(--text); }
@@ -138,6 +139,11 @@ body[data-screen="q"] .view { flex: none; overflow: visible; }
 .card.ans.tall .act { margin-top: 8px; padding: 6px 20px; font-size: 19px; }
 .card.ans.done { border-color: var(--text); background: var(--text); color: var(--bg); }
 .card.ans.done .cap { color: #15803D; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+/* 公布後的答案：獨立一行，長答案（人名、歌手〈歌名〉）換行；還放不下由 fitText() 縮字。卡片寬度固定在螢幕內 */
+.card.ans.done .a-was { max-width: 100%; font-size: 19px; font-weight: 800; line-height: 1.25; color: var(--bg); overflow-wrap: anywhere; text-wrap: balance; }
+.card.ans.done .a-was.l2 { font-size: 17px; } .card.ans.done .a-was.l3 { font-size: 15px; }
+.card.ans.done.tall .a-was { font-size: 22px; } .card.ans.done.tall .a-was.l2 { font-size: 20px; } .card.ans.done.tall .a-was.l3 { font-size: 18px; }
+.card.ans.done .a-next { white-space: nowrap; }
 .card.ans.done .a-next { font-size: 34px; }
 .card.ans.done .acc { color: var(--bg); }
 .card.ans.done { animation: pop .35s ease; }
@@ -268,6 +274,7 @@ body[data-screen="q"] .view { flex: none; overflow: visible; }
   body[data-screen="q"] .foot { height: var(--ans-h); }
   .card.ans .a-text { font-size: 46px; } .card.ans .a-text.l2 { font-size: 36px; } .card.ans .a-text.l3 { font-size: 27px; }
   .card.ans.done .a-next { font-size: 44px; }
+  .card.ans.done .a-was { font-size: 26px; } .card.ans.done .a-was.l2 { font-size: 23px; } .card.ans.done .a-was.l3 { font-size: 20px; }
   .card.big { min-height: 130px; } .card.big > b { font-size: 32px; }
   .score { min-height: 0; overflow-y: auto; }
   .teams { grid-template-columns: 1fr; align-content: start; gap: 10px; }
