@@ -84,7 +84,7 @@ for ed in edits:
             else:
                 n+=1; q={"id":f"ksong-{n:03d}","type":"open"}
                 if 'template' in fields: q['template']='J'
-                q.update({"level":s['level'],"domain":"音樂運動","play":qpl,"group":g,"tags":tags}); q.update(fields)
+                q.update({"level":s['level'],"domain":"音樂","play":qpl,"group":g,"tags":tags}); q.update(fields)
                 qs.append(q); groupq.append(q); report['new'].append(q['id'])
             keep.add(q['id'])
     for q in groupq:
