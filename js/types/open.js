@@ -9,7 +9,10 @@
      "focusBox": [左, 上, 寬, 高] 主題範圍（百分比）；舊寫法 "focus": [x, y] 放大中心
      "regions"：字幕、作品名等區域，出題時蓋住、公布時露出（見 js/figure.js）
      "hints": 揭曉前的提示段數（zoom／mosaic，預設 2）
-   answer = {"video", "start", "end", "text"}：影片和題目相同 → H 公布時接著播後段；不同（或題目沒有影片）→ 公布後放大播放這支影片 */
+   answer = {"video", "start", "end", "text"}：影片和題目相同 → H 公布時接著播後段；不同（或題目沒有影片）→ 公布後放大播放這支影片
+   "reveal": {"video", "start", "end", "text"}：揭曉影片（猜動畫的答案頁 OP），E／G／H／D 都可用，優先於 answer 的影片
+   H：question.video 加 "muted": true＝靜音片段（重播也靜音、背景音樂不讓位、右上角標「🔇 靜音片段」）；
+     "regions" 的字幕／作品名／台標…（百分比＝16:9 畫面）在影片上蓋遮罩，公布時露出 */
 (function () {
   const Q = window.QUIZ;
   const esc = Q.esc;
@@ -218,6 +221,13 @@
     const v = el.querySelector('.h-frame video'); if (!v) return;
     el.classList.add('playing'); el.classList.remove('paused-q');
     Q.playSeg(v, seg.start, seg.end, () => { el.classList.remove('playing'); if (!el.classList.contains('revealed')) el.classList.add('paused-q'); });
+  }
+  // 影片的遮罩（regions 的字幕／作品名／台標…，百分比＝16:9 畫面；框和影片同比例，所以位置對得上）：出題時蓋住、公布時露出（hide: blur 一直模糊）
+  function vidMasks(q) {
+    const rs = (q.regions || []).filter((r) => Q.HIDE_KINDS.includes(r.kind) && Array.isArray(r.box));
+    if (!rs.length) return '';
+    return `<div class="fig h-masks">${rs.map((r) => { const [x, y, w, h] = r.box, m = r.hide || 'mask';
+      return `<div class="fig-mask ${m === 'mask' ? 'm-mask' : m === 'blur' ? 'm-blur v-blur' : 'v-blur'}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${m === 'mask' ? `<span>${esc(r.kind)}</span>` : ''}</div>`; }).join('')}</div>`;
   }
   const answerSeg = (q) => { const a = Q.blk(q.answer), b = Q.blk(q.question); return a.video && a.video === b.video ? { start: a.start, end: a.end } : null; };
 
@@ -440,7 +450,8 @@
       }
       if (t === 'H') {
         el.innerHTML = `
-          <div class="h-frame">${Q.blkHTML(Object.assign({}, b, { text: '' }), { noCap: true })}
+          <div class="h-frame">${Q.blkHTML(Object.assign({}, b, { text: '' }), { noCap: true })}${vidMasks(q)}
+            ${b.muted ? '<div class="h-mute">🔇 靜音片段</div>' : ''}
             <div class="h-q"><b>${esc(b.text || '')}</b></div>
             <div class="h-play">▶ 按下一步播放</div>
             <div class="e-banner${(a.text || '').length > 16 ? ' long' : ''}"><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
@@ -511,6 +522,7 @@
       if (t === 'H') {
         const b = Q.blk(q.question);
         if (!first && n === 1 && prev === 0) playVideo(el, b);
+        Q.figReveal(el.querySelector('.h-masks'), revealed);
         if (revealed) {
           el.classList.remove('paused-q');
           if (!first && prev < p.reveal) { const seg = answerSeg(q); if (seg) playVideo(el, seg); return 'reveal'; }

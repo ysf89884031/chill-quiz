@@ -2,7 +2,7 @@
    題目、選項、答案都是「內容區塊」：
      "文字"                                      純文字
      {"image": "路徑", "text": "說明"}            圖片（可加說明）
-     {"video": "路徑", "start": 0, "end": 5}      影片（可只播一段）
+     {"video": "路徑", "start": 0, "end": 5}      影片（可只播一段）；加 "muted": true＝靜音播放（猜動畫的靜音片段）
      {"audio": "路徑", "start": 0, "end": 10}     聲音
      {"anim": "路徑"}                             動畫（循環播放的短片，MP4／WebM）
    預載後的影片與聲音存在記憶體（blob），播放不受網速影響。 */
@@ -63,7 +63,7 @@
     const cap = b.text ? `<span class="blk-cap">${esc(b.text)}</span>` : '';
     if (b.image) return `<figure class="blk blk-img ${cls}"><img src="${esc(Q.url(b.image))}" alt="${esc(b.text || '')}" draggable="false">${opts.noCap ? '' : cap}</figure>`;
     if (b.anim) return `<figure class="blk blk-anim ${cls}"><video src="${esc(Q.url(b.anim))}" autoplay loop muted playsinline></video>${opts.noCap ? '' : cap}</figure>`;
-    if (b.video) return `<figure class="blk blk-video ${cls}"><video src="${esc(Q.url(b.video))}" playsinline preload="auto" data-start="${+b.start || 0}" data-end="${b.end != null ? +b.end : ''}"></video>${opts.noCap ? '' : cap}</figure>`;
+    if (b.video) return `<figure class="blk blk-video ${cls}"><video src="${esc(Q.url(b.video))}" playsinline preload="auto"${b.muted ? ' muted data-muted="1"' : ''} data-start="${+b.start || 0}" data-end="${b.end != null ? +b.end : ''}"></video>${opts.noCap ? '' : cap}</figure>`;
     if (b.audio) return `<div class="blk blk-audio ${cls}" data-src="${esc(b.audio)}">${cap}</div>`;
     return `<span class="blk blk-text ${cls}">${esc(b.text || '')}</span>`;
   };
@@ -90,6 +90,7 @@
     el.addEventListener('timeupdate', tick);
     el.addEventListener('ended', done);
     el.volume = volume;
+    if (el.dataset && el.dataset.muted) el.muted = true;   // 靜音片段：重播也保持靜音，不讓背景音樂讓位（Q.mediaBusy 不算靜音的）
     watch(el);
     const go = () => { try { el.currentTime = s; } catch (err) {} const p = el.play(); if (p && p.catch) p.catch(() => {}); };
     if (el.readyState >= 1) go(); else el.addEventListener('loadedmetadata', go, { once: true });
@@ -105,7 +106,7 @@
 
   /* ---------- 公布答案時放大播放另一支影片（2026-12-02 老大選：公布後自動放大播） ----------
      問答題：answer = {"video", "start", "end", "text"} 且影片和題目不同（或題目沒有影片）
-     選擇題／是非題：題目欄位 "reveal": {"video", "start", "end"}
+     選擇題／是非題／問答題：題目欄位 "reveal": {"video", "start", "end", "text"}（問答題有 reveal 時優先用 reveal，例：猜動畫的答案頁 OP）
      公布時先顯示答案，約 1 秒後影片放大播放，播完自動收起回到答案畫面；L 鍵／手機 🎵 卡重播、■ 停止 */
   Q.revealVid = (q) => {
     if (q.reveal) { const r = Q.blk(q.reveal); return r.video ? r : null; }
@@ -132,6 +133,8 @@
     const o = rvEl(el, r), v = o.querySelector('video');
     clearTimeout(o._t);
     el.querySelectorAll('video').forEach((x) => { if (x !== v && !x.loop) { try { x.pause(); } catch (e) {} } });
+    if (el._audio) { try { el._audio.pause(); } catch (e) {} }   // 聽音題（G）：題目聲音先停，換揭曉影片
+    el.classList.remove('playing');
     const go = () => {
       o.classList.add('on'); el.classList.add('rv-playing');
       Q.playSeg(v, r.start, r.end, () => { if (o._seq === seq) { o.classList.remove('on'); el.classList.remove('rv-playing'); } });

@@ -157,6 +157,30 @@
   Q.bankOf = (id) => Object.keys(Q.bank).find((k) => !k.startsWith('topic:') && Q.bank[k].some((q) => q.id === id)) || null;
   // 題組可以出的題目（找得到、題型存在、沒有停用）
   Q.roundQs = (r) => (r.ids || []).map(Q.findQ).filter((q) => q && q.status !== 'off' && Q.types[q.type]);
+  /* 每次抽題上限（題組欄位 "pick": 10，猜動畫）：題目多於 pick 時隨機抽 pick 題，同一個 group（同作品／同素材卡）一場只出一題；
+     抽到的題目維持 rounds.json 原本的順序（由易到難）。抽好的題號由 app.js 存在比賽狀態（G.roundPicks），重新整理／續玩不變。
+     沒寫 pick 的題組照舊：全部題目都出。 */
+  Q.roundLimit = (r) => { const n = Math.floor(+(r && r.pick)); return n > 0 ? n : 0; };
+  Q.roundPick = (r, seed) => {
+    const qs = Q.roundQs(r), lim = Q.roundLimit(r);
+    if (!lim) return qs.map((q) => q.id);
+    const rnd = Q.rng(seed || Math.floor(Math.random() * 1e9)), got = new Set(), groups = new Set();
+    let k = 0;
+    shuffle(qs, rnd).forEach((q) => {
+      const g = q.set ? 'set:' + q.set : (q.group || q.id);
+      if (k >= lim || groups.has(g)) return;
+      groups.add(g); k++;
+      // 素材題組整組一起出（算 1 個）；一般題目同一個 group 只取這一題
+      (q.set ? qs.filter((x) => x.set === q.set) : [q]).forEach((x) => got.add(x.id));
+    });
+    return qs.filter((q) => got.has(q.id)).map((q) => q.id);
+  };
+  // 選單、選題組畫面顯示的題數：有 pick 時＝min(可出的作品數, pick)
+  Q.roundN = (r) => {
+    const qs = Q.roundQs(r), lim = Q.roundLimit(r);
+    if (!lim) return qs.length;
+    return Math.min(lim, new Set(qs.map((q) => (q.set ? 'set:' + q.set : (q.group || q.id)))).size);
+  };
   // 題組外觀：用題目最多的那個主題，整關一致（混合主題時字體、顏色不跳來跳去）
   Q.roundTheme = (r) => {
     const n = {}; let best = null;
@@ -192,9 +216,11 @@
     });
     return out;
   };
-  Q.roundSet = (r) => {
+  // ids：這一場抽好的題號（有 pick 的題組，由 app.js 傳入）；不傳就是全部題目
+  Q.roundSet = (r, ids) => {
     const theme = Q.roundTheme(r); if (!theme) return null;
-    const set = Q.setFromIds(theme, Q.orderSets(Q.roundQs(r).map((q) => q.id)));
+    const ok = new Set(Q.roundQs(r).map((q) => q.id));
+    const set = Q.setFromIds(theme, Q.orderSets(ids ? ids.filter((id) => ok.has(id)) : Q.roundQs(r).map((q) => q.id)));
     set.round = { key: r.key, name: r.name, desc: r.desc || '', mode: r.mode || '', modeText: r.modeText || '', scoring: r.scoring || { fixed: 1 }, music: !!r.music, family: r.family || r.key, demo: !!r.demo };
     return set;
   };

@@ -476,6 +476,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .paused-q .h-q { opacity: 1; }
 .h-play { font-size: 40px; font-weight: 700; color: #fff; background: rgba(0,0,0,.35); }
 .playing .h-play, .paused-q .h-play, .revealed .h-play { opacity: 0; }
+.h-masks { pointer-events: none; }
+.fig-mask.v-blur { backdrop-filter: blur(22px) saturate(.6); -webkit-backdrop-filter: blur(22px) saturate(.6); background: color-mix(in srgb, var(--t-bg2) 25%, transparent); filter: none; }
+.h-mute { position: absolute; bottom: 18px; left: 18px; z-index: 2; padding: 6px 16px; border-radius: 999px; font-size: 24px; font-weight: 800;
+  color: var(--t-text); background: color-mix(in srgb, var(--t-bg2) 78%, transparent); border: 2px solid var(--t-line); pointer-events: none; }
+.revealed .h-mute { opacity: 0; }
 
 /* I：是非題 */
 .tf { display: flex; justify-content: center; gap: 140px; }
