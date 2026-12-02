@@ -901,7 +901,7 @@
       case 'q': {
         const q = curQ(), p = planFor(q), e = eff().countdown;
         if (G.step < p.reveal) {
-          if (G.step + 1 === p.reveal && T.running && e.enabled && e.lockReveal) { flash('倒數中，按 T 暫停倒數後就能公布答案'); Q.sound.play('error'); return; }
+          if (G.step + 1 === p.reveal && T.running && e.enabled && e.lockReveal) { flash('倒數中，按 T 暫停或 Shift+T 結束倒數後就能公布答案'); Q.sound.play('error'); return; }
           const prev = G.step; G.step++; return applyStep(prev);
         }
         if (PREVIEW) return;
@@ -1113,13 +1113,17 @@
       broadcast();
     }
     drawTimer();
-    if (T.left <= 0) {
-      T.running = false; T.done = true; Q.sound.play('timeUp'); stage.classList.add('time-up');
-      setTimeout(() => stage.classList.remove('time-up'), 900);
-      if (eff().countdown.autoReveal && G.screen === 'q') { const q = curQ(), p = planFor(q); if (G.step < p.reveal) { const pv = G.step; G.step = p.reveal; applyStep(pv); } }
-      broadcast(); return;
-    }
+    if (T.left <= 0) return timeUp();
     T.raf = requestAnimationFrame(timerLoop);
+  }
+  // 倒數結束（時間到，或 Shift+T／手機「⏹ 結束倒數」立刻歸零）
+  function timeUp() {
+    cancelAnimationFrame(T.raf);
+    T.left = 0; T.running = false; T.done = true; drawTimer();
+    Q.sound.play('timeUp'); stage.classList.add('time-up');
+    setTimeout(() => stage.classList.remove('time-up'), 900);
+    if (eff().countdown.autoReveal && G.screen === 'q') { const q = curQ(), p = planFor(q); if (G.step < p.reveal) { const pv = G.step; G.step = p.reveal; applyStep(pv); } }
+    broadcast();
   }
   function drawTimer() {
     const fg = $('#tr-fg'), num = $('#tr-num'), el = $('#timer');
@@ -1139,6 +1143,11 @@
     timerStart();
   }
   function timerRestart() { if (G.screen === 'q') timerReset(curQ(), true); }
+  // Shift+T＝倒數立刻歸零結束（2026-12-02 老大；手機 ⚙「⏹ 結束倒數」）：倒數中或暫停中都可以
+  function timerEnd() {
+    if (G.screen !== 'q' || !T.total || T.done) return;
+    timeUp();
+  }
 
   /* ---------- 題目提示（💡 按鈕、I 鍵、主持人畫面） ----------
      自訂提示（tip）先給；選擇題再一次刪去一個錯誤選項（留 2 個）；是非題只有自訂提示；
@@ -1209,7 +1218,7 @@
     renderTip();
     if (!on) return;
     let t = '→ 下一步　← 上一題　' + (isDemo() ? '示範題不計分' : '1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原') + '　C 計分板　S 排名';
-    if (G.screen === 'q') t += matReplayable() ? '　T 暫停／繼續倒數　R 重播素材　L 重播影音　I 提示' : '　T 暫停／繼續倒數　R 重新倒數　L 重播影音　I 提示';
+    if (G.screen === 'q') t += matReplayable() ? '　T 暫停／繼續倒數　Shift+T 結束倒數　R 重播素材　L 重播影音　I 提示' : '　T 暫停／繼續倒數　Shift+T 結束倒數　R 重新倒數　L 重播影音　I 提示';
     if (G.screen === 'material') t += '　L／R 重播素材';
     if (G.screen === 'setend') t = '→ 下一步　← 回上一題　Z 復原　C 計分板　S 排名';
     if (BGM.el) t += '　G 背景音樂開／關　K 大／小聲';
@@ -1285,7 +1294,7 @@
   const SCHEMA = [
     { sec: 'countdown', title: '倒數計時', fields: [
       ['enabled', 'bool', '啟用倒數'], ['seconds.1', 'num', '簡單題（秒）', 3, 600], ['seconds.2', 'num', '中等題（秒）', 3, 600], ['seconds.3', 'num', '困難題（秒）', 3, 600],
-      ['tick', 'bool', '倒數滴答音效'], ['autoReveal', 'bool', '時間到自動公布答案'], ['lockReveal', 'bool', '倒數結束前不能公布答案（按 T 暫停倒數後可公布）']] },
+      ['tick', 'bool', '倒數滴答音效'], ['autoReveal', 'bool', '時間到自動公布答案'], ['lockReveal', 'bool', '倒數結束前不能公布答案（按 T 暫停或 Shift+T 結束倒數後可公布）']] },
     { sec: 'reveal', title: '公布答案流程', fields: [
       ['flow', 'select', '流程', [['direct', '題目和選項一起出現，按一次公布'], ['stagger', '選項逐一出現，再公布'], ['eliminate', '逐一刪去錯誤選項，再公布']]]] },
     { sec: 'scoring', title: '計分', fields: [
@@ -1440,6 +1449,8 @@
       // 有聲音／影片的題目：手機主持人顯示播放、停止按鈕
       const mb = [Q.blk(q.question), Q.blk(q.answer), Q.blk(q.reveal)];
       qInfo.media = ty.replay ? (mb.some((b) => b.audio) ? 'audio' : mb.some((b) => b.video) ? 'video' : '') : '';
+      // 只有揭曉影片（題目本身沒有影音）：公布前不給手機「題目重播」，公布後才出現重播／停止（2026-12-02 老大）
+      if (qInfo.media && !qInfo.revealed && Q.revealVid(q) && !mb[0].audio && !mb[0].video) qInfo.media = '';
       qInfo.ready = p.ready; qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
       const sb = setBlock(G.qi);
       if (sb) qInfo.set = { label: sb.label, caption: sb.mat.caption || '', kind: Q.matKind(sb.mat), bgm: sb.bgm, no: sb.no, n: sb.n, last: sb.end === G.qi, open: !matView.hidden };
@@ -1500,6 +1511,7 @@
       const pv = G.step; G.step = p.reveal; return applyStep(pv);
     }
     if (cmd === 'timerPause') return timerToggle();
+    if (cmd === 'timerEnd') return timerEnd();
     if (cmd === 'mediaPlay') {
       const q = curQ(); if (G.screen !== 'q' || !q) return;
       const p = planFor(q); if (G.step === 0 && p.ready >= 1 && p.reveal > 1) return next();
@@ -1565,7 +1577,7 @@
       case 'z': return undo();
       case 's': return handle('scores');
       case 'c': return handle('scorebar');
-      case 't': return timerToggle();
+      case 't': return e.shiftKey ? timerEnd() : timerToggle();
       case 'r': return matReplayable() ? matReplay() : timerRestart();
       case 'g': return bgmToggle();
       case 'k': return bgmLevel();

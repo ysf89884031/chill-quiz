@@ -90,6 +90,8 @@
     const tOn = !!(q && tm.on && !q.revealed);
     $('#btn-trs').hidden = !tOn; $('#btn-tps').hidden = !tOn;
     $('#btn-tps').textContent = tm.running ? `⏸ 暫停倒數` : tm.done ? '▶ 再倒數一次' : '▶ 開始／繼續倒數';
+    // ⏹ 結束倒數（同 Shift+T）：倒數進行中（含暫停）才能按；已結束就淡化
+    const te = $('#btn-tend'); te.hidden = !tOn; te.disabled = !tm.running && (tm.done || !tm.left);
     // 剛公布的 0.8 秒內，答案卡（同一個位置變成「下一題」）不接受點擊，避免連點直接跳題
     const rv = !!(q && q.revealed);
     if (rv && !wasRevealed) revealAt = Date.now();
@@ -411,6 +413,7 @@
     const key = e.key.toLowerCase();
     if (key === 'q') return ask('menu');
     const matR = S && (S.screen === 'material' || (S.q && S.q.set && !S.q.set.bgm));
+    if (key === 't' && e.shiftKey) return send('timerEnd');   // Shift+T＝結束倒數
     const k = { z: 'undo', s: 'scores', c: 'scorebar', m: 'sound', t: 'timerPause', r: matR ? 'matReplay' : 'timerRestart', b: 'blackout', '.': 'blackout', i: 'tip', l: 'replay', g: 'bgmToggle', k: 'bgmLevel' }[key];
     if (k) send(k);
   });
