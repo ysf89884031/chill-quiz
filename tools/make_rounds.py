@@ -19,7 +19,7 @@ ALLQ = [q for k in d for q in d[k]]
 USED = set()   # 已用的圖／歌（全域唯一）
 R = []
 # mode 值暫用 build.py 認得的舊值（全員作答＝所有人答）；畫面顯示 modeText
-MODE = {'choice': ('全員作答', '選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分'),
+MODE = {'choice': ('所有人答', '選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分'),
         'open': ('搶答', '問答題搶答：先舉手的組先答，答錯換其他組'),
         'mixed': ('搶答', '選擇題所有人一起答；問答題搶答')}
 # 同一場不要同時出的題目（前一題會洩漏答案）→ 放到不同關卡
@@ -94,7 +94,8 @@ series('冷知識選擇題', 'coldChoice', 'choice', '冷知識', 'warmup', [q f
 # ── main
 series('冷知識問答', 'coldOpen', 'open', '冷知識', 'main', [q for q in cold if kind(q) == 'open'], '生活常識搶答')
 hard = [q for q in d['cold'] if has(q, HARDS)]
-series('硬知識', 'hard', 'open', '硬知識', 'main', hard if len([q for q in hard if kind(q) == 'open']) < N else [q for q in hard if kind(q) == 'open'], '數學、物理、地理、歷史的真本事', scoring=LVS)
+series('硬知識選擇題', 'hardChoice', 'choice', '硬知識', 'main', [q for q in hard if kind(q) == 'choice'], '數學、物理、地理、歷史的真本事', scoring=LVS)
+series('硬知識問答', 'hardOpen', 'open', '硬知識', 'main', [q for q in hard if kind(q) == 'open'], '數學、物理、地理、歷史的真本事', scoring=LVS)
 series('猜 LOGO', 'logo', 'open', '品牌', 'main', d['brand'], '看標誌猜品牌')
 series('我是誰', 'who', 'open', '猜人物', 'main', d['who'], '看圖猜人物（真人與動畫角色）', maxn=3)
 pic = [q for q in d['pic'] if q.get('play') in ('猜作品', '猜地點', '猜台詞', '台詞填空')]
