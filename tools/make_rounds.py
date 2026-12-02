@@ -136,18 +136,47 @@ if op:
 ks = [q for q in d['ksong'] if q.get('play') != '倒放猜歌']
 def songs(cond):
     return [q for q in ks if cond(q)]
-series('主題曲', 'theme', 'open', '音樂', 'music', songs(lambda q: '#主題曲' in q.get('tags', []) and q['play'] in ('猜主題曲', '猜歌名')), '聽前奏猜歌名或作品', music=True, maxn=2)
-series('周杰倫專場', 'jay', 'open', '音樂', 'music', songs(lambda q: '#周杰倫' in q.get('tags', []) and q['play'] in ('猜歌名', '歌詞填空', '空耳猜歌')), '周杰倫的歌：前奏、歌詞填空、空耳', music=True, maxn=1)
-series('空耳猜歌', 'mondegreen', 'open', '音樂', 'music', songs(lambda q: q['play'] == '空耳猜歌'), '聽空耳歌詞猜原曲', music=True, maxn=1)
-series('歌詞填空', 'lyrics', 'open', '音樂', 'music', songs(lambda q: q['play'] == '歌詞填空'), '歌唱到一半停住，接下一句', music=True)
-series('猜歌名', 'songName', 'open', '音樂', 'music', songs(lambda q: q['play'] == '猜歌名'), '聽前奏猜歌名', music=True)
-series('猜歌手', 'singer', 'open', '音樂', 'music', songs(lambda q: q['play'] == '猜歌手'), '聽歌猜歌手', music=True)
+series('主題曲', 'theme', 'open', '主題曲', 'music', songs(lambda q: '#主題曲' in q.get('tags', []) and q['play'] in ('猜主題曲', '猜歌名')), '聽前奏猜歌名或作品', music=True, maxn=2)
+series('周杰倫專場', 'jay', 'open', '周杰倫', 'music', songs(lambda q: '#周杰倫' in q.get('tags', []) and q['play'] in ('猜歌名', '歌詞填空', '空耳猜歌')), '周杰倫的歌：前奏、歌詞填空、空耳', music=True, maxn=1)
+series('空耳猜歌', 'mondegreen', 'open', '空耳', 'music', songs(lambda q: q['play'] == '空耳猜歌'), '聽空耳歌詞猜原曲', music=True, maxn=1)
+series('歌詞填空', 'lyrics', 'open', '歌詞填空', 'music', songs(lambda q: q['play'] == '歌詞填空'), '歌唱到一半停住，接下一句', music=True)
+series('猜歌名', 'songName', 'open', '猜歌名', 'music', songs(lambda q: q['play'] == '猜歌名'), '聽前奏猜歌名', music=True)
+series('猜歌手', 'singer', 'open', '猜歌手', 'music', songs(lambda q: q['play'] == '猜歌手'), '聽歌猜歌手', music=True)
 
 DEMO = {'key': 'demo', 'family': 'demo', 'name': '示範關', 'desc': '先熟悉各種作答方式與畫面，不計分', 'mode': '搶答', 'modeText': '示範用，不計分',
         'scoring': {'fixed': 0, 'penalty': 0}, 'music': False, 'demo': True, 'type': 'mixed', 'topic': '示範', 'slot': 'demo', 'ids': [q['id'] for q in demo]}
-out = {'說明': '關卡與題組（docs/名詞定義.md）。每個 round 是一個關卡（10 題，type：choice＝所有人答、open＝搶答、mixed＝系列關卡依題目）；slot 決定能排在題組的哪一段；program 是一場題組的固定排法，相鄰兩關 topic、type 不同。同一張圖、同一首歌在所有關卡之間只出現一次。由 tools/make_rounds.py 產生，命題員維護，tools/build.py 檢查。',
+# ── 題組（老大 2026-12-02：開場從預先排好的題組中選一個）：依 program 排 5 組，相鄰兩關 topic、type 不同，主要關卡盡量不重複
+def make_groups(n=5):
+    by = {k: [r for r in R if r['slot'] == k] for k in ('warmup', 'main', 'music')}
+    use = {r['key']: 0 for r in R}
+    cat = lambda r: '動漫' if r['key'].startswith(('anime', 'work', 'series')) else r['topic']
+    def fits(prev, r):
+        if r['topic'] == prev['topic']: return False
+        if prev['slot'] == 'music' and r['slot'] == 'music': return True   # 音樂關卡都是搶答，最後兩關只要求主題不同
+        return r['type'] != prev['type'] or 'mixed' in (r['type'], prev['type'])
+    groups = []
+    for gi in range(n):
+        best = None
+        for _ in range(3000):
+            seq = [DEMO]
+            for slot in ['warmup'] + ['main'] * 6 + ['music'] * 2:
+                c = [r for r in by[slot] if r not in seq and fits(seq[-1], r)]
+                if not c: break
+                cats = [cat(x) for x in seq]
+                score = lambda r: (cats.count(cat(r)), use[r['key']], random.random())
+                seq.append(min(c, key=score))
+            if len(seq) == 10: best = seq; break
+        if not best: continue
+        for r in best[1:]: use[r['key']] += 1
+        names = [r['name'] for r in best[2:8]]
+        groups.append({'key': f'g{len(groups) + 1:02d}', 'name': f'題組 {len(groups) + 1}', 'desc': '、'.join(x.split(' ')[0] for x in names[:4]) + '…',
+                       'rounds': [r['key'] for r in best]})
+    return groups
+GROUPS = make_groups()
+out = {'說明': '關卡與題組（docs/名詞定義.md）。每個 round 是一個關卡（10 題，type：choice＝所有人答、open＝搶答、mixed＝系列關卡依題目）；slot 決定能排在題組的哪一段；groups 是預先排好的題組（一場活動＝10 關，開場選一個）；program 是題組的固定排法（沒有 groups 時當自動排的備援），相鄰兩關 topic、type 不同。同一張圖、同一首歌在所有關卡之間只出現一次。由 tools/make_rounds.py 產生，命題員維護，tools/build.py 檢查。',
        'program': {'slots': ['demo', 'warmup', 'main', 'main', 'main', 'main', 'main', 'main', 'music', 'music'], 'adjacentDiff': ['topic', 'type']},
-       'demo': DEMO, 'rounds': R}
+       'groups': GROUPS, 'demo': DEMO, 'rounds': R}
 json.dump(out, open(sys.argv[2], 'w'), ensure_ascii=False, indent=1)
 for r in R: print(r['slot'], r['type'], r['key'], r['name'], len(r['ids']))
+for g in GROUPS: print(g['key'], [next((r['name'] for r in R if r['key'] == k), k) for k in g['rounds']])
 print('demo', [(q['id'], q['type'], q.get('play')) for q in demo])
