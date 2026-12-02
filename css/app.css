@@ -644,10 +644,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tip-btn { position: absolute; right: 40px; bottom: 34px; z-index: 30; font: inherit; font-size: 26px; font-weight: 900; padding: 10px 26px; border-radius: 999px; border: 3px solid var(--t-accent); background: color-mix(in srgb, var(--t-bg1) 80%, transparent); color: var(--t-accent); cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
 .tip-btn:hover { background: var(--t-accent); color: var(--t-bg1); }
 .tip-btn:disabled { opacity: .35; cursor: default; }
-.tipbox { position: absolute; left: 50%; top: 200px; transform: translateX(-50%); z-index: 30; max-width: 56%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 16px; padding: 8px 26px; border-radius: 22px; background: color-mix(in srgb, var(--t-bg1) 92%, transparent); border: 3px solid var(--t-accent); box-shadow: 0 12px 40px rgba(0,0,0,.4); animation: tipIn .35s cubic-bezier(.3,1.5,.5,1); }
+/* 💡 提示框放右下角、提示按鈕正上方（2026-12-02 老大） */
+.tipbox { position: absolute; right: 40px; bottom: 116px; z-index: 30; max-width: 44%; transform-origin: right bottom; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 16px; padding: 8px 26px; border-radius: 22px; background: color-mix(in srgb, var(--t-bg1) 92%, transparent); border: 3px solid var(--t-accent); box-shadow: 0 12px 40px rgba(0,0,0,.4); animation: tipIn .35s cubic-bezier(.3,1.5,.5,1); }
 .tipbox b { font-size: 26px; color: var(--t-accent); font-weight: 900; }
 .tipbox span { font-size: 34px; font-weight: 900; color: var(--t-text); letter-spacing: .06em; }
-@keyframes tipIn { from { opacity: 0; transform: translate(-50%, -14px) scale(.9); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes tipIn { from { opacity: 0; transform: translateY(14px) scale(.9); } to { opacity: 1; transform: none; } }
 .opt.tip-out { opacity: .18; transform: scale(.95); filter: blur(1.5px) grayscale(1); }
 .opt.tip-out .opt-txt { text-decoration: line-through; text-decoration-thickness: 4px; }
 .j-blank .ch.hint b { opacity: 1; transform: none; color: var(--t-accent); }
