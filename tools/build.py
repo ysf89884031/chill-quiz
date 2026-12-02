@@ -133,6 +133,9 @@ def check_mixup(where, q):
             errors.append(f'{where}：錯棚現場「［{g}］」要剛好 3 段：錯詞|正確詞|出處作品')
         elif parts[0].strip() == parts[1].strip():
             errors.append(f'{where}：錯棚現場「［{g}］」錯詞不能等於正確詞')
+    plain = re.sub(r'［([^|］]*)\|[^］]*］', r'\1', text)
+    if len(re.sub(r'\s', '', plain)) > 55:
+        warnings.append(f'{where}：錯棚現場句子 {len(re.sub(r"\s", "", plain))} 字，建議 50 字內（超過 55 字投影會太擠）')
     n = len(groups)
     want = 1 if n <= 2 else 2 if n <= 4 else 3  # 老大：簡單換 2、普通換 3、困難換 5
     if q.get('level') not in (None, want):
