@@ -17,7 +17,7 @@
   let net = 'local';
   const netText = { online: '●', offline: '● 重新連線中…', local: '' };
   const showNet = () => { const el = $('#net'); el.textContent = netText[net] || ''; el.className = 'net ' + net; el.title = net === 'online' ? '已連線' : ''; };
-  const bus = Q.channel((m) => { if (m && m.from === 'main') { got = true; S = m; render(); } else if (m && m.from === 'main-flash') toast(m.msg); }, (st) => { net = st; showNet(); if (st === 'online') send('hello'); });
+  const bus = Q.channel((m) => { if (m && m.from === 'main') { got = true; S = m; if (rateLocal && (!m.q || m.q.id !== rateLocal.id || (m.q.rate && m.q.rate.stars === rateLocal.n))) rateLocal = null; render(); } else if (m && m.from === 'main-flash') toast(m.msg); }, (st) => { net = st; showNet(); if (st === 'online') send('hello'); });
   const send = (cmd, arg) => bus.post({ from: 'presenter', cmd, arg });
   send('hello');
   setTimeout(() => { if (!got) $('#view').innerHTML = `<p class="empty">${net === 'local' ? '找不到投影畫面。請在投影畫面按 P 開啟主持人視窗，或確認兩個視窗是從同一個網址開啟。' : '已連上電腦，等待投影畫面…請確認電腦上的投影畫面是開著的。'}</p>`; }, 3000);
@@ -190,10 +190,23 @@
         ${acc ? `<span class="acc">也接受：${esc(acc)}</span>` : ''}${full ? `<span class="acc full${full.startsWith('✓') ? ' pairs' : ''}">${full.startsWith('✓') ? `正確詞（錯詞來自）：<br>${full.split('／').map((x) => esc(x.slice(1))).join('<br>')}` : `整句：${esc(full)}`}</span>` : ''}
         <em class="act">按一下 → ${nx != null ? esc(nx) : '投影公布答案'}</em></button>`;
     }
-    return `<button type="button" class="card ans done" data-cmd="next" data-guard>
+    const rt = q.rate || {}, need = !!rt.need, cur = myRate(q);
+    return `<button type="button" class="card ans done${need && !cur ? ' need-rate' : ''}" data-cmd="next" data-guard>
       <small class="cap">✓ 已公布</small>
       <span class="a-was${sizeCls(ans)}">${esc(ans)}</span>
-      <b class="a-next">${nextTxt}</b></button>`;
+      <b class="a-next">${nextTxt}</b></button>${need ? rateRow(cur) : ''}`;
+  }
+  /* 題目評價：公布後答案卡正下方 5 顆大星星，選了才能按「下一題 →」（已評過可改） */
+  let rateLocal = null;   // 剛點的星數（投影回傳前先顯示）：{ id, n }
+  const myRate = (q) => (rateLocal && rateLocal.id === q.id && rateLocal.n) || (q.rate && q.rate.stars) || 0;
+  const rateRow = (cur) => `<div class="rate${cur ? ' done' : ''}" id="rate" role="group" aria-label="這題評價"><span class="rt-label">${cur ? '已評價' : '這題評價'}</span>${[1, 2, 3, 4, 5].map((k) => `<button type="button" class="rt-star${k <= cur ? ' on' : ''}" data-rate="${k}" data-stop aria-label="${k} 星" aria-pressed="${k === cur}">★</button>`).join('')}</div>`;
+  // 還沒評價就要進下一題：星星抖一下＋提示
+  function needRate() {
+    const q = S && S.q;
+    if (!q || !q.revealed || !q.rate || !q.rate.need || myRate(q)) return false;
+    const r = $('#rate'); if (r) { r.classList.remove('shake'); void r.offsetWidth; r.classList.add('shake'); }
+    buzz([40, 60, 40]); toast('先給這題評價');
+    return true;
   }
 
   /* ---------- 其他畫面 ---------- */
@@ -399,6 +412,9 @@
     if (b.dataset.mode) return send('display', { mode: b.dataset.mode });
     if (b.dataset.swatch) return send('display', { custom: b.dataset.swatch });
     if (b.dataset.ask) return ask(b.dataset.ask);
+    if (b.dataset.rate) { const n = +b.dataset.rate; if (S && S.q) { rateLocal = { id: S.q.id, n }; render(); } return send('rate', n); }
+    if (b.dataset.cmd === 'next' && needRate()) return;
+    if (b.dataset.cmd === 'feedbackDownload') { toast('已請電腦下載回饋紀錄（存在電腦的「下載」資料夾）'); return send('feedbackDownload'); }
     if (b.dataset.cmd) return send(b.dataset.cmd);
     if (b.dataset.score != null) { e.stopPropagation(); return send('score', { team: +b.dataset.score, sign: +b.dataset.sign }); } // 「−」是獨立按鈕（不在加分卡裡），按它只扣分
     if (b.dataset.play) return send('play', b.dataset.play);
@@ -415,7 +431,7 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return send('undo'); }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const map = { ArrowRight: 'next', PageDown: 'next', ' ': 'next', Enter: 'next', ArrowDown: 'next', ArrowLeft: 'prev', PageUp: 'prev', ArrowUp: 'prev' };
-    if (map[e.key]) { e.preventDefault(); return send(map[e.key]); }
+    if (map[e.key]) { e.preventDefault(); if (map[e.key] === 'next' && needRate()) return; return send(map[e.key]); }
     const key = e.key.toLowerCase();
     if (key === 'q') return ask('menu');
     const matR = S && (S.screen === 'material' || (S.q && S.q.set && !S.q.set.bgm));

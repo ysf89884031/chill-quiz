@@ -76,6 +76,19 @@ body[data-screen="q"] .view { flex: none; overflow: visible; }
 .corner.lt { left: 5px; }
 .corner.rt { right: 5px; border-color: var(--acc); background: color-mix(in srgb, var(--acc) 30%, var(--bg)); color: var(--text); }
 
+/* ---------- 題目評價：公布後答案卡正下方 5 顆大星星（每顆至少 48px），選了才能按「下一題 →」 ---------- */
+.ans-box:has(.rate) { grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
+.rate { display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 12px; border-radius: 16px; border: 2px solid var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--panel)); }
+.rate.done { border-color: var(--line); background: var(--panel); }
+.rt-label { flex: none; font-size: 15px; font-weight: 900; color: var(--warn); margin-right: auto; white-space: nowrap; }
+.rate.done .rt-label { color: var(--muted); }
+.rt-star { flex: 0 1 52px; min-width: 44px; min-height: 48px; height: 48px; padding: 0; border: 0; background: transparent; font-size: 34px; line-height: 1; color: color-mix(in srgb, var(--muted) 45%, transparent); }
+.rt-star.on { color: var(--warn); }
+.rt-star:hover { border: 0; }
+.rate.shake { animation: rshake .45s ease; border-color: var(--bad); }
+@keyframes rshake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.card.ans.done.need-rate .a-next { opacity: .45; }
+
 /* ---------- 最下排：固定 4 等份（💡 提示｜🎵 音樂操作 2 格｜⚙ 設定） ---------- */
 .bot { position: relative; z-index: 12; flex: none; width: 100%; max-width: 1180px; margin: 0 auto; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--line); }
 .dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }

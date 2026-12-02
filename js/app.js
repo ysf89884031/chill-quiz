@@ -10,7 +10,7 @@
   const GENERIC_NAMES = ['答題特攻隊', '一題都不能錯', '搶答快手', '腦力全開', '分數收割機', '佛系答題', '神隊友', '冠軍預定', '靈感大爆發', '亂猜也會中'];
 
   /* ---------- 狀態 ---------- */
-  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, rankStep: 0, history: [], pending: {}, roundsDone: {}, picked: [], demoDone: false, pickFrom: '' });
+  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, rankStep: 0, history: [], pending: {}, roundsDone: {}, picked: [], demoDone: false, pickFrom: '', sid: Date.now().toString(36) });   // sid＝這一場（題目評價：同一場同一題改評就覆蓋）
   let G = fresh();
   const saved = Q.load('game', null);
   let settings = Q.getSettings();
@@ -716,6 +716,7 @@
           <div class="q-body type-${q.type}" id="qbody"></div>
           <div class="tipbox" id="tipbox" hidden></div>
           <button type="button" class="tip-btn" id="tip-btn" data-act="tip" hidden>💡 提示</button>
+          <div class="rate-bar" id="rate-bar" role="group" aria-label="題目評價" hidden></div>
           <div class="q-progress">${G.set.ids.map((_, i) => `<i class="${i < G.qi ? 'done' : i === G.qi ? 'cur' : ''}"></i>`).join('')}</div>
         </div>`;
       const body = $('#qbody');
@@ -778,6 +779,7 @@
             </div>`).join('')}
           </div>
           <canvas id="confetti" width="1920" height="1080"></canvas>
+          <button type="button" class="btn small ghost fb-down" data-act="fbdown">⬇ 下載回饋紀錄</button>
         </div>`;
       G.rankStep = Math.min(G.rankStep, n);
       rankApply(false);
@@ -877,14 +879,14 @@
     if (G.step >= p.reveal) { if (!PREVIEW) Q.markUsed(q.id); timerStop(); stage.classList.add('is-revealed'); }
     else stage.classList.remove('is-revealed');
     seriesEqStep(G.step >= p.reveal, prev == null);
-    renderTip();
+    renderTip(); renderRate();
     if (prev != null && G.step === p.ready && G.step < p.reveal) timerStart();
     if (prev == null && G.step >= p.ready && G.step < p.reveal) timerStart();
     bgmSync(); renderHints(); persist(); broadcast();
   }
 
   /* ---------- 前進 / 後退 ---------- */
-  function next() {
+  function next(remote) {   // remote＝主持人畫面（手機）按的：沒評價時不在投影跳出評價框，只提示
     switch (G.screen) {
       case 'title': return startFlow();
       case 'pick': return pickDone();
@@ -905,6 +907,7 @@
           const prev = G.step; G.step++; return applyStep(prev);
         }
         if (PREVIEW) return;
+        if (rateNeed() && !rateOf(q.id)) return askRate(remote);   // 題目評價：沒評價不能進下一題
         if (matLast(G.qi)) return show('setend');
         if (G.qi < G.set.ids.length - 1) { G.qi++; G.step = 0; if (!needsGap(G.qi)) Q.sound.play('whoosh'); return enterQ(); }
         if (isDemo()) return demoEnd();
@@ -1216,10 +1219,11 @@
     const el = $('#hints');
     const on = hintsOn && settings.global.display.hints && !dual() && ['q', 'intro', 'gap', 'material', 'setend', 'result', 'ranking'].includes(G.screen);
     el.hidden = !on;
-    renderTip();
+    renderTip(); renderRate();
     if (!on) return;
     let t = '→ 下一步　← 上一題　' + (isDemo() ? '示範題不計分' : '1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原') + '　C 計分板　S 排名';
     if (G.screen === 'q') t += matReplayable() ? '　T 暫停／繼續倒數　Shift+T 結束倒數　R 重播素材　L 重播影音　I 提示' : '　T 暫停／繼續倒數　Shift+T 結束倒數　R 重新倒數　L 重播影音　I 提示';
+    if (G.screen === 'q' && rateNeed()) t += '　公布後 → 先評價（1～5 星）';
     if (G.screen === 'material') t += '　L／R 重播素材';
     if (G.screen === 'setend') t = '→ 下一步　← 回上一題　Z 復原　C 計分板　S 排名';
     if (BGM.el) t += '　G 背景音樂開／關　K 大／小聲';
@@ -1346,6 +1350,8 @@
           <button type="button" class="btn small ghost" data-act="display">投影調整</button>
           <button type="button" class="btn small ghost" data-act="editor">題庫編輯</button>
           <button type="button" class="btn small ghost" data-act="clearused">清除使用紀錄（${usedN} 題）</button>
+          <button type="button" class="btn small ghost" data-act="fbdown">⬇ 下載回饋紀錄（${fbAll().length} 筆）</button>
+          <button type="button" class="btn small ghost" data-act="fbclear">清除回饋紀錄</button>
           <button type="button" class="btn small ghost" data-act="resetset">全部恢復預設</button>
         </div>
       </div>`;
@@ -1371,8 +1377,83 @@
     renderHints(); renderScorebar(); broadcast();
   }
   function closeOverlay() {
+    if (overlay && overlay.kind === 'rate') { overlay = null; $('#overlay').hidden = true; $('#overlay').innerHTML = ''; return; }
     overlay = null; $('#overlay').hidden = true; $('#overlay').innerHTML = '';
     if (G.screen === 'menu' || G.screen === 'title') show(G.screen);
+  }
+
+  /* ---------- 題目評價（參與者回饋紀錄） ----------
+     公布答案後給 1～5 星，沒評價不能進下一題（示範題、範例頁、預覽不需要）。
+     紀錄存在這台電腦的瀏覽器（chillquiz.feedback-v1），同一場（G.sid）同一題改評就覆蓋；
+     用連線程式時另外送到連線程式，寫進 ~/CHILL-quiz/回饋紀錄.csv（改評多寫一行，備註「改評」）。
+     投影鍵盤：公布後按 → 時還沒評價 → 跳出評價框，按 1～5 選星（這時數字鍵不加分）、Esc 取消；也可以用滑鼠點畫面右下的小星星。 */
+  const FB_KEY = 'feedback-v1';
+  const fbAll = () => { const a = Q.load(FB_KEY, []); return Array.isArray(a) ? a : []; };
+  const rateOf = (id) => { const r = G.sid && fbAll().find((x) => x.sid === G.sid && x.id === id); return r ? r.stars : 0; };
+  // 這一題要不要評價：一般題目畫面（不含示範題、範例頁、預覽、範例題目）
+  function rateNeed() {
+    const q = curQ();
+    return !!q && G.screen === 'q' && !PREVIEW && !GALLERY && !isDemo() && !Q.isSample(q.id);
+  }
+  const revealedNow = () => { const q = curQ(); return !!q && G.screen === 'q' && G.step >= planFor(q).reveal; };
+  const nowText = () => { const d = new Date(), p2 = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`; };
+  function rate(n) {
+    const q = curQ();
+    if (!(n >= 1 && n <= 5) || !rateNeed() || !revealedNow()) return;
+    const all = fbAll(), t = theme(), r = round();
+    const rec = { time: nowText(), sid: G.sid, id: q.id, q: String(Q.qText(q) || '').replace(/\s+/g, ' ').trim().slice(0, 40), set: r ? r.name : '', theme: t ? t.name : '', stars: n };
+    const i = all.findIndex((x) => x.sid === G.sid && x.id === q.id), edit = i >= 0;
+    if (edit && all[i].stars === n) { if (overlay && overlay.kind === 'rate') closeOverlay(); return; }
+    if (edit) all[i] = rec; else all.push(rec);
+    Q.save(FB_KEY, all);
+    if (Q.relay && /^http:$/.test(location.protocol)) {   // 連線程式：同時寫進電腦裡的 CSV
+      try { fetch('api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({}, rec, { edit })) }).catch(() => {}); } catch (e) {}
+    }
+    Q.sound.play('option', n - 1);
+    if (overlay && overlay.kind === 'rate') closeOverlay();
+    flash(`${'★'.repeat(n)}${'☆'.repeat(5 - n)}　已評 ${n} 星${edit ? '（已修改）' : ''}`);
+    renderRate(); broadcast();
+  }
+  const starsHTML = (cur, cls) => [1, 2, 3, 4, 5].map((k) => `<button type="button" class="${cls}${k <= cur ? ' on' : ''}" data-rate="${k}" aria-label="${k} 星" aria-pressed="${k === cur}">★</button>`).join('');
+  // 投影畫面右下的小星星列（公布後；有主持人畫面時由主持人畫面評價）
+  function renderRate() {
+    const el = $('#rate-bar'); if (!el) return;
+    const on = rateNeed() && revealedNow() && !dual();
+    el.hidden = !on; if (!on) { el.innerHTML = ''; return; }
+    const cur = rateOf(curQ().id);
+    el.classList.toggle('done', !!cur);
+    el.innerHTML = `<span class="rb-label">${cur ? '已評價' : '這題評價'}</span>${starsHTML(cur, 'rb-star')}`;
+  }
+  function askRate(remote) {
+    Q.sound.play('error');
+    if (remote) { flash('先給這題評價（點星星）'); rateShake(); return; }
+    overlay = { kind: 'rate' };
+    const el = $('#overlay'); el.hidden = false;
+    el.innerHTML = `
+      <div class="ov-box rate-box" role="dialog" aria-modal="true" aria-label="先給這題評價">
+        <h2>先給這題評價</h2>
+        <div class="rate-big">${starsHTML(0, 'rk-star')}</div>
+        <p class="muted">按 <b>1～5</b> 選星數（這時數字鍵不加分）　Esc 取消</p>
+      </div>`;
+  }
+  function rateShake() {
+    ['.rate-big', '#rate-bar'].forEach((s) => { const el = $(s); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } });
+  }
+  const csvCell = (v) => { const s = String(v == null ? '' : v); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  function fbCSV() {
+    const rows = fbAll().slice().sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
+    return '﻿' + [['時間', '題號', '題目', '題組', '主題', '星數']].concat(rows.map((r) => [r.time, r.id, r.q, r.set, r.theme, r.stars])).map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  }
+  function fbDownload() {
+    const n = fbAll().length;
+    if (!n) { flash('還沒有回饋紀錄'); return; }
+    try {
+      const url = URL.createObjectURL(new Blob([fbCSV()], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a'), d = nowText().replace(/[-:]/g, '').replace(' ', '-').slice(0, 13);
+      a.href = url; a.download = `回饋紀錄_${d}.csv`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      flash(`已下載回饋紀錄（${n} 筆）`);
+    } catch (e) { flash('下載失敗，請再試一次'); }
   }
 
   /* ---------- 主持人視窗 ---------- */
@@ -1454,6 +1535,7 @@
       if (qInfo.media && !qInfo.revealed && Q.revealVid(q) && !mb[0].audio && !mb[0].video) qInfo.media = '';
       // 公布後播的是揭曉影片：手機重播卡寫「重播畫面：<名稱>」（2026-12-02 老大）
       if (qInfo.media && qInfo.revealed && Q.revealVid(q)) qInfo.rvName = (q.reveal && q.reveal.text) || Q.blkText(q.answer) || '';
+      qInfo.rate = { need: qInfo.revealed && rateNeed(), stars: rateOf(q.id) };   // 題目評價（公布後才需要）
       qInfo.ready = p.ready; qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
       const sb = setBlock(G.qi);
       if (sb) qInfo.set = { label: sb.label, caption: sb.mat.caption || '', kind: Q.matKind(sb.mat), bgm: sb.bgm, no: sb.no, n: sb.n, last: sb.end === G.qi, open: !matView.hidden };
@@ -1492,7 +1574,9 @@
 
   /* ---------- 指令（鍵盤與主持人視窗共用） ---------- */
   function handle(cmd, arg) {
-    if (cmd === 'next') return next();
+    if (cmd === 'next') return next(true);
+    if (cmd === 'rate') return rate(+arg);
+    if (cmd === 'feedbackDownload') return fbDownload();
     if (cmd === 'prev') return prev();
     if (cmd === 'score') return score(arg.team, arg.sign);
     if (cmd === 'undo') return undo();
@@ -1559,6 +1643,13 @@
   document.addEventListener('keydown', (e) => {
     const typing = e.target.closest('input, select, textarea');
     if (typing) { if (e.key === 'Enter' && G.screen === 'teams' && !overlay) { e.target.blur(); teamsDone(); } return; }
+    if (overlay && overlay.kind === 'rate') {   // 評價框：1～5 選星、Esc 取消，其他按鍵（含加分）都不作用
+      const d = /^(?:Digit|Numpad)([1-5])$/.exec(e.code);
+      if (d) { e.preventDefault(); return rate(+d[1]); }
+      if (e.key === 'Escape') { e.preventDefault(); return closeOverlay(); }
+      if (/^(Digit|Numpad)\d$/.test(e.code) || ['ArrowRight', 'Enter', ' ', 'PageDown', 'ArrowDown'].includes(e.key)) { e.preventDefault(); rateShake(); }
+      return;
+    }
     if (overlay) { if (e.key === 'Escape') closeOverlay(); else if (overlay.kind === 'exit' && e.key === 'Enter') { e.preventDefault(); exitOk(); } return; }
     if (!$('#dock').hidden && e.key === 'Escape') return closeDock();
     if (sampleOn && e.key.toLowerCase() !== 'v') { e.preventDefault(); endSample(); return; }
@@ -1599,14 +1690,17 @@
 
   // 點一下畫面任一處＝下一步（題目、關卡說明、排名畫面；按鈕、輸入框、選單、設定開著時除外）
   document.addEventListener('click', (e) => {
-    if (e.button || e.target.closest('button, a, input, select, textarea, label, .overlay, .dock, .scorebar, .scores-full, .matview')) return;
+    if (e.button || e.target.closest('button, a, input, select, textarea, label, .overlay, .dock, .scorebar, .scores-full, .matview, .rate-bar')) return;
     if (overlay || !$('#dock').hidden || sampleOn || !matView.hidden || !['q', 'intro', 'gap', 'material', 'setend', 'ranking'].includes(G.screen)) return;
     Q.sound.unlock(); next();
   });
+  // 評價框：點框外的暗色背景＝取消
+  document.addEventListener('click', (e) => { if (overlay && overlay.kind === 'rate' && e.target.id === 'overlay') closeOverlay(); });
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     Q.sound.unlock();
     const d = b.dataset;
+    if (d.rate) return rate(+d.rate);
     if (d.mode) return setDisp({ mode: d.mode });
     if (d.swatch) return setDisp({ custom: d.swatch });
     if (d.ip != null) { phoneIdx = +d.ip; return renderPhone(); }
@@ -1638,6 +1732,8 @@
       case 'pvnew': G.pending[overlay.key] = Q.makeSet(overlay.key); persist(); return renderPreview();
       case 'pvseed': { const v = parseInt($('#pv-seed').value, 10); if (v > 0) { G.pending[overlay.key] = Q.makeSet(overlay.key, v); persist(); } return renderPreview(); }
       case 'clearused': Q.save('used', {}); return renderSettings();
+      case 'fbdown': return fbDownload();
+      case 'fbclear': { const n = fbAll().length; if (!n) { flash('沒有回饋紀錄'); return; } if (b.dataset.armed) { Q.remove(FB_KEY); flash(`已清除回饋紀錄（${n} 筆）`); return overlay && overlay.kind === 'settings' ? renderSettings() : null; } b.dataset.armed = 1; b.textContent = `再按一次確認清除 ${n} 筆`; return; }
       case 'resetset': if (b.dataset.armed) { Q.setSettings({}); settings = Q.getSettings(); Q.sound.config(settings.global.sound); return renderSettings(); } b.dataset.armed = 1; b.textContent = '再按一次確認恢復預設'; return;
       case 'update': return applyUpdate(true);
       case 'display': if (overlay) closeOverlay(); return openDock();

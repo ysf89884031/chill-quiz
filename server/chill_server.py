@@ -10,7 +10,9 @@
 只使用 Python 標準函式庫。
 """
 import base64
+import csv
 import hashlib
+import io
 import json
 import os
 import random
@@ -165,6 +167,40 @@ def background_update(site):
         return
     open(os.path.join(nxt, '.complete'), 'w').close()
     say('（背景更新）✓ 新版本 %s 已下載完成，下次啟動連線程式時套用。' % ver)
+
+
+# ------------------------------------------------------------------ 題目評價紀錄
+FEEDBACK_LOCK = threading.Lock()
+FEEDBACK_HEAD = ['時間', '題號', '題目', '題組', '主題', '星數', '備註']
+
+
+def feedback_path():
+    return os.path.join(os.path.expanduser('~'), 'CHILL-quiz', '回饋紀錄.csv')
+
+
+def save_feedback(rec):
+    """投影畫面送來的一筆評價，附加寫進 ~/CHILL-quiz/回饋紀錄.csv（UTF-8 with BOM，Excel 可直接開）。
+    同一題改評就多寫一行，備註欄標「改評」（以最後一行為準）。"""
+    try:
+        stars = int(rec.get('stars'))
+    except (TypeError, ValueError):
+        return False
+    if not 1 <= stars <= 5:
+        return False
+    cell = lambda k, n=200: str(rec.get(k) or '').replace('\r', ' ').replace('\n', ' ')[:n]
+    row = [cell('time', 30), cell('id', 60), cell('q', 60), cell('set', 60), cell('theme', 60), stars, '改評' if rec.get('edit') else '']
+    p = feedback_path()
+    with FEEDBACK_LOCK:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        new = not os.path.isfile(p) or os.path.getsize(p) == 0
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator='\r\n')
+        if new:
+            w.writerow(FEEDBACK_HEAD)
+        w.writerow(row)
+        with open(p, 'a', encoding='utf-8-sig' if new else 'utf-8', newline='') as f:
+            f.write(buf.getvalue())
+    return True
 
 
 # ------------------------------------------------------------------ 網路位址
@@ -323,6 +359,25 @@ class Handler(SimpleHTTPRequestHandler):
             return
         super().do_GET()
 
+    def do_POST(self):
+        url = urllib.parse.urlparse(self.path)
+        if url.path != '/api/feedback' or not self.is_local():   # 只收這台電腦的投影畫面送來的評價
+            self.send_error(404)
+            return
+        try:
+            n = int(self.headers.get('Content-Length') or 0)
+            rec = json.loads(self.rfile.read(min(n, 20000)).decode('utf-8')) if n else {}
+            ok = isinstance(rec, dict) and save_feedback(rec)
+        except (ValueError, OSError) as e:
+            say('（回饋紀錄）寫入失敗：%s' % e)
+            ok = False
+        body = json.dumps({'ok': bool(ok)}).encode('utf-8')
+        self.send_response(200 if ok else 400)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
 
 def main():
     site = None
@@ -372,6 +427,7 @@ def main():
     say('')
     say(' 手機連到同一個 Wi-Fi，掃描投影畫面上的 QR code 即可。')
     say(' 活動結束前請不要關閉這個視窗。')
+    say(' 題目評價紀錄：' + feedback_path())
     say('==============================================')
     if '--no-browser' not in sys.argv:
         threading.Timer(0.8, lambda: webbrowser.open('http://localhost:%d/' % PORT['n'])).start()
