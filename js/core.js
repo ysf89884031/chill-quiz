@@ -16,7 +16,8 @@
   Q.elements = {};
   /* 圖片題規格：提問方式 × 展示方式。素材卡的 shows = { 提問: [展示, …] } 指定開啟的組合（沒寫就用 def；空陣列＝不出這種提問）。
      出題時一張素材卡只出一題：從開啟的提問中挑一種，再從它開啟的展示方式隨機挑一種。 */
-  Q.SHOWS = { 馬賽克: 'mosaic', 滑動: 'pan', 遮罩: 'tiles', 放大拉遠: 'zoom', 轉向: 'rotate', 剪影: 'silhouette' };
+  // 剪影已取消（老大 2026-12-02）：素材卡 shows 寫了「剪影」也會略過（tools/build.py、js/editor.js 的 SHOWS 同步）
+  Q.SHOWS = { 馬賽克: 'mosaic', 滑動: 'pan', 遮罩: 'tiles', 放大拉遠: 'zoom', 轉向: 'rotate' };
   Q.ASKS = {
     猜人物: { level: 2, def: ['放大拉遠', '馬賽克', '遮罩'] },
     猜作品: { level: 1, def: ['滑動', '馬賽克'] },
