@@ -518,9 +518,9 @@
     },
     answer(q) {
       if (this.template(q) !== 'K') return Q.blkText(q.answer);
-      // 錯棚現場：答案＝正確詞（題庫有寫 answer 就用題庫的）；（完整：…）＝每組「錯詞→正確詞（出處）」，手機答案卡列在下方
+      // 錯棚現場：答案＝正確詞（題庫有寫 answer 就用題庫的）；（完整：…）＝每組「✓正確詞（出處）」（老大 2026-12-02：手機只列正確詞與出處），手機答案卡列在下方
       const ps = mixPairs(q), base = q.answer != null ? Q.blkText(q.answer) : ps.map((x) => x.fix).join('、');
-      return ps.length ? `${base}（完整：${ps.map((x) => `${x.bad}→${x.fix}（${x.from}）`).join('／')}）` : base;
+      return ps.length ? `${base}（完整：${ps.map((x) => `✓${x.fix}（${x.from}）`).join('／')}）` : base;
     },
     options() { return []; },
     describe(q, ctx, n) {
