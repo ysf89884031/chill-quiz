@@ -53,10 +53,13 @@
   };
 
   const fxOf = (q, ctx) => (ctx && ctx.opts && ctx.opts.effect) || 'mask';
+  // 素材卡 fxBoxes（猜台詞）：mosaic 只打這個範圍、pan 在這個範圍移動
+  const fxBox = (q, f) => (q.fxBox && Q.isBox(q.fxBox[f]) ? q.fxBox[f] : null);
   function imgFx(el, q, revealed) {
     const fig = el.querySelector('.fig'); if (!fig || !fig._g) return;
     if (el._fx === 'mosaic') Q.figMosaic(fig, revealed ? null : 1);
-    if (el._fx === 'pan' && q.focusBox) { if (revealed) { Q.figStop(fig); Q.figSet(fig, { tx: 0, ty: 0, s: 1 }, true); } else Q.figPan(fig, q.focusBox); }
+    const pb = fxBox(q, 'pan') || q.focusBox;
+    if (el._fx === 'pan' && pb) { if (revealed) { Q.figStop(fig); Q.figSet(fig, { tx: 0, ty: 0, s: 1 }, true); } else Q.figPan(fig, pb); }
   }
   // 字框依台詞長度縮字：高度不超過圖片的 45%（有文字區時不超過文字區），寬度不溢出
   function fitCard(el, tb) {
@@ -104,7 +107,7 @@
       const tb = ((q.regions || []).find((r) => r.kind === '文字區') || {}).box || q.answerTextBox;
       el._tb = tb; el._fitRev = false;
       const pos = tb ? `left:${tb[0]}%;top:${tb[1]}%;width:${tb[2]}%;max-height:${tb[3]}%` : '';
-      el.innerHTML = `<div class="f-stage"><div class="f-frame">${Q.figHTML(q.image, q.regions, { mosaic: el._fx === 'mosaic' })}<div class="f-card glass${tb ? ' in-box' : ''}"${pos ? ` style="${pos}"` : ''}>${text}</div></div></div>`;
+      el.innerHTML = `<div class="f-stage"><div class="f-frame">${Q.figHTML(q.image, q.regions, { mosaic: el._fx === 'mosaic', mosBox: el._fx === 'mosaic' ? fxBox(q, 'mosaic') : null })}<div class="f-card glass${tb ? ' in-box' : ''}"${pos ? ` style="${pos}"` : ''}>${text}</div></div></div>`;
       pre(el);
       const im = new Image();
       im.onload = () => {

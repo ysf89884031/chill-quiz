@@ -700,6 +700,7 @@
           <header class="q-head">
             <span class="q-pill">${esc(r ? r.name : t.name)}</span>
             ${mi && mi.name ? `<span class="q-mode">${esc(mi.name)}</span>` : ''}
+            ${q.playName ? `<span class="q-mode">${esc(q.playName)}</span>` : ''}
             ${r && r.demo && mi.how ? `<span class="q-how">${esc(mi.how)}</span><span class="q-free">不計分</span>` : ''}
             <span class="q-no">Q${pad(G.qi + 1)}<small> / ${pad(n)}</small></span>
             <span class="q-level l${q.level}">${Q.LEVEL[q.level]}</span>
@@ -1267,7 +1268,7 @@
           <button type="button" class="btn small ghost" data-act="pvnew">重新抽題</button>
         </div>
         <ol class="pv-list">${set.ids.map((id, i) => { const q = Q.findQ(id); return `
-          <li><span class="pv-lv l${q.level}">${Q.LEVEL[q.level]}</span>${q.play ? `<span class="pv-play">${esc(q.play)}</span>` : ''}<span class="pv-q">${esc(Q.qText(q))}</span>
+          <li><span class="pv-lv l${q.level}">${Q.LEVEL[q.level]}</span>${q.play ? `<span class="pv-play">${esc(q.playName || q.play)}</span>` : ''}<span class="pv-q">${esc(Q.qText(q))}</span>
           ${used[id] ? `<span class="pv-used">用過 ${used[id]}</span>` : ''}<button type="button" class="btn small ghost" data-swap="${i}">換一題</button></li>`; }).join('')}
         </ol>
         <div class="ov-foot"><span class="muted">確認後，按「開始這一關」就會使用這組題目</span><button type="button" class="btn primary" data-act="closeov">確定</button></div>
@@ -1423,7 +1424,7 @@
     if (q) {
       const ty = Q.types[q.type], ctx = ctxFor(q), p = ty.plan(q, ctx);
       const mi = round() ? modeInfo(q, round()) : null;
-      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q) };
+      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.playName || q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q) };
       const ts = tipState(); qInfo.tipLeft = ts ? ts.left : 0; qInfo.tipUsed = tipN;
       if (ts) {
         const nx = ts.steps[tipN], shown = ts.steps.slice(0, tipN).filter((x) => x.text);
@@ -1705,7 +1706,7 @@
     const put = (o, x, keys) => keys.forEach((k) => { if (!(k in x)) return; if (x[k] == null) delete o[k]; else o[k] = x[k]; });
     for (const key in Q.elements) Q.elements[key].forEach((el) => {
       const x = d[el.id]; if (!x) return;
-      put(el, x, ['imgType', 'regions', 'shows', 'answerTextBox', 'status', 'tips', 'work', 'workNote', 'people', 'quote', 'brand', 'brandAsk', 'brandNote', 'move', 'item', 'place']);
+      put(el, x, ['imgType', 'regions', 'shows', 'answerTextBox', 'status', 'tips', 'work', 'workNote', 'people', 'quote', 'brand', 'brandAsk', 'brandNote', 'move', 'item', 'place', 'fxBoxes', 'asksCustom']);
       Object.keys(Q.bank).forEach((k) => { Q.bank[k] = Q.bank[k].filter((q) => q.element !== el.id); });
       // 重新展開，並照題組歸類（猜人物→猜人物題組）放回
       Q.expandElement(el).forEach((q) => { const k = Q.ROUTE[q.play] && Q.ROUTE[q.play] !== key ? Q.ROUTE[q.play] : key; (Q.bank[k] = Q.bank[k] || []).push(Object.assign({ level: 1, status: 'on' }, q)); });
@@ -1720,7 +1721,7 @@
     if (!key) { // 這個組合目前關閉：暫時全部打開，只為了預覽
       for (const k in Q.elements) {
         const el = Q.elements[k].find((e) => id.startsWith(e.id + '-')); if (!el) continue;
-        const all = {}; Object.keys(Q.ASKS).forEach((a) => (all[a] = Object.keys(Q.SHOWS)));
+        const all = {}; Object.keys(Q.ASKS).concat((el.asksCustom || []).map((c) => c && c.name).filter(Boolean)).forEach((a) => (all[a] = Object.keys(Q.SHOWS)));
         const q = Q.expandElement(Object.assign({}, el, { shows: all })).find((x) => x.id === id);
         if (q) { Q.bank[k].push(Object.assign({ level: 1, status: 'on' }, q)); key = k; }
       }

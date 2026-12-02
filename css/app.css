@@ -250,6 +250,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fig-mos[hidden] { display: none; }
 .fx-sil .fig-img { filter: brightness(0) drop-shadow(0 0 30px var(--t-glow)); transition: filter 1.2s ease; }
 .fx-sil.revealed .fig-img { filter: none; }
+.fig-sil { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: brightness(0); transition: opacity 1.2s ease; }
+.fig.revealed .fig-sil { opacity: 0; }
 .fig-mask { position: absolute; display: grid; place-items: center; overflow: hidden; border-radius: 6px; transition: opacity .6s ease .2s; }
 .fig-mask.m-mask { background: color-mix(in srgb, var(--t-bg2) 88%, #000); border: 3px dashed color-mix(in srgb, var(--t-accent) 70%, transparent); }
 .fig-mask.m-mask span { font-size: 22px; font-weight: 900; letter-spacing: .2em; color: var(--t-accent); opacity: .8; white-space: nowrap; }

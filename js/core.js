@@ -31,7 +31,9 @@
     猜人物: (el.people || []).length > 0, 猜作品: !!el.work && !el.hideWork, 猜台詞: !!el.quote, 猜招式: !!el.move,
     猜品牌: !!el.brand, 猜物品: !!el.item, 猜地點: !!el.place,
   }[a]));
+  Q.CUSTOM_SHOWS = ['馬賽克', '遮罩'];  // 自訂提問（asksCustom）預設展示方式（tools/build.py 的 CUSTOM_SHOWS 同步）
   Q.showsOf = (el, ask) => {
+    if (!Q.ASKS[ask]) return (el.shows && Array.isArray(el.shows[ask]) ? el.shows[ask] : Q.CUSTOM_SHOWS).filter((x) => x in Q.SHOWS);
     const s = el.shows && Array.isArray(el.shows[ask]) ? el.shows[ask] : Q.ASKS[ask].def;
     const only = Q.ASKS[ask].only || Object.keys(Q.SHOWS);
     return s.filter((x) => only.includes(x));
@@ -43,6 +45,7 @@
   };
   const PUNCT = /[，。！？、；：…—\s,.!?「」『』（）()]/g;
   Q.quoteLen = (t) => String(t || '').replace(PUNCT, '').length;
+  Q.isBox = (b) => Array.isArray(b) && b.length === 4 && b.every((v) => typeof v === 'number' && v >= 0 && v <= 100) && b[2] > 0 && b[3] > 0;
   Q.expandElement = (el) => {
     const out = [], regions = el.regions || [];
     const boxOf = (name) => { const r = regions.find((x) => x.name === name); return r ? r.box : null; };
@@ -81,8 +84,27 @@
     if (asks.includes('猜品牌')) open('brand', '猜品牌', el.brandAsk || '這是哪個品牌？', el.answerImage ? { image: el.answerImage, text: el.brand } : el.brand,
       Object.assign({ note: el.brandNote || '', focusBox: subject, answerTextBox: el.answerTextBox, plate: !!el.logo, feather: !!el.answerImage && !el.cutout }, el.cutout ? { layout: 'brand', bleed: el.bleed || [] } : {}));
     if (asks.includes('猜物品')) open('item', '猜物品', el.itemAsk || '放大的是什麼東西？', el.item, { note: el.itemNote || '', focusBox: subject });
+    // 自訂提問 asksCustom：每一項出一題，id「素材卡-c1」起、play「自訂提問」、問答題（tools/build.py 的 expand_element 同步；ask、answer 空的不出題）
+    (Array.isArray(el.asksCustom) ? el.asksCustom : []).forEach((c, i) => {
+      if (!c || !c.name) return;
+      const effects = Q.showsOf(el, c.name).map((x) => Q.SHOWS[x]);
+      if (!effects.length || !c.ask || !c.answer) return;
+      out.push(Object.assign(base('c' + (i + 1), '自訂提問', '猜人物'), { ask: c.name, playName: c.name, level: (el.levels && el.levels[c.name]) || 2,
+        type: 'open', question: img(c.ask), answer: c.answer, note: join(work, c.note), effects, focusBox: boxOf(c.name) || subject, _fx: c.name }));
+    });
     if (asks.includes('猜地點')) open('place', '猜地點', el.placeAsk || '這是哪裡？', el.place, { note: el.placeNote || '', focusBox: subject });
-    out.forEach((q) => { const t = (el.tips || {})[q.play]; if (t) q.tip = t; Object.keys(q).forEach((k) => { if (q[k] == null) delete q[k]; }); });
+    // fxBoxes：每個特效各自的範圍框 { 特效: { 對象: [左, 上, 寬, 高] } }；對象＝「人物:名字」（猜人物）或提問名稱（自訂提問用 name）
+    // 每題只放對象符合這一題的設定 → q.fxBox = { zoom: […], mosaic: […] … }（沒有就照預設：zoom／pan 用 focusBox，其他整張圖）
+    const fxb = el.fxBoxes && typeof el.fxBoxes === 'object' ? el.fxBoxes : null;
+    out.forEach((q) => {
+      const who = q._fx || (q.play === '猜人物' ? '人物:' + q.answer : q.play === '台詞填空' ? '猜台詞' : q.play);
+      delete q._fx;
+      if (!fxb) return;
+      const box = {};
+      Object.keys(fxb).forEach((f) => { const b = fxb[f] && fxb[f][who]; if (Q.isBox(b)) box[f] = b; });
+      if (Object.keys(box).length) q.fxBox = box;
+    });
+    out.forEach((q) => { const t = (el.tips || {})[q.playName || q.play]; if (t) q.tip = t; Object.keys(q).forEach((k) => { if (q[k] == null) delete q[k]; }); });
     return out;
   };
   // 題組依標籤歸類：素材卡的猜人物題一律歸到「猜人物」題組（key: who）（tools/build.py 的 ROUTE 要同步）

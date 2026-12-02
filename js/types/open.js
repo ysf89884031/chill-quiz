@@ -27,9 +27,17 @@
 
   /* ---------- E：看圖揭曉 ---------- */
   const boxOf = (q) => q.focusBox || (q.focus ? [q.focus[0] - 16, q.focus[1] - 16, 32, 32] : null);
+  // 每個特效各自的範圍框（素材卡 fxBoxes → q.fxBox）：zoom 起點、pan 移動範圍；mosaic／tiles／silhouette 只處理這個範圍
+  const fxBoxOf = (q, eff) => (q.fxBox && Q.isBox(q.fxBox[eff]) ? q.fxBox[eff] : null);
+  const camBoxOf = (q, eff) => fxBoxOf(q, eff) || boxOf(q);
+  const figOpts = (q, eff) => {
+    const sil = eff === 'silhouette' ? fxBoxOf(q, 'silhouette') : null;
+    return { mosaic: eff.includes('mosaic'), mosBox: eff.includes('mosaic') ? fxBoxOf(q, 'mosaic') : null,
+      silBox: sil, cls: eff === 'silhouette' && !sil ? 'fx-sil' : '' };
+  };
   function viewE(el, q, n, animate) {
     const fig = el.querySelector('.fig'); if (!fig || !fig._g) return;
-    const eff = el._eff || effectOf(q), p = Q.types.open.plan(q, el._ctx), revealed = n >= p.reveal, box = boxOf(q);
+    const eff = el._eff || effectOf(q), p = Q.types.open.plan(q, el._ctx), revealed = n >= p.reveal, box = camBoxOf(q, eff);
     const full = { tx: 0, ty: 0, s: 1 };
     if (eff === 'zoom' && box) Q.figSet(fig, revealed ? full : Q.figLerp(Q.figView(fig, box), full, n / p.reveal), animate);
     else if (eff === 'pan' && box) { if (revealed) Q.figSet(fig, full, animate); else Q.figPan(fig, box); }
@@ -49,11 +57,12 @@
   // 圖片框依圖片比例放到最大；有換答案圖時，公布答案會換成答案圖的比例
   const ratioOf = (src) => new Promise((res) => { if (!src) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = Q.url(src); });
   // 遮罩：5×3 色塊，掀開順序依題號固定
-  function addTiles(cam, id) {
+  function addTiles(cam, id, box) {
     if (!cam) return;
     const N = 15, order = [...Array(N).keys()], r = Q.rng(Q.hash(String(id)));
     for (let i = N - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-    cam.insertAdjacentHTML('beforeend', `<div class="fig-tiles">${order.map((o) => `<i data-o="${o}"></i>`).join('')}</div>`);
+    const at = box ? ` style="inset:auto;left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%"` : ''; // 局部色塊：只蓋範圍
+    cam.insertAdjacentHTML('beforeend', `<div class="fig-tiles${box ? ' part' : ''}"${at}>${order.map((o) => `<i data-o="${o}"></i>`).join('')}</div>`);
   }
   function fitE(el, qsrc, asrc, tbox, abox, done, feather) {
     Promise.all([ratioOf(qsrc), ratioOf(asrc)]).then(([iq, ia]) => {
@@ -234,7 +243,7 @@
       const t = this.template(q);
       if (t === 'G' || t === 'H' || t === 'J') return { ready: 1, reveal: 2 };
       const e = effectOf(q, ctx);
-      if (t === 'E' && (STEPPED.includes(e) || (e === 'zoom' && boxOf(q)))) return { ready: 0, reveal: hintsOf(q) + 1 };
+      if (t === 'E' && (STEPPED.includes(e) || (e === 'zoom' && camBoxOf(q, e)))) return { ready: 0, reveal: hintsOf(q) + 1 };
       return { ready: 0, reveal: 1 };
     },
     // 有 effects 清單時，出題時隨機挑一個效果
@@ -255,10 +264,10 @@
             <div class="br-light"></div><div class="br-ped"></div><div class="br-side"></div>
             <div class="br-q"><p class="kicker-chip">${esc(q.ask || '猜品牌')}</p><h2>${words(b.text || '')}</h2></div>
             <div class="br-ans"><small>答案</small><b>${words(m[1])}</b>${m[2] ? `<b class="en">${esc(m[2])}</b>` : ''}${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
-            <div class="br-logo"><div class="e-stage"><div class="e-frame fx-${eff}">${Q.figHTML(b.image, q.regions, { mosaic: eff.includes('mosaic'), cls: eff === 'silhouette' ? 'fx-sil' : '' })}</div></div></div>
+            <div class="br-logo"><div class="e-stage"><div class="e-frame fx-${eff}">${Q.figHTML(b.image, q.regions, figOpts(q, eff))}</div></div></div>
             ${a.image ? `<div class="br-prod${(q.bleed || []).map((x) => ' bl-' + x).join('')}"><img src="${esc(Q.url(a.image))}" alt="" draggable="false"></div>` : ''}
           </div>`;
-        if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id);
+        if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id, fxBoxOf(q, 'tiles'));
         // 深色標誌（例如香奈兒）在深色背景上加白色外光
         ratioOf(b.image).then((im) => { const br = el.querySelector('.br'); if (br && im && darkLogo(im)) br.classList.add('dark'); });
         // 從右側進入的產品要佔滿整個畫面高度：記下展示區到畫面上下緣的距離
@@ -286,13 +295,13 @@
           ${tbox ? '' : `<h2 class="q-text sm center e-q">${esc(qText)}</h2>`}
           <div class="e-stage">
             <div class="e-frame fx-${eff}${q.plate ? ' plate' : ''}${q.feather ? ' feather' : ''}">
-              ${Q.figHTML(b.image, q.regions, { mosaic: eff.includes('mosaic'), cls: eff === 'silhouette' ? 'fx-sil' : '' })}
+              ${Q.figHTML(b.image, q.regions, figOpts(q, eff))}
               ${swap ? `<img class="e-ans" src="${esc(Q.url(a.image))}" alt="" draggable="false">` : ''}
               ${tbox ? `<div class="e-qbox" style="${pos(tbox)}"><b>${words(qText)}</b></div>` : ''}
               <div class="e-banner${abox ? ' in-box' : ''}${(a.text || '').length > 16 ? ' long' : ''}"${abox ? ` style="${pos(abox)}"` : ''}><small>答案</small><b>${words(a.text)}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
             </div>
           </div>`;
-        if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id);
+        if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id, fxBoxOf(q, 'tiles'));
         fitE(el, b.image, swap ? a.image : null, tbox, abox, () => Q.figMount(el.querySelector('.fig'), () => viewE(el, q, el._n || 0, false)), q.feather);
         Q.watchFit(el, () => fitBanner(el));
         return;

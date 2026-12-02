@@ -15,8 +15,12 @@
       const [x, y, w, h] = r.box; const mode = r.hide || 'mask';
       return `<div class="fig-mask m-${mode}" data-box="${r.box.join(',')}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${mode === 'mask' ? `<span>${esc(r.kind)}</span>` : '<canvas></canvas>'}</div>`;
     }).join('');
+    // 局部特效（素材卡 fxBoxes）：mosBox 只在這範圍打馬賽克；silBox 只把這範圍變剪影（同一張圖疊一層、裁成範圍大小）
+    const at = (b) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`;
+    const mos = opts.mosaic ? `<canvas class="fig-mos${opts.mosBox ? ' part' : ''}"${opts.mosBox ? ` data-box="${opts.mosBox.join(',')}" style="${at(opts.mosBox)}"` : ''}></canvas>` : '';
+    const sb = opts.silBox, sil = sb ? `<img class="fig-sil" src="${esc(Q.url(src))}" alt="" draggable="false" style="clip-path:inset(${sb[1]}% ${Math.max(0, 100 - sb[0] - sb[2])}% ${Math.max(0, 100 - sb[1] - sb[3])}% ${sb[0]}%)">` : '';
     return `<div class="fig ${opts.cls || ''}"><div class="fig-vp"><div class="fig-cam">
-      <img class="fig-img" src="${esc(Q.url(src))}" alt="" draggable="false">${opts.mosaic ? '<canvas class="fig-mos"></canvas>' : ''}${masks}
+      <img class="fig-img" src="${esc(Q.url(src))}" alt="" draggable="false">${sil}${mos}${masks}
     </div></div></div>`;
   };
 
@@ -66,9 +70,12 @@
   Q.figMosaic = (fig, level) => {
     const cv = fig.querySelector('.fig-mos'); if (!cv || !fig._g) return;
     const img = fig.querySelector('.fig-img');
-    cv.width = Math.round(fig._g.w); cv.height = Math.round(fig._g.h);
+    const bx = cv.dataset.box ? cv.dataset.box.split(',').map(Number) : [0, 0, 100, 100]; // 局部馬賽克：只畫範圍內
+    cv.width = Math.max(2, Math.round(fig._g.w * bx[2] / 100)); cv.height = Math.max(2, Math.round(fig._g.h * bx[3] / 100));
     cv.hidden = level == null;
-    if (level != null) pixelate(img, cv, 0, 0, img.naturalWidth, img.naturalHeight, MOS[Math.min(level, MOS.length - 1)]);
+    const nw = img.naturalWidth, nh = img.naturalHeight;
+    // 範圍小的時候色塊跟著變小，至少切成約 4 格
+    if (level != null) pixelate(img, cv, (bx[0] / 100) * nw, (bx[1] / 100) * nh, (bx[2] / 100) * nw, (bx[3] / 100) * nh, Math.min(MOS[Math.min(level, MOS.length - 1)], Math.max(4, Math.min(cv.width, cv.height) / 4)));
   };
 
   // 鏡頭位置：讓 box（百分比）剛好填滿畫面；靠近邊緣時不拉出空白
