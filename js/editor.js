@@ -499,7 +499,7 @@
       const ov = (x.r.override || {})[x.id]; if (!ov) return;
       const stale = ED.overrideStale(x.id, ov), wr = Array.isArray(ov.wrong) ? ov.wrong : [];
       h += `<div class="ovcard${stale ? ' stale' : ''}"><b>🔒 系列 ${esc(x.r.key)} 第 ${x.n} 題的問法（唯讀）</b>
-        <p>${esc(ov.question || '（沿用原題題目）')}</p>${wr.length ? `<p class="ovw">錯誤選項：${wr.map(esc).join('、')}</p>` : ''}${ov.note ? `<p class="ovn">說明：${esc(ov.note)}</p>` : ''}
+        <p>${esc(ov.question || '（沿用原題題目）')}</p>${ov.type || ov.level ? `<p class="ovw">${ov.type ? `系列作答方式：${ov.type === 'choice' ? '選擇' : '問答'}` : ''}${ov.type && ov.level ? '・' : ''}${ov.level ? `系列難度：${['', '簡單', '中等', '困難'][ov.level] || ov.level}` : ''}</p>` : ''}${wr.length ? `<p class="ovw">錯誤選項：${wr.map(esc).join('、')}</p>` : ''}${ov.note ? `<p class="ovn">說明：${esc(ov.note)}</p>` : ''}
         ${stale ? `<p class="ovst">⚠ 原題答案已改（寫系列問法時：${esc(ansText(ov.base.answer))}；現在：${esc(ED.bankAnswer(x.id))}），請檢查系列問法（告訴命題員）</p>` : ''}</div>`;
     });
     return h;
