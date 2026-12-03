@@ -1,16 +1,22 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.12.03-ad62bd';
+const VERSION = '2026.12.03-7aaf5a';
 const ASSETS = [
   "./",
   "js/version.js",
   "assets/audio/anime/movie_conan27_soushisouai.mp3",
   "assets/audio/anime/op_aot_guren.mp3",
+  "assets/audio/anime/op_bleach_rasen.mp3",
+  "assets/audio/anime/op_conan_theme.mp3",
+  "assets/audio/anime/op_dbkai_dragonsoul.mp3",
   "assets/audio/anime/op_fma_again.mp3",
   "assets/audio/anime/op_major_kokoroe.mp3",
   "assets/audio/anime/op_mashle_bbbb.mp3",
+  "assets/audio/anime/op_naruto_heros.mp3",
+  "assets/audio/anime/op_onepiece_share.mp3",
   "assets/audio/anime/op_oshinoko_idol.mp3",
+  "assets/audio/anime/op_reborn_boysgirls.mp3",
   "assets/audio/ksong/s01-1.mp3",
   "assets/audio/ksong/s01-2.mp3",
   "assets/audio/ksong/s01-3.mp3",
