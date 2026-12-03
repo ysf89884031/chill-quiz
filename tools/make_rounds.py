@@ -179,19 +179,24 @@ def make_groups(n=5):
         return r['type'] != prev['type'] or 'mixed' in (r['type'], prev['type'])
     groups = []
     for gi in range(n):
-        best = None
+        best, best_got = None, -1
         for _ in range(3000):
             seq = [DEMO]
             for slot in ['warmup'] + ['main'] * 6 + ['music'] * 2:
                 ws = set().union(*(WORKS.get(x['key'], set()) for x in seq))
-                c = [r for r in by[slot] if r not in seq and fits(seq[-1], r) and not (WORKS.get(r['key'], set()) & ws)]
+                has_series = any(x.get('series') for x in seq)
+                c = [r for r in by[slot] if r not in seq and fits(seq[-1], r) and not (WORKS.get(r['key'], set()) & ws)
+                     and not (r.get('series') and has_series)]   # 一場最多 1 個系列關卡
                 if not c: break
                 cats = [cat(x) for x in seq]
                 # 系列關卡與動畫片頭大考驗：還沒排進任何題組的優先（每個至少出現一次）
                 feat = lambda r: (r.get('series') or r['key'] == 'animeOP') and not use[r['key']]
                 score = lambda r: (0 if feat(r) else cats.count(cat(r)), use[r['key']], random.random())
                 seq.append(min(c, key=score))
-            if len(seq) == 10: best = seq; break
+            if len(seq) == 10:
+                got = sum(1 for x in seq if (x.get('series') or x['key'] == 'animeOP') and not use[x['key']])
+                if best is None or got > best_got: best, best_got = seq, got
+                if _ > 400 and best_got: break   # 多試幾次，挑放進最多「還沒排過的系列／片頭大考驗」的排法
         if not best: continue
         for r in best[1:]: use[r['key']] += 1
         names = [r['name'] for r in best[2:8]]

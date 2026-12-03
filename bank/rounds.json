@@ -22,86 +22,86 @@
   {
    "key": "g01",
    "name": "題組 1",
-   "desc": "鋼之鍊金術師（問答）、影視作品選擇題、系列關卡：火影忍者疾風傳、猜…",
+   "desc": "動畫片頭大考驗、系列關卡：後宮甄嬛傳、猜、硬知識選擇題…",
    "rounds": [
     "demo",
-    "coldChoice2",
-    "work3_1",
-    "filmChoice1",
-    "NA",
+    "coldChoice1",
+    "animeOP",
+    "ZH",
     "logo1",
-    "OP",
     "hardChoice1",
-    "theme1",
-    "mondegreen1"
+    "coldOpen2",
+    "work2_1",
+    "lyrics2",
+    "songName2"
    ]
   },
   {
    "key": "g02",
    "name": "題組 2",
-   "desc": "影視作品問答、動漫選擇題、系列關卡：鋼之鍊金術師、硬知識選擇題…",
+   "desc": "進擊的巨人（問答）、系列關卡：火影忍者疾風傳、影視作品問答、硬知識選擇題…",
    "rounds": [
     "demo",
-    "coldChoice1",
-    "filmOpen2",
-    "animeChoice1",
-    "FMA",
+    "coldChoice2",
+    "work4_1",
+    "NA",
+    "filmOpen1",
     "hardChoice1",
     "logo1",
-    "work2_1",
+    "animeChoice3",
     "lyrics3",
-    "songName2"
+    "songName1"
    ]
   },
   {
    "key": "g03",
    "name": "題組 3",
-   "desc": "動漫問答、系列關卡：後宮甄嬛傳、猜、硬知識選擇題…",
+   "desc": "鋼之鍊金術師（問答）、系列關卡：名偵探柯南、影視作品問答、硬知識選擇題…",
    "rounds": [
     "demo",
-    "coldChoice1",
-    "animeOpen8",
-    "ZH",
-    "logo1",
+    "coldChoice2",
+    "work3_1",
+    "KN",
+    "filmOpen2",
     "hardChoice1",
-    "coldOpen2",
-    "FMA",
-    "lyrics2",
-    "songName1"
+    "logo1",
+    "animeChoice6",
+    "mondegreen1",
+    "lyrics1"
    ]
   },
   {
    "key": "g04",
    "name": "題組 4",
-   "desc": "動漫問答、影視作品選擇題、猜、硬知識選擇題…",
+   "desc": "鋼之鍊金術師（問答）、影視作品選擇題、系列關卡：航海王、硬知識選擇題…",
    "rounds": [
     "demo",
-    "coldChoice2",
-    "animeOpen3",
+    "coldChoice1",
+    "work3_2",
     "filmChoice1",
-    "logo1",
+    "OP",
     "hardChoice1",
-    "coldOpen3",
-    "NA",
-    "lyrics1",
-    "mondegreen1"
+    "logo1",
+    "work2_1",
+    "theme1",
+    "lyrics2"
    ]
   },
   {
    "key": "g05",
    "name": "題組 5",
-   "desc": "動漫問答、影視作品選擇題、猜、硬知識選擇題…",
+   "desc": "動漫問答、系列關卡：鋼之鍊金術師、影視作品問答、硬知識選擇題…",
    "rounds": [
     "demo",
-    "coldChoice1",
-    "animeOpen7",
-    "filmChoice1",
-    "logo1",
+    "coldChoice2",
+    "animeOpen4",
+    "FMA",
+    "filmOpen2",
     "hardChoice1",
-    "work3_2",
+    "logo1",
     "work2_1",
-    "lyrics2",
-    "songName1"
+    "songName2",
+    "mondegreen1"
    ]
   }
  ],
@@ -127,9 +127,9 @@
    "anime-103",
    "anime-177",
    "pic-038-person1",
-   "pic-009-quote",
-   "brand-017-brand",
-   "ksong-392",
+   "pic-006-quote",
+   "brand-018-brand",
+   "ksong-416",
    "ksong-287"
   ]
  },
@@ -413,6 +413,40 @@
    }
   },
   {
+   "key": "KN",
+   "family": "KN",
+   "name": "系列關卡：名偵探柯南 黑鐵的魚影",
+   "desc": "看劇場版預告猜作品，接著 9 題環環相扣",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "topic": "名偵探柯南 黑鐵的魚影",
+   "slot": "main",
+   "series": true,
+   "ids": [
+    "anime-319",
+    "anime-320",
+    "anime-321",
+    "anime-322",
+    "anime-323",
+    "anime-324",
+    "anime-325",
+    "anime-326",
+    "anime-327",
+    "anime-328"
+   ],
+   "override": {}
+  },
+  {
    "key": "coldChoice1",
    "family": "coldChoice1",
    "name": "冷知識選擇題 1",
@@ -430,14 +464,14 @@
    "ids": [
     "cold-004",
     "cold-009",
-    "cold-012",
-    "cold-011",
-    "cold-023",
-    "cold-013",
-    "cold-083",
-    "cold-015",
     "cold-069",
-    "cold-066"
+    "cold-079",
+    "cold-014",
+    "cold-078",
+    "cold-011",
+    "cold-016",
+    "cold-022",
+    "cold-018"
    ]
   },
   {
@@ -458,14 +492,14 @@
    "ids": [
     "cold-005",
     "cold-008",
-    "cold-079",
-    "cold-018",
+    "cold-023",
     "cold-055",
-    "cold-022",
-    "cold-078",
-    "cold-016",
-    "cold-014",
-    "cold-017"
+    "cold-015",
+    "cold-012",
+    "cold-017",
+    "cold-083",
+    "cold-013",
+    "cold-066"
    ]
   },
   {
@@ -484,16 +518,16 @@
    "topic": "冷知識",
    "slot": "main",
    "ids": [
-    "cold-061",
-    "cold-072",
-    "cold-021",
+    "cold-048",
     "cold-010",
-    "cold-051",
-    "cold-049",
-    "cold-076",
-    "cold-053",
-    "cold-019",
-    "cold-065"
+    "cold-072",
+    "cold-073",
+    "cold-074",
+    "cold-050",
+    "cold-054",
+    "cold-059",
+    "cold-056",
+    "cold-052"
    ]
   },
   {
@@ -512,16 +546,16 @@
    "topic": "冷知識",
    "slot": "main",
    "ids": [
-    "cold-048",
-    "cold-007",
-    "cold-063",
-    "cold-050",
+    "cold-061",
     "cold-071",
+    "cold-062",
+    "cold-002",
     "cold-003",
-    "cold-064",
-    "cold-052",
-    "cold-075",
-    "cold-077"
+    "cold-051",
+    "cold-057",
+    "cold-077",
+    "cold-053",
+    "cold-019"
    ]
   },
   {
@@ -540,16 +574,16 @@
    "topic": "冷知識",
    "slot": "main",
    "ids": [
-    "cold-073",
-    "cold-062",
-    "cold-001",
+    "cold-049",
+    "cold-007",
+    "cold-021",
+    "cold-063",
     "cold-070",
-    "cold-074",
-    "cold-002",
-    "cold-082",
-    "cold-056",
-    "cold-067",
-    "cold-058"
+    "cold-001",
+    "cold-065",
+    "cold-081",
+    "cold-075",
+    "cold-082"
    ]
   },
   {
@@ -573,15 +607,15 @@
    "slot": "main",
    "ids": [
     "cold-036",
+    "cold-027",
+    "cold-038",
+    "cold-026",
     "cold-033",
     "cold-037",
-    "cold-026",
-    "cold-038",
-    "cold-027",
-    "cold-028",
+    "cold-042",
     "cold-041",
     "cold-043",
-    "cold-042"
+    "cold-029"
    ]
   },
   {
@@ -600,16 +634,16 @@
    "topic": "品牌",
    "slot": "main",
    "ids": [
-    "brand-019-brand",
-    "brand-005-brand",
-    "brand-018-brand",
+    "brand-004-brand",
     "brand-014-brand",
+    "brand-017-brand",
+    "brand-022-brand",
+    "brand-006-brand",
     "brand-021-brand",
-    "brand-024-brand",
     "brand-002-brand",
     "brand-023-brand",
-    "brand-006-brand",
-    "brand-004-brand"
+    "brand-005-brand",
+    "brand-019-brand"
    ]
   },
   {
@@ -628,16 +662,16 @@
    "topic": "猜人物",
    "slot": "main",
    "ids": [
-    "pic-051-person1",
-    "pic-046-person1",
-    "pic-063-person1",
-    "pic-031-person1",
-    "pic-039-person1",
-    "pic-017-person1",
-    "pic-035-person1",
+    "pic-002-person1",
+    "pic-026-person1",
+    "pic-025-person1",
+    "pic-030-person1",
+    "who-002-person1",
     "pic-024-person1",
+    "pic-037-person1",
+    "pic-033-person1",
     "pic-049-person1",
-    "pic-058-person1"
+    "pic-064-person1"
    ]
   },
   {
@@ -656,16 +690,16 @@
    "topic": "猜人物",
    "slot": "main",
    "ids": [
-    "pic-052-person1",
-    "pic-023-person1",
-    "pic-029-person1",
-    "pic-062-person1",
-    "pic-022-person1",
-    "pic-002-person1",
-    "pic-033-person1",
-    "pic-064-person1",
-    "pic-025-person1",
-    "pic-001-person1"
+    "pic-063-person1",
+    "pic-005-person1",
+    "pic-051-person1",
+    "pic-031-person1",
+    "pic-045-person1",
+    "pic-032-person1",
+    "pic-058-person1",
+    "pic-039-person1",
+    "pic-048-person1",
+    "pic-023-person1"
    ]
   },
   {
@@ -684,16 +718,16 @@
    "topic": "猜人物",
    "slot": "main",
    "ids": [
-    "pic-047-person1",
-    "pic-044-person1",
-    "who-002-person1",
-    "pic-012-person1",
-    "pic-011-person1",
-    "pic-015-person1",
+    "pic-046-person1",
+    "pic-034-person1",
+    "pic-018-person1",
+    "pic-003-person1",
+    "pic-029-person1",
     "pic-013-person1",
-    "pic-036-person1",
-    "pic-030-person1",
-    "pic-027-person1"
+    "pic-001-person1",
+    "pic-050-person1",
+    "pic-059-person1",
+    "pic-008-person1"
    ]
   },
   {
@@ -715,14 +749,14 @@
     "anime-051",
     "anime-061",
     "anime-076",
-    "anime-286",
     "anime-283",
-    "anime-284",
     "anime-282",
     "anime-300",
+    "anime-284",
+    "anime-286",
     "anime-301",
-    "anime-069",
-    "anime-285"
+    "anime-285",
+    "anime-069"
    ],
    "pick": 10
   },
@@ -748,14 +782,14 @@
    "ids": [
     "anime-264",
     "anime-263",
-    "anime-261",
+    "anime-259",
     "anime-213",
     "anime-210",
     "anime-260",
-    "anime-259",
+    "anime-261",
     "anime-262",
-    "anime-207",
-    "anime-212"
+    "anime-212",
+    "anime-207"
    ]
   },
   {
@@ -779,15 +813,15 @@
    "slot": "main",
    "ids": [
     "anime-250",
-    "anime-279",
-    "anime-240",
-    "anime-140",
+    "anime-037",
+    "anime-161",
     "anime-241",
-    "anime-274",
-    "anime-228",
-    "anime-234",
-    "anime-042",
-    "anime-219"
+    "anime-184",
+    "anime-227",
+    "anime-151",
+    "anime-239",
+    "anime-008",
+    "anime-154"
    ]
   },
   {
@@ -811,15 +845,15 @@
    "slot": "main",
    "ids": [
     "anime-246",
-    "anime-251",
-    "anime-281",
-    "anime-003",
+    "anime-012",
     "anime-163",
+    "anime-269",
+    "anime-279",
     "anime-194",
-    "anime-256",
-    "anime-173",
-    "anime-150",
-    "anime-015"
+    "anime-267",
+    "anime-228",
+    "anime-043",
+    "anime-042"
    ]
   },
   {
@@ -843,15 +877,15 @@
    "slot": "main",
    "ids": [
     "anime-036",
-    "anime-159",
-    "anime-184",
+    "anime-234",
+    "anime-230",
+    "anime-003",
     "anime-156",
-    "anime-198",
-    "anime-012",
-    "anime-243",
-    "anime-145",
-    "anime-129",
-    "anime-168"
+    "anime-274",
+    "anime-231",
+    "anime-244",
+    "anime-007",
+    "anime-129"
    ]
   },
   {
@@ -874,16 +908,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-144",
-    "anime-280",
-    "anime-040",
-    "anime-151",
-    "anime-249",
-    "anime-147",
-    "anime-230",
+    "anime-134",
+    "anime-145",
+    "anime-243",
+    "anime-242",
+    "anime-140",
     "anime-131",
-    "anime-007",
-    "anime-043"
+    "anime-329",
+    "anime-256",
+    "anime-150",
+    "anime-224"
    ]
   },
   {
@@ -906,16 +940,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-037",
-    "anime-272",
-    "anime-269",
+    "anime-040",
     "anime-233",
-    "anime-136",
-    "anime-134",
-    "anime-164",
-    "anime-267",
+    "anime-173",
+    "anime-251",
+    "anime-135",
+    "anime-198",
+    "anime-240",
+    "anime-159",
     "anime-050",
-    "anime-154"
+    "anime-168"
    ]
   },
   {
@@ -938,16 +972,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-242",
-    "anime-161",
-    "anime-227",
-    "anime-231",
-    "anime-239",
-    "anime-244",
-    "anime-135",
-    "anime-008",
+    "anime-147",
+    "anime-280",
+    "anime-249",
+    "anime-144",
+    "anime-272",
+    "anime-164",
+    "anime-281",
+    "anime-136",
     "anime-220",
-    "anime-224"
+    "anime-015"
    ]
   },
   {
@@ -970,16 +1004,16 @@
    "topic": "鋼之鍊金術師",
    "slot": "main",
    "ids": [
+    "anime-182",
     "anime-202",
     "anime-201",
-    "anime-182",
-    "anime-196",
-    "anime-187",
-    "anime-197",
-    "anime-200",
-    "anime-192",
+    "anime-183",
     "anime-188",
-    "anime-178"
+    "anime-192",
+    "anime-255",
+    "anime-185",
+    "anime-187",
+    "anime-189"
    ]
   },
   {
@@ -1002,15 +1036,15 @@
    "topic": "鋼之鍊金術師",
    "slot": "main",
    "ids": [
-    "anime-181",
     "anime-203",
-    "anime-253",
-    "anime-183",
-    "anime-255",
-    "anime-179",
-    "anime-185",
+    "anime-181",
+    "anime-200",
+    "anime-196",
+    "anime-197",
     "anime-254",
-    "anime-199",
+    "anime-179",
+    "anime-253",
+    "anime-178",
     "anime-190"
    ]
   },
@@ -1034,16 +1068,16 @@
    "topic": "進擊的巨人",
    "slot": "main",
    "ids": [
-    "anime-158",
-    "anime-166",
-    "anime-248",
-    "anime-176",
     "anime-175",
+    "anime-158",
     "anime-170",
-    "anime-162",
+    "anime-248",
     "anime-247",
     "anime-245",
-    "anime-252"
+    "anime-176",
+    "anime-166",
+    "anime-162",
+    "anime-165"
    ]
   },
   {
@@ -1066,16 +1100,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
+    "anime-226",
     "anime-001",
-    "anime-277",
-    "anime-102",
+    "anime-035",
+    "anime-171",
+    "anime-137",
+    "anime-215",
+    "anime-009",
+    "anime-252",
     "anime-105",
-    "anime-149",
-    "anime-099",
-    "anime-217",
-    "pic-018-quote",
-    "anime-128",
-    "anime-153"
+    "anime-204"
    ]
   },
   {
@@ -1098,16 +1132,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-100",
+    "anime-155",
     "anime-273",
-    "anime-148",
-    "anime-143",
-    "anime-013",
-    "anime-167",
-    "anime-174",
-    "anime-205",
-    "anime-130",
-    "anime-209"
+    "anime-011",
+    "anime-014",
+    "anime-208",
+    "anime-104",
+    "anime-142",
+    "anime-268",
+    "anime-127",
+    "anime-221"
    ]
   },
   {
@@ -1130,16 +1164,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-226",
-    "pic-050-work",
-    "anime-155",
-    "anime-276",
-    "anime-104",
-    "anime-009",
-    "anime-275",
-    "anime-268",
-    "anime-232",
-    "anime-223"
+    "anime-002",
+    "anime-108",
+    "anime-278",
+    "anime-236",
+    "anime-225",
+    "anime-214",
+    "anime-099",
+    "anime-160",
+    "anime-132",
+    "anime-138"
    ]
   },
   {
@@ -1163,15 +1197,15 @@
    "slot": "main",
    "ids": [
     "anime-101",
-    "anime-002",
-    "anime-206",
-    "anime-171",
-    "anime-141",
-    "anime-235",
-    "anime-216",
-    "anime-211",
-    "anime-172",
-    "anime-302"
+    "anime-010",
+    "anime-146",
+    "anime-149",
+    "anime-229",
+    "anime-130",
+    "anime-275",
+    "anime-276",
+    "anime-039",
+    "anime-218"
    ]
   },
   {
@@ -1194,15 +1228,15 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-034",
-    "anime-108",
+    "pic-036-work",
+    "anime-102",
     "anime-106",
-    "anime-132",
-    "anime-146",
-    "anime-160",
-    "anime-126",
-    "anime-271",
-    "anime-237",
+    "anime-143",
+    "anime-206",
+    "anime-004",
+    "anime-038",
+    "anime-238",
+    "anime-128",
     "anime-017"
    ]
   },
@@ -1227,15 +1261,15 @@
    "slot": "main",
    "ids": [
     "anime-270",
-    "anime-278",
-    "anime-165",
-    "anime-152",
-    "anime-139",
-    "anime-204",
-    "anime-225",
-    "anime-137",
-    "anime-208",
-    "anime-266"
+    "anime-034",
+    "anime-216",
+    "anime-271",
+    "anime-167",
+    "anime-205",
+    "anime-172",
+    "anime-141",
+    "anime-209",
+    "anime-302"
    ]
   },
   {
@@ -1258,16 +1292,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-035",
     "anime-133",
-    "anime-229",
-    "anime-109",
-    "anime-039",
-    "anime-127",
-    "anime-038",
-    "anime-004",
-    "anime-238",
-    "anime-221"
+    "anime-100",
+    "anime-265",
+    "anime-152",
+    "anime-153",
+    "anime-217",
+    "anime-126",
+    "anime-232",
+    "anime-139",
+    "anime-199"
    ]
   },
   {
@@ -1290,16 +1324,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-010",
-    "anime-011",
-    "anime-142",
-    "anime-265",
+    "anime-277",
+    "anime-148",
+    "anime-237",
+    "anime-211",
+    "anime-235",
     "anime-222",
-    "anime-215",
-    "anime-014",
-    "anime-214",
-    "anime-236",
-    "anime-138"
+    "anime-109",
+    "anime-013",
+    "anime-174",
+    "anime-266"
    ]
   },
   {
@@ -1318,16 +1352,16 @@
    "topic": "影視",
    "slot": "main",
    "ids": [
-    "anime-023",
-    "anime-031",
     "anime-116",
-    "anime-029",
     "anime-019",
+    "anime-023",
+    "anime-029",
+    "anime-031",
     "anime-022",
-    "anime-033",
     "anime-048",
-    "anime-112",
-    "anime-118"
+    "anime-033",
+    "anime-118",
+    "anime-021"
    ]
   },
   {
@@ -1346,16 +1380,16 @@
    "topic": "影視",
    "slot": "main",
    "ids": [
-    "anime-044",
-    "anime-114",
     "anime-110",
-    "anime-124",
-    "anime-117",
-    "anime-111",
-    "anime-098",
+    "anime-115",
+    "anime-049",
+    "anime-113",
+    "anime-097",
     "anime-020",
+    "anime-095",
+    "anime-046",
     "anime-024",
-    "anime-096"
+    "anime-026"
    ]
   },
   {
@@ -1374,16 +1408,16 @@
    "topic": "影視",
    "slot": "main",
    "ids": [
-    "anime-049",
-    "anime-115",
+    "anime-114",
+    "anime-044",
     "anime-018",
+    "anime-124",
+    "anime-111",
+    "anime-098",
     "anime-025",
-    "anime-113",
-    "anime-095",
+    "anime-117",
     "anime-030",
-    "anime-046",
-    "anime-097",
-    "anime-026"
+    "anime-096"
    ]
   },
   {
@@ -1402,16 +1436,16 @@
    "topic": "主題曲",
    "slot": "music",
    "ids": [
-    "ksong-040",
-    "ksong-143",
     "ksong-290",
+    "ksong-309",
+    "ksong-304",
+    "ksong-272",
+    "ksong-327",
     "ksong-276",
-    "ksong-216",
-    "ksong-256",
     "ksong-234",
-    "ksong-156",
-    "ksong-192",
-    "ksong-302"
+    "ksong-214",
+    "ksong-037",
+    "ksong-145"
    ]
   },
   {
@@ -1430,16 +1464,16 @@
    "topic": "空耳",
    "slot": "music",
    "ids": [
+    "ksong-459",
     "ksong-456",
-    "ksong-469",
+    "ksong-477",
+    "ksong-470",
     "ksong-254",
     "ksong-472",
-    "ksong-470",
     "ksong-466",
-    "ksong-459",
-    "ksong-473",
-    "ksong-253",
-    "ksong-360"
+    "ksong-360",
+    "ksong-479",
+    "ksong-369"
    ]
   },
   {
@@ -1458,16 +1492,16 @@
    "topic": "歌詞填空",
    "slot": "music",
    "ids": [
-    "ksong-072",
-    "ksong-478",
-    "ksong-061",
-    "ksong-326",
+    "ksong-068",
+    "ksong-374",
     "ksong-080",
-    "ksong-085",
-    "ksong-139",
-    "ksong-162",
-    "ksong-110",
-    "ksong-174"
+    "ksong-177",
+    "ksong-204",
+    "ksong-064",
+    "ksong-067",
+    "ksong-465",
+    "ksong-101",
+    "ksong-154"
    ]
   },
   {
@@ -1486,16 +1520,16 @@
    "topic": "歌詞填空",
    "slot": "music",
    "ids": [
-    "ksong-101",
-    "ksong-465",
-    "ksong-231",
+    "ksong-062",
+    "ksong-223",
+    "ksong-072",
+    "ksong-058",
+    "ksong-056",
     "ksong-180",
-    "ksong-204",
-    "ksong-067",
-    "ksong-126",
-    "ksong-365",
-    "ksong-057",
-    "ksong-274"
+    "ksong-059",
+    "ksong-110",
+    "ksong-471",
+    "ksong-162"
    ]
   },
   {
@@ -1514,16 +1548,16 @@
    "topic": "歌詞填空",
    "slot": "music",
    "ids": [
-    "ksong-226",
-    "ksong-374",
-    "ksong-185",
-    "ksong-134",
-    "ksong-090",
     "ksong-075",
-    "ksong-117",
-    "ksong-059",
-    "ksong-064",
-    "ksong-317"
+    "ksong-119",
+    "ksong-296",
+    "ksong-231",
+    "ksong-480",
+    "ksong-197",
+    "ksong-250",
+    "ksong-185",
+    "ksong-126",
+    "ksong-131"
    ]
   },
   {
@@ -1542,16 +1576,16 @@
    "topic": "猜歌名",
    "slot": "music",
    "ids": [
-    "ksong-244",
-    "ksong-260",
-    "ksong-021",
-    "ksong-336",
+    "ksong-297",
     "ksong-329",
-    "ksong-167",
-    "ksong-412",
-    "ksong-310",
-    "ksong-339",
-    "ksong-206"
+    "ksong-321",
+    "ksong-021",
+    "ksong-255",
+    "ksong-088",
+    "ksong-279",
+    "ksong-336",
+    "ksong-188",
+    "ksong-351"
    ]
   },
   {
@@ -1570,16 +1604,16 @@
    "topic": "猜歌名",
    "slot": "music",
    "ids": [
-    "ksong-321",
-    "ksong-279",
-    "ksong-294",
-    "ksong-343",
+    "ksong-083",
+    "ksong-260",
+    "ksong-167",
+    "ksong-392",
+    "ksong-315",
     "ksong-438",
-    "ksong-297",
-    "ksong-268",
-    "ksong-188",
-    "ksong-351",
-    "ksong-013"
+    "ksong-244",
+    "ksong-343",
+    "ksong-339",
+    "ksong-206"
    ]
   }
  ]

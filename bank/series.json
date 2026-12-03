@@ -217,5 +217,25 @@
     }
    }
   }
+ },
+ {
+  "key": "KN",
+  "name": "系列關卡：名偵探柯南 黑鐵的魚影",
+  "desc": "看劇場版預告猜作品，接著 9 題環環相扣",
+  "series": true,
+  "type": "mixed",
+  "ids": [
+   "anime-319",
+   "anime-320",
+   "anime-321",
+   "anime-322",
+   "anime-323",
+   "anime-324",
+   "anime-325",
+   "anime-326",
+   "anime-327",
+   "anime-328"
+  ],
+  "override": {}
  }
 ]
