@@ -464,6 +464,62 @@ self.addEventListener('message', (e) => {
 // 先用快取（離線、不受網速影響），快取沒有才連網
 // 例外：題庫編輯頁與它的預覽（editor.html、js/editor*.js、editor 開的頁面、?preview=）、版型展示頁 templates.html 與它載入的檔案（老大 2026-12-02）一律先連網讀最新版，離線才用快取
 const isEditorUrl = (u) => /\/(editor|templates)\.html$|\/js\/editor[^/]*\.js$/.test(new URL(u).pathname) || /[?&]preview=/.test(u);
+// 影音的 Range 請求（播放器要跳到指定秒數）：快取或網路拿整個檔案，切出要的位元組回 206，否則 currentTime 設了也跳不過去
+// 整檔 Blob 記在記憶體裡（最多 4 個）；Blob 由瀏覽器管理、slice 不會複製資料，大影片也不會爆記憶體
+const blobMemo = new Map();
+const memoBlob = (key, blob, type, ttl) => {
+  blobMemo.delete(key); blobMemo.set(key, { blob, type, until: ttl ? Date.now() + ttl : Infinity });
+  while (blobMemo.size > 4) blobMemo.delete(blobMemo.keys().next().value);
+};
+const rangeResponse = (blob, type, header) => {
+  const total = blob.size;
+  const m = /^bytes=(\d*)-(\d*)/.exec(header || '');
+  let start, end;
+  if (!m || (m[1] === '' && m[2] === '')) { start = 0; end = total - 1; }
+  else if (m[1] === '') { start = Math.max(0, total - Number(m[2])); end = total - 1; }
+  else { start = Number(m[1]); end = m[2] === '' ? total - 1 : Math.min(Number(m[2]), total - 1); }
+  if (start >= total || start > end) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + total, 'Accept-Ranges': 'bytes' } });
+  }
+  const part = blob.slice(start, end + 1);
+  return new Response(part, { status: 206, statusText: 'Partial Content', headers: {
+    'Content-Type': type || blob.type || 'application/octet-stream',
+    'Content-Range': 'bytes ' + start + '-' + end + '/' + total,
+    'Content-Length': String(part.size),
+    'Accept-Ranges': 'bytes',
+  } });
+};
+const fullBlob = async (res) => ({ blob: await res.blob(), type: res.headers.get('Content-Type') || '' });
+async function serveRange(req, c, fresh) {
+  const url = req.url, header = req.headers.get('Range');
+  const key = (fresh ? 'fresh:' : 'cache:') + url;
+  const memo = blobMemo.get(key);
+  if (memo && memo.until > Date.now()) return rangeResponse(memo.blob, memo.type, header);
+  if (fresh) {
+    // 編輯頁／預覽：先連網讀最新的整個檔案（不帶 Range，不寫進快取），離線才用快取
+    try {
+      const r = await fetch(url, { cache: 'no-store' });
+      if (r.ok && r.status === 200) { const f = await fullBlob(r); memoBlob(key, f.blob, f.type, 30000); return rangeResponse(f.blob, f.type, header); }
+      if (r.ok) return r;
+    } catch (err) { /* 離線：往下用快取 */ }
+    const hit = await c.match(url, { ignoreSearch: true });
+    if (!hit) return Response.error();
+    const f = await fullBlob(hit);
+    return rangeResponse(f.blob, f.type, header);
+  }
+  let hit = await c.match(url, { ignoreSearch: true });
+  if (!hit) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok || r.status !== 200) return r;
+      await c.put(url, r.clone());
+      hit = r;
+    } catch (err) { return Response.error(); }
+  }
+  const f = await fullBlob(hit);
+  memoBlob(key, f.blob, f.type, 0);
+  return rangeResponse(f.blob, f.type, header);
+}
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
@@ -471,6 +527,7 @@ self.addEventListener('fetch', (e) => {
     const c = await caches.open(CACHE);
     let fresh = isEditorUrl(req.url) || req.cache === 'no-store';
     if (!fresh && e.clientId) { const cl = await self.clients.get(e.clientId); fresh = !!cl && isEditorUrl(cl.url); }
+    if (req.headers.has('Range')) return serveRange(req, c, fresh);
     if (fresh) {
       try { return await (req.mode === 'navigate' ? fetch(req) : fetch(req.url, { cache: 'no-store' })); }
       catch (err) { return (await c.match(req, { ignoreSearch: true })) || (req.mode === 'navigate' ? c.match('index.html') : Response.error()); }
