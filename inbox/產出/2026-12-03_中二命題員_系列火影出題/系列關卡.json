@@ -4,7 +4,7 @@
  "series": true,
  "type": "mixed",
  "song": {
-  "audio": "",
+  "audio": "assets/audio/series/NA_silhouette.mp3",
   "caption": "Silhouette"
  },
  "ids": [
