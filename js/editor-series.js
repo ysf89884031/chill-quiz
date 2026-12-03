@@ -1,6 +1,7 @@
 /* CHILL 益智問答：題庫編輯頁「系列關卡」分頁（editor.html）
    - 資料：bank/rounds.json 裡 "series": true 的關卡（ED.series()），每組 10 題，順序與組合鎖定
-   - 中欄總表：每題的作答方式、難度、系列問法、錯誤選項、提示、說明、接哪一題；改動一律寫進這組的 override（原題不動）
+   - 中欄＝影片剪輯介面：上方大預覽（整關試播／這一題）＋播放控制；下方時間軸（畫面軌 11 個片段、主題曲音軌、題目音效、接力箭頭）；
+     點片段才展開編輯面板：作答方式、難度、系列問法、錯誤選項、提示、說明、接哪一題、主題曲（override.music）；改動一律寫進這組的 override（原題不動）
    - 草稿：ED.draft["round:<key>"] = {override: {…整組…}}；「儲存」輸出 {"round": key, "override": {…}}（整組取代）
    - 自動檢查照 docs/系列關卡模板.md：題數、作答方式、難度、主題曲、圖檔、錯誤選項、字數、答案重複、接力、原題已更新、填空空格 */
 (function () {
@@ -22,6 +23,11 @@
   const isOpen = (t) => t === 'open' || t === 'fill';
   const typeName = (t) => ({ choice: '選擇', open: '問答', fill: '填空', truefalse: '是非' }[t] || t || '（未設定）');
   const MAX_LEN = 25;
+  // 主題曲在每一題的狀態（override.music = {q: 題目畫面, a: 答案畫面}，值 play｜low｜mute；和預設相同就不寫）
+  const MUSIC = [['play', '播放'], ['low', '小聲'], ['mute', '靜音']];
+  // 預設值（舞台師要改預設就改這裡）：題目本身有聲音／影片時題目畫面小聲，其他播放
+  const MUSIC_DEFAULT = { qMedia: 'low', q: 'play', a: 'play' };
+  const musicDef = (av) => ({ q: av ? MUSIC_DEFAULT.qMedia : MUSIC_DEFAULT.q, a: MUSIC_DEFAULT.a });
   const plainLen = (t) => String(t || '').replace(/\{|\}/g, '').replace(/[\s\p{P}\p{S}]/gu, '').length;
   const keyOf = (r) => ED.RD + r.key;
   const roundOf = (key) => ED.series().find((r) => r.key === key) || null;
@@ -52,9 +58,11 @@
     const has = (f) => f in ov && ov[f] !== undefined;
     const qv = has('question') ? ov.question : q && q.question;
     const type = has('type') ? ov.type : q ? q.type : '';
+    const qObj = ED.blockOf(qv), av = !!(qObj.audio || qObj.video), mv = ov.music && typeof ov.music === 'object' ? ov.music : {};
+    const music = musicDef(av); ['q', 'a'].forEach((k) => { if (MUSIC.some((m) => m[0] === mv[k])) music[k] = mv[k]; });
     return {
       n: i + 1, id, it, q, ov, has,
-      qObj: ED.blockOf(qv),
+      qObj, av, music,
       question: has('question') ? ED.textOf(ov.question) : baseOf(q, 'question'),
       type, level: +(has('level') ? ov.level : baseOf(q, 'level')) || 0,
       wrong: has('wrong') && Array.isArray(ov.wrong) ? ov.wrong.map(String) : baseOf(q, 'wrong'),
@@ -135,7 +143,7 @@
     let base = baseOf(q, f);
     if (f === 'level' || f === 'link') { v = +v || ''; base = f === 'link' ? '' : +base || ''; }
     if (f === 'wrong') v = v.map((x) => String(x).trim()).filter(Boolean);
-    const eq = f === 'wrong' ? same(v, base) : String(v) === String(base);
+    const eq = f === 'music' ? !v || !Object.keys(v).length : f === 'wrong' ? same(v, base) : String(v) === String(base);
     if (eq || (f === 'link' && !v)) delete o[f];
     else if (f === 'question') { const q0 = q && q.question, cur = o.question; o.question = cur && typeof cur === 'object' ? Object.assign({}, cur, { text: v }) : q0 && typeof q0 === 'object' ? Object.assign({}, q0, { text: v }) : v; }
     else o[f] = v;
@@ -165,113 +173,266 @@
     }).join('');
   }
 
-  /* ---------- 中欄：總表 ---------- */
+
+  /* ---------- 中欄：影片剪輯介面（上：大預覽＋播放控制；中：自動檢查；下：時間軸；點片段才展開編輯面板） ---------- */
+  // 目前這組的畫面狀態：sel＝選取的片段（0＝關卡介紹、1～10＝第幾題）、panel＝編輯面板展開、mode＝預覽整關（round）或這一題（one）
+  const S = { key: null, sel: 0, panel: false, mode: 'round', per: {} };
+  const CHK_KEY = 'chill-editor-serchk-open';
+  const chkOpen = { get: () => { try { return localStorage.getItem(CHK_KEY) === '1'; } catch (e) { return false; } }, set: (v) => { try { localStorage.setItem(CHK_KEY, v ? '1' : '0'); } catch (e) { /* 無痕模式存不了就算了 */ } } };
+  const STAGE_CLS = (n) => (n === 1 ? 'st-op' : n <= 4 ? 'st-1' : n <= 7 ? 'st-2' : 'st-3');
+  const MUSIC_NAME = Object.fromEntries(MUSIC);
+  const snip = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n) + '…' : t; };
+  const curRound = () => roundOf(S.key);
+  const rowsOf = (r) => r.ids.map((id, i) => rowOf(r, id, i));
+
   const thumb = (r, x) => {
     const b = x.qObj, out = [];
     if (x.n === 1) { const s = songOf(r); if (s) out.push(`<button type="button" class="small sersong" data-song title="播放主題曲">🎵 ${esc(s.caption || '主題曲')}</button>`); }
     if (b.image) out.push(`<img src="${esc(b.image)}" alt="" title="${esc(b.image)}" loading="lazy">`);
     if (b.audio) out.push(`<button type="button" class="small" data-play="${esc(b.audio)}" title="${esc(b.audio)}">🔊 聽</button>`);
     if (b.video) out.push(`<span class="sermi" title="${esc(b.video)}">🎬 影片</span>`);
-    return out.join('') || '<span class="sermi">—</span>';
+    return out.join('') || '<span class="sermi">（沒有素材）</span>';
   };
-  function rowHTML(r, x, prev) {
-    if (!x.it) return `<tr data-row="${x.n}" class="miss"><td class="c-n"><div class="cn"><b class="sn">${x.n}</b><small>${esc(x.id)}</small></div></td><td class="c-st">${STAGE(x.n)}</td><td colspan="10" class="sermiss">⚠ 題庫裡找不到這題（${esc(x.id)}），可能還沒匯入或題號打錯</td></tr>`;
-    const el = !x.q; // 圖卡展開的題目：沒有單一題目物件，只能看
-    const choiceBtns = (f, opts, v) => `<div class="serch" data-f="${f}">${opts.map(([k, l]) => `<button type="button" class="${String(k) === String(v) ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div>`;
-    const inh = (f) => (x.has(f) ? '' : ' inherit');
-    const links = ['<option value="">—</option>'].concat(prev.map((p) => `<option value="${p}"${x.link === p ? ' selected' : ''}>第 ${p} 題</option>`)).join('');
-    return `<tr data-row="${x.n}">
-      <td class="c-n"><div class="cn"><b class="sn">${x.n}</b><button type="button" class="qid" data-openq="${esc(x.it.uid)}" title="打開原題">${esc(x.id)}</button><button type="button" class="small" data-pvq="${esc(x.id)}" title="單題預覽">▶</button><span class="rw"></span></div></td>
-      <td class="c-st">${STAGE(x.n)}</td>
-      <td>${el ? esc(typeName(x.type)) : choiceBtns('type', TYPES, x.type)}</td>
-      <td>${el ? '' : choiceBtns('level', LEVELS, x.level)}</td>
-      <td>${el ? `<span class="sermi">${esc(ED.qLabel(x.id, x.it))}（圖卡題目，請打開原題修改）</span>` : `<textarea data-f="question" rows="3" class="${inh('question')}">${esc(x.question)}</textarea><small class="serinfo"><span data-len>${plainLen(x.question)} 字</span><span data-inh>${x.has('question') ? '系列問法' : '沿用原題'}</span></small>`}</td>
-      <td class="c-ans">${esc(x.answer) || '<span class="sermi">—</span>'}</td>
-      <td>${el ? '' : x.type === 'choice' ? `<textarea data-f="wrong" rows="4" class="${inh('wrong')}" placeholder="一列一個，或用逗號分開">${esc(x.wrong.join('\n'))}</textarea><small class="serinfo"><span data-wn>${x.wrong.length} 個</span></small>` : '<span class="sermi">—</span>'}</td>
-      <td>${el ? '' : `<textarea data-f="tip" rows="3" class="${inh('tip')}">${esc(x.tip)}</textarea>`}</td>
-      <td>${el ? '' : `<textarea data-f="note" rows="3" class="${inh('note')}">${esc(x.note)}</textarea>`}</td>
-      <td class="c-m"><div class="cm">${thumb(r, x)}</div></td>
-      <td>${x.n === 1 ? '<span class="sermi">—</span>' : `<select data-f="link">${links}</select>`}</td>
-    </tr>`;
-  }
+
   function open(key) {
     const ss = ED.series(); if (!ss.length) return;
     const r = (key && roundOf(key)) || roundOf(ED.serKey) || ss[0];
     ED.close(); ED.serKey = r.key; document.body.classList.add('ser-mode');
     if (ED.tab !== 'series') { ED.tab = 'series'; ED.renderTabs(); }
     ED.renderList();
+    if (S.key !== r.key) Object.assign(S, { key: r.key, sel: 0, panel: false, mode: 'round' });
+    S.sel = Math.min(S.sel, r.ids.length);
     const song = songOf(r);
-    $('#bar').innerHTML = `<h2>🔒 ${esc(r.key)}　${esc(r.name || '')}</h2><button type="button" id="ser-play">▶ 整關試播</button><button type="button" id="ser-revert" title="清掉這一組還沒送出的修改">還原</button>`;
+    $('#bar').innerHTML = `<h2>🔒 ${esc(r.key)}　${esc(r.name || '')}</h2><span class="serlockt" title="要調整題目或順序請告訴命題員；這裡的修改只寫進這組的改寫，原題不動">順序與組合鎖定・修改只寫進這組的改寫</span><span class="sp" style="flex:1"></span><button type="button" id="ser-revert" title="清掉這一組還沒送出的修改">還原</button>`;
     $('#ctl').innerHTML = '';
     const st = $('#stage'); st.className = 'stage serstage';
-    const rows = r.ids.map((id, i) => rowOf(r, id, i));
-    st.innerHTML = `<div class="serhead"><b>🔒 順序與組合鎖定</b><span>（要調整題目或順序請告訴命題員；這裡的修改只寫進這組的改寫，原題不動）</span>
-        ${song ? `<span class="sersongbar">🎵 主題曲 ${esc(song.caption)}<audio id="ser-audio" controls preload="none" src="${esc(song.audio)}"></audio></span>` : ''}</div>
+    st.innerHTML = `<div class="tltop">
+        <div class="tlpv" id="ser-pvbox"><iframe id="ser-if" title="預覽"></iframe></div>
+        <div class="tlside">
+          <b class="tlsh">預覽</b>
+          <div class="tlseg" id="ser-mode"><button type="button" data-mode="round">整關試播</button><button type="button" data-mode="one">這一題</button></div>
+          <small class="sermi" id="ser-pvt"></small>
+          <div class="tlbtns">
+            <button type="button" data-pv="prev" title="投影畫面退一步">◀ 上一步</button><button type="button" data-pv="next" title="投影畫面前進一步">下一步 ▶</button>
+            <button type="button" data-pv="reload" title="重新載入預覽（會套用剛剛的修改）">↺ 重來</button><button type="button" data-pv="fs" title="預覽放到全螢幕（Esc 離開）">⛶ 全螢幕</button>
+          </div>
+          ${song ? `<b class="tlsh">🎵 主題曲</b><small class="sermi">${esc(song.caption || song.audio)}</small><audio id="ser-audio" controls preload="none" src="${esc(song.audio)}"></audio>` : '<b class="tlsh">🎵 主題曲</b><small class="sermi">這組還沒有主題曲</small>'}
+          <small class="sermi tlkeys">← → 切換片段・點片段展開編輯</small>
+        </div>
+      </div>
       <div id="ser-chk" class="serchk"></div>
-      <table class="sertbl"><colgroup><col class="w-n"><col class="w-st"><col class="w-t"><col class="w-l"><col class="w-q"><col class="w-a"><col class="w-w"><col class="w-tip"><col class="w-note"><col class="w-m"><col class="w-k"></colgroup>
-        <thead><tr><th>#</th><th>階段</th><th>作答方式</th><th>難度</th><th>題目</th><th>答案</th><th>錯誤選項</th><th>提示</th><th>說明</th><th>素材</th><th>接哪一題</th></tr></thead>
-        <tbody>${rows.map((x, i) => rowHTML(r, x, rows.slice(0, i).map((p) => p.n))).join('')}</tbody></table>
-      <div id="ser-pv"></div>`;
+      <div class="sertl" id="ser-tl"></div>
+      <div id="ser-panel"></div>`;
     bind(r);
     updateChecks();
+    renderPanel();
+    loadPreview();
   }
-  function preview(src, title) {
-    const box = $('#ser-pv'); if (!box) return;
-    box.innerHTML = `<div class="pv-card big"><div class="pv-h"><b>${esc(title)}</b><button type="button" class="small" data-pvclose>關閉預覽</button></div>
-      <div class="pv-frame"><iframe src="${esc(src)}&t=${Date.now()}" title="預覽"></iframe></div>
-      <div class="pv-ctl"><button type="button" class="small" data-pv="prev">◀ 上一步</button><button type="button" class="small" data-pv="next">下一步 ▶</button><button type="button" class="small" data-pv="reset">↺ 重來</button></div></div>`;
-    box.querySelectorAll('[data-pv]').forEach((b) => (b.onclick = () => { const f = box.querySelector('iframe'); if (f && f.contentWindow) f.contentWindow.postMessage({ chillPreview: b.dataset.pv }, location.origin); }));
-    box.querySelector('[data-pvclose]').onclick = () => { box.innerHTML = ''; };
-    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+  /* ---------- 大預覽 ---------- */
+  let pvT = 0;
+  function loadPreview(delay) {
+    clearTimeout(pvT);
+    const go = () => {
+      const r = curRound(), f = $('#ser-if'); if (!r || !f) return;
+      if (S.mode === 'one' && !(S.sel > 0)) S.mode = 'round';
+      const id = S.mode === 'one' ? r.ids[S.sel - 1] : '';
+      f.src = `index.html?preview=${encodeURIComponent(id || 'round:' + r.key)}&t=${Date.now()}`;
+      const t = $('#ser-pvt'); if (t) t.textContent = id ? `第 ${S.sel} 題 ${id}（單題預覽是原題，未套用系列改寫；看改寫請用整關試播）` : `整關試播：${r.name || r.key}（套用目前的修改）`;
+      document.querySelectorAll('#ser-mode button').forEach((b) => { b.classList.toggle('on', b.dataset.mode === S.mode); if (b.dataset.mode === 'one') b.disabled = !(S.sel > 0); });
+    };
+    if (delay) pvT = setTimeout(go, delay); else go();
   }
+  const pvSend = (a) => { const f = $('#ser-if'); if (f && f.contentWindow) f.contentWindow.postMessage({ chillPreview: a }, location.origin); };
+
+  /* ---------- 時間軸 ---------- */
+  function renderTL() {
+    const r = curRound(), box = $('#ser-tl'); if (!r || !box) return;
+    const rows = rowsOf(r), song = songOf(r), n = rows.length + 1;
+    const clip = (x) => {
+      if (!x.it) return `<button type="button" class="tlclip miss ${STAGE_CLS(x.n)}${S.sel === x.n ? ' on' : ''}" data-sel="${x.n}" title="${esc(x.id)}：題庫裡找不到"><i class="tlbar"></i><span class="tlno">第 ${x.n} 題</span><span class="tlq">⚠ 找不到 ${esc(x.id)}</span></button>`;
+      const w = S.per[x.n] || 0, q = x.q ? x.question : ED.qLabel(x.id, x.it);
+      const dots = [1, 2, 3].map((k) => `<i class="${k <= x.level ? 'on' : ''}"></i>`).join('');
+      return `<button type="button" class="tlclip ${STAGE_CLS(x.n)}${S.sel === x.n ? ' on' : ''}${w ? ' warn' : ''}" data-sel="${x.n}" title="第 ${x.n} 題・${STAGE(x.n)}・${esc(x.id)}\n${esc(q)}">
+        <i class="tlbar"></i><span class="tlno">第 ${x.n} 題${w ? `<em class="tlw">⚠ ${w}</em>` : ''}</span>
+        <span class="tlmeta"><u class="tlty${isOpen(x.type) ? ' open' : ''}">${esc(typeName(x.type))}</u><span class="tldots" title="難度 ${x.level || '未設定'}">${dots}</span></span>
+        <span class="tlq">${esc(snip(q, 16))}</span></button>`;
+    };
+    const mus = (x) => {
+      if (!song) return `<div class="tlmu none" data-sel="${x.n}"><span>—</span><span>—</span></div>`;
+      const h = (part) => `<span class="m-${x.music[part]}" data-part="${part}" title="第 ${x.n} 題${part === 'q' ? '題目' : '答案'}畫面：主題曲${MUSIC_NAME[x.music[part]]}">${part === 'q' ? '題' : '答'}・${MUSIC_NAME[x.music[part]]}</span>`;
+      return `<div class="tlmu${S.sel === x.n ? ' on' : ''}" data-sel="${x.n}" data-q="${x.music.q}" data-a="${x.music.a}">${h('q')}${h('a')}</div>`;
+    };
+    const fx = (x) => {
+      const b = x.qObj || {}, k = b.video ? '🎬 影片' : b.audio ? '🔊 聲音' : '';
+      return `<div class="tlfx" data-sel="${x.n}">${k ? `<span title="題目本身的${k.slice(3)}：${esc(b.video || b.audio)}">${k}</span>` : ''}</div>`;
+    };
+    box.innerHTML = `<div class="tlgrid" style="--n:${n}">
+      <div class="tlhd tlhd-l">接力</div><svg class="tllinks" id="ser-links" aria-hidden="true"></svg>
+      <div class="tlhd">畫面</div>
+      <button type="button" class="tlclip intro${S.sel === 0 ? ' on' : ''}" data-sel="0" title="關卡介紹與過場卡（唯讀）"><i class="tlbar"></i><span class="tlno">關卡介紹</span><span class="tlmeta"><u class="tlty">唯讀</u></span><span class="tlq">🔒 ${esc(r.key)}・${r.ids.length} 題</span></button>
+      ${rows.map(clip).join('')}
+      <div class="tlhd">主題曲</div>
+      <div class="tlmu none intro" data-sel="0" title="關卡介紹時主題曲還沒開始"><span>—</span></div>
+      ${rows.map(mus).join('')}
+      <div class="tlhd">題目音效</div><div class="tlfx" data-sel="0"></div>${rows.map(fx).join('')}
+    </div>
+    <div class="tllegend"><span><i class="m-play"></i>播放</span><span><i class="m-low"></i>小聲</span><span><i class="m-mute"></i>靜音</span><span class="sermi">階段：</span><span><i class="lg st-op"></i>開場</span><span><i class="lg st-1"></i>第一層</span><span><i class="lg st-2"></i>第二層</span><span><i class="lg st-3"></i>終極</span></div>`;
+    drawLinks(rows);
+  }
+  // 接力箭頭：從「接的那一題」畫弧線到這一題
+  function drawLinks(rows) {
+    const svg = $('#ser-links'), box = $('#ser-tl'); if (!svg || !box) return;
+    rows = rows || rowsOf(curRound());
+    const sr = svg.getBoundingClientRect(); if (!sr.width) return;
+    const cx = (n) => { const c = box.querySelector(`.tlclip[data-sel="${n}"]`); if (!c) return 0; const b = c.getBoundingClientRect(); return b.left + b.width / 2 - sr.left; };
+    const H = sr.height, y = H - 2;
+    const ls = rows.filter((x) => x.link && x.link < x.n);
+    svg.setAttribute('viewBox', `0 0 ${sr.width} ${H}`);
+    svg.innerHTML = `<defs><marker id="ser-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>` +
+      (ls.length ? ls.map((x) => {
+        const x1 = cx(x.link) + 6, x2 = cx(x.n) - 6, h = Math.min(H - 6, 8 + (x.n - x.link) * 5), on = S.sel === x.n || S.sel === x.link;
+        return `<path class="${on ? 'on' : ''}" d="M${x1} ${y} C${x1} ${y - h} ${x2} ${y - h} ${x2} ${y}" marker-end="url(#ser-ah)"><title>第 ${x.n} 題接第 ${x.link} 題</title></path>`;
+      }).join('') : `<text x="6" y="${H / 2 + 4}">還沒設定接力（在編輯面板的「接哪一題」設定）</text>`);
+  }
+
+  /* ---------- 編輯面板（點片段才展開） ---------- */
+  function renderPanel() {
+    const r = curRound(), box = $('#ser-panel'); if (!r || !box) return;
+    if (!S.panel) { box.innerHTML = ''; return; }
+    if (S.sel === 0) {
+      const song = songOf(r);
+      box.innerHTML = `<div class="tlpanel"><div class="tlph"><b>關卡介紹（唯讀）</b><span class="sermi">關卡介紹與過場卡由關卡設定產生，這裡不能改</span><span class="sp"></span><button type="button" class="small" data-close>收起 ▴</button></div>
+        <p class="tip">名稱：${esc(r.name || r.key)}・${r.ids.length} 題・主題曲：${song ? esc(song.caption || song.audio) : '（沒有）'}${r.desc ? `<br>說明：${esc(r.desc)}` : ''}</p></div>`;
+      return;
+    }
+    const rows = rowsOf(r), x = rows[S.sel - 1]; if (!x) { box.innerHTML = ''; return; }
+    const head = (extra) => `<div class="tlph"><b class="sn">${x.n}</b><b>第 ${x.n} 題・${STAGE(x.n)}</b>${x.it ? `<button type="button" class="qid" data-openq="${esc(x.it.uid)}" title="打開原題">${esc(x.id)}</button><button type="button" class="small" data-pvq title="大預覽切到這一題">▶ 預覽這一題</button>` : `<span class="sermi">${esc(x.id)}</span>`}${extra || ''}<span class="sp"></span><button type="button" class="small" data-prevclip title="上一個片段（←）">◀</button><button type="button" class="small" data-nextclip title="下一個片段（→）">▶</button><button type="button" class="small" data-close>收起 ▴</button></div>`;
+    if (!x.it) { box.innerHTML = `<div class="tlpanel" data-row="${x.n}">${head()}<p class="sermiss">⚠ 題庫裡找不到這題（${esc(x.id)}），可能還沒匯入或題號打錯</p></div>`; return; }
+    const el = !x.q; // 圖卡展開的題目：沒有單一題目物件，只能看（主題曲設定照樣可改）
+    const ws = checks(r).filter((c) => c.row === x.n && c.lv !== 'ok');
+    const btns = (f, opts, v) => `<div class="serch" data-f="${f}">${opts.map(([k, l]) => `<button type="button" class="${String(k) === String(v) ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div>`;
+    const inh = (f) => (x.has(f) ? '' : ' inherit');
+    const links = ['<option value="">—</option>'].concat(rows.slice(0, x.n - 1).map((p) => `<option value="${p.n}"${x.link === p.n ? ' selected' : ''}>第 ${p.n} 題・${esc(snip(p.question || p.id, 10))}</option>`)).join('');
+    const def = musicDef(x.av);
+    const mnote = (part) => (x.music[part] === def[part] ? '預設' : '已改');
+    box.innerHTML = `<div class="tlpanel" data-row="${x.n}">${head(ws.length ? `<span class="pdtag">⚠ ${ws.filter((c) => c.lv === 'warn').length || 'ℹ'}</span>` : '')}
+      ${ws.length ? `<ul class="tlpw">${ws.map((c) => `<li class="${c.lv}">${c.lv === 'warn' ? '⚠' : 'ℹ'} ${esc(c.text)}</li>`).join('')}</ul>` : ''}
+      <div class="tlpg">
+        <div class="tlpc">
+          <div class="fld"><b>作答方式</b>${el ? `<span>${esc(typeName(x.type))}</span>` : btns('type', TYPES, x.type)}</div>
+          <div class="fld"><b>難度</b>${el ? `<span>${x.level || '—'}</span>` : btns('level', LEVELS, x.level)}</div>
+          <div class="fld"><b>接哪一題</b>${x.n === 1 ? '<span class="sermi">第 1 題不用接</span>' : `<select data-f="link">${links}</select>`}</div>
+          <div class="fld"><b>主題曲・題目畫面 <small>${mnote('q')}</small></b>${btns('music-q', MUSIC, x.music.q)}</div>
+          <div class="fld"><b>主題曲・答案畫面 <small>${mnote('a')}</small></b>${btns('music-a', MUSIC, x.music.a)}</div>
+          <small class="sermi">預設：題目畫面${MUSIC_NAME[def.q]}${x.av ? '（這題有自己的聲音／影片）' : ''}、答案畫面${MUSIC_NAME[def.a]}</small>
+        </div>
+        <div class="tlpc">
+          <div class="fld"><b>題目（系列問法）</b>${el ? `<span class="sermi">${esc(ED.qLabel(x.id, x.it))}（圖卡題目，請打開原題修改）</span>` : `<textarea data-f="question" rows="3" class="${inh('question')}">${esc(x.question)}</textarea><small class="serinfo"><span data-len>${plainLen(x.question)} 字</span><span data-inh>${x.has('question') ? '系列問法' : '沿用原題'}</span></small>`}</div>
+          <div class="fld"><b>答案（唯讀）</b><span class="tlans">${esc(x.answer) || '<span class="sermi">—</span>'}</span></div>
+          <div class="fld"><b>素材</b><div class="cm">${thumb(r, x)}</div></div>
+        </div>
+        <div class="tlpc">
+          ${el ? '' : x.type === 'choice' ? `<div class="fld"><b>錯誤選項</b><textarea data-f="wrong" rows="3" class="${inh('wrong')}" placeholder="一列一個，或用逗號分開">${esc(x.wrong.join('\n'))}</textarea><small class="serinfo"><span data-wn>${x.wrong.length} 個</span></small></div>` : ''}
+          ${el ? '' : `<div class="fld"><b>提示</b><textarea data-f="tip" rows="2" class="${inh('tip')}">${esc(x.tip)}</textarea></div>
+          <div class="fld"><b>說明</b><textarea data-f="note" rows="3" class="${inh('note')}">${esc(x.note)}</textarea></div>`}
+        </div>
+      </div></div>`;
+  }
+
+  // 選取片段；panel：true＝展開、false＝收起、undefined＝維持
+  function select(n, panel) {
+    const r = curRound(); if (!r) return;
+    S.sel = Math.max(0, Math.min(r.ids.length, n));
+    if (panel !== undefined) S.panel = panel;
+    renderTL(); renderPanel();
+    if (S.mode === 'one') loadPreview(S.sel > 0 ? 350 : 0);
+    document.querySelectorAll('#ser-mode button[data-mode="one"]').forEach((b) => (b.disabled = !(S.sel > 0)));
+  }
+  const showPanel = () => { const p = $('#ser-panel'); if (p && p.firstElementChild) p.firstElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+
+  // 主題曲設定：和預設相同的部分不寫；兩個都預設就刪掉 music
+  function setMusic(r, x, part, v) {
+    const def = musicDef(x.av), cur = Object.assign({}, x.music, { [part]: v }), out = {};
+    ['q', 'a'].forEach((k) => { if (cur[k] !== def[k]) out[k] = cur[k]; });
+    setField(r, x.id, 'music', out);
+  }
+
   function bind(r) {
-    const st = $('#stage'), tb = $('tbody', st);
-    $('#ser-play').onclick = () => preview(`index.html?preview=${encodeURIComponent('round:' + r.key)}`, `整關試播：${r.name || r.key}`);
+    const st = $('#stage');
     $('#ser-revert').onclick = () => { delete ED.draft[keyOf(r)]; ED.saveDraft(); open(r.key); ED.renderTabs(); };
-    tb.addEventListener('click', (e) => {
+    $('#ser-mode').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (!b || b.disabled) return; S.mode = b.dataset.mode; loadPreview(); };
+    st.querySelector('.tlbtns').onclick = (e) => {
+      const b = e.target.closest('[data-pv]'); if (!b) return;
+      const a = b.dataset.pv;
+      if (a === 'reload') loadPreview();
+      else if (a === 'fs') { const box = $('#ser-pvbox'); if (document.fullscreenElement) document.exitFullscreen(); else if (box && box.requestFullscreen) box.requestFullscreen().catch(() => ED.toast('這個瀏覽器不能全螢幕')); }
+      else pvSend(a);
+    };
+    $('#ser-tl').addEventListener('click', (e) => {
+      const c = e.target.closest('[data-sel]'); if (!c) return;
+      const n = +c.dataset.sel;
+      if (S.sel === n && S.panel) select(n, false); else { select(n, true); showPanel(); }
+    });
+    const pn = $('#ser-panel');
+    pn.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      const tr = b.closest('tr'), x = tr && rowOf(r, r.ids[+tr.dataset.row - 1], +tr.dataset.row - 1);
+      if ('close' in b.dataset) { select(S.sel, false); return; }
+      if ('prevclip' in b.dataset) { select(S.sel - 1); return; }
+      if ('nextclip' in b.dataset) { select(S.sel + 1); return; }
       if (b.dataset.openq) { ED.open(b.dataset.openq); return; }
-      if (b.dataset.pvq) { preview(`index.html?preview=${encodeURIComponent(b.dataset.pvq)}`, `單題預覽：第 ${tr.dataset.row} 題 ${b.dataset.pvq}（原題，未套用系列改寫）`); return; }
+      if ('pvq' in b.dataset) { S.mode = 'one'; loadPreview(); $('#ser-pvbox').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
       if ('song' in b.dataset) { const au = $('#ser-audio'); if (au) { if (au.paused) au.play().catch(() => ED.toast('主題曲播放不了，可能還沒上傳到網站')); else au.pause(); } return; }
       if (b.dataset.play) { let au = $('#ser-clip'); if (!au) { au = document.createElement('audio'); au.id = 'ser-clip'; au.hidden = true; st.appendChild(au); } if (au.getAttribute('src') === b.dataset.play && !au.paused) au.pause(); else { au.src = b.dataset.play; au.play().catch(() => ED.toast('這個音檔播放不了')); } return; }
-      const grp = b.closest('.serch'); if (!grp || !x) return;
-      setField(r, x.id, grp.dataset.f, b.dataset.v);
-      const keep = st.scrollTop; open(r.key); $('#stage').scrollTop = keep;
+      const grp = b.closest('.serch'); if (!grp || !(S.sel > 0)) return;
+      const x = rowOf(r, r.ids[S.sel - 1], S.sel - 1), f = grp.dataset.f;
+      if (f === 'music-q' || f === 'music-a') setMusic(r, x, f.slice(-1), b.dataset.v);
+      else setField(r, x.id, f, b.dataset.v);
+      renderPanel(); updateChecks();
     });
-    tb.addEventListener('input', (e) => {
-      const t = e.target, f = t.dataset.f, tr = t.closest('tr'); if (!f || !tr || f === 'link') return;
-      const id = r.ids[+tr.dataset.row - 1];
-      const v = f === 'wrong' ? t.value.split(/[\n,，]/) : t.value;
-      setField(r, id, f, v);
-      const x = rowOf(r, id, +tr.dataset.row - 1);
+    pn.addEventListener('input', (e) => {
+      const t = e.target, f = t.dataset.f; if (!f || f === 'link' || !(S.sel > 0)) return;
+      const id = r.ids[S.sel - 1], tr = t.closest('.tlpanel');
+      setField(r, id, f, f === 'wrong' ? t.value.split(/[\n,，]/) : t.value);
+      const x = rowOf(r, id, S.sel - 1);
       t.classList.toggle('inherit', !x.has(f));
       if (f === 'question') { $('[data-len]', tr).textContent = `${plainLen(x.question)} 字`; $('[data-inh]', tr).textContent = x.has('question') ? '系列問法' : '沿用原題'; }
       if (f === 'wrong') $('[data-wn]', tr).textContent = `${x.wrong.length} 個`;
       updateChecks();
     });
-    tb.addEventListener('change', (e) => {
-      const t = e.target, tr = t.closest('tr'); if (t.dataset.f !== 'link' || !tr) return;
-      setField(r, r.ids[+tr.dataset.row - 1], 'link', t.value); updateChecks();
+    pn.addEventListener('change', (e) => {
+      const t = e.target; if (t.dataset.f !== 'link' || !(S.sel > 0)) return;
+      setField(r, r.ids[S.sel - 1], 'link', t.value); updateChecks();
     });
     $('#ser-chk').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-go]'); if (!b) return;
-      const tr = tb.querySelector(`tr[data-row="${b.dataset.go}"]`); if (!tr) return;
-      tr.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      tb.querySelectorAll('tr.hl').forEach((x) => x.classList.remove('hl'));
-      tr.classList.add('hl'); setTimeout(() => tr.classList.remove('hl'), 2600);
+      const g = e.target.closest('[data-go]');
+      if (g) { select(+g.dataset.go, true); showPanel(); return; }
+      const h = e.target.closest('[data-chk]'); if (!h) return;
+      chkOpen.set(!chkOpen.get()); updateChecks();
     });
   }
+
+  /* ---------- 自動檢查（可收合卡片）＋時間軸 ⚠ 數 ---------- */
   function updateChecks() {
     const r = roundOf(ED.serKey), box = $('#ser-chk'); if (!r || !box) return;
-    const cs = checks(r), w = cs.filter((c) => c.lv === 'warn').length, inf = cs.filter((c) => c.lv === 'info').length;
+    const cs = checks(r), w = cs.filter((c) => c.lv === 'warn').length, inf = cs.filter((c) => c.lv === 'info').length, on = chkOpen.get();
     const icon = { ok: '✅', warn: '⚠', info: 'ℹ' };
-    box.innerHTML = `<div class="serchk-h"><b>自動檢查</b><span>${w ? `<b class="warn">⚠ ${w} 項</b>` : '✅ 全部通過'}${inf ? `・ℹ ${inf} 項提醒` : ''}${ED.draft[keyOf(r)] ? '・<b class="warn">✎ 有未送出的修改（按右上角「儲存」）</b>' : ''}</span></div>
-      <ul>${cs.map((c) => `<li class="${c.lv}">${c.row && c.lv !== 'ok' ? `<button type="button" data-go="${c.row}">${icon[c.lv]} ${esc(c.text)}</button>` : `<span>${icon[c.lv]} ${esc(c.text)}</span>`}</li>`).join('')}</ul>`;
-    // 每列的 ⚠ 標記
-    const per = {}; cs.filter((c) => c.lv === 'warn' && c.row).forEach((c) => { per[c.row] = (per[c.row] || 0) + 1; });
-    document.querySelectorAll('.sertbl tbody tr').forEach((tr) => { const n = per[tr.dataset.row] || 0; tr.classList.toggle('warn', !!n); const rw = $('.rw', tr); if (rw) rw.innerHTML = n ? `<span class="pdtag">⚠ ${n}</span>` : ''; });
+    box.classList.toggle('open', on);
+    box.innerHTML = `<button type="button" class="serchk-h" data-chk aria-expanded="${on}"><span class="ar">${on ? '▾' : '▸'}</span><b>自動檢查</b><span>${w ? `<b class="warn">⚠ ${w} 項</b>` : '✅ 全部通過'}${inf ? `・ℹ ${inf} 項提醒` : ''}${ED.draft[keyOf(r)] ? '・<b class="warn">✎ 有未送出的修改（按右上角「儲存」）</b>' : ''}</span><small class="sermi">${on ? '點這裡收起' : '點這裡看細項'}</small></button>
+      ${on ? `<ul>${cs.map((c) => `<li class="${c.lv}">${c.row && c.lv !== 'ok' ? `<button type="button" data-go="${c.row}" title="跳到第 ${c.row} 題">${icon[c.lv]} ${esc(c.text)}</button>` : `<span>${icon[c.lv]} ${esc(c.text)}</span>`}</li>`).join('')}</ul>` : ''}`;
+    S.per = {}; cs.filter((c) => c.lv === 'warn' && c.row).forEach((c) => { S.per[c.row] = (S.per[c.row] || 0) + 1; });
+    renderTL();
   }
+
+  // ←→ 切換片段（焦點在輸入框、對話框開著時不動）
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (ED.tab !== 'series' || !document.body.classList.contains('ser-mode') || !S.key || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.matches && e.target.matches('input, select, textarea, [contenteditable]')) return;
+    if (document.querySelector('.modal:not([hidden])')) return;
+    e.preventDefault(); select(S.sel + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+  window.addEventListener('resize', () => { if (document.body.classList.contains('ser-mode')) drawLinks(); });
 
   ED.seriesPane = {
     tabHTML, listHTML, open, ovOf, checks,
