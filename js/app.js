@@ -21,7 +21,11 @@
 
   const GALLERY = !!window.QUIZ_GALLERY;
   // 預覽模式（題庫編輯頁的「實際畫面」）：index.html?preview=題號，只顯示這一題，不存狀態、不計使用紀錄、不出聲
+  // 整關試播（編輯頁「▶ 整關試播」）：index.html?preview=round:關卡key，照真的比賽播完這一關（過場卡、系列主題曲、小結、結算），
+  // 一樣不存狀態、不計使用紀錄與評價、不連手機；但有聲音（2026-12-03 老大）
   const PREVIEW = new URLSearchParams(location.search).get('preview');
+  const PREVIEW_ROUND = PREVIEW && PREVIEW.startsWith('round:') ? PREVIEW.slice(6) : '';   // 整關試播的關卡 key
+  const PREVIEW_Q = !!PREVIEW && !PREVIEW_ROUND;   // 單題預覽
   let galleryFlow = null;
   const persist = () => { if (!GALLERY && !PREVIEW) Q.save('game', G); };
   const theme = () => (G.set ? Q.themes[G.set.theme] : null);
@@ -93,7 +97,7 @@
     const keys = []; ids.forEach((id) => { const y = sq(id), s = setKey(y); if (s && !keys.includes(s) && isSerBlock(y, Q.setMaterial(y) || {}) === ser) keys.push(s); });
     const letter = String.fromCharCode(65 + Math.max(0, keys.indexOf(k)));
     let no = i - a + 1, n = b - a + 1;
-    if (PREVIEW) { // 預覽只有這一題：用題庫裡同組的題數
+    if (PREVIEW_Q) { // 預覽只有這一題：用題庫裡同組的題數
       const all = []; Object.keys(Q.bank).forEach((x) => { if (!x.startsWith('topic:')) Q.bank[x].forEach((y) => { if (y.set === q.set) all.push(y); }); });
       no = +q.setIndex || 1; n = Math.max(no, all.length);
     }
@@ -104,8 +108,8 @@
   const isSerBlock = (q, m) => isBgmMat(m) || (Q.isSeriesSet(q) && !Q.matKind(m));
   // 系列專題：第 1 題的素材是背景音樂（material.bgm），不另外放素材畫面，第 1 題直接播
   const isBgmMat = (m) => !!(m && m.bgm && m.audio);
-  const matFirst = (i) => { const sb = setBlock(i); return !!sb && sb.start === i && !PREVIEW && !sb.ser; };
-  const matLast = (i) => { const sb = setBlock(i); return !!sb && sb.end === i && !PREVIEW; };
+  const matFirst = (i) => { const sb = setBlock(i); return !!sb && sb.start === i && !PREVIEW_Q && !sb.ser; };
+  const matLast = (i) => { const sb = setBlock(i); return !!sb && sb.end === i && !PREVIEW_Q; };
   // 素材內容（素材畫面、放大檢視共用）
   function matHTML(m) {
     const k = Q.matKind(m);
@@ -177,11 +181,11 @@
      第 1 題正常音量從頭播 → 公布後平滑轉小聲當背景，換題不中斷、不重播
      → 其他題目自己的聲音／影片播放時先淡出暫停，結束後接回
      → 小結畫面回到正常音量、循環播放 → 離開小結、回選單、退出題組時淡出停止。
-     黑畫面時淡出暫停、關掉黑畫面再接回；主持人可開／關（G）、切換大／小聲（K）。預覽模式不播（照舊靜音）。 */
+     黑畫面時淡出暫停、關掉黑畫面再接回；主持人可開／關（G）、切換大／小聲（K）。單題預覽不播（照舊靜音）；整關試播照常播。 */
   const BGM_SMALL = 0.25;   // 背景小聲＝正常音量的 25%
   const BGM = { el: null, key: '', phase: '', on: true, user: '', ducked: false, resumeT: 0 };
   function bgmWant() {
-    if (PREVIEW || !G.set || !['q', 'setend'].includes(G.screen)) return null;
+    if (PREVIEW_Q || !G.set || !['q', 'setend'].includes(G.screen)) return null;
     const sb = setBlock(G.qi); if (!sb || !sb.bgm) return null;
     const q = curQ();
     const phase = G.screen === 'setend' ? 'end' : G.qi === sb.start && q && G.step < planFor(q).reveal ? 'q1' : 'bg';
@@ -927,7 +931,7 @@
               <span class="bar-total">累計 ${r.tm.score}</span>
             </div>`).join('')}
           </div>
-          <p class="ps-foot">按下一步回到關卡選單</p>
+          <p class="ps-foot">${PREVIEW_ROUND ? '整關試播結束' : '按下一步回到關卡選單'}</p>
         </div>`;
       Q.sound.play('fanfare');
     },
@@ -1108,14 +1112,15 @@
           if (G.step + 1 === p.reveal && T.running && e.enabled && e.lockReveal) { flash('倒數中，按 T 暫停或 Shift+T 結束倒數後就能公布答案'); Q.sound.play('error'); return; }
           const prev = G.step; G.step++; return applyStep(prev);
         }
-        if (PREVIEW) return;
+        if (PREVIEW_Q) return;
         if (rateNeed() && !rateOf(q.id)) return askRate();   // 題目評價：接了主持人畫面（手機）時，沒評價不能進下一題
         if (matLast(G.qi)) return show('setend');
         if (G.qi < G.set.ids.length - 1) { G.qi++; G.step = 0; if (!needsGap(G.qi)) Q.sound.play('whoosh'); return enterQ(); }
         if (isDemo()) return demoEnd();
         return show(GALLERY ? 'gallery' : 'result');
       }
-      case 'result': if (!G.endKey) return show('menu');   // 主題隨機玩（沒有題組）：照舊回選單
+      case 'result': if (PREVIEW_ROUND) return;   // 整關試播：結算後停住，不接其他關卡
+        if (!G.endKey) return show('menu');   // 主題隨機玩（沒有題組）：照舊回選單
       // falls through：題組結算 → 直接開始下一關（不經過選單）；最後一關 → 最終排名
       case 'rest': { const nx = nextRoundObj(); if (nx) return startRound('round:' + nx.key); G.rankStep = 0; return show('ranking'); }
       case 'ranking': return rankNext();
@@ -1124,7 +1129,7 @@
   function prev() {
     if (G.screen === 'setend') { G.step = planFor(curQ()).reveal; return show('q'); }
     if (G.screen === 'q' || G.screen === 'gap' || G.screen === 'material') {
-      if (PREVIEW) { if (G.step > 0) { G.step--; show('q'); } return; }
+      if (PREVIEW_Q) { if (G.step > 0) { G.step--; show('q'); } return; }
       if (G.screen === 'q' && matFirst(G.qi)) return show('material');
       if (G.screen !== 'gap' && needsGap(G.qi)) return show('gap');
       if (G.qi > 0) { G.qi--; if (matLast(G.qi)) return show('setend'); const q = curQ(); G.step = planFor(q).reveal; return show('q'); }
@@ -1133,11 +1138,12 @@
     if (G.screen === 'pick') return pickBack();
     if (G.screen === 'teams' && !G.demoDone && !G.pickFrom) return show('pick');
     if (G.screen === 'rest') { resultQuiet = true; return show('result'); }
-    if (G.screen === 'result' && G.endKey && G.set && G.set.ids.length) {   // 題組結算：← 回本關最後一題（已公布）
+    if (G.screen === 'result' && (G.endKey || PREVIEW_ROUND) && G.set && G.set.ids.length) {   // 題組結算：← 回本關最後一題（已公布）
       G.qi = G.set.ids.length - 1;
       if (matLast(G.qi)) return show('setend');
       G.step = planFor(curQ()).reveal; return show('q');
     }
+    if (PREVIEW_ROUND) return;   // 整關試播沒有選單
     if (G.screen === 'intro' || G.screen === 'result') return show('menu');
     if (G.screen === 'ranking' && G.rankStep > 0) { G.rankStep--; rankApply(false); persist(); broadcast(); }
   }
@@ -1145,6 +1151,7 @@
   function enterQ() { return show(needsGap(G.qi) ? 'gap' : matFirst(G.qi) ? 'material' : 'q'); }
   function demoEnd() {
     G.demoDone = true;
+    if (PREVIEW_ROUND) return show('result');
     if (endMode()) return show('result');   // 示範結束：同一張結算頁（示範時加的分數照算）
     G.set = null;
     show('menu'); flash('示範結束！');
@@ -1450,7 +1457,7 @@
     if (G.screen === 'result' && G.endKey) { const nx = nextRoundObj(); t = `→ ${nx ? `開始第 ${groupRoundObjs().indexOf(nx) + 1} 關` : '最終排名'}　← 回本關最後一題　1～${G.teams.length} 補分　Shift+數字 扣分　Z 復原　W 休息一下　B 黑畫面`; }
     if (G.screen === 'rest') { const nx = nextRoundObj(); t = `→ ${nx ? `開始第 ${groupRoundObjs().indexOf(nx) + 1} 關` : '最終排名'}　← 或 W 回本關結算　B 黑畫面`; }
     if (BGM.el) t += '　G 背景音樂開／關　K 大／小聲';
-    t += '　Q 選單　H 隱藏提示';
+    t += PREVIEW_ROUND ? '　H 隱藏提示' : '　Q 選單　H 隱藏提示';
     el.textContent = t;
   }
   let flashTimer = 0;
@@ -1876,6 +1883,7 @@
       case 'ArrowRight': case 'PageDown': case ' ': case 'Enter': case 'ArrowDown': e.preventDefault(); return next();
       case 'ArrowLeft': case 'PageUp': case 'ArrowUp': e.preventDefault(); return prev();
     }
+    if (PREVIEW_ROUND && ['q', 'escape', 'w', 'p', 'o'].includes(k.toLowerCase())) return;   // 整關試播：不回選單、不叫休息卡、不連手機、不改設定
     switch (k.toLowerCase()) {
       case 'z': return undo();
       case 's': return handle('scores');
@@ -2032,7 +2040,34 @@
     });
     for (const key in Q.bank) Q.bank[key].forEach((q) => { const x = d[q.id]; if (x && !q.element) put(q, x, ['regions', 'focusBox', 'answerTextBox', 'effects', 'effect', 'hints', 'level', 'question', 'answer', 'wrong', 'note', 'tip', 'reveal']); });
   }
+  // 整關試播：只播 rounds.json 的這一關；編輯頁系列關卡分頁的草稿 "round:<key>": {override: {…整組…}} 取代這關的 override（只在這次試播）
+  function startRoundPreview() {
+    applyEditorDraft();
+    G.teams = TEAM_COLORS.slice(0, 4).map((color, i) => ({ name: `第 ${i + 1} 組`, color, score: 0 }));
+    const key = PREVIEW_ROUND;
+    Q.loadRounds().then(() => {
+      const i = Q.rounds.findIndex((r) => r.key === key);
+      if (i >= 0) {
+        let d = {};
+        try { d = JSON.parse(localStorage.getItem('chill-editor-draft-v2') || '{}') || {}; } catch (e) { d = {}; }
+        const x = d['round:' + key];
+        if (x && x.override && typeof x.override === 'object') Q.rounds[i] = Object.assign({}, Q.rounds[i], { override: x.override });   // 只換記憶體裡的複本
+      }
+      const r = Q.findRound(key), set = r && Q.roundSet(r, roundIds(r));
+      if (!set || !set.ids.length) {
+        applyTheme(null);
+        screenEl.innerHTML = `<div class="ps-head preview-miss"><h1>${r ? `關卡 ${esc(key)} 沒有可以播的題目` : `找不到關卡 ${esc(key)}`}</h1><p>請確認 bank/rounds.json 有這個關卡，而且題目沒有全部停用。</p></div>`;
+        return;
+      }
+      Q.sound.unlock();
+      G.set = set; G.qi = 0; G.step = 0;
+      G.roundStart = G.teams.map((t) => t.score); G.roundRank = placesOf(G.roundStart);
+      G.endKey = ''; G.endLines = null;
+      show('intro');
+    });
+  }
   function startPreview() {
+    if (PREVIEW_ROUND) return startRoundPreview();
     applyEditorDraft();
     Q.sound.config(Object.assign({}, settings.global.sound, { enabled: false }));
     const id = PREVIEW.split(',')[0];
@@ -2056,7 +2091,8 @@
   window.addEventListener('message', (e) => {
     if (!PREVIEW || !e.data || !e.data.chillPreview) return;
     const a = e.data.chillPreview;
-    if (a === 'next') next(); else if (a === 'prev') prev(); else if (a === 'reset') { G.step = 0; show('q'); }
+    if (a === 'next') next(); else if (a === 'prev') prev();
+    else if (a === 'reset') { if (PREVIEW_ROUND) { if (G.set) { G.teams.forEach((t) => (t.score = 0)); G.qi = 0; G.step = 0; show('intro'); } } else { G.step = 0; show('q'); } }
   });
 
   /* ---------- 啟動 ---------- */
