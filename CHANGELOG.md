@@ -1,5 +1,14 @@
 # 修改紀錄
 
+## 2026-12-03 影視動漫：匯入系列關卡（航海王 OP6、後宮甄嬛傳）、動畫片頭大考驗、柯南五稜星（審查卡 b20261203-series-v3）
+- 系列關卡改由 `bank/series.json` 定義，`tools/make_rounds.py` 讀進來原樣放進 rounds.json（題號全域保留、同作品的關卡不排在同一題組）。
+- 系列航海王 OP6（司法島篇）：新增 anime-287～295（SR-OP-01、10、03、04、05、06、11、07、09），沿用 anime-041（override 改問法）；anime-293 答案依老大改成「古代兵器冥王」（也接受：冥王、冥王號、普魯同）。
+- 系列後宮甄嬛傳：新增 anime-296～299（SR-ZH-03、02、04、05），沿用 anime-086、027、028、087、088、032（override）；anime-086～088 重新啟用、拿掉舊 set／setIndex／material；anime-298 解析補「導致她無法懷孕」。
+- 動畫片頭大考驗（animeOP，11 題抽 10）：anime-051、061、069、076 改成片頭曲音檔題並重新啟用；新增 anime-300（七龍珠改〈Dragon Soul〉）、anime-301（BLEACH〈螺旋〉，禍進譚片尾曲，題幹用「主題曲」）。
+- 柯南《100萬美元的五稜星》主題曲：新增 anime-302（猜主題曲，不放進動畫片頭大考驗；make_rounds 讓它不和 anime-076 同關、同作品標籤不同題組）。
+- 舊系列 S01～S05 停用題（anime-052～094、119～123）拿掉 set／setIndex（第 1 題改版後舊素材題組已不完整）。
+- 標籤：新增 #司法島、#水之七島（場景）、#CP9、#佛朗基（人物）、#梅利號、#千陽號、#非常召集（知識主題）；別名 #七龍珠改→#七龍珠、#BLEACH／#BLEACH死神→#死神。
+
 ## 2026-12-03 素材：動畫片頭大考驗 6 段音樂
 - assets/audio/anime/：op_naruto_heros.mp3（火影疾風傳 OP1）、op_onepiece_share.mp3（航海王 OP11）、op_reborn_boysgirls.mp3（家庭教師 OP）、op_conan_theme.mp3（柯南主題曲）、op_dbkai_dragonsoul.mp3（七龍珠改〈Dragon Soul〉）、op_bleach_rasen.mp3（BLEACH 千年血戰篇〈螺旋〉），各 15 秒、前後留 1 秒。前四段由 assets/audio/series/ 的整首剪出，後兩段由 inbox 影片抽出。
 

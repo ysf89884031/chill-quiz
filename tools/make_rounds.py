@@ -5,8 +5,12 @@ bank.json 是從 index.html 匯出的展開後題目（id、play、level、tags�
 - 題組＝一場 10 關：第 1 關示範關、第 2 關冷知識選擇題（warmup）、第 3～8 關隨機（main）、第 9～10 關音樂（music）；
   相鄰兩關 topic 不同、type 不同（畫面照 program 排）。
 - 同一張圖（element）、同一首歌（group）在所有關卡之間全域只出現一次，所以任意組合都不會撞。
+- 系列關卡（2026-12-03）：定義在 bank/series.json（陣列，格式同 rounds 的 round：key、name、series、type: mixed、song、ids、override），
+  原樣放進 rounds（補上 family、mode、slot 等預設值），題號與圖／歌先計入 USED，其他關卡與示範關不會再用到。
+- 動畫片頭大考驗（animeOP）：題池固定為 OP_POOL，pick 10。
+- 題組：同作品（tags.json「作品」類標籤）的關卡不排在同一題組（例：系列航海王 vs 片頭題 anime-061；柯南五稜星 anime-302 vs anime-076）。
 """
-import json, random, sys
+import json, os, random, sys
 d = json.load(open(sys.argv[1]))
 # 不出是非題（2026-12-01 老大）
 d = {k: [q for q in v if q.get('type') != 'truefalse'] for k, v in d.items()}
@@ -23,7 +27,7 @@ MODE = {'choice': ('所有人答', '選擇題所有人答：各組同時寫下�
         'open': ('搶答', '問答題搶答：先舉手的組先答，答錯換其他組'),
         'mixed': ('搶答', '選擇題所有人一起答；問答題搶答')}
 # 同一場不要同時出的題目（前一題會洩漏答案）→ 放到不同關卡
-APART = [('anime-015', 'anime-042'), ('anime-023', 'anime-045'), ('anime-103', 'anime-173'), ('anime-254', 'anime-189'), ('anime-257', 'anime-191'), ('anime-245', 'anime-168'), ('anime-246', 'anime-169'), ('anime-265', 'anime-223'), ('anime-267', 'anime-218'), ('anime-230', 'anime-134'), ('anime-230', 'anime-136'), ('anime-236', 'anime-143'), ('anime-237', 'anime-143'), ('anime-235', 'anime-146'), ('anime-263', 'anime-204'), ('anime-268', 'anime-225'), ('anime-266', 'anime-218'), ('anime-249', 'anime-159'), ('anime-250', 'anime-159'), ('anime-249', 'anime-250'), ('anime-272', 'anime-274')]
+APART = [('anime-015', 'anime-042'), ('anime-023', 'anime-045'), ('anime-103', 'anime-173'), ('anime-254', 'anime-189'), ('anime-257', 'anime-191'), ('anime-245', 'anime-168'), ('anime-246', 'anime-169'), ('anime-265', 'anime-223'), ('anime-267', 'anime-218'), ('anime-230', 'anime-134'), ('anime-230', 'anime-136'), ('anime-236', 'anime-143'), ('anime-237', 'anime-143'), ('anime-235', 'anime-146'), ('anime-263', 'anime-204'), ('anime-268', 'anime-225'), ('anime-266', 'anime-218'), ('anime-249', 'anime-159'), ('anime-250', 'anime-159'), ('anime-249', 'anime-250'), ('anime-272', 'anime-274'), ('anime-302', 'anime-076')]
 BAD = {}
 for x, y in APART: BAD.setdefault(x, set()).add(y); BAD.setdefault(y, set()).add(x)
 
@@ -69,10 +73,24 @@ HARDS = {'#數理考驗', '#硬知識'}
 FILM = {'#哈利波特', '#漫威', '#后宮甄嬛傳', '#周星馳'}
 has = lambda q, s: bool(set(q.get('tags', [])) & s)
 
+# ── 系列關卡（bank/series.json）：最先放，題號與圖／歌全域保留
+SER = os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), 'series.json')
+QID = {q['id']: q for q in ALLQ}
+SERIES_IDS = set()
+for s in (json.load(open(SER, encoding='utf-8')) if os.path.isfile(SER) else []):
+    r = {'key': s['key'], 'family': s['key'], 'name': s['name'], 'desc': '聽主題曲猜作品，接著 9 題環環相扣',
+         'mode': MODE['mixed'][0], 'modeText': MODE['mixed'][1], 'scoring': {'level': {'1': 1, '2': 1, '3': 2}, 'penalty': 0},
+         'music': bool(s.get('song')), 'type': 'mixed', 'topic': s['name'].split('：')[-1], 'slot': 'main'}
+    r.update(s)
+    R.append(r)
+    for i in r['ids']:
+        SERIES_IDS.add(i)
+        USED.add(el(QID[i]) if i in QID else i)
+
 # ── 示範關：涵蓋所有作答方式與素材效果（不計分、不受全域唯一限制，但避開已排進關卡的題）
 used_ids = set()
 def demo_pick(cond):
-    c = [q for q in ALLQ if q['id'] not in used_ids and el(q) not in USED and not q.get('set') and cond(q)]
+    c = [q for q in ALLQ if q['id'] not in used_ids and q['id'] not in SERIES_IDS and el(q) not in USED and not q.get('set') and cond(q)]
     c.sort(key=lambda q: (lv(q), random.random()))
     if c: used_ids.add(c[0]['id']); USED.add(el(c[0]))
     return c[0] if c else None
@@ -103,12 +121,17 @@ series('看圖猜作品', 'pic', 'open', '看圖', 'main', pic, '看劇照猜作
 # 系列關卡（主題曲 × 10 題，題目自己決定作答方式）
 sets = {}
 for q in ALLQ:
-    if q.get('set'): sets.setdefault(q['set'], []).append(q)
+    if q.get('set') and q['id'] not in SERIES_IDS: sets.setdefault(q['set'], []).append(q)
 for s in sorted(sets):
     qs = sorted(sets[s], key=lambda q: q.get('setIndex', 0))
     t = next((q.get('tags', []) for q in qs if q.get('tags')), [])
     work = next((x[1:] for x in t if x not in ('#動漫', '#日本', '#主題曲', '#陸劇', '#華語')), s)
     add(f'series{s}', f'系列關卡：{work}', '聽主題曲猜作品，接著 9 題環環相扣', 'mixed', work, 'main', qs, music=True)
+# 動畫片頭大考驗（聽片頭曲猜動畫；同作品一題、每次抽 10 題）：題池固定
+OP_POOL = ['anime-282', 'anime-283', 'anime-284', 'anime-285', 'anime-286', 'anime-051', 'anime-061', 'anime-069', 'anime-076', 'anime-300', 'anime-301']
+op = [QID[i] for i in OP_POOL if i in QID and el(QID[i]) not in USED]
+if op:
+    add('animeOP', '動畫片頭大考驗', '聽片頭曲，搶答動畫名稱', 'open', '動畫片頭', 'main', op, extra={'pick': N})
 # 影視動漫：同作品 10 題以上做成作品關卡，其餘依作答方式
 anime = [q for q in d['anime'] + d['pic'] if not q.get('set') and q.get('play') not in ('看片猜作品', '聽片頭曲猜作品') and el(q) not in USED and (q in d['anime'] or has(q, {'#動漫'}))]
 anime = [q for q in anime if q['id'] not in {i for r in R for i in r['ids']} | used_ids]
@@ -128,10 +151,6 @@ for typ, tn in (('choice', '選擇題'), ('open', '問答')):
     series(f'動漫{tn}', f'anime{typ.title()}', typ, '動漫', 'main', rest, '熱門動漫作品：角色、台詞、劇情、招式', scoring=LVS)
 for typ, tn in (('choice', '選擇題'), ('open', '問答')):
     series(f'影視作品{tn}', f'film{typ.title()}', typ, '影視', 'main', [q for q in film if kind(q) == typ], '周星馳、哈利波特、甄嬛傳、漫威')
-# 動畫片頭大考驗（看片猜作品、聽片頭曲猜作品；同作品一題、每次抽 10 題）
-op = [q for q in ALLQ if q.get('play') in ('看片猜作品', '聽片頭曲猜作品')]
-if op:
-    add('animeOP', '動畫片頭大考驗', '看片段、聽片頭曲，搶答動畫名稱', 'open', '動畫片頭', 'main', fresh(op), extra={'pick': N})
 
 # ── music（第 9～10 關）：同一首歌全域只出一題
 ks = [q for q in d['ksong'] if q.get('play') != '倒放猜歌']
@@ -147,10 +166,13 @@ series('猜歌手', 'singer', 'open', '猜歌手', 'music', songs(lambda q: q['p
 DEMO = {'key': 'demo', 'family': 'demo', 'name': '示範關', 'desc': '先熟悉各種作答方式與畫面，不計分', 'mode': '搶答', 'modeText': '示範用，不計分',
         'scoring': {'fixed': 0, 'penalty': 0}, 'music': False, 'demo': True, 'type': 'mixed', 'topic': '示範', 'slot': 'demo', 'ids': [q['id'] for q in demo]}
 # ── 題組（老大 2026-12-02：開場從預先排好的題組中選一個）：依 program 排 5 組，相鄰兩關 topic、type 不同，主要關卡盡量不重複
+TAGS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), 'tags.json'), encoding='utf-8'))
+WORK_TAGS = set(TAGS['groups'].get('作品', [])) - {'#劇場版'}
+WORKS = {r['key']: {t for i in r['ids'] if i in QID for t in QID[i].get('tags', []) if t in WORK_TAGS} for r in R}
 def make_groups(n=5):
     by = {k: [r for r in R if r['slot'] == k] for k in ('warmup', 'main', 'music')}
     use = {r['key']: 0 for r in R}
-    cat = lambda r: '動漫' if r['key'].startswith(('anime', 'work', 'series')) else r['topic']
+    cat = lambda r: '動漫' if r.get('series') or r['key'].startswith(('anime', 'work', 'series')) else r['topic']
     def fits(prev, r):
         if r['topic'] == prev['topic']: return False
         if prev['slot'] == 'music' and r['slot'] == 'music': return True   # 音樂關卡都是搶答，最後兩關只要求主題不同
@@ -161,10 +183,13 @@ def make_groups(n=5):
         for _ in range(3000):
             seq = [DEMO]
             for slot in ['warmup'] + ['main'] * 6 + ['music'] * 2:
-                c = [r for r in by[slot] if r not in seq and fits(seq[-1], r)]
+                ws = set().union(*(WORKS.get(x['key'], set()) for x in seq))
+                c = [r for r in by[slot] if r not in seq and fits(seq[-1], r) and not (WORKS.get(r['key'], set()) & ws)]
                 if not c: break
                 cats = [cat(x) for x in seq]
-                score = lambda r: (cats.count(cat(r)), use[r['key']], random.random())
+                # 系列關卡與動畫片頭大考驗：還沒排進任何題組的優先（每個至少出現一次）
+                feat = lambda r: (r.get('series') or r['key'] == 'animeOP') and not use[r['key']]
+                score = lambda r: (0 if feat(r) else cats.count(cat(r)), use[r['key']], random.random())
                 seq.append(min(c, key=score))
             if len(seq) == 10: best = seq; break
         if not best: continue
