@@ -201,7 +201,7 @@
     if (ED.tab !== 'series') { ED.tab = 'series'; ED.renderTabs(); }
     ED.renderList();
     const song = songOf(r);
-    $('#bar').innerHTML = `<h2>🔒 ${esc(r.key)}　${esc(r.name || '')}</h2><button type="button" id="ser-play">▶ 整關試播</button><small class="sermi">需要投影端支援</small><button type="button" id="ser-revert" title="清掉這一組還沒送出的修改">還原</button>`;
+    $('#bar').innerHTML = `<h2>🔒 ${esc(r.key)}　${esc(r.name || '')}</h2><button type="button" id="ser-play">▶ 整關試播</button><button type="button" id="ser-revert" title="清掉這一組還沒送出的修改">還原</button>`;
     $('#ctl').innerHTML = '';
     const st = $('#stage'); st.className = 'stage serstage';
     const rows = r.ids.map((id, i) => rowOf(r, id, i));
@@ -226,7 +226,7 @@
   }
   function bind(r) {
     const st = $('#stage'), tb = $('tbody', st);
-    $('#ser-play').onclick = () => preview(`index.html?preview=${encodeURIComponent('round:' + r.key)}`, `整關試播：${r.name || r.key}（需要投影端支援 preview=round:）`);
+    $('#ser-play').onclick = () => preview(`index.html?preview=${encodeURIComponent('round:' + r.key)}`, `整關試播：${r.name || r.key}`);
     $('#ser-revert').onclick = () => { delete ED.draft[keyOf(r)]; ED.saveDraft(); open(r.key); ED.renderTabs(); };
     tb.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
