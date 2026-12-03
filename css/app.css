@@ -916,6 +916,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mc-txt small { font-size: 24px; font-weight: 700; color: var(--t-text); white-space: nowrap; }
 /* 系列專題：角落標示（系列 A｜第 3／10 題），點一下＝背景音樂開／關 */
 .bgm-chip .mc-thumb { width: 84px; }
+.bgm-chip .mc-cap { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-size: 18px; font-weight: 700; color: var(--t-ice); }
+.bgm-chip .mc-cap[hidden] { display: none; }
 .bgm-chip .mc-thumb.k-audio i { animation: bgm-bob 1.6s ease-in-out infinite; }
 .bgm-chip.off .mc-thumb.k-audio i { animation: none; opacity: .4; }
 .bgm-chip .mc-key { display: grid; text-align: center; line-height: 1.25; }

@@ -255,6 +255,7 @@
     const c = $('.bgm-chip'); if (!c) return;
     c.classList.toggle('off', !BGM.on || blackout);
     const s = c.querySelector('.mc-state'); if (s) s.textContent = !BGM.el ? '' : !BGM.on ? '已暫停' : BGM.ducked ? '題目播放中' : bgmLoud() ? '大聲' : '小聲';
+    const cap = c.querySelector('.mc-cap'); if (cap) cap.hidden = !BGM.el || BGM.phase === 'q1';   // 曲名：第 1 題公布後才顯示（第 1 題要猜）
     seriesEqState();
   }
   /* 系列第 1 題：題目下方的大型跳動音量條（公布前顯示，公布後收起；背景音樂暫停時停住變灰；預覽模式照常跳動） */
@@ -865,7 +866,7 @@
             <span class="q-level l${q.level}">${Q.LEVEL[q.level]}</span>
             ${!(r && r.demo) && (q.domain || q.category) ? `<span class="q-cat">${esc(q.domain || q.category)}</span>` : ''}
             <span class="grow"></span>
-            ${sb && sb.bgm ? `<button type="button" class="mat-chip bgm-chip" data-act="bgm" title="按一下或按 G 開／關背景音樂"><span class="mc-thumb k-audio"><i>♪</i></span><span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small></span><span class="mc-key">G 背景音樂<em class="mc-state"></em></span></button>` : ''}
+            ${sb && sb.bgm ? `<button type="button" class="mat-chip bgm-chip" data-act="bgm" title="按一下或按 G 開／關背景音樂"><span class="mc-thumb k-audio"><i>♪</i></span><span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small>${sb.mat.caption ? `<em class="mc-cap" hidden>♪ ${esc(sb.mat.caption)}</em>` : ''}</span><span class="mc-key">G 背景音樂<em class="mc-state"></em></span></button>` : ''}
             ${sb && sb.ser && !sb.bgm ? `<span class="mat-chip series-chip"><span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small></span></span>` : ''}
             ${sb && !sb.ser ? `<button type="button" class="mat-chip" data-act="matview" title="按一下或按 R 重播素材">${matThumb(sb.mat)}<span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small></span><span class="mc-key">${['video', 'audio'].includes(Q.matKind(sb.mat)) ? 'R 重播' : 'R 放大'}</span></button>` : ''}
             <div class="timer" id="timer" hidden>
@@ -997,7 +998,7 @@
   function mediaList() {
     const files = [];
     // 活動題組的題目（就算停用也先載入，避免現場缺圖）
-    Q.rounds.forEach((r) => roundMediaQs(r).forEach((q) => files.push(...Q.qMedia(q))));
+    Q.rounds.forEach((r) => { roundMediaQs(r).forEach((q) => files.push(...Q.qMedia(q))); files.push(...Q.roundExtraMedia(r)); });
     Q.themeList().forEach((t) => { if (t.cover) files.push(t.cover); });
     Object.values(Q.bank).forEach((list) => list.forEach((q) => { if (q.status !== 'off') files.push(...Q.qMedia(q)); }));
     return [...new Set(files)];
@@ -1015,7 +1016,7 @@
         Q.themeList().forEach((t) => { if (t.cover) files.push(t.cover); });
       }
       const rs = pickedOrder().concat(Q.demoRound ? [Q.demoRound] : []);
-      rs.forEach((r) => roundMediaQs(r).forEach((q) => files.push(...Q.qMedia(q))));
+      rs.forEach((r) => { roundMediaQs(r).forEach((q) => files.push(...Q.qMedia(q))); files.push(...Q.roundExtraMedia(r)); });   // 系列主題曲（關卡的 song）也預載
       files.forEach((f) => {
         if (PL.seen.has(f)) return;
         PL.seen.add(f); PL.total++;
