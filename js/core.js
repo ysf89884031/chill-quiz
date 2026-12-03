@@ -165,7 +165,7 @@
      出題時把 override 的欄位淺層覆蓋到題目的「複本」上（base 只給檢查用，不套用），題庫裡的原題完全不動，
      所以同一個題號在其他關卡、預覽、使用紀錄都還是原題。type 決定作答方式（choice＝所有人答，open／fill＝搶答），level 決定計分與倒數。
      系列裡的題目一律算同一組（set＝series:關卡 key）：只在開頭放一張過場卡、題目上方標「系列 A｜第 N／10 題」、最後有系列小結；
-     第 1 題的 material（主題曲背景音樂）照舊當背景音樂；第 1 題沒有素材時就是沒有背景音樂（2026-12-03 老大）。
+     主題曲（背景音樂）寫在關卡的 song：{audio, caption, loop, bgm}；沒有 song 時用第 1 題的 material（舊寫法），都沒有就是沒有背景音樂（2026-12-03 老大）。
      舊的 set／setIndex 寫法照常可用；同時有兩種時以 rounds.json 的 ids 順序為準。 */
   Q.isSeries = (r) => !!(r && r.series === true);
   // 題目＋系列改寫 → 新的複本（不改原題）
@@ -192,11 +192,22 @@
     m.set(id, { src: q, q: c });
     return c;
   };
-  // 系列關卡的共用素材：第 1 題的 material（舊寫法：第 1 題所在 set 的 material）
+  /* 系列關卡的主題曲（共用素材）：優先用關卡本身的 song（rounds.json／series.json：{audio, caption, loop, bgm}），
+     沒有 song 時退回第 1 題的 material（舊寫法：第 1 題所在 set 的 material），都沒有就是 null（沒有背景音樂）。
+     同一個關卡物件只算一次（回傳同一個物件，app.js 判斷是否換歌時比對 key 與檔案）。 */
+  const songCache = new WeakMap();
   Q.seriesMat = (r) => {
+    if (!r) return null;
+    const sg = r.song;
+    if (sg && typeof sg === 'object' && Q.matKind(sg)) {
+      if (!songCache.has(r) || songCache.get(r).src !== sg) songCache.set(r, { src: sg, m: Object.assign({}, sg) });
+      return songCache.get(r).m;
+    }
     const q = Q.findQ((r.ids || [])[0]);
     return q ? q.material || Q.setMaterial(q) || null : null;
   };
+  // 關卡層級的媒體（系列主題曲）：預載用
+  Q.roundExtraMedia = (r) => (Q.isSeries(r) && r.song && typeof r.song === 'object' && Q.blkMedia ? Q.blkMedia(r.song) : []);
   // 題組可以出的題目（找得到、題型存在、沒有停用）；系列關卡回傳套用 override 後的複本
   Q.roundQs = (r) => {
     const ser = Q.isSeries(r) ? { series: { key: r.key, over: r.override || {}, mat: Q.seriesMat(r) }, ids: r.ids || [] } : null;
