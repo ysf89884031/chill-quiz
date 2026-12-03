@@ -216,14 +216,15 @@
             <button type="button" data-pv="prev" title="投影畫面退一步">◀ 上一步</button><button type="button" data-pv="next" title="投影畫面前進一步">下一步 ▶</button>
             <button type="button" data-pv="reload" title="重新載入預覽（會套用剛剛的修改）">↺ 重來</button><button type="button" data-pv="fs" title="預覽放到全螢幕（Esc 離開）">⛶ 全螢幕</button>
           </div>
-          ${song ? `<b class="tlsh">🎵 主題曲</b><small class="sermi">${esc(song.caption || song.audio)}</small><audio id="ser-audio" controls preload="none" src="${esc(song.audio)}"></audio>` : '<b class="tlsh">🎵 主題曲</b><small class="sermi">這組還沒有主題曲</small>'}
-          <small class="sermi tlkeys">← → 切換片段・點片段展開編輯</small>
+          <div class="tlside-song">${song ? `<b class="tlsh">🎵 主題曲</b><small class="sermi">${esc(song.caption || song.audio)}</small><audio id="ser-audio" controls preload="none" src="${esc(song.audio)}"></audio>` : '<b class="tlsh">🎵 主題曲</b><small class="sermi">這組還沒有主題曲</small>'}</div>
+          <small class="sermi tlkeys">← → 切換片段・點時間軸上的片段，題目細節會顯示在下面</small>
+          <div id="ser-panel"></div>
         </div>
       </div>
       <div id="ser-chk" class="serchk"></div>
-      <div class="sertl" id="ser-tl"></div>
-      <div id="ser-panel"></div>`;
+      <div class="sertl" id="ser-tl"></div>`;
     bind(r);
+    requestAnimationFrame(fitSide);
     updateChecks();
     renderPanel();
     loadPreview();
@@ -297,7 +298,8 @@
   }
 
   /* ---------- 編輯面板（點片段才展開） ---------- */
-  function renderPanel() {
+  function renderPanel() { renderPanel0(); fitSide(); }
+  function renderPanel0() {
     const r = curRound(), box = $('#ser-panel'); if (!r || !box) return;
     if (!S.panel) { box.innerHTML = ''; return; }
     if (S.sel === 0) {
@@ -349,7 +351,10 @@
     if (S.mode === 'one') loadPreview(S.sel > 0 ? 350 : 0);
     document.querySelectorAll('#ser-mode button[data-mode="one"]').forEach((b) => (b.disabled = !(S.sel > 0)));
   }
-  const showPanel = () => { const p = $('#ser-panel'); if (p && p.firstElementChild) p.firstElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  const showPanel = () => { fitSide(); const p = $('#ser-panel'); if (p) p.scrollTop = 0; };
+  // 右側欄高度跟預覽一樣高，題目細節在欄內捲動，時間軸留在預覽正下方
+  const fitSide = () => { const pv = $('#ser-pvbox'), sd = document.querySelector('.tlside'); if (pv && sd) { sd.style.height = pv.offsetHeight + 'px'; const pn = $('#ser-panel'); sd.classList.toggle('haspn', !!(pn && pn.firstElementChild)); } };
+  window.addEventListener('resize', () => { if (ED.tab === 'series') fitSide(); });
 
   // 主題曲設定：和預設相同的部分不寫；兩個都預設就刪掉 music
   function setMusic(r, x, part, v) {
