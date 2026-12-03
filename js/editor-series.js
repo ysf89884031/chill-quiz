@@ -26,8 +26,8 @@
   // 主題曲在每一題的狀態（override.music = {q: 題目畫面, a: 答案畫面}，值 play｜low｜mute；和預設相同就不寫）
   const MUSIC = [['play', '播放'], ['low', '小聲'], ['mute', '靜音']];
   // 預設值（舞台師要改預設就改這裡）：題目本身有聲音／影片時題目畫面小聲，其他播放
-  const MUSIC_DEFAULT = { qMedia: 'low', q: 'play', a: 'play' };
-  const musicDef = (av) => ({ q: av ? MUSIC_DEFAULT.qMedia : MUSIC_DEFAULT.q, a: MUSIC_DEFAULT.a });
+  // 和投影端預設一致（docs/題庫格式.md 系列關卡）：第 1 題題目與公布都大聲（題目自己有聲音／影片則整題不播），第 2 題起小聲；第 2～10 題一律小聲（題目自己的聲音播放時投影會自動讓位）
+  const musicDef = (av, n) => (n === 1 ? { q: av ? 'mute' : 'play', a: av ? 'mute' : 'play' } : { q: 'low', a: 'low' });
   const plainLen = (t) => String(t || '').replace(/\{|\}/g, '').replace(/[\s\p{P}\p{S}]/gu, '').length;
   const keyOf = (r) => ED.RD + r.key;
   const roundOf = (key) => ED.series().find((r) => r.key === key) || null;
@@ -59,7 +59,7 @@
     const qv = has('question') ? ov.question : q && q.question;
     const type = has('type') ? ov.type : q ? q.type : '';
     const qObj = ED.blockOf(qv), av = !!(qObj.audio || qObj.video), mv = ov.music && typeof ov.music === 'object' ? ov.music : {};
-    const music = musicDef(av); ['q', 'a'].forEach((k) => { if (MUSIC.some((m) => m[0] === mv[k])) music[k] = mv[k]; });
+    const music = musicDef(av, i + 1); ['q', 'a'].forEach((k) => { if (MUSIC.some((m) => m[0] === mv[k])) music[k] = mv[k]; });
     return {
       n: i + 1, id, it, q, ov, has,
       qObj, av, music,
@@ -314,7 +314,7 @@
     const btns = (f, opts, v) => `<div class="serch" data-f="${f}">${opts.map(([k, l]) => `<button type="button" class="${String(k) === String(v) ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</div>`;
     const inh = (f) => (x.has(f) ? '' : ' inherit');
     const links = ['<option value="">—</option>'].concat(rows.slice(0, x.n - 1).map((p) => `<option value="${p.n}"${x.link === p.n ? ' selected' : ''}>第 ${p.n} 題・${esc(snip(p.question || p.id, 10))}</option>`)).join('');
-    const def = musicDef(x.av);
+    const def = musicDef(x.av, x.n);
     const mnote = (part) => (x.music[part] === def[part] ? '預設' : '已改');
     box.innerHTML = `<div class="tlpanel" data-row="${x.n}">${head(ws.length ? `<span class="pdtag">⚠ ${ws.filter((c) => c.lv === 'warn').length || 'ℹ'}</span>` : '')}
       ${ws.length ? `<ul class="tlpw">${ws.map((c) => `<li class="${c.lv}">${c.lv === 'warn' ? '⚠' : 'ℹ'} ${esc(c.text)}</li>`).join('')}</ul>` : ''}
@@ -325,7 +325,7 @@
           <div class="fld"><b>接哪一題</b>${x.n === 1 ? '<span class="sermi">第 1 題不用接</span>' : `<select data-f="link">${links}</select>`}</div>
           <div class="fld"><b>主題曲・題目畫面 <small>${mnote('q')}</small></b>${btns('music-q', MUSIC, x.music.q)}</div>
           <div class="fld"><b>主題曲・答案畫面 <small>${mnote('a')}</small></b>${btns('music-a', MUSIC, x.music.a)}</div>
-          <small class="sermi">預設：題目畫面${MUSIC_NAME[def.q]}${x.av ? '（這題有自己的聲音／影片）' : ''}、答案畫面${MUSIC_NAME[def.a]}</small>
+          <small class="sermi">預設：題目畫面${MUSIC_NAME[def.q]}${x.av ? (x.n === 1 ? '（這題有自己的聲音／影片）' : '（這題自己的聲音播放時主題曲會自動暫停）') : ''}、答案畫面${MUSIC_NAME[def.a]}</small>
         </div>
         <div class="tlpc">
           <div class="fld"><b>題目（系列問法）</b>${el ? `<span class="sermi">${esc(ED.qLabel(x.id, x.it))}（圖卡題目，請打開原題修改）</span>` : `<textarea data-f="question" rows="3" class="${inh('question')}">${esc(x.question)}</textarea><small class="serinfo"><span data-len>${plainLen(x.question)} 字</span><span data-inh>${x.has('question') ? '系列問法' : '沿用原題'}</span></small>`}</div>
@@ -353,7 +353,7 @@
 
   // 主題曲設定：和預設相同的部分不寫；兩個都預設就刪掉 music
   function setMusic(r, x, part, v) {
-    const def = musicDef(x.av), cur = Object.assign({}, x.music, { [part]: v }), out = {};
+    const def = musicDef(x.av, x.n), cur = Object.assign({}, x.music, { [part]: v }), out = {};
     ['q', 'a'].forEach((k) => { if (cur[k] !== def[k]) out[k] = cur[k]; });
     setField(r, x.id, 'music', out);
   }
