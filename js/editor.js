@@ -791,8 +791,8 @@
   const pending = () => { const sent = store.get(K.sent, {}); return Object.keys(ED.draft).filter((k) => JSON.stringify(sent[k]) !== JSON.stringify(ED.draft[k])); };
   function updateStatus() {
     const n = Object.keys(ED.draft).length, p = pending().length, at = store.get(K.saved, 0);
-    const r = remState(), rn = r.add.length + r.done.length;
-    $('#copy').textContent = `儲存（${n + rn} 項）`;
+    const r = remState(), rsent = store.get(K.remSent, {}) || {}, rn = ['add', 'done'].reduce((c, f) => c + r[f].filter((x) => !(rsent[f] && x in rsent[f])).length, 0);
+    $('#copy').textContent = `儲存（${p + rn} 項）`; // 只算還沒送出的（T-09）
     $('#rem-open').textContent = `📝 提醒（${(ED.reminders || []).length - r.done.length + r.add.length}）`;
     const t = at ? new Date(at).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
     $('#saved').innerHTML = ED.saveFailed ? '<b class="warn">這個瀏覽器無法暫存，關閉前請先送出</b>'
@@ -1449,8 +1449,11 @@
   /* ---------- 複製並前往 Claude ---------- */
   const remState = () => Object.assign({ add: [], done: [] }, store.get(K.rem, {}));
   function resultText() {
-    const keys = Object.keys(ED.draft), rs = remState();
-    const extra = rs.add.map((t) => JSON.stringify({ remind: t })).concat(rs.done.length ? [JSON.stringify({ remindDone: rs.done })] : []);
+    // T-09：只匯出還沒送出過的修改（已送出、內容沒再改的不重複貼回；網站更新後由 clearSent 清掉）
+    const keys = pending(), rs = remState(), rsent = store.get(K.remSent, {}) || {};
+    const fresh = (f) => rs[f].filter((t) => !(rsent[f] && t in rsent[f]));
+    const ra = fresh('add'), rd = fresh('done');
+    const extra = ra.map((t) => JSON.stringify({ remind: t })).concat(rd.length ? [JSON.stringify({ remindDone: rd })] : []);
     if (!keys.length && !extra.length) return '';
     return `【編輯結果】共 ${keys.length + extra.length} 項\n` + extra.concat(keys.map((uid) => {
       const it = ED.items.find((x) => x.uid === uid), d = ED.draft[uid];
@@ -1503,7 +1506,7 @@
   $('#m-go').onclick = () => finish(true);
   $('#copy').onclick = () => {
     const t = resultText();
-    if (!t) { $('#out-title').textContent = '修改結果'; $('#out').value = '還沒有修改任何項目。'; $('#msg').textContent = ''; $('#m-copy').hidden = $('#m-go').hidden = true; $('#modal').hidden = false; return; }
+    if (!t) { const n = Object.keys(ED.draft).length; $('#out-title').textContent = '修改結果'; $('#out').value = n ? `沒有新的修改。\n先前送出的 ${n} 項還在等 Claude 處理，處理並更新網站後會自動清掉，不用再貼一次。` : '還沒有修改任何項目。'; $('#msg').textContent = ''; $('#m-copy').hidden = $('#m-go').hidden = true; $('#modal').hidden = false; return; }
     send(t, '儲存：修改結果', () => {
       // 記下送出的內容與當時的網站版本；之後網站更新（總監處理並推送）就自動清掉這些暫存
       const old = store.get(K.sent, {}) || {}, meta = store.get(K.sentMeta, {}) || {}, v = ED.siteVer || {}, tw = nowTW();
