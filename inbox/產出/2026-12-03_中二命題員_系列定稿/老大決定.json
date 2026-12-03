@@ -1,0 +1,201 @@
+{
+ "FMA-01": {
+  "note": "解析直接放完整台詞(中譯)",
+  "pass": true,
+  "status": "adjust",
+  "ver": "st"
+ },
+ "FMA-02": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "FMA-03": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "FMA-04": {
+  "status": "drop",
+  "ver": null
+ },
+ "FMA-05": {
+  "status": "drop",
+  "ver": null
+ },
+ "FMA-06": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "FMA-07": {
+  "status": "drop",
+  "ver": null
+ },
+ "FMA-08": {
+  "note": "換問法:交換什麼的代價?",
+  "pass": true,
+  "status": "adjust",
+  "ver": "st"
+ },
+ "FMA-09": {
+  "note": "見過真理的伊姿米，付出了什麼代價?",
+  "pass": true,
+  "status": "adjust",
+  "ver": "st"
+ },
+ "FMA-10": {
+  "status": "drop",
+  "ver": null
+ },
+ "NA-01": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "NA-02": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "NA-03": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "NA-04": {
+  "status": "drop",
+  "ver": null
+ },
+ "NA-05": {
+  "status": "drop",
+  "ver": null
+ },
+ "NA-06": {
+  "status": "drop",
+  "ver": null
+ },
+ "NA-07": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "NA-08": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "NA-09": {
+  "status": "drop",
+  "ver": null
+ },
+ "NA-10": {
+  "note": "詢問讓班真正復活的「術」名稱",
+  "pass": true,
+  "status": "adjust",
+  "ver": "st"
+ },
+ "OP-01": {
+  "pass": true,
+  "status": null,
+  "ver": "fun"
+ },
+ "OP-02": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "OP-03": {
+  "note": "詢問進攻目的，不要限制再[營救]，這樣聯想範圍縮小失去樂趣",
+  "pass": true,
+  "status": "adjust",
+  "ver": "st"
+ },
+ "OP-04": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "OP-05": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "OP-06": {
+  "note": "補充對上CP9的[人名]",
+  "pass": true,
+  "status": "adjust",
+  "ver": "st"
+ },
+ "OP-07": {
+  "note": "",
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "OP-08": {
+  "note": "切成多題:圖紙性質/最終歸宿，不要一題很很多未知元素",
+  "pass": true,
+  "status": "adjust",
+  "ver": "st"
+ },
+ "OP-09": {
+  "status": "drop",
+  "ver": null
+ },
+ "OP-10": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "ZH-01": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "ZH-02": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "ZH-03": {
+  "status": "drop",
+  "ver": null
+ },
+ "ZH-04": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "ZH-05": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "ZH-06": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "ZH-07": {
+  "note": "年賡堯的妹妹這句是廢話，還與上一題重複，要區分[關聯]與[重疊]\n出處描述與題幹不符",
+  "pass": true,
+  "status": "adjust",
+  "ver": "st"
+ },
+ "ZH-08": {
+  "note": "改題目:一歡相中被加入了:[麝香]",
+  "pass": true,
+  "status": "adjust",
+  "ver": "st"
+ },
+ "ZH-09": {
+  "pass": true,
+  "status": null,
+  "ver": "st"
+ },
+ "ZH-10": {
+  "status": "drop",
+  "ver": null
+ }
+}
