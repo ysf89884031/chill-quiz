@@ -798,6 +798,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .menu .round-card:has(.pk-no) { padding-right: 84px; }
 .pick-actions { display: flex; align-items: center; gap: 20px; }
 .pick-count { flex: 1; font-size: 26px; color: var(--t-muted); text-align: right; }
+/* 選題組畫面最下方的快速鍵提示列（可點） */
+.pick-foot { display: grid; gap: 12px; justify-items: center; }
+.pick-foot .pick-actions { width: 100%; }
+.pick-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 18px; }
+.pick-key { display: inline-flex; align-items: center; gap: 10px; font: inherit; font-size: 20px; color: var(--t-muted); background: color-mix(in srgb, var(--t-bg1) 60%, transparent); border: 1px solid var(--t-line); border-radius: 12px; padding: 5px 14px 5px 6px; cursor: pointer; transition: color .15s ease, border-color .15s ease; }
+.pick-key:hover, .pick-key:focus-visible { color: var(--t-text); border-color: var(--t-muted); }
+.pick-key kbd { font: inherit; font-size: 18px; font-weight: 800; min-width: 34px; text-align: center; padding: 2px 10px; border-radius: 8px; color: var(--t-text); background: var(--t-card); border: 1px solid var(--t-line); border-bottom-width: 3px; }
 .pick-count b { color: var(--t-text); font-size: 34px; }
 .btn:disabled { opacity: .4; cursor: default; transform: none; }
 

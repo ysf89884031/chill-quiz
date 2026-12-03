@@ -743,7 +743,10 @@
             ${qc.length ? `<section class="quick-sec"><h2 class="quick-h">各類型關卡<small>點一下隨機玩一關這個類型（不分組、不計分）</small></h2>
               <div class="quick-grid">${qc.map((c) => { const th = Q.themes[c.theme]; return `<button type="button" class="quick-card" data-quick="${esc(c.key)}" style="--c:${th ? th.colors.glow : '#8FE6FF'}"><b>${esc(c.label)}${c.music ? ' 🎵' : ''}</b><small>${c.rounds.length} 關</small></button>`; }).join('')}</div></section>` : ''}
           </div>
-          ${back ? '<div class="pick-actions"><button type="button" class="btn ghost" data-act="pickback">取消，回到選單</button><span class="pick-count">' + n + ' 個題組</span></div>' : ''}
+          <div class="pick-foot">
+            ${back ? '<div class="pick-actions"><button type="button" class="btn ghost" data-act="pickback">取消，回到選單</button><span class="pick-count">' + n + ' 個題組</span></div>' : ''}
+            <div class="pick-keys" role="group" aria-label="快速鍵">${[['next', '←→', '選擇題組'], ['go', 'Enter', '開始'], ['full', 'F', '全螢幕'], ['phone', 'P', '手機連線'], ['set', 'O', '設定'], ['mute', 'M', '音效開關']].map((k) => `<button type="button" class="pick-key" data-pk="${k[0]}"><kbd>${k[1]}</kbd><span>${k[2]}</span></button>`).join('')}</div>
+          </div>
         </div>`;
     },
 
@@ -2061,6 +2064,18 @@
     if (d.rand != null) { const i = +d.rand; G.teams[i].name = randomName(G.teams.map((t) => t.name)); Q.sound.play('option', i); return show('teams'); }
     if (d.group != null) return openGroup(+d.group);
     if (d.quick) return quickPlay(d.quick);
+    if (d.pk) {   // 選題組畫面下方的快速鍵按鈕：等同按對應的鍵
+      b.blur();
+      switch (d.pk) {
+        case 'next': { const n = groupList().length; if (n) pickMove(((G.pickSel || 0) + 1 >= n) ? -(n - 1) : 1); return; }
+        case 'go': return pickDone();
+        case 'full': return toggleFullscreen();
+        case 'phone': return openPresenter();
+        case 'set': return openSettings(G.set ? G.set.theme : 'global');
+        case 'mute': return handle('sound');
+      }
+      return;
+    }
     if (d.play) return startRound(d.play);
     if (d.preview) return openPreview(d.preview);
     if (d.swap != null) { if (!Q.swapInSet(G.pending[overlay.key], +d.swap)) flash('沒有其他題目可以替換'); persist(); return renderPreview(); }
