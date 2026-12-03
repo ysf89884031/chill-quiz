@@ -509,9 +509,13 @@
   }
   /* 快速玩：各類型關卡（2026-12-03 老大）。選題組畫面下方一排，依玩法／類型把 rounds.json 的關卡分類（示範關除外），
      點一張＝隨機挑這類的一關直接開始；不分組、不計分（沒有計分板），玩完回到開始畫面。
-     類型名稱：系列關卡一律「系列關卡」；其他用關卡名稱去掉最後的編號、「（選擇題）」「選擇題／問答」（冷知識選擇題 1 → 冷知識）。 */
+     類型名稱：系列關卡一律「系列關卡」；單一作品的關卡合併成「作品問答」一張；其他用關卡名稱去掉最後的編號、「（選擇題）」「選擇題／問答」（冷知識選擇題 1 → 冷知識）。 */
+  const WORK_TITLE = '作品問答';
+  // 單一作品的關卡：非系列，且 family／key 是 work 開頭（work3_1），或名稱是「作品名（選擇題／問答） 編號」。新作品關卡照此命名就自動歸入。
+  const isWorkRound = (r) => !Q.isSeries(r) && (/^work\d/i.test(r.family || r.key || '') || /（(選擇題|問答題|問答)）\s*\d*\s*$/.test(r.name || ''));
   function quickLabel(r) {
     if (Q.isSeries(r)) return Q.SERIES_TITLE;
+    if (isWorkRound(r)) return WORK_TITLE;
     const n = String(r.name || r.key).replace(/\s*\d+\s*$/, '').replace(/\s*（[^）]*）\s*$/, '').replace(/(選擇題|問答題|問答)$/, '').trim();
     return n || r.key;
   }
