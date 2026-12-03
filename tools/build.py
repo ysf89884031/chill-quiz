@@ -726,17 +726,19 @@ def check_rounds(banks):
         if miss:
             errors.append(f'{gw}：找不到關卡 {"、".join(miss)}')
             continue
-        if len(keys) != 10:
-            warnings.append(f'{gw}：題組應為 10 關，目前 {len(keys)} 關')
+        if len(keys) != 11:   # 2026-12-03 老大定案：示範關＋10 個正式關卡（示範關不佔名額）
+            warnings.append(f'{gw}：題組應為示範關＋10 個正式關卡（共 11 個），目前 {len(keys)} 個')
         if keys and keys[0] != 'demo':
             warnings.append(f'{gw}：第 1 關應為示範關')
         if len(keys) > 1 and rmap[keys[1]].get('slot') != 'warmup':
             warnings.append(f'{gw}：第 2 關應為冷知識選擇題（warmup）')
-        if len(keys) >= 10 and any(rmap[k].get('slot') != 'music' for k in keys[8:10]):
-            warnings.append(f'{gw}：第 9～10 關應為音樂關卡')
-        for a, b in zip(keys[1:], keys[2:]):
+        if len(keys) >= 11 and any(rmap[k].get('slot') != 'music' for k in keys[9:11]):
+            warnings.append(f'{gw}：正式第 9～10 關（清單第 10～11 個）應為音樂關卡')
+        for n, (a, b) in enumerate(zip(keys[1:], keys[2:]), start=1):
             ra, rb = rmap[a], rmap[b]
             if ra.get('slot') == rb.get('slot') == 'music':
+                continue
+            if n == 1:   # 第 1 關冷知識選擇 → 第 2 關硬知識選擇：老大指定的固定順序，不比相鄰
                 continue
             same = [w for w, f in (('主題', 'topic'), ('作答方式', 'type')) if ra.get(f) and ra.get(f) == rb.get(f)]
             if same:
