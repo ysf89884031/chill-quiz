@@ -801,6 +801,10 @@ def check_rounds(banks):
                     lk = ov['link']
                     if not (isinstance(lk, int) and not isinstance(lk, bool) and 1 <= lk < pos):
                         errors.append(f'{where}：override 的 {oid} link 要是 1～{max(pos - 1, 1)} 的整數（接前面第幾題，第 1 題不能寫）')
+                if 'music' in ov:
+                    mu = ov['music']
+                    if not isinstance(mu, dict) or set(mu) - {'q', 'a'} or any(v not in ('play', 'low', 'mute') for v in mu.values()):
+                        errors.append(f'{where}：override 的 {oid} music 只能寫 q／a，值是 play、low、mute')
                 orig = qmap1.get(oid, {})
                 if (ov.get('type') or orig.get('type')) == 'choice':
                     wr = ov['wrong'] if 'wrong' in ov else orig.get('wrong', [])
