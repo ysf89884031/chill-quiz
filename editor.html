@@ -408,6 +408,51 @@
   .pdbar.on > div:first-child { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .pdbar.on b { color: #FF8A8A; flex: none; }
   .pdbtn { display: flex; gap: 6px; }
   .pdin { display: flex; gap: 6px; } .pdin[hidden] { display: none; } .pdin input { flex: 1; min-width: 0; }
+  /* 系列關卡分頁（js/editor-series.js）：右欄收起，中欄放整組總表 */
+  body.ser-mode .body { grid-template-columns: clamp(240px, 19vw, 320px) minmax(0, 1fr); }
+  body.ser-mode #side { display: none; }
+  .item.serrow .lb { white-space: normal; }
+  .item span.oktag { flex: none; font-size: 12px; }
+  .serstage { padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .serhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; color: var(--muted); }
+  .serhead > b { color: var(--c-person); font-size: 14px; }
+  .sersongbar { display: flex; align-items: center; gap: 8px; color: var(--text); margin-left: auto; }
+  .sersongbar audio { height: 32px; width: 260px; max-width: 100%; }
+  .sermi { color: var(--muted); font-size: 12px; }
+  .serchk { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 8px 12px; }
+  .serchk-h { display: flex; gap: 10px; align-items: baseline; font-size: 14px; margin-bottom: 4px; }
+  .serchk ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2px 14px; font-size: 13px; }
+  .serchk li button { border: 0; padding: 1px 4px; text-align: left; border-radius: 4px; font-size: 13px; }
+  .serchk li.warn button, .serchk li.warn span { color: var(--c-focus); font-weight: 700; }
+  .serchk li.warn button:hover { background: rgba(255,216,77,.12); }
+  .serchk li.info button { color: var(--c-person); }
+  .serchk li.ok span { color: var(--muted); }
+  .sertbl { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
+  .sertbl col.w-n { width: 76px; } .sertbl col.w-st { width: 52px; } .sertbl col.w-t { width: 60px; } .sertbl col.w-l { width: 60px; }
+  .sertbl col.w-q { width: 24%; } .sertbl col.w-a { width: 11%; } .sertbl col.w-w { width: 17%; } .sertbl col.w-tip { width: 14%; } .sertbl col.w-note { width: 22%; }
+  .sertbl col.w-m { width: 78px; } .sertbl col.w-k { width: 70px; }
+  .sertbl th { position: sticky; top: -14px; z-index: 1; background: var(--panel); color: var(--muted); font-weight: 700; font-size: 12px; text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  .sertbl td { vertical-align: top; padding: 6px 4px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .sertbl tr.warn td:first-child { box-shadow: inset 3px 0 0 var(--c-focus); }
+  .sertbl tr.hl td { background: rgba(255,216,77,.14); transition: background .3s; }
+  .sertbl tr.miss td { opacity: .75; } .sertbl td.sermiss { color: #FF8A8A; font-weight: 700; }
+  .sertbl .cn { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .sertbl b.sn { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; background: var(--c-person); color: #14121F; }
+  .sertbl .qid { border: 0; padding: 0; font-size: 11px; color: var(--accent); text-decoration: underline; text-align: left; word-break: break-all; }
+  .sertbl td.c-st { color: var(--muted); font-size: 12px; }
+  .sertbl td.c-ans { color: var(--c-subject); font-weight: 700; }
+  .sertbl textarea { width: 100%; min-height: 0; resize: vertical; font-size: 13px; line-height: 1.45; padding: 4px 6px; }
+  .sertbl textarea.inherit { color: var(--muted); border-style: dashed; }
+  .sertbl select { width: 100%; font-size: 12px; padding: 3px 2px; }
+  .serinfo { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); }
+  .serch { display: grid; gap: 3px; }
+  .serch button { padding: 2px 4px; font-size: 12px; border-radius: 6px; }
+  .serch button.on { background: var(--accent); color: #14121F; border-color: var(--accent); font-weight: 700; }
+  .sertbl .cm { display: grid; gap: 4px; justify-items: start; }
+  .sertbl td.c-m img { width: 70px; max-height: 50px; object-fit: cover; border-radius: 4px; display: block; }
+  .sertbl td.c-m button { font-size: 11px; padding: 2px 5px; }
+  .sertbl .rw .pdtag { font-size: 11px; font-weight: 700; color: #14121F; background: var(--c-focus); border-radius: 4px; padding: 0 5px; }
+  #ser-pv .pv-card { max-width: 900px; }
 </style>
 </head>
 <body>
@@ -467,7 +512,7 @@
 /* 編輯頁的程式每次都讀最新版：網址加上時間，避開網站與瀏覽器的舊存檔（推送後幾乎馬上生效）
    讀取失敗會換新的時間再試一次；還是失敗就記在 ED_FAILS，由編輯頁在中欄上方列出（編輯頁程式本身失敗就直接顯示提示） */
 (function () {
-  var t = Date.now(), list = ['js/editor.js', 'js/editor-image.js', 'js/editor-media.js'], i = 0, fails = [];
+  var t = Date.now(), list = ['js/editor.js', 'js/editor-image.js', 'js/editor-media.js', 'js/editor-series.js'], i = 0, fails = [];
   window.ED_T = t; window.ED_FAILS = fails;
   // 載入畫面：ED.boot(文字, 進度 0～1)；ED.start 接手後續步驟
   window.ED_BOOT = function (msg, frac) {
