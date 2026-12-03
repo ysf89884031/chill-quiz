@@ -26,8 +26,8 @@
   // 主題曲在每一題的狀態（override.music = {q: 題目畫面, a: 答案畫面}，值 play｜low｜mute；和預設相同就不寫）
   const MUSIC = [['play', '播放'], ['low', '小聲'], ['mute', '靜音']];
   // 預設值（舞台師要改預設就改這裡）：題目本身有聲音／影片時題目畫面小聲，其他播放
-  // 和投影端預設一致（docs/題庫格式.md 系列關卡）：第 1 題題目大聲（題目自己有聲音／影片則不播）、公布後小聲；第 2～10 題一律小聲（題目自己的聲音播放時投影會自動讓位）
-  const musicDef = (av, n) => (n === 1 ? { q: av ? 'mute' : 'play', a: 'low' } : { q: 'low', a: 'low' });
+  // 和投影端預設一致（docs/題庫格式.md 系列關卡）：第 1 題題目與公布都大聲（題目自己有聲音／影片則整題不播），第 2 題起小聲；第 2～10 題一律小聲（題目自己的聲音播放時投影會自動讓位）
+  const musicDef = (av, n) => (n === 1 ? { q: av ? 'mute' : 'play', a: av ? 'mute' : 'play' } : { q: 'low', a: 'low' });
   const plainLen = (t) => String(t || '').replace(/\{|\}/g, '').replace(/[\s\p{P}\p{S}]/gu, '').length;
   const keyOf = (r) => ED.RD + r.key;
   const roundOf = (key) => ED.series().find((r) => r.key === key) || null;
