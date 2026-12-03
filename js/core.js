@@ -293,8 +293,8 @@
   };
   // 素材組（一段素材 × 5 題，已取消）：開場自動排題組時不排；系列關卡（背景音樂）照常
   Q.roundHasMat = (r) => Q.isSeries(r) ? !!(Q.seriesMat(r) && !Q.seriesMat(r).bgm) : Q.roundQs(r).some((q) => q.set && !((Q.setMaterial(q) || {}).bgm));
-  Q.DEFAULT_SLOTS = ['demo', 'warmup', 'main', 'main', 'main', 'main', 'main', 'main', 'music', 'music'];
-  /* 沒有 groups 時自動排一組：照 program.slots（沒有就用預設：示範→暖場→6 個主關卡→2 個音樂），
+  Q.DEFAULT_SLOTS = ['demo', 'warmup', 'main', 'main', 'main', 'main', 'main', 'main', 'main', 'music', 'music'];
+  /* 沒有 groups 時自動排一組：照 program.slots（沒有就用預設：示範→暖場→7 個主關卡→2 個音樂，示範關＋10 個正式關卡，老大 2026-12-03 定案），
      相鄰兩關 program.adjacentDiff（預設 topic、type）盡量不同（音樂關卡之間不比 type）、同 family 盡量不重複；試多次取違規最少的排法 */
   Q.autoGroup = (rnd) => {
     rnd = rnd || Math.random;
