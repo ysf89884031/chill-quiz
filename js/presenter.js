@@ -12,7 +12,7 @@
   const $ = (s) => document.querySelector(s);
   const esc = Q.esc, pad = Q.pad;
   let S = null, got = false;
-  const SCREEN = { title: '標題畫面', pick: '選擇題組', gap: '過場卡', teams: '分組', loading: '素材預載', menu: '關卡選單', intro: '關卡片頭', material: '素材', setend: '素材小結', q: '答題中', result: '本關結算', ranking: '最終排名', gallery: '版型展示' };
+  const SCREEN = { title: '標題畫面', pick: '選擇題組', gap: '過場卡', teams: '分組', loading: '素材預載', menu: '關卡選單', intro: '關卡片頭', material: '素材', setend: '素材小結', q: '答題中', result: '本關結算', rest: '休息卡', ranking: '最終排名', gallery: '版型展示' };
 
   let net = 'local';
   const netText = { online: '●', offline: '● 重新連線中…', local: '' };
@@ -77,7 +77,7 @@
   let lastView = '', revealAt = 0, wasRevealed = false;
   function render() {
     const q = S.q;
-    $('#where').textContent = q ? `Q${pad(q.no)}/${pad(q.total)}${q.set ? `｜${q.set.label} ${q.set.no}／${q.set.n}` : ''}｜${S.theme}` : `${SCREEN[S.screen] || S.screen}${S.theme && !['menu', 'pick', 'ranking', 'title'].includes(S.screen) ? '｜' + S.theme : ''}`;
+    $('#where').textContent = q ? `Q${pad(q.no)}/${pad(q.total)}${q.set ? `｜${q.set.label} ${q.set.no}／${q.set.n}` : ''}｜${S.theme}` : S.end ? `${SCREEN[S.screen]}｜第 ${S.end.no}／${S.end.total} 關` : `${SCREEN[S.screen] || S.screen}${S.theme && !['menu', 'pick', 'ranking', 'title'].includes(S.screen) ? '｜' + S.theme : ''}`;
     $('#black-ind').hidden = !S.blackout;
     const tg = (id, on, txt) => { const b = $(id); b.classList.toggle('on', on); b.innerHTML = txt; };
     tg('#btn-black', S.blackout, `黑畫面：${S.blackout ? '開' : '關'}<span class="k"> (B)</span>`);
@@ -247,6 +247,20 @@
     return order;
   }
 
+  /* 題組結算＋休息卡（方案 A）：亮點卡、排名（名次變化）、☕ 休息一下｜☰ 回關卡選單；最後一關只有手機看得到累計 */
+  function viewEnd() {
+    const e = S.end, rest = S.screen === 'rest';
+    const hl = e.hl.slice();
+    if (e.last) hl.push({ icon: '🤫', label: '', text: '投影不顯示累計，留到最終排名揭曉' });
+    const hlCard = hl.length ? `<div class="end-hl">${hl.map((h, k) => `<p class="${k ? 'sub' : 'main'} k-${h.k || 'note'}">${h.icon} ${h.label ? `${esc(h.label)}：` : ''}${esc(h.text)}</p>`).join('')}</div>` : '';
+    const mv = (x) => (e.flat || !x.move ? '' : x.move > 0 ? `｜<span class="up">▲${x.move}</span>` : `｜<span class="down">▼${-x.move}</span>`);
+    const list = e.demo
+      ? '<div class="note-card"><b>示範關不計分</b><span>下一關開始正式計分</span></div>'
+      : `<ol class="rank-list end-list">${e.rows.map((x) => `<li class="in" style="--c:${x.color}"><span class="pl">${e.last ? '•' : x.place}</span><b>${esc(x.name)}</b><em>${x.got > 0 ? '+' : ''}${x.got}</em><small>總分 ${x.total}${e.last ? '（只有手機看得到）' : mv(x)}</small></li>`).join('')}</ol>`;
+    return `${rest ? '<p class="demo-note rest-note">☕ 投影正在顯示休息卡</p>' : ''}${hlCard}${list}
+      <div class="row2"><button type="button" class="card sm end-btn${rest ? ' on' : ''}" data-cmd="rest"><b>${rest ? '↩ 回到結算' : '☕ 休息一下'}</b><small>${rest ? '投影回到本關結算' : '投影顯示休息＋預告'}</small></button><button type="button" class="card sm end-btn" data-cmd="menu"><b>☰ 回關卡選單</b><small>改玩別關</small></button></div>`;
+  }
+
   function renderView() {
     const v = $('#view');
     let h = '';
@@ -266,6 +280,7 @@
       const av = S.mat.kind === 'video' || S.mat.kind === 'audio';
       h = `<p class="hint center">投影${av ? '正在播放' : '顯示'}素材：${esc(S.mat.label)}</p>${av ? big('data-cmd="matReplay"', '↺ 重播素材', '', 'alt') : ''}`;
     } else if (S.screen === 'setend' && S.mat) h = `<div class="note-card"><b>${S.mat.bgm ? '這個系列結束' : '這組素材結束'}</b><span>${esc(S.mat.label)}${S.mat.caption ? `｜${esc(S.mat.caption)}` : ''}｜${S.mat.n} 題完成</span><span>按上面「${S.mat.last ? '本關結算' : '下一題'} →」繼續（小結不計分）</span></div>`;
+    else if ((S.screen === 'result' || S.screen === 'rest') && S.end) h = viewEnd();
     else if (S.screen === 'result') {
       const g = S.gain || S.teams.map(() => 0);
       const rows = S.teams.map((t, i) => ({ t, got: g[i] })).sort((a, b) => b.got - a.got);
@@ -296,6 +311,7 @@
     } else if (s === 'gap' && S.gap) { const g = S.gap; h = big('data-cmd="next"', `開始這 ${g.n} 題 →`, `${esc(g.name)}${g.how ? `｜${esc(g.how)}` : ''}`); }
     else if (s === 'material' && S.mat) h = big('data-cmd="next"', '進入第 1 題 →', `${esc(S.mat.label)}｜共 ${S.mat.n} 題`);
     else if (s === 'setend' && S.mat) h = big('data-cmd="next"', S.mat.last ? '本關結算 →' : '下一題 →', '');
+    else if ((s === 'result' || s === 'rest') && S.end) { const e = S.end, nx = e.next; h = nx ? big('data-cmd="next"', `開始第 ${nx.no} 關 →`, `${esc(nx.name)}｜${esc(nx.mode)}`) : big('data-cmd="next"', '🏆 揭曉最終排名 →', `${e.total} 關全部完成`); }
     else if (s === 'result') h = big('data-cmd="next"', '回到選單 →', '接著玩下一關');
     else if (s === 'ranking') h = S.rank.step >= S.rank.n ? big('data-cmd="menu"', '回到選單', '全部揭曉完畢 🎉', 'alt') : big('data-cmd="next"', '揭曉下一名 →', `已揭曉 ${S.rank.step} / ${S.rank.n} 名（從最後一名開始）`);
     else if (s === 'menu') { const rs = S.rounds || [], nx = rs.find((r) => r.next); h = !rs.length ? '' : nx ? big('data-cmd="next"', `開始第 ${nx.no} 關 →`, `${esc(nx.name)}｜${esc(nx.mode)}`) : big('data-ask="ranking"', '🏆 最終排名 →', '10 關都完成了'); }
@@ -442,7 +458,7 @@
     if (key === 'q') return ask('menu');
     const matR = S && (S.screen === 'material' || (S.q && S.q.set && !S.q.set.bgm));
     if (key === 't' && e.shiftKey) return send('timerEnd');   // Shift+T＝結束倒數
-    const k = { z: 'undo', s: 'scores', c: 'scorebar', m: 'sound', t: 'timerPause', r: matR ? 'matReplay' : 'timerRestart', b: 'blackout', '.': 'blackout', i: 'tip', l: 'replay', g: 'bgmToggle', k: 'bgmLevel' }[key];
+    const k = { z: 'undo', s: 'scores', c: 'scorebar', m: 'sound', t: 'timerPause', r: matR ? 'matReplay' : 'timerRestart', b: 'blackout', '.': 'blackout', w: 'rest', i: 'tip', l: 'replay', g: 'bgmToggle', k: 'bgmLevel' }[key];
     if (k) send(k);
   });
 })();
