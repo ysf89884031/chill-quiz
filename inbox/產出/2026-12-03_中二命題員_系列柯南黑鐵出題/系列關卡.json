@@ -1,0 +1,30 @@
+{
+ "key": "KN",
+ "name": "系列關卡：名偵探柯南 黑鐵的魚影",
+ "series": true,
+ "type": "mixed",
+ "material": {
+  "video": "assets/video/series/CONAN_kurogane_trailer.mp4",
+  "start": 2.0,
+  "end": 51.5,
+  "caption": "劇場版預告",
+  "reveal": {
+   "start": 52.0,
+   "end": 55.5
+  },
+  "masks": "老大在編輯頁設定（建議區域見路線.md）"
+ },
+ "ids": [
+  "SR-KN-01",
+  "SR-KN-02",
+  "SR-KN-03",
+  "SR-KN-04",
+  "SR-KN-05",
+  "SR-KN-06",
+  "SR-KN-07",
+  "SR-KN-08",
+  "SR-KN-09",
+  "SR-KN-10"
+ ],
+ "override": {}
+}
