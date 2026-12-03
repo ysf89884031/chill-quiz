@@ -160,15 +160,54 @@
   Q.program = null;
   Q.findRound = (key) => (key === 'demo' && Q.demoRound) || Q.rounds.find((r) => r.key === key) || null;
   Q.bankOf = (id) => Object.keys(Q.bank).find((k) => !k.startsWith('topic:') && Q.bank[k].some((q) => q.id === id)) || null;
-  // 題組可以出的題目（找得到、題型存在、沒有停用）
-  Q.roundQs = (r) => (r.ids || []).map(Q.findQ).filter((q) => q && q.status !== 'off' && Q.types[q.type]);
+  /* ---------- 系列關卡（rounds.json 的 round 有 "series": true）----------
+     照 ids 的順序整關出（不打亂、不抽題）；override 是「這題在系列裡的改寫」：{題號: {question, wrong, note, type, level, …, base}}。
+     出題時把 override 的欄位淺層覆蓋到題目的「複本」上（base 只給檢查用，不套用），題庫裡的原題完全不動，
+     所以同一個題號在其他關卡、預覽、使用紀錄都還是原題。type 決定作答方式（choice＝所有人答，open／fill＝搶答），level 決定計分與倒數。
+     第 1 題的 material（主題曲背景音樂）照舊：系列裡的題目自動算同一組（set＝series:關卡 key），素材取第 1 題的 material。
+     舊的 set／setIndex 寫法照常可用；同時有兩種時以 rounds.json 的 ids 順序為準。 */
+  Q.isSeries = (r) => !!(r && r.series === true);
+  // 題目＋系列改寫 → 新的複本（不改原題）
+  Q.withOver = (q, ov) => {
+    if (!q) return q;
+    const c = Object.assign({}, q);
+    if (ov && typeof ov === 'object') Object.keys(ov).forEach((k) => { if (k !== 'base' && k !== 'id' && ov[k] !== undefined) c[k] = ov[k]; });
+    if (!Q.types[c.type] || (c.type === 'choice' && !(Array.isArray(c.wrong) && c.wrong.length))) c.type = q.type;   // 改成選擇題卻沒有錯誤選項：照原題型
+    if (c.type !== q.type && c.template && Q.types[c.type] && !(Q.types[c.type].templates || []).includes(c.template)) delete c.template;   // 原題指定的版型不適用新題型
+    if (c.type !== q.type) { delete c.mode; }   // 素材卡填空的出題方式（pick）只適用原題型
+    return c;
+  };
+  // 系列關卡裡第 i 題的實際題目（有 override 就套用）
+  const seriesCache = new WeakMap();
+  // set：出題中的題組（G.set）；有 series 資訊時回傳系列裡的複本，否則就是原題
+  Q.setQ = (set, id) => {
+    const q = Q.findQ(id);
+    if (!q || !set || !set.series) return q;
+    let m = seriesCache.get(set); if (!m) seriesCache.set(set, (m = new Map()));
+    if (m.has(id) && m.get(id).src === q) return m.get(id).q;
+    const sr = set.series, c = Q.withOver(q, (sr.over || {})[id]);
+    if (sr.mat) { c.set = 'series:' + sr.key; c.setIndex = set.ids.indexOf(id) + 1; c.seriesMat = sr.mat; }
+    else { delete c.set; delete c.setIndex; }
+    m.set(id, { src: q, q: c });
+    return c;
+  };
+  // 系列關卡的共用素材：第 1 題的 material（舊寫法：第 1 題所在 set 的 material）
+  Q.seriesMat = (r) => {
+    const q = Q.findQ((r.ids || [])[0]);
+    return q ? q.material || Q.setMaterial(q) || null : null;
+  };
+  // 題組可以出的題目（找得到、題型存在、沒有停用）；系列關卡回傳套用 override 後的複本
+  Q.roundQs = (r) => {
+    const ser = Q.isSeries(r) ? { series: { key: r.key, over: r.override || {}, mat: Q.seriesMat(r) }, ids: r.ids || [] } : null;
+    return (r.ids || []).map((id) => (ser ? Q.setQ(ser, id) : Q.findQ(id))).filter((q) => q && q.status !== 'off' && Q.types[q.type]);
+  };
   /* 每次抽題上限（關卡欄位 "pick": 10，看片猜作品）：題目多於 pick 時隨機抽 pick 題，同一個 group（同作品／同素材卡）一場只出一題；
      抽到的題目維持 rounds.json 原本的順序（由易到難）。抽好的題號由 app.js 存在比賽狀態（G.roundPicks），重新整理／續玩不變。
      沒寫 pick 的題組照舊：全部題目都出。 */
   Q.roundLimit = (r) => { const n = Math.floor(+(r && r.pick)); return n > 0 ? n : 0; };
   Q.roundPick = (r, seed) => {
     const qs = Q.roundQs(r), lim = Q.roundLimit(r);
-    if (!lim) return qs.map((q) => q.id);
+    if (!lim || Q.isSeries(r)) return qs.map((q) => q.id);   // 系列關卡整關照順序出，不抽題
     const rnd = Q.rng(seed || Math.floor(Math.random() * 1e9)), got = new Set(), groups = new Set();
     let k = 0;
     shuffle(qs, rnd).forEach((q) => {
@@ -183,7 +222,7 @@
   // 選單、選題組畫面顯示的題數：有 pick 時＝min(可出的作品數, pick)
   Q.roundN = (r) => {
     const qs = Q.roundQs(r), lim = Q.roundLimit(r);
-    if (!lim) return qs.length;
+    if (!lim || Q.isSeries(r)) return qs.length;
     return Math.min(lim, new Set(qs.map((q) => (q.set ? 'set:' + q.set : (q.group || q.id)))).size);
   };
   // 題組外觀：用題目最多的那個主題，整關一致（混合主題時字體、顏色不跳來跳去）
@@ -264,6 +303,7 @@
   /* ---------- 素材題組：同一組（set）的題目共用一段素材（第 1 題的 material），固定照 setIndex 順序連著出 ---------- */
   Q.setMaterial = (q) => {
     if (!q || !q.set) return null;
+    if (q.seriesMat) return q.seriesMat;   // 系列關卡（rounds.json series）：第 1 題的 material
     if (q.material) return q.material;
     for (const k in Q.bank) { if (k.startsWith('topic:')) continue; const f = Q.bank[k].find((x) => x.set === q.set && x.material); if (f) return f.material; }
     return null;
@@ -285,6 +325,12 @@
   Q.roundSet = (r, ids) => {
     const theme = Q.roundTheme(r); if (!theme) return null;
     const ok = new Set(Q.roundQs(r).map((q) => q.id));
+    if (Q.isSeries(r)) {   // 系列關卡：照 ids 的順序、全部題目，套用 override
+      const sr = { key: r.key, over: r.override || {}, mat: Q.seriesMat(r) };
+      const set = Q.setFromIds(theme, Q.roundQs(r).map((q) => q.id), sr);
+      set.round = { key: r.key, name: r.name, desc: r.desc || '', mode: r.mode || '', modeText: r.modeText || '', scoring: r.scoring || { fixed: 1 }, music: !!r.music, family: r.family || r.key, demo: !!r.demo, series: true };
+      return set;
+    }
     const set = Q.setFromIds(theme, Q.orderSets(ids ? ids.filter((id) => ok.has(id)) : Q.roundQs(r).map((q) => q.id)));
     set.round = { key: r.key, name: r.name, desc: r.desc || '', mode: r.mode || '', modeText: r.modeText || '', scoring: r.scoring || { fixed: 1 }, music: !!r.music, family: r.family || r.key, demo: !!r.demo };
     return set;
@@ -392,11 +438,13 @@
   };
 
   // 用指定的題目建立題組（版型展示頁使用）
-  Q.setFromIds = (themeKey, ids) => {
+  // series：系列關卡資訊 {key, over, mat}（存在題組裡，出題時 Q.setQ 依它套用 override）
+  Q.setFromIds = (themeKey, ids, series) => {
     const cfg = Q.effective(themeKey).set, r = Q.rng(Q.hash(ids.join()));
-    const opts = {};
-    ids.forEach((id) => { const q = Q.findQ(id), t = q && Q.types[q.type]; if (t && t.build) opts[id] = t.build(q, cfg.optionCount, r); });
-    return { theme: themeKey, seed: 0, ids: ids.slice(), opts };
+    const opts = {}, set = { theme: themeKey, seed: 0, ids: ids.slice(), opts };
+    if (series) set.series = series;
+    ids.forEach((id) => { const q = Q.setQ(set, id), t = q && Q.types[q.type]; if (t && t.build) opts[id] = t.build(q, cfg.optionCount, r); });
+    return set;
   };
 
   // 換掉題組中的某一題（同難度優先）

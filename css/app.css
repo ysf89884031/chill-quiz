@@ -779,13 +779,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .menu-head .ps-head { flex: 1; }
 .mh-act { display: flex; gap: 14px; }
 .round-card.music { border-style: dashed; }
-.menu-more { border-radius: 20px; border: 2px solid var(--t-line); background: color-mix(in srgb, var(--t-card) 50%, transparent); }
-.menu-more > summary { cursor: pointer; padding: 16px 26px; font-size: 30px; font-weight: 900; color: var(--t-accent); list-style: none; display: flex; align-items: baseline; gap: 18px; }
-.menu-more > summary::-webkit-details-marker { display: none; }
-.menu-more > summary::before { content: "▸"; color: var(--t-muted); transition: transform .2s ease; }
-.menu-more[open] > summary::before { transform: rotate(90deg); }
-.menu-more > summary small { font-size: 20px; font-weight: 500; color: var(--t-muted); }
-.more-body { display: grid; gap: 22px; padding: 4px 26px 26px; }
 .rc-wrap { position: relative; display: grid; min-width: 0; }
 .rc-add { position: absolute; right: 14px; top: 14px; font-size: 18px; font-weight: 700; padding: 6px 14px; border-radius: 99px; border: 2px solid var(--t-accent); background: color-mix(in srgb, var(--t-bg1) 70%, transparent); color: var(--t-accent); }
 .rc-add:hover { background: var(--t-accent); color: var(--t-bg1); }

@@ -15,7 +15,6 @@
   const saved = Q.load('game', null);
   let settings = Q.getSettings();
   let blackout = false, hintsOn = true, scoresFull = false, overlay = null, sbForce = false;
-  let menuMore = false;   // 選單「其他：主題隨機抽題」展開中
   let tipN = 0, tipOut = []; // 本題已用的提示次數、提示刪去的選項
   let updateReady = false, offline = { text: '檢查離線狀態中…', ok: false };
   const T = { total: 0, left: 0, running: false, done: false, last: 0, lastSec: null, raf: 0 };
@@ -27,9 +26,13 @@
   const persist = () => { if (!GALLERY && !PREVIEW) Q.save('game', G); };
   const theme = () => (G.set ? Q.themes[G.set.theme] : null);
   const eff = () => Q.effective(G.set ? G.set.theme : null);
-  const curQ = () => (G.set ? Q.findQ(G.set.ids[G.qi]) : null);
+  // 出題中的題目：系列關卡（rounds.json series）會套用 override，回傳複本（原題不動）
+  const sq = (id) => (G.set ? Q.setQ(G.set, id) : Q.findQ(id));
+  const curQ = () => (G.set ? sq(G.set.ids[G.qi]) : null);
   const round = () => (G.set && G.set.round) || null;   // 目前是活動題組（bank/rounds.json）時的設定
   const isDemo = () => !!(round() && round().demo);
+  // 完整的關卡資料（rounds.json；作答方式標示要看全部題目與系列 override）；找不到就用題組裡存的摘要
+  const roundFull = () => { const r = round(); return r ? Q.findRound(r.key) || r : null; };
 
   /* ---------- 作答方式（過場卡、示範關、題目上方標示） ----------
      作答方式只有兩種（docs/名詞定義.md）：選擇題＝所有人一起回答；問答題、填空＝搶答。
@@ -62,7 +65,7 @@
   function needsGap(i) {
     const r = round(); if (!r || r.demo || !G.set) return false;
     if (i === 0) return true;
-    const a = Q.findQ(G.set.ids[i]), b = Q.findQ(G.set.ids[i - 1]);
+    const a = sq(G.set.ids[i]), b = sq(G.set.ids[i - 1]);
     if (setKey(a) || setKey(b)) return setKey(a) !== setKey(b);
     return modeKey(a) !== modeKey(b);
   }
@@ -70,9 +73,9 @@
     const ids = G.set.ids, sb = setBlock(i);
     if (sb && sb.bgm) return { key: 'set', set: true, bgm: true, name: '系列關卡', how: `先聽主題曲猜作品，接下來 ${sb.n} 題都跟這部作品有關；選擇題所有人一起回答、問答題搶答`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 曲名不先公布（第 1 題要猜）
     if (sb) return { key: 'set', set: true, name: '素材題組', how: `先看素材，${sb.n} 題都跟它有關，每題依難度給分`, n: sb.n, from: i + 1, label: sb.label, caption: sb.mat.caption || '' };
-    const k = modeKey(Q.findQ(ids[i]));
-    let n = 0; while (i + n < ids.length && !setKey(Q.findQ(ids[i + n])) && modeKey(Q.findQ(ids[i + n])) === k) n++;
-    return Object.assign(modeInfo(Q.findQ(ids[i]), round()), { n, from: i + 1 });
+    const k = modeKey(sq(ids[i]));
+    let n = 0; while (i + n < ids.length && !setKey(sq(ids[i + n])) && modeKey(sq(ids[i + n])) === k) n++;
+    return Object.assign(modeInfo(sq(ids[i]), round()), { n, from: i + 1 });
   }
 
   /* ---------- 素材題組（set／setIndex／material）：素材畫面 → 同組題目（角落素材縮圖可重播）→ 小結 ---------- */
@@ -80,13 +83,13 @@
   // 第 i 題所在的素材組：起訖位置、第幾題、素材 A／B…（依本關出現順序）
   function setBlock(i) {
     if (!G.set) return null;
-    const ids = G.set.ids, q = Q.findQ(ids[i]), k = setKey(q); if (!k) return null;
+    const ids = G.set.ids, q = sq(ids[i]), k = setKey(q); if (!k) return null;
     let a = i, b = i;
-    while (a > 0 && setKey(Q.findQ(ids[a - 1])) === k) a--;
-    while (b < ids.length - 1 && setKey(Q.findQ(ids[b + 1])) === k) b++;
+    while (a > 0 && setKey(sq(ids[a - 1])) === k) a--;
+    while (b < ids.length - 1 && setKey(sq(ids[b + 1])) === k) b++;
     const mat = Q.setMaterial(q) || {}, bgm = isBgmMat(mat);
     // 素材題組、系列專題各自依本關出現順序編 A／B…
-    const keys = []; ids.forEach((id) => { const y = Q.findQ(id), s = setKey(y); if (s && !keys.includes(s) && isBgmMat(Q.setMaterial(y)) === bgm) keys.push(s); });
+    const keys = []; ids.forEach((id) => { const y = sq(id), s = setKey(y); if (s && !keys.includes(s) && isBgmMat(Q.setMaterial(y)) === bgm) keys.push(s); });
     const letter = String.fromCharCode(65 + Math.max(0, keys.indexOf(k)));
     let no = i - a + 1, n = b - a + 1;
     if (PREVIEW) { // 預覽只有這一題：用題庫裡同組的題數
@@ -608,7 +611,7 @@
       G.set = null;
       const themes = Q.themeList();
       const list = groupRoundObjs(), has = list.length > 0, nx = nextRoundObj();
-      const themeCards = `<div class="theme-grid">${themes.map((t) => {
+      const themeCards = () => `<div class="theme-grid">${themes.map((t) => {
             const all = Q.active(t.key).length, n = Math.min(Q.effective(t.key).set.count, all);
             return `
             <article class="theme-card" style="--c:${t.colors.glow}">
@@ -634,12 +637,8 @@
             <span class="rc-name">${esc(r.name)}</span>
             <span class="rc-meta"><span class="rc-mode">${esc(Q.roundModeLabel(r))}</span><span>${Q.roundN(r)} 題</span>${done ? '<span class="rc-done">✓ 已完成</span>' : isNext ? '<span class="rc-next">下一關</span>' : ''}</span>
           </button>`; };
-        body = `<section class="round-sec"><div class="round-grid grp-menu">${list.map(card).join('')}</div></section>
-          <details class="menu-more"${menuMore ? ' open' : ''}>
-            <summary>其他：主題隨機抽題<small>不在這個題組裡，臨時加玩才用</small></summary>
-            <div class="more-body">${themeCards}</div>
-          </details>`;
-      } else body = themeCards;
+        body = `<section class="round-sec"><div class="round-grid grp-menu">${list.map(card).join('')}</div></section>`;
+      } else body = themeCards();   // 讀不到題組時的備援：主題卡
       const nxNo = nx ? list.indexOf(nx) + 1 : 0;
       screenEl.innerHTML = `
         <div class="menu${has ? ' has-rounds has-group' : ''}">
@@ -654,14 +653,13 @@
             ${phoneMode() ? '<button type="button" class="btn ghost" data-act="presenter">手機主持人</button>' : dual() ? '<button type="button" class="btn ghost" data-act="presenter">主持人視窗</button>' : ''}
           </div>
         </div>`;
-      const det = $('.menu-more'); if (det) det.addEventListener('toggle', () => { menuMore = det.open; });
     },
 
     intro() {
       const t = theme(), e = eff(), r = round();
       applyTheme(t);
       if (r && r.demo) {
-        const steps = G.set.ids.map((id) => modeInfo(Q.findQ(id), r).name);
+        const steps = G.set.ids.map((id) => modeInfo(sq(id), r).name);
         screenEl.innerHTML = `
           <div class="intro round-intro demo-intro">
             <p class="intro-kicker">開始之前</p>
@@ -675,13 +673,13 @@
       }
       if (r) {
         const cd = e.countdown.enabled ? `倒數 ${e.countdown.seconds[1]}／${e.countdown.seconds[2]}／${e.countdown.seconds[3]} 秒` : '不倒數';
-        const no = (G.groupRounds || []).indexOf(r.key) + 1, ans = Q.roundAnswer(r);
+        const no = (G.groupRounds || []).indexOf(r.key) + 1, fr = roundFull(), ans = Q.roundAnswer(fr);
         screenEl.innerHTML = `
           <div class="intro round-intro">
             <p class="intro-kicker">${no ? `第 ${no} 關` : '關卡'}${r.music ? '｜🎵 音樂' : ''}</p>
             <h1 class="intro-name">${esc(r.name)}</h1>
             ${r.desc ? `<p class="intro-tag">${esc(r.desc)}</p>` : ''}
-            <div class="intro-mode"><b>作答方式：${esc(Q.roundModeLabel(r))}</b>${ans === 'mixed' ? '<span>選擇題所有人一起回答；問答題搶答</span>' : ''}</div>
+            <div class="intro-mode"><b>作答方式：${esc(Q.roundModeLabel(fr))}</b>${ans === 'mixed' ? '<span>選擇題所有人一起回答；問答題搶答</span>' : ''}</div>
             <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">${esc(Q.scoringText(r.scoring))}</span><span>${cd}</span></div>
           </div>`;
         Q.sound.play('whoosh');
@@ -862,10 +860,12 @@
   }
 
   /* ---------- 預載 ---------- */
+  // 關卡用到的題目（就算停用也算）；系列關卡另外加上套用 override 後的題目（override 可能換了圖片、聲音）
+  const roundMediaQs = (r) => (r.ids || []).map(Q.findQ).filter(Boolean).concat(Q.isSeries(r) ? Q.roundQs(r) : []);
   function mediaList() {
     const files = [];
     // 活動題組的題目（就算停用也先載入，避免現場缺圖）
-    Q.rounds.forEach((r) => (r.ids || []).forEach((id) => { const q = Q.findQ(id); if (q) files.push(...Q.qMedia(q)); }));
+    Q.rounds.forEach((r) => roundMediaQs(r).forEach((q) => files.push(...Q.qMedia(q))));
     Q.themeList().forEach((t) => { if (t.cover) files.push(t.cover); });
     Object.values(Q.bank).forEach((list) => list.forEach((q) => { if (q.status !== 'off') files.push(...Q.qMedia(q)); }));
     return [...new Set(files)];
@@ -883,7 +883,7 @@
         Q.themeList().forEach((t) => { if (t.cover) files.push(t.cover); });
       }
       const rs = pickedOrder().concat(Q.demoRound ? [Q.demoRound] : []);
-      rs.forEach((r) => (r.ids || []).forEach((id) => { const q = Q.findQ(id); if (q) files.push(...Q.qMedia(q)); }));
+      rs.forEach((r) => roundMediaQs(r).forEach((q) => files.push(...Q.qMedia(q))));
       files.forEach((f) => {
         if (PL.seen.has(f)) return;
         PL.seen.add(f); PL.total++;
@@ -1599,19 +1599,19 @@
     }
     if (G.set && ['q', 'intro', 'gap', 'material', 'setend'].includes(G.screen)) {
       const ni = G.screen === 'intro' ? 0 : G.screen === 'gap' || G.screen === 'material' ? G.qi : G.qi + 1;
-      const nq = Q.findQ(G.set.ids[ni]);
+      const nq = sq(G.set.ids[ni]);
       if (nq) nextInfo = { no: ni + 1, question: Q.qText(nq), answer: Q.types[nq.type].answer(nq, ctxFor(nq)) };
     }
     return {
       from: 'main', screen: G.screen, theme: round() ? round().name : t ? t.name : '', teams: G.teams, q: qInfo, next: nextInfo, mat: matInfo,
-      round: round() ? { name: round().name, mode: Q.roundModeLabel(round()), modeText: '', scoring: round().demo ? '不計分' : Q.scoringText(round().scoring), demo: !!round().demo } : null,
+      round: round() ? { name: round().name, mode: Q.roundModeLabel(roundFull()), modeText: '', scoring: round().demo ? '不計分' : Q.scoringText(round().scoring), demo: !!round().demo } : null,
       rounds: groupRoundObjs().map((r, i) => ({ key: 'round:' + r.key, id: r.key, no: i + 1, name: r.name, mode: Q.roundModeLabel(r), music: !!r.music, demo: !!r.demo, n: Q.roundN(r), done: roundDone(r), next: nextRoundObj() === r })),
       group: G.groupRounds && G.groupRounds.length ? { key: G.group, name: G.groupName, desc: G.groupDesc, auto: G.group === 'auto' } : null,
       groups: G.screen === 'pick' ? groupList().map((g, i) => ({ i, key: g.key, name: g.name || g.key, desc: g.desc || '', rounds: Q.groupRounds(g).map((r) => ({ name: r.name, music: !!r.music, demo: !!r.demo })) })) : null,
       pickView: G.pickView, pickSel: G.pickSel || 0,
       demo: Q.demoRound ? { key: 'round:demo', n: Q.roundN(Q.demoRound), done: !!G.demoDone } : null,
       gap: G.screen === 'gap' && G.set ? gapInfo(G.qi) : null,
-      demoSteps: G.screen === 'intro' && isDemo() ? G.set.ids.map((id) => modeInfo(Q.findQ(id), round()).name) : null,
+      demoSteps: G.screen === 'intro' && isDemo() ? G.set.ids.map((id) => modeInfo(sq(id), round()).name) : null,
       preload: { done: PL.done, total: PL.total, pct: Math.max(0, PL.pct), ready: PL.total > 0 && plReady() }, pickFrom: G.pickFrom,
       timer: { on: !!T.total && G.screen === 'q', left: Math.ceil(T.left), total: T.total, running: T.running, done: T.done },
       rank: { step: G.rankStep, n: G.teams.length }, blackout, scorebar: sbVisible(), scoresFull, sound: !!settings.global.sound.enabled, display: disp, canUndo: G.history.length > 0,

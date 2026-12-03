@@ -11,7 +11,7 @@
   const Q = window.QUIZ;
   const $ = (s) => document.querySelector(s);
   const esc = Q.esc, pad = Q.pad;
-  let S = null, got = false, moreOpen = false;
+  let S = null, got = false;
   const SCREEN = { title: '標題畫面', pick: '選擇題組', gap: '過場卡', teams: '分組', loading: '素材預載', menu: '關卡選單', intro: '關卡片頭', material: '素材', setend: '素材小結', q: '答題中', result: '本關結算', ranking: '最終排名', gallery: '版型展示' };
 
   let net = 'local';
@@ -221,12 +221,11 @@
 
   function viewMenu() {
     const rs = S.rounds || [];
-    const themes = `<div class="list">${S.themes.map((t) => `<button type="button" class="card round" data-play="${t.key}"><b>${esc(t.name)}</b></button>`).join('')}</div>`;
-    if (!rs.length) return `<h2 class="sec">主題（隨機抽題）</h2>${themes}`;
+    // 讀不到題組時的備援：主題卡
+    if (!rs.length) return `<h2 class="sec">主題（隨機抽題）</h2><div class="list">${S.themes.map((t) => `<button type="button" class="card round" data-play="${t.key}"><b>${esc(t.name)}</b></button>`).join('')}</div>`;
     return `<p class="hint">${S.group ? `<b>${esc(S.group.name)}</b>｜` : ''}照順序玩，也可以點任一關直接開始</p>
         <div class="list">${rs.map((r) => roundCard(r, `data-play="${esc(r.key)}"`)).join('')}</div>
-        <div class="row2"><button type="button" class="card sm" data-cmd="pickEdit">✎ 換題組</button><button type="button" class="card sm" data-ask="ranking">🏆 最終排名</button></div>
-        <details class="more"><summary>其他：主題隨機抽題（臨時加玩）</summary>${themes}</details>`;
+        <div class="row2"><button type="button" class="card sm" data-cmd="pickEdit">✎ 換題組</button><button type="button" class="card sm" data-ask="ranking">🏆 最終排名</button></div>`;
   }
   // 選一個題組：題組卡 → 10 關清單 → 開始
   function viewPick() {
@@ -278,7 +277,6 @@
     } else h = `<p class="hint center">${esc(SCREEN[S.screen] || '')}</p>`;
     setHTML(v, h);
     if (S.screen === 'teams') v.querySelectorAll('.tn-in').forEach((inp) => { const t = S.teams[+inp.dataset.ti]; if (t && document.activeElement !== inp && !inp._dirty) inp.value = t.name; });
-    const det = v.querySelector('details.more'); if (det && !det._bound) { det._bound = true; det.open = moreOpen; det.addEventListener('toggle', () => { moreOpen = det.open; }); }
   }
 
   function renderFoot() {
