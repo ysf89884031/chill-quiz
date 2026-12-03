@@ -3,11 +3,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: one person's decision sheet
-   IDEA a host's cue card: two wordings side by side, pick one
-   PICTURE the pair of versions per question, rigorous (cool) vs fun (warm)
-   COLOUR white ground, ink, violet lead, teal = 嚴謹, orange = 有趣
+   IDEA a host cue card: one rigorous wording per question
+   PICTURE one card per question, pass / drop / adjust
+   COLOUR white ground, ink, violet lead, teal = 嚴謹, orange = 調整
    TYPE Noto Sans TC 900 + 400/500
-   LAYOUT laptop: two version columns per card, buttons below; phone: stacked */
+   LAYOUT laptop: one version per card, buttons below; phone: stacked */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121019);--card:light-dark(#f6f4fb,#1c1928);--line:light-dark(#e2ddf0,#322c47);--ink:light-dark(#1a1626,#ece8f6);--soft:light-dark(#5d5873,#a9a3bf);--vi:light-dark(#5b3fd6,#9d87ff);--st:light-dark(#0b7285,#5fd0e0);--stBg:light-dark(#e3f4f7,#0f2a30);--fun:light-dark(#c2410c,#ff9a5c);--funBg:light-dark(#fff0e6,#33200f);--go:light-dark(#11865a,#3fd39a);--goBg:light-dark(#e3f6ee,#123326)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -28,14 +28,9 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:900;line-height:1.1;margin:0}
 .ans{font-size:17px;margin:0 0 12px}.ans b{color:var(--go)}
 .vers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .vers.one{grid-template-columns:minmax(0,1fr)}
-.ver{border-radius:12px;padding:12px 14px;border:2px solid transparent;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;position:relative}
-.ver:hover{border-color:var(--line)}
-.ver:focus-visible{outline:3px solid var(--vi);outline-offset:2px}
-.ver .pick{position:absolute;top:10px;right:12px;font-size:13px;font-weight:700;color:var(--soft)}
-.ver.on .pick{color:var(--vi)}
-.ver.st{background:var(--stBg)}.ver.fun{background:var(--funBg)}
-.ver.on{border-color:var(--vi);box-shadow:0 0 0 2px var(--vi)}
-.ver h3{margin:0 0 6px;font-size:14px}.ver.st h3{color:var(--st)}.ver.fun h3{color:var(--fun)}
+.ver{border-radius:12px;padding:12px 14px;border:2px solid transparent;text-align:left;width:100%;position:relative}
+.ver.st{background:var(--stBg)}
+.ver h3{margin:0 0 6px;font-size:14px}.ver.st h3{color:var(--st)}
 .ver .q{font-size:18px;font-weight:700;line-height:1.45;margin:0 0 8px}
 .ver p{margin:0 0 6px;font-size:15px}.ver .s{color:var(--soft)}
 .fix{font-size:14px;color:var(--soft);margin:10px 0 0}
@@ -76,22 +71,13 @@ textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);b
 .fb textarea{margin-top:6px}
 .fb.adj{background:var(--funBg);border:1.5px solid var(--fun)}.fb.adj>b{color:var(--fun)}
 .fb.adj textarea{border-color:var(--fun);min-height:64px}
-.fb.ast{background:var(--stBg);border:1.5px dashed var(--st)}.fb.ast>b{color:var(--st)}
-.fb.ast textarea{border:1.5px dashed var(--st);min-height:44px;margin-top:6px}
 .undo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:16px;color:var(--soft);font-size:14px}
 .undo button{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:4px 14px;border-radius:999px;border:1.5px solid var(--vi);background:var(--bg);color:var(--vi);cursor:pointer}
-.asset{width:100%;font:inherit;font-size:16px;border:1.5px dashed var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);margin-top:10px;min-height:44px}
 @media(max-width:700px){.card .meta{padding-right:196px}.stage{position:static;max-width:none;justify-content:flex-start;margin-bottom:8px}.wl ol{grid-template-columns:minmax(0,1fr)}}
 .fmt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--soft)}
 .fmt button{font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .fmt button[aria-pressed=true]{background:var(--st);border-color:var(--st);color:#fff}
 .fmt .chg{color:var(--fun);font-weight:700}
-.rate{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
-.rate button{font:inherit;font-size:14px;padding:4px 12px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--soft);cursor:pointer}
-.rate button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
-.rate .plus{border-style:dashed;color:var(--vi)}
-.addtag{display:inline-flex;gap:6px}
-.addtag input{font:inherit;font-size:16px;width:8em;padding:2px 10px;border-radius:999px;border:1.5px solid var(--vi);background:var(--bg);color:var(--ink)}
 .saved{font-size:13px;color:var(--soft);margin-top:6px;min-height:1.2em}
 @media(max-width:700px){.vers{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -109,26 +95,21 @@ textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);b
 {
 const B = JSON.parse(document.getElementById('data').textContent), D = B.items;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const BASE = ['#好笑','#有梗','#長知識','#無聊','#廢話','#太簡單','#太難','#太冷門','#題目太長','#選項太弱','#有爭議','#不適合聚會'];
-let extra = []; let RATES = BASE.slice(); let adding = null;
-const setRates = () => { RATES = BASE.concat(extra.filter((x) => !BASE.includes(x))); };
-const LABEL = {st:'用嚴謹版', fun:'用有趣版', adjust:'需要調整', drop:'不要'};
+const LABEL = {adjust:'需要調整', drop:'不要'};
 let lastDrop = null; // 這次按「不要」或「通過」收起的最後一張，可以復原
 const gone = (q) => dec[q.id]?.status === 'drop' || dec[q.id]?.pass === true; // 收起的卡片（不要／通過）
 document.getElementById('ttl').textContent = B.title;
 document.getElementById('sub').textContent = B.sub;
 let dec = {}, db = null;
-const ver = (q, k, cls, name) => { const v = q[k]; const on = dec[q.id]?.ver === k; return `<button type="button" class="ver ${cls}${on ? ' on' : ''}" data-q="${q.id}" data-c="${k}" aria-pressed="${on}"><span class="pick">${on ? '✓ 已選' : '點這張選用'}</span><h3>${name}</h3><p class="q">${esc(v.question)}</p><p>解析：${esc(v.note)}</p>${v.tip ? `<p class="s">提示：${esc(v.tip)}</p>` : ''}</button>`; };
+const ver = (q, name) => { const v = q.st; return `<div class="ver st"><h3>${name}</h3><p class="q">${esc(v.question)}</p><p>解析：${esc(v.note)}</p>${v.tip ? `<p class="s">提示：${esc(v.tip)}</p>` : ''}</div>`; };
 const card = (q) => { const d = dec[q.id] || {};
-  return `<article class="card${d.ver || d.status ? ' picked' : ''}" id="card-${q.id}"><button type="button" class="pass" data-pass="${q.id}" title="這題通過（沒選版本就用嚴謹版），從清單收起">✓ 通過</button><button type="button" class="drop" data-q="${q.id}" data-c="drop" title="這題不要，從清單移除">✕ 不要</button><div class="meta"><span class="chip">${esc(q.no)}</span><span class="chip">${esc(q.type)}</span><span class="chip">${esc(q.level)}</span></div>${stageHTML(q)}
-  <div class="vers${q.single ? ' one' : ''}">${q.single ? ver(q,'st','st','修正版') : ver(q,'st','st','嚴謹版') + ver(q,'fun','fun','有趣版')}</div>
+  return `<article class="card${d.pass || d.status ? ' picked' : ''}" id="card-${q.id}"><button type="button" class="pass" data-pass="${q.id}" title="這題通過，從清單收起">✓ 通過</button><button type="button" class="drop" data-q="${q.id}" data-c="drop" title="這題不要，從清單移除">✕ 不要</button><div class="meta"><span class="chip">${esc(q.no)}</span><span class="chip">${esc(q.type)}</span><span class="chip">${esc(q.level)}</span></div>${stageHTML(q)}
+  <div class="vers one">${ver(q, q.single ? '修正版' : '題目')}</div>
   ${q.fix ? `<p class="fix">修改說明：${esc(q.fix)}</p>` : ''}
   ${fmtRow(q, d)}
   ${ansBox(q, d)}
   ${srcHTML(q)}
-  <label class="fb adj"><b>✏️ 修改建議</b><small>有寫字就算「需要調整」，命題員照這裡重寫；清空就取消。</small><textarea data-note="${q.id}" placeholder="想怎麼改？例如：題目太長、換個問法、答案要更精準…">${esc(d.note || '')}</textarea></label>
-  <label class="fb ast"><b>📎 補充素材</b><small>選填：要用的圖片、影片、音效、連結或說明。</small><textarea class="asset" data-asset="${q.id}" rows="1" placeholder="例如：用電影第 3 集的劇照">${esc(d.asset || '')}</textarea></label>
-  <div class="rate">${RATES.map((r) => `<button type="button" data-q="${q.id}" data-r="${r}" aria-pressed="${(d.tags || []).includes(r)}">${r}</button>`).join('')}${adding === q.id ? `<span class="addtag"><input id="nt-${q.id}" type="text" maxlength="12" placeholder="新標籤"><button type="button" data-add="${q.id}">加入</button></span>` : `<button type="button" class="plus" data-open="${q.id}">＋ 新增</button>`}</div>
+  <label class="fb adj"><b>✏️ 修改建議</b><small>有寫字就算「需要調整」，命題員照這裡重寫；清空就取消。</small><textarea data-note="${q.id}" placeholder="想怎麼改？例如：題目太長、換個問法、答案要更精準；需要的圖片／影片／音效／連結也寫在這裡…">${esc(d.note || '')}</textarea></label>
   <div class="saved" id="sv-${q.id}">${savedText(d)}</div></article>`; };
 const FMT = {choice: '選擇題', open: '搶答（問答）'};
 const defFmt = (q) => /選擇/.test(q.type) ? 'choice' : 'open';
@@ -136,12 +117,12 @@ const STAGE = {new: ['🆕 新題目', ''], recheck: ['🔁 重新審查', 's-re
 function stageHTML(q) { const st = [].concat(q.stage || 'new').map((s) => STAGE[s] ? `<span class="${STAGE[s][1]}">${STAGE[s][0]}</span>` : ''); if (q.replaces) st.push(`<span class="s-rep">🔀 取代 ${esc(q.replaces)}</span>`); return `<div class="stage">${st.join('')}</div>`; }
 function srcHTML(q) { const s = q.src || []; const ok = (u) => /^https:\/\//.test(u || '');
   return `<div class="src"><b>來源出處</b>${q.srcNote ? `<div class="srcnote">${esc(q.srcNote)}</div>` : ''}${s.length ? `<ul>${s.map((x) => `<li>${ok(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name || x.url)}</a>` : esc(x.name)}${x.sum ? `<div class="sum">${/^已開|^✅/.test(x.sum) ? '<span class="ok">✅ 已開原文</span> ' : '<span class="warn">⚠ 只有摘要</span> '}${esc(x.sum.replace(/^(已開啟|已開原文)[：:]?\s*/, ''))}</div>` : '<div class="sum"><span class="warn">⚠ 沒有摘要</span></div>'}</li>`).join('')}</ul>` : '<span class="none">　沒有來源，請留意</span>'}</div>`; }
-function ansBox(q, d) { const cur = d.fmt || defFmt(q); const v = q[d.ver || 'st'] || q.st; const w = (v.wrong && v.wrong.length ? v.wrong : (q.st.wrong || []));
+function ansBox(q, d) { const cur = d.fmt || defFmt(q); const w = q.st.wrong || [];
   return `<div class="ansbox"><div class="a">正確答案：<b>${esc(q.answer)}</b></div>${q.accept ? `<div class="acc">也接受：${esc(String(q.accept).split(';').filter((x) => x && x !== q.answer).join('、'))}</div>` : ''}
-  <div class="wl${cur === 'choice' ? ' open' : ''}"><div><div class="lab">錯誤選項（畫面隨機抽 3 個）${d.ver === 'fun' ? '｜有趣版' : ''}</div>${w.length ? `<ol>${w.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : '<div class="lab">還沒有錯誤選項，選擇題會請命題員補 6 個</div>'}</div></div></div>`; }
+  <div class="wl${cur === 'choice' ? ' open' : ''}"><div><div class="lab">錯誤選項（畫面隨機抽 3 個）</div>${w.length ? `<ol>${w.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : '<div class="lab">還沒有錯誤選項，選擇題會請命題員補 6 個</div>'}</div></div></div>`; }
 function fmtRow(q, d) { const cur = d.fmt || defFmt(q); return `<div class="fmt">作答方式：${['choice','open'].map((k) => `<button type="button" data-q="${q.id}" data-f="${k}" aria-pressed="${cur === k}">${FMT[k]}</button>`).join('')}${d.fmt && d.fmt !== defFmt(q) ? '<span class="chg">已改，命題員會照這個重寫</span>' : ''}</div>`; }
-function savedText(d) { const a = []; if (d.ver) a.push(LABEL[d.ver]); if (d.status) a.push(LABEL[d.status]); if (d.fmt) a.push(FMT[d.fmt]); if (d.asset) a.push('有補充素材'); return (a.length ? '已存：' + a.join('＋') : '') + ((d.tags || []).length ? '　評價：' + esc(d.tags.join(' ')) : ''); }
-function norm(v) { if (v && v.choice && !v.ver && !v.status) { if (v.choice === 'st' || v.choice === 'fun') v.ver = v.choice; else v.status = v.choice; } return v; }
+function savedText(d) { const a = []; if (d.pass) a.push('通過'); if (d.status) a.push(LABEL[d.status]); if (d.fmt) a.push(FMT[d.fmt]); return a.length ? '已存：' + a.join('＋') : ''; }
+function norm(v) { return v; }
 function render() {
   // 按「不要」的卡片直接從畫面移除（資料庫照樣存 status: drop，重新整理也不顯示）
   const drops = D.filter((q) => dec[q.id]?.status === 'drop').length, passes = D.filter((q) => dec[q.id]?.pass === true && dec[q.id]?.status !== 'drop').length;
@@ -151,7 +132,7 @@ function render() {
   tally();
 }
 function tally() {
-  const n = D.filter((q) => dec[q.id]?.ver || dec[q.id]?.status).length;
+  const n = D.filter((q) => dec[q.id]?.pass || dec[q.id]?.status).length;
   document.getElementById('cnt').textContent = `已決定 ${n}／${D.length}`;
   document.getElementById('fill').style.width = (n / D.length * 100) + '%';
   document.getElementById('fin').hidden = n < D.length;
@@ -163,41 +144,28 @@ async function save(id, patch, quiet) {
   if (!db) return warn('目前無法存檔（需要登入 claude.ai 開啟）。請把決定直接告訴總監。');
   try { await db.doc(B.batch + '/' + id).set(dec[id]); } catch (e) { warn('存檔失敗，請再按一次'); }
 }
-async function addTag(id) {
-  const el = document.getElementById('nt-' + id); let v = (el?.value || '').trim().replace(/\s+/g, ''); adding = null;
-  if (!v) return render(); if (!v.startsWith('#')) v = '#' + v;
-  if (!extra.includes(v) && !BASE.includes(v)) { extra.push(v); setRates(); if (db) { try { await db.doc('settings/rates').set({extra}); } catch (e) {} } }
-  const cur = new Set(dec[id]?.tags || []); cur.add(v); save(id, {tags: RATES.filter((x) => cur.has(x))});
-}
-document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id?.startsWith('nt-')) addTag(e.target.id.slice(3)); });
 document.addEventListener('click', (e) => {
-  const o = e.target.closest('[data-open]'); if (o) { adding = o.dataset.open; render(); document.getElementById('nt-' + adding)?.focus(); return; }
-  const a = e.target.closest('[data-add]'); if (a) { addTag(a.dataset.add); return; }
   const f = e.target.closest('[data-f]'); if (f) { save(f.dataset.q, {fmt: f.dataset.f}); return; }
-  const r = e.target.closest('[data-r]');
-  if (r) { const cur = new Set(dec[r.dataset.q]?.tags || []); cur.has(r.dataset.r) ? cur.delete(r.dataset.r) : cur.add(r.dataset.r); save(r.dataset.q, {tags: RATES.filter((x) => cur.has(x))}); return; }
   const u = e.target.closest('[data-undo]'); if (u) { const id = u.dataset.undo; lastDrop = null; save(id, dec[id]?.status === 'drop' ? {status: (dec[id]?.note || '').trim() ? 'adjust' : null} : {pass: false}); return; }
-  // 通過：沒選版本就用嚴謹版；有修改建議的照樣是需要調整（修改建議優先）
-  const ps = e.target.closest('[data-pass]'); if (ps) { const id = ps.dataset.pass, d = dec[id] || {}; lastDrop = id; save(id, {ver: d.ver || 'st', status: (d.note || '').trim() ? 'adjust' : null, pass: true}); return; }
+  // 通過：有修改建議的照樣是需要調整（修改建議優先）
+  const ps = e.target.closest('[data-pass]'); if (ps) { const id = ps.dataset.pass, d = dec[id] || {}; lastDrop = id; save(id, {status: (d.note || '').trim() ? 'adjust' : null, pass: true}); return; }
   const b = e.target.closest('[data-c]'); if (!b) return;
   if (b.dataset.c === 'drop') lastDrop = b.dataset.q; const id = b.dataset.q, k = b.dataset.c, d = dec[id] || {};
-  if (k === 'st' || k === 'fun') save(id, {ver: d.ver === k ? null : k, status: d.status === 'drop' ? null : d.status});
-  else save(id, {status: d.status === k ? null : k, ver: k === 'drop' ? null : d.ver});
+  save(id, {status: d.status === k ? null : k});
 });
 const tm = {};
-document.addEventListener('input', (e) => { if (e.target.dataset.asset) { const id = e.target.dataset.asset; dec[id] = Object.assign({}, dec[id], {asset: e.target.value}); clearTimeout(tm['a' + id]); tm['a' + id] = setTimeout(() => save(id, {asset: e.target.value}, true), 900); return; } const id = e.target.dataset.note; if (!id) return;
+document.addEventListener('input', (e) => { const id = e.target.dataset.note; if (!id) return;
   // 修改建議：有字＝需要調整，清空＝取消（不動「不要」）
   const st = e.target.value.trim() ? 'adjust' : (dec[id]?.status === 'adjust' ? null : dec[id]?.status || null);
   dec[id] = Object.assign({}, dec[id], {note: e.target.value, status: st});
-  document.getElementById('card-' + id)?.classList.toggle('picked', !!(dec[id].ver || dec[id].status)); tally();
+  document.getElementById('card-' + id)?.classList.toggle('picked', !!(dec[id].pass || dec[id].status)); tally();
   clearTimeout(tm[id]); tm[id] = setTimeout(() => save(id, {note: e.target.value, status: st}, true), 900); });
 try { history.scrollRestoration = 'manual'; } catch (e) {}
 render(); window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0));
 (async () => {
   db = window.claude ? await window.claude.use('db') : null;
   if (!db) return warn('目前無法存檔（需要登入 claude.ai 開啟）。請把決定直接告訴總監。');
-  db.doc('settings/rates').onSnapshot((s) => { const v = s.exists ? s.data() : null; extra = Array.isArray(v?.extra) ? v.extra.filter((x) => typeof x === 'string').slice(0, 40) : []; setRates(); if (!adding) render(); }, () => {});
-  db.collection(B.batch).onSnapshot((snap) => { snap.docs.forEach((x) => { const v = norm(x.data()); if (document.activeElement?.dataset?.note === x.id) v.note = dec[x.id]?.note; if (document.activeElement?.dataset?.asset === x.id) v.asset = dec[x.id]?.asset; dec[x.id] = v; }); if (!document.activeElement?.dataset?.note && !document.activeElement?.dataset?.asset && !adding) render(); }, () => {});
+  db.collection(B.batch).onSnapshot((snap) => { snap.docs.forEach((x) => { const v = norm(x.data()); if (document.activeElement?.dataset?.note === x.id) v.note = dec[x.id]?.note; dec[x.id] = v; }); if (!document.activeElement?.dataset?.note) render(); }, () => {});
 })();
 }
 </script>
