@@ -10,7 +10,7 @@
   const GENERIC_NAMES = ['答題特攻隊', '一題都不能錯', '搶答快手', '腦力全開', '分數收割機', '佛系答題', '神隊友', '冠軍預定', '靈感大爆發', '亂猜也會中'];
 
   /* ---------- 狀態 ---------- */
-  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, roundRank: null, endKey: '', rankStep: 0, history: [], pending: {}, roundsDone: {}, roundPicks: {}, picked: [], demoDone: false, pickFrom: '', group: '', groupName: '', groupDesc: '', groupRounds: [], auto: null, pickView: 'cards', pickSel: 0, pickPrev: null, sid: Date.now().toString(36) });   // sid＝這一場（題目評價：同一場同一題改評就覆蓋）
+  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, roundRank: null, endKey: '', endLines: null, rankStep: 0, history: [], pending: {}, roundsDone: {}, roundPicks: {}, picked: [], demoDone: false, pickFrom: '', group: '', groupName: '', groupDesc: '', groupRounds: [], auto: null, pickView: 'cards', pickSel: 0, pickPrev: null, sid: Date.now().toString(36) });   // sid＝這一場（題目評價：同一場同一題改評就覆蓋）
   let G = fresh();
   const saved = Q.load('game', null);
   let settings = Q.getSettings();
@@ -300,7 +300,20 @@
   /* ---------- 關卡結算（方案 A＋休息卡，2026-12-03 老大） ----------
      題組裡的關卡結束：左邊累計排名（本關得分、累計、名次變化），右邊下一關卡片，右上 10 個進度點。
      → 直接開始下一關（不經過選單）；Q 回選單可改玩別關；W／手機「☕ 休息一下」切到休息卡，再按一次回結算。
-     最後一關：投影不顯示累計與名次（保密到最終排名），手機照樣看得到。示範關：右邊同一張下一關卡片，左邊寫「示範關不計分」。 */
+     最後一關：投影不顯示累計與名次（保密到最終排名），手機照樣看得到。
+     示範關：「不計分」只是主持人口頭說明，計分照常；示範結束也是同一頁（標題「示範結束」），示範時加的分數算進累計。 */
+  /* 結算亮點的隨機台詞（每句 10 字以內；要改台詞改這裡就好）。結算第一次出現時抽一句存在 G.endLines，重畫、休息卡、續玩、手機都用同一句 */
+  const END_LINES = {
+    top: ['這關是我們的', '就這？太簡單', '無敵是多麼寂寞', '其他組在睡覺嗎', '下一關也包了', '請叫我們學霸', '輕鬆拿下', '實力不允許低調'],   // 🏅 本關最高分
+    zero: ['有些機會不是屬於我的', '菜就多練', '下一關等你逆轉！', '分數：我先走一步', '這關就當作熱身吧', '實力保留中…', '掛零也是一種風格', '不是不會，是在讓'],   // 🥚 本關零分
+    zeroLast: ['重在參與，掌聲鼓勵！', '有些機會不是屬於我的', '菜就多練，明年再來', '至少我們很快樂'],   // 🥚 本關零分（最後一關）
+  };
+  const pickLine = (list) => list[Math.floor(Math.random() * list.length)];
+  function endLines(key, last) {
+    const L = G.endLines;
+    if (!L || L.key !== key || L.last !== last) { G.endLines = { key, last, top: pickLine(END_LINES.top), zero: pickLine(last ? END_LINES.zeroLast : END_LINES.zero) }; }
+    return G.endLines;
+  }
   let resultQuiet = false;   // 從休息卡回結算、結算頁補分時重畫：不再放音效
   const endMode = () => !GALLERY && !PREVIEW && !!round() && groupRoundObjs().some((x) => x.key === round().key);
   // 名次（同分同名次）
@@ -319,22 +332,22 @@
     const start = G.roundStart && G.roundStart.length === n ? G.roundStart : G.teams.map(() => 0);
     const before = G.roundRank && G.roundRank.length === n ? G.roundRank : placesOf(start);
     const now = placesOf(G.teams.map((t) => t.score));
-    const flat = start.every((v) => v === start[0]);   // 開始這一關時大家同分（第一個計分關）：不算名次變化
     const last = !nx && !demo;
     const rows = G.teams.map((tm, i) => {
       const got = tm.score - (start[i] || 0);
-      return { i, name: tm.name, color: tm.color, got, total: tm.score, place: now[i], from: before[i], move: demo || flat ? 0 : before[i] - now[i] };
+      return { i, name: tm.name, color: tm.color, got, total: tm.score, place: now[i], from: before[i], move: before[i] - now[i] };   // 名次變化：和這一關開始時比（大家同分＝並列第 1）
     });
     rows.sort(last ? (a, b) => b.got - a.got || a.i - b.i : (a, b) => a.place - b.place || b.got - a.got || a.i - b.i);
     const hl = [];
-    if (!demo && n) {
+    if (n) {
+      const lines = endLines(r ? r.key : '', last);
       const names = (xs) => xs.map((x) => x.name).join('、');
       const max = Math.max(...rows.map((x) => x.got));
-      if (max > 0) { const ws = rows.filter((x) => x.got === max); hl.push({ k: 'top', icon: '🏅', label: '本關最高分', text: `${names(ws)} +${max}` }); }
+      if (max > 0) { const ws = rows.filter((x) => x.got === max); hl.push({ k: 'top', icon: '🏅', label: '本關最高分', text: `${names(ws)} +${max}　${lines.top}` }); }
       const up = Math.max(...rows.map((x) => x.move));
       if (!last && up > 0) hl.push({ k: 'jump', icon: '🚀', label: '名次躍升', text: rows.filter((x) => x.move === up).map((x) => `${x.name} 第 ${x.from} → 第 ${x.place}`).join('、') });
       const zs = rows.filter((x) => x.got === 0);
-      if (zs.length && zs.length < n) hl.push({ k: 'zero', icon: '🥚', label: '本關零分', text: `${names(zs)}　${last ? '重在參與，掌聲鼓勵！' : '下一關等你逆轉！'}` });
+      if (zs.length && zs.length < n) hl.push({ k: 'zero', icon: '🥚', label: '本關零分', text: `${names(zs)}　${lines.zero}` });
     }
     const no = r ? list.indexOf(list.find((x) => x.key === r.key)) + 1 : 0;
     let next = null;
@@ -343,21 +356,19 @@
       next = { key: 'round:' + nx.key, no: list.indexOf(nx) + 1, name: nx.name, mode: Q.roundModeLabel(nx), kind: ANS_KIND[ans] || '', ans, how: ANS_HOW[ans] || '', n: Q.roundN(nx), music: !!nx.music, theme: tk || '', color: th ? th.colors.glow : '#8FE6FF', cd: cdText(tk) };
     }
     const dots = list.map((x) => (r && x.key === r.key ? 'c' : x === nx ? 'n' : roundDone(x) ? 'd' : ''));
-    return { demo, last, no, total: list.length, name: r ? r.name : '', next, rows, hl, dots, flat };
+    return { demo, last, no, total: list.length, name: r ? r.name : '', next, rows, hl, dots };
   }
   function endHTML(e, quiet) {
     const max = Math.max(1, ...e.rows.map((x) => Math.abs(x.got)));
     const mv = (x) => (x.move > 0 ? `<span class="ea-mv up">▲ ${x.move}</span>` : x.move < 0 ? `<span class="ea-mv down">▼ ${-x.move}</span>` : '<span class="ea-mv same">－</span>');
     const chips = e.hl.map((h) => `<span class="ea-chip k-${h.k}">${h.icon} <b>${h.label}</b>　${esc(h.text)}</span>`).join('')
       + (e.last ? '<span class="ea-chip k-secret">🤫 累計分數與名次留到最終排名揭曉</span>' : '');
-    const left = e.demo
-      ? `<div class="ea-demo"><b>示範關不計分</b><p>作答方式都熟悉了嗎？<br>下一關開始正式計分！</p><div class="ea-teams">${e.rows.map((x) => `<span style="--c:${x.color}">${esc(x.name)}</span>`).join('')}</div></div>`
-      : `<div class="ea-st">
+    const left = `<div class="ea-st">
           <div class="ea-row ea-head"><span>${e.last ? '' : '名次'}</span><span>組別</span><span>本關得分${e.last ? '（依本關得分排序）' : ''}</span><span class="r">累計</span><span class="c">${e.last ? '名次' : '名次變化'}</span></div>
           ${e.rows.map((x, k) => `<div class="ea-row${!e.last && x.place === 1 ? ' top' : ''}" style="--c:${x.color};--w:${x.got ? Math.max(4, (Math.abs(x.got) / max) * 100) : 0}%;--d:${quiet ? 0 : k * 120}ms">
             <span class="ea-pl">${e.last ? '<i></i>' : x.place}</span><span class="ea-name">${esc(x.name)}</span>
             <span class="ea-bar"><i></i><b>${x.got > 0 ? '+' : ''}${x.got}</b></span>
-            <span class="ea-tot">${e.last ? '？' : x.total}</span>${e.last ? '<span class="ea-mv secret">保密</span>' : e.flat ? '<span class="ea-mv same">－</span>' : mv(x)}</div>`).join('')}
+            <span class="ea-tot">${e.last ? '？' : x.total}</span>${e.last ? '<span class="ea-mv secret">保密</span>' : mv(x)}</div>`).join('')}
         </div>`;
     const nx = e.next;
     const card = nx
@@ -937,7 +948,7 @@
             <span class="rest-nm">🏆 最終排名</span>
             <span class="rest-line">${e.total} 關都玩完了！累計分數先保密，從最後一名開始揭曉</span>`}
           </div>
-          ${e.demo ? '<p class="rest-line">示範關不計分，下一關開始計分！</p>' : `<div class="rest-mini">${mini}</div>`}
+          <div class="rest-mini">${mini}</div>
         </div>`;
       Q.sound.play('whoosh');
     },
@@ -1056,7 +1067,7 @@
     G.set = set; G.qi = 0; G.step = 0;
     G.roundStart = G.teams.map((t) => t.score);
     G.roundRank = placesOf(G.roundStart);   // 開始這一關時的名次（結算頁算名次變化；存在狀態，續玩也對得上）
-    G.endKey = '';
+    G.endKey = ''; G.endLines = null;   // 重玩同一關：亮點台詞重抽
     show('intro');
   }
 
@@ -1133,9 +1144,9 @@
   function enterQ() { return show(needsGap(G.qi) ? 'gap' : matFirst(G.qi) ? 'material' : 'q'); }
   function demoEnd() {
     G.demoDone = true;
-    if (endMode()) return show('result');   // 示範結束：同一張下一關卡片（示範關不計分）
+    if (endMode()) return show('result');   // 示範結束：同一張結算頁（示範時加的分數照算）
     G.set = null;
-    show('menu'); flash('示範結束！接下來的關卡開始計分');
+    show('menu'); flash('示範結束！');
   }
   // ☕ 休息卡：只在題組結算頁叫出；再按一次回結算
   function toggleRest() {
@@ -1182,7 +1193,6 @@
     if (!G.teams[team]) return;
     if (G.screen === 'setend') { flash('小結畫面不加分（要補分請按 ← 回到上一題）'); return; }
     if (!SCORE_SCREENS.includes(G.screen)) return;
-    if (isDemo() && G.screen !== 'menu') { flash('示範題不計分'); Q.sound.play('error'); return; }
     const s = eff().scoring, q = G.screen === 'q' ? curQ() : null;
     const r = round(), pen = r ? +(r.scoring || {}).penalty || 0 : (s.penalty ? +s.penaltyPoints || 1 : 0);
     const delta = sign > 0 ? points(q) : -(pen || points(q));
@@ -1432,11 +1442,11 @@
     el.hidden = !on;
     renderTip();
     if (!on) return;
-    let t = '→ 下一步　← 上一題　' + (isDemo() ? '示範題不計分' : '1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原') + '　C 計分板　S 排名';
+    let t = '→ 下一步　← 上一題　' + '1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原' + '　C 計分板　S 排名';
     if (G.screen === 'q') t += matReplayable() ? '　T 暫停／繼續倒數　Shift+T 結束倒數　R 重播素材　L 重播影音　I 提示' : '　T 暫停／繼續倒數　Shift+T 結束倒數　R 重新倒數　L 重播影音　I 提示';
     if (G.screen === 'material') t += '　L／R 重播素材';
     if (G.screen === 'setend') t = '→ 下一步　← 回上一題　Z 復原　C 計分板　S 排名';
-    if (G.screen === 'result' && G.endKey) { const nx = nextRoundObj(); t = `→ ${nx ? `開始第 ${groupRoundObjs().indexOf(nx) + 1} 關` : '最終排名'}　← 回本關最後一題　${isDemo() ? '' : `1～${G.teams.length} 補分　Shift+數字 扣分　Z 復原　`}W 休息一下　B 黑畫面`; }
+    if (G.screen === 'result' && G.endKey) { const nx = nextRoundObj(); t = `→ ${nx ? `開始第 ${groupRoundObjs().indexOf(nx) + 1} 關` : '最終排名'}　← 回本關最後一題　1～${G.teams.length} 補分　Shift+數字 扣分　Z 復原　W 休息一下　B 黑畫面`; }
     if (G.screen === 'rest') { const nx = nextRoundObj(); t = `→ ${nx ? `開始第 ${groupRoundObjs().indexOf(nx) + 1} 關` : '最終排名'}　← 或 W 回本關結算　B 黑畫面`; }
     if (BGM.el) t += '　G 背景音樂開／關　K 大／小聲';
     t += '　Q 選單　H 隱藏提示';
@@ -1472,7 +1482,7 @@
     el.innerHTML = `
       <div class="ov-box exit-box" role="dialog" aria-label="回到選單？">
         <h2>回到選單？</h2>
-        <p>${isDemo() ? '示範關不計分，之後可以在選單的第 1 關再看一次' : '這一關的進度會保留在結算'}</p>
+        <p>${isDemo() ? '已加的分數會保留，之後可以在選單的第 1 關再看一次' : '這一關的進度會保留在結算'}</p>
         <div class="exit-act"><button type="button" class="btn ghost" data-act="closeov">繼續</button><button type="button" class="btn primary" data-act="exitok" id="exit-ok">回到選單</button></div>
       </div>`;
     const ok = $('#exit-ok'); if (ok) ok.focus();
@@ -1761,7 +1771,7 @@
       themes: Q.themeList().map((x) => ({ key: x.key, name: x.name })),
       // 手機主持人用：計分按鈕顯示的分數、可不可以計分、最後一次計分、本關得分、題組題數、能不能繼續上次的比賽
       pts: { plus: points(q), minus: (() => { const r = round(), s = eff().scoring, pen = r ? +(r.scoring || {}).penalty || 0 : (s.penalty ? +s.penaltyPoints || 1 : 0); return pen || points(q); })() },
-      canScore: G.teams.length > 0 && SCORE_SCREENS.includes(G.screen) && !(isDemo() && G.screen !== 'menu'),
+      canScore: G.teams.length > 0 && SCORE_SCREENS.includes(G.screen),
       last: G.history.length ? G.history[G.history.length - 1] : null,
       gain: G.screen === 'result' && G.roundStart ? G.teams.map((tm, i) => tm.score - (G.roundStart[i] || 0)) : null,
       // 題組結算＋休息卡（手機：開始下一關大按鈕、亮點、排名與名次變化；最後一關手機照樣顯示累計）

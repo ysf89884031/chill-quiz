@@ -185,7 +185,7 @@
     if (!q.revealed) {
       const nx = stepLeft();   // 有中間步驟：點答案卡＝做下一步（跟投影 → 鍵一樣）；步驟用完才公布
       return `<button type="button" class="card ans" data-cmd="${nx != null ? 'next' : 'reveal'}">
-        <small class="cap">正確答案${q.demo ? '' : `｜答對 +${q.points}`}</small>
+        <small class="cap">正確答案｜答對 +${q.points}</small>
         <b class="a-text${sizeCls(ans)}">${esc(ans)}</b>
         ${acc ? `<span class="acc">也接受：${esc(acc)}</span>` : ''}${full ? `<span class="acc full${full.startsWith('✓') ? ' pairs' : ''}">${full.startsWith('✓') ? `正確詞（錯詞來自）：<br>${full.split('／').map((x) => esc(x.slice(1))).join('<br>')}` : `整句：${esc(full)}`}</span>` : ''}
         <em class="act">按一下 → ${nx != null ? esc(nx) : '投影公布答案'}</em></button>`;
@@ -253,10 +253,8 @@
     const hl = e.hl.slice();
     if (e.last) hl.push({ icon: '🤫', label: '', text: '投影不顯示累計，留到最終排名揭曉' });
     const hlCard = hl.length ? `<div class="end-hl">${hl.map((h, k) => `<p class="${k ? 'sub' : 'main'} k-${h.k || 'note'}">${h.icon} ${h.label ? `${esc(h.label)}：` : ''}${esc(h.text)}</p>`).join('')}</div>` : '';
-    const mv = (x) => (e.flat || !x.move ? '' : x.move > 0 ? `｜<span class="up">▲${x.move}</span>` : `｜<span class="down">▼${-x.move}</span>`);
-    const list = e.demo
-      ? '<div class="note-card"><b>示範關不計分</b><span>下一關開始正式計分</span></div>'
-      : `<ol class="rank-list end-list">${e.rows.map((x) => `<li class="in" style="--c:${x.color}"><span class="pl">${e.last ? '•' : x.place}</span><b>${esc(x.name)}</b><em>${x.got > 0 ? '+' : ''}${x.got}</em><small>總分 ${x.total}${e.last ? '（只有手機看得到）' : mv(x)}</small></li>`).join('')}</ol>`;
+    const mv = (x) => (!x.move ? '' : x.move > 0 ? `｜<span class="up">▲${x.move}</span>` : `｜<span class="down">▼${-x.move}</span>`);
+    const list = `<ol class="rank-list end-list">${e.rows.map((x) => `<li class="in" style="--c:${x.color}"><span class="pl">${e.last ? '•' : x.place}</span><b>${esc(x.name)}</b><em>${x.got > 0 ? '+' : ''}${x.got}</em><small>總分 ${x.total}${e.last ? '（只有手機看得到）' : mv(x)}</small></li>`).join('')}</ol>`;
     return `${rest ? '<p class="demo-note rest-note">☕ 投影正在顯示休息卡</p>' : ''}${hlCard}${list}
       <div class="row2"><button type="button" class="card sm end-btn${rest ? ' on' : ''}" data-cmd="rest"><b>${rest ? '↩ 回到結算' : '☕ 休息一下'}</b><small>${rest ? '投影回到本關結算' : '投影顯示休息＋預告'}</small></button><button type="button" class="card sm end-btn" data-cmd="menu"><b>☰ 回關卡選單</b><small>改玩別關</small></button></div>`;
   }
@@ -274,7 +272,7 @@
         <button type="button" class="card sm wide" data-cmd="teamRandAll">🎲 全部隨機取名</button>${preloadLine()}`;
     } else if (S.screen === 'loading') h = `${preloadLine()}<p class="hint">載入完成會自動進入下一步</p>`;
     else if (S.screen === 'menu') h = viewMenu();
-    else if (S.screen === 'intro') h = S.round && S.round.demo && S.demoSteps ? `<p class="demo-note">示範關・不計分</p><p class="hint">示範 ${S.demoSteps.length} 題，熟悉作答方式，結束後回到選單</p>` : `<p class="hint center">投影在關卡片頭${S.round ? `<br>作答方式：${esc(S.round.mode)}` : ''}</p>`;
+    else if (S.screen === 'intro') h = S.round && S.round.demo && S.demoSteps ? `<p class="demo-note">示範關・不計分</p><p class="hint">示範 ${S.demoSteps.length} 題，熟悉作答方式；「不計分」是口頭說明，示範時加的分數會算進累計</p>` : `<p class="hint center">投影在關卡片頭${S.round ? `<br>作答方式：${esc(S.round.mode)}` : ''}</p>`;
     else if (S.screen === 'gap') h = '<p class="hint center">投影在過場卡（說明答題方式）</p>';
     else if (S.screen === 'material' && S.mat) {
       const av = S.mat.kind === 'video' || S.mat.kind === 'audio';
@@ -324,11 +322,10 @@
   const prevScore = [];
   function renderTeams() {
     const box = $('#teams'), sec = $('#score');
-    const demo = !!((S.q && S.q.demo) || (S.round && S.round.demo && ['intro', 'gap', 'q'].includes(S.screen)));
     const here = S.screen === 'q' && S.teams.length > 0;
     sec.hidden = !here;
-    $('#sc-off').hidden = !(here && demo); $('#sc-off').textContent = '示範題不計分';
-    const on = here && S.canScore && !demo;
+    $('#sc-off').hidden = true;   // 示範題也能加分（「不計分」只是主持人口頭說明，加的分數照算）
+    const on = here && S.canScore;
     box.hidden = !on;
     document.body.classList.toggle('has-score', on);
     box.dataset.n = S.teams.length;
@@ -377,7 +374,7 @@
   /* ---------- 確認對話框（回選單、最終排名） ---------- */
   let cfAct = null;
   const ASK = {
-    menu: () => (['q', 'intro', 'gap', 'material', 'setend'].includes(S && S.screen) ? { t: '回到選單？', p: S.round && S.round.demo ? '示範關不計分，之後可以在選單的第 1 關再看一次。' : '這一關已經加的分數會保留。', ok: '回到選單' } : null),
+    menu: () => (['q', 'intro', 'gap', 'material', 'setend'].includes(S && S.screen) ? { t: '回到選單？', p: S.round && S.round.demo ? '已加的分數會保留，之後可以在選單的第 1 關再看一次。' : '這一關已經加的分數會保留。', ok: '回到選單' } : null),
     ranking: () => ({ t: '進入最終排名？', p: '投影會切到最終排名，從最後一名開始揭曉。', ok: '進入最終排名' })
   };
   function ask(kind) {
