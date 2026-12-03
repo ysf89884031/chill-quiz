@@ -717,7 +717,7 @@
           </div>
           <p class="title-sub">按 Enter 開始｜F 全螢幕｜V 投影調整｜O 設定${phoneMode() ? '｜P 手機主持人' : dual() ? '｜P 開啟主持人視窗' : ''}</p>
         </div>
-        <div class="corner-info">${esc(versionText())}　${esc(offline.text)}${updateReady ? '　<button class="link" data-act="update" type="button">套用新版本</button>' : ''}</div>`;
+        <div class="corner-info">${esc(offline.text)}${updateReady ? '　<button class="link" data-act="update" type="button">套用新版本</button>' : ''}</div>`;
       if (updateReady) applyUpdate();
     },
 
@@ -1770,30 +1770,30 @@
     if (!first) broadcast();
   }
   setInterval(renderCtl, 2000);
-  /* ---------- 新版本下載進度小標籤（投影右上角，2026-12-03 老大）----------
-     只在連線程式提供網頁時（Q.relay）、而且只在開始畫面與選題組畫面顯示；題目、說明、結算一律不顯示。
-     畫面顯示時每 3 秒問一次連線程式 GET /api/update；舊版連線程式沒有這個網址就什麼都不顯示。 */
-  Q.updateText = (u) => {
-    if (!u) return '';
-    if (u.state === 'downloading') return `⬇ 新版本下載中 ${u.done}／${u.total}`;
-    if (u.state === 'ready') return '✓ 新版本已下載好，重開連線程式就會換上';
-    return '';
-  };
+  /* ---------- 版本狀態小標籤（投影右上角，2026-12-03 老大）----------
+     只在開始畫面與選題組畫面顯示（題目、說明、結算一律不顯示；預覽、版型展示不顯示）。文字由 js/core.js Q.checkUpdate() 決定：
+     綠＝已是最新｜黃＝下載中、已下載好、網站上有新版本（可以點：重新整理）｜灰＝離線無法確認。畫面顯示時每 3 秒問一次。 */
   const updEl = document.createElement('div');
-  updEl.className = 'upd-badge'; updEl.setAttribute('aria-hidden', 'true'); updEl.hidden = true;
+  updEl.className = 'upd-badge'; updEl.hidden = true;
   stage.appendChild(updEl);
-  let updInfo = null, updOff = !!(PREVIEW || GALLERY), updBusy = false;
+  let updInfo = null, updBusy = false;
+  const updOff = !!(PREVIEW || GALLERY);
+  const updOn = () => !updOff && (G.screen === 'title' || G.screen === 'pick');
   function renderUpd() {
-    const t = !updOff && (G.screen === 'title' || G.screen === 'pick') ? Q.updateText(updInfo) : '';
-    updEl.hidden = !t;
-    if (t && updEl.textContent !== t) { updEl.textContent = t; updEl.dataset.state = updInfo.state; }
+    let r = updOn() ? updInfo : null;
+    if (r && r.kind === 'new' && updateReady) r = { kind: 'ready', text: '✓ 新版本已下載好，點這裡更新', click: 'apply' };
+    updEl.hidden = !r;
+    if (!r) return;
+    if (updEl.textContent !== r.text) updEl.textContent = r.text;
+    updEl.dataset.kind = r.kind;
+    updEl.classList.toggle('clickable', !!r.click);
+    updEl.onclick = r.click ? () => { if (r.click === 'apply' && swReg && swReg.waiting) applyUpdate(true); else location.reload(); } : null;
+    updEl.title = r.click ? '點一下重新整理' : '';
   }
   function pollUpd() {
-    if (updOff || updBusy || !Q.relay || !(G.screen === 'title' || G.screen === 'pick')) return renderUpd();
+    if (!updOn() || updBusy) return renderUpd();
     updBusy = true;
-    fetch('api/update', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((u) => {
-      if (!u || !u.state) { updOff = true; updInfo = null; } else updInfo = u;
-    }).catch(() => {}).then(() => { updBusy = false; renderUpd(); });
+    Q.checkUpdate().then((r) => { if (r) updInfo = r; }).catch(() => {}).then(() => { updBusy = false; renderUpd(); });
   }
   var updInit = true;   // 用 var：show() 在這之前呼叫時是 undefined，不會碰到還沒建立的標籤
   setInterval(pollUpd, 3000);
@@ -2143,7 +2143,6 @@
   document.addEventListener('mousemove', () => { document.body.classList.remove('nocursor'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('nocursor'), 2500); });
 
   /* ---------- 離線版本與自動更新 ---------- */
-  function versionText() { return `題庫版本 ${Q.BUILD.version}`; }
   function setOffline(text, ok) { offline = { text, ok }; const el = $('#load-offline'); if (el) el.textContent = text; if (G.screen === 'title') { const c = $('.corner-info'); if (c) RENDER.title(); } }
   let swReg = null, reloading = false;
   function applyUpdate(force) {

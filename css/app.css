@@ -1054,6 +1054,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ctl-mode[data-mode="phone"] { color: var(--t-ok); }
 .ctl-mode[data-mode="dual"] { color: var(--t-ice); }
 
-/* 新版本下載進度小標籤（投影右上角；只在開始畫面、選題組畫面，js/app.js renderUpd） */
-.upd-badge { position: absolute; right: 18px; top: 12px; z-index: 25; padding: 3px 14px; border-radius: 99px; font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--t-muted); background: color-mix(in srgb, var(--t-bg1) 70%, transparent); border: 1px solid var(--t-line); opacity: .75; pointer-events: none; }
-.upd-badge[data-state="ready"] { color: var(--t-ok); border-color: color-mix(in srgb, var(--t-ok) 50%, transparent); }
+/* 版本狀態小標籤（投影右上角；只在開始畫面、選題組畫面，js/app.js renderUpd；文字由 js/core.js Q.checkUpdate） */
+.upd-badge { position: absolute; right: 18px; top: 12px; z-index: 25; padding: 3px 14px; border-radius: 99px; font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--t-muted); background: color-mix(in srgb, var(--t-bg1) 70%, transparent); border: 1px solid var(--t-line); opacity: .8; pointer-events: none; }
+.upd-badge[data-kind="ok"] { color: var(--t-ok); border-color: color-mix(in srgb, var(--t-ok) 50%, transparent); }
+.upd-badge[data-kind="busy"], .upd-badge[data-kind="ready"], .upd-badge[data-kind="new"] { color: var(--t-l2); border-color: color-mix(in srgb, var(--t-l2) 55%, transparent); opacity: .95; }
+.upd-badge.clickable { pointer-events: auto; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }

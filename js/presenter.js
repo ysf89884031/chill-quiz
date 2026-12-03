@@ -390,18 +390,18 @@
   };
   $('#btn-more').addEventListener('click', () => setMore(!document.body.classList.contains('tools-open')));
 
-  /* ---------- ⚙ 設定選單最下面：網頁新版本的下載狀態（連線程式 GET /api/update；選單打開時每 3 秒更新；舊版連線程式沒有就不顯示） ---------- */
-  let updOff = false;   // 只在連線程式提供網頁時（QUIZ.relay，由 core.js 的 api/info 設定）才去問
-  const UPD_TEXT = { checking: '正在檢查網頁有沒有新版本…', uptodate: '✓ 網頁已是最新版本', offline: '目前連不到網路，使用電腦裡的版本', error: '新版本下載中斷，下次啟動連線程式會再試一次' };
+  /* ---------- ⚙ 設定選單最下面：版本狀態（和投影右上角小標籤同一段文字，js/core.js Q.checkUpdate；選單打開時每 3 秒更新） ---------- */
+  let updBusy = false;
   const pollUpd = () => {
-    if (updOff || !Q.relay || !document.body.classList.contains('tools-open')) return;
-    fetch('api/update', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((u) => {
+    if (updBusy || !document.body.classList.contains('tools-open')) return;
+    updBusy = true;
+    Q.checkUpdate().then((r) => {
+      if (!r) return;
       const el = $('#upd-line');
-      if (!u || !u.state) { updOff = true; el.hidden = true; return; }
-      const t = u.state === 'downloading' ? `⬇ 新版本下載中 ${u.done}／${u.total}`
-        : u.state === 'ready' ? '✓ 新版本已下載好，重開連線程式就會換上' : UPD_TEXT[u.state] || '';
-      el.textContent = t; el.hidden = !t; el.dataset.state = u.state;
-    }).catch(() => {});
+      el.textContent = r.text; el.hidden = false; el.dataset.kind = r.kind;
+      el.classList.toggle('clickable', !!r.click);
+      el.onclick = r.click ? () => location.reload() : null;
+    }).catch(() => {}).then(() => { updBusy = false; });
   };
   setInterval(pollUpd, 3000);
   $('#btn-more').addEventListener('click', () => setTimeout(pollUpd, 0));

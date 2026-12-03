@@ -506,6 +506,7 @@
      手機：由電腦上的「手機主持人連線程式」（server/chill_server.py）轉傳 WebSocket
      onStatus(狀態) 會收到 'local'（只有本機）、'online'（已連上轉傳）、'offline'（轉傳中斷，重新連線中） */
   Q.relay = null;   // 連線程式提供的資訊（埠號、手機網址、密碼）
+  Q.relayKnown = !/^http:$/.test(location.protocol);   // 已經知道「是不是連線程式提供的網頁」（https、本機檔案一定不是；http 要等 api/info 回應）
   Q.channel = (onMsg, onStatus) => {
     const seen = new Set(), order = [];
     const deliver = (m) => {
@@ -523,6 +524,7 @@
     const connect = () => {
       if (!/^http:$/.test(location.protocol)) return;          // GitHub Pages（https）不使用轉傳
       fetch('api/info', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((info) => {
+        Q.relayKnown = true;
         if (!info || !info.ok) return;
         Q.relay = info;
         const role = /presenter\.html$/.test(location.pathname) ? 'presenter' : 'main';
@@ -530,7 +532,7 @@
         ws.onopen = () => status('online');
         ws.onmessage = (e) => { try { deliver(JSON.parse(e.data)); } catch (err) {} };
         ws.onclose = () => { ws = null; status('offline'); setTimeout(connect, 2000); };
-      }).catch(() => { if (Q.relay) { status('offline'); setTimeout(connect, 3000); } });
+      }).catch(() => { Q.relayKnown = true; if (Q.relay) { status('offline'); setTimeout(connect, 3000); } });
     };
     connect();
     return {
@@ -541,6 +543,51 @@
         if (ws && ws.readyState === 1) { try { ws.send(JSON.stringify(m)); } catch (e) {} }
       }
     };
+  };
+
+  /* ---------- 版本與更新狀態（投影開始畫面／選題組畫面右上角、手機 ⚙ 設定選單共用，2026-12-03 老大）----------
+     Q.friendlyVersion(版本號, 建置時間)：'2026.12.03-115299' + '2026-12-03 23:51' → '12/03 23:51'；沒有建置時間 → '12/03 版（115299）'。
+       server/chill_server.py 的 friendly_version() 寫法相同，兩邊要同步。
+     Q.checkUpdate() → Promise<{ kind, text, click } | null>（null＝還不知道，稍後再問）
+       kind：ok 綠（已是最新）｜busy 黃（下載中）｜ready 黃（已下載好）｜new 黃（網站上有新版本）｜off 灰（離線、無法確認、比網站新）
+       連線程式提供網頁時問 GET /api/update；否則（GitHub Pages、本機 http.server）抓網站上的 js/version.js 比對版本號。 */
+  Q.SITE_URL = 'https://ysf89884031.github.io/chill-quiz/';
+  Q.friendlyVersion = (v, built) => {
+    const m = /^(\d{4})[.-](\d\d)[.-](\d\d)(?:-(\w+))?/.exec(v || '');
+    const b = /^\d{4}-(\d\d)-(\d\d)[ T](\d\d:\d\d)/.exec(built || '');
+    if (b) return `${b[1]}/${b[2]} ${b[3]}`;
+    if (m) return `${m[2]}/${m[3]} 版${m[4] ? `（${m[4]}）` : ''}`;
+    return v || '?';
+  };
+  const curVer = () => Q.friendlyVersion(Q.BUILD.version, Q.BUILD.built);
+  const offText = () => ({ kind: 'off', text: `目前版本 ${curVer()}（離線，無法確認）` });
+  let webMemo = null;   // 網站版本只每 60 秒問一次
+  const checkWeb = (viaRelay) => {
+    if (webMemo && Date.now() - webMemo.t < 60000) return Promise.resolve(webMemo.r);
+    return fetch(Q.SITE_URL + 'js/version.js?t=' + Date.now(), { cache: 'no-store', mode: 'cors', credentials: 'omit' })
+      .then((r) => (r.ok ? r.text() : Promise.reject(r.status))).then((t) => {
+        const v = (/"version":\s*"([^"]+)"/.exec(t) || [])[1], built = (/"built":\s*"([^"]+)"/.exec(t) || [])[1] || '';
+        if (!v) return offText();
+        if (v === Q.BUILD.version) return { kind: 'ok', text: `✓ 已是最新版本（${curVer()}）` };
+        if (built && Q.BUILD.built && Q.BUILD.built > built) return { kind: 'off', text: `目前版本 ${curVer()}（比網站上的 ${Q.friendlyVersion(v, built)} 新）` };
+        const nv = Q.friendlyVersion(v, built);
+        return viaRelay ? { kind: 'new', text: `網站上有新版本 ${nv}，重開連線程式就會下載` }
+          : { kind: 'new', text: `有新版本 ${nv}，重新整理一次就會更新`, click: 'reload' };
+      }, offText).then((r) => { webMemo = { t: Date.now(), r }; return r; });
+  };
+  Q.checkUpdate = () => {
+    if (!Q.relayKnown) return Promise.resolve(null);
+    if (!Q.relay) return checkWeb(false);
+    return fetch('api/update', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null), () => null).then((u) => {
+      if (!u || !u.state || u.state === 'off') return checkWeb(true);   // 舊版連線程式、從儲存庫執行：改問網站
+      switch (u.state) {
+        case 'uptodate': return { kind: 'ok', text: `✓ 已是最新版本（${curVer()}）` };
+        case 'downloading': return { kind: 'busy', text: `⬇ 新版本下載中 ${u.done}／${u.total}` };
+        case 'ready': return { kind: 'ready', text: '✓ 新版本已下載好，重開連線程式就會換上' };
+        case 'offline': case 'error': return offText();
+        default: return { kind: 'off', text: `目前版本 ${curVer()}（正在檢查有沒有新版本…）` };
+      }
+    });
   };
 
   /* ---------- 公布答案區的說明自動縮字（所有題型共用） ----------
