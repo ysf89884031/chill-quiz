@@ -2,13 +2,13 @@
 bank.json 是從 index.html 匯出的展開後題目（id、play、level、tags、group、element、type、set、setIndex）。
 用詞見 docs/名詞定義.md（2026-12-02 老大定案）：
 - 關卡＝10 題、有一個共同元素（同主題／同素材／同作答方式）；選擇＝所有人答（type choice），問答＝搶答（type open，含填空）。
-- 題組＝一場 10 關：第 1 關示範關、第 2 關冷知識選擇題（warmup）、第 3～8 關隨機（main）、第 9～10 關音樂（music）；
+- 題組＝示範關＋10 個正式關卡（2026-12-03 老大：示範關不佔正式名額）：示範關、第 1 關冷知識選擇題（warmup）、第 2 關硬知識選擇、第 3 關圖片題、第 4～8 關隨機（main）、第 9～10 關音樂（music）；
   相鄰兩關 topic 不同、type 不同（畫面照 program 排）。
 - 同一張圖（element）、同一首歌（group）在所有關卡之間全域只出現一次，所以任意組合都不會撞。
 - 系列關卡（2026-12-03）：定義在 bank/series.json（陣列，格式同 rounds 的 round：key、name、series、type: mixed、song、ids、override），
   原樣放進 rounds（補上 family、mode、slot 等預設值），題號與圖／歌先計入 USED，其他關卡與示範關不會再用到。
 - 動畫片頭大考驗（animeOP）：題池固定為 OP_POOL，pick 10。
-- 題組：同作品（tags.json「作品」類標籤）的關卡不排在同一題組（例：系列航海王 vs 片頭題 anime-061；柯南五稜星 anime-302 vs anime-076）。
+- 題組排法見 make_groups 上方說明（2026-12-03：第 2 關硬知識選擇、第 3 關圖片題固定；每組 1 個系列關卡；取消同作品限制）。
 """
 import json, os, random, sys
 d = json.load(open(sys.argv[1]))
@@ -169,12 +169,18 @@ DEMO = {'key': 'demo', 'family': 'demo', 'name': '示範關', 'desc': '先熟悉
 TAGS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), 'tags.json'), encoding='utf-8'))
 WORK_TAGS = set(TAGS['groups'].get('作品', [])) - {'#劇場版'}
 WORKS = {r['key']: {t for i in r['ids'] if i in QID for t in QID[i].get('tags', []) if t in WORK_TAGS} for r in R}
+# 排法（2026-12-03 老大定案）：示範關 → 第 1 關冷知識選擇（warmup）→ 第 2 關硬知識選擇（固定）→ 第 3 關圖片題（我是誰或猜 LOGO）
+# → 第 4～8 關隨機 → 第 9～10 關音樂；每個題組一定有 1 個系列關卡（各系列輪流，不重複）；不再限制同作品同場。
+POS = ['warmup', 'hard', 'image'] + ['main'] * 5 + ['music'] * 2
 def make_groups(n=5):
     by = {k: [r for r in R if r['slot'] == k] for k in ('warmup', 'main', 'music')}
+    by['hard'] = [r for r in by['main'] if r['key'].startswith('hardChoice')]
+    by['image'] = [r for r in by['main'] if r['key'].startswith(('who', 'logo'))]
     use = {r['key']: 0 for r in R}
     cat = lambda r: '動漫' if r.get('series') or r['key'].startswith(('anime', 'work', 'series')) else r['topic']
-    def fits(prev, r):
+    def fits(prev, r, pos):
         if r['topic'] == prev['topic']: return False
+        if pos == 'hard': return True                                        # 第 1、2 關都是選擇題：老大指定的固定順序
         if prev['slot'] == 'music' and r['slot'] == 'music': return True   # 音樂關卡都是搶答，最後兩關只要求主題不同
         return r['type'] != prev['type'] or 'mixed' in (r['type'], prev['type'])
     groups = []
@@ -182,30 +188,31 @@ def make_groups(n=5):
         best, best_got = None, -1
         for _ in range(3000):
             seq = [DEMO]
-            for slot in ['warmup'] + ['main'] * 6 + ['music'] * 2:
-                ws = set().union(*(WORKS.get(x['key'], set()) for x in seq))
+            for pos in POS:
                 has_series = any(x.get('series') for x in seq)
-                c = [r for r in by[slot] if r not in seq and fits(seq[-1], r) and not (WORKS.get(r['key'], set()) & ws)
-                     and not (r.get('series') and has_series)]   # 一場最多 1 個系列關卡
+                c = [r for r in by[pos] if r not in seq and fits(seq[-1], r, pos)
+                     and not (r.get('series') and (has_series or use[r['key']]))]   # 一場剛好 1 個系列關卡，各系列不重複
                 if not c: break
                 cats = [cat(x) for x in seq]
                 # 系列關卡與動畫片頭大考驗：還沒排進任何題組的優先（每個至少出現一次）
                 feat = lambda r: (r.get('series') or r['key'] == 'animeOP') and not use[r['key']]
                 score = lambda r: (0 if feat(r) else cats.count(cat(r)), use[r['key']], random.random())
-                seq.append(min(c, key=score))
-            if len(seq) == 10:
+                c.sort(key=score)
+                seq.append(c[min(int(random.expovariate(1.5)), len(c) - 1)] if _ else c[0])   # 第一次照分數最好的排，之後偶爾換次佳的，避免卡死
+            if len(seq) == len(POS) + 1 and any(x.get('series') for x in seq):
                 got = sum(1 for x in seq if (x.get('series') or x['key'] == 'animeOP') and not use[x['key']])
                 if best is None or got > best_got: best, best_got = seq, got
-                if _ > 400 and best_got: break   # 多試幾次，挑放進最多「還沒排過的系列／片頭大考驗」的排法
+                left = sum(1 for r in R if (r.get('series') or r['key'] == 'animeOP') and not use[r['key']])
+                if _ > 400 and best_got >= min(2, left): break   # 多試幾次，挑放進最多「還沒排過的系列／片頭大考驗」的排法（一場 1 系列＋片頭大考驗，所以目標 2）
         if not best: continue
         for r in best[1:]: use[r['key']] += 1
-        names = [r['name'] for r in best[2:8]]
+        names = [r['name'] for r in best[2:9]]
         groups.append({'key': f'g{len(groups) + 1:02d}', 'name': f'題組 {len(groups) + 1}', 'desc': '、'.join(x.split(' ')[0] for x in names[:4]) + '…',
                        'rounds': [r['key'] for r in best]})
     return groups
 GROUPS = make_groups()
-out = {'說明': '關卡與題組（docs/名詞定義.md）。每個 round 是一個關卡（10 題，type：choice＝所有人答、open＝搶答、mixed＝系列關卡依題目）；slot 決定能排在題組的哪一段；groups 是預先排好的題組（一場活動＝10 關，開場選一個）；program 是題組的固定排法（沒有 groups 時當自動排的備援），相鄰兩關 topic、type 不同。同一張圖、同一首歌在所有關卡之間只出現一次。由 tools/make_rounds.py 產生，命題員維護，tools/build.py 檢查。',
-       'program': {'slots': ['demo', 'warmup', 'main', 'main', 'main', 'main', 'main', 'main', 'music', 'music'], 'adjacentDiff': ['topic', 'type']},
+out = {'說明': '關卡與題組（docs/名詞定義.md）。每個 round 是一個關卡（10 題，type：choice＝所有人答、open＝搶答、mixed＝系列關卡依題目）；slot 決定能排在題組的哪一段；groups 是預先排好的題組（一場活動＝示範關＋10 個正式關卡，開場選一個）；program 是題組的固定排法（沒有 groups 時當自動排的備援），相鄰兩關 topic、type 不同。同一張圖、同一首歌在所有關卡之間只出現一次。由 tools/make_rounds.py 產生，命題員維護，tools/build.py 檢查。',
+       'program': {'slots': ['demo', 'warmup', 'main', 'main', 'main', 'main', 'main', 'main', 'main', 'music', 'music'], 'adjacentDiff': ['topic', 'type']},
        'groups': GROUPS, 'demo': DEMO, 'rounds': R}
 json.dump(out, open(sys.argv[2], 'w'), ensure_ascii=False, indent=1)
 for r in R: print(r['slot'], r['type'], r['key'], r['name'], len(r['ids']))
