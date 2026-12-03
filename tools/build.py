@@ -770,9 +770,21 @@ def check_rounds(banks):
             if bad:
                 warnings.append(f'{where}：關卡是{"選擇" if rt == "choice" else "問答"}，但 {"、".join(bad[:5])} 的作答方式不同')
         if r.get('series'):
+            song = r.get('song')
+            if song is not None:
+                sa = song.get('audio') if isinstance(song, dict) else None
+                if not sa:
+                    errors.append(f'{where}：song 要有 audio（主題曲檔案）')
+                elif not os.path.isfile(sa):
+                    errors.append(f'{where}：找不到主題曲 {sa}')
             if len(ids) != 10:
                 errors.append(f'{where}：系列關卡要剛好 10 題（目前 {len(ids)} 題）')
             qmap1 = {q['id']: q for v in banks.values() for q in v}
+            if ids:
+                ov1 = (r.get('override') or {}).get(ids[0])
+                t1 = (ov1.get('type') if isinstance(ov1, dict) else None) or qmap1.get(ids[0], {}).get('type')
+                if t1 != 'open':
+                    errors.append(f'{where}：系列第 1 題（{ids[0]}）作答方式只能是問答（open），目前是 {t1}')
             for oid, ov in (r.get('override') or {}).items():
                 if oid not in ids:
                     errors.append(f'{where}：override 的 {oid} 不在這一關的題目裡')
@@ -784,6 +796,11 @@ def check_rounds(banks):
                     errors.append(f'{where}：override 的 {oid} type 只能是 choice、open、fill')
                 if 'level' in ov and ov['level'] not in (1, 2, 3):
                     errors.append(f'{where}：override 的 {oid} level 只能是 1～3')
+                if 'link' in ov:
+                    pos = ids.index(oid) + 1
+                    lk = ov['link']
+                    if not (isinstance(lk, int) and not isinstance(lk, bool) and 1 <= lk < pos):
+                        errors.append(f'{where}：override 的 {oid} link 要是 1～{max(pos - 1, 1)} 的整數（接前面第幾題，第 1 題不能寫）')
                 orig = qmap1.get(oid, {})
                 if (ov.get('type') or orig.get('type')) == 'choice':
                     wr = ov['wrong'] if 'wrong' in ov else orig.get('wrong', [])
