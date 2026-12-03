@@ -2,8 +2,8 @@
  "key": "OP",
  "name": "系列關卡：航海王",
  "song": {
-  "audio": "",
-  "caption": "Brand New World"
+  "audio": "assets/audio/series/OP_brand_new_world.mp3",
+  "caption": "〈Brand New World〉"
  },
  "items": [
   {

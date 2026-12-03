@@ -4,8 +4,8 @@
  "series": true,
  "type": "mixed",
  "song": {
-  "audio": "",
-  "caption": "Brand New World"
+  "audio": "assets/audio/series/OP_brand_new_world.mp3",
+  "caption": "〈Brand New World〉"
  },
  "ids": [
   "SR-OP-01",
