@@ -1,10 +1,15 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.12.03-350c8e';
+const VERSION = '2026.12.03-54c144';
 const ASSETS = [
   "./",
   "js/version.js",
+  "assets/audio/anime/op_aot_guren.mp3",
+  "assets/audio/anime/op_fma_again.mp3",
+  "assets/audio/anime/op_major_kokoroe.mp3",
+  "assets/audio/anime/op_mashle_bbbb.mp3",
+  "assets/audio/anime/op_oshinoko_idol.mp3",
   "assets/audio/ksong/s01-1.mp3",
   "assets/audio/ksong/s01-2.mp3",
   "assets/audio/ksong/s01-3.mp3",
@@ -215,6 +220,7 @@ const ASSETS = [
   "assets/audio/ksong/s76-1.mp3",
   "assets/audio/ksong/s76-2.mp3",
   "assets/audio/ksong/s76-3.mp3",
+  "assets/audio/series/OP_brand_new_world.mp3",
   "assets/audio/series/S01_heros_come_back.mp3",
   "assets/audio/series/S02_share_the_world.mp3",
   "assets/audio/series/S03_boys_and_girls.mp3",

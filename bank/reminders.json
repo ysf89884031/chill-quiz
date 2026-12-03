@@ -22,7 +22,7 @@
     },
     {
       "id": "anime-op8",
-      "text": "缺素材：8 首動漫片頭曲音檔（大聯盟〈心繪〉原唱、進擊的巨人〈紅蓮の弓矢〉、鋼之鍊金術師〈again〉〈メリッサ〉、轉生史萊姆〈Nameless Story〉〈Storyteller〉、我推的孩子〈IDOL〉、肌肉魔法使第 2 季〈Bling-Bang-Bang-Born〉），老大上傳到 inbox，素材控剪 10～15 秒後交命題員匯入",
+      "text": "缺素材：聽片頭曲猜作品還差 3 首（鋼之鍊金術師〈メリッサ〉、轉生史萊姆〈Nameless Story〉〈Storyteller〉），老大上傳到 inbox，素材控剪 15 秒後交命題員；2026-12-03 已到 5 首：心繪、紅蓮の弓矢、again、IDOL、Bling-Bang-Bang-Born（assets/audio/anime/op_*.mp3）",
       "date": "2026-12-02"
     },
     {
@@ -59,11 +59,6 @@
       "id": "guess-anime",
       "text": "缺素材：動畫片頭大考驗關卡 10 部作品（docs/動畫片頭大考驗.md 第 6 節）各需 1 段題目素材＋1 段 OP 片段 10～15 秒；老大提供影片／音檔，素材控剪好後命題員出題匯入",
       "date": "2026-12-02"
-    },
-    {
-      "id": "series-op-bnw",
-      "text": "缺素材（整組缺主題曲，系列關卡先停用）：航海王 OP6〈Brand New World〉（D-51）整首或完整片頭版音檔，老大上傳到 inbox，素材控去靜音、統一音量後放 assets/audio/series/",
-      "date": "2026-12-03"
     },
     {
       "id": "series-op-silhouette",
