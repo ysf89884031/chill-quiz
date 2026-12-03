@@ -179,7 +179,7 @@
 
   /* ---------- 系列專題：背景音樂（系列關卡的 song，或素材題組第 1 題 material 有 bgm: true） ----------
      依第 1 題分三種（2026-12-03 老大）：
-     ① 第 1 題沒有自己的聲音／影片（主題曲就是題目）：第 1 題正常音量從頭播 → 公布後平滑轉小聲，換題不中斷、不重播
+     ① 第 1 題沒有自己的聲音／影片（主題曲就是題目）：第 1 題（含公布）正常音量從頭播 → 第 2 題開始才平滑轉小聲，換題不中斷、不重播（2026-12-03 老大）
      ② 第 1 題是有聲音的影片、③ 第 1 題是一段聲音（不是主題曲）：第 1 題（含公布）不播背景音樂，第 2 題起才從頭小聲循環播放
      第 2 題以後預設小聲；題目自己的聲音／有聲影片、公布時的揭曉影片（reveal）播放時先淡出暫停，結束後接回小聲（靜音影片不讓位）。
      每題可用 override.music {"q": 題目畫面, "a": 公布後} 指定 "play"（正常）｜"low"（小聲）｜"mute"（靜音）；有寫的那一面照寫的播、不自動讓位。
@@ -202,7 +202,7 @@
     const ov = q && q.music && typeof q.music === 'object' ? q.music[revealed ? 'a' : 'q'] : null;
     let level, duck = true;
     if (MUSIC_LV.includes(ov)) { level = ov; duck = false; }   // 編輯頁指定：照寫的播
-    else if (first) level = bgmLate(sb) ? 'none' : revealed ? 'low' : 'play';
+    else if (first) level = bgmLate(sb) ? 'none' : 'play';   // ① 公布後也保持正常音量
     else level = 'low';
     return Object.assign(base, { level, duck, secret: first && !revealed, loop: !!sb.mat.loop });
   }
