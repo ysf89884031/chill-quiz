@@ -16,17 +16,17 @@
   const esc = Q.esc;
   const MAX = 10;
   const braces = (q) => [...String(Q.blk(q.question).text || '').matchAll(/\{([^}]*)\}/g)].map((m) => m[1]);
-  const candidates = (q) => { const c = q.segments.map((s, i) => (s.t.length >= 2 ? i : -1)).filter((i) => i >= 0); return c.length ? c : q.segments.map((_, i) => i); };
+  const candidates = (q) => { const c = q.segments.map((s, i) => (Q.units(s.t).length >= 2 ? i : -1)).filter((i) => i >= 0); return c.length ? c : q.segments.map((_, i) => i); };
   const pickOf = (q, ctx) => {
     const o = ctx.opts;
     if (o && q.segments[o.blank]) return o;
-    const i = candidates(q).slice(-1)[0], len = q.segments[i].t.length;
+    const i = candidates(q).slice(-1)[0], len = Q.units(q.segments[i].t).length;
     return { blank: i, start: Math.max(0, len - MAX), len: Math.min(len, MAX) };
   };
-  const chars = (text, cls, base) => [...text].map((c, i) => `<span class="ch" data-i="${i}" style="--d:${base + i * 60}ms">${esc(c)}</span>`).join('');
+  const chars = (text, cls, base) => Q.units(text).map((c, i) => `<span class="ch" data-i="${i}" style="--d:${base + i * 60}ms">${esc(c)}</span>`).join('');
   // 有圖片的猜台詞：空格下方標字數（「2 字」，公布後隱藏）
   let withCount = false;
-  const blank = (text, k) => `<span class="blank" data-b="${k}" style="--n:${[...text].length}">${chars(text, '', k * 250)}${withCount ? `<i class="bn">${Q.quoteLen ? Q.quoteLen(text) : [...text].length} 字</i>` : ''}</span>`;
+  const blank = (text, k) => `<span class="blank" data-b="${k}" style="--n:${Q.units(text).length}">${chars(text, '', k * 250)}${withCount ? `<i class="bn">${Q.quoteLen ? Q.quoteLen(text) : Q.units(text).length} 字</i>` : ''}</span>`;
   // 有圖片：第 0 步只有圖片，第 1 步才出現字框，之後的步驟往後挪一步
   const lead = (q) => (q.image ? 1 : 0);
 
@@ -73,7 +73,7 @@
       const p = pickOf(q, ctx);
       return lineUnits(q.segments.flatMap((s, i) => {
         if (i !== p.blank) return [{ t: s.t + s.p }];
-        const a = [...s.t];
+        const a = Q.units(s.t);
         return [{ t: a.slice(0, p.start).join('') }, { b: blank(a.slice(p.start, p.start + p.len).join(''), 0) }, { t: a.slice(p.start + p.len).join('') + s.p }];
       }));
     }
@@ -86,7 +86,7 @@
     }));
   }
   const answerText = (q, ctx) => {
-    if (q.mode === 'pick') { const p = pickOf(q, ctx); return [...q.segments[p.blank].t].slice(p.start, p.start + p.len).join(''); }
+    if (q.mode === 'pick') { const p = pickOf(q, ctx); return Q.units(q.segments[p.blank].t).slice(p.start, p.start + p.len).join(''); }
     if (q.mode === 'all') return q.quote;
     return braces(q).join('／');
   };
@@ -116,7 +116,7 @@
       // 圖片的展示方式（mask 只蓋字幕／mosaic 畫面馬賽克／pan 畫面滑動），從 effects 隨機挑
       const fx = Array.isArray(q.effects) && q.effects.length ? { effect: q.effects[Math.floor(rng() * q.effects.length)] } : {};
       if (q.mode !== 'pick') return Object.keys(fx).length ? fx : null;
-      const c = candidates(q), i = c[Math.floor(rng() * c.length)], len = q.segments[i].t.length;
+      const c = candidates(q), i = c[Math.floor(rng() * c.length)], len = Q.units(q.segments[i].t).length;
       const l = Math.min(len, MAX);
       return Object.assign({ blank: i, start: Math.floor(rng() * (len - l + 1)), len: l }, fx);
     },

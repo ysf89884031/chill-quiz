@@ -45,7 +45,9 @@
     return segs;
   };
   const PUNCT = /[，。！？、；：…—\s,.!?「」『』（）()]/g;
-  Q.quoteLen = (t) => String(t || '').replace(PUNCT, '').length;
+  // 字的單位：連續的英文字母／數字算 1 個單位（Armani＝1 字），中文每字 1 個
+  Q.units = (t) => String(t || '').match(/[A-Za-z0-9]+|[\s\S]/gu) || [];
+  Q.quoteLen = (t) => Q.units(String(t || '').replace(PUNCT, '')).length;
   Q.isBox = (b) => Array.isArray(b) && b.length === 4 && b.every((v) => typeof v === 'number' && v >= 0 && v <= 100) && b[2] > 0 && b[3] > 0;
   Q.expandElement = (el) => {
     const out = [], regions = el.regions || [];
