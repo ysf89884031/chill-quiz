@@ -780,6 +780,15 @@ def check_rounds(banks):
                 if not isinstance(ov, dict):
                     errors.append(f'{where}：override 的 {oid} 格式要是物件')
                     continue
+                if 'type' in ov and ov['type'] not in ('choice', 'open', 'fill'):
+                    errors.append(f'{where}：override 的 {oid} type 只能是 choice、open、fill')
+                if 'level' in ov and ov['level'] not in (1, 2, 3):
+                    errors.append(f'{where}：override 的 {oid} level 只能是 1～3')
+                orig = qmap1.get(oid, {})
+                if (ov.get('type') or orig.get('type')) == 'choice':
+                    wr = ov['wrong'] if 'wrong' in ov else orig.get('wrong', [])
+                    if not isinstance(wr, list) or len(wr) < 3:
+                        errors.append(f'{where}：{oid} 在系列中是選擇題，錯誤選項（override.wrong 或原題 wrong）至少要 3 個')
                 base = (ov.get('base') or {}).get('answer')
                 if base is None:
                     warnings.append(f'{where}：override 的 {oid} 沒有記 base.answer（原題更新時無法提醒）')
