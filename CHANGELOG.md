@@ -1,5 +1,9 @@
 # 修改紀錄
 
+## 2026-12-03 素材：柯南劇場版主題曲片段、《黑鐵的魚影》預告
+- assets/audio/anime/movie_conan27_soushisouai.mp3：劇場版《名偵探柯南：100萬美元的五稜星》主題曲 aiko〈相思相愛〉，取自預告 81.5～94.0 秒（片尾夜景段，畫面沒有字幕台詞；檔案前後各留 1 秒，共 14.5 秒），給「聽歌猜主題」用。
+- assets/video/series/CONAN_kurogane_trailer.mp4：劇場版《黑鐵的魚影》預告 64.7 秒，系列關卡開頭影片；遮罩紀錄在 inbox/產出/2026-12-03_偏執素材控_柯南魚影預告/。
+
 ## 2026-12-03　動漫影視：聽片頭曲猜作品 5 題
 - 新增 anime-282、anime-283、anime-284、anime-285、anime-286（棒球大聯盟〈心繪〉、進擊的巨人〈紅蓮の弓矢〉、鋼之鍊金術師〈again〉、我推的孩子〈IDOL〉、肌肉魔法使〈Bling-Bang-Bang-Born〉），音檔由素材控入庫（各 15 秒）。〈Melissa〉〈Nameless Story〉〈Storyteller〉仍缺音檔。
 
