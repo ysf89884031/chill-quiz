@@ -1,0 +1,23 @@
+{
+  "key": "NA",
+  "name": "系列關卡：火影忍者疾風傳",
+  "series": true,
+  "type": "mixed",
+  "song": {
+    "audio": "",
+    "caption": "Silhouette"
+  },
+  "ids": [
+    "SR-NA-01",
+    "SR-NA-02",
+    "SR-NA-03",
+    "SR-NA-04",
+    "SR-NA-05",
+    "SR-NA-06",
+    "SR-NA-07",
+    "SR-NA-08",
+    "SR-NA-09",
+    "SR-NA-10"
+  ],
+  "override": {}
+}
