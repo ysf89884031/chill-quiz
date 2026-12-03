@@ -791,6 +791,11 @@ def check_rounds(banks):
                     errors.append(f'{where}：override 的 {oid} type 只能是 choice、open、fill')
                 if 'level' in ov and ov['level'] not in (1, 2, 3):
                     errors.append(f'{where}：override 的 {oid} level 只能是 1～3')
+                if 'link' in ov:
+                    pos = ids.index(oid) + 1
+                    lk = ov['link']
+                    if not (isinstance(lk, int) and not isinstance(lk, bool) and 1 <= lk < pos):
+                        errors.append(f'{where}：override 的 {oid} link 要是 1～{max(pos - 1, 1)} 的整數（接前面第幾題，第 1 題不能寫）')
                 orig = qmap1.get(oid, {})
                 if (ov.get('type') or orig.get('type')) == 'choice':
                     wr = ov['wrong'] if 'wrong' in ov else orig.get('wrong', [])
