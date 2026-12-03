@@ -770,6 +770,13 @@ def check_rounds(banks):
             if bad:
                 warnings.append(f'{where}：關卡是{"選擇" if rt == "choice" else "問答"}，但 {"、".join(bad[:5])} 的作答方式不同')
         if r.get('series'):
+            song = r.get('song')
+            if song is not None:
+                sa = song.get('audio') if isinstance(song, dict) else None
+                if not sa:
+                    errors.append(f'{where}：song 要有 audio（主題曲檔案）')
+                elif not os.path.isfile(sa):
+                    errors.append(f'{where}：找不到主題曲 {sa}')
             if len(ids) != 10:
                 errors.append(f'{where}：系列關卡要剛好 10 題（目前 {len(ids)} 題）')
             qmap1 = {q['id']: q for v in banks.values() for q in v}
