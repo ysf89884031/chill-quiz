@@ -673,6 +673,7 @@
     RENDER[screen]();
     bgmSync();
     renderExit(); renderScorebar(); renderHints(); persist(); broadcast();
+    if (updInit) { renderUpd(); pollUpd(); }   // 新版本下載小標籤（定義在「控制方式小標籤」後面）
   }
 
   const RENDER = {
@@ -1766,6 +1767,34 @@
     if (!first) broadcast();
   }
   setInterval(renderCtl, 2000);
+  /* ---------- 新版本下載進度小標籤（投影右上角，2026-12-03 老大）----------
+     只在連線程式提供網頁時（Q.relay）、而且只在開始畫面與選題組畫面顯示；題目、說明、結算一律不顯示。
+     畫面顯示時每 3 秒問一次連線程式 GET /api/update；舊版連線程式沒有這個網址就什麼都不顯示。 */
+  Q.updateText = (u) => {
+    if (!u) return '';
+    if (u.state === 'downloading') return `⬇ 新版本下載中 ${u.done}／${u.total}`;
+    if (u.state === 'ready') return '✓ 新版本已下載好，重開連線程式就會換上';
+    return '';
+  };
+  const updEl = document.createElement('div');
+  updEl.className = 'upd-badge'; updEl.setAttribute('aria-hidden', 'true'); updEl.hidden = true;
+  stage.appendChild(updEl);
+  let updInfo = null, updOff = !!(PREVIEW || GALLERY), updBusy = false;
+  function renderUpd() {
+    const t = !updOff && (G.screen === 'title' || G.screen === 'pick') ? Q.updateText(updInfo) : '';
+    updEl.hidden = !t;
+    if (t && updEl.textContent !== t) { updEl.textContent = t; updEl.dataset.state = updInfo.state; }
+  }
+  function pollUpd() {
+    if (updOff || updBusy || !Q.relay || !(G.screen === 'title' || G.screen === 'pick')) return renderUpd();
+    updBusy = true;
+    fetch('api/update', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((u) => {
+      if (!u || !u.state) { updOff = true; updInfo = null; } else updInfo = u;
+    }).catch(() => {}).then(() => { updBusy = false; renderUpd(); });
+  }
+  var updInit = true;   // 用 var：show() 在這之前呼叫時是 undefined，不會碰到還沒建立的標籤
+  setInterval(pollUpd, 3000);
+  pollUpd();
   /* ---------- 手機主持人（電腦執行連線程式時） ---------- */
   let phoneIdx = 0;
   function openPhone() {

@@ -42,6 +42,8 @@ input { font: inherit; }
 .tools button.on { background: color-mix(in srgb, var(--ok) 22%, transparent); border-color: var(--ok); color: var(--ok); }
 #btn-black.on { background: #000; border-color: var(--bad); color: var(--bad); }
 .tools .disp { grid-column: 1 / -1; }
+.tools .upd-line { grid-column: 1 / -1; margin: 0; padding: 2px 4px; font-size: 14px; color: var(--muted); text-align: center; }   /* 網頁新版本下載狀態（js/presenter.js pollUpd） */
+.tools .upd-line[data-state="ready"] { color: var(--ok); }
 .disp { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 14px; }
 .disp summary { font-weight: 900; cursor: pointer; min-height: 36px; line-height: 36px; }
 .disp[open] { display: grid; gap: 10px; }

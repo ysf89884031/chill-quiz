@@ -26,6 +26,7 @@ import time
 import urllib.parse
 import urllib.request
 import webbrowser
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 SITE_URL = 'https://ysf89884031.github.io/chill-quiz/'
@@ -107,22 +108,120 @@ def check_remote():
     return ver, sw, assets
 
 
-def fetch_assets(dest, ver, sw, assets, quiet):
+# ---- 只下載有變的檔案 ----
+# GitHub Pages 的 ETag 是「這次發布的時間＋檔案大小」，每次發布全部檔案都會變，不能拿來判斷內容有沒有改。
+# 改用 GitHub 儲存庫的檔案清單（git/trees API，一次取得所有檔案的 git 內容雜湊），
+# 和電腦裡現有網頁的檔案算出來的雜湊比對：一樣就直接從電腦裡複製，不一樣才下載。
+# 安全檢查：清單裡 sw.js 的雜湊必須和剛下載的 sw.js 完全相同（代表清單和網站是同一版）；
+# 不同（剛推送、網站還在發布）或查不到清單（沒網路、被限制次數、測試用 --source）時，就全部重新下載（原本的做法）。
+DL_WORKERS = 6
+
+
+def git_blob_sha(data):
+    return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
+
+
+def repo_tree_url():
+    m = re.match(r'https://([^./]+)\.github\.io/([^/]+)/?$', SOURCE['url'])
+    return 'https://api.github.com/repos/%s/%s/git/trees/main?recursive=1' % m.groups() if m else None
+
+
+def remote_hashes(sw):
+    """回傳 {檔案路徑: git 雜湊}；清單和網站不是同一版或查不到時回傳 None"""
+    url = repo_tree_url()
+    if not url:
+        return None
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'CHILL-quiz-server', 'Accept': 'application/vnd.github+json'})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            tree = json.loads(r.read().decode('utf-8'))
+        hashes = {t['path']: t['sha'] for t in tree.get('tree', []) if t.get('type') == 'blob'}
+    except Exception:
+        return None
+    if tree.get('truncated') or hashes.get('sw.js') != git_blob_sha(sw.encode('utf-8')):
+        return None
+    return hashes
+
+
+def reusable(site, assets, hashes):
+    """電腦裡現有網頁中，內容和新版本完全相同的檔案"""
+    same = set()
+    if not hashes or not site or not os.path.isdir(site):
+        return same
+    for a in assets:
+        p = os.path.join(site, *a.split('/'))
+        if a in hashes and os.path.isfile(p):
+            try:
+                with open(p, 'rb') as f:
+                    if git_blob_sha(f.read()) == hashes[a]:
+                        same.add(a)
+            except OSError:
+                pass
+    return same
+
+
+# ---- 更新狀態（給投影畫面標題頁、選擇題組頁與手機 ⚙ 設定選單顯示，GET /api/update）----
+# state：idle 還沒開始｜checking 檢查中｜downloading 下載中（done／total）｜ready 新版本已下載好（下次啟動套用）
+#        uptodate 已是最新｜offline 連不到網路｜error 下載中斷｜off 不使用下載（從儲存庫或 --site 執行）
+UPDATE = {'state': 'idle', 'version': '', 'done': 0, 'total': 0, 'copied': 0}
+UPDATE_LOCK = threading.Lock()
+
+
+def set_update(**kw):
+    with UPDATE_LOCK:
+        UPDATE.update(kw)
+
+
+def update_info():
+    with UPDATE_LOCK:
+        return dict(UPDATE, current=VERSION['site'])
+
+
+def fetch_assets(dest, ver, sw, assets, quiet, base=None):
+    """下載到 dest.part，全部成功才換成 dest（中途失敗就整個丟掉，不會留下半套網頁）。
+    base：電腦裡現有的網頁，內容沒變的檔案直接從這裡複製。同時下載 DL_WORKERS 個檔案。"""
     tmp = dest + '.part'
     shutil.rmtree(tmp, ignore_errors=True)
+    same = reusable(base, assets, remote_hashes(sw)) if base else set()
+    todo = [a for a in assets if a not in same]
+    set_update(state='downloading', version=ver, done=0, total=len(todo), copied=len(same))
+    if not quiet and same:
+        say('  %d 個檔案沒有變，直接沿用；要下載 %d 個' % (len(same), len(todo)))
+    target = lambda a: os.path.join(tmp, *a.split('/'))
+    count = {'n': 0}
+    lock = threading.Lock()
+
+    def one(a):
+        data = fetch(SOURCE['url'] + urllib.parse.quote(a), timeout=60)
+        p = target(a)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'wb') as f:
+            f.write(data)
+        with lock:
+            count['n'] += 1
+            n = count['n']
+        set_update(done=n)
+        if not quiet and (n % 20 == 0 or n == len(todo)):
+            say('  %d / %d' % (n, len(todo)))
+
     try:
-        for i, a in enumerate(assets, 1):
-            p = os.path.join(tmp, *a.split('/'))
+        for a in same:
+            p = target(a)
             os.makedirs(os.path.dirname(p), exist_ok=True)
-            with open(p, 'wb') as f:
-                f.write(fetch(SOURCE['url'] + urllib.parse.quote(a), timeout=60))
-            if not quiet and (i % 10 == 0 or i == len(assets)):
-                say('  %d / %d' % (i, len(assets)))
-        with open(os.path.join(tmp, 'sw.js'), 'w', encoding='utf-8') as f:
+            shutil.copyfile(os.path.join(base, *a.split('/')), p)
+        with ThreadPoolExecutor(max_workers=DL_WORKERS) as pool:
+            futs = [pool.submit(one, a) for a in todo]
+            for fu in as_completed(futs):
+                err = fu.exception()
+                if err:
+                    for f2 in futs:
+                        f2.cancel()
+                    raise err
+        with open(os.path.join(tmp, 'sw.js'), 'w', encoding='utf-8', newline='') as f:
             f.write(sw)
     except Exception as e:
         shutil.rmtree(tmp, ignore_errors=True)
-        return str(e)
+        return str(e) or e.__class__.__name__
     shutil.rmtree(dest, ignore_errors=True)
     os.replace(tmp, dest)
     return ''
@@ -136,37 +235,48 @@ def first_download(site):
         say('✗ 第一次使用需要連上網路，才能下載網頁。請連網後重新執行。')
         return False
     ver, sw, assets = info
-    say('下載版本 %s（%d 個檔案）…' % (ver, len(assets)))
+    say('下載版本 %s（%d 個檔案，同時下載 %d 個）…' % (ver, len(assets), DL_WORKERS))
+    t0 = time.time()
     err = fetch_assets(site, ver, sw, assets, quiet=False)
     if err:
         say('✗ 下載中斷（%s），請確認網路後重新執行。' % err)
         return False
-    say('✓ 下載完成')
+    say('✓ 下載完成（%d 秒）' % round(time.time() - t0))
+    set_update(state='uptodate', version=ver)
     return True
 
 
 def background_update(site):
     """背景檢查更新：不影響現在的使用，下載好的新版本下次啟動才套用"""
+    set_update(state='checking')
     info = check_remote()
     if not info:
+        set_update(state='offline')
         say('（背景更新）目前連不到網路，這次使用電腦裡的版本。')
         return
     ver, sw, assets = info
     if ver == read_version(site):
+        set_update(state='uptodate', version=ver)
         say('（背景更新）已經是最新版本。')
         return
     nxt = site + '.next'
     if os.path.isfile(os.path.join(nxt, '.complete')) and read_version(nxt) == ver:
+        set_update(state='ready', version=ver)
         say('（背景更新）新版本 %s 已經下載好，下次啟動時套用。' % ver)
         return
     say('（背景更新）發現新版本 %s，背景下載中，不影響現在的使用…' % ver)
-    err = fetch_assets(nxt, ver, sw, assets, quiet=True)
+    t0 = time.time()
+    err = fetch_assets(nxt, ver, sw, assets, quiet=True, base=site)
     if err:
         shutil.rmtree(nxt, ignore_errors=True)
+        set_update(state='error')
         say('（背景更新）下載中斷，下次有網路時會再試一次。')
         return
     open(os.path.join(nxt, '.complete'), 'w').close()
-    say('（背景更新）✓ 新版本 %s 已下載完成，下次啟動連線程式時套用。' % ver)
+    set_update(state='ready', version=ver)
+    with UPDATE_LOCK:
+        got, kept = UPDATE['total'], UPDATE['copied']
+    say('（背景更新）✓ 新版本 %s 已下載完成（下載 %d 個、沿用 %d 個，%d 秒），下次啟動連線程式時套用。' % (ver, got, kept, round(time.time() - t0)))
 
 
 # ------------------------------------------------------------------ 題目評價紀錄
@@ -340,6 +450,14 @@ class Handler(SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if url.path == '/api/update':
+            body = json.dumps(update_info(), ensure_ascii=False).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if url.path == '/ws':
             if not self.is_local() and q.get('k', [''])[0] != KEY:
                 self.send_error(403, 'wrong key')
@@ -381,6 +499,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main():
     site = None
+    set_update(state='off')
     if '--site' in sys.argv:
         site = os.path.abspath(sys.argv[sys.argv.index('--site') + 1])
     elif find_repo_site() and '--online' not in sys.argv:
@@ -390,6 +509,7 @@ def main():
         if '--source' in sys.argv:                    # 測試用：改從其他網址下載
             SOURCE['url'] = sys.argv[sys.argv.index('--source') + 1]
         site = cache_dir()
+        set_update(state='idle')
         apply_pending(site)
         if not has_site(site):
             if not first_download(site):

@@ -389,6 +389,22 @@
     b.innerHTML = on ? '<i aria-hidden="true">✕</i><span>關閉</span>' : '<i aria-hidden="true">⚙</i><span>設定</span>';
   };
   $('#btn-more').addEventListener('click', () => setMore(!document.body.classList.contains('tools-open')));
+
+  /* ---------- ⚙ 設定選單最下面：網頁新版本的下載狀態（連線程式 GET /api/update；選單打開時每 3 秒更新；舊版連線程式沒有就不顯示） ---------- */
+  let updOff = false;   // 只在連線程式提供網頁時（QUIZ.relay，由 core.js 的 api/info 設定）才去問
+  const UPD_TEXT = { checking: '正在檢查網頁有沒有新版本…', uptodate: '✓ 網頁已是最新版本', offline: '目前連不到網路，使用電腦裡的版本', error: '新版本下載中斷，下次啟動連線程式會再試一次' };
+  const pollUpd = () => {
+    if (updOff || !Q.relay || !document.body.classList.contains('tools-open')) return;
+    fetch('api/update', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((u) => {
+      const el = $('#upd-line');
+      if (!u || !u.state) { updOff = true; el.hidden = true; return; }
+      const t = u.state === 'downloading' ? `⬇ 新版本下載中 ${u.done}／${u.total}`
+        : u.state === 'ready' ? '✓ 新版本已下載好，重開連線程式就會換上' : UPD_TEXT[u.state] || '';
+      el.textContent = t; el.hidden = !t; el.dataset.state = u.state;
+    }).catch(() => {});
+  };
+  setInterval(pollUpd, 3000);
+  $('#btn-more').addEventListener('click', () => setTimeout(pollUpd, 0));
   $('#scrim').addEventListener('click', () => setMore(false));
 
   /* ---------- 按下回饋：變色＋震動；長按（音樂卡＝停止） ---------- */
