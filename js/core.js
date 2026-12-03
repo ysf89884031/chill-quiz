@@ -168,23 +168,22 @@
      主題曲（背景音樂）寫在關卡的 song：{audio, caption, loop, bgm}；沒有 song 時用第 1 題的 material（舊寫法），都沒有就是沒有背景音樂（2026-12-03 老大）。
      舊的 set／setIndex 寫法照常可用；同時有兩種時以 rounds.json 的 ids 順序為準。 */
   Q.isSeries = (r) => !!(r && r.series === true);
-  /* 系列關卡的名稱保密（2026-12-03 老大）：第 1 題常是「聽主題曲猜作品」，第 1 題公布前作品名稱不能出現。
-     Q.roundTitle(r, {revealed})：畫面上要顯示關卡名稱一律用它。系列關卡沒公布時只留冒號（：或 :）前面的「系列關卡」；
-     revealed（第 1 題已公布或這關已玩完）由 app.js 依比賽狀態判斷。一般關卡照原名。 */
+  /* 系列關卡的名稱保密（2026-12-03 老大；題組 1 試玩後改成一律保密）：投影與手機上系列關卡的名稱永遠只顯示
+     冒號（：或 :）前面的「系列關卡」，第 1 題公布後、玩完也一樣。畫面上要顯示關卡名稱一律用 Q.roundTitle(r)。一般關卡照原名。 */
   Q.SERIES_TITLE = '系列關卡';
-  Q.roundTitle = (r, o) => {
+  Q.roundTitle = (r) => {
     if (!r) return '';
     const name = String(r.name || '');
-    if (!Q.isSeries(r) || (o && o.revealed)) return name;
+    if (!Q.isSeries(r)) return name;
     return name.split(/[：:]/)[0].trim() || Q.SERIES_TITLE;
   };
   /* 說明文字（題組 desc、關卡 desc）裡出現的系列關卡名稱也一起遮：完整名稱換成 Q.roundTitle 的結果，
-     剩下單獨出現的作品名（冒號後面、它的第一個詞、topic）換成「？？？」。revealed(r)：這個系列關卡能不能公開 */
-  Q.hideRoundNames = (text, rounds, revealed) => {
+     剩下單獨出現的作品名（冒號後面、它的第一個詞、topic）換成「？？？」 */
+  Q.hideRoundNames = (text, rounds) => {
     let s = String(text || '');
     (rounds || []).forEach((r) => {
-      if (!Q.isSeries(r) || (revealed && revealed(r))) return;
-      const name = String(r.name || ''), title = Q.roundTitle(r, { revealed: false });
+      if (!Q.isSeries(r)) return;
+      const name = String(r.name || ''), title = Q.roundTitle(r);
       if (name) s = s.split(name).join(title);
       const work = name.includes('：') || name.includes(':') ? name.replace(/^[^：:]*[：:]/, '').trim() : '';
       [work, work.split(/\s+/)[0], String(r.topic || '').trim()].filter((w) => w && w !== title).sort((a, b) => b.length - a.length).forEach((w) => { s = s.split(w).join('？？？'); });
@@ -383,7 +382,7 @@
   /* ---------- 預設設定 ---------- */
   Q.DEFAULTS = {
     countdown: { enabled: true, seconds: { 1: 15, 2: 20, 3: 25 }, autoReveal: false, lockReveal: false, tick: true },
-    reveal: { flow: 'direct' },                 // direct 直接公布｜stagger 選項逐一出現｜eliminate 先刪去錯誤選項
+    reveal: { flow: 'stagger' },                // direct 題目和選項一起出現｜stagger 先出題目、下一步全部選項一起出現（2026-12-03 老大）｜eliminate 先刪去錯誤選項
     scoring: { mode: 'level', fixed: 1, level: { 1: 1, 2: 2, 3: 3 }, penalty: false, penaltyPoints: 1 },
     set: { count: 10, optionCount: 4, mix: { 1: 50, 2: 30, 3: 20 }, excludeUsed: true, sortByLevel: true },
     sound: { enabled: true, volume: 0.7 },

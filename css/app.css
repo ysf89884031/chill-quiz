@@ -575,7 +575,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .nx-chips { display: flex; gap: 12px; flex-wrap: wrap; }
 .ea-nx .nx-how { font-size: 28px; color: var(--t-muted); line-height: 1.5; }
 .ea-nx .nx-go { margin-top: auto; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 900; padding: 18px; border-radius: 20px; background: var(--t-text); color: var(--t-bg1); }
-.ea-foot { text-align: left; font-size: 24px; }
+.ea-nx { font: inherit; color: var(--t-text); text-align: left; cursor: pointer; transition: transform .15s ease, box-shadow .2s ease; }
+.ea-nx:hover { transform: translateY(-3px); box-shadow: 0 0 110px -20px var(--c); }
+.ea-nx:hover .nx-go { background: var(--c); }
+.ea-foot { display: flex; gap: 14px; justify-content: flex-start; }
+.ea-foot .btn.small { font-size: 22px; padding: 6px 22px; }
 /* ☕ 休息卡 */
 .rest { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr auto; gap: 24px; padding-bottom: 10px; }
 .rest-top { display: flex; justify-content: space-between; align-items: center; }
@@ -587,7 +591,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rest-pv.is-final .rest-nm { text-shadow: none; }
 .rest-nm.l { font-size: 116px; } .rest-nm.xl { font-size: 88px; }
 .rest-how { display: flex; gap: 40px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
-.rest-how div { display: grid; gap: 6px; justify-items: center; font-size: 30px; font-weight: 700; padding: 18px 36px; border-radius: 22px; background: var(--t-card); border: 2px solid var(--t-line); }
+.rest-pv { font: inherit; color: var(--t-text); cursor: pointer; transition: transform .15s ease; }
+.rest-pv:hover { transform: translateY(-3px); }
+.rest-foot { display: flex; justify-content: center; }
+.rest-how > span { display: grid; gap: 6px; justify-items: center; font-size: 30px; font-weight: 700; padding: 18px 36px; border-radius: 22px; background: var(--t-card); border: 2px solid var(--t-line); }
 .rest-how i { font-style: normal; font-size: 56px; line-height: 1.1; }
 .rest-line { margin: 0; font-size: calc(30px * var(--fs)); color: var(--t-muted); text-align: center; }
 .rest-mini { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
@@ -988,3 +995,54 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- 題目評價：只在主持人畫面（手機）評，投影不顯示評價介面；這裡只有最終排名的下載鈕 ---------- */
 .ranking .fb-down { position: absolute; right: 40px; bottom: 24px; opacity: .55; }
 .ranking .fb-down:hover { opacity: 1; }
+
+/* ---------- 題組卡的 ▶ 開始、「要先玩示範關嗎？」、各類型關卡（快速玩）（2026-12-03 老大） ---------- */
+.grp-card .pk-play { font-family: inherit; font-size: 26px; padding-left: 5px; }
+.grp-card:hover .pk-play { transform: scale(1.12); }
+.pk-play { transition: transform .15s ease; }
+.quick-sec { display: grid; gap: 10px; }
+.quick-h { margin: 0; font-size: 30px; font-weight: 900; }
+.quick-h small { margin-left: 18px; font-size: 22px; font-weight: 500; color: var(--t-muted); }
+.quick-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.quick-card { display: flex; align-items: baseline; gap: 8px; padding: 6px 18px; border-radius: 16px; color: var(--t-text); text-align: left;
+  background: linear-gradient(160deg, var(--t-card), color-mix(in srgb, var(--c) 18%, transparent)); border: 2px solid color-mix(in srgb, var(--c) 55%, transparent); transition: transform .15s ease, border-color .15s ease; }
+.quick-card:hover { transform: translateY(-2px); border-color: var(--c); }
+.quick-card b { font-size: 24px; font-weight: 800; }
+.quick-card small { font-size: 18px; color: var(--t-muted); }
+.ov-box.demo-ask { width: 1000px; justify-items: center; text-align: center; padding: 44px 52px 32px; border-color: var(--c); }
+.demo-ask .da-k { margin: 0; font-size: 26px; font-weight: 700; color: var(--c); }
+.demo-ask h2 { margin: 0; font-size: 64px; font-weight: 900; }
+.demo-ask .da-sub { margin: 0; font-size: 26px; color: var(--t-muted); }
+.da-act { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; margin-top: 8px; }
+.da-btn { position: relative; display: grid; gap: 8px; justify-items: center; padding: 30px 20px; border-radius: 24px; border: 3px solid var(--t-line); background: var(--t-card); color: var(--t-text); transition: transform .15s ease, border-color .15s ease, background .15s ease; }
+.da-btn b { font-size: 40px; font-weight: 900; }
+.da-btn small { font-size: 22px; color: var(--t-muted); }
+.da-btn i { position: absolute; left: 16px; top: 12px; font-style: normal; font-family: var(--f-display); font-size: 22px; color: var(--t-muted); }
+.da-btn:hover, .da-btn:focus-visible, .da-btn:focus { outline: none; border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, var(--t-card)); transform: translateY(-2px); }
+.da-cancel { justify-self: center; }
+.quick-end { text-align: center; }
+.qe-act { display: flex; justify-content: center; gap: 28px; }
+.qe-btn { display: grid; gap: 8px; min-width: 460px; padding: 30px 40px; border-radius: 28px; border: 3px solid var(--t-line); background: var(--t-card); color: var(--t-text); transition: transform .15s ease, border-color .15s ease; }
+.qe-btn.main { border-color: var(--t-accent); }
+.qe-btn:hover { transform: translateY(-3px); border-color: var(--t-accent); }
+.qe-btn b { font-size: 44px; font-weight: 900; }
+.qe-btn small { font-size: 24px; color: var(--t-muted); }
+
+/* ---------- 歌詞填空：歌手〈歌名〉 ---------- */
+.j-song { margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 6px 26px; border-radius: 999px; font-size: calc(34px * var(--fs)); font-weight: 800; color: var(--t-text); background: var(--t-card); border: 2px solid var(--t-line); }
+.j-song span { color: var(--t-accent); }
+
+/* ---------- 系列關卡第 1 題的影片：題目時蓋住畫面（只聽聲音），公布答案才露出 ---------- */
+.v-cover { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; border-radius: inherit;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--t-accent) 22%, var(--t-bg1)), var(--t-bg1) 75%); transition: opacity .5s ease; }
+.v-cover i { font-style: normal; font-size: 150px; line-height: 1; animation: vcBob 1.6s ease-in-out infinite; }
+.v-cover b { font-size: 72px; font-weight: 900; color: var(--t-text); }
+.v-cover small { font-size: 32px; color: var(--t-muted); }
+.is-revealed .v-cover { opacity: 0; pointer-events: none; }
+@keyframes vcBob { 50% { transform: translateY(-10px) scale(1.04); } }
+
+/* ---------- 控制方式小標籤（投影左下角）：單螢幕｜雙螢幕｜手機控制 ---------- */
+.ctl-mode { position: absolute; left: 14px; bottom: 6px; z-index: 25; display: flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 99px; font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--t-muted); background: color-mix(in srgb, var(--t-bg1) 70%, transparent); opacity: .55; pointer-events: none; }
+.ctl-mode i { font-style: normal; font-size: 13px; }
+.ctl-mode[data-mode="phone"] { color: var(--t-ok); }
+.ctl-mode[data-mode="dual"] { color: var(--t-ice); }

@@ -245,6 +245,15 @@
       return `<span class="j-blank">${cs.map(box).join('')}</span><span class="j-cnt">（共 ${k} 個字）</span>`;
     }).replace(/\n/g, '<br>');
   }
+  /* 歌詞填空：題目畫面一開始就顯示「歌手〈歌名〉」（2026-12-03 老大）。
+     來源依序：題目的 song 欄位 → note 開頭的「歌手〈歌名〉」（K 歌之王題目都這樣寫，例如「光良〈童話〉副歌」）→ 答案是「歌手〈歌名〉」時 */
+  function songOf(q) {
+    if (q.song && typeof q.song === 'string') return q.song;
+    const m = /^\s*(.+?〈[^〉]+〉)/.exec(String(q.note || ''));
+    if (m) return m[1].trim();
+    const a = Q.blkText(q.answer || '');
+    return /〈[^〉]+〉/.test(a) ? a : '';
+  }
   function playJ(el, q, full) {
     const b = Q.blk(q.question), pause = +q.pause;
     if (!b.audio) return;
@@ -429,6 +438,7 @@
             <div class="g-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
             <p class="g-status">按下一步開始播放</p>
           </div>
+          ${songOf(q) ? `<p class="j-song"><span>♪</span>${esc(songOf(q))}</p>` : ''}
           <h2 class="q-text sm center">${esc(b.text || '')}</h2>
           <div class="j-lyrics${[...(q.lyrics || '')].length > 56 ? ' xlong' : [...(q.lyrics || '')].length > 36 ? ' long' : ''}"><p>${lyricsHTML(q.lyrics)}</p>${q.note ? `<span class="j-note">${esc(q.note)}</span>` : ''}</div>`;
         Q.watchFit(el, () => Q.fitBodyNote(el, el.querySelector('.j-note')));

@@ -68,7 +68,7 @@
     },
     plan(q, ctx) {
       const n = optsOf(q, ctx).length;
-      if (ctx.flow === 'stagger') return { ready: n, reveal: n + 1 };
+      if (ctx.flow === 'stagger') return { ready: 1, reveal: 2 };   // 先出題目 → 下一步全部選項一起出現 → 公布（2026-12-03 老大）
       if (ctx.flow === 'eliminate') return { ready: 0, reveal: Math.max(1, n - 1) };
       return { ready: 0, reveal: 1 };
     },
@@ -109,7 +109,7 @@
     step(el, q, ctx, n, prev) {
       const p = this.plan(q, ctx), opts = optsOf(q, ctx);
       const revealed = n >= p.reveal;
-      let shown = ctx.flow === 'stagger' ? Math.min(n, opts.length) : opts.length;
+      let shown = ctx.flow === 'stagger' ? (n >= 1 ? opts.length : 0) : opts.length;
       if (revealed) shown = opts.length;
       const elim = ctx.flow === 'eliminate' ? elimOrder(q, ctx).slice(0, revealed ? 99 : n).map(String) : [];
       [...el.querySelectorAll('.opt')].forEach((o, k) => {
@@ -127,7 +127,7 @@
       else if (prev != null && prev < p.reveal) Q.rvPlay(el, q, 1000);   // 先亮正確選項，約 1 秒後放大播放揭曉影片
       if (n === prev) return null;
       if (revealed && (prev == null || prev < p.reveal)) return 'reveal';
-      if (ctx.flow === 'stagger' && n > (prev || 0) && n <= opts.length) return ['option', n - 1];
+      if (ctx.flow === 'stagger' && n === 1 && (prev || 0) < 1) return ['option', 0];
       if (ctx.flow === 'eliminate' && n > (prev || 0)) return 'eliminate';
       return null;
     },
@@ -136,7 +136,7 @@
     describe(q, ctx, n) {
       const p = this.plan(q, ctx), len = optsOf(q, ctx).length;
       if (n >= p.reveal) return '已公布答案';
-      if (ctx.flow === 'stagger') return n === 0 ? '只顯示題目，下一步出現選項 A' : n < len ? `已出現 ${n} 個選項，下一步出現選項 ${L[n]}` : '選項已全部出現，下一步公布答案';
+      if (ctx.flow === 'stagger') return n === 0 ? `只顯示題目，下一步出現全部 ${len} 個選項` : '選項已全部出現，下一步公布答案';
       if (ctx.flow === 'eliminate') { const left = len - n; return left > 2 ? `剩 ${left} 個選項，下一步刪去一個錯誤選項` : '剩 2 個選項，下一步公布答案'; }
       return '題目與選項已顯示，下一步公布答案';
     },
