@@ -3,7 +3,7 @@
  "name": "系列關卡：鋼之鍊金術師",
  "song": {
   "audio": "",
-  "caption": "〈again〉"
+  "caption": "我是世界…我是宇宙…我是全部…我是一…"
  },
  "items": [
   {
@@ -21,34 +21,88 @@
     "Fullmetal Alchemist"
    ],
    "st": {
-    "question": "前奏一下，猜是哪部作品？",
+    "question": "聽這段台詞，猜是哪部作品？",
     "wrong": [],
-    "note": "這是 2009 年版《鋼之鍊金術師 FULLMETAL ALCHEMIST》第 1 首片頭曲〈again〉，用在第 1～14 集。當年拿下 Oricon 週榜冠軍，台灣日韓榜也衝到第 2 名。",
-    "tip": "想想在哪部作品裡聽過這段旋律"
+    "note": "《鋼之鍊金術師》！這是「真理」的自我介紹，祂自稱世界、宇宙、神、全部、一，也是你。",
+    "tip": "想想在哪部作品聽過這段話"
    },
    "fun": {
-    "question": "前奏一下，猜是哪部作品？",
+    "question": "聽這段台詞，猜是哪部作品？",
     "wrong": [],
-    "note": "《鋼之鍊金術師》！YUI 一開口，兄弟的旅程就出發了。",
-    "tip": "想想在哪部作品裡聽過這段旋律"
+    "note": "《鋼之鍊金術師》！自我介紹這麼長還這麼玄，只有真理說得出口。",
+    "tip": "想想在哪部作品聽過這段話"
    },
    "src": [
     {
-     "name": "英文維基〈Again (Yui song)〉",
-     "url": "https://en.wikipedia.org/wiki/Again_(Yui_song)",
-     "sum": "BROTHERHOOD 第一首片頭曲，Oricon 週榜第 1、台灣 G-Music 日韓榜第 2。"
+     "name": "Fullmetal Alchemist Wiki〈The Truth〉",
+     "url": "https://fma.fandom.com/wiki/The_Truth",
+     "sum": "真理別名 God、The World、The Universe、All、One、「You」；向人自我介紹為人類用很多名字稱呼的存在（神、世界、宇宙），在有人人體鍊成時出現。"
     },
     {
-     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
-     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
-     "sum": "第 1～14 集片頭曲為 YUI〈again〉。"
+     "name": "Fullmetal Alchemist Wiki〈Episode 2 (2009 Anime)〉",
+     "url": "https://fma.fandom.com/wiki/Episode_2_(2009_Anime)",
+     "sum": "2009 年版第 2 集，愛德在白色空間遇到自稱「真理」「神」「全部」「一」、也是愛德自己的白色人影。"
     }
    ],
-   "fix": "",
+   "fix": "依新模板調整：老大決定開頭素材從〈again〉改成真理的台詞（素材已提供、檔名與集數待素材控回報），題幹改「聽這段台詞」，解析不提人體鍊成（避免洩漏第 2 題）",
    "decide": ""
   },
   {
    "order": 2,
+   "id": "SR-FMA-06",
+   "from": "",
+   "type": "choice",
+   "level": 1,
+   "answer": "想鍊成死去的媽媽時",
+   "accept": [
+    "人體鍊成媽媽時",
+    "人體鍊成時",
+    "想讓媽媽復活時",
+    "復活媽媽時"
+   ],
+   "st": {
+    "question": "《鋼之鍊金術師》愛德第一次見到真理，是在做什麼時？",
+    "wrong": [
+     "參加國家鍊金術師考試時",
+     "揭穿冒牌教主時",
+     "發現塔克的合成獸時",
+     "被斯卡打斷手臂時",
+     "闖進第五研究所時",
+     "被師父丟到無人島時"
+    ],
+    "note": "兄弟偷偷人體鍊成、想讓病逝的媽媽復活，愛德因此被拉到真理面前。這段回憶在 2009 年版第 2 集，也是兄弟踏上旅程的起點。",
+    "tip": "兄弟小時候犯下的禁忌"
+   },
+   "fun": {
+    "question": "《鋼之鍊金術師》愛德第一次撞見真理，是在幹嘛時？",
+    "wrong": [
+     "參加國家鍊金術師考試時",
+     "揭穿冒牌教主時",
+     "發現塔克的合成獸時",
+     "被斯卡打斷手臂時",
+     "闖進第五研究所時",
+     "參加中忍考試時"
+    ],
+    "note": "想把媽媽鍊回來的那一晚！禁忌一碰，真理馬上登門收費。",
+    "tip": "小時候闖的大禍"
+   },
+   "src": [
+    {
+     "name": "Fullmetal Alchemist Wiki〈Episode 2 (2009 Anime)〉",
+     "url": "https://fma.fandom.com/wiki/Episode_2_(2009_Anime)",
+     "sum": "第 2 集回憶：媽媽病逝後兄弟人體鍊成想讓她復活，失敗反彈，愛德被帶到白色空間遇見自稱真理的人影，失去左腳。"
+    },
+    {
+     "name": "Fullmetal Alchemist Wiki〈The Truth〉",
+     "url": "https://fma.fandom.com/wiki/The_Truth",
+     "sum": "愛德為了讓媽媽復活而人體鍊成、打開真理之門；漫畫首次登場第 23 話、2009 年版首次登場第 2 集。之後才在暴食體內等場合再見真理。"
+    }
+   ],
+   "fix": "依新模板調整：新增第 2 題猜時期：真理在 2009 年版出現多次（愛德與阿爾人體鍊成、愛德在暴食體內、伊茲米回憶、羅伊被迫開門、父親大人、結局），所以問「愛德第一次見到真理」，答案只有一個；錯誤選項都是故事開頭段落（第 1～14 集）確實發生、但沒有見到真理的場景，刻意不放「暴食體內」「換回阿爾靈魂」這兩個會吵的情境。｜審題官：換掉洩漏第 4 題答案的選項、有趣版補作品名",
+   "decide": ""
+  },
+  {
+   "order": 3,
    "id": "anime-257",
    "from": "anime-257",
    "type": "choice",
@@ -65,7 +119,7 @@
      "生命之水",
      "七龍珠"
     ],
-    "note": "兄弟想靠傳說中的萬能素材「賢者之石」，取回失去的身體。片頭曲叫〈again〉，正好像兄弟想「再一次」拿回身體的心願。",
+    "note": "兄弟想靠傳說中的萬能素材「賢者之石」，取回人體鍊成失去的身體。傳說它能無視等價交換，所以兄弟才把希望全押在它身上。",
     "tip": "名字裡有一種很有智慧的人"
    },
    "fun": {
@@ -78,7 +132,7 @@
      "生命之水",
      "七龍珠"
     ],
-    "note": "兄弟想靠傳說中的萬能素材「賢者之石」，取回失去的身體。片頭曲叫〈again〉，正好像兄弟想「再一次」拿回身體的心願。",
+    "note": "兄弟想靠傳說中的萬能素材「賢者之石」，取回人體鍊成失去的身體。傳說它能無視等價交換，所以兄弟才把希望全押在它身上。",
     "tip": "名字裡有一種很有智慧的人"
    },
    "src": [
@@ -88,11 +142,11 @@
      "sum": "兄弟為了取回身體追查賢者之石。"
     }
    ],
-   "fix": "🔴 override 補 type choice（原題是問答）；錯誤選項「不老仙丹」換「阿拉丁神燈」（🟡，不老仙丹太接近賢者之石別名）",
+   "fix": "依新模板調整：解析拿掉「片頭曲叫〈again〉」（開頭素材已換成真理台詞），改接第 2 題的人體鍊成；原：🔴 override 補 type choice（原題是問答）；錯誤選項「不老仙丹」換「阿拉丁神燈」（🟡，不老仙丹太接近賢者之石別名）",
    "decide": ""
   },
   {
-   "order": 3,
+   "order": 4,
    "id": "anime-181",
    "from": "anime-181",
    "type": "choice",
@@ -133,55 +187,6 @@
     }
    ],
    "fix": "🔴 override 補 type choice（原題是問答）",
-   "decide": ""
-  },
-  {
-   "order": 4,
-   "id": "anime-180",
-   "from": "anime-180",
-   "type": "choice",
-   "level": 1,
-   "answer": "上校",
-   "accept": [],
-   "st": {
-    "question": "《鋼之鍊金術師》羅伊剛登場時，是什麼軍階？",
-    "wrong": [
-     "中校",
-     "少校",
-     "上尉",
-     "少將",
-     "中將",
-     "准將"
-    ],
-    "note": "羅伊剛登場時是東方司令部的上校（日文「大佐」），故事結局升上准將。好友休斯這時是中校。",
-    "tip": "比好友休斯高一階"
-   },
-   "fun": {
-    "question": "《鋼之鍊金術師》羅伊剛登場時，是什麼軍階？",
-    "wrong": [
-     "中校",
-     "少校",
-     "上尉",
-     "少將",
-     "中將",
-     "准將"
-    ],
-    "note": "羅伊剛登場時是東方司令部的上校（日文「大佐」），故事結局升上准將。好友休斯這時是中校。",
-    "tip": "比好友休斯高一階"
-   },
-   "src": [
-    {
-     "name": "英文維基〈Roy Mustang〉",
-     "url": "https://en.wikipedia.org/wiki/Roy_Mustang",
-     "sum": "原作結局羅伊升為准將（brigadier general）、負責東部。"
-    },
-    {
-     "name": "日文維基〈鋼の錬金術師の主要な登場人物〉",
-     "url": "https://ja.wikipedia.org/wiki/鋼の錬金術師の主要な登場人物",
-     "sum": "登場時「階級は大佐」（上校）。"
-    }
-   ],
-   "fix": "🔴 override 補 level 1；題幹「這時」改「剛登場時」；解析「結局升上將」改正為「准將」（系列版寫錯，題庫原題本來就寫准將）",
    "decide": ""
   },
   {
@@ -302,39 +307,45 @@
   },
   {
    "order": 8,
-   "id": "anime-200",
-   "from": "anime-200",
+   "id": "SR-FMA-07",
+   "from": "",
    "type": "open",
    "level": 3,
-   "answer": "真理之門",
+   "answer": "阿爾的靈魂",
    "accept": [
-    "真理的門"
+    "弟弟的靈魂",
+    "阿爾馮斯的靈魂",
+    "換回阿爾的靈魂",
+    "把阿爾的靈魂拉回來",
+    "阿爾",
+    "弟弟",
+    "換回弟弟"
    ],
    "st": {
-    "question": "《鋼之鍊金術師》貪婪手下的血碰到阿爾，讓他想起哪扇門？",
+    "question": "《鋼之鍊金術師》愛德的右手臂，當初拿去換了什麼？",
     "wrong": [],
-    "note": "敵人的血濺上阿爾盔甲裡的血印，讓他想起人體鍊成那天看見的「真理之門」。一場混戰，反而把兄弟帶回旅程的起點。",
-    "tip": "門後是世界的一切知識"
+    "note": "人體鍊成失敗後阿爾整個身體被拉走，愛德用右手臂當代價，把弟弟的靈魂拉回來附在盔甲上。所以愛德的右手和左腳，才都要靠溫莉的機械鎧。",
+    "tip": "盔甲裡住的是誰"
    },
    "fun": {
-    "question": "《鋼之鍊金術師》貪婪手下的血碰到阿爾，讓他想起哪扇門？",
+    "question": "《鋼之鍊金術師》愛德的右手臂，當年跟真理換了什麼？",
     "wrong": [],
-    "note": "敵人的血濺上阿爾盔甲裡的血印，讓他想起人體鍊成那天看見的「真理之門」。一場混戰，反而把兄弟帶回旅程的起點。",
-    "tip": "門後是世界的一切知識"
+    "note": "阿爾的靈魂！一條手臂換回一個弟弟，哥哥當得超拚。",
+    "tip": "那副盔甲裡面是誰"
    },
    "src": [
     {
-     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
-     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
-     "sum": "第 14 集瑪德爾的血濺上阿爾的血印，喚回他遺失的記憶。"
+     "name": "Fullmetal Alchemist Wiki〈The Truth〉",
+     "url": "https://fma.fandom.com/wiki/The_Truth",
+     "sum": "愛德再次打開門，用右手臂換回弟弟阿爾的靈魂（Edward opened the Gate again and traded his right arm for his brother's soul）。"
     },
     {
-     "name": "英文維基〈List of Fullmetal Alchemist chapters〉",
-     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_chapters",
-     "sum": "兄弟一直想找回阿爾看見真理之門的記憶，血濺上血印後恢復。"
+     "name": "Fullmetal Alchemist Wiki〈Episode 2 (2009 Anime)〉",
+     "url": "https://fma.fandom.com/wiki/Episode_2_(2009_Anime)",
+     "sum": "愛德包紮後在空盔甲上畫血印，求真理把弟弟還來，阿爾的靈魂因此附在盔甲上；之後愛德接受機械鎧手術。"
     }
    ],
-   "fix": "🔴 override 補 level 3（原題 level 2）",
+   "fix": "依新模板調整：取代原第 8 題 anime-200「讓阿爾想起哪扇門」：開頭素材改成真理台詞後，第 1、2 題都在講真理，再問「真理之門」等於送分；改問因果（右手臂換了什麼），接第 2 題（人體鍊成那晚）與第 4 題（機械鎧）。",
    "decide": ""
   },
   {
