@@ -38,7 +38,7 @@
      "sum": "KANA-BOON 演唱，疾風傳第 16 首片頭曲，用在第 380～405 集。"
     }
    ],
-   "fix": "",
+   "fix": "老大通過（嚴謹版），未改",
    "decide": ""
   },
   {
@@ -90,7 +90,7 @@
      "sum": "第四次忍界大戰最終段，動畫在第 378～388、391～393 集，與片頭曲期間重疊。"
     }
    ],
-   "fix": "依新模板調整：已符合第 2 題猜時期（選擇、難度 1、6 個同類時期／事件名稱選項），題目不用改，只標註；原：嚴謹版題幹縮短（🟡）",
+   "fix": "老大通過（嚴謹版），未改",
    "decide": ""
   },
   {
@@ -136,134 +136,67 @@
      "sum": "帶土化名阿飛（Tobi）、曾假冒斑，是卡卡西、琳在水門班的隊友，原以為已死。"
     }
    ],
-   "fix": "",
+   "fix": "老大通過（嚴謹版），未改",
    "decide": ""
   },
   {
    "order": 4,
-   "id": "SR-NA-04",
+   "id": "SR-NA-11",
    "from": "",
    "type": "choice",
    "level": 1,
-   "answer": "十尾",
-   "accept": [],
+   "answer": "無限月讀",
+   "accept": [
+    "無限月讀之術"
+   ],
    "st": {
-    "question": "《火影》帶土在大戰中，把哪隻巨獸封進自己體內？",
+    "question": "《火影》帶土想發動什麼術，讓全世界一起做夢？",
     "wrong": [
-     "九尾",
-     "八尾",
-     "一尾",
-     "三尾",
-     "七尾",
-     "四尾"
+     "月讀",
+     "伊邪那美",
+     "伊邪那岐",
+     "天照",
+     "神威",
+     "穢土轉生"
     ],
-    "note": "帶土把十尾封進自己體內，變成像六道仙人的模樣。十尾是尾獸的老祖宗，當年被六道仙人拆成一尾到九尾。",
-    "tip": "六道仙人當年對付過的巨獸"
+    "note": "無限月讀是把全世界拉進同一場夢的超大幻術，帶土說這樣大家就不會再痛苦。鼬的「月讀」一次只能困住一個人，這招是全世界一起睡。",
+    "tip": "要借月亮的光才發動得了"
    },
    "fun": {
-    "question": "帶土把哪隻巨獸吞進自己身體裡？",
+    "question": "帶土的終極計畫，是用哪一招讓全人類一起做夢？",
     "wrong": [
-     "九尾",
-     "八尾",
-     "一尾",
-     "三尾",
-     "七尾",
-     "哥吉拉"
+     "月讀",
+     "伊邪那美",
+     "伊邪那岐",
+     "天照",
+     "神威",
+     "大雄的午睡術"
     ],
-    "note": "十尾！九隻尾獸的老祖宗，等於一次收集全套。",
-    "tip": "連六道仙人都得親自出手封印牠"
+    "note": "無限月讀！全世界一起進入夢鄉，帶土說這樣就沒人會痛苦，只是醒不來而已。",
+    "tip": "要借月亮的光才發動得了"
    },
    "src": [
     {
-     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
-     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
-     "sum": "帶土成為十尾人柱力，外型變得近似六道仙人。"
+     "name": "Narutopedia〈Infinite Tsukuyomi〉",
+     "url": "https://naruto.fandom.com/wiki/Infinite_Tsukuyomi",
+     "sum": "把全世界困進幻術夢境的術，使用者列有帶土；施術要把輪迴寫輪眼映在月亮上。"
     },
     {
-     "name": "Narutopedia〈Ten-Tails〉",
-     "url": "https://naruto.fandom.com/wiki/Ten-Tails",
-     "sum": "十尾被六道仙人拆成一尾到九尾。"
+     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
+     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
+     "sum": "帶土宣稱神樹開花、發動無限月讀後，大家的痛苦就會結束。"
+    },
+    {
+     "name": "中文維基〈宇智波斑〉",
+     "url": "https://zh.wikipedia.org/zh-tw/宇智波斑",
+     "sum": "中文譯名「無限月讀」，利用月亮讓世上的人沉浸在夢境。"
     }
    ],
-   "fix": "🔴 兩版提示原本直接洩答（比九尾多一條），改成六道仙人線索；難度照模板維持 1（不照審查改 2）",
+   "fix": "替換：SR-NA-04（十尾）→ 新題 SR-NA-11（無限月讀，論點 L1-05）；接第 3 題帶土；沒提神樹、十尾",
    "decide": ""
   },
   {
    "order": 5,
-   "id": "SR-NA-05",
-   "from": "",
-   "type": "open",
-   "level": 2,
-   "answer": "仙術",
-   "accept": [
-    "仙人模式",
-    "仙術查克拉",
-    "自然能量",
-    "仙術螺旋丸"
-   ],
-   "st": {
-    "question": "《火影》帶土能抵消忍術，鳴人改用什麼打傷他？",
-    "wrong": [],
-    "note": "帶土身邊的黑球能讓忍術失效，只有仙術打得到他。鳴人進入仙人模式，在二代目火影掩護下把螺旋丸打進去。",
-    "tip": "在妙木山跟蛤蟆學的"
-   },
-   "fun": {
-    "question": "帶土對忍術免疫，鳴人改用什麼把他打痛？",
-    "wrong": [],
-    "note": "仙術！一般忍術對他無效，只好搬出妙木山的看家本領。",
-    "tip": "開啟後眼睛會變得像蛤蟆一樣"
-   },
-   "src": [
-    {
-     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
-     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
-     "sum": "鳴人進入仙人模式，二代目火影協助他打出螺旋丸，證明帶土能抵抗忍術卻擋不住仙術。"
-    }
-   ],
-   "fix": "🔴 有趣版提示「眼睛一圈紅色」不符原作，改成蛤蟆眼",
-   "decide": ""
-  },
-  {
-   "order": 6,
-   "id": "SR-NA-06",
-   "from": "",
-   "type": "open",
-   "level": 2,
-   "answer": "吸走查克拉",
-   "accept": [
-    "吸查克拉",
-    "吸收查克拉",
-    "吸乾查克拉"
-   ],
-   "st": {
-    "question": "《火影》十尾化成的神樹，會對樹下的忍者做什麼？",
-    "wrong": [],
-    "note": "神樹的根會纏住忍者，把查克拉吸乾，連綱手的蛞蝓分身都被吸死。帶土要靠它完成讓全世界一起做夢的「月之眼計畫」。",
-    "tip": "被纏住的人會越來越沒力氣"
-   },
-   "fun": {
-    "question": "十尾變成的神樹，會對樹下的忍者幹嘛？",
-    "wrong": [],
-    "note": "吸走查克拉！這棵樹不給你乘涼，只會把你吸乾。",
-    "tip": "被纏住的人會越來越沒力氣"
-   },
-   "src": [
-    {
-     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
-     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
-     "sum": "十尾變成的樹會吸走被抓住忍者的查克拉，蛞蝓分身也因此而死。"
-    },
-    {
-     "name": "英文維基〈Naruto: Shippuden season 18〉",
-     "url": "https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_18",
-     "sum": "第 381 集神樹出現的劇情大綱。"
-    }
-   ],
-   "fix": "兩版提示「吸管」太直白，改寫（🟡）",
-   "decide": ""
-  },
-  {
-   "order": 7,
    "id": "SR-NA-07",
    "from": "",
    "type": "open",
@@ -296,7 +229,93 @@
      "sum": "第 391 集黑絕控制帶土的身體，強迫他讓斑復活。"
     }
    ],
-   "fix": "兩版解析改成接第 10 題（斑復活），拿掉暗示後續篇章的句子（🟡）",
+   "fix": "老大通過（嚴謹版）；順序調整：原第 7 題移到第 5 題（接第 3 題帶土），讓「斑」先出現，第 7 題才能接著問斑；題目文字未改",
+   "decide": ""
+  },
+  {
+   "order": 6,
+   "id": "SR-NA-12",
+   "from": "",
+   "type": "open",
+   "level": 2,
+   "answer": "歷代火影",
+   "accept": [
+    "初代到四代火影",
+    "四位火影",
+    "前四代火影",
+    "火影們",
+    "歷代的火影"
+   ],
+   "st": {
+    "question": "《火影》大戰中，大蛇丸用穢土轉生叫回了哪些人？",
+    "wrong": [],
+    "note": "大蛇丸用穢土轉生叫回初代到四代火影，一起趕到戰場和聯軍並肩作戰。四代目就是鳴人的爸爸，父子難得同場打仗。",
+    "tip": "木葉岩壁上刻著他們的臉"
+   },
+   "fun": {
+    "question": "大蛇丸在大戰裡請來哪幾位超強外援？",
+    "wrong": [],
+    "note": "歷代火影！頭號反派大蛇丸這次當起救援投手，一口氣叫回初代到四代。",
+    "tip": "木葉岩壁上刻著他們的臉"
+   },
+   "src": [
+    {
+     "name": "Narutopedia〈Fourth Shinobi World War〉",
+     "url": "https://naruto.fandom.com/wiki/Fourth_Shinobi_World_War",
+     "sum": "火影們由大蛇丸（應佐助要求）穢土轉生後趕到戰場；聯軍陣營列有四位穢土轉生的火影。"
+    },
+    {
+     "name": "Narutopedia 第 380 集〈The Day Naruto Was Born〉",
+     "url": "https://naruto.fandom.com/wiki/The_Day_Naruto_Was_Born",
+     "sum": "水門、扉間、柱間都在戰場上，水門與鳴人父子碰拳聯手。"
+    }
+   ],
+   "fix": "替換：SR-NA-05（仙術打傷帶土）→ 新題 SR-NA-12（歷代火影，論點 L1-06 改成第二層問答）；接第 2 題大戰",
+   "decide": ""
+  },
+  {
+   "order": 7,
+   "id": "SR-NA-13",
+   "from": "",
+   "type": "open",
+   "level": 2,
+   "answer": "千手柱間",
+   "accept": [
+    "柱間",
+    "初代火影",
+    "初代目",
+    "初代目火影"
+   ],
+   "st": {
+    "question": "《火影》斑的胸口，長出了哪位火影的臉？",
+    "wrong": [],
+    "note": "斑的身體植入了千手柱間的細胞，胸口就浮出柱間的臉。兩人一起建立木葉，「木葉」這個名字還是斑取的，後來卻成了一輩子的死對頭。",
+    "tip": "斑一輩子的勁敵"
+   },
+   "fun": {
+    "question": "斑的胸口多長了一張臉，是哪位火影？",
+    "wrong": [],
+    "note": "初代火影千手柱間！死對頭的臉直接長在自己胸口，這份執念大概沒人比得上。",
+    "tip": "斑一輩子的勁敵"
+   },
+   "src": [
+    {
+     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
+     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
+     "sum": "斑卸下盔甲，露出胸口柱間的臉，說這張臉是兜弄的。"
+    },
+    {
+     "name": "Narutopedia 第 391 集〈Madara Uchiha Arises〉",
+     "url": "https://naruto.fandom.com/wiki/Madara_Uchiha_Arises",
+     "sum": "第 391 集斑卸下盔甲，轉向柱間吸收他的仙術查克拉。"
+    },
+    {
+     "name": "中文維基〈宇智波斑〉",
+     "url": "https://zh.wikipedia.org/zh-tw/宇智波斑",
+     "sum": "斑胸前植入柱間細胞、出現柱間面孔；木葉的名字由斑取。"
+    }
+   ],
+   "fix": "替換：SR-NA-06（神樹吸查克拉）→ 新題 SR-NA-13（斑胸口柱間的臉，論點 L2-08）；接第 5 題（斑）與第 6 題（火影）",
    "decide": ""
   },
   {
@@ -333,42 +352,48 @@
      "sum": "倒下的帶土說琳是他唯一的光，世界在她死後開始改變。"
     }
    ],
-   "fix": "",
+   "fix": "老大通過（嚴謹版），未改",
    "decide": ""
   },
   {
    "order": 9,
-   "id": "SR-NA-09",
+   "id": "SR-NA-14",
    "from": "",
    "type": "open",
    "level": 3,
-   "answer": "全軍一起拔河",
+   "answer": "復活戰死的人",
    "accept": [
-    "拔河",
-    "一起拉",
-    "大家一起拉",
-    "集體拔河"
+    "復活死去的人",
+    "讓死者復活",
+    "救活戰死的忍者",
+    "把死掉的人救回來",
+    "復活被他害死的人"
    ],
    "st": {
-    "question": "《火影》聯軍用什麼方法，把尾獸從帶土體內拉出來？",
+    "question": "《火影》帶土戰敗後悔悟，想用最後的力量做什麼？",
     "wrong": [],
-    "note": "鳴人抓住尾獸的查克拉往外拉，我愛羅、奇拉比和整支聯軍都跟著一起拉。帶土被拔光尾獸後倒下，聯軍終於扳回一城。",
-    "tip": "運動會常見的團體比賽"
+    "note": "帶土說他終於懂了長門當年為什麼倒戈，想學長門，把這場戰爭裡死去的人全部救回來。",
+    "tip": "長門當年在木葉做過的事"
    },
    "fun": {
-    "question": "聯軍怎麼把尾獸從帶土身上拔出來？",
+    "question": "帶土打輸後良心發現，想拚最後一口氣做什麼？",
     "wrong": [],
-    "note": "全軍一起拔河！史上參賽人數最多的拔河，獎品是全世界的和平。",
-    "tip": "運動會常見的團體比賽"
+    "note": "復活戰死的人！反派臨終良心發現，可惜還來不及動手，身體就被搶走了。",
+    "tip": "長門當年在木葉做過的事"
    },
    "src": [
     {
-     "name": "Narutopedia〈A Heart Filled With Comrades〉",
-     "url": "https://naruto.fandom.com/wiki/A_Heart_Filled_With_Comrades",
-     "sum": "第 384 集鳴人與帶土拔河搶尾獸查克拉，我愛羅、奇拉比與整支聯軍一起拉。"
+     "name": "Narutopedia 第 391 集〈Madara Uchiha Arises〉",
+     "url": "https://naruto.fandom.com/wiki/Madara_Uchiha_Arises",
+     "sum": "帶土想用輪迴天生之術復活被他害死的人來彌補錯誤，並說終於明白長門為什麼背叛他。"
+    },
+    {
+     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
+     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
+     "sum": "帶土被抽走尾獸後，決定用輪迴天生復活戰爭中死去的人，說自己終於懂了長門的作法。"
     }
    ],
-   "fix": "",
+   "fix": "替換：SR-NA-09（全軍拔河）→ 新題 SR-NA-14（帶土悔悟想復活死者，新寫，取自論點 L3-06 的前半）；接第 8 題（帶土走偏→回頭），並為第 10 題鋪路（只問想做什麼，不問術名）",
    "decide": ""
   },
   {
@@ -377,47 +402,56 @@
    "from": "",
    "type": "open",
    "level": 3,
-   "answer": "眼睛給了長門",
+   "answer": "輪迴天生之術",
    "accept": [
-    "輪迴眼給了長門",
-    "眼睛移植給長門",
-    "眼睛在長門身上",
-    "眼睛給了別人",
-    "眼睛送人了",
-    "眼睛被帶土拿走",
-    "輪迴眼在帶土身上"
+    "外道·輪迴天生之術",
+    "外道輪迴天生之術",
+    "輪迴天生",
+    "輪迴天生術"
    ],
    "st": {
-    "question": "《火影》斑真正復活時，為什麼眼睛看不見？",
+    "question": "《火影》帶土想救人，卻被迫用來復活斑的術叫什麼？",
     "wrong": [],
-    "note": "斑生前把輪迴眼移植給長門，後來眼睛輾轉到了帶土手上，復活的肉身就沒有眼睛。讓他復活的，正是被黑絕操控的帶土。",
-    "tip": "他的眼睛早就送人了"
+    "note": "外道·輪迴天生之術能讓死去的人真正活過來，長門當年就是用它救回木葉的人。帶土正要照做，卻被自稱「斑的意志」的黑絕操控身體，救活的反而是斑。",
+    "tip": "長門救活木葉時用的同一招"
    },
    "fun": {
-    "question": "斑好不容易復活，為什麼卻看不見？",
+    "question": "帶土本來要拿去救人，結果把斑救活的是哪一招？",
     "wrong": [],
-    "note": "斑生前把輪迴眼移植給長門，後來眼睛輾轉到了帶土手上，復活的肉身就沒有眼睛。復活大禮包少了眼睛，只好先摸黑打架。",
-    "tip": "他的眼睛早就送人了"
+    "note": "輪迴天生之術！本來要拿來贖罪的大絕招，被黑絕一把搶走方向盤，直接開去復活斑。",
+    "tip": "長門救活木葉時用的同一招"
    },
    "src": [
     {
-     "name": "Narutopedia〈Madara Uchiha Arises〉",
-     "url": "https://naruto.fandom.com/wiki/Madara_Uchiha_Arises",
-     "sum": "斑完全復活時眼睛崩落，因為他生前已把眼睛給人。"
+     "name": "Narutopedia〈Outer Path — Samsara of Heavenly Life Technique〉",
+     "url": "https://naruto.fandom.com/wiki/Outer_Path_—_Samsara_of_Heavenly_Life_Technique",
+     "sum": "外道・輪廻天生の術，能讓死者復活，使用者有長門與帶土；也能把穢土轉生的身體變回真正的肉身，斑就是這樣復活（第 656～657 話）。"
     },
     {
-     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
-     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
-     "sum": "斑的眼睛給了長門，之後才從帶土身上取回左眼輪迴眼。"
+     "name": "Narutopedia 第 391 集〈Madara Uchiha Arises〉",
+     "url": "https://naruto.fandom.com/wiki/Madara_Uchiha_Arises",
+     "sum": "黑絕控制帶土的身體，強迫他改用輪迴天生復活斑。"
     },
     {
      "name": "中文維基〈宇智波斑〉",
      "url": "https://zh.wikipedia.org/zh-tw/宇智波斑",
-     "sum": "輪迴眼移植給長門的設定。"
+     "sum": "斑透過黑絕控制宇智波帶土使用外道輪迴天生復活。"
+    },
+    {
+     "name": "中文維基〈長門 (火影忍者)〉",
+     "url": "https://zh.wikipedia.org/zh-tw/長門_(火影忍者)",
+     "sum": "長門施展「外道·輪迴天生之術」，讓木葉這次戰鬥死去的人全數復活（台灣譯名依據）。"
     }
    ],
-   "fix": "🔴 當時左眼在帶土身上，放寬可接受答案（眼睛給了別人、被帶土拿走…），兩版解析補上眼睛的去向",
-   "decide": "第 10 題維持「斑為什麼失明」（回扣第 7 題），還是改成論點 L3-09「鳴人為什麼撐住」（篇章最後一幕、比較有懸念；選這個要命題員重寫並再查證）？"
+   "fix": "老大調整：改問讓斑真正復活的「術」名稱（輪迴天生之術，中文維基譯名「外道·輪迴天生之術」）；答案改變屬大改；接第 9 題（帶土想救人）與第 5 題（黑絕自稱斑的意志）；原「斑為什麼失明」不用，配圖需求 IMG-20261203-04 改成斑復活的畫面",
+   "decide": ""
   }
+ ],
+ "changed": [
+  "SR-NA-10",
+  "SR-NA-11",
+  "SR-NA-12",
+  "SR-NA-13",
+  "SR-NA-14"
  ]
 }
