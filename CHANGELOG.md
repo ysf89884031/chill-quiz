@@ -1,5 +1,8 @@
 # 修改紀錄
 
+## 2026-12-03　動漫影視：聽片頭曲猜作品 5 題
+- 新增 anime-282、anime-283、anime-284、anime-285、anime-286（棒球大聯盟〈心繪〉、進擊的巨人〈紅蓮の弓矢〉、鋼之鍊金術師〈again〉、我推的孩子〈IDOL〉、肌肉魔法使〈Bling-Bang-Bang-Born〉），音檔由素材控入庫（各 15 秒）。〈Melissa〉〈Nameless Story〉〈Storyteller〉仍缺音檔。
+
 ## 2026-12-03 素材：老大 GitHub 上傳的片頭曲入庫
 - 剪好「聽片頭曲猜作品」5 段（各 15 秒，前後留 1 秒）：assets/audio/anime/op_fma_again.mp3（鋼之鍊金術師〈again〉）、op_major_kokoroe.mp3（大聯盟〈心繪〉）、op_oshinoko_idol.mp3（我推的孩子〈IDOL〉）、op_aot_guren.mp3（進擊的巨人〈紅蓮の弓矢〉）、op_mashle_bbbb.mp3（肌肉魔法使〈Bling-Bang-Bang-Born〉），等命題員出題匯入。
 - 系列關卡 OP 第 1 題主題曲：assets/audio/series/OP_brand_new_world.mp3（航海王 OP6 片頭版 1:49，去掉頭尾靜音、-16 LUFS、淡入 0.3 秒、淡出 1.5 秒，可循環）。
