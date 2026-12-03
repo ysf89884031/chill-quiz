@@ -164,7 +164,8 @@
      照 ids 的順序整關出（不打亂、不抽題）；override 是「這題在系列裡的改寫」：{題號: {question, wrong, note, type, level, …, base}}。
      出題時把 override 的欄位淺層覆蓋到題目的「複本」上（base 只給檢查用，不套用），題庫裡的原題完全不動，
      所以同一個題號在其他關卡、預覽、使用紀錄都還是原題。type 決定作答方式（choice＝所有人答，open／fill＝搶答），level 決定計分與倒數。
-     第 1 題的 material（主題曲背景音樂）照舊：系列裡的題目自動算同一組（set＝series:關卡 key），素材取第 1 題的 material。
+     系列裡的題目一律算同一組（set＝series:關卡 key）：只在開頭放一張過場卡、題目上方標「系列 A｜第 N／10 題」、最後有系列小結；
+     第 1 題的 material（主題曲背景音樂）照舊當背景音樂；第 1 題沒有素材時就是沒有背景音樂（2026-12-03 老大）。
      舊的 set／setIndex 寫法照常可用；同時有兩種時以 rounds.json 的 ids 順序為準。 */
   Q.isSeries = (r) => !!(r && r.series === true);
   // 題目＋系列改寫 → 新的複本（不改原題）
@@ -186,8 +187,8 @@
     let m = seriesCache.get(set); if (!m) seriesCache.set(set, (m = new Map()));
     if (m.has(id) && m.get(id).src === q) return m.get(id).q;
     const sr = set.series, c = Q.withOver(q, (sr.over || {})[id]);
-    if (sr.mat) { c.set = 'series:' + sr.key; c.setIndex = set.ids.indexOf(id) + 1; c.seriesMat = sr.mat; }
-    else { delete c.set; delete c.setIndex; }
+    // 系列關卡一律整關算同一個系列（2026-12-03 老大）：第 1 題沒有素材時也一樣，只是沒有背景音樂
+    c.set = 'series:' + sr.key; c.setIndex = set.ids.indexOf(id) + 1; c.seriesMat = sr.mat || null;
     m.set(id, { src: q, q: c });
     return c;
   };
@@ -255,7 +256,7 @@
     return /^cold/.test(r.key) && Q.roundType(r) === 'choice' ? 'warmup' : 'main';
   };
   // 素材組（一段素材 × 5 題，已取消）：開場自動排題組時不排；系列關卡（背景音樂）照常
-  Q.roundHasMat = (r) => Q.roundQs(r).some((q) => q.set && !((Q.setMaterial(q) || {}).bgm));
+  Q.roundHasMat = (r) => Q.isSeries(r) ? !!(Q.seriesMat(r) && !Q.seriesMat(r).bgm) : Q.roundQs(r).some((q) => q.set && !((Q.setMaterial(q) || {}).bgm));
   Q.DEFAULT_SLOTS = ['demo', 'warmup', 'main', 'main', 'main', 'main', 'main', 'main', 'music', 'music'];
   /* 沒有 groups 時自動排一組：照 program.slots（沒有就用預設：示範→暖場→6 個主關卡→2 個音樂），
      相鄰兩關 program.adjacentDiff（預設 topic、type）盡量不同（音樂關卡之間不比 type）、同 family 盡量不重複；試多次取違規最少的排法 */
@@ -303,11 +304,12 @@
   /* ---------- 素材題組：同一組（set）的題目共用一段素材（第 1 題的 material），固定照 setIndex 順序連著出 ---------- */
   Q.setMaterial = (q) => {
     if (!q || !q.set) return null;
-    if (q.seriesMat) return q.seriesMat;   // 系列關卡（rounds.json series）：第 1 題的 material
+    if (Q.isSeriesSet(q)) return q.seriesMat || null;   // 系列關卡（rounds.json series）：第 1 題的 material（沒有就是 null）
     if (q.material) return q.material;
     for (const k in Q.bank) { if (k.startsWith('topic:')) continue; const f = Q.bank[k].find((x) => x.set === q.set && x.material); if (f) return f.material; }
     return null;
   };
+  Q.isSeriesSet = (q) => !!(q && q.set && String(q.set).startsWith('series:'));
   Q.matKind = (m) => (!m ? '' : m.video ? 'video' : m.audio ? 'audio' : m.image ? 'image' : m.text ? 'text' : '');
   // 同組的題目收成一塊（放在第一次出現的位置），塊內照 setIndex 排
   Q.orderSets = (ids) => {
