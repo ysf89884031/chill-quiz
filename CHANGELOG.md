@@ -1,7 +1,9 @@
 # 修改紀錄
 
-## 2026-12-03 素材：火影疾風傳〈Silhouette〉系列主題曲
-- assets/audio/series/NA_silhouette.mp3：老大上傳的〈Silhouette〉（KANA-BOON），去頭尾靜音、-16 LUFS、淡入淡出，可循環；原檔留在 inbox/anime_音檔_火影疾風傳OP16_Silhouette.mp3。
+## 2026-12-03 素材：火影〈Silhouette〉與鋼鍊「真理」台詞（系列關卡第 1 題）
+- assets/audio/series/NA_silhouette.mp3：火影疾風傳 OP16〈Silhouette〉（KANA-BOON），從老大 GitHub 上傳的 videoplayback (6)（網友剪輯版，已改名 inbox/anime_影片_火影疾風傳OP16_Silhouette.mp4）抽音軌，去頭尾靜音、-16 LUFS、淡入淡出，可循環。
+- assets/audio/series/FMA_truth.mp3：鋼之鍊金術師「真理」台詞（老大上傳的 mp3，2:29，背景有持續的音樂或音效），去頭尾靜音、統一音量，不循環；原檔 inbox/anime_音檔_鋼之鍊金術師_真理台詞.mp3。
+- 更正：上一筆誤把真理台詞當成 Silhouette，已改正檔名。
 
 ## 2026-12-03 素材：柯南劇場版主題曲片段、《黑鐵的魚影》預告
 - assets/audio/anime/movie_conan27_soushisouai.mp3：劇場版《名偵探柯南：100萬美元的五稜星》主題曲 aiko〈相思相愛〉，取自預告 81.5～94.0 秒（片尾夜景段，畫面沒有字幕台詞；檔案前後各留 1 秒，共 14.5 秒），給「聽歌猜主題」用。
