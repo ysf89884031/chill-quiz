@@ -36,6 +36,7 @@
   const ED = (window.ED = { $, esc, clone, store, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {}, recent: [], confirms: [], loadFails: [] });
   // 待確認：總監列的問題（bank/confirm.json）的選擇，暫存在草稿的 'confirm:<id>' 這一項
   const CF = 'confirm:';
+  const RD = 'round:'; // 系列關卡分頁的草稿 key：round:<關卡 key>，值 {override: {…整組…}}（js/editor-series.js）
 
   /* ---------- 讀取題庫 ---------- */
   const blockOf = (b) => (b && typeof b === 'object' ? b : { text: b == null ? '' : String(b) });
@@ -264,6 +265,8 @@
     for (const k in saved) {
       // 待確認的選擇：總監處理完會從 confirm.json 移除，清單裡沒有的就不留
       if (k.startsWith(CF)) { const c = ED.confirms.find((x) => x.id === k.slice(CF.length)); if (c && saved[k] && saved[k].confirm) ED.draft[k] = saved[k]; continue; }
+      // 系列關卡的改寫（round:<key>）：關卡還在、內容和題庫不同才保留
+      if (k.startsWith(RD)) { if (ED.seriesPane && ED.seriesPane.keepDraft(k.slice(RD.length), saved[k])) ED.draft[k] = saved[k]; continue; }
       const it = ED.items.find((x) => x.uid === k); if (!it) continue;
       // 已出題的歌：Claude 更新題庫之後，比它舊的暫存就清掉（避免舊內容一直被重複貼回）
       if (it.doneAt && !((dtime[k] || 0) > it.doneAt)) continue;
@@ -280,6 +283,9 @@
     const firstRecent = ED.recent[0];
     const firstTab = firstRecent ? [firstRecent.tab] : TABS.find(([t]) => ED.items.some((x) => x.tab === t && x.src === 'inbox')) || ['image'];
     ED.tab = firstTab[0];
+    // ?open=round:<關卡 key>：直接打開系列關卡分頁的這一組
+    const wantRound = !firstRecent && ED.seriesPane && want.map((x) => (x.startsWith(RD) ? x.slice(RD.length) : '')).find((k) => k && ED.series().some((r) => r.key === k));
+    if (wantRound) { ED.tab = 'series'; renderTabs(); renderList(); updateStatus(); ED.seriesPane.open(wantRound); return; }
     renderTabs(); renderList(); updateStatus();
     const first = firstRecent || ED.items.find((x) => x.tab === ED.tab); if (first) ED.open(first.uid);
   };
@@ -290,11 +296,12 @@
       const so = ED.songOf(), all = ED.items.filter((x) => x.tab === t && !(x.src === 'bank' && so[x.id])), nw = all.filter((x) => x.src === 'inbox' && !x.done).length, rc = ED.recent.filter((x) => x.tab === t).length;
       const rv = all.filter((x) => ED.undecided(x) > 0).length, cf = cfEntries(t).filter((e) => !e.chosen).length;
       return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${all.length}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}${rv ? `・待審 ${rv}` : ''}${cf ? `・<b class="tcf">待確認 ${cf}</b>` : ''}</em></button>`;
-    }).join('');
+    }).join('') + (ED.seriesPane && ED.series().length ? ED.seriesPane.tabHTML() : '');
   }
   $('#tabs').addEventListener('click', (e) => {
     const b = e.target.closest('[data-tab]'); if (!b) return;
     ED.tab = b.dataset.tab; renderTabs(); renderList();
+    if (ED.tab === 'series') { ED.seriesPane.open(); return; }
     const first = ED.recent.find((x) => x.tab === ED.tab) || ED.items.find((x) => x.tab === ED.tab);
     if (first) ED.open(first.uid); else { ED.close(); $('#bar').innerHTML = ''; $('#side').innerHTML = ''; $('#stage').innerHTML = '<p class="tip">這個分頁目前沒有內容。上傳檔案到 inbox 後，跟 Claude 說「上傳好了」就會出現在這裡。</p>'; }
   });
@@ -316,6 +323,10 @@
     const qi = $('#tagq', bar); if (qi) qi.addEventListener('input', () => { ED.tagQ = qi.value; renderList(); });
   }
   function renderList() {
+    if (ED.tab === 'series' && ED.seriesPane) { // 系列關卡分頁：左欄每組一列（js/editor-series.js）
+      const bar = $('#lbar'); bar.dataset.tab = 'series'; bar.innerHTML = '<p class="tip" style="margin:0">每組 10 題，順序與組合鎖定；改問法、作答方式、難度只寫進這組的改寫（不動原題）。</p>';
+      $('#list').innerHTML = ED.seriesPane.listHTML(); return;
+    }
     const list = ED.items.filter((x) => x.tab === ED.tab);
     // 已出題的歌：每首只列一筆，它的題目收在歌底下（選到這首歌或它的題目時才展開）
     const songOf = ED.songOf(), songs = list.filter((x) => x.done);
@@ -376,7 +387,7 @@
         const it = ED.itemOfQid(id), ov = (r.override || {})[id], stale = ov && ED.overrideStale(id, ov);
         if (!it) return `<div class="item ser miss"><b class="sn">${i + 1}</b><small>${esc(id)}</small><span class="lb">⚠ 題庫裡找不到這題</span></div>`;
         return `<button type="button" class="item ser${ED.cur === it ? ' on' : ''}" data-uid="${esc(it.uid)}"><b class="sn">${i + 1}</b><small>${esc(id)}</small><span class="lb" title="${esc(ov && ov.question ? '系列問法：' + ov.question : '')}">${esc(ED.qLabel(id, it))}</span>${ov ? '<em class="ovtag">改問法</em>' : ''}${stale ? '<em class="sttag" title="原題答案和寫系列問法時不同">⚠ 原題已更新</em>' : ''}${it.tab !== ED.tab ? `<small class="cftab">${esc(tabName(it.tab))}</small>` : ''}</button>`;
-      }).join(''), 'sersub', false, false, '題')).join('');
+      }).join(''), 'sersub', false, false, ED.draft[RD + r.key] ? '題・✎ 未送出' : '題')).join('');
       return sec('series', '🔒 系列關卡', ss.length, body, 'ser', false, false, '組');
     };
     if (ED.cfOnly) { secs.confirm = true; $('#list').innerHTML = cfSec(); store.set(K.sec, secs); return; }
@@ -452,6 +463,7 @@
     const h = e.target.closest('.sec-h');
     if (h) { const secs = store.get(K.sec, {}), open = h.querySelector('.ar').textContent === '▾'; secs[h.dataset.sec] = !open; store.set(K.sec, secs); renderList(); return; }
     const b = e.target.closest('.item'); if (!b) return;
+    if (b.dataset.round) { ED.seriesPane.open(b.dataset.round); return; }
     if (b.dataset.cf) { // 待確認：打開對應的題目（必要時換分頁），中欄上方顯示問題卡
       const c = ED.confirms.find((x) => x.id === b.dataset.cf), t = c && cfTarget(c);
       if (t) ED.open(t.uid); else if (c) ED.openCf(c);
@@ -467,6 +479,10 @@
     ED.open(b.dataset.uid);
   });
   /* ---------- 關卡（rounds.json）：系列關卡（series: true）與「出現在關卡」 ---------- */
+  // 給系列關卡分頁（js/editor-series.js）用的共用函式
+  ED.ansText = (a) => ansText(a); ED.textOf = (b) => textOf(b); ED.blockOf = (b) => blockOf(b);
+  ED.renderList = () => renderList(); ED.renderTabs = () => renderTabs(); ED.saveDraft = (q) => saveDraft(q);
+  ED.RD = RD;
   ED.rounds = [];
   ED.series = () => ED.rounds.filter((r) => r.series);
   // 關卡裡的題號 → 編輯頁的項目（圖卡展開的題號如 pic-040-person1 對到圖卡 pic-040）
@@ -496,7 +512,7 @@
       ? `<div class="rwarn hot">⚠ 你改了答案（${esc(ansText(it.orig.answer))} → ${esc(ansText(st.answer))}）：這題在系列關卡中使用，送出後請告訴命題員檢查系列的問法與錯誤選項</div>`
       : `<div class="rwarn">🔒 這題在系列關卡中使用，改答案會影響系列（欄位照常可改，題目也可能單獨出題）</div>`;
     ser.forEach((x) => {
-      const ov = (x.r.override || {})[x.id]; if (!ov) return;
+      const ov = (ED.seriesPane ? ED.seriesPane.ovOf(x.r) : x.r.override || {})[x.id]; if (!ov) return;
       const stale = ED.overrideStale(x.id, ov), wr = Array.isArray(ov.wrong) ? ov.wrong : [];
       h += `<div class="ovcard${stale ? ' stale' : ''}"><b>🔒 系列 ${esc(x.r.key)} 第 ${x.n} 題的問法（唯讀）</b>
         <p>${esc(ov.question || '（沿用原題題目）')}</p>${ov.type || ov.level ? `<p class="ovw">${ov.type ? `系列作答方式：${ov.type === 'choice' ? '選擇' : '問答'}` : ''}${ov.type && ov.level ? '・' : ''}${ov.level ? `系列難度：${['', '簡單', '中等', '困難'][ov.level] || ov.level}` : ''}</p>` : ''}${wr.length ? `<p class="ovw">錯誤選項：${wr.map(esc).join('、')}</p>` : ''}${ov.note ? `<p class="ovn">說明：${esc(ov.note)}</p>` : ''}
@@ -620,7 +636,7 @@
   };
 
   /* ---------- 開啟、修改、草稿 ---------- */
-  ED.close = () => { ED.cfLone = null; if (ED.cur && ED.panes[ED.cur.tab] && ED.panes[ED.cur.tab].leave) ED.panes[ED.cur.tab].leave(); ED.cur = null; ED.state = null; $('#ctl').innerHTML = ''; $('#main').classList.remove('pin', 'is-off'); $('#side').classList.remove('is-off'); };
+  ED.close = () => { document.body.classList.remove('ser-mode'); ED.serKey = null; ED.cfLone = null; if (ED.cur && ED.panes[ED.cur.tab] && ED.panes[ED.cur.tab].leave) ED.panes[ED.cur.tab].leave(); ED.cur = null; ED.state = null; $('#ctl').innerHTML = ''; $('#main').classList.remove('pin', 'is-off'); $('#side').classList.remove('is-off'); };
   ED.open = (uid) => {
     const it = ED.items.find((x) => x.uid === uid); if (!it) return;
     ED.close();
@@ -1438,6 +1454,7 @@
     if (!keys.length && !extra.length) return '';
     return `【編輯結果】共 ${keys.length + extra.length} 項\n` + extra.concat(keys.map((uid) => {
       const it = ED.items.find((x) => x.uid === uid), d = ED.draft[uid];
+      if (uid.startsWith(RD)) return JSON.stringify({ round: uid.slice(RD.length), override: d.override }); // 系列關卡：整組 override 取代
       if (uid.startsWith(CF)) return JSON.stringify({ id: uid.slice(CF.length), confirm: d.confirm });
       if (it.src === 'inbox') {
         const o = Object.assign({ file: it.file, type: it.tab }, norm(it, Object.assign(clone(it.orig), d)));
@@ -1502,7 +1519,8 @@
     if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = '再按一次確認清除'; return; }
     delete b.dataset.armed; b.textContent = '清除所有修改';
     ED.draft = {}; store.set(K.sent, {}); store.set(K.sentMeta, {}); store.set(K.rem, {}); store.set(K.remSent, {}); saveDraft(); $('#modal').hidden = true;
-    if (ED.cur) ED.open(ED.cur.uid); else renderList();
+    if (ED.cur) ED.open(ED.cur.uid); else if (ED.serKey && ED.seriesPane) ED.seriesPane.open(ED.serKey); else renderList();
+    renderTabs();
   };
   /* ---------- 提醒：之後要補的內容，跟著修改結果一起送給 Claude ---------- */
   function renderRem() {
