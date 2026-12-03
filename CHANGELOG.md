@@ -4,6 +4,7 @@
 - 示範關加的分數算進累計與最終排名，示範結束頁顯示真實排名；名次升降從第一關起照常顯示。
 - 本關最高分、本關零分各從台詞池隨機抽一句（js/app.js 的 END_LINES），抽到後固定不換。
 - 主持手冊第 16 節截圖換成新畫面。
+
 ## 2026-12-03 素材：火影疾風傳〈Silhouette〉系列主題曲
 - assets/audio/series/NA_silhouette.mp3：老大上傳的〈Silhouette〉（KANA-BOON），去頭尾靜音、-16 LUFS、淡入淡出，可循環；原檔留在 inbox/anime_音檔_火影疾風傳OP16_Silhouette.mp3。
 
