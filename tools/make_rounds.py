@@ -2,7 +2,7 @@
 bank.json 是從 index.html 匯出的展開後題目（id、play、level、tags、group、element、type、set、setIndex）。
 用詞見 docs/名詞定義.md（2026-12-02 老大定案）：
 - 關卡＝10 題、有一個共同元素（同主題／同素材／同作答方式）；選擇＝所有人答（type choice），問答＝搶答（type open，含填空）。
-- 題組＝一場 10 關：第 1 關示範關、第 2 關冷知識選擇題（warmup）、第 3～8 關隨機（main）、第 9～10 關音樂（music）；
+- 題組＝示範關＋10 個正式關卡（2026-12-03 老大：示範關不佔正式名額）：示範關、第 1 關冷知識選擇題（warmup）、第 2～8 關隨機（main）、第 9～10 關音樂（music）；
   相鄰兩關 topic 不同、type 不同（畫面照 program 排）。
 - 同一張圖（element）、同一首歌（group）在所有關卡之間全域只出現一次，所以任意組合都不會撞。
 - 系列關卡（2026-12-03）：定義在 bank/series.json（陣列，格式同 rounds 的 round：key、name、series、type: mixed、song、ids、override），
@@ -182,7 +182,7 @@ def make_groups(n=5):
         best, best_got = None, -1
         for _ in range(3000):
             seq = [DEMO]
-            for slot in ['warmup'] + ['main'] * 6 + ['music'] * 2:
+            for slot in ['warmup'] + ['main'] * 7 + ['music'] * 2:
                 ws = set().union(*(WORKS.get(x['key'], set()) for x in seq))
                 has_series = any(x.get('series') for x in seq)
                 c = [r for r in by[slot] if r not in seq and fits(seq[-1], r) and not (WORKS.get(r['key'], set()) & ws)
@@ -192,20 +192,22 @@ def make_groups(n=5):
                 # 系列關卡與動畫片頭大考驗：還沒排進任何題組的優先（每個至少出現一次）
                 feat = lambda r: (r.get('series') or r['key'] == 'animeOP') and not use[r['key']]
                 score = lambda r: (0 if feat(r) else cats.count(cat(r)), use[r['key']], random.random())
-                seq.append(min(c, key=score))
-            if len(seq) == 10:
+                c.sort(key=score)
+                seq.append(c[min(int(random.expovariate(1.5)), len(c) - 1)] if _ else c[0])   # 第一次照分數最好的排，之後偶爾換次佳的，避免卡死
+            if len(seq) == 11:
                 got = sum(1 for x in seq if (x.get('series') or x['key'] == 'animeOP') and not use[x['key']])
                 if best is None or got > best_got: best, best_got = seq, got
-                if _ > 400 and best_got: break   # 多試幾次，挑放進最多「還沒排過的系列／片頭大考驗」的排法
+                left = sum(1 for r in R if (r.get('series') or r['key'] == 'animeOP') and not use[r['key']])
+                if _ > 400 and best_got >= min(2, left): break   # 多試幾次，挑放進最多「還沒排過的系列／片頭大考驗」的排法（一場最多 1 系列＋片頭大考驗，所以目標 2）
         if not best: continue
         for r in best[1:]: use[r['key']] += 1
-        names = [r['name'] for r in best[2:8]]
+        names = [r['name'] for r in best[2:9]]
         groups.append({'key': f'g{len(groups) + 1:02d}', 'name': f'題組 {len(groups) + 1}', 'desc': '、'.join(x.split(' ')[0] for x in names[:4]) + '…',
                        'rounds': [r['key'] for r in best]})
     return groups
 GROUPS = make_groups()
-out = {'說明': '關卡與題組（docs/名詞定義.md）。每個 round 是一個關卡（10 題，type：choice＝所有人答、open＝搶答、mixed＝系列關卡依題目）；slot 決定能排在題組的哪一段；groups 是預先排好的題組（一場活動＝10 關，開場選一個）；program 是題組的固定排法（沒有 groups 時當自動排的備援），相鄰兩關 topic、type 不同。同一張圖、同一首歌在所有關卡之間只出現一次。由 tools/make_rounds.py 產生，命題員維護，tools/build.py 檢查。',
-       'program': {'slots': ['demo', 'warmup', 'main', 'main', 'main', 'main', 'main', 'main', 'music', 'music'], 'adjacentDiff': ['topic', 'type']},
+out = {'說明': '關卡與題組（docs/名詞定義.md）。每個 round 是一個關卡（10 題，type：choice＝所有人答、open＝搶答、mixed＝系列關卡依題目）；slot 決定能排在題組的哪一段；groups 是預先排好的題組（一場活動＝示範關＋10 個正式關卡，開場選一個）；program 是題組的固定排法（沒有 groups 時當自動排的備援），相鄰兩關 topic、type 不同。同一張圖、同一首歌在所有關卡之間只出現一次。由 tools/make_rounds.py 產生，命題員維護，tools/build.py 檢查。',
+       'program': {'slots': ['demo', 'warmup', 'main', 'main', 'main', 'main', 'main', 'main', 'main', 'music', 'music'], 'adjacentDiff': ['topic', 'type']},
        'groups': GROUPS, 'demo': DEMO, 'rounds': R}
 json.dump(out, open(sys.argv[2], 'w'), ensure_ascii=False, indent=1)
 for r in R: print(r['slot'], r['type'], r['key'], r['name'], len(r['ids']))
