@@ -780,6 +780,11 @@ def check_rounds(banks):
             if len(ids) != 10:
                 errors.append(f'{where}：系列關卡要剛好 10 題（目前 {len(ids)} 題）')
             qmap1 = {q['id']: q for v in banks.values() for q in v}
+            if ids:
+                ov1 = (r.get('override') or {}).get(ids[0])
+                t1 = (ov1.get('type') if isinstance(ov1, dict) else None) or qmap1.get(ids[0], {}).get('type')
+                if t1 != 'open':
+                    errors.append(f'{where}：系列第 1 題（{ids[0]}）作答方式只能是問答（open），目前是 {t1}')
             for oid, ov in (r.get('override') or {}).items():
                 if oid not in ids:
                     errors.append(f'{where}：override 的 {oid} 不在這一關的題目裡')
