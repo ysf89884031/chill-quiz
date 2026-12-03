@@ -75,8 +75,8 @@
   }
   function gapInfo(i) {
     const ids = G.set.ids, sb = setBlock(i);
-    if (sb && sb.bgm) return { key: 'set', set: true, bgm: true, name: '系列關卡', how: `先聽主題曲猜作品，接下來 ${sb.n} 題都跟這部作品有關；選擇題所有人一起回答、問答題搶答`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 曲名不先公布（第 1 題要猜）
-    if (sb && sb.ser) return { key: 'set', set: true, name: '系列關卡', how: `接下來 ${sb.n} 題是同一個系列；選擇題所有人一起回答、問答題搶答`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 沒有背景音樂的系列
+    if (sb && sb.bgm && !bgmLate(sb)) return { key: 'set', set: true, bgm: true, name: '系列關卡', how: `先聽主題曲猜作品，接下來 ${sb.n} 題都跟這部作品有關；選擇題所有人一起回答、問答題搶答`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 曲名不先公布（第 1 題要猜）
+    if (sb && sb.ser) return { key: 'set', set: true, name: '系列關卡', how: `接下來 ${sb.n} 題是同一個系列；選擇題所有人一起回答、問答題搶答`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 沒有背景音樂、或第 1 題自己有影音（主題曲第 2 題起才播）的系列
     if (sb) return { key: 'set', set: true, name: '素材題組', how: `先看素材，${sb.n} 題都跟它有關，每題依難度給分`, n: sb.n, from: i + 1, label: sb.label, caption: sb.mat.caption || '' };
     const k = modeKey(sq(ids[i]));
     let n = 0; while (i + n < ids.length && !setKey(sq(ids[i + n])) && modeKey(sq(ids[i + n])) === k) n++;
@@ -177,23 +177,42 @@
   }
   const matReplayable = () => { if (G.screen === 'material') return true; if (G.screen !== 'q') return false; const sb = setBlock(G.qi); return !!sb && !sb.ser; };
 
-  /* ---------- 系列專題：背景音樂（素材題組第 1 題 material 有 bgm: true） ----------
-     第 1 題正常音量從頭播 → 公布後平滑轉小聲當背景，換題不中斷、不重播
-     → 其他題目自己的聲音／影片播放時先淡出暫停，結束後接回
-     → 小結畫面回到正常音量、循環播放 → 離開小結、回選單、退出題組時淡出停止。
-     黑畫面時淡出暫停、關掉黑畫面再接回；主持人可開／關（G）、切換大／小聲（K）。單題預覽不播（照舊靜音）；整關試播照常播。 */
+  /* ---------- 系列專題：背景音樂（系列關卡的 song，或素材題組第 1 題 material 有 bgm: true） ----------
+     依第 1 題分三種（2026-12-03 老大）：
+     ① 第 1 題沒有自己的聲音／影片（主題曲就是題目）：第 1 題正常音量從頭播 → 公布後平滑轉小聲，換題不中斷、不重播
+     ② 第 1 題是有聲音的影片、③ 第 1 題是一段聲音（不是主題曲）：第 1 題（含公布）不播背景音樂，第 2 題起才從頭小聲循環播放
+     第 2 題以後預設小聲；題目自己的聲音／有聲影片、公布時的揭曉影片（reveal）播放時先淡出暫停，結束後接回小聲（靜音影片不讓位）。
+     每題可用 override.music {"q": 題目畫面, "a": 公布後} 指定 "play"（正常）｜"low"（小聲）｜"mute"（靜音）；有寫的那一面照寫的播、不自動讓位。
+     小結畫面回到正常音量、循環播放 → 離開小結、回選單、退出題組時淡出停止。黑畫面時淡出暫停、關掉黑畫面再接回。
+     主持人可開／關（G）、切換大／小聲（K）；手動的設定優先於自動，到下一題（換畫面）時恢復自動。單題預覽不播（照舊靜音）；整關試播照常播。 */
   const BGM_SMALL = 0.25;   // 背景小聲＝正常音量的 25%
-  const BGM = { el: null, key: '', phase: '', on: true, user: '', ducked: false, resumeT: 0 };
+  const MUSIC_LV = ['play', 'low', 'mute'];
+  const BGM = { el: null, key: '', slot: '', want: null, man: '', ducked: false, resumeT: 0 };
+  // 題目自己有聲音或影片（題目區塊的 audio／video；靜音影片也算，第 1 題就不是主題曲）
+  const ownAV = (q) => { const b = Q.blk(q && q.question); return !!(b.audio || b.video); };
+  // 系列第 1 題自己有影音（情況 ②③）：背景音樂第 2 題起才播
+  const bgmLate = (sb) => !!(sb && sb.bgm && G.set) && ownAV(sq(G.set.ids[sb.start]));
+  // 現在要的背景音樂：{key, mat, level: play｜low｜mute｜none（還沒開始）, duck: 題目聲音播放時要不要自動讓位, secret: 曲名先不顯示, slot}
   function bgmWant() {
     if (PREVIEW_Q || !G.set || !['q', 'setend'].includes(G.screen)) return null;
     const sb = setBlock(G.qi); if (!sb || !sb.bgm) return null;
-    const q = curQ();
-    const phase = G.screen === 'setend' ? 'end' : G.qi === sb.start && q && G.step < planFor(q).reveal ? 'q1' : 'bg';
-    return { key: sb.key, mat: sb.mat, phase };
+    const base = { key: sb.key, mat: sb.mat, slot: G.screen + ':' + G.qi, secret: false };
+    if (G.screen === 'setend') return Object.assign(base, { level: 'play', duck: true, loop: true });
+    const q = curQ(), revealed = !!q && G.step >= planFor(q).reveal, first = G.qi === sb.start;
+    const ov = q && q.music && typeof q.music === 'object' ? q.music[revealed ? 'a' : 'q'] : null;
+    let level, duck = true;
+    if (MUSIC_LV.includes(ov)) { level = ov; duck = false; }   // 編輯頁指定：照寫的播
+    else if (first) level = bgmLate(sb) ? 'none' : revealed ? 'low' : 'play';
+    else level = 'low';
+    return Object.assign(base, { level, duck, secret: first && !revealed, loop: !!sb.mat.loop });
   }
-  const bgmLoud = () => (BGM.user ? BGM.user === 'big' : BGM.phase !== 'bg');
+  // 實際音量等級：主持人手動（off／big／small）優先，其次自動
+  const bgmLv = () => (BGM.man === 'off' ? 'mute' : BGM.man === 'big' ? 'play' : BGM.man === 'small' ? 'low' : !BGM.want || BGM.want.level === 'none' ? 'mute' : BGM.want.level);
+  const bgmDucking = () => !BGM.man && !!BGM.want && BGM.want.duck && BGM.ducked;
+  const bgmOn = () => bgmLv() !== 'mute';
+  const bgmLoud = () => bgmLv() === 'play';
   const bgmTarget = () => (Q.getMediaVolume ? Q.getMediaVolume() : 0.8) * (bgmLoud() ? 1 : BGM_SMALL);
-  const bgmShould = () => !!BGM.el && BGM.on && !blackout && !BGM.ducked;
+  const bgmShould = () => !!BGM.el && bgmOn() && !blackout && !bgmDucking();
   function bgmFade(a, to, ms, done) {
     clearInterval(a._fade);
     const from = a.volume, t0 = performance.now();
@@ -215,27 +234,28 @@
   function bgmStop() {
     const a = BGM.el; if (!a) return;
     clearTimeout(BGM.resumeT);
-    Object.assign(BGM, { el: null, key: '', phase: '', on: true, user: '', ducked: false });
+    Object.assign(BGM, { el: null, key: '', slot: '', want: null, man: '', ducked: false });
     if (a.paused) { clearInterval(a._fade); return; }
     bgmFade(a, 0, 900, () => { a.pause(); a.removeAttribute('src'); try { a.load(); } catch (e) {} });
   }
   function bgmSync() {
     const w = bgmWant();
-    if (!w) { if (BGM.el) bgmStop(); return; }
-    let ms;
-    if (!BGM.el || BGM.key !== w.key) {
-      if (BGM.el) bgmStop();
+    if (!w) { if (BGM.el) bgmStop(); BGM.want = null; return bgmChip(); }
+    if (BGM.el && BGM.key !== w.key) bgmStop();
+    if (BGM.slot !== w.slot) { BGM.slot = w.slot; BGM.man = ''; }   // 換題／換畫面：主持人手動的設定恢復自動
+    const was = BGM.want && BGM.el ? bgmLv() : '';
+    BGM.want = w;
+    if (!BGM.el) {
+      if (w.level === 'none') return bgmChip();   // 情況 ②③ 的第 1 題：還沒開始
       const a = new Audio(Q.url(w.mat.audio)); a.preload = 'auto';
-      Object.assign(BGM, { el: a, key: w.key, phase: w.phase, on: true, user: '', ducked: Q.mediaBusy() });
-      ms = 0;   // 第 1 題直接用正常音量從頭播
-    } else if (BGM.phase !== w.phase) {
-      BGM.phase = w.phase; BGM.user = ''; if (w.phase === 'end') BGM.on = true;   // 自動轉換（公布第 1 題→小聲、小結→正常）時取消手動的大／小
-      ms = 1500;
+      Object.assign(BGM, { el: a, key: w.key, ducked: Q.mediaBusy() });
+      BGM.el.loop = !!w.loop;
+      return bgmApply(w.level === 'play' && w.secret ? 0 : 1500);   // 情況 ① 第 1 題直接用正常音量從頭播；第 2 題起才開始的淡入
     }
-    BGM.el.loop = !!w.mat.loop || w.phase === 'end';
-    bgmApply(ms);
+    BGM.el.loop = !!w.loop;
+    bgmApply(was && was !== bgmLv() ? 1500 : undefined);
   }
-  // 題目自己的聲音／影片開始播：背景音樂淡出暫停；停止後 0.4 秒接回
+  // 題目自己的聲音／影片開始播：背景音樂淡出暫停；停止後 0.4 秒接回（有指定 music 的那一面、或主持人手動時不讓位）
   Q.onMediaChange = () => {
     if (!BGM.el) return;
     clearTimeout(BGM.resumeT);
@@ -245,21 +265,24 @@
   Q.onVolume = () => { if (BGM.el) bgmApply(200); };
   function bgmToggle() {
     if (!BGM.el) return flash('目前沒有背景音樂');
-    BGM.on = !BGM.on; bgmApply();
-    flash(BGM.on ? '背景音樂：播放' : '背景音樂：暫停'); broadcast();
+    if (bgmOn()) BGM.man = 'off';
+    else { BGM.man = ''; if (!bgmOn()) BGM.man = 'small'; }   // 打開：回到自動；自動是靜音（music: mute）時改成小聲播
+    bgmApply();
+    flash(bgmOn() ? '背景音樂：播放' : '背景音樂：暫停'); broadcast();
   }
   function bgmLevel(lv) {
     if (!BGM.el) return flash('目前沒有背景音樂');
-    BGM.user = lv === 'big' || lv === 'small' ? lv : bgmLoud() ? 'small' : 'big';
-    BGM.on = true; bgmApply(500);
-    flash(`背景音樂：${BGM.user === 'big' ? '大聲' : '小聲'}`); broadcast();
+    BGM.man = lv === 'big' || lv === 'small' ? lv : bgmLoud() ? 'small' : 'big';
+    bgmApply(500);
+    flash(`背景音樂：${BGM.man === 'big' ? '大聲' : '小聲'}`); broadcast();
   }
-  const bgmInfo = () => (BGM.el ? { on: BGM.on, loud: bgmLoud(), ducked: BGM.ducked, black: blackout } : null);
+  const bgmInfo = () => (BGM.el ? { on: bgmOn(), loud: bgmLoud(), ducked: bgmDucking(), black: blackout } : null);
   function bgmChip() {
     const c = $('.bgm-chip'); if (!c) return;
-    c.classList.toggle('off', !BGM.on || blackout);
-    const s = c.querySelector('.mc-state'); if (s) s.textContent = !BGM.el ? '' : !BGM.on ? '已暫停' : BGM.ducked ? '題目播放中' : bgmLoud() ? '大聲' : '小聲';
-    const cap = c.querySelector('.mc-cap'); if (cap) cap.hidden = !BGM.el || BGM.phase === 'q1';   // 曲名：第 1 題公布後才顯示（第 1 題要猜）
+    const late = !BGM.el && bgmLate(setBlock(G.qi));
+    c.classList.toggle('off', !BGM.el || !bgmOn() || blackout);
+    const s = c.querySelector('.mc-state'); if (s) s.textContent = late ? '第 2 題起' : !BGM.el ? '' : !bgmOn() ? (BGM.man === 'off' ? '已暫停' : '靜音') : bgmDucking() ? '題目播放中' : bgmLoud() ? '大聲' : '小聲';
+    const cap = c.querySelector('.mc-cap'); if (cap) cap.hidden = !BGM.el || !BGM.want || BGM.want.secret;   // 曲名：第 1 題公布後才顯示（第 1 題要猜）
     seriesEqState();
   }
   /* 系列第 1 題：題目下方的大型跳動音量條（公布前顯示，公布後收起；背景音樂暫停時停住變灰；預覽模式照常跳動） */
@@ -272,7 +295,7 @@
   }
   function seriesEqState() {
     const e = $('.series-eq'); if (!e) return;
-    e.classList.toggle('off', !!BGM.el && (!BGM.on || blackout || BGM.ducked));
+    e.classList.toggle('off', !!BGM.el && (!bgmOn() || blackout || bgmDucking()));
   }
   function seriesEqStep(revealed, instant) {
     const e = $('.series-eq'); if (!e) return;
@@ -283,7 +306,7 @@
     seriesEqState();
   }
   // 測試用：目前背景音樂的狀態
-  Q.bgmState = () => (BGM.el ? { key: BGM.key, phase: BGM.phase, on: BGM.on, loud: bgmLoud(), ducked: BGM.ducked, paused: BGM.el.paused, loop: BGM.el.loop, volume: BGM.el.volume, currentTime: BGM.el.currentTime, src: BGM.el.src } : null);
+  Q.bgmState = () => (BGM.el ? { key: BGM.key, level: bgmLv(), auto: BGM.want ? BGM.want.level : '', man: BGM.man, on: bgmOn(), loud: bgmLoud(), ducked: bgmDucking(), paused: BGM.el.paused, loop: BGM.el.loop, volume: BGM.el.volume, currentTime: BGM.el.currentTime, src: BGM.el.src } : null);
 
   /* ---------- 題組（一場活動＝10 個關卡，開場選一個；選單只列這 10 關） ---------- */
   const playable = () => Q.rounds.filter((r) => Q.roundTheme(r));
@@ -797,7 +820,7 @@
           <div class="intro round-intro">
             <p class="intro-kicker">${no ? `第 ${no} 關` : '關卡'}${r.music ? '｜🎵 音樂' : ''}</p>
             <h1 class="intro-name">${esc(rTitle(r))}</h1>
-            ${r.desc ? `<p class="intro-tag">${esc(maskNames(r.desc, [r]))}</p>` : ''}
+            ${r.desc && !Q.isSeries(r) ? `<p class="intro-tag">${esc(maskNames(r.desc, [r]))}</p>` : ''}
             <div class="intro-mode"><b>作答方式：${esc(Q.roundModeLabel(fr))}</b>${ans === 'mixed' ? '<span>選擇題所有人一起回答；問答題搶答</span>' : ''}</div>
             <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">${esc(Q.scoringText(r.scoring))}</span><span>${cd}</span></div>
           </div>`;
@@ -909,7 +932,7 @@
         if (tv.readyState >= 1) go(); else tv.addEventListener('loadedmetadata', go, { once: true });
       }
       Q.types[q.type].mount(body, q, ctxFor(q));
-      if (sb && sb.bgm && G.qi === sb.start) {   // 系列第 1 題：放在題目文字下方
+      if (sb && sb.bgm && G.qi === sb.start && !bgmLate(sb)) {   // 系列第 1 題（主題曲就是題目）：放在題目文字下方
         const qt = body.querySelector('.q-text');
         if (qt) qt.insertAdjacentHTML('afterend', seriesEqHTML()); else body.insertAdjacentHTML('afterbegin', seriesEqHTML());
       }
