@@ -90,8 +90,8 @@
     if (miss.length) miss.forEach((x) => warn(`第 ${x.n} 題 ${x.id}：題庫裡找不到`, x.n)); else ok('題號都找得到');
     const found = rows.filter((x) => x.q);
     let bad = 0;
-    found.forEach((x) => { const w = WANT_TYPE(x.n); if (w === 'choice' ? x.type !== 'choice' : !isOpen(x.type)) { bad++; warn(`第 ${x.n} 題作答方式應為${w === 'choice' ? '選擇' : '問答'}（目前${typeName(x.type)}）`, x.n); } });
-    if (!bad) ok('作答方式照模板（1 問答、2～4 選擇、5～10 問答）');
+    found.forEach((x) => { const w = WANT_TYPE(x.n); if (w === 'choice' ? x.type !== 'choice' : x.n === 1 ? x.type !== 'open' : !isOpen(x.type)) { bad++; warn(`第 ${x.n} 題作答方式應為${w === 'choice' ? '選擇' : '問答'}（目前${typeName(x.type)}）`, x.n); } });
+    if (!bad) ok('作答方式照模板（1 問答（不可填空）、2～4 選擇、5～10 問答）');
     bad = 0;
     found.forEach((x) => { const w = WANT_LEVEL(x.n); if (x.level !== w) { bad++; warn(`第 ${x.n} 題難度應為${LEVELS[w - 1][1]}（目前${x.level ? LEVELS[x.level - 1][1] : '未設定'}）`, x.n); } });
     if (!bad) ok('難度照模板（1-1-1-1-2-2-2-3-3-3）');
