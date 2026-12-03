@@ -1,5 +1,8 @@
 # 修改紀錄
 
+## 2026-12-03 素材：動畫片頭大考驗 6 段音樂
+- assets/audio/anime/：op_naruto_heros.mp3（火影疾風傳 OP1）、op_onepiece_share.mp3（航海王 OP11）、op_reborn_boysgirls.mp3（家庭教師 OP）、op_conan_theme.mp3（柯南主題曲）、op_dbkai_dragonsoul.mp3（七龍珠改〈Dragon Soul〉）、op_bleach_rasen.mp3（BLEACH 千年血戰篇〈螺旋〉），各 15 秒、前後留 1 秒。前四段由 assets/audio/series/ 的整首剪出，後兩段由 inbox 影片抽出。
+
 ## 2026-12-03　畫面：示範關照樣計分、結算亮點台詞
 - 示範關加的分數算進累計與最終排名，示範結束頁顯示真實排名；名次升降從第一關起照常顯示。
 - 本關最高分、本關零分各從台詞池隨機抽一句（js/app.js 的 END_LINES），抽到後固定不換。
