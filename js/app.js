@@ -2010,7 +2010,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } return; }
     if (G.screen === 'pick' && !sampleOn && pickKey(e)) return;
     const k = e.key;
-    const digit = /^Digit([1-6])$/.exec(e.code);
+    const digit = /^(?:Digit|Numpad)([1-6])$/.exec(e.code);   // 筆電右側數字盤也能加分
     if (digit) { e.preventDefault(); return score(+digit[1] - 1, e.shiftKey ? -1 : 1); }
     if (!matView.hidden) { // 素材放大中：R／Esc／→ 關閉，L 從頭重播
       const kk = k.toLowerCase();

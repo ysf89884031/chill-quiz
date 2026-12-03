@@ -452,7 +452,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.target.closest('input, select, textarea')) return;
     if (!$('#confirm').hidden) { if (e.key === 'Escape') cfClose(); return; }
-    const digit = /^Digit([1-6])$/.exec(e.code);
+    const digit = /^(?:Digit|Numpad)([1-6])$/.exec(e.code);   // 筆電右側數字盤也能加分
     if (digit) { e.preventDefault(); return send('score', { team: +digit[1] - 1, sign: e.shiftKey ? -1 : 1 }); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return send('undo'); }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
