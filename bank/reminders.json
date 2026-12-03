@@ -6,11 +6,6 @@
       "date": "2026-11-30"
     },
     {
-      "id": "zhenhuan-4",
-      "text": "甄嬛傳猜人物：甄嬛（pic-058）、華妃（pic-059）、皇上（pic-060）已用 Gemini 生成入庫；剩果郡王（pic-061），老大用 Gemini 生成後拖進素材控對話",
-      "date": "2026-12-01"
-    },
-    {
       "id": "newpic-check",
       "text": "新匯入的照片要去編輯頁確認資料與範圍框（編輯頁「⚠ 待確認」已列出每一張；之後新入庫的照片也會自動加卡）",
       "date": "2026-12-02"
@@ -18,11 +13,6 @@
     {
       "id": "anime-092-audio",
       "text": "缺素材：甄嬛傳片尾曲〈鳳凰于飛〉（劉歡）音檔，老大上傳到 inbox，素材控剪副歌 10～15 秒，只在 anime-092 公布答案時播",
-      "date": "2026-12-02"
-    },
-    {
-      "id": "anime-op8",
-      "text": "缺素材：聽片頭曲猜作品還差 3 首（鋼之鍊金術師〈メリッサ〉、轉生史萊姆〈Nameless Story〉〈Storyteller〉），老大上傳到 inbox，素材控剪 15 秒後交命題員；2026-12-03 已到 5 首：心繪、紅蓮の弓矢、again、IDOL、Bling-Bang-Bang-Born（assets/audio/anime/op_*.mp3）",
       "date": "2026-12-02"
     },
     {
@@ -58,11 +48,6 @@
     {
       "id": "series-hongyanjie-full",
       "text": "次要：甄嬛傳〈紅顏劫〉現有 S05_hongyanjie.mp3 是 2:19 電視片頭版（從片頭影片抽出），可以照常循環使用；想換成約 4 分半的完整版再提供",
-      "date": "2026-12-03"
-    },
-    {
-      "id": "anime-309-img",
-      "text": "火影系列第 7 題題目圖待 Gemini 產圖入庫後補上（anime-309，IMG-20261203-NA-02，assets/img/series/NA-07_madara_chest.jpg；目前先用文字題幹）",
       "date": "2026-12-03"
     },
     {
