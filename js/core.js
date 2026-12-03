@@ -168,6 +168,30 @@
      主題曲（背景音樂）寫在關卡的 song：{audio, caption, loop, bgm}；沒有 song 時用第 1 題的 material（舊寫法），都沒有就是沒有背景音樂（2026-12-03 老大）。
      舊的 set／setIndex 寫法照常可用；同時有兩種時以 rounds.json 的 ids 順序為準。 */
   Q.isSeries = (r) => !!(r && r.series === true);
+  /* 系列關卡的名稱保密（2026-12-03 老大）：第 1 題常是「聽主題曲猜作品」，第 1 題公布前作品名稱不能出現。
+     Q.roundTitle(r, {revealed})：畫面上要顯示關卡名稱一律用它。系列關卡沒公布時只留冒號（：或 :）前面的「系列關卡」；
+     revealed（第 1 題已公布或這關已玩完）由 app.js 依比賽狀態判斷。一般關卡照原名。 */
+  Q.SERIES_TITLE = '系列關卡';
+  Q.roundTitle = (r, o) => {
+    if (!r) return '';
+    const name = String(r.name || '');
+    if (!Q.isSeries(r) || (o && o.revealed)) return name;
+    return name.split(/[：:]/)[0].trim() || Q.SERIES_TITLE;
+  };
+  /* 說明文字（題組 desc、關卡 desc）裡出現的系列關卡名稱也一起遮：完整名稱換成 Q.roundTitle 的結果，
+     剩下單獨出現的作品名（冒號後面、它的第一個詞、topic）換成「？？？」。revealed(r)：這個系列關卡能不能公開 */
+  Q.hideRoundNames = (text, rounds, revealed) => {
+    let s = String(text || '');
+    (rounds || []).forEach((r) => {
+      if (!Q.isSeries(r) || (revealed && revealed(r))) return;
+      const name = String(r.name || ''), title = Q.roundTitle(r, { revealed: false });
+      if (name) s = s.split(name).join(title);
+      const work = name.includes('：') || name.includes(':') ? name.replace(/^[^：:]*[：:]/, '').trim() : '';
+      [work, work.split(/\s+/)[0], String(r.topic || '').trim()].filter((w) => w && w !== title).sort((a, b) => b.length - a.length).forEach((w) => { s = s.split(w).join('？？？'); });
+      s = s.split(title + '：？？？').join(title).split(title + ':？？？').join(title);   // 「系列關卡：？？？」收成「系列關卡」
+    });
+    return s;
+  };
   // 題目＋系列改寫 → 新的複本（不改原題）
   Q.withOver = (q, ov) => {
     if (!q) return q;

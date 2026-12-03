@@ -10,7 +10,7 @@
   const GENERIC_NAMES = ['答題特攻隊', '一題都不能錯', '搶答快手', '腦力全開', '分數收割機', '佛系答題', '神隊友', '冠軍預定', '靈感大爆發', '亂猜也會中'];
 
   /* ---------- 狀態 ---------- */
-  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, roundRank: null, endKey: '', endLines: null, rankStep: 0, history: [], pending: {}, roundsDone: {}, roundPicks: {}, picked: [], demoDone: false, pickFrom: '', group: '', groupName: '', groupDesc: '', groupRounds: [], auto: null, pickView: 'cards', pickSel: 0, pickPrev: null, sid: Date.now().toString(36) });   // sid＝這一場（題目評價：同一場同一題改評就覆蓋）
+  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, roundRank: null, endKey: '', endLines: null, rankStep: 0, history: [], pending: {}, roundsDone: {}, seriesShown: {}, roundPicks: {}, picked: [], demoDone: false, pickFrom: '', group: '', groupName: '', groupDesc: '', groupRounds: [], auto: null, pickView: 'cards', pickSel: 0, pickPrev: null, sid: Date.now().toString(36) });   // sid＝這一場（題目評價：同一場同一題改評就覆蓋）
   let G = fresh();
   const saved = Q.load('game', null);
   let settings = Q.getSettings();
@@ -296,6 +296,19 @@
   // 這一場選定的關卡（依順序，含示範關）
   const groupRoundObjs = () => (G.groupRounds || []).map(Q.findRound).filter((r) => r && (r.demo || Q.roundTheme(r)));
   const roundDone = (r) => (r.demo ? !!G.demoDone : !!G.roundsDone[r.key]);
+  /* 系列關卡名稱保密（2026-12-03 老大）：第 1 題公布前（G.seriesShown 沒有記錄）、也還沒玩完的系列關卡，名稱只顯示「系列關卡」。
+     G.seriesShown 存在比賽狀態裡，重新整理／續玩一樣；畫面與手機上的關卡名稱一律經過 rTitle()，說明文字經過 maskNames() */
+  const seriesSeen = (r) => !!r && (!!(G.seriesShown || {})[r.key] || (!r.demo && !!(G.roundsDone || {})[r.key]));
+  const rTitle = (r) => Q.roundTitle(r, { revealed: seriesSeen(r) });
+  const maskNames = (text, rs) => Q.hideRoundNames(text, rs, seriesSeen);
+  // 目前這一關是還在保密的系列關卡（手機的標籤與曲名也先不給）
+  const seriesSecret = () => { const r = round(); return !!r && Q.isSeries(r) && !seriesSeen(r); };
+  // 系列關卡有題目公布了（第 1 題公布）：記下來，題目上方的關卡名稱換成完整名稱
+  function seriesReveal() {
+    const r = round(); if (!r || !Q.isSeries(r) || seriesSeen(r)) return;
+    G.seriesShown = Object.assign({}, G.seriesShown, { [r.key]: true });
+    const pill = $('.q-head .q-pill'); if (pill) pill.textContent = rTitle(r);
+  }
   // 下一個還沒玩的關卡（選單按 → 直接開始）
   const nextRoundObj = () => groupRoundObjs().find((r) => !roundDone(r)) || null;
   // 預載、手機清單用：示範關以外的關卡
@@ -358,10 +371,10 @@
     let next = null;
     if (nx) {
       const tk = Q.roundTheme(nx), th = tk && Q.themes[tk], ans = Q.roundAnswer(nx) || 'open';
-      next = { key: 'round:' + nx.key, no: list.indexOf(nx) + 1, name: nx.name, mode: Q.roundModeLabel(nx), kind: ANS_KIND[ans] || '', ans, how: ANS_HOW[ans] || '', n: Q.roundN(nx), music: !!nx.music, theme: tk || '', color: th ? th.colors.glow : '#8FE6FF', cd: cdText(tk) };
+      next = { key: 'round:' + nx.key, no: list.indexOf(nx) + 1, name: rTitle(nx), mode: Q.roundModeLabel(nx), kind: ANS_KIND[ans] || '', ans, how: ANS_HOW[ans] || '', n: Q.roundN(nx), music: !!nx.music, theme: tk || '', color: th ? th.colors.glow : '#8FE6FF', cd: cdText(tk) };
     }
     const dots = list.map((x) => (r && x.key === r.key ? 'c' : x === nx ? 'n' : roundDone(x) ? 'd' : ''));
-    return { demo, last, no, total: list.length, name: r ? r.name : '', next, rows, hl, dots };
+    return { demo, last, no, total: list.length, name: r ? rTitle(r) : '', next, rows, hl, dots };
   }
   function endHTML(e, quiet) {
     const max = Math.max(1, ...e.rows.map((x) => Math.abs(x.got)));
@@ -623,11 +636,11 @@
         const rs = groupRoundObjs(), auto = G.group === 'auto';
         screenEl.innerHTML = `
           <div class="pick grp-detail" style="--c:${color(G.pickSel || 0)}">
-            <header class="ps-head left">${n > 1 && G.groupName !== `題組 ${(G.pickSel || 0) + 1}` ? `<p class="intro-kicker">題組 ${(G.pickSel || 0) + 1}</p>` : ''}<h1>${esc(G.groupName || '題組')}</h1>${G.groupDesc ? `<p>${esc(G.groupDesc)}</p>` : ''}</header>
+            <header class="ps-head left">${n > 1 && G.groupName !== `題組 ${(G.pickSel || 0) + 1}` ? `<p class="intro-kicker">題組 ${(G.pickSel || 0) + 1}</p>` : ''}<h1>${esc(G.groupName || '題組')}</h1>${G.groupDesc ? `<p>${esc(maskNames(G.groupDesc, rs))}</p>` : ''}</header>
             <ol class="gd-list">${rs.map((r, i) => `
               <li class="gd-row${r.demo ? ' demo' : ''}${r.music ? ' music' : ''}">
                 <span class="gd-no">第 ${i + 1} 關</span>
-                <span class="gd-name">${esc(r.name)}</span>
+                <span class="gd-name">${esc(rTitle(r))}</span>
                 <span class="gd-mode${r.demo ? ' free' : ''}">${esc(Q.roundModeLabel(r))}</span>
                 <span class="gd-n">${Q.roundN(r)} 題</span>
                 <span class="gd-music">${r.music ? '🎵' : ''}</span>
@@ -653,8 +666,8 @@
               return `<button type="button" class="grp-card${i === sel ? ' on' : ''}" data-group="${i}" style="--c:${color(i)}" aria-pressed="${i === sel}">
                 <span class="pk-no">${i + 1}</span>
                 <span class="gc-name">${esc(g.name || g.key)}</span>
-                ${g.desc ? `<span class="gc-desc">${esc(g.desc)}</span>` : ''}
-                <ol class="gc-list">${rs.map((r) => `<li class="${r.demo ? 'demo' : ''}">${esc(r.name)}${r.music ? ' 🎵' : ''}</li>`).join('')}</ol>
+                ${g.desc ? `<span class="gc-desc">${esc(maskNames(g.desc, rs))}</span>` : ''}
+                <ol class="gc-list">${rs.map((r) => `<li class="${r.demo ? 'demo' : ''}">${esc(rTitle(r))}${r.music ? ' 🎵' : ''}</li>`).join('')}</ol>
               </button>`; }).join('')}</div>` : '<p class="ps-foot">題組資料讀取中…</p>'}
           </div>
           <div class="pick-actions">
@@ -740,7 +753,7 @@
           return `<button type="button" class="round-card${done ? ' done' : ''}${r.music ? ' music' : ''}${r.demo ? ' demo-card' : ''}${isNext ? ' next' : ''}" data-play="round:${esc(r.key)}" style="--c:${t ? t.colors.glow : '#8FE6FF'}">
             <span class="pk-no">${i + 1}</span>
             <span class="rc-no">第 ${i + 1} 關${r.music ? ' 🎵' : ''}</span>
-            <span class="rc-name">${esc(r.name)}</span>
+            <span class="rc-name">${esc(rTitle(r))}</span>
             <span class="rc-meta"><span class="rc-mode">${esc(Q.roundModeLabel(r))}</span><span>${Q.roundN(r)} 題</span>${done ? '<span class="rc-done">✓ 已完成</span>' : isNext ? '<span class="rc-next">下一關</span>' : ''}</span>
           </button>`; };
         body = `<section class="round-sec"><div class="round-grid grp-menu">${list.map(card).join('')}</div></section>`;
@@ -748,7 +761,7 @@
       const nxNo = nx ? list.indexOf(nx) + 1 : 0;
       screenEl.innerHTML = `
         <div class="menu${has ? ' has-rounds has-group' : ''}">
-          <header class="menu-head"><div class="ps-head left"><h1>${has ? esc(G.groupName || '題組') : '選擇關卡'}</h1><p>${has ? (nx ? `照順序玩：按 → 開始第 ${nxNo} 關「${esc(nx.name)}」；也可以直接點任一關` : '10 關都完成了！按 → 看最終排名') : '每次開始都會依設定隨機抽題'}</p></div>
+          <header class="menu-head"><div class="ps-head left"><h1>${has ? esc(G.groupName || '題組') : '選擇關卡'}</h1><p>${has ? (nx ? `照順序玩：按 → 開始第 ${nxNo} 關「${esc(rTitle(nx))}」；也可以直接點任一關` : '10 關都完成了！按 → 看最終排名') : '每次開始都會依設定隨機抽題'}</p></div>
             ${has || groupList().length ? '<div class="mh-act"><button type="button" class="btn small ghost" data-act="pickedit">換題組</button></div>' : ''}</header>
           <div class="menu-scroll">${body}</div>
           <div class="menu-actions">
@@ -783,8 +796,8 @@
         screenEl.innerHTML = `
           <div class="intro round-intro">
             <p class="intro-kicker">${no ? `第 ${no} 關` : '關卡'}${r.music ? '｜🎵 音樂' : ''}</p>
-            <h1 class="intro-name">${esc(r.name)}</h1>
-            ${r.desc ? `<p class="intro-tag">${esc(r.desc)}</p>` : ''}
+            <h1 class="intro-name">${esc(rTitle(r))}</h1>
+            ${r.desc ? `<p class="intro-tag">${esc(maskNames(r.desc, [r]))}</p>` : ''}
             <div class="intro-mode"><b>作答方式：${esc(Q.roundModeLabel(fr))}</b>${ans === 'mixed' ? '<span>選擇題所有人一起回答；問答題搶答</span>' : ''}</div>
             <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">${esc(Q.scoringText(r.scoring))}</span><span>${cd}</span></div>
           </div>`;
@@ -810,7 +823,7 @@
       timerReset(null, false); stage.classList.remove('is-revealed');
       screenEl.innerHTML = `
         <div class="gap">
-          <p class="intro-kicker">${esc(r ? r.name : t.name)}</p>
+          <p class="intro-kicker">${esc(r ? rTitle(r) : t.name)}</p>
           <h1 class="gap-title">接下來 <b>${g.n}</b> 題${g.set ? '：' : ''}</h1>
           <div class="gap-mode">${esc(g.name)}</div>
           ${g.set ? `<p class="gap-set">${esc(g.label)}${g.caption ? `｜${esc(g.caption)}` : ''}</p>` : ''}
@@ -828,7 +841,7 @@
       screenEl.innerHTML = `
         <div class="mat">
           <header class="mat-head">
-            <p class="intro-kicker">${esc(r ? r.name : t.name)}</p>
+            <p class="intro-kicker">${esc(r ? rTitle(r) : t.name)}</p>
             <h1 class="mat-title"><b>${esc(sb ? sb.label : '素材')}</b>${m.caption ? `<span>｜${esc(m.caption)}</span>` : ''}</h1>
           </header>
           <div class="mat-body k-${k}">${matHTML(m)}${k === 'video' || k === 'audio' ? '<p class="mat-status">播放中…</p>' : ''}</div>
@@ -845,7 +858,7 @@
       const last = G.qi >= G.set.ids.length - 1, bgm = !!(sb && sb.bgm), ser = !!(sb && sb.ser);
       screenEl.innerHTML = `
         <div class="gap set-end${bgm ? ' is-bgm' : ''}">
-          <p class="intro-kicker">${esc(r ? r.name : t.name)}</p>
+          <p class="intro-kicker">${esc(r ? rTitle(r) : t.name)}</p>
           <p class="se-kicker">${ser ? '這個系列結束' : '這組素材結束'}</p>
           <h1 class="se-title"><b>${esc(sb ? sb.label : '素材')}</b>${sb && sb.mat.caption ? `<span>${bgm ? '♪ ' : ''}${esc(sb.mat.caption)}</span>` : ''}</h1>
           ${bgm ? `<div class="g-eq se-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>` : ''}
@@ -862,7 +875,7 @@
       screenEl.innerHTML = `
         <div class="qs${r && r.demo ? ' is-demo' : ''}">
           <header class="q-head">
-            <span class="q-pill">${esc(r ? r.name : t.name)}</span>
+            <span class="q-pill">${esc(r ? rTitle(r) : t.name)}</span>
             ${mi && mi.name ? `<span class="q-mode">${esc(mi.name)}</span>` : ''}
             ${q.playName ? `<span class="q-mode">${esc(q.playName)}</span>` : ''}
             ${r && r.demo && mi.how ? `<span class="q-how">${esc(mi.how)}</span><span class="q-free">不計分</span>` : ''}
@@ -922,7 +935,7 @@
       const max = Math.max(1, ...rows.map((r) => Math.abs(r.got)));
       screenEl.innerHTML = `
         <div class="result">
-          <header class="ps-head"><p class="intro-kicker">${esc(r ? r.name : t.name)}</p><h1>本關結算</h1></header>
+          <header class="ps-head"><p class="intro-kicker">${esc(r ? rTitle(r) : t.name)}</p><h1>本關結算</h1></header>
           <div class="bars">${rows.map((r, k) => `
             <div class="bar-row" style="--c:${r.tm.color};--w:${Math.max(2, (Math.abs(r.got) / max) * 100)}%;--d:${k * 120}ms">
               <span class="bar-name">${esc(r.tm.name)}</span>
@@ -1082,7 +1095,7 @@
     const s = Q.types[q.type].step(body, q, ctxFor(q), G.step, prev);
     if (s && !silent) Array.isArray(s) ? Q.sound.play(s[0], s[1]) : Q.sound.play(s);
     const p = planFor(q);
-    if (G.step >= p.reveal) { if (!PREVIEW) Q.markUsed(q.id); timerStop(); stage.classList.add('is-revealed'); }
+    if (G.step >= p.reveal) { if (!PREVIEW) Q.markUsed(q.id); timerStop(); stage.classList.add('is-revealed'); seriesReveal(); }
     else stage.classList.remove('is-revealed');
     seriesEqStep(G.step >= p.reveal, prev == null);
     renderTip();
@@ -1731,7 +1744,7 @@
     if (q) {
       const ty = Q.types[q.type], ctx = ctxFor(q), p = ty.plan(q, ctx);
       const mi = round() ? modeInfo(q, round()) : null;
-      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.playName || q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q) };
+      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(seriesSecret() ? [] : q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.playName || q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q) };
       const ts = tipState(); qInfo.tipLeft = ts ? ts.left : 0; qInfo.tipUsed = tipN;
       if (ts) {
         const nx = ts.steps[tipN], shown = ts.steps.slice(0, tipN).filter((x) => x.text);
@@ -1751,12 +1764,12 @@
       qInfo.ready = p.ready; qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
       const sb = setBlock(G.qi);
       // bgm：手機主持人頁當成「系列」（不顯示素材重播、小結寫「系列」）；背景音樂本身看 bgmInfo()
-      if (sb) qInfo.set = { label: sb.label, caption: sb.mat.caption || '', kind: Q.matKind(sb.mat), bgm: sb.ser, no: sb.no, n: sb.n, last: sb.end === G.qi, open: !matView.hidden };
+      if (sb) qInfo.set = { label: sb.label, caption: sb.ser && seriesSecret() ? '' : sb.mat.caption || '', kind: Q.matKind(sb.mat), bgm: sb.ser, no: sb.no, n: sb.n, last: sb.end === G.qi, open: !matView.hidden };
     }
     let matInfo = null;
     if (G.set && (G.screen === 'material' || G.screen === 'setend')) {
       const sb = setBlock(G.qi);
-      if (sb) matInfo = { label: sb.label, caption: sb.mat.caption || '', kind: Q.matKind(sb.mat), bgm: sb.ser, n: sb.n, last: G.qi >= G.set.ids.length - 1 };
+      if (sb) matInfo = { label: sb.label, caption: sb.ser && seriesSecret() ? '' : sb.mat.caption || '', kind: Q.matKind(sb.mat), bgm: sb.ser, n: sb.n, last: G.qi >= G.set.ids.length - 1 };
     }
     if (G.set && ['q', 'intro', 'gap', 'material', 'setend'].includes(G.screen)) {
       const ni = G.screen === 'intro' ? 0 : G.screen === 'gap' || G.screen === 'material' ? G.qi : G.qi + 1;
@@ -1764,11 +1777,11 @@
       if (nq) nextInfo = { no: ni + 1, question: Q.qText(nq), answer: Q.types[nq.type].answer(nq, ctxFor(nq)) };
     }
     return {
-      from: 'main', screen: G.screen, theme: round() ? round().name : t ? t.name : '', teams: G.teams, q: qInfo, next: nextInfo, mat: matInfo,
-      round: round() ? { name: round().name, mode: Q.roundModeLabel(roundFull()), modeText: '', scoring: round().demo ? '不計分' : Q.scoringText(round().scoring), demo: !!round().demo } : null,
-      rounds: groupRoundObjs().map((r, i) => ({ key: 'round:' + r.key, id: r.key, no: i + 1, name: r.name, mode: Q.roundModeLabel(r), music: !!r.music, demo: !!r.demo, n: Q.roundN(r), done: roundDone(r), next: nextRoundObj() === r })),
-      group: G.groupRounds && G.groupRounds.length ? { key: G.group, name: G.groupName, desc: G.groupDesc, auto: G.group === 'auto' } : null,
-      groups: G.screen === 'pick' ? groupList().map((g, i) => ({ i, key: g.key, name: g.name || g.key, desc: g.desc || '', rounds: Q.groupRounds(g).map((r) => ({ name: r.name, music: !!r.music, demo: !!r.demo })) })) : null,
+      from: 'main', screen: G.screen, theme: round() ? rTitle(round()) : t ? t.name : '', teams: G.teams, q: qInfo, next: nextInfo, mat: matInfo,
+      round: round() ? { name: rTitle(round()), mode: Q.roundModeLabel(roundFull()), modeText: '', scoring: round().demo ? '不計分' : Q.scoringText(round().scoring), demo: !!round().demo } : null,
+      rounds: groupRoundObjs().map((r, i) => ({ key: 'round:' + r.key, id: r.key, no: i + 1, name: rTitle(r), mode: Q.roundModeLabel(r), music: !!r.music, demo: !!r.demo, n: Q.roundN(r), done: roundDone(r), next: nextRoundObj() === r })),
+      group: G.groupRounds && G.groupRounds.length ? { key: G.group, name: G.groupName, desc: maskNames(G.groupDesc, groupRoundObjs()), auto: G.group === 'auto' } : null,
+      groups: G.screen === 'pick' ? groupList().map((g, i) => ({ i, key: g.key, name: g.name || g.key, desc: maskNames(g.desc || '', Q.groupRounds(g)), rounds: Q.groupRounds(g).map((r) => ({ name: rTitle(r), music: !!r.music, demo: !!r.demo })) })) : null,
       pickView: G.pickView, pickSel: G.pickSel || 0,
       demo: Q.demoRound ? { key: 'round:demo', n: Q.roundN(Q.demoRound), done: !!G.demoDone } : null,
       gap: G.screen === 'gap' && G.set ? gapInfo(G.qi) : null,
@@ -2092,7 +2105,7 @@
     if (!PREVIEW || !e.data || !e.data.chillPreview) return;
     const a = e.data.chillPreview;
     if (a === 'next') next(); else if (a === 'prev') prev();
-    else if (a === 'reset') { if (PREVIEW_ROUND) { if (G.set) { G.teams.forEach((t) => (t.score = 0)); G.qi = 0; G.step = 0; show('intro'); } } else { G.step = 0; show('q'); } }
+    else if (a === 'reset') { if (PREVIEW_ROUND) { if (G.set) { G.teams.forEach((t) => (t.score = 0)); G.qi = 0; G.step = 0; G.seriesShown = {}; G.roundsDone = {}; show('intro'); } } else { G.step = 0; show('q'); } }
   });
 
   /* ---------- 啟動 ---------- */
