@@ -1,0 +1,450 @@
+{
+ "key": "OP",
+ "name": "系列關卡：航海王",
+ "song": {
+  "audio": "",
+  "caption": "Brand New World"
+ },
+ "items": [
+  {
+   "order": 1,
+   "id": "SR-OP-01",
+   "from": "",
+   "type": "open",
+   "level": 1,
+   "answer": "航海王",
+   "accept": [
+    "海賊王",
+    "ONE PIECE",
+    "One Piece"
+   ],
+   "st": {
+    "question": "前奏一下，猜是哪部作品？",
+    "wrong": [],
+    "note": "《航海王》！第 6 首片頭曲〈Brand New World〉，D-51 演唱，畫面全是司法島篇的大決戰。",
+    "tip": "想想在哪部作品裡聽過這段旋律"
+   },
+   "fun": {
+    "question": "前奏一下，猜是哪部作品？",
+    "wrong": [],
+    "note": "《航海王》！第 6 首片頭曲〈Brand New World〉，D-51 演唱，畫面全是司法島篇的大決戰。",
+    "tip": "想想在哪部作品裡聽過這段旋律"
+   },
+   "src": [
+    {
+     "name": "One Piece Wiki〈Brand New World〉",
+     "url": "https://onepiece.fandom.com/wiki/Brand_New_World",
+     "sum": "D-51 演唱的第 6 首片頭曲，用在第 264～278 集，畫面取自司法島篇。"
+    }
+   ],
+   "fix": "嚴謹版解析拿掉「救人篇章」，避免提早透露第 3 題（🟡）",
+   "decide": ""
+  },
+  {
+   "order": 2,
+   "id": "SR-OP-02",
+   "from": "",
+   "type": "choice",
+   "level": 1,
+   "answer": "司法島",
+   "accept": [
+    "艾尼愛斯大廳"
+   ],
+   "st": {
+    "question": "《航海王》草帽團向世界政府宣戰，是在哪座島？",
+    "wrong": [
+     "阿拉巴斯坦",
+     "空島",
+     "磁鼓島",
+     "魚人島",
+     "女兒島",
+     "和之國"
+    ],
+    "note": "司法島是世界政府的司法重地，草帽團一槍燒掉政府旗，等於正式宣戰。這座島又叫「不夜島」，一年到頭都是白天。",
+    "tip": "這座島從來不會天黑"
+   },
+   "fun": {
+    "question": "《航海王》草帽團跟世界政府嗆聲開戰的島是？",
+    "wrong": [
+     "阿拉巴斯坦",
+     "空島",
+     "磁鼓島",
+     "魚人島",
+     "女兒島",
+     "和之國"
+    ],
+    "note": "司法島！燒掉政府旗就是正式下戰帖。這裡永遠是白天，想熬夜都不用開燈。",
+    "tip": "這裡永遠不會天黑"
+   },
+   "src": [
+    {
+     "name": "One Piece Wiki〈Enies Lobby Arc〉",
+     "url": "https://onepiece.fandom.com/wiki/Enies_Lobby_Arc",
+     "sum": "草帽團登陸世界政府的司法島，狙擊王燒掉政府旗＝向世界政府宣戰。"
+    },
+    {
+     "name": "One Piece Wiki〈Enies Lobby〉",
+     "url": "https://onepiece.fandom.com/wiki/Enies_Lobby",
+     "sum": "司法島又稱「不夜島」，永遠是白天。"
+    },
+    {
+     "name": "中文維基〈ONE PIECE動畫集數列表〉",
+     "url": "https://zh.wikipedia.org/wiki/ONE_PIECE動畫集數列表",
+     "sum": "台灣集數標題用「司法島」。"
+    }
+   ],
+   "fix": "",
+   "decide": ""
+  },
+  {
+   "order": 3,
+   "id": "SR-OP-03",
+   "from": "",
+   "type": "choice",
+   "level": 1,
+   "answer": "妮可・羅賓",
+   "accept": [
+    "羅賓",
+    "妮可羅賓"
+   ],
+   "st": {
+    "question": "《航海王》草帽團攻進司法島，是為了救回誰？",
+    "wrong": [
+     "娜美",
+     "喬巴",
+     "香吉士",
+     "索隆",
+     "薇薇",
+     "艾斯"
+    ],
+    "note": "羅賓為了保護夥伴，自願跟世界政府的人走，魯夫一行人一路追到司法島搶人。她隔著深淵哭喊「我想活下去！」，是全篇最催淚的一幕。",
+    "tip": "她吃了花花果實"
+   },
+   "fun": {
+    "question": "《航海王》草帽團殺進司法島，是去接誰回家？",
+    "wrong": [
+     "娜美",
+     "喬巴",
+     "香吉士",
+     "索隆",
+     "薇薇",
+     "艾斯"
+    ],
+    "note": "羅賓！她自己跟政府走，船長直接帶全隊殺過去接人。",
+    "tip": "會從身上長出很多隻手"
+   },
+   "src": [
+    {
+     "name": "One Piece Wiki〈Enies Lobby Arc〉",
+     "url": "https://onepiece.fandom.com/wiki/Enies_Lobby_Arc",
+     "sum": "草帽團攻進司法島，要奪回被帶走的妮可・羅賓。"
+    },
+    {
+     "name": "中文維基〈ONE PIECE動畫集數列表〉",
+     "url": "https://zh.wikipedia.org/wiki/ONE_PIECE動畫集數列表",
+     "sum": "第 278 集「說妳想活下去！我們是妳的伙伴！」。"
+    }
+   ],
+   "fix": "嚴謹版解析「最後哭喊」改「隔著深淵哭喊」（🟡，時間點更精確）",
+   "decide": ""
+  },
+  {
+   "order": 4,
+   "id": "SR-OP-04",
+   "from": "",
+   "type": "choice",
+   "level": 1,
+   "answer": "修理梅利號",
+   "accept": [
+    "修船",
+    "修梅利號"
+   ],
+   "st": {
+    "question": "《航海王》羅賓被帶走前，草帽團到水之七島要做什麼？",
+    "wrong": [
+     "參加造船大賽",
+     "躲避海軍追捕",
+     "找新的航海士",
+     "尋找羅傑的寶藏",
+     "打聽艾斯的下落",
+     "尋找古代兵器"
+    ],
+    "note": "梅利號一路受損，草帽團來到造船之都想找船匠修船。結果船匠判定梅利號已經修不好，魯夫和騙人布還為了換不換船大打一架。",
+    "tip": "這裡是全世界最有名的造船之都"
+   },
+   "fun": {
+    "question": "《航海王》草帽團一開始跑來水之七島是想幹嘛？",
+    "wrong": [
+     "參加造船大賽",
+     "躲避海軍追捕",
+     "找新的航海士",
+     "尋找羅傑的寶藏",
+     "打聽艾斯的下落",
+     "觀光搭海上列車"
+    ],
+    "note": "帶梅利號來看醫生！結果被判「修不好」，船長和騙人布還因此翻臉。",
+    "tip": "他們的船快撐不住了"
+   },
+   "src": [
+    {
+     "name": "One Piece Wiki〈Water 7 Arc〉",
+     "url": "https://onepiece.fandom.com/wiki/Water_7_Arc",
+     "sum": "草帽團抵達水之七島，要找能修理前進梅利號的船匠。"
+    },
+    {
+     "name": "中文維基〈前進梅利號〉",
+     "url": "https://zh.wikipedia.org/wiki/前進梅利號",
+     "sum": "梅利號在水之七島被判定龍骨損壞、無法修復。"
+    }
+   ],
+   "fix": "",
+   "decide": ""
+  },
+  {
+   "order": 5,
+   "id": "SR-OP-05",
+   "from": "",
+   "type": "open",
+   "level": 2,
+   "answer": "CP9",
+   "accept": [
+    "CP-9",
+    "Cipher Pol 9"
+   ],
+   "st": {
+    "question": "《航海王》帶走羅賓的世界政府諜報機關叫什麼？",
+    "wrong": [],
+    "note": "CP9 是世界政府檯面下的祕密機關，專門處理政府眼中的威脅，成員都練過體術「六式」。他們先前偽裝成造船公司員工、祕書和酒保，在水之七島臥底了好幾年。",
+    "tip": "英文字母加一個數字"
+   },
+   "fun": {
+    "question": "《航海王》把羅賓帶走的政府祕密部隊叫什麼？",
+    "wrong": [],
+    "note": "CP9！表面上不存在、實際上專幹髒活的政府特務。",
+    "tip": "名字只有三個字元"
+   },
+   "src": [
+    {
+     "name": "One Piece Wiki〈CP9〉",
+     "url": "https://onepiece.fandom.com/wiki/CP9",
+     "sum": "世界政府祕密機關，成員會六式，派 4 人臥底水之七島（祕書、酒保、船匠工頭）。"
+    },
+    {
+     "name": "中文維基〈ONE PIECE動畫集數列表〉",
+     "url": "https://zh.wikipedia.org/wiki/ONE_PIECE動畫集數列表",
+     "sum": "台灣集數標題用「CP9」。"
+    }
+   ],
+   "fix": "兩版解析拿掉「殺人許可」，補上酒保身分（🟡，親子場合）",
+   "decide": ""
+  },
+  {
+   "order": 6,
+   "id": "anime-041",
+   "from": "anime-041",
+   "type": "open",
+   "level": 2,
+   "answer": "加快血液流動",
+   "accept": [
+    "加速血液循環",
+    "讓血流變快",
+    "用腳當幫浦加速血流",
+    "用腳像幫浦一樣打血",
+    "把血液加壓送到全身"
+   ],
+   "st": {
+    "question": "《航海王》魯夫對上 CP9 時新開的二檔，靠什麼原理？",
+    "wrong": [],
+    "note": "魯夫用雙腳當幫浦，把血液加速送往全身，身體發熱冒出蒸氣。二檔第一次登場，就是在司法島對 CP9 的布魯諾。",
+    "tip": "他全身會冒出蒸氣"
+   },
+   "fun": {
+    "question": "《航海王》魯夫對上 CP9 時新開的二檔，靠什麼原理？",
+    "wrong": [],
+    "note": "魯夫用雙腳當幫浦，把血液加速送往全身，身體發熱冒出蒸氣。二檔第一次登場，就是在司法島對 CP9 的布魯諾。",
+    "tip": "他全身會冒出蒸氣"
+   },
+   "src": [
+    {
+     "name": "One Piece Wiki〈Gear 2 Techniques〉",
+     "url": "https://onepiece.fandom.com/wiki/Gomu_Gomu_no_Mi/Gear_2_Techniques",
+     "sum": "用雙腳像幫浦加快全身血流，身體冒蒸氣；第 272 集在司法島對布魯諾首次使用。"
+    },
+    {
+     "name": "中文維基〈ONE PIECE動畫集數列表〉",
+     "url": "https://zh.wikipedia.org/wiki/ONE_PIECE動畫集數列表",
+     "sum": "台灣集數標題「一切都是為了保護伙伴！發動二檔！」。"
+    }
+   ],
+   "fix": "🔴 override 補 type open、level 2（原題 level 3，系列第 6 題要 2）",
+   "decide": ""
+  },
+  {
+   "order": 7,
+   "id": "SR-OP-06",
+   "from": "",
+   "type": "open",
+   "level": 2,
+   "answer": "非常召集",
+   "accept": [
+    "屠魔令",
+    "Buster Call",
+    "巴斯達召集令"
+   ],
+   "st": {
+    "question": "《航海王》把司法島整座轟平的海軍攻擊叫什麼？",
+    "wrong": [],
+    "note": "非常召集（網路上常叫「屠魔令」）由五名中將率十艘軍艦出動，把整座島從地圖上抹掉。羅賓小時候，她的故鄉歐哈拉就是被它毀掉的。",
+    "tip": "五位中將帶著十艘軍艦一起出動"
+   },
+   "fun": {
+    "question": "《航海王》海軍把整座島「刪除」的大絕招叫什麼？",
+    "wrong": [],
+    "note": "非常召集，也就是大家說的屠魔令！五個中將、十艘軍艦，島直接從地圖上消失。",
+    "tip": "一按就叫來一整支艦隊"
+   },
+   "src": [
+    {
+     "name": "One Piece Wiki〈Buster Call〉",
+     "url": "https://onepiece.fandom.com/wiki/Buster_Call",
+     "sum": "五名中將率十艘軍艦摧毀整座島；司法島篇末由斯帕達姆發動。"
+    },
+    {
+     "name": "中文維基〈ONE PIECE動畫集數列表〉",
+     "url": "https://zh.wikipedia.org/wiki/ONE_PIECE動畫集數列表",
+     "sum": "第 277 集「歐哈拉的悲劇！非常召集的恐怖！」，台灣譯名非常召集。"
+    }
+   ],
+   "fix": "",
+   "decide": "畫面答案顯示台灣官方譯名「非常召集」還是大家熟的「屠魔令」？（兩個都算對；第 9 題題幹會跟著改）"
+  },
+  {
+   "order": 8,
+   "id": "SR-OP-07",
+   "from": "",
+   "type": "open",
+   "level": 3,
+   "answer": "被佛朗基燒掉",
+   "accept": [
+    "佛朗基燒掉了",
+    "被燒掉了",
+    "燒掉了",
+    "被燒了",
+    "沒人拿到，被燒掉"
+   ],
+   "st": {
+    "question": "《航海王》CP9 想搶的兵器設計圖，最後怎麼了？",
+    "wrong": [],
+    "note": "佛朗基在司法島當著 CP9 的面把設計圖燒了，賭草帽團會贏，讓政府什麼都拿不到。圖上畫的是古代兵器「冥王」。",
+    "tip": "政府最後白忙一場"
+   },
+   "fun": {
+    "question": "《航海王》政府搶破頭的兵器設計圖，最後下場是？",
+    "wrong": [],
+    "note": "一把火燒光！佛朗基寧可燒掉也不交，斯帕達姆當場傻眼。",
+    "tip": "政府白忙一場"
+   },
+   "src": [
+    {
+     "name": "One Piece Wiki〈Enies Lobby Arc〉",
+     "url": "https://onepiece.fandom.com/wiki/Enies_Lobby_Arc",
+     "sum": "佛朗基當著 CP9 的面燒掉冥王設計圖，說草帽團贏了斯帕達姆就一無所得。"
+    },
+    {
+     "name": "One Piece Wiki〈Pluton〉",
+     "url": "https://onepiece.fandom.com/wiki/Pluton",
+     "sum": "冥王設計圖已被銷毀。"
+    },
+    {
+     "name": "中文維基〈ONE PIECE動畫集數列表〉",
+     "url": "https://zh.wikipedia.org/wiki/ONE_PIECE動畫集數列表",
+     "sum": "第 284 集「絕對不交出設計圖！佛朗基的決心」。"
+    }
+   ],
+   "fix": "🔴 改問「最後怎麼了」、答案改「被佛朗基燒掉」，避免有人答「佛朗基」爭議；有趣版解析開頭配合新問法",
+   "decide": ""
+  },
+  {
+   "order": 9,
+   "id": "SR-OP-08",
+   "from": "",
+   "type": "open",
+   "level": 3,
+   "answer": "拿錯電話蟲",
+   "accept": [
+    "按錯電話蟲",
+    "拿錯電話",
+    "按到金色電話蟲",
+    "把金色電話蟲當普通的"
+   ],
+   "st": {
+    "question": "《航海王》斯帕達姆為什麼會誤發非常召集？",
+    "wrong": [],
+    "note": "斯帕達姆想用普通電話蟲叫 CP9 幫忙，卻按到青雉授權給他的金色電話蟲。這一按，五名中將的艦隊就朝司法島開過來了。",
+    "tip": "他本來只是想打給手下"
+   },
+   "fun": {
+    "question": "《航海王》斯帕達姆是怎麼「手滑」叫來非常召集的？",
+    "wrong": [],
+    "note": "拿錯電話蟲！想叫手下，結果叫來十艘軍艦，史上最貴的打錯電話。",
+    "tip": "本來只想叫手下"
+   },
+   "src": [
+    {
+     "name": "One Piece Wiki〈Enies Lobby Arc〉",
+     "url": "https://onepiece.fandom.com/wiki/Enies_Lobby_Arc",
+     "sum": "斯帕達姆想用普通電話蟲召集 CP9，卻誤用金色電話蟲發動非常召集。"
+    },
+    {
+     "name": "One Piece Wiki〈Spandam〉",
+     "url": "https://onepiece.fandom.com/wiki/Spandam",
+     "sum": "他代青雉持有發動非常召集的金色電話蟲。"
+    }
+   ],
+   "fix": "",
+   "decide": ""
+  },
+  {
+   "order": 10,
+   "id": "SR-OP-09",
+   "from": "",
+   "type": "open",
+   "level": 3,
+   "answer": "千陽號",
+   "accept": [
+    "千陽",
+    "Thousand Sunny",
+    "桑尼號",
+    "萬里陽光號",
+    "千里陽光號",
+    "烈陽號"
+   ],
+   "st": {
+    "question": "《航海王》梅利號退役後，佛朗基造的新船叫什麼？",
+    "wrong": [],
+    "note": "佛朗基用寶樹亞當造船，艾斯巴古取名千陽號。草帽團就搭著它一路駛向「新世界」，正好呼應開場這首〈Brand New World〉。",
+    "tip": "船頭是一顆獅子頭"
+   },
+   "fun": {
+    "question": "《航海王》梅利號光榮退休後，接班的新船叫什麼？",
+    "wrong": [],
+    "note": "千陽號！獅子頭、草皮甲板，還有可樂動力，佛朗基的得意之作。",
+    "tip": "船頭是獅子"
+   },
+   "src": [
+    {
+     "name": "中文維基〈千陽號〉",
+     "url": "https://zh.wikipedia.org/wiki/千陽號",
+     "sum": "台灣譯名千陽號，佛朗基設計建造、艾斯巴古取名、獅子頭船首。"
+    },
+    {
+     "name": "One Piece Wiki〈Thousand Sunny〉",
+     "url": "https://onepiece.fandom.com/wiki/Thousand_Sunny",
+     "sum": "佛朗基用寶樹亞當打造，取代梅利號。"
+    }
+   ],
+   "fix": "",
+   "decide": ""
+  }
+ ]
+}

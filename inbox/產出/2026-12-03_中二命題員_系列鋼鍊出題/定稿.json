@@ -1,0 +1,422 @@
+{
+ "key": "FMA",
+ "name": "系列關卡：鋼之鍊金術師",
+ "song": {
+  "audio": "",
+  "caption": "〈again〉"
+ },
+ "items": [
+  {
+   "order": 1,
+   "id": "SR-FMA-01",
+   "from": "",
+   "type": "open",
+   "level": 1,
+   "answer": "鋼之鍊金術師",
+   "accept": [
+    "鋼之鍊金術師 FULLMETAL ALCHEMIST",
+    "鋼之鍊金術師BROTHERHOOD",
+    "鋼鍊",
+    "FMA",
+    "Fullmetal Alchemist"
+   ],
+   "st": {
+    "question": "前奏一下，猜是哪部作品？",
+    "wrong": [],
+    "note": "這是 2009 年版《鋼之鍊金術師 FULLMETAL ALCHEMIST》第 1 首片頭曲〈again〉，用在第 1～14 集。當年拿下 Oricon 週榜冠軍，台灣日韓榜也衝到第 2 名。",
+    "tip": "想想在哪部作品裡聽過這段旋律"
+   },
+   "fun": {
+    "question": "前奏一下，猜是哪部作品？",
+    "wrong": [],
+    "note": "《鋼之鍊金術師》！YUI 一開口，兄弟的旅程就出發了。",
+    "tip": "想想在哪部作品裡聽過這段旋律"
+   },
+   "src": [
+    {
+     "name": "英文維基〈Again (Yui song)〉",
+     "url": "https://en.wikipedia.org/wiki/Again_(Yui_song)",
+     "sum": "BROTHERHOOD 第一首片頭曲，Oricon 週榜第 1、台灣 G-Music 日韓榜第 2。"
+    },
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 1～14 集片頭曲為 YUI〈again〉。"
+    }
+   ],
+   "fix": "",
+   "decide": ""
+  },
+  {
+   "order": 2,
+   "id": "anime-257",
+   "from": "anime-257",
+   "type": "choice",
+   "level": 1,
+   "answer": "賢者之石",
+   "accept": [],
+   "st": {
+    "question": "《鋼之鍊金術師》兄弟想拿回身體，要找哪個傳說物品？",
+    "wrong": [
+     "聖杯",
+     "阿拉丁神燈",
+     "青春之泉",
+     "金羊毛",
+     "生命之水",
+     "七龍珠"
+    ],
+    "note": "兄弟想靠傳說中的萬能素材「賢者之石」，取回失去的身體。片頭曲叫〈again〉，正好像兄弟想「再一次」拿回身體的心願。",
+    "tip": "名字裡有一種很有智慧的人"
+   },
+   "fun": {
+    "question": "《鋼之鍊金術師》兄弟想拿回身體，要找哪個傳說物品？",
+    "wrong": [
+     "聖杯",
+     "阿拉丁神燈",
+     "青春之泉",
+     "金羊毛",
+     "生命之水",
+     "七龍珠"
+    ],
+    "note": "兄弟想靠傳說中的萬能素材「賢者之石」，取回失去的身體。片頭曲叫〈again〉，正好像兄弟想「再一次」拿回身體的心願。",
+    "tip": "名字裡有一種很有智慧的人"
+   },
+   "src": [
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "兄弟為了取回身體追查賢者之石。"
+    }
+   ],
+   "fix": "🔴 override 補 type choice（原題是問答）；錯誤選項「不老仙丹」換「阿拉丁神燈」（🟡，不老仙丹太接近賢者之石別名）",
+   "decide": ""
+  },
+  {
+   "order": 3,
+   "id": "anime-181",
+   "from": "anime-181",
+   "type": "choice",
+   "level": 1,
+   "answer": "機械鎧技師",
+   "accept": [],
+   "st": {
+    "question": "《鋼之鍊金術師》愛德手臂被打爛就找溫莉，她的職業是？",
+    "wrong": [
+     "鍊金術師",
+     "醫生",
+     "鐵匠",
+     "鐘錶匠",
+     "護理師",
+     "修車技師"
+    ],
+    "note": "溫莉是機械鎧技師，愛德的鐵手鐵腳都是她做的。手臂被斯卡打爛後，兄弟只好乖乖回故鄉找她修。",
+    "tip": "手上常拿著扳手"
+   },
+   "fun": {
+    "question": "《鋼之鍊金術師》愛德手臂被打爛就找溫莉，她的職業是？",
+    "wrong": [
+     "鍊金術師",
+     "醫生",
+     "鐵匠",
+     "鐘錶匠",
+     "護理師",
+     "修車技師"
+    ],
+    "note": "溫莉是機械鎧技師，愛德的鐵手鐵腳都是她做的。手臂被斯卡打爛後，兄弟只好乖乖回故鄉找她修。",
+    "tip": "手上常拿著扳手"
+   },
+   "src": [
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 5 集斯卡毀掉愛德右臂，兄弟回利森堡；第 6 集溫莉與皮納可修好機械鎧。"
+    }
+   ],
+   "fix": "🔴 override 補 type choice（原題是問答）",
+   "decide": ""
+  },
+  {
+   "order": 4,
+   "id": "anime-180",
+   "from": "anime-180",
+   "type": "choice",
+   "level": 1,
+   "answer": "上校",
+   "accept": [],
+   "st": {
+    "question": "《鋼之鍊金術師》羅伊剛登場時，是什麼軍階？",
+    "wrong": [
+     "中校",
+     "少校",
+     "上尉",
+     "少將",
+     "中將",
+     "准將"
+    ],
+    "note": "羅伊剛登場時是東方司令部的上校（日文「大佐」），故事結局升上准將。好友休斯這時是中校。",
+    "tip": "比好友休斯高一階"
+   },
+   "fun": {
+    "question": "《鋼之鍊金術師》羅伊剛登場時，是什麼軍階？",
+    "wrong": [
+     "中校",
+     "少校",
+     "上尉",
+     "少將",
+     "中將",
+     "准將"
+    ],
+    "note": "羅伊剛登場時是東方司令部的上校（日文「大佐」），故事結局升上准將。好友休斯這時是中校。",
+    "tip": "比好友休斯高一階"
+   },
+   "src": [
+    {
+     "name": "英文維基〈Roy Mustang〉",
+     "url": "https://en.wikipedia.org/wiki/Roy_Mustang",
+     "sum": "原作結局羅伊升為准將（brigadier general）、負責東部。"
+    },
+    {
+     "name": "日文維基〈鋼の錬金術師の主要な登場人物〉",
+     "url": "https://ja.wikipedia.org/wiki/鋼の錬金術師の主要な登場人物",
+     "sum": "登場時「階級は大佐」（上校）。"
+    }
+   ],
+   "fix": "🔴 override 補 level 1；題幹「這時」改「剛登場時」；解析「結局升上將」改正為「准將」（系列版寫錯，題庫原題本來就寫准將）",
+   "decide": ""
+  },
+  {
+   "order": 5,
+   "id": "anime-183",
+   "from": "anime-183",
+   "type": "open",
+   "level": 2,
+   "answer": "專殺國家鍊金術師",
+   "accept": [
+    "殺了很多國家鍊金術師",
+    "殺害國家鍊金術師",
+    "殺害鍊金術師"
+   ],
+   "st": {
+    "question": "《鋼之鍊金術師》打爛愛德手臂的斯卡，為何被軍方通緝？",
+    "wrong": [],
+    "note": "斯卡專門襲擊國家鍊金術師，因為伊修瓦爾內戰時，族人被國家鍊金術師屠殺。同為國家鍊金術師的羅伊在雨中對上他，還被吐槽「雨天無能」。",
+    "tip": "他的目標都是同一種人"
+   },
+   "fun": {
+    "question": "《鋼之鍊金術師》打爛愛德手臂的斯卡，為何被軍方通緝？",
+    "wrong": [],
+    "note": "斯卡專門襲擊國家鍊金術師，因為伊修瓦爾內戰時，族人被國家鍊金術師屠殺。同為國家鍊金術師的羅伊在雨中對上他，還被吐槽「雨天無能」。",
+    "tip": "他的目標都是同一種人"
+   },
+   "src": [
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 4～5 集斯卡專殺國家鍊金術師、毀掉愛德右臂；羅伊的火焰在雨中失效。"
+    }
+   ],
+   "fix": "",
+   "decide": ""
+  },
+  {
+   "order": 6,
+   "id": "SR-FMA-02",
+   "from": "",
+   "type": "open",
+   "level": 2,
+   "answer": "料理書",
+   "accept": [
+    "食譜",
+    "烹飪書",
+    "料理食譜",
+    "食譜書"
+   ],
+   "st": {
+    "question": "《鋼之鍊金術師》馬可的賢者之石筆記，偽裝成哪種書？",
+    "wrong": [],
+    "note": "馬可的研究筆記表面上是一本料理書，內容其實是密碼。兄弟解開後才發現，賢者之石的「食材」竟然是活人。",
+    "tip": "放在廚房也不奇怪的書"
+   },
+   "fun": {
+    "question": "馬可醫生把賢者之石的秘密，藏成哪種書？",
+    "wrong": [],
+    "note": "料理書！看起來在教煮菜，解完密碼兄弟直接嚇傻。",
+    "tip": "翻開會讓人肚子餓"
+   },
+   "src": [
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 7 集馬可的筆記看起來像料理書，其實是他自創的密碼；解開後發現賢者之石要犧牲活人。"
+    }
+   ],
+   "fix": "",
+   "decide": ""
+  },
+  {
+   "order": 7,
+   "id": "SR-FMA-03",
+   "from": "",
+   "type": "open",
+   "level": 2,
+   "answer": "永生的方法",
+   "accept": [
+    "永生",
+    "永遠的生命",
+    "不死",
+    "不死之身",
+    "長生不老",
+    "靈魂固定在盔甲的方法"
+   ],
+   "st": {
+    "question": "《鋼之鍊金術師》人造人貪婪綁走阿爾，是想得到什麼？",
+    "wrong": [],
+    "note": "貪婪想學阿爾「靈魂固定在盔甲上」的方法，當作永遠不死的捷徑。兄弟拚命想擺脫盔甲身體，他卻搶著要。",
+    "tip": "他的名字就說明了他什麼都想要"
+   },
+   "fun": {
+    "question": "貪婪抓走盔甲阿爾，到底想要什麼？",
+    "wrong": [],
+    "note": "永生！兄弟巴不得甩掉的盔甲身體，貪婪卻當成寶。",
+    "tip": "名字叫貪婪，想要的當然很大"
+   },
+   "src": [
+    {
+     "name": "日文維基〈鋼の錬金術師の主要な登場人物〉",
+     "url": "https://ja.wikipedia.org/wiki/鋼の錬金術師の主要な登場人物",
+     "sum": "貪婪得知阿爾的靈魂鍊成，為了得到永遠的生命接近兄弟。"
+    },
+    {
+     "name": "英文維基〈List of Fullmetal Alchemist chapters〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_chapters",
+     "sum": "Greed wants to understand soul affixation to become immortal."
+    },
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 13 集阿爾被貪婪手下設陷阱抓走。"
+    }
+   ],
+   "fix": "",
+   "decide": ""
+  },
+  {
+   "order": 8,
+   "id": "anime-200",
+   "from": "anime-200",
+   "type": "open",
+   "level": 3,
+   "answer": "真理之門",
+   "accept": [
+    "真理的門"
+   ],
+   "st": {
+    "question": "《鋼之鍊金術師》貪婪手下的血碰到阿爾，讓他想起哪扇門？",
+    "wrong": [],
+    "note": "敵人的血濺上阿爾盔甲裡的血印，讓他想起人體鍊成那天看見的「真理之門」。一場混戰，反而把兄弟帶回旅程的起點。",
+    "tip": "門後是世界的一切知識"
+   },
+   "fun": {
+    "question": "《鋼之鍊金術師》貪婪手下的血碰到阿爾，讓他想起哪扇門？",
+    "wrong": [],
+    "note": "敵人的血濺上阿爾盔甲裡的血印，讓他想起人體鍊成那天看見的「真理之門」。一場混戰，反而把兄弟帶回旅程的起點。",
+    "tip": "門後是世界的一切知識"
+   },
+   "src": [
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 14 集瑪德爾的血濺上阿爾的血印，喚回他遺失的記憶。"
+    },
+    {
+     "name": "英文維基〈List of Fullmetal Alchemist chapters〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_chapters",
+     "sum": "兄弟一直想找回阿爾看見真理之門的記憶，血濺上血印後恢復。"
+    }
+   ],
+   "fix": "🔴 override 補 level 3（原題 level 2）",
+   "decide": ""
+  },
+  {
+   "order": 9,
+   "id": "SR-FMA-04",
+   "from": "",
+   "type": "open",
+   "level": 3,
+   "answer": "被拿走部分內臟",
+   "accept": [
+    "失去內臟",
+    "內臟被拿走",
+    "被真理拿走內臟",
+    "人體鍊成失去內臟",
+    "用內臟付了代價"
+   ],
+   "st": {
+    "question": "《鋼之鍊金術師》也見過真理之門的伊茲米，為何常吐血？",
+    "wrong": [],
+    "note": "伊茲米為了救回失去的孩子做過人體鍊成，真理收走她一部分內臟當通行費，從此常常吐血。所以她一看就知道兄弟犯了同樣的禁忌。",
+    "tip": "代價藏在身體裡面，外表看不出來"
+   },
+   "fun": {
+    "question": "也見過真理之門的伊茲米師父，為什麼動不動吐血？",
+    "wrong": [],
+    "note": "內臟被真理收走一部分！師父揍兄弟像揍沙包，卻常被自己的身體打敗。",
+    "tip": "看得到的地方都好好的"
+   },
+   "src": [
+    {
+     "name": "日文維基〈鋼の錬金術師の主要な登場人物〉",
+     "url": "https://ja.wikipedia.org/wiki/鋼の錬金術師の主要な登場人物",
+     "sum": "伊茲米人體鍊成時被真理之門收走部分內臟當通行料，因此體弱易吐血。"
+    },
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 12 集伊茲米坦承為救回孩子觸犯禁忌。"
+    }
+   ],
+   "fix": "嚴謹版解析「年輕時」改成「為了救回失去的孩子」（🟡，符合原作）",
+   "decide": ""
+  },
+  {
+   "order": 10,
+   "id": "SR-FMA-05",
+   "from": "",
+   "type": "open",
+   "level": 3,
+   "answer": "熔成賢者之石喝掉",
+   "accept": [
+    "變回賢者之石被喝掉",
+    "熔掉被喝掉",
+    "被父親喝掉",
+    "被父親吞掉"
+   ],
+   "st": {
+    "question": "《鋼之鍊金術師》被抓回去的貪婪，被父親大人怎麼處置？",
+    "wrong": [],
+    "note": "父親大人把不肯回頭的貪婪熔回液態的賢者之石，一口喝掉。原來人造人的核心就是賢者之石，兄弟苦苦追尋的東西，一直在敵人身上。",
+    "tip": "跟兄弟一路在找的東西有關"
+   },
+   "fun": {
+    "question": "背叛老爸的貪婪被抓回家，下場是什麼？",
+    "wrong": [],
+    "note": "被熔成賢者之石一口喝掉！叛逆期的代價也太大。",
+    "tip": "老爸口渴了"
+   },
+   "src": [
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 14 集貪婪拒絕回歸，父親把他熔成液態賢者之石吞下。"
+    },
+    {
+     "name": "日文維基〈鋼の錬金術師の主要な登場人物〉",
+     "url": "https://ja.wikipedia.org/wiki/鋼の錬金術師の主要な登場人物",
+     "sum": "貪婪被精製回賢者之石、被「父親大人」吞下。"
+    }
+   ],
+   "fix": "",
+   "decide": "答案「貪婪被父親大人熔成賢者之石喝掉」親子場合可以嗎？（題幹與解析沒有血腥描寫；審題官判定可以）"
+  }
+ ]
+}

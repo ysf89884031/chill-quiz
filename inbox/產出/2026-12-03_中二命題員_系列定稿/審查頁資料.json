@@ -1,0 +1,1909 @@
+{
+ "batch": "b20261203-series-final",
+ "title": "四組系列關卡定稿 40 題",
+ "sub": "依作品分區、照出題順序｜審題官修改已套用｜點嚴謹版或有趣版字卡選用（沿用題只有一個版本）｜卡片標「🛑 請決定」的 4 題請在修改建議寫你的選擇｜主題曲音檔到之前整關先停用",
+ "items": [
+  {
+   "id": "OP-01",
+   "no": "航海王 OP6〈Brand New World〉｜第 1 題",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "航海王",
+   "accept": [
+    "海賊王",
+    "ONE PIECE",
+    "One Piece"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "前奏一下，猜是哪部作品？",
+    "wrong": [],
+    "note": "《航海王》！第 6 首片頭曲〈Brand New World〉，D-51 演唱，畫面全是司法島篇的大決戰。",
+    "tip": "想想在哪部作品裡聽過這段旋律"
+   },
+   "fun": {
+    "question": "前奏一下，猜是哪部作品？",
+    "wrong": [],
+    "note": "《航海王》！第 6 首片頭曲〈Brand New World〉，D-51 演唱，畫面全是司法島篇的大決戰。",
+    "tip": "想想在哪部作品裡聽過這段旋律"
+   },
+   "single": false,
+   "fix": "嚴謹版解析拿掉「救人篇章」，避免提早透露第 3 題（🟡）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Brand New World〉",
+     "url": "https://onepiece.fandom.com/wiki/Brand_New_World",
+     "sum": "D-51 演唱的第 6 首片頭曲，用在第 264～278 集，畫面取自司法島篇。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "OP-02",
+   "no": "航海王 OP6〈Brand New World〉｜第 2 題",
+   "type": "選擇題",
+   "level": "簡單",
+   "answer": "司法島",
+   "accept": [
+    "艾尼愛斯大廳"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《航海王》草帽團向世界政府宣戰，是在哪座島？",
+    "wrong": [
+     "阿拉巴斯坦",
+     "空島",
+     "磁鼓島",
+     "魚人島",
+     "女兒島",
+     "和之國"
+    ],
+    "note": "司法島是世界政府的司法重地，草帽團一槍燒掉政府旗，等於正式宣戰。這座島又叫「不夜島」，一年到頭都是白天。",
+    "tip": "這座島從來不會天黑"
+   },
+   "fun": {
+    "question": "《航海王》草帽團跟世界政府嗆聲開戰的島是？",
+    "wrong": [
+     "阿拉巴斯坦",
+     "空島",
+     "磁鼓島",
+     "魚人島",
+     "女兒島",
+     "和之國"
+    ],
+    "note": "司法島！燒掉政府旗就是正式下戰帖。這裡永遠是白天，想熬夜都不用開燈。",
+    "tip": "這裡永遠不會天黑"
+   },
+   "single": false,
+   "fix": "",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Enies Lobby Arc〉",
+     "url": "https://onepiece.fandom.com/wiki/Enies_Lobby_Arc",
+     "sum": "草帽團登陸世界政府的司法島，狙擊王燒掉政府旗＝向世界政府宣戰。"
+    },
+    {
+     "name": "One Piece Wiki〈Enies Lobby〉",
+     "url": "https://onepiece.fandom.com/wiki/Enies_Lobby",
+     "sum": "司法島又稱「不夜島」，永遠是白天。"
+    },
+    {
+     "name": "中文維基〈ONE PIECE動畫集數列表〉",
+     "url": "https://zh.wikipedia.org/wiki/ONE_PIECE動畫集數列表",
+     "sum": "台灣集數標題用「司法島」。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "OP-03",
+   "no": "航海王 OP6〈Brand New World〉｜第 3 題",
+   "type": "選擇題",
+   "level": "簡單",
+   "answer": "妮可・羅賓",
+   "accept": [
+    "羅賓",
+    "妮可羅賓"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《航海王》草帽團攻進司法島，是為了救回誰？",
+    "wrong": [
+     "娜美",
+     "喬巴",
+     "香吉士",
+     "索隆",
+     "薇薇",
+     "艾斯"
+    ],
+    "note": "羅賓為了保護夥伴，自願跟世界政府的人走，魯夫一行人一路追到司法島搶人。她隔著深淵哭喊「我想活下去！」，是全篇最催淚的一幕。",
+    "tip": "她吃了花花果實"
+   },
+   "fun": {
+    "question": "《航海王》草帽團殺進司法島，是去接誰回家？",
+    "wrong": [
+     "娜美",
+     "喬巴",
+     "香吉士",
+     "索隆",
+     "薇薇",
+     "艾斯"
+    ],
+    "note": "羅賓！她自己跟政府走，船長直接帶全隊殺過去接人。",
+    "tip": "會從身上長出很多隻手"
+   },
+   "single": false,
+   "fix": "嚴謹版解析「最後哭喊」改「隔著深淵哭喊」（🟡，時間點更精確）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Enies Lobby Arc〉",
+     "url": "https://onepiece.fandom.com/wiki/Enies_Lobby_Arc",
+     "sum": "草帽團攻進司法島，要奪回被帶走的妮可・羅賓。"
+    },
+    {
+     "name": "中文維基〈ONE PIECE動畫集數列表〉",
+     "url": "https://zh.wikipedia.org/wiki/ONE_PIECE動畫集數列表",
+     "sum": "第 278 集「說妳想活下去！我們是妳的伙伴！」。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "OP-04",
+   "no": "航海王 OP6〈Brand New World〉｜第 4 題",
+   "type": "選擇題",
+   "level": "簡單",
+   "answer": "修理梅利號",
+   "accept": [
+    "修船",
+    "修梅利號"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《航海王》羅賓被帶走前，草帽團到水之七島要做什麼？",
+    "wrong": [
+     "參加造船大賽",
+     "躲避海軍追捕",
+     "找新的航海士",
+     "尋找羅傑的寶藏",
+     "打聽艾斯的下落",
+     "尋找古代兵器"
+    ],
+    "note": "梅利號一路受損，草帽團來到造船之都想找船匠修船。結果船匠判定梅利號已經修不好，魯夫和騙人布還為了換不換船大打一架。",
+    "tip": "這裡是全世界最有名的造船之都"
+   },
+   "fun": {
+    "question": "《航海王》草帽團一開始跑來水之七島是想幹嘛？",
+    "wrong": [
+     "參加造船大賽",
+     "躲避海軍追捕",
+     "找新的航海士",
+     "尋找羅傑的寶藏",
+     "打聽艾斯的下落",
+     "觀光搭海上列車"
+    ],
+    "note": "帶梅利號來看醫生！結果被判「修不好」，船長和騙人布還因此翻臉。",
+    "tip": "他們的船快撐不住了"
+   },
+   "single": false,
+   "fix": "",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Water 7 Arc〉",
+     "url": "https://onepiece.fandom.com/wiki/Water_7_Arc",
+     "sum": "草帽團抵達水之七島，要找能修理前進梅利號的船匠。"
+    },
+    {
+     "name": "中文維基〈前進梅利號〉",
+     "url": "https://zh.wikipedia.org/wiki/前進梅利號",
+     "sum": "梅利號在水之七島被判定龍骨損壞、無法修復。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "OP-05",
+   "no": "航海王 OP6〈Brand New World〉｜第 5 題",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "CP9",
+   "accept": [
+    "CP-9",
+    "Cipher Pol 9"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《航海王》帶走羅賓的世界政府諜報機關叫什麼？",
+    "wrong": [],
+    "note": "CP9 是世界政府檯面下的祕密機關，專門處理政府眼中的威脅，成員都練過體術「六式」。他們先前偽裝成造船公司員工、祕書和酒保，在水之七島臥底了好幾年。",
+    "tip": "英文字母加一個數字"
+   },
+   "fun": {
+    "question": "《航海王》把羅賓帶走的政府祕密部隊叫什麼？",
+    "wrong": [],
+    "note": "CP9！表面上不存在、實際上專幹髒活的政府特務。",
+    "tip": "名字只有三個字元"
+   },
+   "single": false,
+   "fix": "兩版解析拿掉「殺人許可」，補上酒保身分（🟡，親子場合）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈CP9〉",
+     "url": "https://onepiece.fandom.com/wiki/CP9",
+     "sum": "世界政府祕密機關，成員會六式，派 4 人臥底水之七島（祕書、酒保、船匠工頭）。"
+    },
+    {
+     "name": "中文維基〈ONE PIECE動畫集數列表〉",
+     "url": "https://zh.wikipedia.org/wiki/ONE_PIECE動畫集數列表",
+     "sum": "台灣集數標題用「CP9」。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "OP-06",
+   "no": "航海王 OP6〈Brand New World〉｜第 6 題",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "加快血液流動",
+   "accept": [
+    "加速血液循環",
+    "讓血流變快",
+    "用腳當幫浦加速血流",
+    "用腳像幫浦一樣打血",
+    "把血液加壓送到全身"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《航海王》魯夫對上 CP9 時新開的二檔，靠什麼原理？",
+    "wrong": [],
+    "note": "魯夫用雙腳當幫浦，把血液加速送往全身，身體發熱冒出蒸氣。二檔第一次登場，就是在司法島對 CP9 的布魯諾。",
+    "tip": "他全身會冒出蒸氣"
+   },
+   "fun": {
+    "question": "《航海王》魯夫對上 CP9 時新開的二檔，靠什麼原理？",
+    "wrong": [],
+    "note": "魯夫用雙腳當幫浦，把血液加速送往全身，身體發熱冒出蒸氣。二檔第一次登場，就是在司法島對 CP9 的布魯諾。",
+    "tip": "他全身會冒出蒸氣"
+   },
+   "single": true,
+   "fix": "沿用 anime-041｜🔴 override 補 type open、level 2（原題 level 3，系列第 6 題要 2）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Gear 2 Techniques〉",
+     "url": "https://onepiece.fandom.com/wiki/Gomu_Gomu_no_Mi/Gear_2_Techniques",
+     "sum": "用雙腳像幫浦加快全身血流，身體冒蒸氣；第 272 集在司法島對布魯諾首次使用。"
+    },
+    {
+     "name": "中文維基〈ONE PIECE動畫集數列表〉",
+     "url": "https://zh.wikipedia.org/wiki/ONE_PIECE動畫集數列表",
+     "sum": "台灣集數標題「一切都是為了保護伙伴！發動二檔！」。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "OP-07",
+   "no": "航海王 OP6〈Brand New World〉｜第 7 題",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "非常召集",
+   "accept": [
+    "屠魔令",
+    "Buster Call",
+    "巴斯達召集令"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《航海王》把司法島整座轟平的海軍攻擊叫什麼？",
+    "wrong": [],
+    "note": "非常召集（網路上常叫「屠魔令」）由五名中將率十艘軍艦出動，把整座島從地圖上抹掉。羅賓小時候，她的故鄉歐哈拉就是被它毀掉的。",
+    "tip": "五位中將帶著十艘軍艦一起出動"
+   },
+   "fun": {
+    "question": "《航海王》海軍把整座島「刪除」的大絕招叫什麼？",
+    "wrong": [],
+    "note": "非常召集，也就是大家說的屠魔令！五個中將、十艘軍艦，島直接從地圖上消失。",
+    "tip": "一按就叫來一整支艦隊"
+   },
+   "single": false,
+   "fix": "🛑 請決定：畫面答案顯示台灣官方譯名「非常召集」還是大家熟的「屠魔令」？（兩個都算對；第 9 題題幹會跟著改）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Buster Call〉",
+     "url": "https://onepiece.fandom.com/wiki/Buster_Call",
+     "sum": "五名中將率十艘軍艦摧毀整座島；司法島篇末由斯帕達姆發動。"
+    },
+    {
+     "name": "中文維基〈ONE PIECE動畫集數列表〉",
+     "url": "https://zh.wikipedia.org/wiki/ONE_PIECE動畫集數列表",
+     "sum": "第 277 集「歐哈拉的悲劇！非常召集的恐怖！」，台灣譯名非常召集。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "OP-08",
+   "no": "航海王 OP6〈Brand New World〉｜第 8 題",
+   "type": "問答題",
+   "level": "困難",
+   "answer": "被佛朗基燒掉",
+   "accept": [
+    "佛朗基燒掉了",
+    "被燒掉了",
+    "燒掉了",
+    "被燒了",
+    "沒人拿到，被燒掉"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《航海王》CP9 想搶的兵器設計圖，最後怎麼了？",
+    "wrong": [],
+    "note": "佛朗基在司法島當著 CP9 的面把設計圖燒了，賭草帽團會贏，讓政府什麼都拿不到。圖上畫的是古代兵器「冥王」。",
+    "tip": "政府最後白忙一場"
+   },
+   "fun": {
+    "question": "《航海王》政府搶破頭的兵器設計圖，最後下場是？",
+    "wrong": [],
+    "note": "一把火燒光！佛朗基寧可燒掉也不交，斯帕達姆當場傻眼。",
+    "tip": "政府白忙一場"
+   },
+   "single": false,
+   "fix": "🔴 改問「最後怎麼了」、答案改「被佛朗基燒掉」，避免有人答「佛朗基」爭議；有趣版解析開頭配合新問法",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Enies Lobby Arc〉",
+     "url": "https://onepiece.fandom.com/wiki/Enies_Lobby_Arc",
+     "sum": "佛朗基當著 CP9 的面燒掉冥王設計圖，說草帽團贏了斯帕達姆就一無所得。"
+    },
+    {
+     "name": "One Piece Wiki〈Pluton〉",
+     "url": "https://onepiece.fandom.com/wiki/Pluton",
+     "sum": "冥王設計圖已被銷毀。"
+    },
+    {
+     "name": "中文維基〈ONE PIECE動畫集數列表〉",
+     "url": "https://zh.wikipedia.org/wiki/ONE_PIECE動畫集數列表",
+     "sum": "第 284 集「絕對不交出設計圖！佛朗基的決心」。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "OP-09",
+   "no": "航海王 OP6〈Brand New World〉｜第 9 題",
+   "type": "問答題",
+   "level": "困難",
+   "answer": "拿錯電話蟲",
+   "accept": [
+    "按錯電話蟲",
+    "拿錯電話",
+    "按到金色電話蟲",
+    "把金色電話蟲當普通的"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《航海王》斯帕達姆為什麼會誤發非常召集？",
+    "wrong": [],
+    "note": "斯帕達姆想用普通電話蟲叫 CP9 幫忙，卻按到青雉授權給他的金色電話蟲。這一按，五名中將的艦隊就朝司法島開過來了。",
+    "tip": "他本來只是想打給手下"
+   },
+   "fun": {
+    "question": "《航海王》斯帕達姆是怎麼「手滑」叫來非常召集的？",
+    "wrong": [],
+    "note": "拿錯電話蟲！想叫手下，結果叫來十艘軍艦，史上最貴的打錯電話。",
+    "tip": "本來只想叫手下"
+   },
+   "single": false,
+   "fix": "",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "One Piece Wiki〈Enies Lobby Arc〉",
+     "url": "https://onepiece.fandom.com/wiki/Enies_Lobby_Arc",
+     "sum": "斯帕達姆想用普通電話蟲召集 CP9，卻誤用金色電話蟲發動非常召集。"
+    },
+    {
+     "name": "One Piece Wiki〈Spandam〉",
+     "url": "https://onepiece.fandom.com/wiki/Spandam",
+     "sum": "他代青雉持有發動非常召集的金色電話蟲。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "OP-10",
+   "no": "航海王 OP6〈Brand New World〉｜第 10 題",
+   "type": "問答題",
+   "level": "困難",
+   "answer": "千陽號",
+   "accept": [
+    "千陽",
+    "Thousand Sunny",
+    "桑尼號",
+    "萬里陽光號",
+    "千里陽光號",
+    "烈陽號"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《航海王》梅利號退役後，佛朗基造的新船叫什麼？",
+    "wrong": [],
+    "note": "佛朗基用寶樹亞當造船，艾斯巴古取名千陽號。草帽團就搭著它一路駛向「新世界」，正好呼應開場這首〈Brand New World〉。",
+    "tip": "船頭是一顆獅子頭"
+   },
+   "fun": {
+    "question": "《航海王》梅利號光榮退休後，接班的新船叫什麼？",
+    "wrong": [],
+    "note": "千陽號！獅子頭、草皮甲板，還有可樂動力，佛朗基的得意之作。",
+    "tip": "船頭是獅子"
+   },
+   "single": false,
+   "fix": "",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈千陽號〉",
+     "url": "https://zh.wikipedia.org/wiki/千陽號",
+     "sum": "台灣譯名千陽號，佛朗基設計建造、艾斯巴古取名、獅子頭船首。"
+    },
+    {
+     "name": "One Piece Wiki〈Thousand Sunny〉",
+     "url": "https://onepiece.fandom.com/wiki/Thousand_Sunny",
+     "sum": "佛朗基用寶樹亞當打造，取代梅利號。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "NA-01",
+   "no": "火影疾風傳 OP16〈Silhouette〉｜第 1 題",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "火影忍者疾風傳",
+   "accept": [
+    "火影忍者",
+    "火影",
+    "疾風傳",
+    "NARUTO"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "聽這首歌，猜是哪部作品？",
+    "wrong": [],
+    "note": "這是《火影忍者疾風傳》第 16 首片頭曲〈Silhouette〉，用在動畫第 380～405 集。KANA-BOON 演唱，副歌一下全場都會跟著喊。",
+    "tip": "想想在哪部作品裡聽過這段旋律"
+   },
+   "fun": {
+    "question": "聽這首歌，猜是哪部作品？",
+    "wrong": [],
+    "note": "這是《火影忍者疾風傳》第 16 首片頭曲〈Silhouette〉！聽到這段還坐得住的，應該沒追過疾風傳。",
+    "tip": "想想在哪部作品裡聽過這段旋律"
+   },
+   "single": false,
+   "fix": "",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Narutopedia〈Silhouette〉",
+     "url": "https://naruto.fandom.com/wiki/Silhouette",
+     "sum": "KANA-BOON 演唱，疾風傳第 16 首片頭曲，用在第 380～405 集。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "NA-02",
+   "no": "火影疾風傳 OP16〈Silhouette〉｜第 2 題",
+   "type": "選擇題",
+   "level": "簡單",
+   "answer": "第四次忍界大戰",
+   "accept": [
+    "第四次大戰",
+    "忍界大戰"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "〈Silhouette〉播出時，《火影》正值什麼大事件？",
+    "wrong": [
+     "第三次忍界大戰",
+     "五影會談",
+     "培因襲擊木葉",
+     "木葉崩潰計畫",
+     "宇智波一族滅族",
+     "風影奪還任務"
+    ],
+    "note": "這段劇情正是第四次忍界大戰的高潮。前三次大戰都是上一代的事，這次輪到鳴人這一代上戰場。",
+    "tip": "五大國第一次站在同一邊"
+   },
+   "fun": {
+    "question": "〈Silhouette〉響起時，忍界正在忙什麼大事？",
+    "wrong": [
+     "第三次忍界大戰",
+     "五影會談",
+     "培因襲擊木葉",
+     "木葉崩潰計畫",
+     "宇智波一族滅族",
+     "司法島救援行動"
+    ],
+    "note": "第四次忍界大戰！前三次是爸媽那代的事，這次換鳴人他們扛。",
+    "tip": "五個村子難得沒在吵架"
+   },
+   "single": false,
+   "fix": "嚴謹版題幹縮短（🟡）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Narutopedia〈Silhouette〉",
+     "url": "https://naruto.fandom.com/wiki/Silhouette",
+     "sum": "片頭曲用在第 380～405 集。"
+    },
+    {
+     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
+     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
+     "sum": "第四次忍界大戰最終段，動畫在第 378～388、391～393 集，與片頭曲期間重疊。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "NA-03",
+   "no": "火影疾風傳 OP16〈Silhouette〉｜第 3 題",
+   "type": "選擇題",
+   "level": "簡單",
+   "answer": "宇智波帶土",
+   "accept": [
+    "帶土"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《火影》第四次忍界大戰的面具男，真實身分是誰？",
+    "wrong": [
+     "宇智波斑",
+     "宇智波鼬",
+     "宇智波止水",
+     "藥師兜",
+     "大蛇丸",
+     "志村團藏"
+    ],
+    "note": "面具男是宇智波帶土，卡卡西小時候的隊友。他戴著面具自稱「阿飛」，大家原本都以為他早就死了。",
+    "tip": "他和卡卡西是同一班"
+   },
+   "fun": {
+    "question": "大戰裡戴面具裝神祕的傢伙，其實是誰？",
+    "wrong": [
+     "宇智波斑",
+     "宇智波鼬",
+     "宇智波止水",
+     "藥師兜",
+     "大蛇丸",
+     "怪盜基德"
+    ],
+    "note": "是宇智波帶土！以前的阿飛裝傻很搞笑，摘下面具後完全笑不出來。",
+    "tip": "卡卡西的老同學"
+   },
+   "single": false,
+   "fix": "",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Obito Uchiha〉",
+     "url": "https://en.wikipedia.org/wiki/Obito_Uchiha",
+     "sum": "帶土化名阿飛（Tobi）、曾假冒斑，是卡卡西、琳在水門班的隊友，原以為已死。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "NA-04",
+   "no": "火影疾風傳 OP16〈Silhouette〉｜第 4 題",
+   "type": "選擇題",
+   "level": "簡單",
+   "answer": "十尾",
+   "accept": [],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《火影》帶土在大戰中，把哪隻巨獸封進自己體內？",
+    "wrong": [
+     "九尾",
+     "八尾",
+     "一尾",
+     "三尾",
+     "七尾",
+     "四尾"
+    ],
+    "note": "帶土把十尾封進自己體內，變成像六道仙人的模樣。十尾是尾獸的老祖宗，當年被六道仙人拆成一尾到九尾。",
+    "tip": "六道仙人當年對付過的巨獸"
+   },
+   "fun": {
+    "question": "帶土把哪隻巨獸吞進自己身體裡？",
+    "wrong": [
+     "九尾",
+     "八尾",
+     "一尾",
+     "三尾",
+     "七尾",
+     "哥吉拉"
+    ],
+    "note": "十尾！九隻尾獸的老祖宗，等於一次收集全套。",
+    "tip": "連六道仙人都得親自出手封印牠"
+   },
+   "single": false,
+   "fix": "🔴 兩版提示原本直接洩答（比九尾多一條），改成六道仙人線索；難度照模板維持 1（不照審查改 2）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
+     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
+     "sum": "帶土成為十尾人柱力，外型變得近似六道仙人。"
+    },
+    {
+     "name": "Narutopedia〈Ten-Tails〉",
+     "url": "https://naruto.fandom.com/wiki/Ten-Tails",
+     "sum": "十尾被六道仙人拆成一尾到九尾。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "NA-05",
+   "no": "火影疾風傳 OP16〈Silhouette〉｜第 5 題",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "仙術",
+   "accept": [
+    "仙人模式",
+    "仙術查克拉",
+    "自然能量",
+    "仙術螺旋丸"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《火影》帶土能抵消忍術，鳴人改用什麼打傷他？",
+    "wrong": [],
+    "note": "帶土身邊的黑球能讓忍術失效，只有仙術打得到他。鳴人進入仙人模式，在二代目火影掩護下把螺旋丸打進去。",
+    "tip": "在妙木山跟蛤蟆學的"
+   },
+   "fun": {
+    "question": "帶土對忍術免疫，鳴人改用什麼把他打痛？",
+    "wrong": [],
+    "note": "仙術！一般忍術對他無效，只好搬出妙木山的看家本領。",
+    "tip": "開啟後眼睛會變得像蛤蟆一樣"
+   },
+   "single": false,
+   "fix": "🔴 有趣版提示「眼睛一圈紅色」不符原作，改成蛤蟆眼",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
+     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
+     "sum": "鳴人進入仙人模式，二代目火影協助他打出螺旋丸，證明帶土能抵抗忍術卻擋不住仙術。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "NA-06",
+   "no": "火影疾風傳 OP16〈Silhouette〉｜第 6 題",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "吸走查克拉",
+   "accept": [
+    "吸查克拉",
+    "吸收查克拉",
+    "吸乾查克拉"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《火影》十尾化成的神樹，會對樹下的忍者做什麼？",
+    "wrong": [],
+    "note": "神樹的根會纏住忍者，把查克拉吸乾，連綱手的蛞蝓分身都被吸死。帶土要靠它完成讓全世界一起做夢的「月之眼計畫」。",
+    "tip": "被纏住的人會越來越沒力氣"
+   },
+   "fun": {
+    "question": "十尾變成的神樹，會對樹下的忍者幹嘛？",
+    "wrong": [],
+    "note": "吸走查克拉！這棵樹不給你乘涼，只會把你吸乾。",
+    "tip": "被纏住的人會越來越沒力氣"
+   },
+   "single": false,
+   "fix": "兩版提示「吸管」太直白，改寫（🟡）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
+     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
+     "sum": "十尾變成的樹會吸走被抓住忍者的查克拉，蛞蝓分身也因此而死。"
+    },
+    {
+     "name": "英文維基〈Naruto: Shippuden season 18〉",
+     "url": "https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_18",
+     "sum": "第 381 集神樹出現的劇情大綱。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "NA-07",
+   "no": "火影疾風傳 OP16〈Silhouette〉｜第 7 題",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "宇智波斑",
+   "accept": [
+    "斑"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《火影》附在帶土身上的黑絕，自稱是誰的意志？",
+    "wrong": [],
+    "note": "黑絕附在帶土身上，說自己是「斑的意志」。牠接著就操控帶土，讓斑真正復活。",
+    "tip": "宇智波一族的傳奇人物"
+   },
+   "fun": {
+    "question": "黏在帶土身上的黑絕，自稱是誰的意志？",
+    "wrong": [],
+    "note": "黑絕附在帶土身上，說自己是「斑的意志」。牠接著就操控帶土，讓斑真正復活。",
+    "tip": "宇智波一族的傳奇人物"
+   },
+   "single": false,
+   "fix": "兩版解析改成接第 10 題（斑復活），拿掉暗示後續篇章的句子（🟡）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Narutopedia〈Black Zetsu〉",
+     "url": "https://naruto.fandom.com/wiki/Black_Zetsu",
+     "sum": "黑絕自稱斑的意志（漫畫第 657 話）。"
+    },
+    {
+     "name": "Narutopedia〈Madara Uchiha Arises〉",
+     "url": "https://naruto.fandom.com/wiki/Madara_Uchiha_Arises",
+     "sum": "第 391 集黑絕控制帶土的身體，強迫他讓斑復活。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "NA-08",
+   "no": "火影疾風傳 OP16〈Silhouette〉｜第 8 題",
+   "type": "問答題",
+   "level": "困難",
+   "answer": "野原琳",
+   "accept": [
+    "琳"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《火影》帶土走上歪路，起因是哪位隊友之死？",
+    "wrong": [],
+    "note": "帶土親眼看到琳在戰場上犧牲，從此對現實世界絕望。他想用幻術打造一個琳還活著的世界。",
+    "tip": "水門班唯一的女隊員"
+   },
+   "fun": {
+    "question": "帶土黑化的起點，是哪位隊友的死？",
+    "wrong": [],
+    "note": "野原琳！帶土從小暗戀她，她一走，帶土整個世界跟著塌了。",
+    "tip": "水門班唯一的女隊員"
+   },
+   "single": false,
+   "fix": "",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Obito Uchiha〉",
+     "url": "https://en.wikipedia.org/wiki/Obito_Uchiha",
+     "sum": "帶土是水門班成員，暗戀隊友琳。"
+    },
+    {
+     "name": "Narutopedia〈Madara Uchiha Arises〉",
+     "url": "https://naruto.fandom.com/wiki/Madara_Uchiha_Arises",
+     "sum": "倒下的帶土說琳是他唯一的光，世界在她死後開始改變。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "NA-09",
+   "no": "火影疾風傳 OP16〈Silhouette〉｜第 9 題",
+   "type": "問答題",
+   "level": "困難",
+   "answer": "全軍一起拔河",
+   "accept": [
+    "拔河",
+    "一起拉",
+    "大家一起拉",
+    "集體拔河"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《火影》聯軍用什麼方法，把尾獸從帶土體內拉出來？",
+    "wrong": [],
+    "note": "鳴人抓住尾獸的查克拉往外拉，我愛羅、奇拉比和整支聯軍都跟著一起拉。帶土被拔光尾獸後倒下，聯軍終於扳回一城。",
+    "tip": "運動會常見的團體比賽"
+   },
+   "fun": {
+    "question": "聯軍怎麼把尾獸從帶土身上拔出來？",
+    "wrong": [],
+    "note": "全軍一起拔河！史上參賽人數最多的拔河，獎品是全世界的和平。",
+    "tip": "運動會常見的團體比賽"
+   },
+   "single": false,
+   "fix": "",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Narutopedia〈A Heart Filled With Comrades〉",
+     "url": "https://naruto.fandom.com/wiki/A_Heart_Filled_With_Comrades",
+     "sum": "第 384 集鳴人與帶土拔河搶尾獸查克拉，我愛羅、奇拉比與整支聯軍一起拉。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "NA-10",
+   "no": "火影疾風傳 OP16〈Silhouette〉｜第 10 題",
+   "type": "問答題",
+   "level": "困難",
+   "answer": "眼睛給了長門",
+   "accept": [
+    "輪迴眼給了長門",
+    "眼睛移植給長門",
+    "眼睛在長門身上",
+    "眼睛給了別人",
+    "眼睛送人了",
+    "眼睛被帶土拿走",
+    "輪迴眼在帶土身上"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《火影》斑真正復活時，為什麼眼睛看不見？",
+    "wrong": [],
+    "note": "斑生前把輪迴眼移植給長門，後來眼睛輾轉到了帶土手上，復活的肉身就沒有眼睛。讓他復活的，正是被黑絕操控的帶土。",
+    "tip": "他的眼睛早就送人了"
+   },
+   "fun": {
+    "question": "斑好不容易復活，為什麼卻看不見？",
+    "wrong": [],
+    "note": "斑生前把輪迴眼移植給長門，後來眼睛輾轉到了帶土手上，復活的肉身就沒有眼睛。復活大禮包少了眼睛，只好先摸黑打架。",
+    "tip": "他的眼睛早就送人了"
+   },
+   "single": false,
+   "fix": "🛑 請決定：第 10 題維持「斑為什麼失明」（回扣第 7 題），還是改成論點 L3-09「鳴人為什麼撐住」（篇章最後一幕、比較有懸念；選這個要命題員重寫並再查證）？｜🔴 當時左眼在帶土身上，放寬可接受答案（眼睛給了別人、被帶土拿走…），兩版解析補上眼睛的去向",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "Narutopedia〈Madara Uchiha Arises〉",
+     "url": "https://naruto.fandom.com/wiki/Madara_Uchiha_Arises",
+     "sum": "斑完全復活時眼睛崩落，因為他生前已把眼睛給人。"
+    },
+    {
+     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
+     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
+     "sum": "斑的眼睛給了長門，之後才從帶土身上取回左眼輪迴眼。"
+    },
+    {
+     "name": "中文維基〈宇智波斑〉",
+     "url": "https://zh.wikipedia.org/zh-tw/宇智波斑",
+     "sum": "輪迴眼移植給長門的設定。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "FMA-01",
+   "no": "鋼之鍊金術師〈again〉｜第 1 題",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "鋼之鍊金術師",
+   "accept": [
+    "鋼之鍊金術師 FULLMETAL ALCHEMIST",
+    "鋼之鍊金術師BROTHERHOOD",
+    "鋼鍊",
+    "FMA",
+    "Fullmetal Alchemist"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "前奏一下，猜是哪部作品？",
+    "wrong": [],
+    "note": "這是 2009 年版《鋼之鍊金術師 FULLMETAL ALCHEMIST》第 1 首片頭曲〈again〉，用在第 1～14 集。當年拿下 Oricon 週榜冠軍，台灣日韓榜也衝到第 2 名。",
+    "tip": "想想在哪部作品裡聽過這段旋律"
+   },
+   "fun": {
+    "question": "前奏一下，猜是哪部作品？",
+    "wrong": [],
+    "note": "《鋼之鍊金術師》！YUI 一開口，兄弟的旅程就出發了。",
+    "tip": "想想在哪部作品裡聽過這段旋律"
+   },
+   "single": false,
+   "fix": "",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Again (Yui song)〉",
+     "url": "https://en.wikipedia.org/wiki/Again_(Yui_song)",
+     "sum": "BROTHERHOOD 第一首片頭曲，Oricon 週榜第 1、台灣 G-Music 日韓榜第 2。"
+    },
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 1～14 集片頭曲為 YUI〈again〉。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "FMA-02",
+   "no": "鋼之鍊金術師〈again〉｜第 2 題",
+   "type": "選擇題",
+   "level": "簡單",
+   "answer": "賢者之石",
+   "accept": [],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《鋼之鍊金術師》兄弟想拿回身體，要找哪個傳說物品？",
+    "wrong": [
+     "聖杯",
+     "阿拉丁神燈",
+     "青春之泉",
+     "金羊毛",
+     "生命之水",
+     "七龍珠"
+    ],
+    "note": "兄弟想靠傳說中的萬能素材「賢者之石」，取回失去的身體。片頭曲叫〈again〉，正好像兄弟想「再一次」拿回身體的心願。",
+    "tip": "名字裡有一種很有智慧的人"
+   },
+   "fun": {
+    "question": "《鋼之鍊金術師》兄弟想拿回身體，要找哪個傳說物品？",
+    "wrong": [
+     "聖杯",
+     "阿拉丁神燈",
+     "青春之泉",
+     "金羊毛",
+     "生命之水",
+     "七龍珠"
+    ],
+    "note": "兄弟想靠傳說中的萬能素材「賢者之石」，取回失去的身體。片頭曲叫〈again〉，正好像兄弟想「再一次」拿回身體的心願。",
+    "tip": "名字裡有一種很有智慧的人"
+   },
+   "single": true,
+   "fix": "沿用 anime-257｜🔴 override 補 type choice（原題是問答）；錯誤選項「不老仙丹」換「阿拉丁神燈」（🟡，不老仙丹太接近賢者之石別名）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "兄弟為了取回身體追查賢者之石。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "FMA-03",
+   "no": "鋼之鍊金術師〈again〉｜第 3 題",
+   "type": "選擇題",
+   "level": "簡單",
+   "answer": "機械鎧技師",
+   "accept": [],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《鋼之鍊金術師》愛德手臂被打爛就找溫莉，她的職業是？",
+    "wrong": [
+     "鍊金術師",
+     "醫生",
+     "鐵匠",
+     "鐘錶匠",
+     "護理師",
+     "修車技師"
+    ],
+    "note": "溫莉是機械鎧技師，愛德的鐵手鐵腳都是她做的。手臂被斯卡打爛後，兄弟只好乖乖回故鄉找她修。",
+    "tip": "手上常拿著扳手"
+   },
+   "fun": {
+    "question": "《鋼之鍊金術師》愛德手臂被打爛就找溫莉，她的職業是？",
+    "wrong": [
+     "鍊金術師",
+     "醫生",
+     "鐵匠",
+     "鐘錶匠",
+     "護理師",
+     "修車技師"
+    ],
+    "note": "溫莉是機械鎧技師，愛德的鐵手鐵腳都是她做的。手臂被斯卡打爛後，兄弟只好乖乖回故鄉找她修。",
+    "tip": "手上常拿著扳手"
+   },
+   "single": true,
+   "fix": "沿用 anime-181｜🔴 override 補 type choice（原題是問答）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 5 集斯卡毀掉愛德右臂，兄弟回利森堡；第 6 集溫莉與皮納可修好機械鎧。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "FMA-04",
+   "no": "鋼之鍊金術師〈again〉｜第 4 題",
+   "type": "選擇題",
+   "level": "簡單",
+   "answer": "上校",
+   "accept": [],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《鋼之鍊金術師》羅伊剛登場時，是什麼軍階？",
+    "wrong": [
+     "中校",
+     "少校",
+     "上尉",
+     "少將",
+     "中將",
+     "准將"
+    ],
+    "note": "羅伊剛登場時是東方司令部的上校（日文「大佐」），故事結局升上准將。好友休斯這時是中校。",
+    "tip": "比好友休斯高一階"
+   },
+   "fun": {
+    "question": "《鋼之鍊金術師》羅伊剛登場時，是什麼軍階？",
+    "wrong": [
+     "中校",
+     "少校",
+     "上尉",
+     "少將",
+     "中將",
+     "准將"
+    ],
+    "note": "羅伊剛登場時是東方司令部的上校（日文「大佐」），故事結局升上准將。好友休斯這時是中校。",
+    "tip": "比好友休斯高一階"
+   },
+   "single": true,
+   "fix": "沿用 anime-180｜🔴 override 補 level 1；題幹「這時」改「剛登場時」；解析「結局升上將」改正為「准將」（系列版寫錯，題庫原題本來就寫准將）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Roy Mustang〉",
+     "url": "https://en.wikipedia.org/wiki/Roy_Mustang",
+     "sum": "原作結局羅伊升為准將（brigadier general）、負責東部。"
+    },
+    {
+     "name": "日文維基〈鋼の錬金術師の主要な登場人物〉",
+     "url": "https://ja.wikipedia.org/wiki/鋼の錬金術師の主要な登場人物",
+     "sum": "登場時「階級は大佐」（上校）。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "FMA-05",
+   "no": "鋼之鍊金術師〈again〉｜第 5 題",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "專殺國家鍊金術師",
+   "accept": [
+    "殺了很多國家鍊金術師",
+    "殺害國家鍊金術師",
+    "殺害鍊金術師"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《鋼之鍊金術師》打爛愛德手臂的斯卡，為何被軍方通緝？",
+    "wrong": [],
+    "note": "斯卡專門襲擊國家鍊金術師，因為伊修瓦爾內戰時，族人被國家鍊金術師屠殺。同為國家鍊金術師的羅伊在雨中對上他，還被吐槽「雨天無能」。",
+    "tip": "他的目標都是同一種人"
+   },
+   "fun": {
+    "question": "《鋼之鍊金術師》打爛愛德手臂的斯卡，為何被軍方通緝？",
+    "wrong": [],
+    "note": "斯卡專門襲擊國家鍊金術師，因為伊修瓦爾內戰時，族人被國家鍊金術師屠殺。同為國家鍊金術師的羅伊在雨中對上他，還被吐槽「雨天無能」。",
+    "tip": "他的目標都是同一種人"
+   },
+   "single": true,
+   "fix": "沿用 anime-183",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 4～5 集斯卡專殺國家鍊金術師、毀掉愛德右臂；羅伊的火焰在雨中失效。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "FMA-06",
+   "no": "鋼之鍊金術師〈again〉｜第 6 題",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "料理書",
+   "accept": [
+    "食譜",
+    "烹飪書",
+    "料理食譜",
+    "食譜書"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《鋼之鍊金術師》馬可的賢者之石筆記，偽裝成哪種書？",
+    "wrong": [],
+    "note": "馬可的研究筆記表面上是一本料理書，內容其實是密碼。兄弟解開後才發現，賢者之石的「食材」竟然是活人。",
+    "tip": "放在廚房也不奇怪的書"
+   },
+   "fun": {
+    "question": "馬可醫生把賢者之石的秘密，藏成哪種書？",
+    "wrong": [],
+    "note": "料理書！看起來在教煮菜，解完密碼兄弟直接嚇傻。",
+    "tip": "翻開會讓人肚子餓"
+   },
+   "single": false,
+   "fix": "",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 7 集馬可的筆記看起來像料理書，其實是他自創的密碼；解開後發現賢者之石要犧牲活人。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "FMA-07",
+   "no": "鋼之鍊金術師〈again〉｜第 7 題",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "永生的方法",
+   "accept": [
+    "永生",
+    "永遠的生命",
+    "不死",
+    "不死之身",
+    "長生不老",
+    "靈魂固定在盔甲的方法"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《鋼之鍊金術師》人造人貪婪綁走阿爾，是想得到什麼？",
+    "wrong": [],
+    "note": "貪婪想學阿爾「靈魂固定在盔甲上」的方法，當作永遠不死的捷徑。兄弟拚命想擺脫盔甲身體，他卻搶著要。",
+    "tip": "他的名字就說明了他什麼都想要"
+   },
+   "fun": {
+    "question": "貪婪抓走盔甲阿爾，到底想要什麼？",
+    "wrong": [],
+    "note": "永生！兄弟巴不得甩掉的盔甲身體，貪婪卻當成寶。",
+    "tip": "名字叫貪婪，想要的當然很大"
+   },
+   "single": false,
+   "fix": "",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "日文維基〈鋼の錬金術師の主要な登場人物〉",
+     "url": "https://ja.wikipedia.org/wiki/鋼の錬金術師の主要な登場人物",
+     "sum": "貪婪得知阿爾的靈魂鍊成，為了得到永遠的生命接近兄弟。"
+    },
+    {
+     "name": "英文維基〈List of Fullmetal Alchemist chapters〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_chapters",
+     "sum": "Greed wants to understand soul affixation to become immortal."
+    },
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 13 集阿爾被貪婪手下設陷阱抓走。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "FMA-08",
+   "no": "鋼之鍊金術師〈again〉｜第 8 題",
+   "type": "問答題",
+   "level": "困難",
+   "answer": "真理之門",
+   "accept": [
+    "真理的門"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《鋼之鍊金術師》貪婪手下的血碰到阿爾，讓他想起哪扇門？",
+    "wrong": [],
+    "note": "敵人的血濺上阿爾盔甲裡的血印，讓他想起人體鍊成那天看見的「真理之門」。一場混戰，反而把兄弟帶回旅程的起點。",
+    "tip": "門後是世界的一切知識"
+   },
+   "fun": {
+    "question": "《鋼之鍊金術師》貪婪手下的血碰到阿爾，讓他想起哪扇門？",
+    "wrong": [],
+    "note": "敵人的血濺上阿爾盔甲裡的血印，讓他想起人體鍊成那天看見的「真理之門」。一場混戰，反而把兄弟帶回旅程的起點。",
+    "tip": "門後是世界的一切知識"
+   },
+   "single": true,
+   "fix": "沿用 anime-200｜🔴 override 補 level 3（原題 level 2）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 14 集瑪德爾的血濺上阿爾的血印，喚回他遺失的記憶。"
+    },
+    {
+     "name": "英文維基〈List of Fullmetal Alchemist chapters〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_chapters",
+     "sum": "兄弟一直想找回阿爾看見真理之門的記憶，血濺上血印後恢復。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "FMA-09",
+   "no": "鋼之鍊金術師〈again〉｜第 9 題",
+   "type": "問答題",
+   "level": "困難",
+   "answer": "被拿走部分內臟",
+   "accept": [
+    "失去內臟",
+    "內臟被拿走",
+    "被真理拿走內臟",
+    "人體鍊成失去內臟",
+    "用內臟付了代價"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《鋼之鍊金術師》也見過真理之門的伊茲米，為何常吐血？",
+    "wrong": [],
+    "note": "伊茲米為了救回失去的孩子做過人體鍊成，真理收走她一部分內臟當通行費，從此常常吐血。所以她一看就知道兄弟犯了同樣的禁忌。",
+    "tip": "代價藏在身體裡面，外表看不出來"
+   },
+   "fun": {
+    "question": "也見過真理之門的伊茲米師父，為什麼動不動吐血？",
+    "wrong": [],
+    "note": "內臟被真理收走一部分！師父揍兄弟像揍沙包，卻常被自己的身體打敗。",
+    "tip": "看得到的地方都好好的"
+   },
+   "single": false,
+   "fix": "嚴謹版解析「年輕時」改成「為了救回失去的孩子」（🟡，符合原作）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "日文維基〈鋼の錬金術師の主要な登場人物〉",
+     "url": "https://ja.wikipedia.org/wiki/鋼の錬金術師の主要な登場人物",
+     "sum": "伊茲米人體鍊成時被真理之門收走部分內臟當通行料，因此體弱易吐血。"
+    },
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 12 集伊茲米坦承為救回孩子觸犯禁忌。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "FMA-10",
+   "no": "鋼之鍊金術師〈again〉｜第 10 題",
+   "type": "問答題",
+   "level": "困難",
+   "answer": "熔成賢者之石喝掉",
+   "accept": [
+    "變回賢者之石被喝掉",
+    "熔掉被喝掉",
+    "被父親喝掉",
+    "被父親吞掉"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《鋼之鍊金術師》被抓回去的貪婪，被父親大人怎麼處置？",
+    "wrong": [],
+    "note": "父親大人把不肯回頭的貪婪熔回液態的賢者之石，一口喝掉。原來人造人的核心就是賢者之石，兄弟苦苦追尋的東西，一直在敵人身上。",
+    "tip": "跟兄弟一路在找的東西有關"
+   },
+   "fun": {
+    "question": "背叛老爸的貪婪被抓回家，下場是什麼？",
+    "wrong": [],
+    "note": "被熔成賢者之石一口喝掉！叛逆期的代價也太大。",
+    "tip": "老爸口渴了"
+   },
+   "single": false,
+   "fix": "🛑 請決定：答案「貪婪被父親大人熔成賢者之石喝掉」親子場合可以嗎？（題幹與解析沒有血腥描寫；審題官判定可以）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈List of FMA: Brotherhood episodes〉",
+     "url": "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes",
+     "sum": "第 14 集貪婪拒絕回歸，父親把他熔成液態賢者之石吞下。"
+    },
+    {
+     "name": "日文維基〈鋼の錬金術師の主要な登場人物〉",
+     "url": "https://ja.wikipedia.org/wiki/鋼の錬金術師の主要な登場人物",
+     "sum": "貪婪被精製回賢者之石、被「父親大人」吞下。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "ZH-01",
+   "no": "後宮甄嬛傳〈紅顏劫〉｜第 1 題",
+   "type": "問答題",
+   "level": "簡單",
+   "answer": "後宮甄嬛傳",
+   "accept": [
+    "甄嬛傳",
+    "后宮甄嬛傳"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "前奏一下，猜是哪部作品？",
+    "wrong": [],
+    "note": "《後宮甄嬛傳》！姚貝娜一開口，宮鬥就開始了。",
+    "tip": "想想在哪部作品裡聽過這段旋律"
+   },
+   "fun": {
+    "question": "前奏一下，猜是哪部作品？",
+    "wrong": [],
+    "note": "《後宮甄嬛傳》！姚貝娜一開口，宮鬥就開始了。",
+    "tip": "想想在哪部作品裡聽過這段旋律"
+   },
+   "single": true,
+   "fix": "🛑 請決定：anime-086、087、088 目前停用（舊 S05），要重新啟用（一般題組也會出現），還是只在系列關卡裡使用？｜沿用 anime-086",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈後宮甄嬛傳〉",
+     "url": "https://zh.wikipedia.org/zh-tw/后宫甄嬛传",
+     "sum": "片頭曲〈紅顏劫〉，姚貝娜演唱。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "ZH-02",
+   "no": "後宮甄嬛傳〈紅顏劫〉｜第 2 題",
+   "type": "選擇題",
+   "level": "簡單",
+   "answer": "落選回家",
+   "accept": [
+    "落選",
+    "不要被選上"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》甄嬛參加選秀，原本希望結果如何？",
+    "wrong": [
+     "當上皇后",
+     "封為貴妃",
+     "獨得聖寵",
+     "光耀門楣",
+     "生下皇子",
+     "嫁給太醫"
+    ],
+    "note": "甄嬛本來只想混個充數、落選回家，卻意外被皇上看中入宮。入宮前太醫溫實初還向她求過親，被她婉拒。",
+    "tip": "她其實不太想當娘娘"
+   },
+   "fun": {
+    "question": "《甄嬛傳》甄嬛去選秀，心裡真正的願望是？",
+    "wrong": [
+     "當上皇后",
+     "霸占皇上",
+     "封為貴妃",
+     "光宗耀祖",
+     "母憑子貴",
+     "嫁給太醫"
+    ],
+    "note": "甄嬛只想混個充數、落選回家，結果一選就中——人生劇本從第一集就失控。",
+    "tip": "她只想當路人甲"
+   },
+   "single": false,
+   "fix": "嚴謹版解析「選秀前」改「入宮前」（🟡，符合來源）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈後宮甄嬛傳〉",
+     "url": "https://zh.wikipedia.org/zh-tw/后宫甄嬛传",
+     "sum": "甄嬛「本心只想混個充數」，卻因像純元皇后被皇帝看中。"
+    },
+    {
+     "name": "英文維基〈Empresses in the Palace〉",
+     "url": "https://en.wikipedia.org/wiki/Empresses_in_the_Palace",
+     "sum": "Despite not wanting to be selected，甄嬛仍被選中。"
+    },
+    {
+     "name": "中文維基〈甄嬛傳角色列表〉",
+     "url": "https://zh.wikipedia.org/zh-tw/甄嬛传角色列表",
+     "sum": "溫實初在甄嬛入宮前向她求親被婉拒（第 1 集）。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "ZH-03",
+   "no": "後宮甄嬛傳〈紅顏劫〉｜第 3 題",
+   "type": "選擇題",
+   "level": "簡單",
+   "answer": "雍正",
+   "accept": [],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》甄嬛選秀時的皇上，是清朝哪位皇帝？",
+    "wrong": [
+     "康熙",
+     "乾隆",
+     "嘉慶",
+     "順治",
+     "道光",
+     "咸豐"
+    ],
+    "note": "劇中皇上的原型是雍正（胤禛），父親是康熙、兒子是乾隆。原著小說是架空的「大周」，拍成電視劇才改到清朝。",
+    "tip": "夾在康熙和乾隆中間"
+   },
+   "fun": {
+    "question": "《後宮甄嬛傳》甄嬛選秀時的皇上，是清朝哪位皇帝？",
+    "wrong": [
+     "康熙",
+     "乾隆",
+     "嘉慶",
+     "順治",
+     "道光",
+     "咸豐"
+    ],
+    "note": "劇中皇上的原型是雍正（胤禛），父親是康熙、兒子是乾隆。原著小說是架空的「大周」，拍成電視劇才改到清朝。",
+    "tip": "夾在康熙和乾隆中間"
+   },
+   "single": true,
+   "fix": "沿用 anime-027",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈後宮甄嬛傳〉",
+     "url": "https://zh.wikipedia.org/zh-tw/后宫甄嬛传",
+     "sum": "電視劇把原著架空的大周朝改為清朝雍正年間。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "ZH-04",
+   "no": "後宮甄嬛傳〈紅顏劫〉｜第 4 題",
+   "type": "選擇題",
+   "level": "簡單",
+   "answer": "純元皇后",
+   "accept": [],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》甄嬛被雍正選中，是因為長得像誰？",
+    "wrong": [
+     "皇后宜修",
+     "華妃",
+     "端妃",
+     "齊妃",
+     "敬妃",
+     "沈眉莊"
+    ],
+    "note": "純元皇后是皇上已故的最愛，也是現任皇后的親姊姊。甄嬛後來誤穿純元的舊衣惹怒皇上，才發現自己只是替身。",
+    "tip": "皇上已故的最愛"
+   },
+   "fun": {
+    "question": "《後宮甄嬛傳》甄嬛被雍正選中，是因為長得像誰？",
+    "wrong": [
+     "皇后宜修",
+     "華妃",
+     "端妃",
+     "齊妃",
+     "敬妃",
+     "沈眉莊"
+    ],
+    "note": "純元皇后是皇上已故的最愛，也是現任皇后的親姊姊。甄嬛後來誤穿純元的舊衣惹怒皇上，才發現自己只是替身。",
+    "tip": "皇上已故的最愛"
+   },
+   "single": true,
+   "fix": "沿用 anime-028",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "英文維基〈Empresses in the Palace〉",
+     "url": "https://en.wikipedia.org/wiki/Empresses_in_the_Palace",
+     "sum": "甄嬛因長得像已故的純元皇后而被選中。"
+    },
+    {
+     "name": "中文維基〈甄嬛傳角色列表〉",
+     "url": "https://zh.wikipedia.org/zh-tw/甄嬛传角色列表",
+     "sum": "容貌性情與已故純元皇后相似，於選秀時受雍正青睞。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "ZH-05",
+   "no": "後宮甄嬛傳〈紅顏劫〉｜第 5 題",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "莞（ㄨㄢˇ）",
+   "accept": [
+    "莞",
+    "莞常在",
+    "莞貴人",
+    "莞嬪"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》皇上賜甄嬛的第一個封號是哪個字？",
+    "wrong": [],
+    "note": "甄嬛入宮封「莞常在」，表面誇她莞爾一笑，其實和純元皇后的小名「菀菀」同音，連封號都是替身。",
+    "tip": "和純元皇后的小名同音"
+   },
+   "fun": {
+    "question": "《後宮甄嬛傳》皇上賜甄嬛的第一個封號是哪個字？",
+    "wrong": [],
+    "note": "甄嬛入宮封「莞常在」，表面誇她莞爾一笑，其實和純元皇后的小名「菀菀」同音，連封號都是替身。",
+    "tip": "和純元皇后的小名同音"
+   },
+   "single": true,
+   "fix": "🛑 請決定：同 anime-086：目前停用，要不要重新啟用？｜沿用 anime-087｜解析刪掉出處不明的「網友稱菀菀類卿」並縮短（🟡）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈甄嬛傳角色列表〉",
+     "url": "https://zh.wikipedia.org/zh-tw/甄嬛传角色列表",
+     "sum": "封號「莞」表面因莞爾一笑，實際是純元皇后「菀菀」的替身；第一個身分是莞常在。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "ZH-06",
+   "no": "後宮甄嬛傳〈紅顏劫〉｜第 6 題",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "年羹（ㄍㄥ）堯",
+   "accept": [
+    "年羹堯"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》華妃的哥哥，是雍正手下哪位大將軍？",
+    "wrong": [],
+    "note": "華妃本名年世蘭，哥哥年羹堯是西北撫遠大將軍。她仗著哥哥的軍功在後宮囂張跋扈，年家垮台後也跟著失勢。",
+    "tip": "華妃本名年世蘭"
+   },
+   "fun": {
+    "question": "《後宮甄嬛傳》華妃的哥哥，是雍正手下哪位大將軍？",
+    "wrong": [],
+    "note": "華妃本名年世蘭，哥哥年羹堯是西北撫遠大將軍。她仗著哥哥的軍功在後宮囂張跋扈，年家垮台後也跟著失勢。",
+    "tip": "華妃本名年世蘭"
+   },
+   "single": true,
+   "fix": "🛑 請決定：同 anime-086：目前停用，要不要重新啟用？｜沿用 anime-088",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈甄嬛傳角色列表〉",
+     "url": "https://zh.wikipedia.org/zh-tw/甄嬛传角色列表",
+     "sum": "年羹堯為華妃之兄、西北撫遠大將軍。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "ZH-07",
+   "no": "後宮甄嬛傳〈紅顏劫〉｜第 7 題",
+   "type": "問答題",
+   "level": "普通",
+   "answer": "歡宜香",
+   "accept": [
+    "欢宜香"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》年羹堯的妹妹華妃，常點的香叫什麼？",
+    "wrong": [],
+    "note": "歡宜香是華妃專用的薰香；只答「麝香」不算，那是香裡加的東西。甄嬛第一次小產，這香也是原因之一。",
+    "tip": "名字聽起來很開心"
+   },
+   "fun": {
+    "question": "《甄嬛傳》年羹堯的妹妹，天天點的香叫什麼名字？",
+    "wrong": [],
+    "note": "歡宜香，名字很歡樂、味道很濃；答「麝香」不算喔。甄嬛第一次小產，這香也參了一腳。",
+    "tip": "名字聽起來很開心"
+   },
+   "single": false,
+   "fix": "🔴 改問「香叫什麼」，解析註明只答「麝香」不算，避免現場爭議",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈甄嬛傳角色列表〉",
+     "url": "https://zh.wikipedia.org/zh-tw/甄嬛传角色列表",
+     "sum": "華妃長期使用雍正所賜的香料「歡宜香」而不孕；甄嬛第一次小產與華貴妃宮中的歡宜香有關（第 29 集）。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "ZH-08",
+   "no": "後宮甄嬛傳〈紅顏劫〉｜第 8 題",
+   "type": "問答題",
+   "level": "困難",
+   "answer": "皇上與太后",
+   "accept": [
+    "皇上和太后",
+    "皇帝和太后",
+    "皇上",
+    "皇帝",
+    "雍正",
+    "雍正皇帝",
+    "四郎"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》用歡宜香害華妃不孕的主使是誰？",
+    "wrong": [],
+    "note": "歡宜香是皇上賜的，裡面加了大量麝香；王府時期太后配的安胎藥也讓她流產，母子倆都在防年家。",
+    "tip": "送香的人，和他的母親"
+   },
+   "fun": {
+    "question": "《後宮甄嬛傳》用歡宜香害華妃不孕的主使是誰？",
+    "wrong": [],
+    "note": "歡宜香是皇上賜的，裡面加了大量麝香；王府時期太后配的安胎藥也讓她流產，母子倆都在防年家。",
+    "tip": "送香的人，和他的母親"
+   },
+   "single": true,
+   "fix": "沿用 anime-030｜解析改寫：補上太后配安胎藥（維基有原文），刪「華妃臨死才知道」（🟡）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈甄嬛傳角色列表〉",
+     "url": "https://zh.wikipedia.org/zh-tw/甄嬛传角色列表",
+     "sum": "年世蘭長期使用雍正所賜的歡宜香而不孕；王府時期的安胎藥由太后親自配製，實為雍正、太后借刀殺人。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "ZH-09",
+   "no": "後宮甄嬛傳〈紅顏劫〉｜第 9 題",
+   "type": "問答題",
+   "level": "困難",
+   "answer": "果郡王",
+   "accept": [
+    "允禮",
+    "果親王",
+    "十七爺"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》甄嬛的龍鳳胎，生父不是雍正而是誰？",
+    "wrong": [],
+    "note": "甄嬛在甘露寺修行時和果郡王允禮相戀懷孕，回宮生下龍鳳胎，皇上一直以為是自己的孩子。",
+    "tip": "皇上的弟弟"
+   },
+   "fun": {
+    "question": "《後宮甄嬛傳》甄嬛的龍鳳胎，生父不是雍正而是誰？",
+    "wrong": [],
+    "note": "甄嬛在甘露寺修行時和果郡王允禮相戀懷孕，回宮生下龍鳳胎，皇上一直以為是自己的孩子。",
+    "tip": "皇上的弟弟"
+   },
+   "single": true,
+   "fix": "沿用 anime-032｜解析縮短（🟡）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈甄嬛傳角色列表〉",
+     "url": "https://zh.wikipedia.org/zh-tw/甄嬛传角色列表",
+     "sum": "龍鳳胎弘曕、靈犀是甄嬛與果郡王的孩子。"
+    },
+    {
+     "name": "中文維基〈後宮甄嬛傳〉",
+     "url": "https://zh.wikipedia.org/zh-tw/后宫甄嬛传",
+     "sum": "甄嬛到甘露寺修行，回宮後生下龍鳳胎。"
+    }
+   ],
+   "srcNote": ""
+  },
+  {
+   "id": "ZH-10",
+   "no": "後宮甄嬛傳〈紅顏劫〉｜第 10 題",
+   "type": "問答題",
+   "level": "困難",
+   "answer": "皇太后",
+   "accept": [
+    "太后",
+    "聖母皇太后"
+   ],
+   "tags": [],
+   "topic": "影視動漫",
+   "img": "",
+   "st": {
+    "question": "《後宮甄嬛傳》只想落選的甄嬛，結局成了什麼身分？",
+    "wrong": [],
+    "note": "雍正駕崩後，甄嬛撫養的四阿哥弘曆即位為乾隆，她被尊為聖母皇太后。從只想落選的秀女到皇太后，〈紅顏劫〉再響一次就是她的一生。",
+    "tip": "後宮裡最高的位子"
+   },
+   "fun": {
+    "question": "《後宮甄嬛傳》只想落選的甄嬛，結局成了什麼身分？",
+    "wrong": [],
+    "note": "雍正駕崩後，甄嬛撫養的四阿哥弘曆即位為乾隆，她被尊為聖母皇太后。從只想落選的秀女到皇太后，〈紅顏劫〉再響一次就是她的一生。",
+    "tip": "後宮裡最高的位子"
+   },
+   "single": true,
+   "fix": "沿用 anime-049｜提示原本幾乎給答案，改「後宮裡最高的位子」（🟡）",
+   "stage": [
+    "new"
+   ],
+   "src": [
+    {
+     "name": "中文維基〈甄嬛傳角色列表〉",
+     "url": "https://zh.wikipedia.org/zh-tw/甄嬛传角色列表",
+     "sum": "甄嬛最後的身分是聖母皇太后。"
+    },
+    {
+     "name": "英文維基〈Empresses in the Palace〉",
+     "url": "https://en.wikipedia.org/wiki/Empresses_in_the_Palace",
+     "sum": "Zhenhuan spends the rest of her life serving as the sole empress dowager."
+    }
+   ],
+   "srcNote": ""
+  }
+ ]
+}

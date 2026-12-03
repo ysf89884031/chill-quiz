@@ -1,0 +1,423 @@
+{
+ "key": "NA",
+ "name": "系列關卡：火影忍者疾風傳",
+ "song": {
+  "audio": "",
+  "caption": "Silhouette"
+ },
+ "items": [
+  {
+   "order": 1,
+   "id": "SR-NA-01",
+   "from": "",
+   "type": "open",
+   "level": 1,
+   "answer": "火影忍者疾風傳",
+   "accept": [
+    "火影忍者",
+    "火影",
+    "疾風傳",
+    "NARUTO"
+   ],
+   "st": {
+    "question": "聽這首歌，猜是哪部作品？",
+    "wrong": [],
+    "note": "這是《火影忍者疾風傳》第 16 首片頭曲〈Silhouette〉，用在動畫第 380～405 集。KANA-BOON 演唱，副歌一下全場都會跟著喊。",
+    "tip": "想想在哪部作品裡聽過這段旋律"
+   },
+   "fun": {
+    "question": "聽這首歌，猜是哪部作品？",
+    "wrong": [],
+    "note": "這是《火影忍者疾風傳》第 16 首片頭曲〈Silhouette〉！聽到這段還坐得住的，應該沒追過疾風傳。",
+    "tip": "想想在哪部作品裡聽過這段旋律"
+   },
+   "src": [
+    {
+     "name": "Narutopedia〈Silhouette〉",
+     "url": "https://naruto.fandom.com/wiki/Silhouette",
+     "sum": "KANA-BOON 演唱，疾風傳第 16 首片頭曲，用在第 380～405 集。"
+    }
+   ],
+   "fix": "",
+   "decide": ""
+  },
+  {
+   "order": 2,
+   "id": "SR-NA-02",
+   "from": "",
+   "type": "choice",
+   "level": 1,
+   "answer": "第四次忍界大戰",
+   "accept": [
+    "第四次大戰",
+    "忍界大戰"
+   ],
+   "st": {
+    "question": "〈Silhouette〉播出時，《火影》正值什麼大事件？",
+    "wrong": [
+     "第三次忍界大戰",
+     "五影會談",
+     "培因襲擊木葉",
+     "木葉崩潰計畫",
+     "宇智波一族滅族",
+     "風影奪還任務"
+    ],
+    "note": "這段劇情正是第四次忍界大戰的高潮。前三次大戰都是上一代的事，這次輪到鳴人這一代上戰場。",
+    "tip": "五大國第一次站在同一邊"
+   },
+   "fun": {
+    "question": "〈Silhouette〉響起時，忍界正在忙什麼大事？",
+    "wrong": [
+     "第三次忍界大戰",
+     "五影會談",
+     "培因襲擊木葉",
+     "木葉崩潰計畫",
+     "宇智波一族滅族",
+     "司法島救援行動"
+    ],
+    "note": "第四次忍界大戰！前三次是爸媽那代的事，這次換鳴人他們扛。",
+    "tip": "五個村子難得沒在吵架"
+   },
+   "src": [
+    {
+     "name": "Narutopedia〈Silhouette〉",
+     "url": "https://naruto.fandom.com/wiki/Silhouette",
+     "sum": "片頭曲用在第 380～405 集。"
+    },
+    {
+     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
+     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
+     "sum": "第四次忍界大戰最終段，動畫在第 378～388、391～393 集，與片頭曲期間重疊。"
+    }
+   ],
+   "fix": "嚴謹版題幹縮短（🟡）",
+   "decide": ""
+  },
+  {
+   "order": 3,
+   "id": "SR-NA-03",
+   "from": "",
+   "type": "choice",
+   "level": 1,
+   "answer": "宇智波帶土",
+   "accept": [
+    "帶土"
+   ],
+   "st": {
+    "question": "《火影》第四次忍界大戰的面具男，真實身分是誰？",
+    "wrong": [
+     "宇智波斑",
+     "宇智波鼬",
+     "宇智波止水",
+     "藥師兜",
+     "大蛇丸",
+     "志村團藏"
+    ],
+    "note": "面具男是宇智波帶土，卡卡西小時候的隊友。他戴著面具自稱「阿飛」，大家原本都以為他早就死了。",
+    "tip": "他和卡卡西是同一班"
+   },
+   "fun": {
+    "question": "大戰裡戴面具裝神祕的傢伙，其實是誰？",
+    "wrong": [
+     "宇智波斑",
+     "宇智波鼬",
+     "宇智波止水",
+     "藥師兜",
+     "大蛇丸",
+     "怪盜基德"
+    ],
+    "note": "是宇智波帶土！以前的阿飛裝傻很搞笑，摘下面具後完全笑不出來。",
+    "tip": "卡卡西的老同學"
+   },
+   "src": [
+    {
+     "name": "英文維基〈Obito Uchiha〉",
+     "url": "https://en.wikipedia.org/wiki/Obito_Uchiha",
+     "sum": "帶土化名阿飛（Tobi）、曾假冒斑，是卡卡西、琳在水門班的隊友，原以為已死。"
+    }
+   ],
+   "fix": "",
+   "decide": ""
+  },
+  {
+   "order": 4,
+   "id": "SR-NA-04",
+   "from": "",
+   "type": "choice",
+   "level": 1,
+   "answer": "十尾",
+   "accept": [],
+   "st": {
+    "question": "《火影》帶土在大戰中，把哪隻巨獸封進自己體內？",
+    "wrong": [
+     "九尾",
+     "八尾",
+     "一尾",
+     "三尾",
+     "七尾",
+     "四尾"
+    ],
+    "note": "帶土把十尾封進自己體內，變成像六道仙人的模樣。十尾是尾獸的老祖宗，當年被六道仙人拆成一尾到九尾。",
+    "tip": "六道仙人當年對付過的巨獸"
+   },
+   "fun": {
+    "question": "帶土把哪隻巨獸吞進自己身體裡？",
+    "wrong": [
+     "九尾",
+     "八尾",
+     "一尾",
+     "三尾",
+     "七尾",
+     "哥吉拉"
+    ],
+    "note": "十尾！九隻尾獸的老祖宗，等於一次收集全套。",
+    "tip": "連六道仙人都得親自出手封印牠"
+   },
+   "src": [
+    {
+     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
+     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
+     "sum": "帶土成為十尾人柱力，外型變得近似六道仙人。"
+    },
+    {
+     "name": "Narutopedia〈Ten-Tails〉",
+     "url": "https://naruto.fandom.com/wiki/Ten-Tails",
+     "sum": "十尾被六道仙人拆成一尾到九尾。"
+    }
+   ],
+   "fix": "🔴 兩版提示原本直接洩答（比九尾多一條），改成六道仙人線索；難度照模板維持 1（不照審查改 2）",
+   "decide": ""
+  },
+  {
+   "order": 5,
+   "id": "SR-NA-05",
+   "from": "",
+   "type": "open",
+   "level": 2,
+   "answer": "仙術",
+   "accept": [
+    "仙人模式",
+    "仙術查克拉",
+    "自然能量",
+    "仙術螺旋丸"
+   ],
+   "st": {
+    "question": "《火影》帶土能抵消忍術，鳴人改用什麼打傷他？",
+    "wrong": [],
+    "note": "帶土身邊的黑球能讓忍術失效，只有仙術打得到他。鳴人進入仙人模式，在二代目火影掩護下把螺旋丸打進去。",
+    "tip": "在妙木山跟蛤蟆學的"
+   },
+   "fun": {
+    "question": "帶土對忍術免疫，鳴人改用什麼把他打痛？",
+    "wrong": [],
+    "note": "仙術！一般忍術對他無效，只好搬出妙木山的看家本領。",
+    "tip": "開啟後眼睛會變得像蛤蟆一樣"
+   },
+   "src": [
+    {
+     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
+     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
+     "sum": "鳴人進入仙人模式，二代目火影協助他打出螺旋丸，證明帶土能抵抗忍術卻擋不住仙術。"
+    }
+   ],
+   "fix": "🔴 有趣版提示「眼睛一圈紅色」不符原作，改成蛤蟆眼",
+   "decide": ""
+  },
+  {
+   "order": 6,
+   "id": "SR-NA-06",
+   "from": "",
+   "type": "open",
+   "level": 2,
+   "answer": "吸走查克拉",
+   "accept": [
+    "吸查克拉",
+    "吸收查克拉",
+    "吸乾查克拉"
+   ],
+   "st": {
+    "question": "《火影》十尾化成的神樹，會對樹下的忍者做什麼？",
+    "wrong": [],
+    "note": "神樹的根會纏住忍者，把查克拉吸乾，連綱手的蛞蝓分身都被吸死。帶土要靠它完成讓全世界一起做夢的「月之眼計畫」。",
+    "tip": "被纏住的人會越來越沒力氣"
+   },
+   "fun": {
+    "question": "十尾變成的神樹，會對樹下的忍者幹嘛？",
+    "wrong": [],
+    "note": "吸走查克拉！這棵樹不給你乘涼，只會把你吸乾。",
+    "tip": "被纏住的人會越來越沒力氣"
+   },
+   "src": [
+    {
+     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
+     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
+     "sum": "十尾變成的樹會吸走被抓住忍者的查克拉，蛞蝓分身也因此而死。"
+    },
+    {
+     "name": "英文維基〈Naruto: Shippuden season 18〉",
+     "url": "https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_18",
+     "sum": "第 381 集神樹出現的劇情大綱。"
+    }
+   ],
+   "fix": "兩版提示「吸管」太直白，改寫（🟡）",
+   "decide": ""
+  },
+  {
+   "order": 7,
+   "id": "SR-NA-07",
+   "from": "",
+   "type": "open",
+   "level": 2,
+   "answer": "宇智波斑",
+   "accept": [
+    "斑"
+   ],
+   "st": {
+    "question": "《火影》附在帶土身上的黑絕，自稱是誰的意志？",
+    "wrong": [],
+    "note": "黑絕附在帶土身上，說自己是「斑的意志」。牠接著就操控帶土，讓斑真正復活。",
+    "tip": "宇智波一族的傳奇人物"
+   },
+   "fun": {
+    "question": "黏在帶土身上的黑絕，自稱是誰的意志？",
+    "wrong": [],
+    "note": "黑絕附在帶土身上，說自己是「斑的意志」。牠接著就操控帶土，讓斑真正復活。",
+    "tip": "宇智波一族的傳奇人物"
+   },
+   "src": [
+    {
+     "name": "Narutopedia〈Black Zetsu〉",
+     "url": "https://naruto.fandom.com/wiki/Black_Zetsu",
+     "sum": "黑絕自稱斑的意志（漫畫第 657 話）。"
+    },
+    {
+     "name": "Narutopedia〈Madara Uchiha Arises〉",
+     "url": "https://naruto.fandom.com/wiki/Madara_Uchiha_Arises",
+     "sum": "第 391 集黑絕控制帶土的身體，強迫他讓斑復活。"
+    }
+   ],
+   "fix": "兩版解析改成接第 10 題（斑復活），拿掉暗示後續篇章的句子（🟡）",
+   "decide": ""
+  },
+  {
+   "order": 8,
+   "id": "SR-NA-08",
+   "from": "",
+   "type": "open",
+   "level": 3,
+   "answer": "野原琳",
+   "accept": [
+    "琳"
+   ],
+   "st": {
+    "question": "《火影》帶土走上歪路，起因是哪位隊友之死？",
+    "wrong": [],
+    "note": "帶土親眼看到琳在戰場上犧牲，從此對現實世界絕望。他想用幻術打造一個琳還活著的世界。",
+    "tip": "水門班唯一的女隊員"
+   },
+   "fun": {
+    "question": "帶土黑化的起點，是哪位隊友的死？",
+    "wrong": [],
+    "note": "野原琳！帶土從小暗戀她，她一走，帶土整個世界跟著塌了。",
+    "tip": "水門班唯一的女隊員"
+   },
+   "src": [
+    {
+     "name": "英文維基〈Obito Uchiha〉",
+     "url": "https://en.wikipedia.org/wiki/Obito_Uchiha",
+     "sum": "帶土是水門班成員，暗戀隊友琳。"
+    },
+    {
+     "name": "Narutopedia〈Madara Uchiha Arises〉",
+     "url": "https://naruto.fandom.com/wiki/Madara_Uchiha_Arises",
+     "sum": "倒下的帶土說琳是他唯一的光，世界在她死後開始改變。"
+    }
+   ],
+   "fix": "",
+   "decide": ""
+  },
+  {
+   "order": 9,
+   "id": "SR-NA-09",
+   "from": "",
+   "type": "open",
+   "level": 3,
+   "answer": "全軍一起拔河",
+   "accept": [
+    "拔河",
+    "一起拉",
+    "大家一起拉",
+    "集體拔河"
+   ],
+   "st": {
+    "question": "《火影》聯軍用什麼方法，把尾獸從帶土體內拉出來？",
+    "wrong": [],
+    "note": "鳴人抓住尾獸的查克拉往外拉，我愛羅、奇拉比和整支聯軍都跟著一起拉。帶土被拔光尾獸後倒下，聯軍終於扳回一城。",
+    "tip": "運動會常見的團體比賽"
+   },
+   "fun": {
+    "question": "聯軍怎麼把尾獸從帶土身上拔出來？",
+    "wrong": [],
+    "note": "全軍一起拔河！史上參賽人數最多的拔河，獎品是全世界的和平。",
+    "tip": "運動會常見的團體比賽"
+   },
+   "src": [
+    {
+     "name": "Narutopedia〈A Heart Filled With Comrades〉",
+     "url": "https://naruto.fandom.com/wiki/A_Heart_Filled_With_Comrades",
+     "sum": "第 384 集鳴人與帶土拔河搶尾獸查克拉，我愛羅、奇拉比與整支聯軍一起拉。"
+    }
+   ],
+   "fix": "",
+   "decide": ""
+  },
+  {
+   "order": 10,
+   "id": "SR-NA-10",
+   "from": "",
+   "type": "open",
+   "level": 3,
+   "answer": "眼睛給了長門",
+   "accept": [
+    "輪迴眼給了長門",
+    "眼睛移植給長門",
+    "眼睛在長門身上",
+    "眼睛給了別人",
+    "眼睛送人了",
+    "眼睛被帶土拿走",
+    "輪迴眼在帶土身上"
+   ],
+   "st": {
+    "question": "《火影》斑真正復活時，為什麼眼睛看不見？",
+    "wrong": [],
+    "note": "斑生前把輪迴眼移植給長門，後來眼睛輾轉到了帶土手上，復活的肉身就沒有眼睛。讓他復活的，正是被黑絕操控的帶土。",
+    "tip": "他的眼睛早就送人了"
+   },
+   "fun": {
+    "question": "斑好不容易復活，為什麼卻看不見？",
+    "wrong": [],
+    "note": "斑生前把輪迴眼移植給長門，後來眼睛輾轉到了帶土手上，復活的肉身就沒有眼睛。復活大禮包少了眼睛，只好先摸黑打架。",
+    "tip": "他的眼睛早就送人了"
+   },
+   "src": [
+    {
+     "name": "Narutopedia〈Madara Uchiha Arises〉",
+     "url": "https://naruto.fandom.com/wiki/Madara_Uchiha_Arises",
+     "sum": "斑完全復活時眼睛崩落，因為他生前已把眼睛給人。"
+    },
+    {
+     "name": "Narutopedia〈Birth of the Ten-Tails' Jinchūriki〉",
+     "url": "https://naruto.fandom.com/wiki/Birth_of_the_Ten-Tails%27_Jinchūriki",
+     "sum": "斑的眼睛給了長門，之後才從帶土身上取回左眼輪迴眼。"
+    },
+    {
+     "name": "中文維基〈宇智波斑〉",
+     "url": "https://zh.wikipedia.org/zh-tw/宇智波斑",
+     "sum": "輪迴眼移植給長門的設定。"
+    }
+   ],
+   "fix": "🔴 當時左眼在帶土身上，放寬可接受答案（眼睛給了別人、被帶土拿走…），兩版解析補上眼睛的去向",
+   "decide": "第 10 題維持「斑為什麼失明」（回扣第 7 題），還是改成論點 L3-09「鳴人為什麼撐住」（篇章最後一幕、比較有懸念；選這個要命題員重寫並再查證）？"
+  }
+ ]
+}
