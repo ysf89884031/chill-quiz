@@ -789,6 +789,11 @@ def check_rounds(banks):
                     wr = ov['wrong'] if 'wrong' in ov else orig.get('wrong', [])
                     if not isinstance(wr, list) or len(wr) < 3:
                         errors.append(f'{where}：{oid} 在系列中是選擇題，錯誤選項（override.wrong 或原題 wrong）至少要 3 個')
+                if (ov.get('type') or orig.get('type')) == 'fill' and not orig.get('segments'):
+                    qq = ov['question'] if 'question' in ov else orig.get('question')
+                    qt = qq if isinstance(qq, str) else (qq or {}).get('text', '')
+                    if not re.search(r'\{[^}]+\}', str(qt)):
+                        errors.append(f'{where}：{oid} 在系列中是填空題，問法（override.question 或原題）要用 {{大括號}} 標出空格')
                 base = (ov.get('base') or {}).get('answer')
                 if base is None:
                     warnings.append(f'{where}：override 的 {oid} 沒有記 base.answer（原題更新時無法提醒）')
