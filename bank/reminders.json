@@ -61,11 +61,6 @@
       "date": "2026-12-02"
     },
     {
-      "id": "series-op-silhouette",
-      "text": "缺素材（整組缺主題曲，系列關卡先停用）：火影疾風傳 OP16〈Silhouette〉（KANA-BOON）整首或完整片頭版音檔，老大上傳到 inbox，素材控去靜音、統一音量後放 assets/audio/series/",
-      "date": "2026-12-03"
-    },
-    {
       "id": "series-hongyanjie-full",
       "text": "次要：甄嬛傳〈紅顏劫〉現有 S05_hongyanjie.mp3 是 2:19 電視片頭版（從片頭影片抽出），可以照常循環使用；想換成約 4 分半的完整版再提供",
       "date": "2026-12-03"
