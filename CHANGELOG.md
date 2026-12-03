@@ -1,5 +1,8 @@
 # 修改紀錄
 
+## 2026-12-03　動漫影視：anime-180 說明更正
+- 羅伊結局軍階「上將」更正為「准將」（龜毛審題官系列審查時發現）。
+
 ## 2026-12-03（總監）build.py：系列 override 的 type／level 檢查
 - override.type 只能 choice／open／fill、level 1～3；系列中為選擇題時錯誤選項至少 3 個。
 
