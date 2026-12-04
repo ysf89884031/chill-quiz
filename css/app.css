@@ -1058,6 +1058,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .upd-badge { position: absolute; right: 18px; top: 12px; z-index: 25; padding: 3px 14px; border-radius: 99px; font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--t-muted); background: color-mix(in srgb, var(--t-bg1) 70%, transparent); border: 1px solid var(--t-line); opacity: .8; pointer-events: none; }
 .upd-badge[data-kind="ok"] { color: var(--t-ok); border-color: color-mix(in srgb, var(--t-ok) 50%, transparent); }
 .upd-badge[data-kind="busy"], .upd-badge[data-kind="ready"], .upd-badge[data-kind="new"] { color: var(--t-l2); border-color: color-mix(in srgb, var(--t-l2) 55%, transparent); opacity: .95; }
+.dl-bar { position: absolute; left: 25%; width: 50%; top: 56px; z-index: 26; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
+.dl-bar[hidden] { display: none; }
+.dl-bar b { font-size: 30px; font-weight: 800; line-height: 1.3; color: var(--t-l2); text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.dl-bar i { display: block; width: 100%; height: 14px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--t-l2) 22%, transparent); border: 1px solid color-mix(in srgb, var(--t-l2) 55%, transparent); }
+.dl-bar u { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--t-l2); transition: width .3s; }
 .upd-badge.clickable { pointer-events: auto; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- 系列 carry：第 2 題接續第 1 題的影片（js/app.js carryInfo、js/types/choice.js mountCarry） ----------
