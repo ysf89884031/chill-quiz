@@ -1,15 +1,15 @@
 [
  {
+  "file": "inbox/原始檔/BLEACH 禍進譚預告 00s-18s.mp4",
+  "type": "video",
+  "size": 10043401,
+  "duration": 120.19
+ },
+ {
   "file": "inbox/原始檔/Detective Conan Main Theme 19 - 추억의TV.mp3",
   "type": "audio",
   "size": 1420434,
   "duration": 177.55
- },
- {
-  "file": "inbox/原始檔/anime_影片_BLEACH千年血戰篇ED_螺旋.mp4",
-  "type": "video",
-  "size": 10043401,
-  "duration": 120.19
  },
  {
   "file": "inbox/原始檔/anime_影片_七龍珠改OP4.mp4",
@@ -46,6 +46,12 @@
   "type": "video",
   "size": 4535305,
   "duration": 64.74
+ },
+ {
+  "file": "inbox/原始檔/anime_影片_柯南黑鐵的魚影預告_v2.mp4",
+  "type": "video",
+  "size": 5473693,
+  "duration": 114.13
  },
  {
   "file": "inbox/原始檔/anime_影片_火影疾風傳OP1.mp4",
@@ -143,6 +149,12 @@
   "type": "video",
   "size": 13321633,
   "duration": 256.93
+ },
+ {
+  "file": "inbox/禍進譚OP.mp4",
+  "type": "video",
+  "size": 7337864,
+  "duration": 90.14
  },
  {
   "file": "inbox/音樂/APT..mp3",
