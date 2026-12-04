@@ -433,11 +433,17 @@
     },
     "penalty": 0
    },
-   "music": false,
+   "music": true,
    "type": "mixed",
    "topic": "名偵探柯南 黑鐵的魚影",
    "slot": "main",
    "series": true,
+   "song": {
+    "audio": "assets/audio/series/S04_conan_main_theme.mp3",
+    "caption": "名偵探柯南主題曲",
+    "loop": true,
+    "bgm": true
+   },
    "ids": [
     "anime-319",
     "anime-320",
@@ -450,7 +456,14 @@
     "anime-327",
     "anime-328"
    ],
-   "override": {}
+   "override": {
+    "anime-320": {
+     "music": {
+      "q": "mute",
+      "a": "mute"
+     }
+    }
+   }
   },
   {
    "key": "coldChoice1",
