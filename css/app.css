@@ -1070,7 +1070,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .qs.carry-pass .e-banner { transform: translate(-50%, 30px) !important; }
 .qs.carry-in .q-head { animation: carryFade .5s ease .45s backwards; }
 .qs.carry-in .q-text { animation: rise .7s cubic-bezier(.2,.8,.2,1) .4s both; }
-.qs.carry-in .opts .opt { animation: carryOpt .55s cubic-bezier(.2,.8,.2,1) calc(.55s + var(--d, 0ms)) backwards; }
+.qs.carry-in .opts .opt { animation: carryOpt .55s cubic-bezier(.2,.8,.2,1) calc(.8s + var(--d, 0ms)) backwards;   /* 影片滑到左邊（.85s）後選項才進來 */ }
 @keyframes carryFade { from { opacity: 0; } }
 @keyframes carryOpt { from { opacity: 0; transform: translateX(80px); } }
 .qs.carry-out .q-head, .qs.carry-out .q-body { opacity: 0; transform: translateY(30px) scale(.94); transition: opacity .42s ease, transform .45s cubic-bezier(.5,0,.75,0); }
