@@ -692,6 +692,42 @@ ROUND_TYPES = {'choice': ('choice',), 'open': ('open', 'fill'), 'mixed': None}
 ROUND_SLOTS = ('demo', 'warmup', 'main', 'music')
 
 
+def check_free_rounds(data, banks):
+    """bank/rounds.json 的 freeRounds（各類型關卡，由 tools/make_free_rounds.py 產生）：
+    題號存在且啟用、每關 10～15 題、同一 family 內同一素材（K 歌之王以題目為單位，其他以 element／group／題號）不重複"""
+    free = data.get('freeRounds')
+    if free is None:
+        return
+    if not isinstance(free, list):
+        errors.append('bank/rounds.json freeRounds：要是關卡清單')
+        return
+    qall = {q['id']: q for v in banks.values() for q in v}
+    keys, fam = set(), {}
+    for r in free:
+        k = r.get('key')
+        where = f"bank/rounds.json freeRounds「{r.get('name', k)}」"
+        if not k or not r.get('family'):
+            errors.append(f'{where}：要有 key 和 family')
+            continue
+        if k in keys:
+            errors.append(f'{where}：key {k} 重複')
+        keys.add(k)
+        ids = r.get('ids', [])
+        if not 10 <= len(ids) <= 15:
+            errors.append(f'{where}：每關要 10～15 題（目前 {len(ids)} 題）')
+        for i in ids:
+            q = qall.get(i)
+            if q is None:
+                errors.append(f'{where}：找不到題目 {i}')
+                continue
+            if q.get('status', 'on') == 'off':
+                errors.append(f'{where}：題目 {i} 已停用')
+            e = i if i.startswith('ksong') else (q.get('element') or q.get('group') or i)
+            prev = fam.setdefault((r['family'], e), k)
+            if prev != k or ids.count(i) > 1:
+                errors.append(f'{where}：{r["family"]} 內素材重複（{i}，已在 {prev} 出現）')
+
+
 def check_rounds(banks):
     """bank/rounds.json：活動題組，題號要存在而且啟用"""
     if not os.path.isfile('bank/rounds.json'):
@@ -702,6 +738,7 @@ def check_rounds(banks):
     except Exception as e:
         errors.append(f'bank/rounds.json：JSON 格式錯誤（{e}）')
         return
+    check_free_rounds(data, banks)
     on = {q['id'] for v in banks.values() for q in v if q.get('status', 'on') != 'off'}
     every = {q['id'] for v in banks.values() for q in v}
     prog = data.get('program')
