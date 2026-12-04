@@ -461,6 +461,10 @@
      "music": {
       "q": "mute",
       "a": "mute"
+     },
+     "carry": {
+      "stop": 81,
+      "revealStop": 85
      }
     }
    }
