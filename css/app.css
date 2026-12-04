@@ -1016,6 +1016,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .quick-card:hover { transform: translateY(-2px); border-color: var(--c); }
 .quick-card b { font-size: 24px; font-weight: 800; }
 .quick-card small { font-size: 18px; color: var(--t-muted); }
+.quick-card.done { opacity: .85; align-items: center; }
+.quick-card.done:hover { transform: none; }
+.quick-reset { font: inherit; font-size: 18px; font-weight: 700; padding: 2px 14px; border-radius: 12px; color: var(--t-text); background: color-mix(in srgb, var(--c) 30%, transparent); border: 1.5px solid var(--c); cursor: pointer; }
 .ov-box.demo-ask { width: 1000px; justify-items: center; text-align: center; padding: 44px 52px 32px; border-color: var(--c); }
 .demo-ask .da-k { margin: 0; font-size: 26px; font-weight: 700; color: var(--c); }
 .demo-ask h2 { margin: 0; font-size: 64px; font-weight: 900; }

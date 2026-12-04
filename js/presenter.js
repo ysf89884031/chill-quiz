@@ -227,7 +227,7 @@
     }
     return `<p class="hint">${S.pickFrom === 'menu' ? '點題組就換成那一組' : '按 ▶ 開始一個題組（示範關＋10 關）'}</p>
       <div class="list">${gs.map((g) => `<button type="button" class="card round grp${g.i === S.pickSel ? ' sel' : ''}" data-group="${g.i}"><b><i class="play">▶</i>${esc(g.name)}</b>${g.desc ? `<small>${esc(g.desc)}</small>` : ''}<small class="gl">${g.rounds.map((r, k) => `${k + 1}. ${esc(r.name)}${r.music ? ' 🎵' : ''}`).join('　')}</small></button>`).join('')}</div>
-      ${qc.length ? `<h2 class="sec">各類型關卡<small>隨機玩一關，不分組、不計分</small></h2><div class="quick">${qc.map((c) => `<button type="button" class="card sm qk" data-quick="${esc(c.key)}"><b>${esc(c.label)}${c.music ? ' 🎵' : ''}</b><small>${c.n} 關</small></button>`).join('')}</div>` : ''}
+      ${qc.length ? `<h2 class="sec">各類型關卡<small>隨機玩一關，不分組、不計分</small></h2><div class="quick">${qc.map((c) => (c.done ? `<div class="card sm qk done"><b>${esc(c.label)}${c.music ? ' 🎵' : ''}</b><small>已全部玩過（共 ${c.n} 關）</small><button type="button" class="card sm" data-cmd="quickReset" data-arg="${esc(c.key)}">重置</button></div>` : `<button type="button" class="card sm qk" data-quick="${esc(c.key)}"><b>${esc(c.label)}${c.music ? ' 🎵' : ''}</b><small>剩 ${c.left}／總 ${c.n} 關</small></button>`)).join('')}</div>` : ''}
       ${S.pickFrom === 'menu' ? '<button type="button" class="card sm wide" data-cmd="pickBack">取消，回到選單</button>' : ''}${preloadLine()}`;
   }
 

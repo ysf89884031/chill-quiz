@@ -507,35 +507,51 @@
     if (k === 'Escape' && G.pickFrom === 'menu') { e.preventDefault(); pickBack(); return true; }
     return false;
   }
-  /* 快速玩：各類型關卡（2026-12-03 老大）。選題組畫面下方一排，依玩法／類型把 rounds.json 的關卡分類（示範關除外），
-     點一張＝隨機挑這類的一關直接開始；不分組、不計分（沒有計分板），玩完回到開始畫面。
-     類型名稱：系列關卡一律「系列關卡」；單一作品的關卡合併成「作品問答」一張；其他用關卡名稱去掉最後的編號、「（選擇題）」「選擇題／問答」（冷知識選擇題 1 → 冷知識）。 */
+  /* 快速玩：各類型關卡（2026-12-03 老大；12-04 改讀 rounds.json 的 freeRounds）。選題組畫面下方一排，
+     點一張＝從「還沒玩過」的關卡隨機挑一關直接開始；不分組、不計分，玩完回到開始畫面。
+     類型＝關卡的 topic（沒有 topic 用 family）；系列關卡（rounds 裡 series:true 的）合併成「系列關卡」一張。
+     作品問答：topic 是 bank/tags.json「作品」分組裡的標籤（進擊的巨人、鋼之鍊金術師…）就合併成「作品問答」一張；
+     之後新作品只要加進 tags.json 的作品分組、關卡 topic 寫作品名就自動歸入。tags.json 讀不到時，退回 WORK_FALLBACK 名單。
+     玩過紀錄：localStorage 'chill-free-played'（關卡 key 陣列），只有按「重置」才會清；重新整理、換版本都不清。 */
   const WORK_TITLE = '作品問答';
-  // 單一作品的關卡：非系列，且 family／key 是 work 開頭（work3_1），或名稱是「作品名（選擇題／問答） 編號」。新作品關卡照此命名就自動歸入。
-  const isWorkRound = (r) => !Q.isSeries(r) && (/^work\d/i.test(r.family || r.key || '') || /（(選擇題|問答題|問答)）\s*\d*\s*$/.test(r.name || ''));
+  const WORK_FALLBACK = ['進擊的巨人', '鋼之鍊金術師', '關於我轉生變成史萊姆這檔事', '美食獵人'];
+  const PLAYED_KEY = 'chill-free-played';
+  const isWorkRound = (r) => { const t = String(r.topic || r.family || ''); return !Q.isSeries(r) && (Q.workTags.size ? Q.workTags.has(t) : WORK_FALLBACK.includes(t)); };
   function quickLabel(r) {
     if (Q.isSeries(r)) return Q.SERIES_TITLE;
     if (isWorkRound(r)) return WORK_TITLE;
-    const n = String(r.name || r.key).replace(/\s*\d+\s*$/, '').replace(/\s*（[^）]*）\s*$/, '').replace(/(選擇題|問答題|問答)$/, '').trim();
-    return n || r.key;
+    return String(r.topic || r.family || r.key);
   }
+  const playedGet = () => { try { const a = JSON.parse(localStorage.getItem(PLAYED_KEY) || '[]'); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } };
+  const playedSet = (set) => { try { localStorage.setItem(PLAYED_KEY, JSON.stringify([...set])); } catch (e) { /* 存不了就算了 */ } };
   function quickCats() {
-    const cats = [], by = {};
-    Q.rounds.forEach((r) => {
+    const cats = [], by = {}, played = playedGet();
+    const add = (r) => {
       if (r.demo || !Q.roundTheme(r) || !Q.roundN(r)) return;
       const label = quickLabel(r);
       if (!by[label]) { by[label] = { key: label, label, rounds: [], music: false, theme: Q.roundTheme(r) }; cats.push(by[label]); }
       by[label].rounds.push(r.key); if (r.music) by[label].music = true;
-    });
+    };
+    Q.rounds.filter(Q.isSeries).forEach(add);
+    Q.freeRounds.forEach(add);
+    cats.forEach((c) => { c.left = c.rounds.filter((k) => !played.has(k)); c.done = !c.left.length; });
     return cats;
   }
   function quickPlay(key) {
     const c = quickCats().find((x) => x.key === key); if (!c) return;
+    if (c.done) { toast('這個類型已全部玩過，請先按「重置」'); return; }
     if (overlay) closeOverlay();
-    const rk = c.rounds[Math.floor(Math.random() * c.rounds.length)];
+    const rk = c.left[Math.floor(Math.random() * c.left.length)];
     Q.sound.unlock(); Q.sound.play('start');
     G = Object.assign(fresh(), { quick: key, screen: G.screen });   // 不分組、不計分
+    const played = playedGet(); played.add(rk); playedSet(played);   // 開始就記下，玩過不再抽
     startRound('round:' + rk);
+  }
+  // 只清這個類型的玩過紀錄
+  function quickReset(key) {
+    const c = quickCats().find((x) => x.key === key); if (!c) return;
+    const played = playedGet(); c.rounds.forEach((k) => played.delete(k)); playedSet(played);
+    if (G.screen === 'pick') show('pick'); else broadcast();
   }
   // 快速玩結束（或按 Q）：回到開始畫面（選題組）
   function quickHome() {
@@ -755,7 +771,7 @@
                 <ol class="gc-list">${rs.map((r) => `<li>${esc(rTitle(r))}${r.music ? ' 🎵' : ''}</li>`).join('')}</ol>
               </button>`; }).join('')}</div>` : '<p class="ps-foot">題組資料讀取中…</p>'}
             ${qc.length ? `<section class="quick-sec"><h2 class="quick-h">各類型關卡<small>點一下隨機玩一關這個類型（不分組、不計分）</small></h2>
-              <div class="quick-grid">${qc.map((c) => { const th = Q.themes[c.theme]; return `<button type="button" class="quick-card" data-quick="${esc(c.key)}" style="--c:${th ? th.colors.glow : '#8FE6FF'}"><b>${esc(c.label)}${c.music ? ' 🎵' : ''}</b><small>${c.rounds.length} 關</small></button>`; }).join('')}</div></section>` : ''}
+              <div class="quick-grid">${qc.map((c) => { const th = Q.themes[c.theme], st = `--c:${th ? th.colors.glow : '#8FE6FF'}`; return c.done ? `<div class="quick-card done" style="${st}"><b>${esc(c.label)}${c.music ? ' 🎵' : ''}</b><small>已全部玩過（共 ${c.rounds.length} 關）</small><button type="button" class="quick-reset" data-quickreset="${esc(c.key)}">重置</button></div>` : `<button type="button" class="quick-card" data-quick="${esc(c.key)}" style="${st}"><b>${esc(c.label)}${c.music ? ' 🎵' : ''}</b><small>剩 ${c.left.length}／總 ${c.rounds.length} 關</small></button>`; }).join('')}</div></section>` : ''}
           </div>
           <div class="pick-foot">
             ${back ? '<div class="pick-actions"><button type="button" class="btn ghost" data-act="pickback">取消，回到選單</button><span class="pick-count">' + n + ' 個題組</span></div>' : ''}
@@ -2059,7 +2075,7 @@
       pickView: 'cards', pickSel: G.pickSel || 0,
       // 開場「要先玩示範關嗎？」對話框（手機同樣出現兩個選項）；快速玩（各類型關卡）
       ask: overlay && overlay.kind === 'demoask' && groupList()[overlay.i] ? { i: overlay.i, name: groupList()[overlay.i].name || groupList()[overlay.i].key, n: Q.demoRound ? Q.roundN(Q.demoRound) : 0, k: Q.groupRounds(groupList()[overlay.i]).filter((r) => !r.demo).length } : null,
-      quickCats: G.screen === 'pick' && G.pickFrom !== 'menu' ? quickCats().map((c) => ({ key: c.key, label: c.label, n: c.rounds.length, music: c.music })) : null,
+      quickCats: G.screen === 'pick' && G.pickFrom !== 'menu' ? quickCats().map((c) => ({ key: c.key, label: c.label, n: c.rounds.length, left: c.left.length, done: c.done, music: c.music })) : null,
       quick: G.quick || '', ctl: ctlMode()[1],
       demo: Q.demoRound ? { key: 'round:demo', n: Q.roundN(Q.demoRound), done: !!G.demoDone } : null,
       gap: G.screen === 'gap' && G.set ? gapInfo(G.qi) : null,
@@ -2123,6 +2139,7 @@
     if (cmd === 'demoChoice') { if (G.screen === 'pick' && overlay && overlay.kind === 'demoask') groupStart(overlay.i, arg === 'demo'); return; }
     if (cmd === 'askCancel') { if (overlay && overlay.kind === 'demoask') closeOverlay(); return; }
     if (cmd === 'quick') { if (G.screen === 'pick' || (G.screen === 'result' && G.quick)) quickPlay(String(arg || '')); return; }
+    if (cmd === 'quickReset') { if (G.screen === 'pick') quickReset(String(arg || '')); return; }
     if (cmd === 'quickHome') { if (G.quick) quickHome(); return; }
     if (cmd === 'pickBack') { if (G.screen === 'pick') pickBack(); return; }
     if (cmd === 'pickShuffle') { if (G.screen === 'pick' && G.group === 'auto') { G.auto = Q.autoGroup(); openGroup(0); } return; }
@@ -2228,6 +2245,7 @@
     if (d.count) { setTeamCount(+d.count); Q.sound.play('option', +d.count); return show('teams'); }
     if (d.rand != null) { const i = +d.rand; G.teams[i].name = randomName(G.teams.map((t) => t.name)); Q.sound.play('option', i); return show('teams'); }
     if (d.group != null) return openGroup(+d.group);
+    if (d.quickreset) return quickReset(d.quickreset);
     if (d.quick) return quickPlay(d.quick);
     if (d.pk) {   // 選題組畫面下方的快速鍵按鈕：等同按對應的鍵
       b.blur();
