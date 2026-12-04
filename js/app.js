@@ -1926,7 +1926,8 @@
     dlEl.hidden = !d;
     if (!d) return;
     const pct = Math.min(100, Math.floor(d.done / d.total * 100));
-    const t = !!d.first && !(updInfo && updInfo.kind === 'busy') ? `⬇ 離線檔案下載中 ${pct}%` : `⬇ 新版本下載中 ${pct}%（${d.done}／${d.total}）`;
+    const t = !(updInfo && updInfo.kind === 'busy') ? `⬇ 離線檔案下載中 ${pct}%` :   // 網頁模式（第一次與更新）一律這個說法（2026-12-04 老大）
+      `⬇ 新版本下載中 ${pct}%（${d.done}／${d.total}）`;
     const b = dlEl.firstChild; if (b.textContent !== t) b.textContent = t;
     dlEl.querySelector('u').style.width = pct + '%';
   }
