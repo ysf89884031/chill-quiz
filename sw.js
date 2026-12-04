@@ -442,9 +442,20 @@ const ASSETS = [
 
 const CACHE = 'chillquiz-' + VERSION;
 
+// 下載進度：每存好一個檔，就（約每 300ms 一次＋最後一次）通知所有頁面，開始畫面用來顯示進度條
+const tellProgress = (done, total) => self.clients.matchAll({ includeUncontrolled: true, type: 'window' })
+  .then((cs) => cs.forEach((c) => c.postMessage({ type: 'dl', version: VERSION, done, total }))).catch(() => {});
 self.addEventListener('install', (e) => {
+  let done = 0, last = 0;
+  const total = ASSETS.length;
+  const step = () => {
+    done++;
+    const now = Date.now();
+    if (done >= total || now - last >= 300) { last = now; return tellProgress(done, total); }
+  };
+  tellProgress(0, total);
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((u) =>
-    fetch(new Request(u, { cache: 'reload' })).then((r) => { if (r.ok) return c.put(u, r); }).catch(() => null)
+    fetch(new Request(u, { cache: 'reload' })).then((r) => { if (r.ok) return c.put(u, r); }).catch(() => null).then(step)
   ))));
 });
 

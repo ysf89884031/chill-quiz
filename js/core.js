@@ -575,14 +575,23 @@
           : { kind: 'new', text: `有新版本 ${nv}，重新整理一次就會更新`, click: 'reload' };
       }, offText).then((r) => { webMemo = { t: Date.now(), r }; return r; });
   };
+  // 一般網頁模式：發現網站有新版本時，自動叫 service worker 去背景下載（只叫一次），不用先重新整理
+  let autoUpdated = false;
+  const autoUpdate = (r) => {
+    if (r && r.kind === 'new' && !autoUpdated && navigator.serviceWorker) {
+      autoUpdated = true;
+      navigator.serviceWorker.getRegistration().then((reg) => reg && reg.update()).catch(() => {});
+    }
+    return r;
+  };
   Q.checkUpdate = () => {
     if (!Q.relayKnown) return Promise.resolve(null);
-    if (!Q.relay) return checkWeb(false);
+    if (!Q.relay) return checkWeb(false).then(autoUpdate);
     return fetch('api/update', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null), () => null).then((u) => {
       if (!u || !u.state || u.state === 'off') return checkWeb(true);   // 舊版連線程式、從儲存庫執行：改問網站
       switch (u.state) {
         case 'uptodate': return { kind: 'ok', text: `✓ 已是最新版本（${curVer()}）` };
-        case 'downloading': return { kind: 'busy', text: `⬇ 新版本下載中 ${u.done}／${u.total}` };
+        case 'downloading': return { kind: 'busy', text: `⬇ 新版本下載中 ${u.done}／${u.total}`, done: +u.done || 0, total: +u.total || 0 };
         case 'ready': return { kind: 'ready', text: '✓ 新版本已下載好，重開連線程式就會換上' };
         case 'offline': case 'error': return offText();
         default: return { kind: 'off', text: `目前版本 ${curVer()}（正在檢查有沒有新版本…）` };

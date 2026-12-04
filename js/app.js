@@ -1911,12 +1911,37 @@
   const updEl = document.createElement('div');
   updEl.className = 'upd-badge'; updEl.hidden = true;
   stage.appendChild(updEl);
-  let updInfo = null, updBusy = false;
+  // 下載進度條（開始／選題組畫面上方中央）：網頁模式來自 service worker 的 dl 訊息，連線程式模式來自 updInfo 的 done／total
+  const dlEl = document.createElement('div');
+  dlEl.className = 'dl-bar'; dlEl.hidden = true;
+  dlEl.innerHTML = '<b></b><i><u></u></i>';
+  stage.appendChild(dlEl);
+  let updInfo = null, updBusy = false, dlSw = null;
+  function renderDl() {
+    let d = null;
+    if (updOn()) {
+      if (updInfo && updInfo.kind === 'busy' && updInfo.total) d = { done: updInfo.done, total: updInfo.total };
+      else if (dlSw && dlSw.done < dlSw.total) d = dlSw;
+    }
+    dlEl.hidden = !d;
+    if (!d) return;
+    const pct = Math.min(100, Math.floor(d.done / d.total * 100));
+    const t = !!d.first && !(updInfo && updInfo.kind === 'busy') ? `⬇ 離線檔案下載中 ${pct}%` : `⬇ 新版本下載中 ${pct}%（${d.done}／${d.total}）`;
+    const b = dlEl.firstChild; if (b.textContent !== t) b.textContent = t;
+    dlEl.querySelector('u').style.width = pct + '%';
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || d.type !== 'dl' || !d.total) return;
+    dlSw = { done: d.done, total: d.total, first: d.version === Q.BUILD.version };   // 版本跟頁面一樣＝第一次安裝
+    renderDl();
+  });
   const updOff = !!(PREVIEW || GALLERY);
   const updOn = () => !updOff && (G.screen === 'title' || G.screen === 'pick');
   function renderUpd() {
     let r = updOn() ? updInfo : null;
     if (r && r.kind === 'new' && updateReady) r = { kind: 'ready', text: '✓ 新版本已下載好，點這裡更新', click: 'apply' };
+    renderDl();
     updEl.hidden = !r;
     if (!r) return;
     if (updEl.textContent !== r.text) updEl.textContent = r.text;
