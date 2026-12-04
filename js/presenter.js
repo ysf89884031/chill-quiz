@@ -139,7 +139,7 @@
     const g = [], q = S.q;
     if (q && q.media) {
       const first = q.step === 0 && q.ready >= 1 && !q.revealed;
-      g.push((half) => `<div class="mg media">${ib('data-cmd="mediaPlay" data-hold="stopMedia" title="長按停止"', 'media play', q.media === 'video' ? '🎬' : '🎵', q.rvName != null ? `<b class="rvn">重播畫面：${esc(q.rvName)}</b>` : (first ? (half ? '播放' : '題目播放') : (half ? '重播' : '題目重播')) + (q.muted ? '（靜音）' : ''))}${ib('data-cmd="stopMedia" title="停止" aria-label="停止"', 'media stop', '■', '停止')}</div>`);
+      g.push((half) => `<div class="mg media">${ib('data-cmd="mediaPlay" data-hold="stopMedia" title="長按停止"', 'media play', q.media === 'video' ? '🎬' : '🎵', q.rvName != null ? `<b class="rvn">重播畫面：${esc(q.rvName)}</b>` : q.chorus ? (half ? '副歌' : '副歌重播') : (first ? (half ? '播放' : '題目播放') : (half ? '重播' : '題目重播')) + (q.muted ? '（靜音）' : ''))}${ib('data-cmd="stopMedia" title="停止" aria-label="停止"', 'media stop', '■', '停止')}</div>`);
     }
     const st = q && q.set;
     if (st && !st.bgm) {

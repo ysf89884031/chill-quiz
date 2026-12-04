@@ -1104,7 +1104,7 @@
   function mediaList() {
     const files = [];
     // 活動題組的題目（就算停用也先載入，避免現場缺圖）
-    Q.rounds.forEach((r) => { roundMediaQs(r).forEach((q) => files.push(...Q.qMedia(q))); files.push(...Q.roundExtraMedia(r)); });
+    Q.rounds.forEach((r) => { roundMediaQs(r).forEach((q) => files.push(...Q.qMedia(q), ...chorusFiles(q))); files.push(...Q.roundExtraMedia(r)); });
     Q.themeList().forEach((t) => { if (t.cover) files.push(t.cover); });
     Object.values(Q.bank).forEach((list) => list.forEach((q) => { if (q.status !== 'off') files.push(...Q.qMedia(q)); }));
     return [...new Set(files)];
@@ -1122,7 +1122,7 @@
         Q.themeList().forEach((t) => { if (t.cover) files.push(t.cover); });
       }
       const rs = pickedOrder().concat(Q.demoRound ? [Q.demoRound] : []);
-      rs.forEach((r) => { roundMediaQs(r).forEach((q) => files.push(...Q.qMedia(q))); files.push(...Q.roundExtraMedia(r)); });   // 系列主題曲（關卡的 song）也預載
+      rs.forEach((r) => { roundMediaQs(r).forEach((q) => files.push(...Q.qMedia(q), ...chorusFiles(q))); files.push(...Q.roundExtraMedia(r)); });   // 猜歌題公布時播的副歌也預載   // 系列主題曲（關卡的 song）也預載
       files.forEach((f) => {
         if (PL.seen.has(f)) return;
         PL.seen.add(f); PL.total++;
@@ -1186,12 +1186,59 @@
     const r = round(), sb = setBlock(G.qi);
     return !!(r && Q.isSeries(r) && sb && sb.start === G.qi && q && Q.blk(q.question).video);
   }
+  /* ---------- K 歌之王：猜歌名／猜歌手題公布時播同一首歌的副歌（2026-12-04 老大） ----------
+     題目片段不是副歌（note 去掉「〈歌名〉」「歌手〈歌名〉」後以「前奏」「中間片段」開頭）時，找同一個 group、note 段落是「副歌」的題目，
+     用它的 question.audio 與 start／end 播一次。執行期找、不改題庫；副歌那一題停用或不在這關也照用。沒有副歌片段就不播。 */
+  const CHORUS_FROM = ['猜歌名', '猜歌手', '猜主題曲', '歌詞填空'];   // 副歌片段從這些玩法的題目找（依序優先；倒放、空耳不用）
+  const songPart = (q) => String((q && q.note) || '').replace(/^[^〉\n]*〉/, '').split('・')[0].trim();
+  const chorusMemo = {};
+  function chorusOf(q) {
+    if (!q || !q.group || !['猜歌名', '猜歌手'].includes(q.play)) return null;
+    if (!Q.blk(q.question).audio || songPart(q) === '副歌') return null;
+    if (q.group in chorusMemo) return chorusMemo[q.group];
+    const all = [];
+    for (const k in Q.bank) Q.bank[k].forEach((x) => { if (x.group === q.group) all.push(x); });
+    const ok = all.filter((x) => CHORUS_FROM.includes(x.play) && songPart(x) === '副歌' && Q.blk(x.question).audio && !/-rev\.[a-z0-9]+$/i.test(Q.blk(x.question).audio));
+    ok.sort((a, b) => CHORUS_FROM.indexOf(a.play) - CHORUS_FROM.indexOf(b.play));
+    const c = ok.length ? Q.blk(ok[0].question) : null;
+    return (chorusMemo[q.group] = c ? { audio: c.audio, start: c.start, end: c.end, id: ok[0].id } : null);
+  }
+  const chorusFiles = (q) => { const c = chorusOf(q); return c ? [c.audio] : []; };
+  function chorusPlay(body, q) {
+    const c = chorusOf(q); if (!c || !body) return false;
+    Q.stopMedia(body); if (body._audio) { try { body._audio.pause(); } catch (e) {} }   // 題目自己的聲音先停，換副歌
+    if (!body._chorus) body._chorus = Q.audioFor(c.audio);
+    const seq = body._chorusSeq = (body._chorusSeq || 0) + 1;
+    body.classList.add('playing', 'chorus-on'); body.classList.remove('ended');
+    const st = body.querySelector('.g-status'); if (st) st.textContent = '♪ 副歌播放中…';
+    Q.playSeg(body._chorus, c.start, c.end, () => {
+      if (seq !== body._chorusSeq) return;
+      body.classList.remove('playing', 'chorus-on'); body.classList.add('ended');
+      const s = body.querySelector('.g-status'); if (s) s.textContent = '副歌播放結束｜按 L 重播';
+    });
+    return true;
+  }
+  function chorusStop(body) {
+    if (!body || !body._chorus) return;
+    body._chorusSeq = (body._chorusSeq || 0) + 1;
+    try { body._chorus.pause(); } catch (e) {}
+    body.classList.remove('chorus-on');
+  }
+  // L 鍵／手機 🎵 卡：公布後有副歌就重播副歌，否則照題型原本的重播
+  function replayQ() {
+    const q = curQ(), body = $('#qbody');
+    if (G.screen !== 'q' || !q || !body) return;
+    if (G.step >= planFor(q).reveal && chorusPlay(body, q)) return;
+    if (Q.types[q.type].replay) Q.types[q.type].replay(body, q, ctxFor(q));
+  }
   function applyStep(prev, silent) {
     const q = curQ(); if (!q) return;
     const body = $('#qbody'); if (!body) return;
     const s = Q.types[q.type].step(body, q, ctxFor(q), G.step, prev);
     if (s && !silent) Array.isArray(s) ? Q.sound.play(s[0], s[1]) : Q.sound.play(s);
     const p = planFor(q);
+    if (G.step < p.reveal) chorusStop(body);
+    else if (prev != null && prev < p.reveal) chorusPlay(body, q);   // 公布的當下立刻播副歌
     if (G.step >= p.reveal) { if (!PREVIEW) Q.markUsed(q.id); timerStop(); stage.classList.add('is-revealed'); }
     else stage.classList.remove('is-revealed');
     seriesEqStep(G.step >= p.reveal, prev == null);
@@ -1870,6 +1917,8 @@
       if (qInfo.media && qInfo.revealed && Q.revealVid(q)) qInfo.rvName = (q.reveal && q.reveal.text) || Q.blkText(q.answer) || '';
       // 題目是靜音片段（看片猜作品）：手機音樂格照樣 🎬，標「靜音」；公布後播揭曉影片就不標
       if (qInfo.media === 'video' && mb[0].video && mb[0].muted && qInfo.rvName == null) qInfo.muted = true;
+      // 猜歌名／猜歌手：公布後播的是同一首歌的副歌，手機重播卡寫「副歌重播」（2026-12-04）
+      if (qInfo.media && qInfo.revealed && chorusOf(q)) qInfo.chorus = true;
       qInfo.ready = p.ready; qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
       const sb = setBlock(G.qi);
       // bgm：手機主持人頁當成「系列」（不顯示素材重播、小結寫「系列」）；背景音樂本身看 bgmInfo()
@@ -1925,7 +1974,7 @@
     if (cmd === 'undo') return undo();
     if (cmd === 'timer') return timerToggle();
     if (cmd === 'timerRestart') return timerRestart();
-    if (cmd === 'blackout') { blackout = !blackout; $('#blackout').hidden = !blackout; bgmApply(); return broadcast(); }
+    if (cmd === 'blackout') { blackout = !blackout; $('#blackout').hidden = !blackout; if (blackout) chorusStop($('#qbody')); bgmApply(); return broadcast(); }
     if (cmd === 'bgmToggle') return bgmToggle();
     if (cmd === 'bgmLevel' || cmd === 'bgmBig' || cmd === 'bgmSmall') return bgmLevel(cmd === 'bgmBig' ? 'big' : cmd === 'bgmSmall' ? 'small' : arg);
     if (cmd === 'scores') { scoresFull = !scoresFull; renderScoresFull(); return broadcast(); }
@@ -1964,7 +2013,7 @@
     if (cmd === 'pickEdit') { if (G.screen === 'menu') pickEdit(); return; }
     if (cmd === 'display') return setDisp(arg || {});
     if (cmd === 'resume') { if (G.screen === 'title') resumeGame(); return; }
-    if (cmd === 'replay') { const q = curQ(), body = $('#qbody'); if (G.screen === 'q' && q && body && Q.types[q.type].replay) Q.types[q.type].replay(body, q, ctxFor(q)); return; }
+    if (cmd === 'replay') return replayQ();
     if (cmd === 'stopMedia') {
       if (G.screen !== 'q') return;
       Q.stopMedia(); const body = $('#qbody');
@@ -2040,7 +2089,7 @@
       case 'q': case 'escape': return toMenu();
       case 'o': return openSettings(G.set ? G.set.theme : 'global');
       case 'i': return useTip();
-      case 'l': { if (G.screen === 'material') return matReplay(); const q = curQ(), body = $('#qbody'); if (G.screen === 'q' && q && body && Q.types[q.type].replay) Q.types[q.type].replay(body, q, ctxFor(q)); return; }
+      case 'l': { if (G.screen === 'material') return matReplay(); return replayQ(); }
       case 'v': return $('#dock').hidden ? openDock() : closeDock();
     }
   });
