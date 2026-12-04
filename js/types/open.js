@@ -535,7 +535,15 @@
         Q.figReveal(el.querySelector('.h-masks'), revealed);
         if (revealed) {
           el.classList.remove('paused-q');
-          if (!first && prev < p.reveal) { const seg = answerSeg(q); if (seg) playVideo(el, seg); return 'reveal'; }
+          if (!first && prev < p.reveal) {
+            const cn = ctx && ctx.carryNext, v = el.querySelector('.h-frame video');
+            if (cn && v) {   // 下一題接著這支影片（系列 carry）：公布後不管 question.end，從目前位置一直播到下一題的停點（已過就停住）
+              el.classList.add('playing');
+              Q.playTo(v, cn.stop, () => el.classList.remove('playing'));
+              return 'reveal';
+            }
+            const seg = answerSeg(q); if (seg) playVideo(el, seg); return 'reveal';
+          }
         }
         return null;
       }

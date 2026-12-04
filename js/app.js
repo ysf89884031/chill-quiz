@@ -565,7 +565,12 @@
     G.picked = pick; savePicks(); preloadPicked();
     Q.sound.play('start');
   }
-  const ctxFor = (q) => ({ flow: (GALLERY && galleryFlow) || eff().reveal.flow, opts: G.set && G.set.opts && G.set.opts[q.id] });
+  const ctxFor = (q) => {
+    const c = { flow: (GALLERY && galleryFlow) || eff().reveal.flow, opts: G.set && G.set.opts && G.set.opts[q.id] };
+    const ci = carryInfo(q); if (ci) c.carry = ci;
+    const cn = carryNext(q); if (cn) c.carryNext = cn;
+    return c;
+  };
   const planFor = (q) => Q.types[q.type].plan(q, ctxFor(q));
   let phones = 0;   // 已連線的手機數
   const dual = () => settings.global.dual.enabled || phones > 0;
@@ -662,14 +667,23 @@
   const screenEl = $('#screen');
   function show(screen) {
     if (GALLERY && (screen === 'title' || screen === 'menu' || screen === 'result')) screen = 'gallery';
+    if (carryT) { clearTimeout(carryT); carryT = 0; }
+    carrySeq++;
+    if (screen !== 'q' && carryHand) { carryHand.v._carryKeep = false; carryHand = null; }
+    if (screen === 'q' && !carryHand && G.screen === 'q' && carryQi === G.qi) {   // 同一題重畫（例：改設定）：carry 影片照樣接著播
+      const cv = $('#qbody .carry-media video'); if (cv) { cv._carryKeep = true; carryHand = { v: cv, rect: null }; }
+    }
     Q.stopMedia(); if (!matView.hidden) { matView.hidden = true; matView.innerHTML = ''; matTimerWas = false; }
     const tk = screen === 'q' ? 'q' + G.qi : screen;   // 換題或換畫面：收掉上一題的加分提示
     if (tk !== toastQ) { clearScoreToasts(); toastQ = tk; }
     G.screen = screen;
     stage.dataset.screen = screen;
-    screenEl.className = 'screen enter';
-    void screenEl.offsetWidth;
-    screenEl.className = 'screen';
+    if (screen === 'q' && carryHand) screenEl.className = 'screen';   // carry 換題：畫面不整個淡入（影片不能閃）
+    else {
+      screenEl.className = 'screen enter';
+      void screenEl.offsetWidth;
+      screenEl.className = 'screen';
+    }
     RENDER[screen]();
     bgmSync();
     renderExit(); renderScorebar(); renderHints(); persist(); broadcast();
@@ -980,7 +994,11 @@
         const go = () => { try { tv.currentTime = at; } catch (e) {} };
         if (tv.readyState >= 1) go(); else tv.addEventListener('loadedmetadata', go, { once: true });
       }
+      carryQi = G.qi;
+      if (carryHand) Q.carryVid = carryHand.v;
       Q.types[q.type].mount(body, q, ctxFor(q));
+      Q.carryVid = null;
+      carryLand();
       if (sb && sb.bgm && G.qi === sb.start && !bgmLate(sb)) {   // 系列第 1 題（主題曲就是題目）：放在題目文字下方
         const qt = body.querySelector('.q-text');
         if (qt) qt.insertAdjacentHTML('afterend', seriesEqHTML()); else body.insertAdjacentHTML('afterbegin', seriesEqHTML());
@@ -1181,6 +1199,68 @@
     show('intro');
   }
 
+  /* ---------- 系列關卡 carry：第 2 題接續第 1 題的影片（2026-12-04 老大） ----------
+     override 寫 "carry": {"stop": 82, "revealStop": 85, "from": 72（可省略）}：上一題題目區塊的 video 不中斷接著播，
+     第 1 題公布後一直播到 stop → 換題時答案框、標題收起，影片一邊播一邊滑到左邊（同一個 video 元素搬過去，不重載、不跳秒）→
+     第 2 題左影片、右直排選項，播到 stop 停住 → 公布時接著播到 revealStop 停住 → 換下一題時選項、標題、影片一起收起。
+     沒有前一題影片在播（跳題、← 回來、重新整理）：從 from（沒寫＝stop 前 10 秒）播到 stop；已公布就停在 revealStop 的畫面。 */
+  function carryInfo(q) {
+    const c = q && q.carry;
+    if (!c || typeof c !== 'object' || !G.set || PREVIEW_Q || !(+c.stop >= 0)) return null;
+    const i = G.set.ids.indexOf(q.id); if (i < 1) return null;
+    const pq = sq(G.set.ids[i - 1]), b = Q.blk(pq && pq.question);
+    if (!b.video) return null;
+    const stop = +c.stop, rs = +c.revealStop > stop ? +c.revealStop : stop;
+    const from = c.from != null && +c.from >= 0 && +c.from < stop ? +c.from : Math.max(0, stop - 10);
+    return { video: b.video, muted: !!b.muted, from, stop, revealStop: rs, src: pq.id };
+  }
+  // 下一題要接這一題的影片：{stop}（第 1 題公布後播到這裡）
+  function carryNext(q) {
+    if (!q || !G.set || PREVIEW_Q) return null;
+    const i = G.set.ids.indexOf(q.id); if (i < 0 || i >= G.set.ids.length - 1) return null;
+    const ci = carryInfo(sq(G.set.ids[i + 1]));
+    return ci && ci.src === q.id ? ci : null;
+  }
+  let carryT = 0, carrySeq = 0, carryHand = null, carryQi = -1;
+  // 換題前的收起動畫：cls 加在 .qs 上，ms 後才真的換題（期間 → ← 不動作；中途換到別的畫面就取消）
+  function carryAnim(cls, ms, fn) {
+    const qs = $('.qs'); if (!qs) return fn();
+    qs.classList.add(cls);
+    const seq = ++carrySeq;
+    carryT = setTimeout(() => { carryT = 0; if (seq === carrySeq) fn(); }, ms);
+  }
+  // 第 1 題 → 第 2 題：答案框與標題收起（影片繼續播），再換題，把影片元素交給第 2 題
+  function carryPass(ci, go) {
+    const body = $('#qbody');
+    const v = body && [...body.querySelectorAll('video')].find((x) => x.getAttribute('src') === Q.url(ci.video));
+    if (!v) return go();
+    carryAnim('carry-pass', 380, () => {
+      const fr = v.closest('.h-frame') || v.parentElement;
+      carryHand = { v, rect: fr.getBoundingClientRect() };
+      v._carryKeep = true;
+      go();
+    });
+  }
+  // 交接後：影片框從第 1 題的位置滑到左邊（FLIP）
+  function carryLand() {
+    const h = carryHand; carryHand = null;
+    if (!h) return;
+    h.v._carryKeep = false;
+    const box = $('#qbody .carry-media');
+    if (!box || !box.contains(h.v)) { try { h.v.pause(); } catch (e) {} return; }
+    const qs = $('.qs'); if (qs && h.rect) qs.classList.add('carry-in');
+    if (!h.rect) return;
+    const nr = box.getBoundingClientRect(), k = box.offsetWidth ? nr.width / box.offsetWidth : 1;
+    if (!nr.width || !nr.height) return;
+    box.style.transformOrigin = '0 0';
+    box.style.transition = 'none';
+    box.style.transform = `translate(${(h.rect.left - nr.left) / k}px, ${(h.rect.top - nr.top) / k}px) scale(${h.rect.width / nr.width}, ${h.rect.height / nr.height})`;
+    void box.offsetWidth;
+    box.style.transition = 'transform .85s cubic-bezier(.5,0,.2,1)';
+    box.style.transform = '';
+    box.addEventListener('transitionend', () => { box.style.transition = ''; box.style.transformOrigin = ''; }, { once: true });
+  }
+
   // 系列關卡第 1 題自己有影片：題目畫面蓋住影片（只聽聲音）
   function seriesVidCover(q) {
     const r = round(), sb = setBlock(G.qi);
@@ -1250,6 +1330,7 @@
 
   /* ---------- 前進 / 後退 ---------- */
   function next() {
+    if (carryT) return;   // carry 收起動畫中
     switch (G.screen) {
       case 'title': return startFlow();
       case 'pick': return pickDone();
@@ -1271,7 +1352,13 @@
         }
         if (PREVIEW_Q) return;
         if (matLast(G.qi)) return show('setend');
-        if (G.qi < G.set.ids.length - 1) { G.qi++; G.step = 0; if (!needsGap(G.qi)) Q.sound.play('whoosh'); return enterQ(); }
+        const nextQ = () => { G.qi++; G.step = 0; if (!needsGap(G.qi)) Q.sound.play('whoosh'); return enterQ(); };
+        if (G.qi < G.set.ids.length - 1) {
+          const cn = carryNext(q);
+          if (cn) return carryPass(cn, nextQ);   // 第 1 題 → 第 2 題：影片不中斷，滑到左邊
+          if (carryInfo(q) && $('#qbody .carry-media')) return carryAnim('carry-out', 480, nextQ);   // 第 2 題 → 第 3 題：選項、標題、影片一起收起
+          return nextQ();
+        }
         if (isDemo()) return demoEnd();
         return show(GALLERY ? 'gallery' : 'result');
       }
@@ -1284,6 +1371,7 @@
     }
   }
   function prev() {
+    if (carryT) return;   // carry 收起動畫中
     if (G.screen === 'setend') { G.step = planFor(curQ()).reveal; return show('q'); }
     if (G.screen === 'q' || G.screen === 'gap' || G.screen === 'material') {
       if (PREVIEW_Q) { if (G.step > 0) { G.step--; show('q'); } return; }
@@ -1919,7 +2007,9 @@
       if (qInfo.media === 'video' && mb[0].video && mb[0].muted && qInfo.rvName == null) qInfo.muted = true;
       // 猜歌名／猜歌手：公布後播的是同一首歌的副歌，手機重播卡寫「副歌重播」（2026-12-04）
       if (qInfo.media && qInfo.revealed && chorusOf(q)) qInfo.chorus = true;
-      qInfo.ready = p.ready; qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
+      // 系列 carry：🎬 卡公布前＝從 from 播到停點，公布後＝從停點播到公布停點（卡片寫「重播畫面：答案」）
+      if (ctx.carry) { qInfo.media = 'video'; if (ctx.carry.muted) qInfo.muted = true; else delete qInfo.muted; if (qInfo.revealed) qInfo.rvName = Q.blkText(q.answer) || ''; else delete qInfo.rvName; }
+      qInfo.ready = ctx.carry ? 0 : p.ready; qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
       const sb = setBlock(G.qi);
       // bgm：手機主持人頁當成「系列」（不顯示素材重播、小結寫「系列」）；背景音樂本身看 bgmInfo()
       if (sb) qInfo.set = { label: sb.label, caption: sb.ser && seriesSecret() && !qInfo.revealed ? '' : sb.mat.caption || '', kind: Q.matKind(sb.mat), bgm: sb.ser, no: sb.no, n: sb.n, last: sb.end === G.qi, open: !matView.hidden };
@@ -1993,7 +2083,7 @@
     if (cmd === 'timerEnd') return timerEnd();
     if (cmd === 'mediaPlay') {
       const q = curQ(); if (G.screen !== 'q' || !q) return;
-      const p = planFor(q); if (G.step === 0 && p.ready >= 1 && p.reveal > 1) return next();
+      const p = planFor(q); if (G.step === 0 && p.ready >= 1 && p.reveal > 1 && !ctxFor(q).carry) return next();   // carry 題影片已在播：🎬 卡一律重播
       return handle('replay');
     }
     if (cmd === 'matReplay') return matReplay();

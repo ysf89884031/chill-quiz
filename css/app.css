@@ -1059,3 +1059,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .upd-badge[data-kind="ok"] { color: var(--t-ok); border-color: color-mix(in srgb, var(--t-ok) 50%, transparent); }
 .upd-badge[data-kind="busy"], .upd-badge[data-kind="ready"], .upd-badge[data-kind="new"] { color: var(--t-l2); border-color: color-mix(in srgb, var(--t-l2) 55%, transparent); opacity: .95; }
 .upd-badge.clickable { pointer-events: auto; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 系列 carry：第 2 題接續第 1 題的影片（js/app.js carryInfo、js/types/choice.js mountCarry） ----------
+   第 1 題 → 第 2 題：答案框、標題先收起（carry-pass），影片框滑到左邊（FLIP）；第 2 題標題、選項隨後出現（carry-in）；
+   第 2 題 → 第 3 題：選項、標題、影片一起收起（carry-out） */
+.tb-split.carry { grid-template-columns: 1.3fr 1fr; }
+.tb-media.carry-media { aspect-ratio: 16 / 9; background: #000; will-change: transform; position: relative; z-index: 3; }
+.tb-media.carry-media .blk-video video { object-fit: cover; }
+.qs.carry-pass .q-head, .qs.carry-pass .e-banner, .qs.carry-pass .h-mute, .qs.carry-pass .h-q, .qs.carry-pass .h-masks { opacity: 0 !important; transform: translateY(-24px); transition: opacity .32s ease, transform .36s ease !important; transition-delay: 0s !important; }
+.qs.carry-pass .e-banner { transform: translate(-50%, 30px) !important; }
+.qs.carry-in .q-head { animation: carryFade .5s ease .45s backwards; }
+.qs.carry-in .q-text { animation: rise .7s cubic-bezier(.2,.8,.2,1) .4s both; }
+.qs.carry-in .opts .opt { animation: carryOpt .55s cubic-bezier(.2,.8,.2,1) calc(.55s + var(--d, 0ms)) backwards; }
+@keyframes carryFade { from { opacity: 0; } }
+@keyframes carryOpt { from { opacity: 0; transform: translateX(80px); } }
+.qs.carry-out .q-head, .qs.carry-out .q-body { opacity: 0; transform: translateY(30px) scale(.94); transition: opacity .42s ease, transform .45s cubic-bezier(.5,0,.75,0); }

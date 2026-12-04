@@ -13,7 +13,9 @@
    - options(q, ctx)              主持人畫面的選項清單
    - describe(q, ctx, n)          主持人畫面的步驟說明
    - leave(el) / replay(el, q)    停止或重播影音（可省略）
-   揭曉影片 "reveal": {"video", "start", "end"}：公布時先亮正確選項，約 1 秒後影片放大播放（js/media.js Q.rvPlay） */
+   揭曉影片 "reveal": {"video", "start", "end"}：公布時先亮正確選項，約 1 秒後影片放大播放（js/media.js Q.rvPlay）
+   系列 carry（ctx.carry，js/app.js carryInfo）：接續上一題的影片，左影片、右直排選項；題目時播到 stop 停住，公布時接著播到 revealStop 停住。
+     上一題的影片元素由 app.js 交給 Q.carryVid（不重載、不跳秒）；沒有交接（跳題、← 回來、重新整理）時另建影片，從 from 播到 stop。 */
 (function () {
   const Q = window.QUIZ;
   const L = 'ABCDEF';
@@ -51,6 +53,34 @@
     if (note) Q.fitNote(note, fits, { min: 22, keep: true });
   }
 
+  // 系列 carry：放進上一題交過來的影片元素（Q.carryVid），沒有就另建一支
+  function mountCarry(el, cv) {
+    const box = el.querySelector('.carry-media'); if (!box) return;
+    const hv = Q.carryVid; Q.carryVid = null;
+    if (hv && hv.getAttribute('src') === Q.url(cv.video)) {
+      const fig = document.createElement('figure'); fig.className = 'blk blk-video';
+      fig.appendChild(hv); box.appendChild(fig);   // 同一個工作中搬過來：影片不會停、不會重載
+      hv._handed = true;
+    } else {
+      box.innerHTML = Q.blkHTML({ video: cv.video, muted: cv.muted, start: cv.from }, { noCap: true });
+      const v = box.querySelector('video'); v._handed = false;
+      const seek = () => { try { v.currentTime = cv.from; } catch (e) {} };
+      if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true });
+    }
+  }
+  // was：上一步是否已公布（null＝剛建立畫面）
+  function stepCarry(el, cv, revealed, was) {
+    const v = el.querySelector('.carry-media video'); if (!v) return;
+    if (was == null) {
+      // 交接過來、正在播的影片：接著目前位置播（已過停點就停住）；沒在播又還沒到 from（例：← 回第 1 題再前進）就從 from 播
+      if (!revealed) Q.playTo(v, cv.stop, null, v._handed && !(v.paused && v.currentTime < cv.from) ? null : cv.from);
+      else if (!v._handed) { const seek = () => { try { v.currentTime = cv.revealStop; } catch (e) {} }; if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true }); }   // ← 回到已公布：停在公布停點的畫面
+      v._handed = false;
+      return;
+    }
+    if (revealed && !was) Q.playTo(v, cv.revealStop);   // 公布：從目前位置（停點）接著播到公布停點
+  }
+
   Q.types.choice = {
     label: '選擇題',
     templates: ['A', 'B', 'C'],
@@ -73,7 +103,8 @@
       return { ready: 0, reveal: 1 };
     },
     mount(el, q, ctx) {
-      const t = this.template(q), opts = optsOf(q, ctx);
+      const cv = ctx && ctx.carry;
+      const t = cv ? 'B' : this.template(q), opts = optsOf(q, ctx);
       const qb = Q.blk(q.question);
       const cols = opts.length <= 2 ? 'c2' : opts.length === 3 ? 'c3' : opts.length > 4 ? 'c3' : 'c2';
       const optHTML = (cls) => opts.map((r, k) => `
@@ -87,11 +118,14 @@
       if (t === 'B') {
         el.innerHTML = `
           <h2 class="q-text sm">${esc(qb.text || '')}</h2>
-          <div class="tb-split"><div class="tb-media">${qMediaHTML(q)}</div><div class="opts stack">${optHTML('')}</div></div>
+          <div class="tb-split${cv ? ' carry' : ''}"><div class="tb-media${cv ? ' carry-media' : ''}">${cv ? '' : qMediaHTML(q)}</div><div class="opts stack">${optHTML('')}</div></div>
           ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}`;
-        Q.figMount(el.querySelector('.tb-media .fig'));
-        const v = el.querySelector('.tb-media video:not([loop])');
-        if (v) Q.playSeg(v, v.dataset.start, v.dataset.end);
+        if (cv) mountCarry(el, cv);
+        else {
+          Q.figMount(el.querySelector('.tb-media .fig'));
+          const v = el.querySelector('.tb-media video:not([loop])');
+          if (v) Q.playSeg(v, v.dataset.start, v.dataset.end);
+        }
       } else if (t === 'C') {
         el.innerHTML = `
           <h2 class="q-text sm">${esc(qb.text || '')}</h2>
@@ -123,7 +157,8 @@
       // 圖片選項：公布時每張圖下方才出現名稱（題目時只看圖），版面變高 → 重新縮字，不壓到進度條
       if (el.dataset.tpl === 'C' && revealed !== !!el._capOn) { el._capOn = revealed; requestAnimationFrame(() => fitChoice(el)); }
       Q.figReveal(el.querySelector('.fig'), revealed);
-      if (!revealed) Q.rvStop(el);
+      if (ctx.carry) stepCarry(el, ctx.carry, revealed, prev == null ? null : prev >= p.reveal);
+      else if (!revealed) Q.rvStop(el);
       else if (prev != null && prev < p.reveal) Q.rvPlay(el, q, 1000);   // 先亮正確選項，約 1 秒後放大播放揭曉影片
       if (n === prev) return null;
       if (revealed && (prev == null || prev < p.reveal)) return 'reveal';
@@ -141,7 +176,12 @@
       return '題目與選項已顯示，下一步公布答案';
     },
     leave(el) { Q.stopMedia(el); if (el._fitRO) { el._fitRO.disconnect(); el._fitRO = null; } },
-    replay(el, q) {
+    replay(el, q, ctx) {
+      const cv = ctx && ctx.carry, cvid = el.querySelector('.carry-media video');
+      if (cv && cvid) {   // 公布前：從 from 播到 stop；公布後：從 stop 播到 revealStop
+        if (el.classList.contains('revealed')) Q.playTo(cvid, cv.revealStop, null, cv.stop); else Q.playTo(cvid, cv.stop, null, cv.from);
+        return;
+      }
       if (el.classList.contains('revealed') && Q.rvPlay(el, q, 0)) return;
       const v = el.querySelector('.tb-media video:not([loop])'); if (v) Q.playSeg(v, v.dataset.start, v.dataset.end);
     }

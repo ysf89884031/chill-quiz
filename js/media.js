@@ -82,13 +82,18 @@
   Q.mediaBusy = () => { for (const m of players) { if (!m.paused && !m.ended && !m.muted) return true; } return false; };
 
   // 播放一段（影片元素或聲音），結束時呼叫 onEnd
+  // 同一個元素換播另一段：先拿掉上一段的停點（否則舊的停點會把新的一段提早停掉）
+  Q.segOff = (el) => { if (el && el._segOff) { const f = el._segOff; el._segOff = null; f(); } };
   Q.playSeg = (el, start, end, onEnd) => {
     if (!el) return;
+    Q.segOff(el);
     const s = +start || 0, e = end === '' || end == null ? null : +end;
-    const done = () => { el.pause(); el.removeEventListener('timeupdate', tick); el.removeEventListener('ended', done); onEnd && onEnd(); };
+    const off = () => { el.removeEventListener('timeupdate', tick); el.removeEventListener('ended', done); if (el._segOff === off) el._segOff = null; };
+    const done = () => { el.pause(); off(); onEnd && onEnd(); };
     const tick = () => { if (e != null && el.currentTime >= e) done(); };
     el.addEventListener('timeupdate', tick);
     el.addEventListener('ended', done);
+    el._segOff = off;
     el.volume = volume;
     if (el.dataset && el.dataset.muted) el.muted = true;   // 靜音片段：重播也保持靜音，不讓背景音樂讓位（Q.mediaBusy 不算靜音的）
     watch(el);
@@ -96,12 +101,38 @@
     if (el.readyState >= 1) go(); else el.addEventListener('loadedmetadata', go, { once: true });
     players.add(el);
   };
+  /* 接續播放（系列關卡 carry：第 2 題接著第 1 題的影片播）：從 from 秒（沒給＝目前位置，不跳秒）播到 to 秒停住，每一格畫面檢查，停點準確。
+     已經超過停點就直接停在原地。 */
+  Q.playTo = (el, to, onEnd, from) => {
+    if (!el) return;
+    Q.segOff(el);
+    const e = +to;
+    let raf = 0, live = true;
+    const off = () => { live = false; cancelAnimationFrame(raf); el.removeEventListener('ended', done); el.removeEventListener('timeupdate', tu); if (el._segOff === off) el._segOff = null; };
+    const done = () => { el.pause(); off(); onEnd && onEnd(); };
+    const tu = () => { if (live && el.currentTime >= e - 0.02) done(); };   // 視窗在背景時 requestAnimationFrame 會停，改靠 timeupdate
+    const loop = () => { if (!live) return; if (el.currentTime >= e - 0.02) return done(); if (el.paused) return off(); raf = requestAnimationFrame(loop); };   // 被停止（■、換畫面）：不再盯停點
+    el._segOff = off;
+    el.addEventListener('ended', done);
+    el.addEventListener('timeupdate', tu);
+    el.volume = volume;
+    if (el.dataset && el.dataset.muted) el.muted = true;
+    watch(el); players.add(el);
+    const go = () => {
+      if (!live) return;
+      if (from != null) { try { el.currentTime = +from || 0; } catch (err) {} }
+      if (from == null && el.currentTime >= e - 0.02) return done();
+      const p = el.play(); if (p && p.catch) p.catch(() => {});
+      raf = requestAnimationFrame(loop);
+    };
+    if (el.readyState >= 1) go(); else el.addEventListener('loadedmetadata', go, { once: true });
+  };
   Q.audioFor = (src) => { const a = new Audio(Q.url(src)); a.preload = 'auto'; players.add(a); watch(a); return a; };
   Q.stopMedia = (root) => {
     (root || document).querySelectorAll('.rv').forEach((o) => { clearTimeout(o._t); o._seq = (o._seq || 0) + 1; o.classList.remove('on'); if (o.parentNode) o.parentNode.classList.remove('rv-playing'); });
-    players.forEach((m) => { if (!root || !m.isConnected || root.contains(m)) { try { m.pause(); } catch (e) {} } });
+    players.forEach((m) => { if (m._carryKeep) return; if (!root || !m.isConnected || root.contains(m)) { try { m.pause(); } catch (e) {} } });   // _carryKeep：換題時要接著播的影片（系列 carry）
     players.forEach((m) => { if (!m.isConnected) players.delete(m); });
-    if (root) root.querySelectorAll('video').forEach((v) => { try { v.pause(); } catch (e) {} });
+    if (root) root.querySelectorAll('video').forEach((v) => { if (!v._carryKeep) { try { v.pause(); } catch (e) {} } });
   };
 
   /* ---------- 公布答案時放大播放另一支影片（2026-12-02 老大選：公布後自動放大播） ----------
@@ -109,6 +140,7 @@
      選擇題／是非題／問答題：題目欄位 "reveal": {"video", "start", "end", "text"}（問答題有 reveal 時優先用 reveal，例：看片猜作品的答案頁片頭）
      公布時先顯示答案，約 1 秒後影片放大播放，播完自動收起回到答案畫面；L 鍵／手機 🎵 卡重播、■ 停止 */
   Q.revealVid = (q) => {
+    if (q.carry && typeof q.carry === 'object') return null;   // 系列 carry（接續上一題影片）：公布時接著播到 revealStop，不另外放大播揭曉影片
     if (q.reveal) { const r = Q.blk(q.reveal); return r.video ? r : null; }
     if (q.type !== 'open') return null;
     const a = Q.blk(q.answer), b = Q.blk(q.question);
