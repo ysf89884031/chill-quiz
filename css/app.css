@@ -1010,15 +1010,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .quick-sec { display: grid; gap: 10px; }
 .quick-h { margin: 0; font-size: 30px; font-weight: 900; }
 .quick-h small { margin-left: 18px; font-size: 22px; font-weight: 500; color: var(--t-muted); }
-.quick-grid { display: flex; flex-wrap: wrap; gap: 10px; }
-.quick-card { display: flex; align-items: baseline; gap: 8px; padding: 6px 18px; border-radius: 16px; color: var(--t-text); text-align: left;
+.quick-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.quick-card { display: flex; align-items: baseline; gap: 6px; padding: 5px 12px; border-radius: 16px; color: var(--t-text); text-align: left;
   background: linear-gradient(160deg, var(--t-card), color-mix(in srgb, var(--c) 18%, transparent)); border: 2px solid color-mix(in srgb, var(--c) 55%, transparent); transition: transform .15s ease, border-color .15s ease; }
 .quick-card:hover { transform: translateY(-2px); border-color: var(--c); }
-.quick-card b { font-size: 24px; font-weight: 800; }
-.quick-card small { font-size: 18px; color: var(--t-muted); }
+.quick-card b { font-size: 21px; font-weight: 800; }
+.quick-card small { font-size: 15px; color: var(--t-muted); }
 .quick-card.done { opacity: .85; align-items: center; }
 .quick-card.done:hover { transform: none; }
-.quick-reset { font: inherit; font-size: 18px; font-weight: 700; padding: 2px 14px; border-radius: 12px; color: var(--t-text); background: color-mix(in srgb, var(--c) 30%, transparent); border: 1.5px solid var(--c); cursor: pointer; }
+.quick-reset { font: inherit; font-size: 15px; font-weight: 700; padding: 2px 14px; border-radius: 12px; color: var(--t-text); background: color-mix(in srgb, var(--c) 30%, transparent); border: 1.5px solid var(--c); cursor: pointer; }
 .ov-box.demo-ask { width: 1000px; justify-items: center; text-align: center; padding: 44px 52px 32px; border-color: var(--c); }
 .demo-ask .da-k { margin: 0; font-size: 26px; font-weight: 700; color: var(--c); }
 .demo-ask h2 { margin: 0; font-size: 64px; font-weight: 900; }
