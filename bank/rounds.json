@@ -1,5 +1,5 @@
 {
- "說明": "關卡與題組（docs/名詞定義.md）。每個 round 是一個關卡（10 題，type：choice＝所有人答、open＝搶答、mixed＝系列關卡依題目）；slot 決定能排在題組的哪一段；groups 是預先排好的題組（一場活動＝示範關＋10 個正式關卡，開場選一個）；program 是題組的固定排法（沒有 groups 時當自動排的備援），相鄰兩關 topic、type 不同。同一張圖、同一首歌在所有關卡之間只出現一次。由 tools/make_rounds.py 產生，命題員維護，tools/build.py 檢查。",
+ "說明": "關卡與題組（docs/名詞定義.md）。每個 round 是一個關卡（10 題，type：choice＝所有人答、open＝搶答、mixed＝系列關卡依題目）；slot 決定能排在題組的哪一段；groups 是預先排好的題組（一場活動＝示範關＋10 個正式關卡，開場選一個）；program 是題組的固定排法（沒有 groups 時當自動排的備援），相鄰兩關 topic、type 不同。同一張圖、同一首歌在所有關卡之間只出現一次。由 tools/make_rounds.py 產生，命題員維護，tools/build.py 檢查。 freeRounds：各類型關卡用的獨立關卡（與題組分開，每關 10～15 題，同一系列內素材不重複，由 tools/make_free_rounds.py 產生）。",
  "program": {
   "slots": [
    "demo",
@@ -1633,6 +1633,2367 @@
     "ksong-163",
     "ksong-345",
     "ksong-054"
+   ]
+  }
+ ],
+ "freeRounds": [
+  {
+   "key": "free-jay1",
+   "family": "free-jay",
+   "name": "周杰倫專場 1",
+   "desc": "周杰倫的歌：前奏、歌詞填空、空耳",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "周杰倫",
+   "free": true,
+   "ids": [
+    "ksong-001",
+    "ksong-005",
+    "ksong-236",
+    "ksong-434",
+    "ksong-198",
+    "ksong-459",
+    "ksong-369",
+    "ksong-442",
+    "ksong-360",
+    "ksong-204",
+    "ksong-462",
+    "ksong-241"
+   ]
+  },
+  {
+   "key": "free-jay2",
+   "family": "free-jay",
+   "name": "周杰倫專場 2",
+   "desc": "周杰倫的歌：前奏、歌詞填空、空耳",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "周杰倫",
+   "free": true,
+   "ids": [
+    "ksong-002",
+    "ksong-438",
+    "ksong-361",
+    "ksong-353",
+    "ksong-460",
+    "ksong-458",
+    "ksong-363",
+    "ksong-239",
+    "ksong-202",
+    "ksong-238",
+    "ksong-357",
+    "ksong-075"
+   ]
+  },
+  {
+   "key": "free-jay3",
+   "family": "free-jay",
+   "name": "周杰倫專場 3",
+   "desc": "周杰倫的歌：前奏、歌詞填空、空耳",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "周杰倫",
+   "free": true,
+   "ids": [
+    "ksong-440",
+    "ksong-432",
+    "ksong-004",
+    "ksong-234",
+    "ksong-200",
+    "ksong-003",
+    "ksong-355",
+    "ksong-367",
+    "ksong-358",
+    "ksong-365",
+    "ksong-072"
+   ]
+  },
+  {
+   "key": "free-songName1",
+   "family": "free-songName",
+   "name": "猜歌名 1",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-281",
+    "ksong-260",
+    "ksong-244",
+    "ksong-446",
+    "ksong-170",
+    "ksong-321",
+    "ksong-156",
+    "ksong-160",
+    "ksong-132",
+    "ksong-025",
+    "ksong-007"
+   ]
+  },
+  {
+   "key": "free-songName2",
+   "family": "free-songName",
+   "name": "猜歌名 2",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-041",
+    "ksong-299",
+    "ksong-046",
+    "ksong-408",
+    "ksong-335",
+    "ksong-432",
+    "ksong-114",
+    "ksong-266",
+    "ksong-091",
+    "ksong-006",
+    "ksong-054"
+   ]
+  },
+  {
+   "key": "free-songName3",
+   "family": "free-songName",
+   "name": "猜歌名 3",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-232",
+    "ksong-361",
+    "ksong-234",
+    "ksong-392",
+    "ksong-416",
+    "ksong-288",
+    "ksong-315",
+    "ksong-212",
+    "ksong-003",
+    "ksong-268",
+    "ksong-137"
+   ]
+  },
+  {
+   "key": "free-songName4",
+   "family": "free-songName",
+   "name": "猜歌名 4",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-192",
+    "ksong-255",
+    "ksong-248",
+    "ksong-386",
+    "ksong-333",
+    "ksong-165",
+    "ksong-450",
+    "ksong-183",
+    "ksong-052",
+    "ksong-153",
+    "ksong-013"
+   ]
+  },
+  {
+   "key": "free-songName5",
+   "family": "free-songName",
+   "name": "猜歌名 5",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-078",
+    "ksong-236",
+    "ksong-035",
+    "ksong-158",
+    "ksong-023",
+    "ksong-200",
+    "ksong-308",
+    "ksong-096",
+    "ksong-179",
+    "ksong-229",
+    "ksong-221"
+   ]
+  },
+  {
+   "key": "free-songName6",
+   "family": "free-songName",
+   "name": "猜歌名 6",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-294",
+    "ksong-038",
+    "ksong-027",
+    "ksong-242",
+    "ksong-081",
+    "ksong-402",
+    "ksong-151",
+    "ksong-224",
+    "ksong-178",
+    "ksong-375",
+    "ksong-140"
+   ]
+  },
+  {
+   "key": "free-songName7",
+   "family": "free-songName",
+   "name": "猜歌名 7",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-257",
+    "ksong-313",
+    "ksong-352",
+    "ksong-320",
+    "ksong-275",
+    "ksong-272",
+    "ksong-422",
+    "ksong-339",
+    "ksong-355",
+    "ksong-099"
+   ]
+  },
+  {
+   "key": "free-songName8",
+   "family": "free-songName",
+   "name": "猜歌名 8",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-343",
+    "ksong-172",
+    "ksong-262",
+    "ksong-083",
+    "ksong-410",
+    "ksong-120",
+    "ksong-111",
+    "ksong-324",
+    "ksong-444",
+    "ksong-239"
+   ]
+  },
+  {
+   "key": "free-songName9",
+   "family": "free-songName",
+   "name": "猜歌名 9",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-420",
+    "ksong-349",
+    "ksong-372",
+    "ksong-021",
+    "ksong-277",
+    "ksong-297",
+    "ksong-279",
+    "ksong-219",
+    "ksong-115",
+    "ksong-135"
+   ]
+  },
+  {
+   "key": "free-songName10",
+   "family": "free-songName",
+   "name": "猜歌名 10",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-390",
+    "ksong-341",
+    "ksong-076",
+    "ksong-198",
+    "ksong-175",
+    "ksong-033",
+    "ksong-350",
+    "ksong-195",
+    "ksong-448",
+    "ksong-181"
+   ]
+  },
+  {
+   "key": "free-songName11",
+   "family": "free-songName",
+   "name": "猜歌名 11",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-227",
+    "ksong-434",
+    "ksong-106",
+    "ksong-004",
+    "ksong-396",
+    "ksong-467",
+    "ksong-310",
+    "ksong-358",
+    "ksong-205",
+    "ksong-186"
+   ]
+  },
+  {
+   "key": "free-songName12",
+   "family": "free-songName",
+   "name": "猜歌名 12",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-002",
+    "ksong-102",
+    "ksong-015",
+    "ksong-005",
+    "ksong-019",
+    "ksong-190",
+    "ksong-345",
+    "ksong-202",
+    "ksong-367",
+    "ksong-331"
+   ]
+  },
+  {
+   "key": "free-songName13",
+   "family": "free-songName",
+   "name": "猜歌名 13",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-029",
+    "ksong-327",
+    "ksong-216",
+    "ksong-094",
+    "ksong-127",
+    "ksong-209",
+    "ksong-017",
+    "ksong-412",
+    "ksong-188",
+    "ksong-351"
+   ]
+  },
+  {
+   "key": "free-songName14",
+   "family": "free-songName",
+   "name": "猜歌名 14",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-292",
+    "ksong-440",
+    "ksong-318",
+    "ksong-122",
+    "ksong-270",
+    "ksong-353",
+    "ksong-426",
+    "ksong-251",
+    "ksong-050",
+    "ksong-337"
+   ]
+  },
+  {
+   "key": "free-songName15",
+   "family": "free-songName",
+   "name": "猜歌名 15",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-285",
+    "ksong-384",
+    "ksong-438",
+    "ksong-143",
+    "ksong-207",
+    "ksong-398",
+    "ksong-428",
+    "ksong-031",
+    "ksong-163",
+    "ksong-108"
+   ]
+  },
+  {
+   "key": "free-songName16",
+   "family": "free-songName",
+   "name": "猜歌名 16",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-283",
+    "ksong-088",
+    "ksong-044",
+    "ksong-305",
+    "ksong-246",
+    "ksong-336",
+    "ksong-001",
+    "ksong-008",
+    "ksong-370",
+    "ksong-009"
+   ]
+  },
+  {
+   "key": "free-songName17",
+   "family": "free-songName",
+   "name": "猜歌名 17",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-086",
+    "ksong-322",
+    "ksong-124",
+    "ksong-475",
+    "ksong-302",
+    "ksong-329",
+    "ksong-290",
+    "ksong-363",
+    "ksong-388",
+    "ksong-148"
+   ]
+  },
+  {
+   "key": "free-songName18",
+   "family": "free-songName",
+   "name": "猜歌名 18",
+   "desc": "聽前奏或片段猜歌名",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "free": true,
+   "ids": [
+    "ksong-129",
+    "ksong-452",
+    "ksong-145",
+    "ksong-460",
+    "ksong-463",
+    "ksong-214",
+    "ksong-167",
+    "ksong-442",
+    "ksong-011",
+    "ksong-206"
+   ]
+  },
+  {
+   "key": "free-singer1",
+   "family": "free-singer",
+   "name": "猜歌手 1",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-082",
+    "ksong-077",
+    "ksong-034",
+    "ksong-166",
+    "ksong-249",
+    "ksong-282",
+    "ksong-439",
+    "ksong-053",
+    "ksong-376",
+    "ksong-092",
+    "ksong-138"
+   ]
+  },
+  {
+   "key": "free-singer2",
+   "family": "free-singer",
+   "name": "猜歌手 2",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-433",
+    "ksong-409",
+    "ksong-334",
+    "ksong-030",
+    "ksong-039",
+    "ksong-070",
+    "ksong-087",
+    "ksong-109",
+    "ksong-225",
+    "ksong-133",
+    "ksong-368"
+   ]
+  },
+  {
+   "key": "free-singer3",
+   "family": "free-singer",
+   "name": "猜歌手 3",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-228",
+    "ksong-074",
+    "ksong-427",
+    "ksong-191",
+    "ksong-199",
+    "ksong-028",
+    "ksong-095",
+    "ksong-356",
+    "ksong-071",
+    "ksong-187",
+    "ksong-014"
+   ]
+  },
+  {
+   "key": "free-singer4",
+   "family": "free-singer",
+   "name": "猜歌手 4",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-362",
+    "ksong-344",
+    "ksong-146",
+    "ksong-128",
+    "ksong-280",
+    "ksong-284",
+    "ksong-112",
+    "ksong-215",
+    "ksong-240",
+    "ksong-142",
+    "ksong-222"
+   ]
+  },
+  {
+   "key": "free-singer5",
+   "family": "free-singer",
+   "name": "猜歌手 5",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-201",
+    "ksong-018",
+    "ksong-468",
+    "ksong-159",
+    "ksong-022",
+    "ksong-417",
+    "ksong-385",
+    "ksong-032",
+    "ksong-026",
+    "ksong-325",
+    "ksong-141"
+   ]
+  },
+  {
+   "key": "free-singer6",
+   "family": "free-singer",
+   "name": "猜歌手 6",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-273",
+    "ksong-286",
+    "ksong-354",
+    "ksong-421",
+    "ksong-263",
+    "ksong-171",
+    "ksong-107",
+    "ksong-182",
+    "ksong-189",
+    "ksong-413",
+    "ksong-055"
+   ]
+  },
+  {
+   "key": "free-singer7",
+   "family": "free-singer",
+   "name": "猜歌手 7",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-125",
+    "ksong-453",
+    "ksong-405",
+    "ksong-306",
+    "ksong-047",
+    "ksong-435",
+    "ksong-208",
+    "ksong-100",
+    "ksong-340",
+    "ksong-389"
+   ]
+  },
+  {
+   "key": "free-singer8",
+   "family": "free-singer",
+   "name": "猜歌手 8",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-130",
+    "ksong-193",
+    "ksong-089",
+    "ksong-079",
+    "ksong-373",
+    "ksong-429",
+    "ksong-391",
+    "ksong-161",
+    "ksong-097",
+    "ksong-359"
+   ]
+  },
+  {
+   "key": "free-singer9",
+   "family": "free-singer",
+   "name": "猜歌手 9",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-217",
+    "ksong-235",
+    "ksong-403",
+    "ksong-173",
+    "ksong-423",
+    "ksong-441",
+    "ksong-298",
+    "ksong-213",
+    "ksong-338",
+    "ksong-164"
+   ]
+  },
+  {
+   "key": "free-singer10",
+   "family": "free-singer",
+   "name": "猜歌手 10",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-447",
+    "ksong-016",
+    "ksong-123",
+    "ksong-330",
+    "ksong-245",
+    "ksong-323",
+    "ksong-084",
+    "ksong-364",
+    "ksong-136",
+    "ksong-252"
+   ]
+  },
+  {
+   "key": "free-singer11",
+   "family": "free-singer",
+   "name": "猜歌手 11",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-036",
+    "ksong-233",
+    "ksong-261",
+    "ksong-243",
+    "ksong-397",
+    "ksong-293",
+    "ksong-393",
+    "ksong-443",
+    "ksong-371",
+    "ksong-196"
+   ]
+  },
+  {
+   "key": "free-singer12",
+   "family": "free-singer",
+   "name": "猜歌手 12",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-303",
+    "ksong-387",
+    "ksong-045",
+    "ksong-144",
+    "ksong-073",
+    "ksong-103",
+    "ksong-176",
+    "ksong-010",
+    "ksong-230",
+    "ksong-445"
+   ]
+  },
+  {
+   "key": "free-singer13",
+   "family": "free-singer",
+   "name": "猜歌手 13",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-314",
+    "ksong-024",
+    "ksong-476",
+    "ksong-271",
+    "ksong-295",
+    "ksong-342",
+    "ksong-464",
+    "ksong-449",
+    "ksong-012",
+    "ksong-203"
+   ]
+  },
+  {
+   "key": "free-singer14",
+   "family": "free-singer",
+   "name": "猜歌手 14",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-210",
+    "ksong-237",
+    "ksong-300",
+    "ksong-461",
+    "ksong-328",
+    "ksong-316",
+    "ksong-042",
+    "ksong-051",
+    "ksong-184",
+    "ksong-346"
+   ]
+  },
+  {
+   "key": "free-singer15",
+   "family": "free-singer",
+   "name": "猜歌手 15",
+   "desc": "聽歌猜歌手",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "free": true,
+   "ids": [
+    "ksong-020",
+    "ksong-451",
+    "ksong-366",
+    "ksong-319",
+    "ksong-247",
+    "ksong-411",
+    "ksong-399",
+    "ksong-220",
+    "ksong-332",
+    "ksong-149"
+   ]
+  },
+  {
+   "key": "free-lyrics1",
+   "family": "free-lyrics",
+   "name": "歌詞填空 1",
+   "desc": "歌唱到一半停住，接下一句",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "歌詞填空",
+   "free": true,
+   "ids": [
+    "ksong-365",
+    "ksong-150",
+    "ksong-066",
+    "ksong-098",
+    "ksong-474",
+    "ksong-296",
+    "ksong-317",
+    "ksong-131",
+    "ksong-307",
+    "ksong-110",
+    "ksong-480",
+    "ksong-180"
+   ]
+  },
+  {
+   "key": "free-lyrics2",
+   "family": "free-lyrics",
+   "name": "歌詞填空 2",
+   "desc": "歌唱到一半停住，接下一句",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "歌詞填空",
+   "free": true,
+   "ids": [
+    "ksong-174",
+    "ksong-471",
+    "ksong-374",
+    "ksong-134",
+    "ksong-119",
+    "ksong-154",
+    "ksong-147",
+    "ksong-185",
+    "ksong-057",
+    "ksong-197",
+    "ksong-093"
+   ]
+  },
+  {
+   "key": "free-lyrics3",
+   "family": "free-lyrics",
+   "name": "歌詞填空 3",
+   "desc": "歌唱到一半停住，接下一句",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "歌詞填空",
+   "free": true,
+   "ids": [
+    "ksong-287",
+    "ksong-090",
+    "ksong-194",
+    "ksong-465",
+    "ksong-072",
+    "ksong-211",
+    "ksong-063",
+    "ksong-238",
+    "ksong-462",
+    "ksong-274",
+    "ksong-056"
+   ]
+  },
+  {
+   "key": "free-lyrics4",
+   "family": "free-lyrics",
+   "name": "歌詞填空 4",
+   "desc": "歌唱到一半停住，接下一句",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "歌詞填空",
+   "free": true,
+   "ids": [
+    "ksong-080",
+    "ksong-357",
+    "ksong-085",
+    "ksong-326",
+    "ksong-250",
+    "ksong-226",
+    "ksong-177",
+    "ksong-241",
+    "ksong-062",
+    "ksong-058",
+    "ksong-075"
+   ]
+  },
+  {
+   "key": "free-lyrics5",
+   "family": "free-lyrics",
+   "name": "歌詞填空 5",
+   "desc": "歌唱到一半停住，接下一句",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "歌詞填空",
+   "free": true,
+   "ids": [
+    "ksong-126",
+    "ksong-457",
+    "ksong-064",
+    "ksong-117",
+    "ksong-068",
+    "ksong-231",
+    "ksong-162",
+    "ksong-218",
+    "ksong-113",
+    "ksong-301",
+    "ksong-060"
+   ]
+  },
+  {
+   "key": "free-lyrics6",
+   "family": "free-lyrics",
+   "name": "歌詞填空 6",
+   "desc": "歌唱到一半停住，接下一句",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "歌詞填空",
+   "free": true,
+   "ids": [
+    "ksong-059",
+    "ksong-478",
+    "ksong-065",
+    "ksong-067",
+    "ksong-264",
+    "ksong-101",
+    "ksong-139",
+    "ksong-061",
+    "ksong-223",
+    "ksong-204",
+    "ksong-069"
+   ]
+  },
+  {
+   "key": "free-theme1",
+   "family": "free-theme",
+   "name": "猜主題曲 1",
+   "desc": "聽前奏猜作品",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "主題曲",
+   "free": true,
+   "ids": [
+    "ksong-040",
+    "ksong-259",
+    "ksong-152",
+    "ksong-278",
+    "ksong-043",
+    "ksong-312",
+    "ksong-289",
+    "ksong-267",
+    "ksong-105",
+    "ksong-311"
+   ]
+  },
+  {
+   "key": "free-theme2",
+   "family": "free-theme",
+   "name": "猜主題曲 2",
+   "desc": "聽前奏猜作品",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "主題曲",
+   "free": true,
+   "ids": [
+    "ksong-304",
+    "ksong-276",
+    "ksong-037",
+    "ksong-157",
+    "ksong-256",
+    "ksong-291",
+    "ksong-309",
+    "ksong-104",
+    "ksong-155",
+    "ksong-269"
+   ]
+  },
+  {
+   "key": "free-mondegreen1",
+   "family": "free-mondegreen",
+   "name": "空耳猜歌 1",
+   "desc": "聽空耳歌詞猜原曲",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "空耳",
+   "free": true,
+   "ids": [
+    "ksong-459",
+    "ksong-466",
+    "ksong-469",
+    "ksong-456",
+    "ksong-477",
+    "ksong-473",
+    "ksong-254",
+    "ksong-470",
+    "ksong-472",
+    "ksong-458",
+    "ksong-369",
+    "ksong-377",
+    "ksong-479",
+    "ksong-360",
+    "ksong-253"
+   ]
+  },
+  {
+   "key": "free-coldCchoice1",
+   "family": "free-coldCchoice",
+   "name": "冷知識選擇題 1",
+   "desc": "生活裡的「原來如此」",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "冷知識",
+   "free": true,
+   "ids": [
+    "cold-008",
+    "cold-004",
+    "cold-069",
+    "cold-023",
+    "cold-017",
+    "cold-012",
+    "cold-055",
+    "cold-013",
+    "cold-018",
+    "cold-022",
+    "cold-084",
+    "cold-085",
+    "cold-060"
+   ]
+  },
+  {
+   "key": "free-coldCchoice2",
+   "family": "free-coldCchoice",
+   "name": "冷知識選擇題 2",
+   "desc": "生活裡的「原來如此」",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "冷知識",
+   "free": true,
+   "ids": [
+    "cold-005",
+    "cold-009",
+    "cold-079",
+    "cold-083",
+    "cold-066",
+    "cold-011",
+    "cold-078",
+    "cold-014",
+    "cold-016",
+    "cold-015",
+    "cold-020",
+    "cold-024",
+    "cold-068"
+   ]
+  },
+  {
+   "key": "free-hardCchoice1",
+   "family": "free-hardCchoice",
+   "name": "硬知識選擇題 1",
+   "desc": "數學、物理、地理、歷史的真本事",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "硬知識",
+   "free": true,
+   "ids": [
+    "cold-032",
+    "cold-036",
+    "cold-038",
+    "cold-027",
+    "cold-026",
+    "cold-033",
+    "cold-037",
+    "cold-041",
+    "cold-043",
+    "cold-042",
+    "cold-030",
+    "cold-028",
+    "cold-029"
+   ]
+  },
+  {
+   "key": "free-coldCopen1",
+   "family": "free-coldCopen",
+   "name": "冷知識問答 1",
+   "desc": "生活裡的「原來如此」",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "冷知識",
+   "free": true,
+   "ids": [
+    "cold-051",
+    "cold-001",
+    "cold-074",
+    "cold-010",
+    "cold-070",
+    "cold-061",
+    "cold-065",
+    "cold-053",
+    "cold-057",
+    "cold-076",
+    "cold-067",
+    "cold-081"
+   ]
+  },
+  {
+   "key": "free-coldCopen2",
+   "family": "free-coldCopen",
+   "name": "冷知識問答 2",
+   "desc": "生活裡的「原來如此」",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "冷知識",
+   "free": true,
+   "ids": [
+    "cold-063",
+    "cold-007",
+    "cold-049",
+    "cold-062",
+    "cold-073",
+    "cold-002",
+    "cold-082",
+    "cold-054",
+    "cold-077",
+    "cold-058",
+    "cold-052",
+    "cold-075"
+   ]
+  },
+  {
+   "key": "free-coldCopen3",
+   "family": "free-coldCopen",
+   "name": "冷知識問答 3",
+   "desc": "生活裡的「原來如此」",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "冷知識",
+   "free": true,
+   "ids": [
+    "cold-050",
+    "cold-071",
+    "cold-072",
+    "cold-048",
+    "cold-021",
+    "cold-003",
+    "cold-059",
+    "cold-056",
+    "cold-064",
+    "cold-080",
+    "cold-019"
+   ]
+  },
+  {
+   "key": "free-logo1",
+   "family": "free-logo",
+   "name": "猜 LOGO 1",
+   "desc": "看標誌猜品牌",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "品牌",
+   "free": true,
+   "ids": [
+    "brand-004-brand",
+    "brand-021-brand",
+    "brand-023-brand",
+    "brand-024-brand",
+    "brand-017-brand",
+    "brand-006-brand",
+    "brand-020-brand",
+    "brand-008-brand",
+    "brand-013-brand",
+    "brand-016-brand"
+   ]
+  },
+  {
+   "key": "free-logo2",
+   "family": "free-logo",
+   "name": "猜 LOGO 2",
+   "desc": "看標誌猜品牌",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "品牌",
+   "free": true,
+   "ids": [
+    "brand-022-brand",
+    "brand-014-brand",
+    "brand-019-brand",
+    "brand-002-brand",
+    "brand-018-brand",
+    "brand-005-brand",
+    "brand-010-brand",
+    "brand-015-brand",
+    "brand-012-brand",
+    "brand-025-brand"
+   ]
+  },
+  {
+   "key": "free-who1",
+   "family": "free-who",
+   "name": "我是誰 1",
+   "desc": "看圖猜人物（真人與動畫角色）",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "猜人物",
+   "free": true,
+   "ids": [
+    "pic-047-person1",
+    "pic-058-person1",
+    "pic-008-person2",
+    "who-002-person1",
+    "pic-055-person1",
+    "pic-015-person1",
+    "pic-002-person1",
+    "pic-005-person1",
+    "pic-061-person1",
+    "pic-036-person1",
+    "pic-018-person1",
+    "pic-049-person1"
+   ]
+  },
+  {
+   "key": "free-who2",
+   "family": "free-who",
+   "name": "我是誰 2",
+   "desc": "看圖猜人物（真人與動畫角色）",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "猜人物",
+   "free": true,
+   "ids": [
+    "pic-041-person1",
+    "pic-035-person1",
+    "pic-027-person1",
+    "pic-029-person1",
+    "pic-050-person1",
+    "pic-023-person1",
+    "pic-057-person1",
+    "pic-053-person1",
+    "pic-045-person1",
+    "pic-038-person1",
+    "pic-030-person1",
+    "pic-019-person1"
+   ]
+  },
+  {
+   "key": "free-who3",
+   "family": "free-who",
+   "name": "我是誰 3",
+   "desc": "看圖猜人物（真人與動畫角色）",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "猜人物",
+   "free": true,
+   "ids": [
+    "pic-025-person1",
+    "pic-012-person1",
+    "pic-056-person1",
+    "pic-040-person1",
+    "pic-060-person1",
+    "pic-032-person1",
+    "pic-042-person1",
+    "pic-034-person1",
+    "pic-009-person1",
+    "pic-026-person1",
+    "pic-006-person1",
+    "pic-004-person1"
+   ]
+  },
+  {
+   "key": "free-who4",
+   "family": "free-who",
+   "name": "我是誰 4",
+   "desc": "看圖猜人物（真人與動畫角色）",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "猜人物",
+   "free": true,
+   "ids": [
+    "pic-046-person1",
+    "pic-001-person1",
+    "pic-022-person1",
+    "pic-062-person1",
+    "pic-043-person1",
+    "pic-054-person1",
+    "pic-059-person1",
+    "pic-052-person1",
+    "pic-033-person1",
+    "pic-011-person1",
+    "pic-024-person1",
+    "pic-044-person1"
+   ]
+  },
+  {
+   "key": "free-who5",
+   "family": "free-who",
+   "name": "我是誰 5",
+   "desc": "看圖猜人物（真人與動畫角色）",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "猜人物",
+   "free": true,
+   "ids": [
+    "pic-017-person1",
+    "pic-013-person1",
+    "pic-064-person1",
+    "pic-037-person1",
+    "pic-031-person1",
+    "pic-020-person1",
+    "pic-003-person1",
+    "pic-039-person1",
+    "pic-051-person1",
+    "pic-063-person1",
+    "pic-048-person1"
+   ]
+  },
+  {
+   "key": "free-pic1",
+   "family": "free-pic",
+   "name": "看圖猜作品 1",
+   "desc": "看劇照猜作品、接台詞",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "看圖",
+   "free": true,
+   "ids": [
+    "pic-028-work",
+    "pic-050-work",
+    "pic-008-work",
+    "pic-049-work",
+    "pic-036-work",
+    "pic-004-work",
+    "pic-005-work",
+    "pic-018-quote",
+    "pic-011-quote",
+    "pic-006-quote",
+    "pic-007-quote",
+    "pic-009-quote"
+   ]
+  },
+  {
+   "key": "free-work進擊的巨人choice1",
+   "family": "free-work進擊的巨人choice",
+   "name": "進擊的巨人（選擇題） 1",
+   "desc": "進擊的巨人：角色、招式、劇情",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "進擊的巨人",
+   "free": true,
+   "ids": [
+    "anime-246",
+    "anime-250",
+    "anime-103",
+    "anime-164",
+    "anime-159",
+    "anime-249",
+    "anime-163",
+    "anime-251",
+    "anime-173",
+    "anime-161",
+    "anime-169",
+    "anime-168"
+   ]
+  },
+  {
+   "key": "free-work關於我轉生變成史萊姆這檔事choice1",
+   "family": "free-work關於我轉生變成史萊姆這檔事choice",
+   "name": "關於我轉生變成史萊姆這檔事（選擇題） 1",
+   "desc": "關於我轉生變成史萊姆這檔事：角色、招式、劇情",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "關於我轉生變成史萊姆這檔事",
+   "free": true,
+   "ids": [
+    "anime-264",
+    "anime-263",
+    "anime-260",
+    "anime-213",
+    "anime-259",
+    "anime-210",
+    "anime-261",
+    "anime-212",
+    "anime-262",
+    "anime-207"
+   ]
+  },
+  {
+   "key": "free-animechoice1",
+   "family": "free-animechoice",
+   "name": "動漫選擇題 1",
+   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "動漫",
+   "free": true,
+   "ids": [
+    "anime-131",
+    "anime-274",
+    "anime-243",
+    "anime-280",
+    "anime-267",
+    "anime-233",
+    "anime-184",
+    "anime-198",
+    "anime-050",
+    "anime-224",
+    "anime-015",
+    "anime-008"
+   ]
+  },
+  {
+   "key": "free-animechoice2",
+   "family": "free-animechoice",
+   "name": "動漫選擇題 2",
+   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "動漫",
+   "free": true,
+   "ids": [
+    "anime-140",
+    "anime-281",
+    "anime-156",
+    "anime-194",
+    "anime-228",
+    "anime-012",
+    "anime-272",
+    "anime-234",
+    "anime-042",
+    "anime-043",
+    "anime-180"
+   ]
+  },
+  {
+   "key": "free-animechoice3",
+   "family": "free-animechoice",
+   "name": "動漫選擇題 3",
+   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "動漫",
+   "free": true,
+   "ids": [
+    "anime-135",
+    "anime-037",
+    "anime-227",
+    "anime-244",
+    "anime-144",
+    "anime-230",
+    "anime-256",
+    "anime-107",
+    "anime-154",
+    "anime-006",
+    "anime-219"
+   ]
+  },
+  {
+   "key": "free-animechoice4",
+   "family": "free-animechoice",
+   "name": "動漫選擇題 4",
+   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "動漫",
+   "free": true,
+   "ids": [
+    "anime-036",
+    "anime-242",
+    "anime-269",
+    "anime-003",
+    "anime-241",
+    "anime-240",
+    "anime-151",
+    "anime-040",
+    "anime-129",
+    "anime-220",
+    "anime-157"
+   ]
+  },
+  {
+   "key": "free-animechoice5",
+   "family": "free-animechoice",
+   "name": "動漫選擇題 5",
+   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "動漫",
+   "free": true,
+   "ids": [
+    "anime-279",
+    "anime-147",
+    "anime-329",
+    "anime-145",
+    "anime-136",
+    "anime-239",
+    "anime-134",
+    "anime-231",
+    "anime-150",
+    "anime-007",
+    "anime-193"
+   ]
+  },
+  {
+   "key": "free-filmchoice1",
+   "family": "free-filmchoice",
+   "name": "影視作品選擇題 1",
+   "desc": "周星馳、哈利波特、甄嬛傳、漫威",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "影視",
+   "free": true,
+   "ids": [
+    "anime-023",
+    "anime-031",
+    "anime-029",
+    "anime-116",
+    "anime-019",
+    "anime-048",
+    "anime-021",
+    "anime-118",
+    "anime-022",
+    "anime-045",
+    "anime-033",
+    "anime-112"
+   ]
+  },
+  {
+   "key": "free-work鋼之鍊金術師open1",
+   "family": "free-work鋼之鍊金術師open",
+   "name": "鋼之鍊金術師（問答） 1",
+   "desc": "鋼之鍊金術師：角色、招式、劇情",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "鋼之鍊金術師",
+   "free": true,
+   "ids": [
+    "anime-181",
+    "anime-186",
+    "anime-202",
+    "anime-187",
+    "anime-179",
+    "anime-185",
+    "anime-253",
+    "anime-254",
+    "anime-196",
+    "anime-199",
+    "anime-178"
+   ]
+  },
+  {
+   "key": "free-work鋼之鍊金術師open2",
+   "family": "free-work鋼之鍊金術師open",
+   "name": "鋼之鍊金術師（問答） 2",
+   "desc": "鋼之鍊金術師：角色、招式、劇情",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "鋼之鍊金術師",
+   "free": true,
+   "ids": [
+    "anime-203",
+    "anime-201",
+    "anime-182",
+    "anime-255",
+    "anime-200",
+    "anime-192",
+    "anime-188",
+    "anime-197",
+    "anime-183",
+    "anime-190",
+    "anime-189"
+   ]
+  },
+  {
+   "key": "free-work進擊的巨人open1",
+   "family": "free-work進擊的巨人open",
+   "name": "進擊的巨人（問答） 1",
+   "desc": "進擊的巨人：角色、招式、劇情",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "進擊的巨人",
+   "free": true,
+   "ids": [
+    "anime-162",
+    "anime-175",
+    "anime-176",
+    "anime-247",
+    "anime-170",
+    "anime-248",
+    "anime-158",
+    "anime-167",
+    "anime-252",
+    "anime-177",
+    "anime-171",
+    "anime-160",
+    "anime-165",
+    "anime-174",
+    "anime-172"
+   ]
+  },
+  {
+   "key": "free-work美食獵人open1",
+   "family": "free-work美食獵人open",
+   "name": "美食獵人（問答） 1",
+   "desc": "美食獵人：角色、招式、劇情",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "美食獵人",
+   "free": true,
+   "ids": [
+    "anime-268",
+    "anime-225",
+    "anime-222",
+    "anime-265",
+    "anime-217",
+    "anime-215",
+    "anime-214",
+    "anime-216",
+    "anime-223",
+    "anime-218",
+    "anime-266",
+    "anime-221"
+   ]
+  },
+  {
+   "key": "free-animeopen1",
+   "family": "free-animeopen",
+   "name": "動漫問答 1",
+   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "動漫",
+   "free": true,
+   "ids": [
+    "anime-277",
+    "anime-034",
+    "anime-226",
+    "anime-102",
+    "anime-105",
+    "anime-205",
+    "anime-146",
+    "anime-141",
+    "anime-104",
+    "anime-149",
+    "anime-138"
+   ]
+  },
+  {
+   "key": "free-animeopen2",
+   "family": "free-animeopen",
+   "name": "動漫問答 2",
+   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "動漫",
+   "free": true,
+   "ids": [
+    "anime-001",
+    "anime-002",
+    "anime-278",
+    "anime-211",
+    "anime-238",
+    "anime-209",
+    "anime-139",
+    "anime-126",
+    "anime-106",
+    "anime-038",
+    "anime-016"
+   ]
+  },
+  {
+   "key": "free-animeopen3",
+   "family": "free-animeopen",
+   "name": "動漫問答 3",
+   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "動漫",
+   "free": true,
+   "ids": [
+    "anime-101",
+    "anime-035",
+    "anime-010",
+    "anime-271",
+    "anime-208",
+    "anime-099",
+    "anime-276",
+    "anime-236",
+    "anime-235",
+    "anime-232"
+   ]
+  },
+  {
+   "key": "free-animeopen4",
+   "family": "free-animeopen",
+   "name": "動漫問答 4",
+   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "動漫",
+   "free": true,
+   "ids": [
+    "anime-100",
+    "anime-108",
+    "anime-125",
+    "anime-137",
+    "anime-153",
+    "anime-142",
+    "anime-229",
+    "anime-127",
+    "anime-275",
+    "anime-017"
+   ]
+  },
+  {
+   "key": "free-animeopen5",
+   "family": "free-animeopen",
+   "name": "動漫問答 5",
+   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "動漫",
+   "free": true,
+   "ids": [
+    "anime-270",
+    "anime-133",
+    "anime-155",
+    "anime-132",
+    "anime-204",
+    "anime-013",
+    "anime-130",
+    "anime-237",
+    "anime-039",
+    "anime-009"
+   ]
+  },
+  {
+   "key": "free-animeopen6",
+   "family": "free-animeopen",
+   "name": "動漫問答 6",
+   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "動漫",
+   "free": true,
+   "ids": [
+    "anime-011",
+    "anime-148",
+    "anime-273",
+    "anime-206",
+    "anime-143",
+    "anime-128",
+    "anime-004",
+    "anime-014",
+    "anime-152",
+    "anime-109"
+   ]
+  },
+  {
+   "key": "free-filmopen1",
+   "family": "free-filmopen",
+   "name": "影視作品問答 1",
+   "desc": "周星馳、哈利波特、甄嬛傳、漫威",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "影視",
+   "free": true,
+   "ids": [
+    "anime-115",
+    "anime-018",
+    "anime-044",
+    "anime-124",
+    "anime-020",
+    "anime-025",
+    "anime-046",
+    "anime-113",
+    "anime-097",
+    "anime-026"
+   ]
+  },
+  {
+   "key": "free-filmopen2",
+   "family": "free-filmopen",
+   "name": "影視作品問答 2",
+   "desc": "周星馳、哈利波特、甄嬛傳、漫威",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "影視",
+   "free": true,
+   "ids": [
+    "anime-049",
+    "anime-114",
+    "anime-110",
+    "anime-117",
+    "anime-030",
+    "anime-111",
+    "anime-095",
+    "anime-024",
+    "anime-098",
+    "anime-096"
    ]
   }
  ]
