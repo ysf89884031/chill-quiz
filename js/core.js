@@ -146,6 +146,8 @@
     const use = (d) => {
       const list = Array.isArray(d) ? d : (d && d.rounds) || [];
       Q.rounds = list.filter((r) => r && r.key && Array.isArray(r.ids));
+      // 獨立關卡（freeRounds，各類型關卡用；與題組 groups 無關）
+      Q.freeRounds = (d && Array.isArray(d.freeRounds) ? d.freeRounds : []).filter((r) => r && r.key && Array.isArray(r.ids)).map((r) => Object.assign({}, r, { free: true }));
       // 示範題（開場熟悉答題方式，不計分）
       Q.demoRound = d && d.demo && Array.isArray(d.demo.ids) ? Object.assign({ key: 'demo', name: '示範關' }, d.demo, { demo: true }) : null;
       // 題組（一場活動＝10 個關卡串成、共用積分）：開場讓主持人選一個；沒有 groups 時由 Q.autoGroup() 自動排一組
@@ -153,14 +155,21 @@
       Q.program = d && d.program && typeof d.program === 'object' ? d.program : null;
       return Q.rounds;
     };
-    Q._roundsP = Q.ROUNDS ? Promise.resolve(use(Q.ROUNDS))
-      : fetch('bank/rounds.json').then((r) => (r.ok ? r.json() : null)).then(use).catch(() => use(null));
+    // 同時讀標籤字典（bank/tags.json）的「作品」分組，供「作品問答」判斷；讀不到就當沒有（各類型關卡照常，只是不合併）
+    const tagsP = fetch('bank/tags.json').then((r) => (r.ok ? r.json() : null)).then((t) => {
+      const g = t && t.groups && t.groups['作品'];
+      Q.workTags = new Set(Array.isArray(g) ? g.map((x) => String(x).replace(/^#/, '')) : []);
+    }).catch(() => {});
+    Q._roundsP = tagsP.then(() => (Q.ROUNDS ? use(Q.ROUNDS)
+      : fetch('bank/rounds.json').then((r) => (r.ok ? r.json() : null)).then(use).catch(() => use(null))));
     return Q._roundsP;
   };
+  Q.freeRounds = [];
+  Q.workTags = new Set();
   Q.demoRound = null;
   Q.groups = [];
   Q.program = null;
-  Q.findRound = (key) => (key === 'demo' && Q.demoRound) || Q.rounds.find((r) => r.key === key) || null;
+  Q.findRound = (key) => (key === 'demo' && Q.demoRound) || Q.rounds.find((r) => r.key === key) || Q.freeRounds.find((r) => r.key === key) || null;
   Q.bankOf = (id) => Object.keys(Q.bank).find((k) => !k.startsWith('topic:') && Q.bank[k].some((q) => q.id === id)) || null;
   /* ---------- 系列關卡（rounds.json 的 round 有 "series": true）----------
      照 ids 的順序整關出（不打亂、不抽題）；override 是「這題在系列裡的改寫」：{題號: {question, wrong, note, type, level, …, base}}。
@@ -575,14 +584,23 @@
           : { kind: 'new', text: `有新版本 ${nv}，重新整理一次就會更新`, click: 'reload' };
       }, offText).then((r) => { webMemo = { t: Date.now(), r }; return r; });
   };
+  // 一般網頁模式：發現網站有新版本時，自動叫 service worker 去背景下載（只叫一次），不用先重新整理
+  let autoUpdated = false;
+  const autoUpdate = (r) => {
+    if (r && r.kind === 'new' && !autoUpdated && navigator.serviceWorker) {
+      autoUpdated = true;
+      navigator.serviceWorker.getRegistration().then((reg) => reg && reg.update()).catch(() => {});
+    }
+    return r;
+  };
   Q.checkUpdate = () => {
     if (!Q.relayKnown) return Promise.resolve(null);
-    if (!Q.relay) return checkWeb(false);
+    if (!Q.relay) return checkWeb(false).then(autoUpdate);
     return fetch('api/update', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null), () => null).then((u) => {
       if (!u || !u.state || u.state === 'off') return checkWeb(true);   // 舊版連線程式、從儲存庫執行：改問網站
       switch (u.state) {
         case 'uptodate': return { kind: 'ok', text: `✓ 已是最新版本（${curVer()}）` };
-        case 'downloading': return { kind: 'busy', text: `⬇ 新版本下載中 ${u.done}／${u.total}` };
+        case 'downloading': return { kind: 'busy', text: `⬇ 新版本下載中 ${u.done}／${u.total}`, done: +u.done || 0, total: +u.total || 0 };
         case 'ready': return { kind: 'ready', text: '✓ 新版本已下載好，重開連線程式就會換上' };
         case 'offline': case 'error': return offText();
         default: return { kind: 'off', text: `目前版本 ${curVer()}（正在檢查有沒有新版本…）` };
