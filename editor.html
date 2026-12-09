@@ -506,6 +506,53 @@
   .serch button.on { background: var(--accent); color: #14121F; border-color: var(--accent); font-weight: 700; }
   .tlpc .cm { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .tlpc .cm img { width: 120px; max-height: 80px; object-fit: cover; border-radius: 4px; display: block; }
+
+  /* 最上層分頁：實際畫面｜素材編輯（素材編輯底下才有 文字／圖片／聲音／影片／系列關卡） */
+  .body[hidden] { display: none; }
+  .mtabs { margin-right: 6px; padding-right: 14px; border-right: 1px solid var(--line); }
+  .mtabs button { font-weight: 700; white-space: nowrap; }
+  .top { flex-wrap: wrap; row-gap: 6px; }
+  .top h1 { white-space: nowrap; }
+  body.live-mode #tabs { display: none; }
+  /* 素材標籤（類型／用途／遮罩／是否問答／作品／題目或答案） */
+  .item:has(.mt) { flex-wrap: wrap; row-gap: 2px; }
+  .item em.mt, .lvq em.mt { flex-basis: 100%; font-style: normal; font-size: 11px; line-height: 1.5; color: var(--muted); white-space: normal; overflow-wrap: anywhere; }
+  .item em.mt { padding-left: 16px; }
+  .mt i { font-style: normal; opacity: .55; padding: 0 1px; }
+  .mtbox { display: grid; gap: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.02); }
+  .mtbox > b { font-size: 12px; color: var(--muted); }
+  .mtbox em.mt { display: block; font-size: 13px; font-style: normal; color: var(--text); }
+  .mtbox small { color: var(--muted); font-size: 11px; }
+  /* 實際畫面分頁 */
+  .livestage { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
+  .lv-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .lv-st { margin-left: 6px; font-size: 13px; color: var(--c-subject); font-weight: 700; }
+  .lv-frame { position: relative; aspect-ratio: 16 / 9; width: min(100%, calc((100vh - 190px) * 16 / 9)); background: #000; border-radius: 10px; overflow: hidden; outline: 1px solid var(--line); flex: none; }
+  .lv-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .lv-frame:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; outline: 0; }
+  .item.lvr { padding-left: 30px; }
+  .item.lvr .op { flex: none; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 0 6px; background: var(--c-focus); color: #14121F; }
+  .lvq { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+  .lvq.cur { border-color: var(--c-focus); background: rgba(255,216,77,.08); box-shadow: 0 0 0 1px var(--c-focus); }
+  .lvq.has { border-left: 4px solid var(--c-focus); }
+  .lvq-h { display: flex; align-items: center; gap: 6px; flex-basis: 100%; min-width: 0; }
+  .lvq-h b.sn { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--line); }
+  .lvq.cur .lvq-h b.sn { background: var(--c-focus); color: #14121F; }
+  .lvq-h small { color: var(--muted); font-size: 12px; flex: none; }
+  .lvq-h .lb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  .lvq textarea { flex-basis: 100%; width: 100%; min-height: 54px; resize: vertical; font-size: 14px; }
+  .lvq-f { flex-basis: 100%; display: flex; align-items: center; gap: 8px; }
+  .lvq-f small { color: var(--muted); font-size: 12px; margin-left: auto; }
+  .lvq-f small.pend { color: var(--c-focus); font-weight: 700; }
+  .lvq .miss { color: #FF8A8A; }
+  #live-side h3 { margin: 0; }
+  #live-side .lvq-list { display: grid; gap: 10px; }
+  /* 歌曲片段：重疊警告 */
+  .srow.bad { border-color: #FF5C5C; background: rgba(255,92,92,.10); }
+  .seg.bad { background: rgba(255,92,92,.35); border-color: #FF5C5C; }
+  .segwarn { flex-basis: 100%; font-size: 13px; font-weight: 700; color: #FF8A8A; }
+  .segwarn.soft { color: var(--c-focus); }
+  .segrule { flex-basis: 100%; font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -518,6 +565,7 @@
 <div class="app">
   <header class="top">
     <h1>題庫編輯</h1>
+    <nav class="tabs mtabs" id="mtabs" aria-label="編輯頁分頁"><button type="button" data-view="live">實際畫面</button><button type="button" data-view="edit" class="on">素材編輯</button></nav>
     <nav class="tabs" id="tabs"></nav>
     <span class="sp"></span>
     <span class="saved" id="saved"></span>
@@ -525,7 +573,7 @@
     <button type="button" class="primary" id="copy">儲存（0 項）</button>
     <button type="button" id="url-set" title="設定 Claude 對話網址">⚙</button>
   </header>
-  <div class="body">
+  <div class="body" id="edit-body">
     <aside><div class="lbar" id="lbar"></div><div id="list"></div></aside>
     <main id="main">
       <div class="loaderr" id="loaderr" hidden></div>
@@ -534,6 +582,11 @@
       <div class="stage" id="stage"><p class="tip">左邊上方「新上傳」是 inbox 裡還沒做成題目的檔案；下方是題庫中的題目。</p></div>
     </main>
     <div class="side" id="side"></div>
+  </div>
+  <div class="body live-body" id="live-body" hidden>
+    <aside><div class="lbar" id="live-lbar"></div><div id="live-list"></div></aside>
+    <main id="live-main"><div class="bar" id="live-bar"></div><div class="stage livestage" id="live-stage"></div></main>
+    <div class="side" id="live-side"></div>
   </div>
 </div>
 <div class="modal" id="modal" hidden><div>
@@ -565,7 +618,7 @@
 /* 編輯頁的程式每次都讀最新版：網址加上時間，避開網站與瀏覽器的舊存檔（推送後幾乎馬上生效）
    讀取失敗會換新的時間再試一次；還是失敗就記在 ED_FAILS，由編輯頁在中欄上方列出（編輯頁程式本身失敗就直接顯示提示） */
 (function () {
-  var t = Date.now(), list = ['js/editor.js', 'js/editor-image.js', 'js/editor-media.js', 'js/editor-series.js'], i = 0, fails = [];
+  var t = Date.now(), list = ['js/editor.js', 'js/editor-image.js', 'js/editor-media.js', 'js/editor-series.js', 'js/editor-labels.js', 'js/editor-live.js'], i = 0, fails = [];
   window.ED_T = t; window.ED_FAILS = fails;
   // 載入畫面：ED.boot(文字, 進度 0～1)；ED.start 接手後續步驟
   window.ED_BOOT = function (msg, frac) {

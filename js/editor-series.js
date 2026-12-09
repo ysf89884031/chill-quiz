@@ -440,7 +440,9 @@
   window.addEventListener('resize', () => { if (document.body.classList.contains('ser-mode')) drawLinks(); });
 
   ED.seriesPane = {
-    tabHTML, listHTML, open, ovOf, checks,
+    tabHTML, listHTML, ovOf, checks,
+    // 打開這一組；n（1～10）＝直接選取第 n 題並展開編輯面板（實際畫面分頁的「素材編輯」連結用）
+    open: (key, n) => { open(key); if (n > 0) { select(n, true); showPanel(); } },
     // 載入時：關卡還在、內容和題庫不同才保留草稿
     keepDraft: (key, d) => { const r = roundOf(key); return !!(r && d && d.override && !same(d.override, r.override || {})); },
   };

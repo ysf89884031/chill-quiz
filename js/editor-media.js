@@ -18,7 +18,7 @@
 
   ED.panes.audio = ED.panes.video = {
     open(item, state) {
-      lastT = 0; it = item; st = state; st.segments = st.segments || []; sel = st.segments.length ? 0 : -1; dur = 0; peaks = null;
+      lastT = 0; it = item; st = state; st.segments = st.segments || []; sel = st.segments.length ? 0 : -1; dur = 0; peaks = null; oneWarn = '';
       const video = it.tab === 'video';
       $('#tools').innerHTML = `<button type="button" id="m-add">＋ 從播放位置新增一段</button>${video ? '<button type="button" id="m-cover">用目前畫面當預覽圖</button>' : ''}`;
       $('#stage').innerHTML = `<div class="media">
@@ -73,9 +73,10 @@
       for (let t = 0; t <= dur; t += stepT) { const x = (t / dur) * W; g.fillRect(x, H - 14, 2, 14); g.fillText(fmt(t).replace(/\.0$/, ''), x + 4, H - 4); }
     }
     tl.querySelectorAll('.seg, .cov').forEach((n) => n.remove());
+    const om = overlapMap();
     st.segments.forEach((s, i) => {
       const d = document.createElement('div');
-      d.className = 'seg' + (i === sel ? ' sel' : ''); d.dataset.i = i;
+      d.className = 'seg' + (i === sel ? ' sel' : '') + (om.has(i) ? ' bad' : ''); d.dataset.i = i;
       d.style.left = pct(s.start) + '%'; d.style.width = Math.max(0.4, pct(endOf(s) - s.start)) + '%';
       d.innerHTML = `<b>${i + 1}</b>`;
       tl.appendChild(d);
@@ -100,8 +101,19 @@
   }
 
   function addSeg(t) {
-    const s = { start: r1(dur ? Math.min(t, Math.max(0, dur - LEN)) : t), end: null, plays: it.tab === 'audio' ? ['猜歌名', '猜歌手'] : [PLAYS[it.tab][0]] };
+    const s = { start: r1(dur ? Math.min(t, Math.max(0, dur - LEN)) : t), end: null, plays: it.tab === 'audio' ? ['猜歌名'] : [PLAYS[it.tab][0]] };
     s.end = r1(Math.min(dur || s.start + LEN, s.start + LEN));
+    if (it.tab === 'audio') {
+      // 預設值：第 1 段前奏（猜歌名）、第 2 段副歌（猜作品）、第 3 段中間（猜歌手）；可以在下面改
+      const part = PARTS.map((p) => p[0]).find((p) => !st.segments.some((x) => x.part === p));
+      if (part) { s.part = part; s.level = (PARTS.find((p) => p[0] === part) || [])[1]; s.plays = [defPlay(part)]; }
+      // 一首歌只對應 1 個題目：這首歌已經有題目（或已經有片段）時，新增片段會變成另一題，先警告
+      const had = (it.done && it.done.length ? it.done : (ED.songOf()[it.id] || {}).done) || [];
+      if (had.length || st.segments.length || it.src === 'bank') {
+        oneWarn = `一首歌只對應 1 個題目：這首歌${had.length ? `已經有題目（${had.slice(0, 3).join('、')}${had.length > 3 ? '…' : ''}）` : '已經有片段'}，新增的片段會變成另一題。確定要多一題再保留這一段。`;
+        ED.toast('⚠ 一首歌只對應 1 個題目，這首歌已經有題目了');
+      }
+    }
     st.segments.push(s); sel = st.segments.length - 1; ED.changed(); draw(); side();
   }
   function setStart(s, t) {
@@ -112,13 +124,34 @@
 
   // 段落：前奏（中等）／副歌（簡單）／中間（中等）；玩法可以複選，出題時隨機挑一個
   const PARTS = [['前奏', 2], ['副歌', 1], ['中間', 2]];
+  // 預設玩法：猜歌名用前奏、猜作品（歌曲的猜作品＝猜主題曲）用副歌、猜歌手用中間；合唱不出猜歌手，中間改猜歌名
+  const DEF_PLAY = { 前奏: '猜歌名', 副歌: '猜主題曲', 中間: '猜歌手' };
+  const ansOfSong = () => { const so = ED.songOf()[it.id]; return st.answer != null ? st.answer : so ? ED.stateOf(so).answer || '' : ''; };
+  const isDuet = () => /、|&|＆|／| x | X |feat/.test((ansOfSong().split('〈')[0]) || '');
+  const defPlay = (part) => (part === '中間' && isDuet() ? '猜歌名' : DEF_PLAY[part]);
+  // 片段重疊：回傳 Map（第幾段 → 說明）；只檢查聲音分頁
+  const overlapMap = () => {
+    const m = new Map();
+    if (!it || it.tab !== 'audio') return m;
+    const segs = st.segments, end = (g) => (g.end == null ? Infinity : +g.end);
+    for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) {
+      if ((+segs[i].start || 0) < end(segs[j]) && (+segs[j].start || 0) < end(segs[i])) {
+        m.set(i, (m.get(i) || []).concat(`和第 ${j + 1} 段重疊`)); m.set(j, (m.get(j) || []).concat(`和第 ${i + 1} 段重疊`));
+      }
+    }
+    return m;
+  };
+  let oneWarn = '';
   const LV = ['', '簡單', '中等', '困難'];
   const playsOf = (s) => (Array.isArray(s.plays) ? s.plays : s.play ? [s.play] : []);
   function side() {
-    const video = it.tab === 'video';
-    $('#segs').innerHTML = st.segments.length ? st.segments.map((s, i) => {
+    const video = it.tab === 'video', om = overlapMap();
+    const head = (om.size ? `<div class="segwarn">⚠ 片段時間重疊，不能出題：這一筆修改不會匯出，請先把片段調到不重疊（片段可以剛好接在一起）。</div>` : '')
+      + (oneWarn ? `<div class="segwarn soft">⚠ ${esc(oneWarn)}</div>` : '')
+      + (video ? '' : '<div class="segrule">預設玩法：前奏→猜歌名、副歌→猜作品（猜主題曲）、中間→猜歌手；選段落時自動帶入，可以自己改。片段不可重疊。</div>');
+    $('#segs').innerHTML = head + (st.segments.length ? st.segments.map((s, i) => {
       const ps = playsOf(s), opts = plays(s), lv = s.level || (PARTS.find((p) => p[0] === s.part) || [])[1];
-      return `<div class="srow${i === sel ? ' sel' : ''}" data-i="${i}">
+      return `<div class="srow${i === sel ? ' sel' : ''}${om.has(i) ? ' bad' : ''}" data-i="${i}">${om.has(i) ? `<div class="segwarn">⚠ 第 ${i + 1} 段${esc(om.get(i).join('、'))}：時間重疊不能出題，請移動或縮短片段</div>` : ''}
         <b>第 ${i + 1} 段${s.part ? `・${esc(s.part)}` : ''}</b><span class="t">${fmt(s.start)} – ${fmt(endOf(s))}</span>
         <button type="button" class="small" data-mv="-1">−1 秒</button><button type="button" class="small" data-mv="-0.5">−0.5</button>
         <button type="button" class="small" data-mv="0.5">+0.5</button><button type="button" class="small" data-mv="1">+1 秒</button>
@@ -133,7 +166,7 @@
           <div class="col" style="flex-basis:100%"><span class="tip">暫停點（出題時播到這裡停下、顯示空格；公布時從頭播，播到這裡填入答案）：<b>${s.pause != null ? fmt(s.pause) : '還沒設定'}</b></span>
           <div><button type="button" class="small primary" data-pz>⏸ 記下目前播放位置</button> <button type="button" class="small" data-pzmv="-0.5">−0.5</button> <button type="button" class="small" data-pzmv="0.5">+0.5</button> <button type="button" class="small" data-pztry>▶ 試聽到暫停點</button></div></div>` : ''}</div>`;
     }).join('')
-      : `<p class="tip">還沒有片段。播放到想要的位置後按「＋ 從播放位置新增一段」，或直接點時間軸。</p>`;
+      : `<p class="tip">還沒有片段。播放到想要的位置後按「＋ 從播放位置新增一段」，或直接點時間軸。</p>`);
     const cover = video ? `<p class="tip">預覽圖：${st.cover != null ? fmt(st.cover) + '（時間軸上的橘色三角形）' : '未指定（用第 1 段的開頭）'}</p>` : '';
     $('#side').innerHTML = ED.statusHTML(it, st) + '<div id="review"></div>' + (it.src === 'bank' ? ED.songInfoHTML(it) : '') + ED.basicsHTML(it, st) + cover + '<hr><div id="tags"></div>' + ED.aiHTML();
     ED.bindBasics($('#side'), st);
@@ -141,7 +174,12 @@
     ED.bindAI($('#side'));
     ED.review($('#review'), it, st, () => ED.tagEditor($('#tags'), it.tab, st));
     st.segments.forEach((s, i) => {
-      ED.bindChoice($('#segs'), 'part' + i, (v) => { s.part = v; s.level = (PARTS.find((p) => p[0] === v) || [])[1]; sel = i; ED.changed(); side(); });
+      ED.bindChoice($('#segs'), 'part' + i, (v) => {
+        const old = s.part, ps = playsOf(s);
+        // 玩法還是預設（沒有、或等於舊段落的預設、或還沒選過段落的舊預設組合）就換成新段落的預設；已經自己改過的不動
+        if (it.tab === 'audio' && (!ps.length || (old && ps.length === 1 && ps[0] === defPlay(old)) || (!old && JSON.stringify(ps) === '["猜歌名","猜歌手"]'))) { s.plays = [defPlay(v)]; delete s.play; }
+        s.part = v; s.level = (PARTS.find((p) => p[0] === v) || [])[1]; sel = i; ED.changed(); side();
+      });
       const box = $(`[data-multi="${i}"]`, $('#segs')); if (!box) return;
       box.addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return; e.stopPropagation();

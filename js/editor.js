@@ -36,6 +36,7 @@
   const ED = (window.ED = { $, esc, clone, store, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {}, recent: [], confirms: [], loadFails: [] });
   // 待確認：總監列的問題（bank/confirm.json）的選擇，暫存在草稿的 'confirm:<id>' 這一項
   const CF = 'confirm:';
+  const OPN = 'opinion:'; // 實際畫面分頁的意見：草稿 key opinion:<關卡 key>:<題號>，值 {opinion: {id, round, text}}（js/editor-live.js）
   const RD = 'round:'; // 系列關卡分頁的草稿 key：round:<關卡 key>，值 {override: {…整組…}}（js/editor-series.js）
 
   /* ---------- 讀取題庫 ---------- */
@@ -250,7 +251,9 @@
     // 待確認（bank/confirm.json）：不存在時當作空清單
     ED.confirms = (((await jp['bank/confirm.json']) || {}).items || []).filter((c) => c && c.id && Array.isArray(c.options));
     // 關卡（bank/rounds.json）：「出現在關卡」資訊列與左欄「🔒 系列關卡」用；不存在時當作沒有關卡
-    { const rj = (await jp['bank/rounds.json']) || {}; ED.rounds = [].concat(rj.demo && Array.isArray(rj.demo.ids) ? [rj.demo] : [], (rj.rounds || []).filter((r) => r && Array.isArray(r.ids))); }
+    { const rj = (await jp['bank/rounds.json']) || {}; ED.rounds = [].concat(rj.demo && Array.isArray(rj.demo.ids) ? [rj.demo] : [], (rj.rounds || []).filter((r) => r && Array.isArray(r.ids)));
+      ED.freeRounds = (Array.isArray(rj.freeRounds) ? rj.freeRounds : []).filter((r) => r && r.key && Array.isArray(r.ids)).map((r) => Object.assign({}, r, { free: true })); // 獨立關卡（各類型關卡用）
+      ED.groups = (Array.isArray(rj.groups) ? rj.groups : []).filter((g) => g && g.key && Array.isArray(g.rounds)); }
     boot('整理暫存的修改', 0.94);
     const sg = ((await jp['bank/suggest.json']) || {}).items || {};
     // AI 建議：auto＝已直接採用（只顯示，不用審核）；其他（例如查不到的待查證）仍要審核
@@ -265,6 +268,8 @@
     for (const k in saved) {
       // 待確認的選擇：總監處理完會從 confirm.json 移除，清單裡沒有的就不留
       if (k.startsWith(CF)) { const c = ED.confirms.find((x) => x.id === k.slice(CF.length)); if (c && saved[k] && saved[k].confirm) ED.draft[k] = saved[k]; continue; }
+      // 實際畫面的意見（opinion:<關卡>:<題號>）：有字才保留
+      if (k.startsWith(OPN)) { const o = saved[k] && saved[k].opinion; if (o && o.id && o.round && String(o.text || '').trim()) ED.draft[k] = saved[k]; continue; }
       // 系列關卡的改寫（round:<key>）：關卡還在、內容和題庫不同才保留
       if (k.startsWith(RD)) { if (ED.seriesPane && ED.seriesPane.keepDraft(k.slice(RD.length), saved[k])) ED.draft[k] = saved[k]; continue; }
       const it = ED.items.find((x) => x.uid === k); if (!it) continue;
@@ -335,7 +340,7 @@
     const row = (it, sub, extra) => {
       const st = ED.stateOf(it), on = st.status !== 'off';
       const sw = it.src === 'bank' ? `<span class="sw${on ? ' on' : ''}" data-sw role="switch" aria-checked="${on}" title="${on ? '使用中，點一下停用' : '已停用，點一下重新啟用'}"></span>` : '';
-      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.done ? '<span class="nb done">已出題</span>' : it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}${repOf(it) ? '<span class="rptag">需要修圖</span>' : ''}${cfMarked(it) ? `<span class="pdtag" title="${esc(pendOf(it) || '有待確認的問題')}">待確認</span>` : ''}${on ? '' : '<span class="offtag">停用</span>'}<span class="lb">${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span>${extra || ''}</button>`;
+      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.done ? '<span class="nb done">已出題</span>' : it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}${repOf(it) ? '<span class="rptag">需要修圖</span>' : ''}${cfMarked(it) ? `<span class="pdtag" title="${esc(pendOf(it) || '有待確認的問題')}">待確認</span>` : ''}${on ? '' : '<span class="offtag">停用</span>'}<span class="lb">${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span>${extra || ''}${ED.matLine ? ED.matLine(it) : ''}</button>`;
     };
     // 同主題（同作品、同品牌）的題目收在一起
     const bySubject = (arr) => {
@@ -482,8 +487,8 @@
   // 給系列關卡分頁（js/editor-series.js）用的共用函式
   ED.ansText = (a) => ansText(a); ED.textOf = (b) => textOf(b); ED.blockOf = (b) => blockOf(b);
   ED.renderList = () => renderList(); ED.renderTabs = () => renderTabs(); ED.saveDraft = (q) => saveDraft(q);
-  ED.RD = RD;
-  ED.rounds = [];
+  ED.RD = RD; ED.OPN = OPN;
+  ED.rounds = []; ED.freeRounds = []; ED.groups = [];
   ED.series = () => ED.rounds.filter((r) => r.series);
   // 關卡裡的題號 → 編輯頁的項目（圖卡展開的題號如 pic-040-person1 對到圖卡 pic-040）
   ED.itemOfQid = (id) => ED.items.find((x) => x.src === 'bank' && x.id === id) || ED.items.find((x) => x.element && id.startsWith(x.id + '-')) || null;
@@ -733,7 +738,7 @@
     if (!it) return '';
     if (it.src !== 'bank') return ED.pendHTML(it, st);
     const what = it.element ? '這張圖' : '這題';
-    return ED.pendHTML(it, st) + (st.status === 'off'
+    return ED.pendHTML(it, st) + (ED.matBlock ? ED.matBlock(it) : '') + (st.status === 'off'
       ? `<div class="offbar side-off"><b>⛔ ${what}已停用（不會出題）</b><button type="button" class="big-on" data-status="on">重新啟用</button></div>`
       : `<div class="onbar"><span>✅ ${what}使用中${it.element ? '（展開的題目都會出）' : '（會出題）'}</span><button type="button" class="big-off" data-status="off">停用${what}</button></div>`);
   };
@@ -758,6 +763,7 @@
     if (it.src === 'inbox' && ans && !/〈.+〉/.test(ans)) out.push('答案格式請寫成「歌手〈歌名〉」，作品寫在後面「（《作品》）」');
     if (it.src === 'inbox' && !ans && (st.segments || []).length) out.push('還沒填答案（歌手〈歌名〉）');
     const duet = /、|&|＆|／| x | X |feat/.test(ans.split('〈')[0] || '');
+    ED.segOverlaps(st.segments).forEach((m) => out.push(`${m}，片段不可重疊（改好才會匯出這筆）`));
     (st.segments || []).forEach((g, i) => {
       const ps = Array.isArray(g.plays) ? g.plays : g.play ? [g.play] : [], n = `第 ${i + 1} 段`;
       if (it.src === 'inbox' && !g.part) out.push(`${n}還沒選段落（前奏／副歌／中間）`);
@@ -789,14 +795,37 @@
     updateStatus();
   }
   const pending = () => { const sent = store.get(K.sent, {}); return Object.keys(ED.draft).filter((k) => JSON.stringify(sent[k]) !== JSON.stringify(ED.draft[k])); };
+  ED.pendingKeys = pending;
+  // 聲音題的片段不可重疊（同一首歌的片段時間有交集；剛好接在一起不算）：回傳說明文字清單，沒有重疊＝空陣列
+  ED.segOverlaps = (segs) => {
+    const out = [], list = Array.isArray(segs) ? segs : [], fm = (t) => ED.fmt(t), end = (g) => (g.end == null ? Infinity : +g.end);
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      if ((+a.start || 0) < end(b) && (+b.start || 0) < end(a)) out.push(`第 ${i + 1} 段（${fm(a.start)}–${a.end == null ? '結尾' : fm(a.end)}）和第 ${j + 1} 段（${fm(b.start)}–${b.end == null ? '結尾' : fm(b.end)}）時間重疊`);
+    }
+    return out;
+  };
+  // 擋住匯出的修改：聲音題片段重疊（說明原因，改到不重疊才會匯出）；回傳 {uid: {it, why: [原因…]}}
+  const blockedMap = () => {
+    const m = {};
+    pending().forEach((k) => {
+      const it = ED.items.find((x) => x.uid === k), d = ED.draft[k];
+      if (!it || !d || it.tab !== 'audio' || !Array.isArray(d.segments)) return;
+      const why = ED.segOverlaps(d.segments); if (why.length) m[k] = { it, why };
+    });
+    return m;
+  };
+  ED.blocked = blockedMap;
+  const exportable = () => { const b = blockedMap(); return pending().filter((k) => !(k in b)); };
+  ED.exportableKeys = exportable;
   function updateStatus() {
-    const n = Object.keys(ED.draft).length, p = pending().length, at = store.get(K.saved, 0);
+    const n = Object.keys(ED.draft).length, p = exportable().length, nb = Object.keys(blockedMap()).length, at = store.get(K.saved, 0);
     const r = remState(), rsent = store.get(K.remSent, {}) || {}, rn = ['add', 'done'].reduce((c, f) => c + r[f].filter((x) => !(rsent[f] && x in rsent[f])).length, 0);
     $('#copy').textContent = `儲存（${p + rn} 項）`; // 只算還沒送出的（T-09）
     $('#rem-open').textContent = `📝 提醒（${(ED.reminders || []).length - r.done.length + r.add.length}）`;
     const t = at ? new Date(at).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
     $('#saved').innerHTML = ED.saveFailed ? '<b class="warn">這個瀏覽器無法暫存，關閉前請先送出</b>'
-      : n ? `已自動暫存${t ? ' ' + t : ''}・${p ? `<b class="warn">尚未送出 ${p} 項</b>，貼給 Claude 才會生效` : '已複製給 Claude，貼上後才會生效'}` : '沒有未送出的修改';
+      : n ? `已自動暫存${t ? ' ' + t : ''}・${p ? `<b class="warn">尚未送出 ${p} 項</b>，貼給 Claude 才會生效` : '已複製給 Claude，貼上後才會生效'}${nb ? `・<b class="warn" style="color:#FF8A8A">⚠ ${nb} 筆片段重疊，改好才會匯出</b>` : ''}` : '沒有未送出的修改';
   }
   window.addEventListener('beforeunload', (e) => { if (pending().length) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -1450,13 +1479,14 @@
   const remState = () => Object.assign({ add: [], done: [] }, store.get(K.rem, {}));
   function resultText() {
     // T-09：只匯出還沒送出過的修改（已送出、內容沒再改的不重複貼回；網站更新後由 clearSent 清掉）
-    const keys = pending(), rs = remState(), rsent = store.get(K.remSent, {}) || {};
+    const keys = exportable(), rs = remState(), rsent = store.get(K.remSent, {}) || {};
     const fresh = (f) => rs[f].filter((t) => !(rsent[f] && t in rsent[f]));
     const ra = fresh('add'), rd = fresh('done');
     const extra = ra.map((t) => JSON.stringify({ remind: t })).concat(rd.length ? [JSON.stringify({ remindDone: rd })] : []);
     if (!keys.length && !extra.length) return '';
     return `【編輯結果】共 ${keys.length + extra.length} 項\n` + extra.concat(keys.map((uid) => {
       const it = ED.items.find((x) => x.uid === uid), d = ED.draft[uid];
+      if (uid.startsWith(OPN)) return JSON.stringify({ opinion: { id: d.opinion.id, round: d.opinion.round, text: d.opinion.text } }); // 實際畫面的意見
       if (uid.startsWith(RD)) return JSON.stringify({ round: uid.slice(RD.length), override: d.override }); // 系列關卡：整組 override 取代
       if (uid.startsWith(CF)) return JSON.stringify({ id: uid.slice(CF.length), confirm: d.confirm });
       if (it.src === 'inbox') {
@@ -1493,27 +1523,30 @@
   // 跳出對話框，讓使用者選「只複製」或「複製並前往 Claude」
   let onSent = null;
   function send(text, title, after) {
-    $('#out-title').textContent = title; $('#out').value = text; $('#msg').textContent = '請選擇：只複製，或複製後前往 Claude 的對話。'; $('#modal').hidden = false;
+    ED.msgExtra = ''; $('#out-title').textContent = title; $('#out').value = text; $('#msg').textContent = '請選擇：只複製，或複製後前往 Claude 的對話。'; $('#modal').hidden = false;
     $('#m-copy').hidden = $('#m-go').hidden = false; onSent = after || null;
   }
   const finish = async (go) => {
     const ok = await copyText($('#out').value);
-    $('#msg').textContent = ok ? '✓ 已複製，在 Claude 的對話框按 Ctrl＋V 貼上才會生效' : '自動複製失敗，請按「全選」後 Ctrl＋C';
+    $('#msg').textContent = (ok ? '✓ 已複製，在 Claude 的對話框按 Ctrl＋V 貼上才會生效' : '自動複製失敗，請按「全選」後 Ctrl＋C') + (ED.msgExtra || '');
     if (ok && onSent) { onSent(); onSent = null; }
     if (ok && go) goClaude();
   };
   $('#m-copy').onclick = () => finish(false);
   $('#m-go').onclick = () => finish(true);
   $('#copy').onclick = () => {
-    const t = resultText();
-    if (!t) { const n = Object.keys(ED.draft).length; $('#out-title').textContent = '修改結果'; $('#out').value = n ? `沒有新的修改。\n先前送出的 ${n} 項還在等 Claude 處理，處理並更新網站後會自動清掉，不用再貼一次。` : '還沒有修改任何項目。'; $('#msg').textContent = ''; $('#m-copy').hidden = $('#m-go').hidden = true; $('#modal').hidden = false; return; }
+    const t = resultText(), bl = Object.values(blockedMap()), blTxt = bl.map((b) => `・${b.it.label || b.it.file}：${b.why.join('；')}`).join('\n');
+    if (!t) { const n = Object.keys(ED.draft).length; $('#out-title').textContent = '修改結果'; $('#out').value = (bl.length ? `⚠ 有 ${bl.length} 筆修改沒有匯出（聲音片段時間重疊，不能出題）：\n${blTxt}\n請先到聲音分頁把片段調到不重疊，再按一次儲存。` : n ? `沒有新的修改。\n先前送出的 ${n} 項還在等 Claude 處理，處理並更新網站後會自動清掉，不用再貼一次。` : '還沒有修改任何項目。'); $('#msg').textContent = ''; $('#m-copy').hidden = $('#m-go').hidden = true; $('#modal').hidden = false; return; }
     send(t, '儲存：修改結果', () => {
       // 記下送出的內容與當時的網站版本；之後網站更新（總監處理並推送）就自動清掉這些暫存
       const old = store.get(K.sent, {}) || {}, meta = store.get(K.sentMeta, {}) || {}, v = ED.siteVer || {}, tw = nowTW();
-      Object.keys(ED.draft).forEach((k) => { if (!meta[k] || JSON.stringify(old[k]) !== JSON.stringify(ED.draft[k])) meta[k] = { ver: v.version || '', tw }; });
-      Object.keys(meta).forEach((k) => { if (!(k in ED.draft)) delete meta[k]; });
-      store.set(K.sent, ED.draft); store.set(K.sentMeta, meta); markRemSent(v, tw); updateStatus();
+      const blk = blockedMap(), sentNow = {}; // 被擋住（片段重疊）的沒有匯出，不能記成已送出
+      Object.keys(ED.draft).forEach((k) => { if (!(k in blk)) sentNow[k] = ED.draft[k]; else if (old[k] !== undefined) sentNow[k] = old[k]; });
+      Object.keys(sentNow).forEach((k) => { if (!meta[k] || JSON.stringify(old[k]) !== JSON.stringify(sentNow[k])) meta[k] = { ver: v.version || '', tw }; });
+      Object.keys(meta).forEach((k) => { if (!(k in sentNow)) delete meta[k]; });
+      store.set(K.sent, sentNow); store.set(K.sentMeta, meta); markRemSent(v, tw); updateStatus();
     });
+    if (bl.length) { ED.msgExtra = `　⚠ 另有 ${bl.length} 筆沒有匯出（聲音片段時間重疊）：${bl.map((b) => b.it.label || b.it.file).join('、')}。改到不重疊才會匯出。`; $('#msg').textContent = ED.msgExtra; }
   };
   $('#selall').onclick = () => $('#out').select();
   $('#close').onclick = () => ($('#modal').hidden = true);
