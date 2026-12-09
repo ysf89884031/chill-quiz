@@ -1,6 +1,6 @@
-/* 題庫編輯頁：最上層分頁「實際畫面｜素材編輯」＋「實際畫面」分頁
+/* 題庫編輯頁：最上層分頁「整關試播｜素材編輯」＋「整關試播」分頁
    - 素材編輯：原本所有的編輯功能（文字／圖片／聲音／影片／系列關卡）照舊，一個字都沒動
-   - 實際畫面：左邊選關卡，中間用 iframe 載入 index.html?preview=round:<關卡 key>（整關試播：有聲音、過場卡→題目→公布→結算，操作跟正式活動一樣）；
+   - 整關試播：左邊選關卡，中間用 iframe 載入 index.html?preview=round:<關卡 key>（整關試播：有聲音、過場卡→題目→公布→結算，操作跟正式活動一樣）；
      右邊列出這一關的每一題，每題有「意見框」與「素材編輯」連結
    - 目前播到第幾題：同源讀 iframe 的畫面（#stage 的 data-screen／is-revealed、.q-progress 的 .cur）；這一場實際出的題號（有 pick 的關卡會抽題）
      在 iframe 載入時掛在它的 QUIZ.roundSet 上取得，沒取到就用 rounds.json 的順序。app.js 完全沒動。
@@ -226,7 +226,7 @@
   };
   ['#m-copy', '#m-go'].forEach((s) => $(s).addEventListener('click', () => setTimeout(refreshSent, 300)));
 
-  // 載入完成後：網址 ?view=live（&round=關卡 key）直接開實際畫面
+  // 載入完成後：網址 ?view=live（&round=關卡 key）直接開整關試播
   const start0 = ED.start;
   ED.start = async () => {
     await start0();

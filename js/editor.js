@@ -36,7 +36,7 @@
   const ED = (window.ED = { $, esc, clone, store, panes: {}, items: [], themes: {}, tags: { groups: {}, aliases: {} }, tab: 'image', cur: null, state: null, draft: {}, recent: [], confirms: [], loadFails: [] });
   // 待確認：總監列的問題（bank/confirm.json）的選擇，暫存在草稿的 'confirm:<id>' 這一項
   const CF = 'confirm:';
-  const OPN = 'opinion:'; // 實際畫面分頁的意見：草稿 key opinion:<關卡 key>:<題號>，值 {opinion: {id, round, text}}（js/editor-live.js）
+  const OPN = 'opinion:'; // 整關試播分頁的意見：草稿 key opinion:<關卡 key>:<題號>，值 {opinion: {id, round, text}}（js/editor-live.js）
   const RD = 'round:'; // 系列關卡分頁的草稿 key：round:<關卡 key>，值 {override: {…整組…}}（js/editor-series.js）
 
   /* ---------- 讀取題庫 ---------- */
@@ -268,7 +268,7 @@
     for (const k in saved) {
       // 待確認的選擇：總監處理完會從 confirm.json 移除，清單裡沒有的就不留
       if (k.startsWith(CF)) { const c = ED.confirms.find((x) => x.id === k.slice(CF.length)); if (c && saved[k] && saved[k].confirm) ED.draft[k] = saved[k]; continue; }
-      // 實際畫面的意見（opinion:<關卡>:<題號>）：有字才保留
+      // 整關試播的意見（opinion:<關卡>:<題號>）：有字才保留
       if (k.startsWith(OPN)) { const o = saved[k] && saved[k].opinion; if (o && o.id && o.round && String(o.text || '').trim()) ED.draft[k] = saved[k]; continue; }
       // 系列關卡的改寫（round:<key>）：關卡還在、內容和題庫不同才保留
       if (k.startsWith(RD)) { if (ED.seriesPane && ED.seriesPane.keepDraft(k.slice(RD.length), saved[k])) ED.draft[k] = saved[k]; continue; }
@@ -1486,7 +1486,7 @@
     if (!keys.length && !extra.length) return '';
     return `【編輯結果】共 ${keys.length + extra.length} 項\n` + extra.concat(keys.map((uid) => {
       const it = ED.items.find((x) => x.uid === uid), d = ED.draft[uid];
-      if (uid.startsWith(OPN)) return JSON.stringify({ opinion: { id: d.opinion.id, round: d.opinion.round, text: d.opinion.text } }); // 實際畫面的意見
+      if (uid.startsWith(OPN)) return JSON.stringify({ opinion: { id: d.opinion.id, round: d.opinion.round, text: d.opinion.text } }); // 整關試播的意見
       if (uid.startsWith(RD)) return JSON.stringify({ round: uid.slice(RD.length), override: d.override }); // 系列關卡：整組 override 取代
       if (uid.startsWith(CF)) return JSON.stringify({ id: uid.slice(CF.length), confirm: d.confirm });
       if (it.src === 'inbox') {

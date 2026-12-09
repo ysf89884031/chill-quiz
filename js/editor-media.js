@@ -104,9 +104,9 @@
     const s = { start: r1(dur ? Math.min(t, Math.max(0, dur - LEN)) : t), end: null, plays: it.tab === 'audio' ? ['猜歌名'] : [PLAYS[it.tab][0]] };
     s.end = r1(Math.min(dur || s.start + LEN, s.start + LEN));
     if (it.tab === 'audio') {
-      // 預設值：第 1 段前奏（猜歌名）、第 2 段副歌（猜作品）、第 3 段中間（猜歌手）；可以在下面改
-      const part = PARTS.map((p) => p[0]).find((p) => !st.segments.some((x) => x.part === p));
-      if (part) { s.part = part; s.level = (PARTS.find((p) => p[0] === part) || [])[1]; s.plays = [defPlay(part)]; }
+      // 預設值：一次只帶一段，依這首歌已選的玩法決定段落（猜歌名→前奏、猜主題曲→副歌、猜歌手→中間；看不出來＝前奏／猜歌名）；要多段請再按「新增片段」，段落與玩法可以在下面改
+      const sp = songPlay(), part = PLAY_PART[sp] || '前奏';
+      s.part = part; s.level = (PARTS.find((p) => p[0] === part) || [])[1]; s.plays = [PLAY_PART[sp] ? sp : '猜歌名'];
       // 一首歌只對應 1 個題目：這首歌已經有題目（或已經有片段）時，新增片段會變成另一題，先警告
       const had = (it.done && it.done.length ? it.done : (ED.songOf()[it.id] || {}).done) || [];
       if (had.length || st.segments.length || it.src === 'bank') {
@@ -126,6 +126,9 @@
   const PARTS = [['前奏', 2], ['副歌', 1], ['中間', 2]];
   // 預設玩法：猜歌名用前奏、猜作品（歌曲的猜作品＝猜主題曲）用副歌、猜歌手用中間；合唱不出猜歌手，中間改猜歌名
   const DEF_PLAY = { 前奏: '猜歌名', 副歌: '猜主題曲', 中間: '猜歌手' };
+  const PLAY_PART = { 猜歌名: '前奏', 猜主題曲: '副歌', 猜歌手: '中間' };
+  // 這首歌已選的玩法：先看已有片段的第一個玩法，沒有片段就看題目的玩法（play）
+  const songPlay = () => { const g = st.segments[0], ps = g ? playsOf(g) : []; return ps[0] || (it.raw && it.raw.play) || ''; };
   const ansOfSong = () => { const so = ED.songOf()[it.id]; return st.answer != null ? st.answer : so ? ED.stateOf(so).answer || '' : ''; };
   const isDuet = () => /、|&|＆|／| x | X |feat/.test((ansOfSong().split('〈')[0]) || '');
   const defPlay = (part) => (part === '中間' && isDuet() ? '猜歌名' : DEF_PLAY[part]);
@@ -148,7 +151,7 @@
     const video = it.tab === 'video', om = overlapMap();
     const head = (om.size ? `<div class="segwarn">⚠ 片段時間重疊，不能出題：這一筆修改不會匯出，請先把片段調到不重疊（片段可以剛好接在一起）。</div>` : '')
       + (oneWarn ? `<div class="segwarn soft">⚠ ${esc(oneWarn)}</div>` : '')
-      + (video ? '' : '<div class="segrule">預設玩法：前奏→猜歌名、副歌→猜作品（猜主題曲）、中間→猜歌手；選段落時自動帶入，可以自己改。片段不可重疊。</div>');
+      + (video ? '' : '<div class="segrule">新增片段一次一段，段落依這首歌選的玩法帶入（猜歌名→前奏、猜作品＝猜主題曲→副歌、猜歌手→中間）；改段落時玩法跟著變，可以自己改。要多段請再按「新增片段」。片段不可重疊。</div>');
     $('#segs').innerHTML = head + (st.segments.length ? st.segments.map((s, i) => {
       const ps = playsOf(s), opts = plays(s), lv = s.level || (PARTS.find((p) => p[0] === s.part) || [])[1];
       return `<div class="srow${i === sel ? ' sel' : ''}${om.has(i) ? ' bad' : ''}" data-i="${i}">${om.has(i) ? `<div class="segwarn">⚠ 第 ${i + 1} 段${esc(om.get(i).join('、'))}：時間重疊不能出題，請移動或縮短片段</div>` : ''}

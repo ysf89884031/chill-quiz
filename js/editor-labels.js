@@ -1,11 +1,11 @@
 /* 題庫編輯頁：素材標籤（顯示用）
    一個素材一列六欄：類型／用途／遮罩／是否問答／作品／題目或答案
-   例：圖片/LOGO題/馬賽克/問答/馬自達/題目　圖片/LOGO題/無遮罩/無問答/馬自達/答案　影片/系列關卡Q1/全遮/問答/名偵探柯南/題目答案
+   例：圖片/LOGO題/馬賽克/問答/馬自達/題目　圖片/LOGO題/無遮罩/無問答/馬自達/答案　影片/系列關卡Q1/馬賽克/問答/名偵探柯南/題目答案
    全部由現有欄位推得，不新增資料欄位、不改題庫檔。
    - 類型：圖片、影片、音檔（素材檔的種類）
    - 用途：題目所屬的關卡（ED.roundsOf；系列關卡＝系列關卡Q1～Q10，獨立關卡＝獨立關卡，示範關＝示範關，其他＝關卡名稱去掉編號，例：猜 LOGO 1 → LOGO題）
-   - 遮罩（題目用的素材才有）：素材卡看 shows（ED.SHOWS＝js/core.js 的 Q.SHOWS）與 fxBoxes——馬賽克＝馬賽克、遮罩（tiles）＝全遮、滑動／放大拉遠（只看範圍）＝局部遮、轉向＝無遮罩；
-     該特效有範圍框（fxBoxes）或猜台詞（只蓋字幕）＝局部遮。一般圖片／影片看 regions：全部是馬賽克＝馬賽克、蓋住 8 成以上＝全遮、其他＝局部遮、沒有＝無遮罩。無法判斷＝無遮罩
+   - 遮罩：不合併、不改名，只顯示原名。圖片素材卡＝這一題提問方式指定的展示方式（shows，多個時取第一個＝出題時使用的那種：馬賽克／滑動／遮罩／放大拉遠／轉向），沒有指定＝無遮罩；
+     一般圖片（沒有素材卡）看 regions 第一個範圍框的蓋法（遮罩／馬賽克／一直模糊），沒有＝無遮罩；影片素材一律＝馬賽克；音檔、答案用的素材＝無遮罩
    - 是否問答：題目的作答方式是問答（open、fill）＝問答；選擇題、答案用的素材＝無問答（系列關卡看這組的改寫）
    - 作品：標籤的「作品」類別（沒有就找「品牌」類別，再找素材卡的作品名）
    - 題目或答案：素材出現在題目＝題目；只出現在答案（answer、reveal、素材卡的答案圖）＝答案；兩邊都有＝題目答案 */
@@ -37,32 +37,13 @@
   ED.useLabel = useOf;
 
   /* ---------- 遮罩 ---------- */
-  const CODE_MASK = { mosaic: '馬賽克', tiles: '全遮', pan: '局部遮', zoom: '局部遮', rotate: '無遮罩' };
-  const joinMask = (list) => {
-    const u = [...new Set(list)];
-    const real = u.filter((x) => x !== '無遮罩');
-    return (real.length ? real : u).join('、') || '無遮罩';
-  };
-  // 素材卡某個提問的遮罩
-  const askMask = (st, ask, it) => {
-    const shows = ED.onShows(it, st, ask), fxb = st.fxBoxes || {};
-    return joinMask(shows.map((nm) => {
-      const code = ED.SHOWS[nm];
-      if (!code) return '無遮罩';
-      if (ask === '猜台詞' && (code === 'mosaic' || code === 'tiles')) return '局部遮'; // 猜台詞的遮罩只蓋字幕
-      const boxes = fxb[code] || {};
-      const has = Object.keys(boxes).some((k) => (ask === '猜人物' ? k.startsWith('人物:') : k === ask));
-      if (has && (code === 'mosaic' || code === 'tiles')) return '局部遮';
-      return CODE_MASK[code] || '無遮罩';
-    }));
-  };
-  // 一般圖片／影片的遮罩：看 regions
+  // 素材卡某個提問方式指定的展示方式（原名：馬賽克／滑動／遮罩／放大拉遠／轉向）；有多個時取第一個＝出題時使用的那種；沒有＝無遮罩
+  const askMask = (st, ask, it) => ED.onShows(it, st, ask)[0] || '無遮罩';
+  // 一般圖片的遮罩：看 regions 的蓋法（第一個範圍框的蓋法原名：遮罩／馬賽克／一直模糊）；沒有範圍框＝無遮罩
+  const HIDE_NAME = { mosaic: '馬賽克', blur: '一直模糊' };
   const regionMask = (regions) => {
     const rs = (regions || []).filter((r) => r && Array.isArray(r.box) && r.box.length === 4);
-    if (!rs.length) return '無遮罩';
-    if (rs.every((r) => r.hide === 'mosaic')) return '馬賽克';
-    const area = rs.reduce((n, r) => n + (r.box[2] * r.box[3]) / 100, 0); // 占畫面的百分比（框重疊時只是估計）
-    return area >= 80 ? '全遮' : '局部遮';
+    return rs.length ? HIDE_NAME[rs[0].hide] || '遮罩' : '無遮罩';
   };
 
   /* ---------- 作品 ---------- */
@@ -77,7 +58,7 @@
   };
 
   /* ---------- 一個項目的素材行 ---------- */
-  // ctx：{qid, round（關卡物件）, n（第幾題）}——實際畫面分頁用，指定這一題在這一關的用途；沒給＝這個項目出現過的所有關卡
+  // ctx：{qid, round（關卡物件）, n（第幾題）}——整關試播分頁用，指定這一題在這一關的用途；沒給＝這個項目出現過的所有關卡
   ED.matLines = (it, ctx) => {
     ctx = ctx || {};
     if (!it || it.src !== 'bank' || it.done) return [];
@@ -99,7 +80,7 @@
         const sufs = hits.map((h) => h.id.slice(it.id.length + 1)), names = sufs.map((suf) => { const cm = /^c(\d+)$/.exec(suf); return cm ? ((st.asksCustom || [])[+cm[1] - 1] || {}).name : SUFFIX[suf.replace(/\d+$/, '')]; }).filter(Boolean);
         if (names.length) asks = [...new Set(names)];
       }
-      const mask = asks.length ? joinMask(asks.map((a) => askMask(st, a, it))) : '無遮罩';
+      const mask = asks.length ? askMask(st, asks[0], it) : '無遮罩';
       line('image', mask, '問答', '題目', q.image);
       const showsAnswer = !asks.length || asks.includes('猜品牌');
       if (q.answerImage && showsAnswer) line('image', '無遮罩', '無問答', '答案', q.answerImage);
@@ -120,7 +101,7 @@
     const regions = st.regions || q.regions || [];
     files.forEach((f) => {
       const role = f.Q && f.A ? '題目答案' : f.Q ? '題目' : '答案';
-      const mask = f.Q && f.kind !== 'audio' ? regionMask(regions) : '無遮罩';
+      const mask = f.kind === 'video' ? '馬賽克' : f.kind === 'image' && f.Q ? regionMask(regions) : '無遮罩';
       line(f.kind, mask, role === '答案' ? '無問答' : isOpen(type) ? '問答' : '無問答', role, f.src);
     });
     return out;

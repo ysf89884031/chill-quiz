@@ -211,8 +211,10 @@
     const ov = q && q.music && typeof q.music === 'object' ? q.music[revealed ? 'a' : 'q'] : null;
     let level, duck = true;
     if (MUSIC_LV.includes(ov)) { level = ov; duck = false; }   // 編輯頁指定：照寫的播
-    else if (first) level = bgmLate(sb) ? 'none' : 'play';   // ① 公布後也保持正常音量
-    else level = 'low';
+    else {
+      level = Q.musicDefault(first, first && bgmLate(sb))[revealed ? 'a' : 'q'];   // ① 公布後也保持正常音量；預設值統一在 js/core.js
+      if (first && level === 'mute') level = 'none';   // 情況 ②③ 的第 1 題：還沒開始
+    }
     return Object.assign(base, { level, duck, secret: (first || seriesSecret()) && !revealed, loop: !!sb.mat.loop });   // 系列關卡：每題公布前都不顯示曲名
   }
   // 實際音量等級：主持人手動（off／big／small）優先，其次自動

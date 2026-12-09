@@ -32,6 +32,9 @@
     猜人物: (el.people || []).length > 0, 猜作品: !!el.work && !el.hideWork, 猜台詞: !!el.quote, 猜招式: !!el.move,
     猜品牌: !!el.brand, 猜物品: !!el.item, 猜地點: !!el.place,
   }[a]));
+  // 系列關卡主題曲每一題的預設狀態（投影 js/app.js 的 bgmWant 與編輯頁 js/editor-series.js 共用，要改預設只改這裡）：
+  // 第 1 題題目與公布都播放（題目自己有聲音／影片則 mute＝整題不播），第 2 題起小聲；回傳 {q: 題目畫面, a: 答案畫面}，值 play｜low｜mute
+  Q.musicDefault = (isFirst, hasOwnAV) => (isFirst ? (hasOwnAV ? { q: 'mute', a: 'mute' } : { q: 'play', a: 'play' }) : { q: 'low', a: 'low' });
   Q.CUSTOM_SHOWS = ['馬賽克', '遮罩'];  // 自訂提問（asksCustom）預設展示方式（tools/build.py 的 CUSTOM_SHOWS 同步）
   Q.showsOf = (el, ask) => {
     if (!Q.ASKS[ask]) return (el.shows && Array.isArray(el.shows[ask]) ? el.shows[ask] : Q.CUSTOM_SHOWS).filter((x) => x in Q.SHOWS);

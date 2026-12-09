@@ -507,7 +507,7 @@
   .tlpc .cm { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .tlpc .cm img { width: 120px; max-height: 80px; object-fit: cover; border-radius: 4px; display: block; }
 
-  /* 最上層分頁：實際畫面｜素材編輯（素材編輯底下才有 文字／圖片／聲音／影片／系列關卡） */
+  /* 最上層分頁：整關試播｜素材編輯（素材編輯底下才有 文字／圖片／聲音／影片／系列關卡） */
   .body[hidden] { display: none; }
   .mtabs { margin-right: 6px; padding-right: 14px; border-right: 1px solid var(--line); }
   .mtabs button { font-weight: 700; white-space: nowrap; }
@@ -523,7 +523,7 @@
   .mtbox > b { font-size: 12px; color: var(--muted); }
   .mtbox em.mt { display: block; font-size: 13px; font-style: normal; color: var(--text); }
   .mtbox small { color: var(--muted); font-size: 11px; }
-  /* 實際畫面分頁 */
+  /* 整關試播分頁 */
   .livestage { padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
   .lv-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .lv-st { margin-left: 6px; font-size: 13px; color: var(--c-subject); font-weight: 700; }
@@ -565,7 +565,7 @@
 <div class="app">
   <header class="top">
     <h1>題庫編輯</h1>
-    <nav class="tabs mtabs" id="mtabs" aria-label="編輯頁分頁"><button type="button" data-view="live">實際畫面</button><button type="button" data-view="edit" class="on">素材編輯</button></nav>
+    <nav class="tabs mtabs" id="mtabs" aria-label="編輯頁分頁"><button type="button" data-view="live">整關試播</button><button type="button" data-view="edit" class="on">素材編輯</button></nav>
     <nav class="tabs" id="tabs"></nav>
     <span class="sp"></span>
     <span class="saved" id="saved"></span>
@@ -618,7 +618,7 @@
 /* 編輯頁的程式每次都讀最新版：網址加上時間，避開網站與瀏覽器的舊存檔（推送後幾乎馬上生效）
    讀取失敗會換新的時間再試一次；還是失敗就記在 ED_FAILS，由編輯頁在中欄上方列出（編輯頁程式本身失敗就直接顯示提示） */
 (function () {
-  var t = Date.now(), list = ['js/editor.js', 'js/editor-image.js', 'js/editor-media.js', 'js/editor-series.js', 'js/editor-labels.js', 'js/editor-live.js'], i = 0, fails = [];
+  var t = Date.now(), list = ['js/core.js', 'js/editor.js', 'js/editor-image.js', 'js/editor-media.js', 'js/editor-series.js', 'js/editor-labels.js', 'js/editor-live.js'], i = 0, fails = [];
   window.ED_T = t; window.ED_FAILS = fails;
   // 載入畫面：ED.boot(文字, 進度 0～1)；ED.start 接手後續步驟
   window.ED_BOOT = function (msg, frac) {
@@ -639,9 +639,12 @@
     var src = list[i++], tries = 0;
     ED_BOOT('讀取編輯頁程式（' + i + '／' + list.length + '）', 0.04 * i);
     (function tryLoad() {
-      var s = document.createElement('script'); s.src = src + '?v=' + (tries ? Date.now() : t); s.onload = next;
+      var s = document.createElement('script'); s.src = src + '?v=' + (tries ? Date.now() : t);
+      // js/core.js（投影端共用核心）只借它的共用函式，例如 ED_Q.musicDefault：讀進來的 window.QUIZ 先收到 ED_Q，編輯頁自己的 window.QUIZ 由 js/editor.js 重建，兩邊不互相干擾
+      if (src === 'js/core.js') { window.QUIZ = {}; s.onload = function () { window.ED_Q = window.QUIZ; delete window.QUIZ; next(); }; } else s.onload = next;
       s.onerror = function () {
         s.remove(); if (!tries++) return tryLoad();
+        if (src === 'js/core.js') delete window.QUIZ;
         fails.push(src); if (src === 'js/editor.js') return boot(); // 核心程式讀不到，其他分頁程式也不用讀了
         next();
       };

@@ -25,9 +25,8 @@
   const MAX_LEN = 25;
   // 主題曲在每一題的狀態（override.music = {q: 題目畫面, a: 答案畫面}，值 play｜low｜mute；和預設相同就不寫）
   const MUSIC = [['play', '播放'], ['low', '小聲'], ['mute', '靜音']];
-  // 預設值（舞台師要改預設就改這裡）：題目本身有聲音／影片時題目畫面小聲，其他播放
-  // 和投影端預設一致（docs/題庫格式.md 系列關卡）：第 1 題題目與公布都大聲（題目自己有聲音／影片則整題不播），第 2 題起小聲；第 2～10 題一律小聲（題目自己的聲音播放時投影會自動讓位）
-  const musicDef = (av, n) => (n === 1 ? { q: av ? 'mute' : 'play', a: av ? 'mute' : 'play' } : { q: 'low', a: 'low' });
+  // 預設值只放一處：js/core.js 的 Q.musicDefault（投影端 js/app.js 的 bgmWant 也呼叫它）
+  const musicDef = (av, n) => window.ED_Q.musicDefault(n === 1, av);   // ED_Q＝editor.html 讀進來的 js/core.js 共用函式
   const plainLen = (t) => String(t || '').replace(/\{|\}/g, '').replace(/[\s\p{P}\p{S}]/gu, '').length;
   const keyOf = (r) => ED.RD + r.key;
   const roundOf = (key) => ED.series().find((r) => r.key === key) || null;
@@ -441,7 +440,7 @@
 
   ED.seriesPane = {
     tabHTML, listHTML, ovOf, checks,
-    // 打開這一組；n（1～10）＝直接選取第 n 題並展開編輯面板（實際畫面分頁的「素材編輯」連結用）
+    // 打開這一組；n（1～10）＝直接選取第 n 題並展開編輯面板（整關試播分頁的「素材編輯」連結用）
     open: (key, n) => { open(key); if (n > 0) { select(n, true); showPanel(); } },
     // 載入時：關卡還在、內容和題庫不同才保留草稿
     keepDraft: (key, d) => { const r = roundOf(key); return !!(r && d && d.override && !same(d.override, r.override || {})); },

@@ -5,8 +5,9 @@ bank.json 是從 index.html 匯出的展開後題目（id、play、level、tags�
 - 題組＝示範關＋10 個正式關卡（2026-12-03 老大：示範關不佔正式名額）：示範關、第 1 關冷知識選擇題（warmup）、第 2 關硬知識選擇、第 3 關圖片題、第 4～8 關隨機（main）、第 9～10 關音樂（music）；
   相鄰兩關 topic 不同、type 不同（畫面照 program 排）。
 - 同一張圖（element）、同一首歌（group）在所有關卡之間全域只出現一次，所以任意組合都不會撞。
-- 系列關卡（2026-12-03）：定義在 bank/series.json（陣列，格式同 rounds 的 round：key、name、series、type: mixed、song、ids、override），
-  原樣放進 rounds（補上 family、mode、slot 等預設值），題號與圖／歌先計入 USED，其他關卡與示範關不會再用到。
+- 系列關卡（2026-12-09 老大決定：唯一來源是 bank/rounds.json 裡 series: true 的段落，bank/series.json 不再讀）：
+  重跑時先讀出現有 rounds.json 的系列關卡（key、name、series、type: mixed、song、ids、override），原樣放回（缺的預設欄位補上），
+  題號與圖／歌先計入 USED，其他關卡與示範關不會再用到。要改系列關卡請改 bank/rounds.json 的系列段落（編輯頁貼回也是），不要手動留一份在別處。
 - 動畫片頭大考驗（animeOP）：題池固定為 OP_POOL，pick 10。
 - 題組排法見 make_groups 上方說明（2026-12-03：第 2 關硬知識選擇、第 3 關圖片題固定；每組 1 個系列關卡；取消同作品限制）。
 """
@@ -73,11 +74,12 @@ HARDS = {'#數理考驗', '#硬知識'}
 FILM = {'#哈利波特', '#漫威', '#后宮甄嬛傳', '#周星馳'}
 has = lambda q, s: bool(set(q.get('tags', [])) & s)
 
-# ── 系列關卡（bank/series.json）：最先放，題號與圖／歌全域保留
-SER = os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), 'series.json')
+# ── 系列關卡（沿用現有 bank/rounds.json 的系列段落，2026-12-09 老大決定）：最先放，題號與圖／歌全域保留
+OUT = os.path.abspath(sys.argv[2])
 QID = {q['id']: q for q in ALLQ}
 SERIES_IDS = set()
-for s in (json.load(open(SER, encoding='utf-8')) if os.path.isfile(SER) else []):
+OLD_SERIES = [x for x in (json.load(open(OUT, encoding='utf-8')).get('rounds', []) if os.path.isfile(OUT) else []) if x.get('series')]
+for s in OLD_SERIES:
     r = {'key': s['key'], 'family': s['key'], 'name': s['name'], 'desc': '聽主題曲猜作品，接著 9 題環環相扣',
          'mode': MODE['mixed'][0], 'modeText': MODE['mixed'][1], 'scoring': {'level': {'1': 1, '2': 1, '3': 2}, 'penalty': 0},
          'music': bool(s.get('song')), 'type': 'mixed', 'topic': s['name'].split('：')[-1], 'slot': 'main'}
