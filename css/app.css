@@ -1082,3 +1082,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes carryFade { from { opacity: 0; } }
 @keyframes carryOpt { from { opacity: 0; transform: translateX(80px); } }
 .qs.carry-out .q-head, .qs.carry-out .q-body { opacity: 0; transform: translateY(30px) scale(.94); transition: opacity .42s ease, transform .45s cubic-bezier(.5,0,.75,0); }
+
+/* ===== 新規格預覽（示範關）：#stage 有 spec2 時才生效，一般流程與版型展示頁完全不受影響（確認後才會全面套用） ===== */
+/* 1. 題目字級兩級：純文字題 76、有圖／影／音的題 58（E 的 .q-text.e-q 48→58；圖上直接寫字的 E 文字區 .e-qbox、H 疊在影片上的 .h-q 維持例外） */
+.spec2 .q-text.e-q { font-size: calc(58px * var(--fs)); }
+.spec2 .d-media + .q-text { font-size: calc(58px * var(--fs)); }
+/* 2. 答案框統一：E／H 的橫幅（.e-banner，不含文字區內的 .in-box）與 D／G 的答案卡看起來是同一款（小標、外框、發光、答案字級、備註字級） */
+.spec2 .e-banner:not(.in-box), .spec2 .g-ans, .spec2 .flip-back {
+  border: 3px solid var(--t-ok); border-radius: 28px; box-shadow: 0 0 90px -20px var(--t-ok);
+  background: color-mix(in srgb, var(--t-ok) 16%, var(--t-bg1));
+}
+.spec2 .e-banner:not(.in-box) small, .spec2 .ans-body small { font-size: 26px; font-weight: 700; color: var(--t-ok); letter-spacing: .2em; }
+.spec2 .e-banner:not(.in-box) b, .spec2 .ans-body b { font-size: calc(72px * var(--fs)); }
+.spec2 .e-banner.long:not(.in-box) b, .spec2 .ans-card.long .ans-body b { font-size: calc(52px * var(--fs)); }
+.spec2 .ans-card.xlong .ans-body b { font-size: calc(44px * var(--fs)); }
+.spec2 .e-banner:not(.in-box) span, .spec2 .ans-body span { font-size: calc(28px * var(--fs)); color: var(--t-muted); }
+/* 3. 上方標頭列固定順序：關卡名｜作答方式｜第 N／總題數｜難度｜領域｜不計分｜（留白）｜素材鈕｜倒數圈；「怎麼答」說明放在標頭下方一行（不佔版面） */
+.spec2 .qs { position: relative; }
+.spec2 .q-howline { position: absolute; left: 0; right: 0; top: 118px; margin: 0; font-size: 22px; font-weight: 700; color: var(--t-muted); line-height: 1.2; }

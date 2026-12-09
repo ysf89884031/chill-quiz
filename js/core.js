@@ -375,7 +375,7 @@
     if (Q.isSeries(r)) {   // 系列關卡：照 ids 的順序、全部題目，套用 override
       const sr = { key: r.key, over: r.override || {}, mat: Q.seriesMat(r) };
       const set = Q.setFromIds(theme, Q.roundQs(r).map((q) => q.id), sr);
-      set.round = { key: r.key, name: r.name, desc: r.desc || '', mode: r.mode || '', modeText: r.modeText || '', scoring: r.scoring || { fixed: 1 }, music: !!r.music, family: r.family || r.key, demo: !!r.demo, series: true };
+      set.round = { key: r.key, name: r.name, desc: r.desc || '', mode: r.mode || '', modeText: r.modeText || '', scoring: r.scoring || { fixed: 1 }, music: !!r.music, family: r.family || r.key, demo: !!r.demo, series: true, spec2: !!r.spec2 };
       return set;
     }
     const set = Q.setFromIds(theme, Q.orderSets(ids ? ids.filter((id) => ok.has(id)) : Q.roundQs(r).map((q) => q.id)));
@@ -388,7 +388,7 @@
   Q.DOMAINS = ['生活', '科學自然', '人文歷史', '語文', '社會財經', '品牌', '影視動漫', '音樂', '運動'];
   // 玩法（題目的 play 欄位），完整說明見 docs/玩法對照.md
   Q.PLAYS = {"圖片": ["猜人物", "猜作品", "猜台詞", "猜招式", "猜品牌", "猜物品", "猜地點", "猜LOGO", "真假LOGO", "局部特寫", "童年照", "觀察題", "找不同"], "歌曲／聲音": ["猜歌名", "猜歌手", "歌詞填空", "空耳猜歌", "倒放猜歌", "猜主題曲", "聽音效"], "影片": ["看片猜作品", "猜劇情", "靜音猜台詞", "廣告猜品牌"], "文字": ["冷知識", "是非快問", "知識問答", "成語填空", "腦筋急轉彎", "猜燈謎", "數字估算", "排序"], "動畫": ["猜梗出處", "猜情境"]};
-  Q.isSample = (id) => /^sample-/.test(id);
+  Q.isSample = (id) => /^(sample|demo)-/.test(id);   // 版型展示頁（sample-）與示範關預覽（demo-）的題目不計使用紀錄
 
   /* ---------- 預設設定 ---------- */
   Q.DEFAULTS = {

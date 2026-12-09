@@ -62,7 +62,7 @@
   function modeInfo(q, r) {
     const k = modeKey(q);
     let [name, how] = MODES[k] || [k, ''];
-    if (r && r.demo) { if (k === 'open') name = '搶答'; else if (MUSIC_PLAYS.includes(k) && k !== '歌詞填空') name = '聽歌搶答'; }
+    if (r && (r.demo || r.spec2)) { if (k === 'open') name = '搶答'; else if (MUSIC_PLAYS.includes(k) && k !== '歌詞填空') name = '聽歌搶答'; }
     if (q && !PLAY_MODES.includes(q.play) && Q.bankOf(q.id) === 'brand') name = '品牌題';   // 品牌題標示主題，不標作答方式（2026-12-03 老大；作答方式寫在 how）
     return { key: k, name, how };
   }
@@ -72,11 +72,17 @@
     const r = round(); if (!r || r.demo || !G.set) return false;
     if (i === 0) return true;
     const a = sq(G.set.ids[i]), b = sq(G.set.ids[i - 1]);
+    if (r.spec2) return modeKey(a) !== modeKey(b);   // 示範關（新規格預覽）：系列裡作答方式換了也放過場卡
     if (setKey(a) || setKey(b)) return setKey(a) !== setKey(b);
     return modeKey(a) !== modeKey(b);
   }
   function gapInfo(i) {
     const ids = G.set.ids, sb = setBlock(i);
+    if (round() && round().spec2) {   // 示範關（新規格預覽）：每次作答方式換了都說明「接下來 N 題」，不看系列
+      const k = modeKey(sq(ids[i])); let n = 0; while (i + n < ids.length && modeKey(sq(ids[i + n])) === k) n++;
+      const mi = modeInfo(sq(ids[i]), round());
+      return Object.assign(mi, { how: mi.how === mi.name ? '' : mi.how, n, from: i + 1 });   // 說明和名稱一樣（搶答／搶答）就不重複
+    }
     if (sb && sb.bgm && !bgmLate(sb)) return { key: 'set', set: true, bgm: true, name: '系列關卡', how: `先聽主題曲猜作品，接下來 ${sb.n} 題都跟這部作品有關；選擇題所有人一起回答、問答題搶答`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 曲名不先公布（第 1 題要猜）
     if (sb && sb.ser) return { key: 'set', set: true, name: '系列關卡', how: `接下來 ${sb.n} 題是同一個系列；選擇題所有人一起回答、問答題搶答`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 沒有背景音樂、或第 1 題自己有影音（主題曲第 2 題起才播）的系列
     if (sb) return { key: 'set', set: true, name: '素材題組', how: `先看素材，${sb.n} 題都跟它有關，每題依難度給分`, n: sb.n, from: i + 1, label: sb.label, caption: sb.mat.caption || '' };
@@ -103,7 +109,8 @@
       const all = []; Object.keys(Q.bank).forEach((x) => { if (!x.startsWith('topic:')) Q.bank[x].forEach((y) => { if (y.set === q.set) all.push(y); }); });
       no = +q.setIndex || 1; n = Math.max(no, all.length);
     }
-    return { key: k, start: a, end: b, no, n, letter, bgm, ser, label: (ser ? '系列 ' : '素材 ') + letter, mat };
+    const demo2 = !!(round() && round().spec2);   // 示範關（新規格預覽）：畫面上叫「示範關」，不叫系列
+    return { key: k, start: a, end: b, no, n, letter, bgm, ser, label: demo2 ? '示範關' : (ser ? '系列 ' : '素材 ') + letter, mat };
   }
   // 系列（ser）：有背景音樂的素材組，或 rounds.json 的系列關卡沒有素材（2026-12-03 老大：系列關卡一律整關算一個系列，沒有素材就是沒有背景音樂）
   // 系列不放素材畫面、不能放大／重播素材；只有 bgm 才播背景音樂
@@ -694,6 +701,7 @@
     if (tk !== toastQ) { clearScoreToasts(); toastQ = tk; }
     G.screen = screen;
     stage.dataset.screen = screen;
+    stage.classList.toggle('spec2', !!(G.set && G.set.round && G.set.round.spec2));   // 示範關（新規格預覽）才有；一般流程永遠沒有這個 class
     if (screen === 'q' && carryHand) screenEl.className = 'screen';   // carry 換題：畫面不整個淡入（影片不能閃）
     else {
       screenEl.className = 'screen enter';
@@ -897,11 +905,11 @@
         const no = groupRoundObjs().findIndex((x) => x.key === r.key) + 1, fr = roundFull(), ans = Q.roundAnswer(fr), tot = groupRoundObjs().length;
         screenEl.innerHTML = `
           <div class="intro round-intro">
-            <p class="intro-kicker">${no ? `第 ${no}／${tot} 關` : G.quick ? `快速玩｜${esc(G.quick)}` : '關卡'}${r.music ? '｜🎵 音樂' : ''}</p>
+            <p class="intro-kicker">${r.spec2 ? '開始之前' : no ? `第 ${no}／${tot} 關` : G.quick ? `快速玩｜${esc(G.quick)}` : '關卡'}${r.music ? '｜🎵 音樂' : ''}</p>
             <h1 class="intro-name">${esc(rTitle(r))}</h1>
             ${r.desc && !Q.isSeries(r) ? `<p class="intro-tag">${esc(maskNames(r.desc, [r]))}</p>` : ''}
             <div class="intro-mode"><b>作答方式：${esc(Q.roundModeLabel(fr))}</b>${ans === 'mixed' ? '<span>選擇題所有人一起回答；問答題搶答</span>' : ''}</div>
-            <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">${esc(Q.scoringText(r.scoring))}</span><span>${cd}</span></div>
+            <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">${r.spec2 ? '不計分' : esc(Q.scoringText(r.scoring))}</span><span>${cd}</span></div>
           </div>`;
         Q.sound.play('whoosh');
         return;
@@ -961,7 +969,7 @@
       screenEl.innerHTML = `
         <div class="gap set-end${bgm ? ' is-bgm' : ''}">
           <p class="intro-kicker">${esc(r ? rTitle(r) : t.name)}</p>
-          <p class="se-kicker">${ser ? '這個系列結束' : '這組素材結束'}</p>
+          <p class="se-kicker">${r && r.spec2 ? '示範關結束' : ser ? '這個系列結束' : '這組素材結束'}</p>
           <h1 class="se-title"><b>${esc(sb ? sb.label : '素材')}</b>${sb && sb.mat.caption ? `<span>${bgm ? '♪ ' : ''}${esc(sb.mat.caption)}</span>` : ''}</h1>
           ${bgm ? `<div class="g-eq se-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>` : ''}
           <p class="se-done">${sb ? sb.n : 5} 題完成 ✓</p>
@@ -981,18 +989,20 @@
             ${mi && mi.name ? `<span class="q-mode">${esc(mi.name)}</span>` : ''}
             ${q.playName ? `<span class="q-mode">${esc(q.playName)}</span>` : ''}
             ${r && r.demo && mi.how ? `<span class="q-how">${esc(mi.how)}</span><span class="q-free">不計分</span>` : ''}
-            <span class="q-no">Q${pad(G.qi + 1)}<small> / ${pad(n)}</small></span>
+            <span class="q-no">${r && r.spec2 ? `第 ${G.qi + 1}<small>／${n} 題</small>` : `Q${pad(G.qi + 1)}<small> / ${pad(n)}</small>`}</span>
             <span class="q-level l${q.level}">${Q.LEVEL[q.level]}</span>
             ${!(r && r.demo) && (q.domain || q.category) ? `<span class="q-cat">${esc(q.domain || q.category)}</span>` : ''}
+            ${r && r.spec2 ? '<span class="q-free">不計分</span>' : ''}
             <span class="grow"></span>
             ${sb && sb.bgm ? `<button type="button" class="mat-chip bgm-chip" data-act="bgm" title="按一下或按 G 開／關背景音樂"><span class="mc-thumb k-audio"><i>♪</i></span><span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small>${sb.mat.caption ? `<em class="mc-cap" hidden>♪ ${esc(sb.mat.caption)}</em>` : ''}</span><span class="mc-key">G 背景音樂<em class="mc-state"></em></span></button>` : ''}
-            ${sb && sb.ser && !sb.bgm ? `<span class="mat-chip series-chip"><span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small></span></span>` : ''}
+            ${sb && sb.ser && !sb.bgm && !(r && r.spec2) ? `<span class="mat-chip series-chip"><span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small></span></span>` : ''}
             ${sb && !sb.ser ? `<button type="button" class="mat-chip" data-act="matview" title="按一下或按 R 重播素材">${matThumb(sb.mat)}<span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small></span><span class="mc-key">${['video', 'audio'].includes(Q.matKind(sb.mat)) ? 'R 重播' : 'R 放大'}</span></button>` : ''}
             <div class="timer" id="timer" hidden>
               <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr-bg" cx="60" cy="60" r="52"/><circle class="tr-fg" id="tr-fg" cx="60" cy="60" r="52"/></svg>
               <b id="tr-num"></b>
             </div>
           </header>
+          ${r && r.spec2 && mi && mi.how ? `<p class="q-howline">怎麼答：${esc(mi.how)}</p>` : ''}
           <div class="q-body type-${q.type}" id="qbody"></div>
           <div class="tipbox" id="tipbox" hidden></div>
           <button type="button" class="tip-btn" id="tip-btn" data-act="tip" hidden>💡 提示</button>
@@ -1058,7 +1068,7 @@
       const max = Math.max(1, ...rows.map((r) => Math.abs(r.got)));
       screenEl.innerHTML = `
         <div class="result">
-          <header class="ps-head"><p class="intro-kicker">${esc(r ? rTitle(r) : t.name)}</p><h1>本關結算</h1></header>
+          <header class="ps-head"><p class="intro-kicker">${esc(r ? rTitle(r) : t.name)}</p><h1>${r && r.spec2 ? '示範結束（不計分）' : '本關結算'}</h1></header>
           <div class="bars">${rows.map((r, k) => `
             <div class="bar-row" style="--c:${r.tm.color};--w:${Math.max(2, (Math.abs(r.got) / max) * 100)}%;--d:${k * 120}ms">
               <span class="bar-name">${esc(r.tm.name)}</span>
@@ -2386,7 +2396,12 @@
     applyEditorDraft();
     G.teams = TEAM_COLORS.slice(0, 4).map((color, i) => ({ name: `第 ${i + 1} 組`, color, score: 0 }));
     const key = PREVIEW_ROUND;
-    Q.loadRounds().then(() => {
+    // 示範關（新規格預覽）：只有網址是 ?preview=round:DEMO 才動態載入 samples/demo/demo.js（假題目與關卡設定）；一般流程完全不載入
+    const loadDemo = () => (key !== 'DEMO' ? Promise.resolve() : new Promise((res) => {
+      const sc = document.createElement('script'); sc.src = 'samples/demo/demo.js'; sc.onload = res; sc.onerror = res; document.head.appendChild(sc);
+    }));
+    Q.loadRounds().then(loadDemo).then(() => {
+      if (key === 'DEMO' && Q.DEMO_ROUND && !Q.rounds.some((r) => r.key === key)) Q.rounds.push(Q.DEMO_ROUND);
       const i = Q.rounds.findIndex((r) => r.key === key);
       if (i >= 0) {
         let d = {};

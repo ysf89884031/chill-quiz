@@ -1,0 +1,880 @@
+{
+ "rows": [
+  {
+   "idx": 1,
+   "id": "demo-q01",
+   "tpl": "G",
+   "mode": "聽歌搶答",
+   "level": "簡單",
+   "domain": "音樂",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第1／15題",
+   "ask": "",
+   "show": "",
+   "play": "猜主題曲",
+   "type": "open",
+   "how": "怎麼答：聽音樂，搶答是哪部作品的主題曲",
+   "qfs": "58px",
+   "題目檔": "第01題_版型G_無_無_題目.jpg",
+   "公布檔": "第01題_版型G_無_無_公布.jpg",
+   "步驟數": 2,
+   "問題": []
+  },
+  {
+   "idx": 2,
+   "id": "demo-q02",
+   "tpl": "A",
+   "mode": "選擇題",
+   "level": "簡單",
+   "domain": "生活",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第2／15題",
+   "ask": "",
+   "show": "",
+   "play": "知識問答",
+   "type": "choice",
+   "how": "怎麼答：所有人一起回答",
+   "qfs": "76px",
+   "題目檔": "第02題_版型A_無_無_題目.jpg",
+   "公布檔": "第02題_版型A_無_無_公布.jpg",
+   "步驟數": 2,
+   "問題": []
+  },
+  {
+   "idx": 3,
+   "id": "demo-e03-work",
+   "tpl": "E",
+   "mode": "搶答",
+   "level": "簡單",
+   "domain": "影視動漫",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第3／15題",
+   "ask": "猜作品",
+   "show": "pan",
+   "play": "猜作品",
+   "type": "open",
+   "how": "怎麼答：搶答",
+   "qfs": "58px",
+   "題目檔": "第03題_版型E_猜作品_滑動_題目.jpg",
+   "公布檔": "第03題_版型E_猜作品_滑動_公布.jpg",
+   "步驟數": 1,
+   "問題": []
+  },
+  {
+   "idx": 4,
+   "id": "demo-q04",
+   "tpl": "B",
+   "mode": "選擇題",
+   "level": "簡單",
+   "domain": "品牌",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第4／15題",
+   "ask": "",
+   "show": "",
+   "play": "猜LOGO",
+   "type": "choice",
+   "how": "怎麼答：所有人一起回答",
+   "qfs": "58px",
+   "題目檔": "第04題_版型B_無_無_題目.jpg",
+   "公布檔": "第04題_版型B_無_無_公布.jpg",
+   "步驟數": 2,
+   "問題": []
+  },
+  {
+   "idx": 5,
+   "id": "demo-e05-person1",
+   "tpl": "E",
+   "mode": "搶答",
+   "level": "中等",
+   "domain": "影視動漫",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第5／15題",
+   "ask": "猜人物",
+   "show": "tiles",
+   "play": "猜人物",
+   "type": "open",
+   "how": "怎麼答：搶答",
+   "qfs": "58px",
+   "題目檔": "第05題_版型E_猜人物_遮罩_題目.jpg",
+   "公布檔": "第05題_版型E_猜人物_遮罩_公布.jpg",
+   "步驟數": 3,
+   "問題": []
+  },
+  {
+   "idx": 6,
+   "id": "demo-q06",
+   "tpl": "C",
+   "mode": "選擇題",
+   "level": "中等",
+   "domain": "品牌",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第6／15題",
+   "ask": "",
+   "show": "",
+   "play": "真假LOGO",
+   "type": "choice",
+   "how": "怎麼答：所有人一起回答",
+   "qfs": "58px",
+   "題目檔": "第06題_版型C_無_無_題目.jpg",
+   "公布檔": "第06題_版型C_無_無_公布.jpg",
+   "步驟數": 2,
+   "問題": []
+  },
+  {
+   "idx": 7,
+   "id": "demo-e07-quote",
+   "tpl": "F",
+   "mode": "填空題",
+   "level": "中等",
+   "domain": "影視動漫",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第7／15題",
+   "ask": "猜台詞",
+   "show": "mask",
+   "play": "猜台詞",
+   "type": "fill",
+   "how": "怎麼答：搶答",
+   "qfs": "",
+   "題目檔": "第07題_版型F_猜台詞_遮罩_題目.jpg",
+   "公布檔": "第07題_版型F_猜台詞_遮罩_公布.jpg",
+   "步驟數": 2,
+   "問題": []
+  },
+  {
+   "idx": 8,
+   "id": "demo-e08-move",
+   "tpl": "E",
+   "mode": "搶答",
+   "level": "中等",
+   "domain": "影視動漫",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第8／15題",
+   "ask": "猜招式",
+   "show": "mosaic",
+   "play": "猜招式",
+   "type": "open",
+   "how": "怎麼答：搶答",
+   "qfs": "58px",
+   "題目檔": "第08題_版型E_猜招式_馬賽克_題目.jpg",
+   "公布檔": "第08題_版型E_猜招式_馬賽克_公布.jpg",
+   "步驟數": 3,
+   "問題": []
+  },
+  {
+   "idx": 9,
+   "id": "demo-q09",
+   "tpl": "D",
+   "mode": "搶答",
+   "level": "簡單",
+   "domain": "生活",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第9／15題",
+   "ask": "",
+   "show": "",
+   "play": "知識問答",
+   "type": "open",
+   "how": "怎麼答：搶答",
+   "qfs": "76px",
+   "題目檔": "第09題_版型D_無_無_題目.jpg",
+   "公布檔": "第09題_版型D_無_無_公布.jpg",
+   "步驟數": 1,
+   "問題": []
+  },
+  {
+   "idx": 10,
+   "id": "demo-e10-brand",
+   "tpl": "E",
+   "mode": "搶答",
+   "level": "簡單",
+   "domain": "品牌",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第10／15題",
+   "ask": "猜品牌",
+   "show": "rotate",
+   "play": "猜品牌",
+   "type": "open",
+   "how": "怎麼答：搶答",
+   "qfs": "58px",
+   "題目檔": "第10題_版型E_猜品牌_轉向_題目.jpg",
+   "公布檔": "第10題_版型E_猜品牌_轉向_公布.jpg",
+   "步驟數": 3,
+   "問題": []
+  },
+  {
+   "idx": 11,
+   "id": "demo-e11-item",
+   "tpl": "E",
+   "mode": "搶答",
+   "level": "中等",
+   "domain": "影視動漫",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第11／15題",
+   "ask": "猜物品",
+   "show": "zoom",
+   "play": "猜物品",
+   "type": "open",
+   "how": "怎麼答：搶答",
+   "qfs": "58px",
+   "題目檔": "第11題_版型E_猜物品_放大拉遠_題目.jpg",
+   "公布檔": "第11題_版型E_猜物品_放大拉遠_公布.jpg",
+   "步驟數": 3,
+   "問題": []
+  },
+  {
+   "idx": 12,
+   "id": "demo-e12-place",
+   "tpl": "E",
+   "mode": "搶答",
+   "level": "中等",
+   "domain": "影視動漫",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第12／15題",
+   "ask": "猜地點",
+   "show": "mosaic",
+   "play": "猜地點",
+   "type": "open",
+   "how": "怎麼答：搶答",
+   "qfs": "58px",
+   "題目檔": "第12題_版型E_猜地點_馬賽克_題目.jpg",
+   "公布檔": "第12題_版型E_猜地點_馬賽克_公布.jpg",
+   "步驟數": 3,
+   "問題": []
+  },
+  {
+   "idx": 13,
+   "id": "demo-q13",
+   "tpl": "H",
+   "mode": "看片猜作品",
+   "level": "中等",
+   "domain": "影視動漫",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第13／15題",
+   "ask": "",
+   "show": "",
+   "play": "看片猜作品",
+   "type": "open",
+   "how": "怎麼答：看片段，搶答作品名稱",
+   "qfs": "",
+   "題目檔": "第13題_版型H_無_無_題目.jpg",
+   "公布檔": "第13題_版型H_無_無_公布.jpg",
+   "步驟數": 2,
+   "問題": []
+  },
+  {
+   "idx": 14,
+   "id": "demo-q14",
+   "tpl": "J",
+   "mode": "歌詞填空",
+   "level": "簡單",
+   "domain": "音樂",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第14／15題",
+   "ask": "",
+   "show": "",
+   "play": "歌詞填空",
+   "type": "open",
+   "how": "怎麼答：搶答，說出空格裡的歌詞",
+   "qfs": "58px",
+   "題目檔": "第14題_版型J_無_無_題目.jpg",
+   "公布檔": "第14題_版型J_無_無_公布.jpg",
+   "步驟數": 2,
+   "問題": []
+  },
+  {
+   "idx": 15,
+   "id": "demo-q15",
+   "tpl": "K",
+   "mode": "搶答",
+   "level": "簡單",
+   "domain": "影視動漫",
+   "free": "不計分",
+   "pill": "示範關",
+   "no": "第15／15題",
+   "ask": "",
+   "show": "",
+   "play": "錯棚現場",
+   "type": "open",
+   "how": "怎麼答：搶答",
+   "qfs": "",
+   "題目檔": "第15題_版型K_無_無_題目.jpg",
+   "公布檔": "第15題_版型K_無_無_公布.jpg",
+   "步驟數": 2,
+   "問題": []
+  }
+ ],
+ "gaps": [
+  {
+   "前綴": "示範關",
+   "標題": "接下來 1 題",
+   "作答": "聽歌搶答",
+   "說明": "聽音樂，搶答是哪部作品的主題曲",
+   "範圍": "第 1 題／共 15 題",
+   "檔名": "過場卡_第01題前.jpg"
+  },
+  {
+   "前綴": "示範關",
+   "標題": "接下來 1 題",
+   "作答": "選擇題",
+   "說明": "所有人一起回答",
+   "範圍": "第 2 題／共 15 題",
+   "檔名": "過場卡_第02題前.jpg"
+  },
+  {
+   "前綴": "示範關",
+   "標題": "接下來 1 題",
+   "作答": "搶答",
+   "說明": "",
+   "範圍": "第 3 題／共 15 題",
+   "檔名": "過場卡_第03題前.jpg"
+  },
+  {
+   "前綴": "示範關",
+   "標題": "接下來 1 題",
+   "作答": "選擇題",
+   "說明": "所有人一起回答",
+   "範圍": "第 4 題／共 15 題",
+   "檔名": "過場卡_第04題前.jpg"
+  },
+  {
+   "前綴": "示範關",
+   "標題": "接下來 1 題",
+   "作答": "搶答",
+   "說明": "",
+   "範圍": "第 5 題／共 15 題",
+   "檔名": "過場卡_第05題前.jpg"
+  },
+  {
+   "前綴": "示範關",
+   "標題": "接下來 1 題",
+   "作答": "選擇題",
+   "說明": "所有人一起回答",
+   "範圍": "第 6 題／共 15 題",
+   "檔名": "過場卡_第06題前.jpg"
+  },
+  {
+   "前綴": "示範關",
+   "標題": "接下來 1 題",
+   "作答": "填空題",
+   "說明": "搶答",
+   "範圍": "第 7 題／共 15 題",
+   "檔名": "過場卡_第07題前.jpg"
+  },
+  {
+   "前綴": "示範關",
+   "標題": "接下來 5 題",
+   "作答": "搶答",
+   "說明": "",
+   "範圍": "第 8～12 題／共 15 題",
+   "檔名": "過場卡_第08題前.jpg"
+  },
+  {
+   "前綴": "示範關",
+   "標題": "接下來 1 題",
+   "作答": "看片猜作品",
+   "說明": "看片段，搶答作品名稱",
+   "範圍": "第 13 題／共 15 題",
+   "檔名": "過場卡_第13題前.jpg"
+  },
+  {
+   "前綴": "示範關",
+   "標題": "接下來 1 題",
+   "作答": "歌詞填空",
+   "說明": "搶答，說出空格裡的歌詞",
+   "範圍": "第 14 題／共 15 題",
+   "檔名": "過場卡_第14題前.jpg"
+  },
+  {
+   "前綴": "示範關",
+   "標題": "接下來 1 題",
+   "作答": "搶答",
+   "說明": "",
+   "範圍": "第 15 題／共 15 題",
+   "檔名": "過場卡_第15題前.jpg"
+  }
+ ],
+ "intro": {
+  "名稱": "示範關",
+  "kicker": "開始之前｜🎵 音樂",
+  "規則": [
+   "共 15 題",
+   "不計分",
+   "倒數 15／20／25 秒"
+  ],
+  "作答": "作答方式：所有人一起回答＋搶答選擇題所有人一起回答；問答題搶答"
+ },
+ "miss": {
+  "提問方式": [],
+  "展示動畫": [],
+  "版型": []
+ },
+ "modeSw": 10,
+ "bgm": [
+  {
+   "tag": "Q1 題目",
+   "t": 1796796778219,
+   "state": null
+  },
+  {
+   "tag": "Q1 公布",
+   "t": 1796796782922,
+   "state": null
+  },
+  {
+   "tag": "Q2 題目",
+   "t": 1796796787753,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 2.77,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q2 公布",
+   "t": 1796796792501,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 0.69,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q3 題目",
+   "t": 1796796797324,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 2.77,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q3 公布",
+   "t": 1796796800701,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 6.15,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q4 題目",
+   "t": 1796796805524,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 2.81,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q4 公布",
+   "t": 1796796810293,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 0.75,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q5 題目",
+   "t": 1796796815122,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 2.81,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q5 公布",
+   "t": 1796796821192,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 2.05,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q6 題目",
+   "t": 1796796826019,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 2.8,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q6 公布",
+   "t": 1796796830785,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 0.74,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q7 題目",
+   "t": 1796796835593,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 2.73,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q7 公布",
+   "t": 1796796840353,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 0.66,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q8 題目",
+   "t": 1796796845170,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 2.73,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q8 公布",
+   "t": 1796796851272,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 2.01,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q9 題目",
+   "t": 1796796854234,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 4.97,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q9 公布",
+   "t": 1796796857588,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 1.5,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q10 題目",
+   "t": 1796796860551,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 4.46,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q10 公布",
+   "t": 1796796866605,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 3.69,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q11 題目",
+   "t": 1796796869570,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 6.65,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q11 公布",
+   "t": 1796796875641,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 5.9,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q12 題目",
+   "t": 1796796878645,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 2.07,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q12 公布",
+   "t": 1796796884756,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 1.36,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q13 題目",
+   "t": 1796796889585,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": true,
+    "level": "mute",
+    "volume": 1,
+    "currentTime": 0,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q13 公布",
+   "t": 1796796894303,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": true,
+    "level": "mute",
+    "volume": 1,
+    "currentTime": 0,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q14 題目",
+   "t": 1796796899132,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 2.77,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q14 公布",
+   "t": 1796796903852,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": true,
+    "level": "low",
+    "volume": 0,
+    "currentTime": 3.14,
+    "ducked": true
+   }
+  },
+  {
+   "tag": "Q15 題目",
+   "t": 1796796908700,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 2.78,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "Q15 公布",
+   "t": 1796796913417,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "low",
+    "volume": 0.17,
+    "currentTime": 0.67,
+    "ducked": false
+   }
+  },
+  {
+   "tag": "小結",
+   "t": 1796796915631,
+   "state": {
+    "src": "g-twinkle.mp3",
+    "loop": true,
+    "paused": false,
+    "level": "play",
+    "volume": 0.7,
+    "currentTime": 2.88,
+    "ducked": false
+   }
+  }
+ ],
+ "problems": [],
+ "errors": [],
+ "shots": [
+  "關卡片頭.jpg",
+  "過場卡_第01題前.jpg",
+  "第01題_版型G_無_無_題目.jpg",
+  "第01題_版型G_無_無_題目2.jpg",
+  "第01題_版型G_無_無_公布.jpg",
+  "過場卡_第02題前.jpg",
+  "第02題_版型A_無_無_題目.jpg",
+  "第02題_版型A_無_無_題目2.jpg",
+  "第02題_版型A_無_無_公布.jpg",
+  "過場卡_第03題前.jpg",
+  "第03題_版型E_猜作品_滑動_題目.jpg",
+  "第03題_版型E_猜作品_滑動_公布.jpg",
+  "過場卡_第04題前.jpg",
+  "第04題_版型B_無_無_題目.jpg",
+  "第04題_版型B_無_無_題目2.jpg",
+  "第04題_版型B_無_無_公布.jpg",
+  "過場卡_第05題前.jpg",
+  "第05題_版型E_猜人物_遮罩_題目.jpg",
+  "第05題_版型E_猜人物_遮罩_題目2.jpg",
+  "第05題_版型E_猜人物_遮罩_題目3.jpg",
+  "第05題_版型E_猜人物_遮罩_公布.jpg",
+  "過場卡_第06題前.jpg",
+  "第06題_版型C_無_無_題目.jpg",
+  "第06題_版型C_無_無_題目2.jpg",
+  "第06題_版型C_無_無_公布.jpg",
+  "過場卡_第07題前.jpg",
+  "第07題_版型F_猜台詞_遮罩_題目.jpg",
+  "第07題_版型F_猜台詞_遮罩_題目2.jpg",
+  "第07題_版型F_猜台詞_遮罩_公布.jpg",
+  "過場卡_第08題前.jpg",
+  "第08題_版型E_猜招式_馬賽克_題目.jpg",
+  "第08題_版型E_猜招式_馬賽克_題目2.jpg",
+  "第08題_版型E_猜招式_馬賽克_題目3.jpg",
+  "第08題_版型E_猜招式_馬賽克_公布.jpg",
+  "第09題_版型D_無_無_題目.jpg",
+  "第09題_版型D_無_無_公布.jpg",
+  "第10題_版型E_猜品牌_轉向_題目.jpg",
+  "第10題_版型E_猜品牌_轉向_題目2.jpg",
+  "第10題_版型E_猜品牌_轉向_題目3.jpg",
+  "第10題_版型E_猜品牌_轉向_公布.jpg",
+  "第11題_版型E_猜物品_放大拉遠_題目.jpg",
+  "第11題_版型E_猜物品_放大拉遠_題目2.jpg",
+  "第11題_版型E_猜物品_放大拉遠_題目3.jpg",
+  "第11題_版型E_猜物品_放大拉遠_公布.jpg",
+  "第12題_版型E_猜地點_馬賽克_題目.jpg",
+  "第12題_版型E_猜地點_馬賽克_題目2.jpg",
+  "第12題_版型E_猜地點_馬賽克_題目3.jpg",
+  "第12題_版型E_猜地點_馬賽克_公布.jpg",
+  "過場卡_第13題前.jpg",
+  "第13題_版型H_無_無_題目.jpg",
+  "第13題_版型H_無_無_題目2.jpg",
+  "第13題_版型H_無_無_公布.jpg",
+  "過場卡_第14題前.jpg",
+  "第14題_版型J_無_無_題目.jpg",
+  "第14題_版型J_無_無_題目2.jpg",
+  "第14題_版型J_無_無_公布.jpg",
+  "過場卡_第15題前.jpg",
+  "第15題_版型K_無_無_題目.jpg",
+  "第15題_版型K_無_無_題目2.jpg",
+  "第15題_版型K_無_無_公布.jpg",
+  "小結.jpg",
+  "結算.jpg"
+ ]
+}
