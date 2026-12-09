@@ -42,7 +42,7 @@
     },
     {
       "id": "server-update",
-      "text": "週末活動前：重新下載最新版連線程式（GitHub Releases 的 server 版本），新版才會把題目評價寫進 CHILL-quiz/回饋紀錄.csv；活動後把回饋紀錄交給命題員調整題目、更新老大偏好",
+      "text": "週末活動前：重新下載最新版連線程式（GitHub Releases 的 server 版本），新版才會把題目評價寫進 CHILL-quiz/回饋紀錄.csv；活動後把回饋紀錄交給命題員調整題目、更新 docs/角色/流程/出題偏好.md",
       "date": "2026-12-02"
     },
     {
