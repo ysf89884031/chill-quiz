@@ -1,5 +1,9 @@
 # 修改紀錄
 
+## 2026-12-09 甩鍋總監：分工 v1 導入第 1 批
+- 新增 docs/角色/（00 索引～18 審查規定、各角色說明書）、docs/角色/流程/（舊 docs/規則/ 等搬入）、docs/交接/、tools/用量/、tests/、.claude/settings.json（自動提醒）、新 5 份幫手設定。
+- CLAUDE.md 改成入口＋專案規則；待辦改派 T-08、W-4、W-7、W-8，寫入 12 項未結案問題。舊規則檔保留，第 2 批再刪。
+
 ## 2026-12-04 build.py：新增 freeRounds 檢查
 - check_rounds 多檢查各類型關卡（freeRounds）：題號存在且啟用、每關 10～15 題、同一 family 內素材不重複（K 歌之王以題目為單位，其他以 element／group／題號）；不合格會擋住 build。
 
