@@ -1,0 +1,16 @@
+題號,圖片檔,品牌,現在展示,建議展示,原因,判斷
+brand-002,assets/img/brand/pepsi-logo.webp,百事可樂 Pepsi,"馬賽克, 遮罩, 轉向",馬賽克,無文字的純色塊圖形，紅白藍辨識度極高；馬賽克由模糊到清楚就夠，遮罩與轉向多餘且轉向一眼就認得,要改
+brand-004,assets/img/brand/asus-logo.webp,華碩 ASUS,轉向,馬賽克,整個標誌就是品牌文字；只轉向文字仍可讀、一眼看穿，須先模糊文字,要改
+brand-005,assets/img/brand/giant-logo.webp,捷安特 GIANT,"馬賽克, 遮罩, 轉向",轉向,無文字的單色藍圓加白色波紋，形狀簡單、線索本來就少，再遮就只剩藍色塊；只轉向不遮擋較公平,待老大看
+brand-006,assets/img/brand/tsmc-logo.webp,台灣積體電路製造 TSMC,"遮罩, 轉向",遮罩,大紅字「tsmc」就是答案，轉向仍可讀；晶圓格紋圖案複雜，用遮罩蓋住文字區逐步掀開（可設 tiles 範圍框），拿掉轉向,要改
+brand-008,assets/img/brand/mizuno-logo.webp,美津濃 Mizuno,"馬賽克, 轉向",轉向,無文字的單一黑色細長弧形，線條細，馬賽克一糊就只剩灰條、沒有線索；形狀簡單且不易認，轉向即可,待老大看
+brand-010,assets/img/brand/swarovski-logo.webp,施華洛世奇 Swarovski,"馬賽克, 轉向",馬賽克、轉向,無文字的天鵝剪影加八角框，黑白對比強、馬賽克中階段即可辨認；轉向後天鵝仍可認但有變化，現況合適,維持
+brand-012,assets/img/brand/zwilling-logo.webp,雙人牌 ZWILLING,"馬賽克, 遮罩, 轉向",馬賽克,無文字的紅底白色雙人圖形，大色塊粗線條在馬賽克下依然可辨，漸進清楚最有趣；遮罩與轉向多餘,要改
+brand-013,assets/img/brand/porsche-logo.webp,保時捷 Porsche,（未寫 shows，預設馬賽克、轉向）,遮罩,盾牌頂端有大字 PORSCHE、中間盾有 STUTTGART，文字會直接洩題；細節多，用遮罩先蓋文字區再掀開躍馬與條紋（可設 tiles 範圍框）,要改
+brand-014,assets/img/brand/ferrari-logo.webp,法拉利 Ferrari,（未寫 shows，預設馬賽克、轉向）,馬賽克,無文字，黃底黑躍馬加義大利三色，色塊與輪廓辨識度極高；馬賽克由模糊到清楚即可，轉向會一眼看穿,要改
+brand-015,assets/img/brand/lamborghini-logo.webp,藍寶堅尼 Lamborghini,"馬賽克, 遮罩, 轉向",遮罩,盾牌上方是大字 LAMBORGHINI，馬賽克初期文字仍隱約可讀、轉向也看得出字；用遮罩先蓋文字（可設 tiles 範圍框），再露出金牛,要改
+brand-016,assets/img/brand/mazda-logo.webp,馬自達 Mazda,"馬賽克, 遮罩, 轉向",馬賽克,無文字的銀色立體金屬 M 形展翼橢圓，輪廓辨識度高；馬賽克逐步清楚即可，轉向仍一眼認得、遮罩多餘,要改
+brand-017,assets/img/brand/gucci-logo.webp,古馳 GUCCI,"馬賽克, 遮罩, 轉向",馬賽克,雙 G 圓環單色圖形，簡單且辨識度高，線索少不宜多重遮擋；馬賽克即可，轉向無遮蔽效果,要改
+brand-018,assets/img/brand/lv-logo.webp,路易威登 Louis Vuitton,"馬賽克, 遮罩, 轉向",馬賽克,只有 LV 兩個大字母的單色圖形（算文字類）；先模糊再清楚即可，轉向仍可讀、遮罩對簡單字母會蓋太多,要改
+brand-019,assets/img/brand/chanel-logo.webp,香奈兒 CHANEL,"馬賽克, 遮罩, 轉向",馬賽克,黑白 CC 交疊加圓框，圖形簡單且辨識度高；馬賽克即可，轉向無遮蔽效果、遮罩會蓋太多,要改
+brand-020,assets/img/brand/hermes-logo.webp,愛馬仕 Hermès,"馬賽克, 遮罩, 轉向",馬賽克、遮罩,無文字但為馬車、馬、人與圈環的複雜線稿單橙色；局部（馬、馬車）就能認，遮罩逐步掀開有線索感，馬賽克作輔助；轉向對複雜圖意義不大,要改

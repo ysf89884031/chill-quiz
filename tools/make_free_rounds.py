@@ -2,7 +2,7 @@
 用法：python3 -I tools/make_free_rounds.py <bank.json> bank/rounds.json
 bank.json 的匯出方式同 tools/make_rounds.py（node tools/dump_bank.js）。
 規則（2026-12-04 老大定案）：
-- 獨立關卡與題組完全分開；每關 10～15 題（多出來的題目平均分給各關）。
+- 獨立關卡與題組完全分開；每關固定 10 題（2026-12-09 老大定案，原本 10～15 題）。一個系列的題數不是 10 的倍數時，多出來的題目不編入獨立關卡（仍在題庫裡，之後補題可湊成新關）。
 - 同一個系列（family，例如「猜歌名」）的所有關卡，每個素材（題目、同一張圖、同一首歌的片段）只出現一次；不同系列之間可以重複。
 - K 歌之王：去重單位是「片段」（題目）；同一關內盡量不放同一首歌的兩個片段；周杰倫專場（猜歌名、歌詞填空、空耳，不含猜歌手）用到的片段，其他 K 歌系列也可以再用。
 - 畫面：「各類型關卡」按類型（topic）列出，按下後隨機玩一個還沒玩過的關卡（浮誇舞台師負責）。
@@ -14,7 +14,7 @@ d = {k: [q for q in v if q.get('type') != 'truefalse'] for k, v in d.items()}
 RJ = sys.argv[2]
 data = json.load(open(RJ, encoding='utf-8'))
 random.seed(20261204)
-MIN, MAX = 10, 15
+MIN, MAX = 10, 10
 lv = lambda q: q.get('level', 1)
 kind = lambda q: 'choice' if q['type'] == 'choice' else 'open'
 el = lambda q: q.get('element') or q.get('group') or q['id']
@@ -59,8 +59,8 @@ def split(qs):
     n = len(qs)
     r = n // MIN
     if not r: return []
-    if n > r * MAX:                       # 只會發生在 r = 1（16～19 題）：取 15 題
-        qs = sorted(qs, key=lambda q: random.random())[:MAX]; n = MAX
+    if n > r * MAX:                       # 固定 10 題：多出來的題目不編入獨立關卡
+        qs = sorted(qs, key=lambda q: random.random())[:r * MAX]; n = r * MAX
     caps = [n // r + (1 if i < n % r else 0) for i in range(r)]
     rounds = [[] for _ in range(r)]
     for q in sorted(qs, key=lambda q: (lv(q), random.random())):
@@ -123,7 +123,7 @@ for typ, tn in (('choice', '選擇題'), ('open', '問答')):
     family(f'anime{typ}', f'動漫{tn}', typ, '動漫', [q for q in p if q['id'] not in taken], '熱門動漫作品：角色、台詞、劇情、招式', scoring=LVS)
     family(f'film{typ}', f'影視作品{tn}', typ, '影視', [q for q in film if kind(q) == typ], '周星馳、哈利波特、甄嬛傳、漫威')
 
-# ── 自查：題號存在、同系列不重複、每關 10～15 題
+# ── 自查：題號存在、同系列不重複、每關固定 10 題
 fam = {}
 for r in FREE:
     assert MIN <= len(r['ids']) <= MAX, (r['key'], len(r['ids']))
@@ -133,7 +133,7 @@ for r in FREE:
         assert (r['family'], e) not in fam, (r['family'], e)
         fam[(r['family'], e)] = r['key']
 data['freeRounds'] = FREE
-data['說明'] = data['說明'].split(' freeRounds：')[0] + ' freeRounds：各類型關卡用的獨立關卡（與題組分開，每關 10～15 題，同一系列內素材不重複，由 tools/make_free_rounds.py 產生）。'
+data['說明'] = data['說明'].split(' freeRounds：')[0] + ' freeRounds：各類型關卡用的獨立關卡（與題組分開，每關固定 10 題，同一系列內素材不重複，由 tools/make_free_rounds.py 產生）。'
 json.dump(data, open(RJ, 'w'), ensure_ascii=False, indent=1)
 cnt = {}
 for r in FREE:
