@@ -1,1 +1,3 @@
 .claude/用量/
+__pycache__/
+*.pyc
