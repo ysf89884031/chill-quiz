@@ -16,13 +16,19 @@
   const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
 
   /* ---------- 提示泡泡：同時只有一個（多則合併在同一顆裡、最多 3 則），固定在畫面下方中央，自動消失；切換檢視時清掉 ---------- */
-  let tMsgs = [], tEl = null, tT1 = 0, tT2 = 0;
-  ED.toastClear = () => { clearTimeout(tT1); clearTimeout(tT2); tMsgs = []; if (tEl) { tEl.remove(); tEl = null; } };
+  let tMsgs = [], tEl = null, tT1 = 0, tT2 = 0, tAt = 0, tPos = 0;
+  // 有「⚠ 檢查提示」（#vpills，固定在畫面下方中央）時，泡泡往上移一個高度，兩者不重疊
+  const place = () => { if (!tEl) return; const v = document.getElementById('vpills'), h = v ? v.offsetHeight : 0; tEl.style.bottom = (h ? 18 + h + 12 : 28) + 'px'; };
+  ED.toastClear = () => { clearTimeout(tT1); clearTimeout(tT2); clearInterval(tPos); tMsgs = []; if (tEl) { tEl.remove(); tEl = null; } };
   ED.toast = (msg) => {
     msg = String(msg == null ? '' : msg); if (!msg) return;
+    const now = Date.now();
+    if (now - tAt > 1500) tMsgs = []; // 舊提示已顯示超過 1.5 秒：直接換成新的；1.5 秒內連續觸發才合併
+    tAt = now;
     tMsgs = tMsgs.filter((x) => x !== msg).concat(msg).slice(-3);
     if (!tEl) { tEl = document.createElement('div'); tEl.className = 'ed-toast'; tEl.setAttribute('role', 'status'); document.body.appendChild(tEl); }
     tEl.classList.remove('out'); tEl.innerHTML = tMsgs.map((x) => `<div>${esc(x)}</div>`).join('');
+    place(); clearInterval(tPos); tPos = setInterval(place, 250);
     clearTimeout(tT1); clearTimeout(tT2);
     tT1 = setTimeout(() => { if (tEl) tEl.classList.add('out'); }, 3600);
     tT2 = setTimeout(() => { ED.toastClear(); }, 4200);
@@ -73,7 +79,8 @@
     Object.keys(R.d.l).forEach((key) => {
       const v = R.d.l[key], uk = 'u:' + key, lk = 'l:' + key;
       // 解鎖行：這關這次有解鎖過（或目前是解鎖中）而且還沒送出；一定排在同一關的 lock 行前面
-      if ((R.d.u[key] || v === null) && !(uk in R.sent)) out.push({ k: uk, v: true, line: JSON.stringify({ unlock: { round: key } }) });
+      const remote = lk in R.sent ? !!R.sent[lk] : !!fileL(key); // 檔案或先前送出過 lock，才需要 unlock；只存在草稿的新綁定不用
+      if ((R.d.u[key] || v === null) && !(uk in R.sent) && remote) out.push({ k: uk, v: true, line: JSON.stringify({ unlock: { round: key } }) });
       if (v === null) return;
       const base = lk in R.sent ? R.sent[lk] : uk in R.sent ? null : fileL(key); // 解鎖已送出：檔案那邊視為已解鎖
       if (J(v) !== J(base)) out.push({ k: lk, v, line: JSON.stringify({ lock: { round: key, ids: v } }) });

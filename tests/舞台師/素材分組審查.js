@@ -355,6 +355,37 @@ const toastOk = async (p, label) => {
   ok('切換檢視：舊提示清掉', (await p.$$eval('.ed-toast', (x) => x.length)) === 0);
   await p.click('#lv-mode [data-lmode=mat]'); await sleep(600);
 
+  /* ---------- 5d. 泡泡與「⚠ 檢查提示」不重疊、舊提示換新、只在草稿的綁定不輸出 unlock ---------- */
+  console.log('\n== 5d. 泡泡與檢查提示、草稿綁定解鎖 ==');
+  await p.evaluate(() => { ED.toast('舊提示甲'); });
+  await sleep(1700);
+  await p.evaluate(() => { ED.toast('新提示乙'); });
+  ok('舊提示顯示超過 1.5 秒：直接換成新的（不併排舊的）', /新提示乙/.test(await p.textContent('.ed-toast')) && !/舊提示甲/.test(await p.textContent('.ed-toast')));
+  await p.evaluate(() => { ED.toast('新提示丙'); });
+  ok('1.5 秒內連續觸發才合併', /新提示乙/.test(await p.textContent('.ed-toast')) && /新提示丙/.test(await p.textContent('.ed-toast')) && (await p.$$eval('.ed-toast', (x) => x.length)) === 1);
+  await p.evaluate(() => ED.toastClear());
+  // 只存在草稿、從沒送出過 lock 的新綁定：解鎖不輸出 unlock
+  const nb = await p.evaluate((id) => { const r = ED.mr.bind('test-r09', [id]); ED.mr.unlock('test-r09'); return { ok: r.ok, lines: ED.mr.pendingLines() }; }, ids10[0]);
+  ok('只在草稿的新綁定關卡解鎖：不輸出 unlock（檔案裡沒有這一關），也沒有多餘的 lock', nb.ok && nb.lines.length === 0, nb);
+  const nb2 = await p.evaluate(() => { const r = ED.mr.bind('test-r09', ['brand-004-brand']); return ED.mr.pendingLines(); });
+  ok('重新綁定後只輸出 lock 一行', nb2.length === 1 && /^\{"lock":\{"round":"test-r09"/.test(nb2[0]), nb2);
+  await p.click('#copy'); await sleep(300); if (!(await p.$eval('#m-copy', (b) => b.hidden))) { await p.click('#m-copy'); await sleep(900); } await p.click('#close');
+  // 素材編輯分頁：出現「⚠ 檢查提示」時，泡泡往上移，兩者矩形不重疊
+  await p.click('#mtabs [data-view=edit]'); await sleep(900);
+  await p.evaluate(() => { const it = ED.items.find((x) => x.src === 'bank' && !x.done); ED.open(it.uid); ED.problems = () => ['這張圖沒開「放大拉遠」特效，這一題會直接露出答案', '第 1 段勾了歌詞填空，還沒設暫停點', '一首歌只對應 1 個題目']; ED.checkNow(); });
+  await sleep(400);
+  await p.evaluate(() => ED.toast('還沒確認，不能加入關卡'));
+  await sleep(500);
+  const ov = await p.evaluate(() => {
+    const rc = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+    const t = rc(document.querySelector('.ed-toast')), ps = [...document.querySelectorAll('#vpills .vpill')].map(rc);
+    return { pills: ps.length, hit: ps.some((q) => t.l < q.r && q.l < t.r && t.t < q.b && q.t < t.b), toast: t };
+  });
+  ok('素材編輯分頁：「⚠ 檢查提示」出現時，泡泡和它們不重疊', ov.pills === 3 && !ov.hit, ov);
+  await shot('14_檢查提示與泡泡同時出現_不重疊');
+  await p.evaluate(() => { ED.problems = undefined; location.reload(); }); await p.waitForFunction(() => window.ED && ED.mr && ED.items && ED.items.length > 100 && ED.rounds.length, null, { timeout: 40000 }); await sleep(800);
+  await live();
+
   /* ---------- 6. 清除所有修改、檔案讀法 ---------- */
   console.log('\n== 6. 清除、bank/review.json 的讀法 ==');
   await p.click('#copy'); await sleep(300); if (!(await p.$eval('#m-copy', (b) => b.hidden))) { await p.click('#m-copy'); await sleep(900); } await p.click('#close');
