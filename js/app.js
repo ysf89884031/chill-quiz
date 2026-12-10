@@ -1004,7 +1004,7 @@
               <b id="tr-num"></b>
             </div>
           </header>
-          ${r && r.spec2 && mi && mi.how ? `<p class="q-howline">怎麼答：${esc(mi.how)}</p>` : ''}
+          ${r && r.spec2 && mi && mi.how && !['open', 'choice'].includes(mi.key) ? `<p class="q-howline">怎麼答：${esc(mi.how)}</p>` : ''}
           <div class="q-body type-${q.type}" id="qbody"></div>
           <div class="tipbox" id="tipbox" hidden></div>
           <button type="button" class="tip-btn" id="tip-btn" data-act="tip" hidden>💡 提示</button>
