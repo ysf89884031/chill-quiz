@@ -2,6 +2,7 @@
    - 素材組：圖片（含 LOGO、人物圖）／聲音（歌曲題）／影片／純文字；同一題有多種素材時歸入第一個素材（沿用 editor-labels.js 的「類型」），不新增題庫欄位
    - 連續試播整組：同組題目依序自動播（index.html?preview=<題號>，單題預覽；app.js 沒動），可暫停、上一題、下一題、跳題；角落標「題號・版型」
    - 已確認：bank/review.json 的 approved；關卡綁定：locked。草稿暫存在瀏覽器（和編輯頁其他修改分開存，【編輯結果】輸出時一起附上）
+   - 解鎖後重新綁定：草稿記下「這關這次有解鎖過」（d.u），重新綁定時保留，輸出依序 unlock、lock 兩行；送出、放棄修改、清除時一併清掉
    - 【編輯結果】新增四種行：{"approve":{"id","group"}}、{"unapprove":{"id"}}、{"lock":{"round","ids"}}、{"unlock":{"round"}}（只輸出還沒送出的）
    - 這支檔案提供 ED.mr（資料、輸出、鎖定流程）與 ED.mr.mat（整關試播分頁的「素材」檢視）；整關試播分頁本身在 js/editor-live.js */
 (function () {
@@ -14,10 +15,23 @@
   const J = (v) => JSON.stringify(v == null ? null : v);
   const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
 
+  /* ---------- 提示泡泡：同時只有一個（多則合併在同一顆裡、最多 3 則），固定在畫面下方中央，自動消失；切換檢視時清掉 ---------- */
+  let tMsgs = [], tEl = null, tT1 = 0, tT2 = 0;
+  ED.toastClear = () => { clearTimeout(tT1); clearTimeout(tT2); tMsgs = []; if (tEl) { tEl.remove(); tEl = null; } };
+  ED.toast = (msg) => {
+    msg = String(msg == null ? '' : msg); if (!msg) return;
+    tMsgs = tMsgs.filter((x) => x !== msg).concat(msg).slice(-3);
+    if (!tEl) { tEl = document.createElement('div'); tEl.className = 'ed-toast'; tEl.setAttribute('role', 'status'); document.body.appendChild(tEl); }
+    tEl.classList.remove('out'); tEl.innerHTML = tMsgs.map((x) => `<div>${esc(x)}</div>`).join('');
+    clearTimeout(tT1); clearTimeout(tT2);
+    tT1 = setTimeout(() => { if (tEl) tEl.classList.add('out'); }, 3600);
+    tT2 = setTimeout(() => { ED.toastClear(); }, 4200);
+  };
+
   /* ---------- 資料：檔案（bank/review.json）＋草稿 ---------- */
   // d.a[題號]＝素材組名稱（已確認）或 null（取消確認）；d.l[關卡 key]＝題號陣列（綁定）或 null（解鎖）；
-  // d.w[關卡 key]＝解鎖後編輯中的題號清單；d.o[關卡 key]＝解鎖前的題號（放棄修改時還原）
-  const R = { file: { approved: {}, locked: {} }, d: { a: {}, l: {}, w: {}, o: {} }, sent: {}, note: {} };
+  // d.w[關卡 key]＝解鎖後編輯中的題號清單；d.o[關卡 key]＝解鎖前的題號（放棄修改時還原）；d.u[關卡 key]＝這關這次有解鎖過（要輸出 unlock 行）
+  const R = { file: { approved: {}, locked: {} }, d: { a: {}, l: {}, w: {}, o: {}, u: {} }, sent: {}, note: {} };
   const norm = (f) => ({ approved: f && typeof f.approved === 'object' && f.approved ? f.approved : {}, locked: f && typeof f.locked === 'object' && f.locked ? f.locked : {} });
   const fileA = (id) => (R.file.approved[id] ? R.file.approved[id].group || '' : null);
   const fileL = (k) => (R.file.locked[k] && Array.isArray(R.file.locked[k].ids) ? R.file.locked[k].ids : null);
@@ -30,10 +44,10 @@
     } catch (e) { f = lget(KF, null); } // 離線讀不到：用上次讀到的
     R.file = norm(f || lget(KF, null));
     const d = lget(KD, null) || {};
-    R.d = { a: d.a || {}, l: d.l || {}, w: d.w || {}, o: d.o || {} }; R.sent = lget(KS, {}) || {};
+    R.d = { a: d.a || {}, l: d.l || {}, w: d.w || {}, o: d.o || {}, u: d.u || {} }; R.sent = lget(KS, {}) || {};
     // 檔案已經跟上（內容一樣）的草稿與送出記錄就清掉；解鎖編輯到一半的保留
     Object.keys(R.d.a).forEach((id) => { if (J(R.d.a[id]) === J(fileA(id))) { delete R.d.a[id]; delete R.sent['a:' + id]; } });
-    Object.keys(R.d.l).forEach((k) => { if (J(R.d.l[k]) === J(fileL(k)) && !R.d.w[k]) { delete R.d.l[k]; delete R.sent['l:' + k]; delete R.d.o[k]; } });
+    Object.keys(R.d.l).forEach((k) => { if (J(R.d.l[k]) === J(fileL(k)) && !R.d.w[k]) { delete R.d.l[k]; delete R.sent['l:' + k]; delete R.d.o[k]; delete R.d.u[k]; delete R.sent['u:' + k]; } });
     saveD();
   }
 
@@ -44,6 +58,9 @@
   const workIds = (k) => R.d.w[k] || null;
   const shownIds = (k) => workIds(k) || lockIds(k) || null;
   const lockedKeys = () => [...new Set(Object.keys(R.file.locked).concat(Object.keys(R.d.l), Object.keys(R.d.w)))].filter((k) => isLocked(k) || workIds(k));
+  // 這題在哪個「已綁定、沒在解鎖編輯中」的關卡裡（取消確認要先解鎖該關卡）；沒有＝null
+  const lockedRoundOf = (id) => lockedKeys().find((k) => !workIds(k) && (lockIds(k) || []).includes(id)) || null;
+  const lockedWhy = (k) => `這題在已綁定的關卡 ${k} 內，要取消確認請先解鎖該關卡`;
   const approvedCount = () => unitsAll().filter((u) => isApproved(u.id)).length;
 
   /* ---------- 待送出的行 ---------- */
@@ -54,13 +71,25 @@
       if (J(v) !== J(base)) out.push({ k, v, line: JSON.stringify(v === null ? { unapprove: { id } } : { approve: { id, group: v } }) });
     });
     Object.keys(R.d.l).forEach((key) => {
-      const k = 'l:' + key, v = R.d.l[key], base = k in R.sent ? R.sent[k] : fileL(key);
-      if (J(v) !== J(base)) out.push({ k, v, line: JSON.stringify(v === null ? { unlock: { round: key } } : { lock: { round: key, ids: v } }) });
+      const v = R.d.l[key], uk = 'u:' + key, lk = 'l:' + key;
+      // 解鎖行：這關這次有解鎖過（或目前是解鎖中）而且還沒送出；一定排在同一關的 lock 行前面
+      if ((R.d.u[key] || v === null) && !(uk in R.sent)) out.push({ k: uk, v: true, line: JSON.stringify({ unlock: { round: key } }) });
+      if (v === null) return;
+      const base = lk in R.sent ? R.sent[lk] : uk in R.sent ? null : fileL(key); // 解鎖已送出：檔案那邊視為已解鎖
+      if (J(v) !== J(base)) out.push({ k: lk, v, line: JSON.stringify({ lock: { round: key, ids: v } }) });
     });
     return out;
   }
   const pendingLines = () => pendingEntries().map((e) => e.line);
-  const markSent = (entries) => { entries.forEach((e) => { R.sent[e.k] = e.v; }); saveD(); fire(); };
+  const markSent = (entries) => {
+    entries.forEach((e) => {
+      R.sent[e.k] = e.v;
+      const key = e.k.slice(2);
+      if (e.k[0] === 'u') delete R.sent['l:' + key]; // 解鎖送出後，之後的 lock 要和「已解鎖」比
+      if (e.k[0] === 'l') { delete R.sent['u:' + key]; delete R.d.u[key]; } // lock 送出：這一輪解鎖結束
+    });
+    saveD(); fire();
+  };
 
   /* ---------- 變更 ---------- */
   const fire = () => {
@@ -69,9 +98,11 @@
   };
   function setApproved(id, on, group) {
     const g = group || (unitOf(id) || {}).g || '';
+    if (!on && isApproved(id)) { const lk = lockedRoundOf(id); if (lk) { ED.toast(lockedWhy(lk)); fire(); return false; } } // 已綁定關卡內的題目不能取消確認
     if (on) { if (isApproved(id) && R.d.a[id] === undefined) return; R.d.a[id] = g; } else R.d.a[id] = null;
     if (J(R.d.a[id]) === J(fileA(id)) && !('a:' + id in R.sent)) delete R.d.a[id];
     saveD(); fire();
+    return true;
   }
   const unapproved = (ids) => ids.filter((id) => !isApproved(id));
   const blockMsg = (bad) => `有 ${bad.length} 題還沒確認，不能組成關卡：${bad.slice(0, 6).join('、')}${bad.length > 6 ? '…' : ''}。請先到「素材」檢視審完並按「✔ 已確認」。`;
@@ -83,20 +114,20 @@
     const bad = unapproved(ids);
     if (bad.length) return { ok: false, msg: blockMsg(bad) };
     if (isLocked(key) && !workIds(key)) return { ok: false, msg: `${key} 已經綁定了，請到「關卡」檢視按「解鎖（需老大核准）」才能改。` };
-    R.d.l[key] = ids.slice(); delete R.d.w[key]; delete R.d.o[key]; delete R.note[key];
-    if (J(R.d.l[key]) === J(fileL(key)) && !('l:' + key in R.sent)) delete R.d.l[key];
+    R.d.l[key] = ids.slice(); delete R.d.w[key]; delete R.d.o[key]; delete R.note[key]; // d.u（有解鎖過）保留，輸出 unlock＋lock
+    if (J(R.d.l[key]) === J(fileL(key)) && !('l:' + key in R.sent) && !('u:' + key in R.sent)) { delete R.d.l[key]; delete R.d.u[key]; }
     saveD(); fire();
     return { ok: true, msg: `已綁定 ${key}（${ids.length} 題）。` };
   }
   function unlock(key) {
     const ids = lockIds(key); if (!ids) return;
-    R.d.o[key] = ids.slice(); R.d.w[key] = ids.slice(); R.d.l[key] = null; delete R.note[key];
+    R.d.o[key] = ids.slice(); R.d.w[key] = ids.slice(); R.d.l[key] = null; R.d.u[key] = true; delete R.note[key];
     saveD(); fire();
   }
   function cancelEdit(key) {
-    const o = R.d.o[key]; delete R.d.w[key]; delete R.d.o[key]; delete R.note[key];
+    const o = R.d.o[key]; delete R.d.w[key]; delete R.d.o[key]; delete R.d.u[key]; delete R.note[key];
     if (o) R.d.l[key] = o.slice(); else delete R.d.l[key];
-    if (J(R.d.l[key]) === J(fileL(key)) && !('l:' + key in R.sent)) delete R.d.l[key];
+    if (J(R.d.l[key]) === J(fileL(key)) && !('l:' + key in R.sent) && !('u:' + key in R.sent)) delete R.d.l[key];
     saveD(); fire();
   }
   function editWork(key, fn) { const w = workIds(key); if (!w) return; fn(w); saveD(); document.dispatchEvent(new Event('mr-change')); }
@@ -131,8 +162,8 @@
     return `<div class="mr-lock"><b>未綁定</b><p class="tip">這關的題目全部「已確認」後，可以綁定（綁定後不動）。</p><div class="mr-btns"><button type="button" data-mrb="bind">綁定這關（${r.ids.length} 題）</button></div>${note}</div>`;
   }
   function cardHTML(id, key, i, n) {
-    const ok = isApproved(id), w = workIds(key);
-    return `<label class="mr-ok${ok ? ' on' : ''}" title="審過這題的畫面與效果沒問題"><input type="checkbox" data-mrok="${esc(id)}" ${ok ? 'checked' : ''}> ✔ 已確認</label>` +
+    const ok = isApproved(id), w = workIds(key), lk = ok ? lockedRoundOf(id) : null;
+    return `<label class="mr-ok${ok ? ' on' : ''}${lk ? ' dis' : ''}" title="${esc(lk ? lockedWhy(lk) : '審過這題的畫面與效果沒問題')}"><input type="checkbox" data-mrok="${esc(id)}" ${ok ? 'checked' : ''} ${lk ? 'disabled' : ''}> ✔ 已確認</label>` +
       (w ? `<span class="mr-mv"><button type="button" class="small" data-mrmv="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" class="small" data-mrmv="${i}" data-d="1" ${i === n - 1 ? 'disabled' : ''}>↓</button><button type="button" class="small" data-mrrm="${i}">移除</button></span>` : '');
   }
   // 右欄（關卡檢視）事件：鎖定列按鈕、每題已確認、編輯中的排序與移除
@@ -162,7 +193,9 @@
   });
   document.addEventListener('change', (e) => {
     const c = e.target.closest && e.target.closest('[data-mrok]'); if (!c) return;
-    setApproved(c.dataset.mrok, c.checked);
+    const id = c.dataset.mrok, lk = !c.checked && isApproved(id) ? lockedRoundOf(id) : null;
+    if (lk) { c.checked = true; ED.toast(lockedWhy(lk)); return; } // 防護：已綁定關卡內的題目不能取消確認
+    setApproved(id, c.checked);
   });
 
   /* ---------- 素材組 ---------- */
@@ -176,8 +209,8 @@
       let ids = [it.id];
       if (it.element) { try { ids = window.ED_Q.expandElement(Object.assign({}, it.raw, { shows: Object.assign({}, ED.stateOf(it).shows || it.raw.shows) })).map((q) => q.id); } catch (e) { ids = []; } }
       ids.forEach((id) => {
-        const l = (ED.matLines(it, { qid: id }) || [])[0], th = (ED.themes[it.key] || {}).name || it.key || '';
-        const u = { id, it, g: l ? TYPEMAP[l.type] || '純文字' : '純文字', use: l ? l.cells[1] : th, off: (ED.stateOf(it).status || (it.raw || {}).status) === 'off', line: l };
+        const ls = ED.matLines(it, { qid: id }) || [], l = ls[0], types = [...new Set(ls.map((x) => TYPEMAP[x.type] || '純文字'))], th = (ED.themes[it.key] || {}).name || it.key || '';
+        const u = { id, it, g: l ? TYPEMAP[l.type] || '純文字' : '純文字', use: l ? l.cells[1] : th, off: (ED.stateOf(it).status || (it.raw || {}).status) === 'off', line: l, mixed: types.length > 1 ? types : null };
         U.push(u); UM[id] = u;
       });
     });
@@ -209,7 +242,7 @@
         (open ? uses.map((x) => {
           const xs = us.filter((u) => u.use === x), xo = xs.filter((u) => isApproved(u.id)).length, uo = !!M.open[G.k + '|' + x], uon = M.g === G.k && M.use === x;
           return `<button type="button" class="mr-h use${uon ? ' on' : ''}" data-mrg="${esc(G.k)}" data-mru="${esc(x)}"><span class="ar">${uo ? '▾' : '▸'}</span><span class="nm">${esc(x)}</span><span class="cnt">${xo}/${xs.length}</span></button>` +
-            (uo ? xs.map((u) => `<div class="item mrq${u.id === curId() ? ' on' : ''}${u.off ? ' off' : ''}" data-mrq="${esc(u.id)}" data-g="${esc(G.k)}" data-u="${esc(x)}" role="button" tabindex="0"><input type="checkbox" data-mrsel="${esc(u.id)}" ${M.sel.includes(u.id) ? 'checked' : ''} title="勾選要組成關卡的題目（只能選已確認的）"><small>${esc(u.id)}</small><span class="lb">${esc(labelOf(u))}</span>${u.off ? '<em class="mr-off">停用</em>' : ''}<span class="mr-mk${isApproved(u.id) ? ' on' : ''}">${isApproved(u.id) ? '✔' : '○'}</span></div>`).join('') : '');
+            (uo ? xs.map((u) => `<div class="item mrq${u.id === curId() ? ' on' : ''}${u.off ? ' off' : ''}" data-mrq="${esc(u.id)}" data-g="${esc(G.k)}" data-u="${esc(x)}" role="button" tabindex="0"><input type="checkbox" data-mrsel="${esc(u.id)}" ${M.sel.includes(u.id) ? 'checked' : ''} title="勾選要組成關卡的題目（只能選已確認的）"><small>${esc(u.id)}</small><span class="lb">${esc(labelOf(u))}</span>${u.off ? '<em class="mr-off">停用</em>' : ''}${u.mixed ? `<em class="mr-mix" title="${esc('混合素材：' + u.mixed.join('、') + '（歸在第一個素材「' + u.g + '」）')}">混合</em>` : ''}<span class="mr-mk${isApproved(u.id) ? ' on' : ''}">${isApproved(u.id) ? '✔' : '○'}</span></div>`).join('') : '');
         }).join('') : '');
     }).join('');
   }
@@ -251,7 +284,7 @@
     const p = $('#mr-play'); if (!p) return;
     p.textContent = M.playing ? '⏸ 暫停' : M.phase === 'done' ? '▶ 重新連續試播' : M.i >= 0 && M.phase ? '▶ 繼續' : '▶ 連續試播整組';
     const id = curId(), ok = id && isApproved(id), b = $('#mr-okcur');
-    b.textContent = ok ? '✔ 這題已確認（再按取消）' : '✔ 這題已確認'; b.classList.toggle('okon', !!ok); b.disabled = !id;
+    b.textContent = ok ? '✔ 這題已確認（再按取消）' : '✔ 這題已確認'; b.classList.toggle('okon', !!ok); const lkr = ok ? lockedRoundOf(id) : null; b.disabled = !id || !!lkr; b.title = lkr ? lockedWhy(lkr) : '';
     const s = $('#mr-jump'); if (s && s.value !== String(M.i)) s.value = String(M.i);
     $('#mr-okall').disabled = !M.list.length;
     const st = $('#mr-st');
@@ -263,7 +296,7 @@
     box.innerHTML = `<h3>目前這題</h3>` + (u ? `<div class="lvq mrcard${isApproved(id) ? ' has' : ''}" data-q="${esc(id)}">
         <div class="lvq-h"><b class="sn">${M.i + 1}</b><small>${esc(id)}</small><span class="lb" title="${esc(labelOf(u))}">${esc(labelOf(u))}</span></div>
         ${u.line ? ED.matLineOf(u.line) : '<em class="mt">純文字／無素材</em>'}
-        <div class="lvq-f"><label class="mr-ok${isApproved(id) ? ' on' : ''}"><input type="checkbox" data-mrok="${esc(id)}" ${isApproved(id) ? 'checked' : ''}> ✔ 已確認</label><button type="button" class="small" data-mredit="${esc(id)}" title="切到素材編輯並打開這一題">素材編輯 →</button><small class="${pendingEntries().some((e) => e.k === 'a:' + id) ? 'pend' : ''}">${pendingEntries().some((e) => e.k === 'a:' + id) ? '未送出' : isApproved(id) ? '已確認' : ''}</small></div></div>` : '<p class="tip">按「▶ 連續試播整組」或點左邊的題目。</p>') +
+        <div class="lvq-f">${(() => { const lk = isApproved(id) ? lockedRoundOf(id) : null; return `<label class="mr-ok${isApproved(id) ? ' on' : ''}${lk ? ' dis' : ''}" title="${esc(lk ? lockedWhy(lk) : '審過這題的畫面與效果沒問題')}"><input type="checkbox" data-mrok="${esc(id)}" ${isApproved(id) ? 'checked' : ''} ${lk ? 'disabled' : ''}> ✔ 已確認</label>`; })()}<button type="button" class="small" data-mredit="${esc(id)}" title="切到素材編輯並打開這一題">素材編輯 →</button><small class="${pendingEntries().some((e) => e.k === 'a:' + id) ? 'pend' : ''}">${pendingEntries().some((e) => e.k === 'a:' + id) ? '未送出' : isApproved(id) ? '已確認' : ''}</small></div></div>` : '<p class="tip">按「▶ 連續試播整組」或點左邊的題目。</p>') +
       `<h3 style="margin-top:14px">綁定成關卡</h3>
       <p class="tip">在左邊題目前面打勾（只能勾已確認的），再填關卡 key 按「綁定成關卡」。綁定後這關就鎖住，要改題需要老大核准解鎖。</p>
       <div class="mr-sel" id="mr-sel">${sel.length ? sel.map((x, i) => `<span class="mr-chip"><b>${i + 1}</b>${esc(x)}<button type="button" data-mrunsel="${esc(x)}" aria-label="移除">×</button></span>`).join('') : '<small class="tip">還沒勾選題目</small>'}</div>
@@ -427,17 +460,9 @@
   // 「清除所有修改」：連同已確認／綁定的草稿一起清（要按兩次才會真的清）
   let wasArmed = false;
   $('#clearall').addEventListener('click', () => { wasArmed = !!$('#clearall').dataset.armed; }, true);
-  $('#clearall').addEventListener('click', () => { if (wasArmed && !$('#clearall').dataset.armed) { R.d = { a: {}, l: {}, w: {}, o: {} }; R.sent = {}; R.note = {}; saveD(); fire(); } wasArmed = false; });
-  // 「儲存（N 項）」加上還沒送出的確認／綁定（編輯頁每次重寫文字就會把我加的記號沖掉，所以用記號判斷有沒有加過）
-  const fix = () => {
-    if (cp.querySelector('[data-mr]')) return;
-    const n = pendingEntries().length; if (!n) return;
-    const m = /^儲存（(\d+) 項）$/.exec(cp.textContent); if (!m) return;
-    cp.innerHTML = `儲存（${+m[1] + n} 項）<i data-mr hidden></i>`;
-  };
-  new MutationObserver(fix).observe(cp, { childList: true, characterData: true });
-
+  $('#clearall').addEventListener('click', () => { if (wasArmed && !$('#clearall').dataset.armed) { R.d = { a: {}, l: {}, w: {}, o: {}, u: {} }; R.sent = {}; R.note = {}; saveD(); fire(); } wasArmed = false; });
   /* ---------- 對外 ---------- */
+  ED.extraPending = () => pendingEntries().length; // editor.js 的 updateStatus／beforeunload 用：待送出的確認／綁定
   ED.mr = {
     isApproved, setApproved, lockIds, isLocked, workIds, shownIds, lockedKeys, pendingLines, pendingEntries, bind, unlock, cancelEdit, bannerHTML, cardHTML, unitOf, unitsAll, approvedCount,
     pseudo: (k) => { const ids = shownIds(k); return ids ? { key: k, name: `${k}（新綁定）`, ids: ids.slice(), pseudo: true } : null; },
@@ -447,5 +472,5 @@
 
   // 開編輯頁時一起讀 bank/review.json（網址加 ?v=時間；不存在＝空的）
   const start0 = ED.start;
-  ED.start = async () => { const p = loadFile(); await start0(); await p; unitsAll(true); document.dispatchEvent(new Event('mr-change')); };
+  ED.start = async () => { const p = loadFile(); await start0(); await p; unitsAll(true); ED.saveDraft(true); document.dispatchEvent(new Event('mr-change')); };
 })();

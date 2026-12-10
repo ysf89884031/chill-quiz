@@ -819,15 +819,15 @@
   const exportable = () => { const b = blockedMap(); return pending().filter((k) => !(k in b)); };
   ED.exportableKeys = exportable;
   function updateStatus() {
-    const n = Object.keys(ED.draft).length, p = exportable().length, nb = Object.keys(blockedMap()).length, at = store.get(K.saved, 0);
+    const n = Object.keys(ED.draft).length, ex = ED.extraPending ? ED.extraPending() : 0, p = exportable().length + ex, nb = Object.keys(blockedMap()).length, at = store.get(K.saved, 0);
     const r = remState(), rsent = store.get(K.remSent, {}) || {}, rn = ['add', 'done'].reduce((c, f) => c + r[f].filter((x) => !(rsent[f] && x in rsent[f])).length, 0);
     $('#copy').textContent = `儲存（${p + rn} 項）`; // 只算還沒送出的（T-09）
     $('#rem-open').textContent = `📝 提醒（${(ED.reminders || []).length - r.done.length + r.add.length}）`;
     const t = at ? new Date(at).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
     $('#saved').innerHTML = ED.saveFailed ? '<b class="warn">這個瀏覽器無法暫存，關閉前請先送出</b>'
-      : n ? `已自動暫存${t ? ' ' + t : ''}・${p ? `<b class="warn">尚未送出 ${p} 項</b>，貼給 Claude 才會生效` : '已複製給 Claude，貼上後才會生效'}${nb ? `・<b class="warn" style="color:#FF8A8A">⚠ ${nb} 筆片段重疊，改好才會匯出</b>` : ''}` : '沒有未送出的修改';
+      : n || ex ? `已自動暫存${t ? ' ' + t : ''}・${p ? `<b class="warn">尚未送出 ${p} 項</b>，貼給 Claude 才會生效` : '已複製給 Claude，貼上後才會生效'}${nb ? `・<b class="warn" style="color:#FF8A8A">⚠ ${nb} 筆片段重疊，改好才會匯出</b>` : ''}` : '沒有未送出的修改';
   }
-  window.addEventListener('beforeunload', (e) => { if (pending().length) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (pending().length || (ED.extraPending && ED.extraPending())) { e.preventDefault(); e.returnValue = ''; } });
 
   /* ---------- 共用：按鈕選項 ---------- */
   // options: [值, 顯示文字] 或文字；add：顯示「＋ 新增」，提示文字
