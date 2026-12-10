@@ -22,12 +22,12 @@ has = lambda q, s: bool(set(q.get('tags', [])) & s)
 ALLQ = [q for k in d for q in d[k]]
 QID = {q['id']: q for q in ALLQ}
 
-# 系列關卡（bank/series.json）專用的題目不放進一般關卡
-SER = os.path.join(os.path.dirname(os.path.abspath(RJ)), 'series.json')
+# 系列關卡（bank/rounds.json 裡 series: true 的段落，唯一來源）專用的題目不放進一般關卡
 SERIES_IDS = set()
-if os.path.isfile(SER):
-    for s in json.load(open(SER, encoding='utf-8')):
-        SERIES_IDS.update(s['ids'])
+if os.path.isfile(RJ):
+    for _r in json.load(open(RJ, encoding='utf-8')).get('rounds', []):
+        if isinstance(_r, dict) and _r.get('series'):
+            SERIES_IDS.update(_r.get('ids', []))
 
 # 同一場不要同時出的題目（前一題會洩漏答案）→ 同一關內不放在一起（與 make_rounds.py 同步）
 APART = [('anime-015', 'anime-042'), ('anime-023', 'anime-045'), ('anime-103', 'anime-173'), ('anime-254', 'anime-189'), ('anime-257', 'anime-191'), ('anime-245', 'anime-168'), ('anime-246', 'anime-169'), ('anime-265', 'anime-223'), ('anime-267', 'anime-218'), ('anime-230', 'anime-134'), ('anime-230', 'anime-136'), ('anime-236', 'anime-143'), ('anime-237', 'anime-143'), ('anime-235', 'anime-146'), ('anime-263', 'anime-204'), ('anime-268', 'anime-225'), ('anime-266', 'anime-218'), ('anime-249', 'anime-159'), ('anime-250', 'anime-159'), ('anime-249', 'anime-250'), ('anime-272', 'anime-274'), ('anime-302', 'anime-076')]

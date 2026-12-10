@@ -1,5 +1,8 @@
 # 修改紀錄
 
+## 2026-12-10 中二命題員：V1-13 封存 series.json、make_free_rounds.py 改讀 rounds.json
+- bank/series.json 移到 inbox/封存/2026-12-10_series.json/（附說明）；tools/make_free_rounds.py 改讀 rounds.json 裡 series: true 的段落（排除的 50 題與舊版完全相同，獨立關卡不變）；待辦 V1-13 標完成。
+
 ## 2026-12-10 甩鍋總監：待辦 V1-04 標完成、新增 V1-13
 - V1-04 完成（make_rounds.py 已不讀 series.json）；新增 V1-13 交中二命題員封存 series.json 並修改 make_free_rounds.py。
 
