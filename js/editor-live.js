@@ -4,14 +4,16 @@
      右邊列出這一關的每一題，每題有「意見框」與「素材編輯」連結
    - 目前播到第幾題：同源讀 iframe 的畫面（#stage 的 data-screen／is-revealed、.q-progress 的 .cur）；這一場實際出的題號（有 pick 的關卡會抽題）
      在 iframe 載入時掛在它的 QUIZ.roundSet 上取得，沒取到就用 rounds.json 的順序。app.js 完全沒動。
+   - 左欄上方切換「素材｜關卡｜題組」（預設素材）：素材＝依素材組審查（js/editor-review.js 的 ED.mr.mat）；關卡、題組＝原本的整關試播清單
    - 意見：草稿 ED.draft["opinion:<關卡>:<題號>"] = {opinion: {id, round, text}}，「儲存」輸出 {"opinion": {"id", "round", "text"}}（只輸出還沒送出的） */
 (function () {
   'use strict';
   if (!window.ED) return;
   const { $, esc } = ED;
   const KEYR = 'chill-editor-live-round', KEYV = 'chill-editor-view';
-  const L = { key: '', ids: [], cur: -1, screen: '', revealed: false, timer: 0, hookT: 0, open: {}, view: 'edit', last: null, loadN: 0 };
-  const roundByKey = (k) => ED.rounds.find((r) => r.key === k) || ED.freeRounds.find((r) => r.key === k) || null;
+  const L = { key: '', ids: [], cur: -1, screen: '', revealed: false, timer: 0, hookT: 0, open: {}, view: 'edit', last: null, loadN: 0, mode: 'mat' };
+  const roundByKey = (k) => ED.rounds.find((r) => r.key === k) || ED.freeRounds.find((r) => r.key === k) || (ED.mr && ED.mr.pseudo(k)) || null;
+  const MODES = [['mat', '素材'], ['round', '關卡'], ['group', '題組']];
   const opKey = (round, id) => ED.OPN + round + ':' + id;
   const opText = (round, id) => { const d = ED.draft[opKey(round, id)]; return d && d.opinion ? d.opinion.text : ''; };
   const opCount = (round) => Object.keys(ED.draft).filter((k) => k.startsWith(ED.OPN + round + ':')).length;
@@ -44,10 +46,12 @@
       if (was === 'edit') leaveEdit();
       document.body.classList.add('live-mode');
       $('#edit-body').hidden = true; $('#live-body').hidden = false;
-      markTabs(); renderList();
-      selectRound(opt.round || L.key || store(KEYR) || defaultRound());
+      markTabs();
+      if (opt.round) { L.mode = 'group'; L.key = opt.round; }
+      else if (opt.mode && MODES.some((m) => m[0] === opt.mode)) L.mode = opt.mode;
+      enterMode();
     } else {
-      stopLive();
+      stopLive(); ED.mr && ED.mr.mat.stop();
       document.body.classList.remove('live-mode');
       $('#live-body').hidden = true; $('#edit-body').hidden = false;
       markTabs();
@@ -71,8 +75,42 @@
   };
   $('#mtabs').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) ED.setView(b.dataset.view); });
 
+  /* ---------- 檢視切換：素材｜關卡｜題組 ---------- */
+  function enterMode() {
+    if (L.mode === 'mat' && ED.mr) { stopLive(); renderList(); ED.mr.mat.open(); return; }
+    if (L.mode === 'mat') L.mode = 'group';
+    ED.mr && ED.mr.mat.stop();
+    renderList();
+    selectRound((L.key && roundByKey(L.key) ? L.key : '') || store(KEYR) || defaultRound());
+  }
+  function setMode(m) {
+    if (m === L.mode || !MODES.some((x) => x[0] === m)) return;
+    stopLive(); ED.mr && ED.mr.mat.stop();
+    L.mode = m;
+    enterMode();
+  }
+  $('#live-lbar').addEventListener('click', (e) => { const b = e.target.closest('[data-lmode]'); if (b) setMode(b.dataset.lmode); });
+  document.addEventListener('mr-change', () => {
+    if (L.view !== 'live' || L.mode === 'mat') return;
+    renderList(); renderQs();
+  });
+
   /* ---------- 左欄：關卡清單 ---------- */
+  // 「關卡」檢視：不分題組，依種類列出所有關卡（含老大新綁定、還沒寫進 rounds.json 的關卡）
+  function flatSections() {
+    const secs = [], ser = ED.series(), demo = ED.rounds.find((r) => r.demo);
+    if (ser.length) secs.push({ id: 'ser', name: '系列關卡', list: ser });
+    if (demo) secs.push({ id: 'demo', name: '示範關', list: [demo] });
+    const gen = ED.rounds.filter((r) => !r.demo && !r.series);
+    if (gen.length) secs.push({ id: 'gen', name: '一般關卡', list: gen });
+    if (ED.freeRounds.length) secs.push({ id: 'free', name: '獨立關卡', list: ED.freeRounds });
+    const known = new Set(ED.rounds.concat(ED.freeRounds).map((r) => r.key));
+    const nw = ED.mr ? ED.mr.lockedKeys().filter((k) => !known.has(k)).map((k) => ED.mr.pseudo(k)).filter(Boolean) : [];
+    if (nw.length) secs.push({ id: 'new', name: '新綁定的關卡', list: nw, sub: '老大在素材檢視綁定、還沒寫進 rounds.json' });
+    return secs;
+  }
   function sections() {
+    if (L.mode === 'round') return flatSections();
     const used = new Set(), secs = [];
     const ser = ED.series(); if (ser.length) secs.push({ id: 'ser', name: '系列關卡', list: ser });
     const demo = ED.rounds.find((r) => r.demo); if (demo) secs.push({ id: 'demo', name: '示範關', list: [demo] });
@@ -87,16 +125,19 @@
     return secs;
   }
   function renderList() {
-    $('#live-lbar').innerHTML = '<p class="tip" style="margin:0">選一個關卡，從頭走一次正式流程（過場卡、題目、公布、結算）。右邊每一題都可以寫意見。</p>';
+    $('#live-lbar').innerHTML = `<div class="lvmode" id="lv-mode" role="tablist" aria-label="檢視方式">${MODES.map(([k, n]) => `<button type="button" role="tab" data-lmode="${k}" class="${k === L.mode ? 'on' : ''}">${n}</button>`).join('')}</div>` +
+      `<p class="tip" style="margin:0">${L.mode === 'mat' ? '依素材分組審查：同一種素材的題目放在一起，一次檢查畫面與效果是否一致。審過的按「✔ 已確認」，確認好的題目才能組成關卡。' : L.mode === 'round' ? '選一個關卡，從頭走一次正式流程（過場卡、題目、公布、結算）。🔒 是已綁定的關卡，題目不能改。' : '依題組列出關卡，選一個關卡從頭走一次正式流程。題組由老大通知後重組。'}</p>`;
+    if (L.mode === 'mat' && ED.mr) { ED.mr.mat.renderList(); return; }
     const secs = sections();
     $('#live-list').innerHTML = secs.map((s) => {
       const has = s.list.some((r) => r.key === L.key), open = has || (s.id in L.open ? L.open[s.id] : s.id === 'ser');
-      const nOp = s.list.reduce((n, r) => n + opCount(r.key), 0);
-      return `<button type="button" class="sec-h" data-sec="${esc(s.id)}"><span class="ar">${open ? '▾' : '▸'}</span><span class="nm" title="${esc(s.sub || '')}">${esc(s.name)}</span><span class="cnt">${s.list.length}${nOp ? `・💬${nOp}` : ''}</span></button>` +
-        (open ? s.list.map((r) => `<button type="button" class="item lvr${r.key === L.key ? ' on' : ''}" data-lr="${esc(r.key)}"><small>${esc(r.key)}</small><span class="lb">${esc(r.series ? String(r.name || '').replace(/^系列關卡：/, '🔒 ') : r.name || r.key)}</span>${opCount(r.key) ? `<span class="op">💬 ${opCount(r.key)}</span>` : ''}</button>`).join('') : '');
+      const nOp = s.list.reduce((n, r) => n + opCount(r.key), 0), nLk = ED.mr ? s.list.filter((r) => ED.mr.isLocked(r.key)).length : 0;
+      return `<button type="button" class="sec-h" data-sec="${esc(s.id)}"><span class="ar">${open ? '▾' : '▸'}</span><span class="nm" title="${esc(s.sub || '')}">${esc(s.name)}</span><span class="cnt">${s.list.length}${nLk ? `・🔒${nLk}` : ''}${nOp ? `・💬${nOp}` : ''}</span></button>` +
+        (open ? s.list.map((r) => `<button type="button" class="item lvr${r.key === L.key ? ' on' : ''}" data-lr="${esc(r.key)}"><small>${esc(r.key)}</small><span class="lb">${esc(r.series ? String(r.name || '').replace(/^系列關卡：/, '🔒 ') : r.name || r.key)}</span>${ED.mr && ED.mr.workIds(r.key) ? '<span class="op lkb">🔓 編輯中</span>' : ED.mr && ED.mr.isLocked(r.key) ? '<span class="op lkb" title="已綁定，題目不能改">🔒 已綁定</span>' : ''}${opCount(r.key) ? `<span class="op">💬 ${opCount(r.key)}</span>` : ''}</button>`).join('') : '');
     }).join('') || '<p class="empty" style="padding-top:12px">rounds.json 裡沒有關卡。</p>';
   }
   $('#live-list').addEventListener('click', (e) => {
+    if (L.mode === 'mat') return;
     const h = e.target.closest('.sec-h');
     if (h) { const id = h.dataset.sec, open = h.querySelector('.ar').textContent === '▾'; L.open[id] = !open; renderList(); return; }
     const b = e.target.closest('[data-lr]'); if (b) selectRound(b.dataset.lr);
@@ -113,7 +154,14 @@
     if (!r) { $('#live-bar').innerHTML = '<h2>找不到關卡</h2>'; $('#live-stage').innerHTML = ''; $('#live-side').innerHTML = ''; return; }
     L.key = r.key; store(KEYR, r.key);
     L.ids = r.ids.slice(); L.cur = -1; L.screen = ''; L.revealed = false; L.loadN++;
+    if (ED.mr) ED.mr.setCurRound(() => roundByKey(L.key));
     renderList();
+    if (r.pseudo) {
+      stopLive();
+      $('#live-bar').innerHTML = `<h2>${esc(r.name || r.key)}</h2><small class="tip">${esc(r.key)}・新綁定的關卡</small>`;
+      $('#live-stage').innerHTML = '<p class="tip">這個關卡是老大剛綁定的，還沒寫進 bank/rounds.json，所以不能整關試播。要看畫面請到「素材」檢視，用連續試播逐題看。</p>';
+      renderQs(); return;
+    }
     $('#live-bar').innerHTML = `<h2>${esc(r.name || r.key)}</h2><small class="tip">${esc(r.key)}・整關試播（有聲音；套用目前的草稿，不存狀態）</small>`;
     $('#live-stage').innerHTML = `<div class="lv-ctl"><button type="button" data-lv="reload" title="從頭重新開始（會套用剛剛的修改）">↺ 重來</button><button type="button" data-lv="prev">◀ 上一步</button><button type="button" data-lv="next">下一步 ▶</button><button type="button" data-lv="fs" title="畫面放到全螢幕（Esc 離開）">⛶ 全螢幕</button><span class="lv-st" id="lv-st"></span></div>
       <div class="lv-frame" id="lv-frame"><iframe id="lv-if" title="整關試播" allow="autoplay; fullscreen"></iframe></div>
@@ -122,7 +170,7 @@
     loadFrame();
   }
   function loadFrame() {
-    const r = roundByKey(L.key), f = $('#lv-if'); if (!r || !f) return;
+    const r = roundByKey(L.key), f = $('#lv-if'); if (!r || !f || r.pseudo) return;
     clearInterval(L.timer); clearInterval(L.hookT);
     const n = ++L.loadN; L.cur = -1; L.screen = ''; L.revealed = false; showStatus();
     f.src = `index.html?preview=${encodeURIComponent('round:' + r.key)}&t=${Date.now()}`;
@@ -170,6 +218,7 @@
     }
   }
   $('#live-stage').addEventListener('click', (e) => {
+    if (L.mode === 'mat') return;
     const b = e.target.closest('[data-lv]'); if (!b) return;
     const a = b.dataset.lv, f = $('#lv-if');
     if (a === 'reload') { loadFrame(); return; }
@@ -184,6 +233,7 @@
     const q = it.raw || {}, t = ED.textOf(q.question).replace(/\s+/g, ' ').trim();
     return t ? (t.length > 22 ? t.slice(0, 22) + '…' : t) : it.label;
   }
+  const shown = () => (ED.mr && ED.mr.shownIds(L.key)) || L.ids;
   function qCard(id, i) {
     const r = roundByKey(L.key), it = ED.itemOfQid(id), key = opKey(L.key, id), d = ED.draft[key];
     const sent = d && ED.pendingKeys().indexOf(key) < 0;
@@ -192,17 +242,19 @@
       <div class="lvq-h"><b class="sn">${i + 1}</b><small>${esc(id)}</small>${it ? `<span class="lb" title="${esc(qLabel(id))}">${esc(qLabel(id))}</span>` : '<span class="lb miss">⚠ 題庫裡找不到這題</span>'}</div>
       ${lines.length ? ED.matLineOf(lines[0]) : ''}
       <textarea data-op="${esc(id)}" rows="2" placeholder="這題的意見（舞台師與命題員搭配得怎麼樣？）">${esc(opText(L.key, id))}</textarea>
-      <div class="lvq-f"><button type="button" class="small" data-edit="${esc(id)}" title="切到素材編輯並打開這一題">素材編輯 →</button><small class="${d && !sent ? 'pend' : ''}">${d ? (sent ? '已送出' : '未送出') : ''}</small></div></div>`;
+      <div class="lvq-f">${ED.mr ? ED.mr.cardHTML(id, L.key, i, shown().length) : ''}<button type="button" class="small" data-edit="${esc(id)}" title="切到素材編輯並打開這一題">素材編輯 →</button><small class="${d && !sent ? 'pend' : ''}">${d ? (sent ? '已送出' : '未送出') : ''}</small></div></div>`;
   }
   function renderQs() {
     const box = $('#live-side'), r = roundByKey(L.key); if (!r) return;
     const keep = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.op;
     const pos = keep ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
-    box.innerHTML = `<h3>每題意見（${L.ids.length} 題）</h3><p class="tip">寫在這裡的意見會跟著右上角「儲存」一起送出。</p><div class="lvq-list">${L.ids.map(qCard).join('')}</div>`;
+    const ids = shown();
+    const rr = ED.mr && Object.assign({}, r, { ids: r.pseudo ? ids : r.ids });
+    box.innerHTML = `${ED.mr ? ED.mr.bannerHTML(rr) : ''}<h3>每題意見（${ids.length} 題）</h3><p class="tip">寫在這裡的意見會跟著右上角「儲存」一起送出。</p><div class="lvq-list">${ids.map(qCard).join('')}</div>`;
     if (keep) { const t = box.querySelector(`textarea[data-op="${CSS.escape(keep)}"]`); if (t) { t.focus(); if (pos) t.setSelectionRange(pos[0], pos[1]); } }
   }
   $('#live-side').addEventListener('input', (e) => {
-    const t = e.target; if (!t.dataset || !t.dataset.op) return;
+    const t = e.target; if (!t.dataset || !t.dataset.op || L.mode === 'mat') return;
     const id = t.dataset.op, key = opKey(L.key, id), text = t.value.trim();
     if (text) ED.draft[key] = { opinion: { id, round: L.key, text } }; else delete ED.draft[key];
     ED.saveDraft();
@@ -212,6 +264,7 @@
     clearTimeout(L.opT); L.opT = setTimeout(renderList, 400);
   });
   $('#live-side').addEventListener('click', (e) => {
+    if (L.mode === 'mat') return;
     const b = e.target.closest('[data-edit]'); if (b) ED.goEdit(b.dataset.edit, L.key);
   });
 
@@ -231,6 +284,6 @@
   ED.start = async () => {
     await start0();
     const p = new URLSearchParams(location.search);
-    if (p.get('view') === 'live') ED.setView('live', { round: p.get('round') || '' });
+    if (p.get('view') === 'live') ED.setView('live', { round: p.get('round') || '', mode: p.get('mode') || '' });
   };
 })();
