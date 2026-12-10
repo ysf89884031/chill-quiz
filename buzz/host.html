@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#14112A">
+<title>搶答原型｜主持人手機</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="buzz.css">
+</head>
+<body class="host">
+<div class="h-top"><b>主持人（搶答原型）</b><span id="net" class="net off">● 連線中…</span></div>
+<div class="h-state" id="state">等待搶答<small id="stsub"></small></div>
+<div class="h-actions">
+  <button type="button" class="h-btn p1" id="p1" disabled>+1 分</button>
+  <button type="button" class="h-btn p2" id="p2" disabled>+2 分</button>
+  <button type="button" class="h-btn zero wide" id="p0" disabled>這題沒人得分</button>
+  <button type="button" class="h-btn reopen wide" id="reopen">重新開放搶答</button>
+</div>
+<div class="h-score" id="score"></div>
+<div class="h-note">分數只存在這支手機（示意用）</div>
+<script src="net.js"></script>
+<script src="host.js"></script>
+</body>
+</html>

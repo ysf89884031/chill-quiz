@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#14112A">
+<title>搶答原型｜組別手機</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="buzz.css">
+</head>
+<body class="team">
+<div class="t-top"><span class="t-name" id="name">　</span><span id="net" class="net off">● 連線中…</span><button type="button" class="t-sw" id="sw">換組</button></div>
+<div class="t-main">
+  <button type="button" id="big" disabled>搶答</button>
+  <div id="msg"></div>
+  <div id="sub"></div>
+</div>
+<div class="pick" id="pick" hidden>
+  <h1>你們是第幾組？</h1>
+  <div class="grid" id="grid"></div>
+  <button type="button" class="cancel" id="cancel">取消</button>
+</div>
+<script src="net.js"></script>
+<script src="team.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>搶答原型｜投影畫面</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="buzz.css">
+</head>
+<body class="screen">
+<div class="s-top"><span>搶答原型（投影）　第 <b id="round">1</b> 題</span><span id="net" class="net off">● 連線中…</span></div>
+<div class="s-main wait" id="main">
+  <div class="s-state" id="state">等待搶答</div>
+  <div class="s-team" id="team"></div>
+  <div class="s-detail" id="detail"></div>
+</div>
+<div class="s-teams" id="teams"></div>
+<div class="s-foot"><span id="urls">手機網址載入中…</span><button type="button" id="reopen">重新開放搶答（空白鍵）</button></div>
+<script src="net.js"></script>
+<script src="screen.js"></script>
+</body>
+</html>
