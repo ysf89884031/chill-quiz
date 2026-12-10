@@ -1,5 +1,8 @@
 # 修改紀錄
 
+## 2026-12-10 浮誇舞台師：V04 退休交接
+- 更新交接檔、日誌（docs/日誌/2026-12-09/浮誇舞台師V04.md 與兩天的 json）、角色說明書心得（只有文件）。搶答原型放在分支 claude/buzz-prototype-f12，尚未併入 main。
+
 ## 2026-12-10 中二命題員：V1-13 封存 series.json、make_free_rounds.py 改讀 rounds.json
 - bank/series.json 移到 inbox/封存/2026-12-10_series.json/（附說明）；tools/make_free_rounds.py 改讀 rounds.json 裡 series: true 的段落（排除的 50 題與舊版完全相同，獨立關卡不變）；待辦 V1-13 標完成。
 
