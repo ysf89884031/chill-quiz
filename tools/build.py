@@ -950,10 +950,62 @@ def build_reminders():
     return len(items)
 
 
+def check_review(banks):
+    """bank/review.json（老大的審定紀錄，F-13）：檔案可以不存在；存在時
+    只能有 approved、locked 兩個欄位。approved 的 key 要是題庫存在的題號；
+    locked 的 key 要是 bank/rounds.json 存在的關卡 key，其 ids 都要在 approved 內。"""
+    path = 'bank/review.json'
+    if not os.path.isfile(path):
+        return
+    try:
+        data = json.loads(read(path))
+    except Exception as e:
+        errors.append(f'{path}：JSON 格式錯誤（{e}）')
+        return
+    if not isinstance(data, dict):
+        errors.append(f'{path}：最外層要是 JSON 物件')
+        return
+    for k in data:
+        if k not in ('approved', 'locked'):
+            errors.append(f'{path}：不能有「{k}」欄位（只允許 approved、locked）')
+    approved = data.get('approved', {})
+    locked = data.get('locked', {})
+    if not isinstance(approved, dict):
+        errors.append(f'{path} approved：要是物件')
+        approved = {}
+    if not isinstance(locked, dict):
+        errors.append(f'{path} locked：要是物件')
+        locked = {}
+    every = {q['id'] for v in banks.values() for q in v}
+    for i in approved:
+        if i not in every:
+            errors.append(f'{path} approved：題號 {i} 不在題庫裡')
+    rkeys = set()
+    if os.path.isfile('bank/rounds.json'):
+        try:
+            rd = json.loads(read('bank/rounds.json'))
+            rkeys = {r.get('key') for r in rd.get('rounds', []) + rd.get('freeRounds', [])}
+        except Exception:
+            pass        # rounds.json 的格式問題由 check_rounds 回報
+    for k, v in locked.items():
+        if k not in rkeys:
+            errors.append(f'{path} locked：關卡 {k} 不在 bank/rounds.json')
+        ids = v.get('ids') if isinstance(v, dict) else None
+        if not isinstance(ids, list):
+            errors.append(f'{path} locked「{k}」：要有 ids 清單')
+            continue
+        for i in ids:
+            if not isinstance(i, str):
+                errors.append(f'{path} locked「{k}」：ids 裡的題號要是文字（{i!r}）')
+            elif i not in approved:
+                errors.append(f'{path} locked「{k}」：題號 {i} 還沒在 approved 裡確認')
+
+
 def main():
     args = sys.argv[1:]
     themes, banks = load_all()
     check_rounds(banks)
+    check_review(banks)
     check_sets(banks)
     for w in warnings:
         print('注意：' + w)
