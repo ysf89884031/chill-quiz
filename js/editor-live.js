@@ -42,6 +42,7 @@
     opt = opt || {};
     if (v === L.view && !opt.force) return;
     const was = L.view; L.view = v;
+    ED.toastClear && ED.toastClear();
     if (v === 'live') {
       if (was === 'edit') leaveEdit();
       document.body.classList.add('live-mode');
@@ -85,6 +86,7 @@
   }
   function setMode(m) {
     if (m === L.mode || !MODES.some((x) => x[0] === m)) return;
+    ED.toastClear && ED.toastClear();
     stopLive(); ED.mr && ED.mr.mat.stop();
     L.mode = m;
     enterMode();

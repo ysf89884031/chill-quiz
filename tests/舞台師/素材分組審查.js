@@ -1,7 +1,8 @@
 // 題庫編輯頁「依素材分組審查」（F-13）實測
 //   切換素材｜關卡｜題組、圖片組（LOGO 用途）連續試播從頭到尾（含暫停、上一題、下一題、跳題）、
 //   標記已確認後重新整理仍在、未確認不能組關卡、綁定／鎖定／解鎖／重新綁定、【編輯結果】四種行的格式與「只匯出還沒送出的」、
-//   bank/review.json 不存在與有內容兩種讀法、console 沒有錯誤
+//   bank/review.json 不存在與有內容兩種讀法、頂端狀態文字與儲存數量一致、解鎖後重新綁定同時匯出 unlock＋lock、
+//   已綁定關卡內的題目不能取消確認、混合素材標記、提示泡泡不蓋標題且同時只有一個、左欄切換列固定、console 沒有錯誤
 // 用法：先在專案根目錄開網站 python3 -m http.server 8765，再
 //   NODE_PATH=$(npm root -g) node tests/舞台師/素材分組審查.js          （一般）
 //   SW=1 NODE_PATH=$(npm root -g) node tests/舞台師/素材分組審查.js    （先讓 Service Worker 啟用、快取好，再測一次；不重拍截圖）
@@ -17,6 +18,17 @@ if (!SW) fs.mkdirSync(OUT, { recursive: true });
 let fails = 0;
 const ok = (name, cond, extra) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra !== undefined ? '  → ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)) : ''}`); if (!cond) fails++; };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// 提示泡泡：同時只有 1 個，且不蓋住中欄標題與副標題
+const toastOk = async (p, label) => {
+  const r = await p.evaluate(() => {
+    const ts = [...document.querySelectorAll('.ed-toast')], t = ts[0];
+    const hit = (a, b) => a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const rc = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? r : null; };
+    const tr = t && rc(t), bars = ['#live-bar', '#mr-title', '#mr-sub', '#live-bar h2', '#live-bar small'].map((q) => rc(document.querySelector(q)));
+    return { n: ts.length, hit: !!tr && bars.some((b) => hit(tr, b)) };
+  });
+  ok(`${label}：提示泡泡同時只有一個、沒有蓋住中欄標題`, r.n <= 1 && !r.hit, r);
+};
 
 (async () => {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
@@ -85,6 +97,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // 10 題都沒確認 → 綁定被擋下
   await p.click('#live-side [data-mrb=bind]'); await sleep(400);
   ok('沒確認的題目不能綁定：擋下並提示「還沒確認，不能組成關卡」', /還沒確認，不能組成關卡/.test(await p.textContent('#live-side .mr-warn')) && !(await p.$('#live-side .mr-lock.on')));
+  await toastOk(p, '題組檢視綁定被擋下');
   await shot('02_題組檢視_未確認綁定被擋下');
   await p.click('#lv-mode [data-lmode=mat]'); await sleep(900);
   ok('切回素材：iframe 已收掉、素材組清單回來', !(await p.$('#lv-if')) && (await p.$$eval('#live-list .mr-h:not(.use)', (x) => x.length)) === 4);
@@ -104,7 +117,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok('iframe 網址是 ?preview=<題號>（單題預覽）', (await p.getAttribute('#mr-if', 'src')).includes('preview=' + encodeURIComponent(ids10[0])));
   const tag0 = await p.textContent('#mr-tag');
   ok('角落標「題號・版型」', new RegExp('^' + ids10[0] + '・版型 [A-Z]$').test(tag0), tag0);
-  await sleep(500); await shot('03_連續試播_圖片LOGO_第1題');
+  await sleep(500); await toastOk(p, '連續試播第 1 題'); await shot('03_連續試播_圖片LOGO_第1題');
   // 一路記錄，到播完為止（中途測暫停與跳題）
   const seen = new Set(), tags = {}, reveal = new Set();
   let paused = false, jumped = false, prevNext = false, t0 = Date.now(), last = null;
@@ -145,9 +158,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await p.click('[data-mr=okcur]'); await sleep(300);
   ok('「✔ 這題已確認」：右欄與左欄打勾、本組 1／10', await p.evaluate((id) => ED.mr.isApproved(id), ids10[0]) && /已確認 1 題/.test(await p.textContent('#mr-sub')));
   ok('「儲存」數量加上未送出的確認：儲存（1 項）', (await p.textContent('#copy')).trim() === '儲存（1 項）', await p.textContent('#copy'));
+  ok('頂端狀態文字：尚未送出 1 項', /尚未送出 1 項/.test(await p.textContent('#saved')), await p.textContent('#saved'));
   await p.click('[data-mr=okall]'); await sleep(400);
   ok('「這組全部確認」：10／10', /已確認 10 題/.test(await p.textContent('#mr-sub')) && (await p.$$eval('#live-list .mr-h.on .cnt', (x) => x[0].textContent)) === '10/10');
   ok('儲存（10 項）', (await p.textContent('#copy')).trim() === '儲存（10 項）', await p.textContent('#copy'));
+  ok('頂端狀態文字和儲存數量一致：尚未送出 10 項（不是「沒有未送出的修改」）', /尚未送出 10 項/.test(await p.textContent('#saved')) && !/沒有未送出/.test(await p.textContent('#saved')), await p.textContent('#saved'));
+  await toastOk(p, '全部確認後');
+  const bf = await p.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });
+  ok('只有確認／綁定未送出時，關分頁也會跳提醒（beforeunload）', bf);
   await shot('06_已確認_圖片LOGO全部確認');
   // 重新整理仍在
   await p.reload(); await p.waitForFunction(() => window.ED && ED.mr && ED.items && ED.items.length > 100 && ED.rounds.length, null, { timeout: 40000 }); await sleep(800);
@@ -188,6 +206,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // 勾一題沒確認的
   await p.click(`#live-list [data-mrsel="${idsWho[0]}"]`); await sleep(300);
   ok('勾選沒確認的題目：被擋下（沒勾起來）並提示', !(await p.$eval(`#live-list [data-mrsel="${idsWho[0]}"]`, (c) => c.checked)) && /還沒確認，不能組成關卡/.test(await p.textContent('#mr-bmsg')) && (await p.evaluate(() => ED.mr.mat.state.sel.length)) === 0);
+  await toastOk(p, '勾選未確認被擋下');
   await shot('08_組關卡_勾選未確認被擋下');
   await openUse('圖片', 'LOGO題、獨立關卡');
   const pick = [ids10[1], ids10[4], ids10[6]];
@@ -226,6 +245,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // 加入未確認的題目 → 擋下
   await p.fill('#mr-addin', idsWho[0]); await p.click('#live-side [data-mrb=add]'); await sleep(300);
   ok('加入沒確認的題目：被擋下並提示', /還沒確認，不能組成關卡/.test(await p.textContent('#live-side .mr-warn')) && (await p.$$eval('#live-side .lvq', (x) => x.length)) === 3);
+  await toastOk(p, '加入未確認被擋下');
   await shot('11_解鎖編輯中_加入未確認被擋下');
   await p.fill('#mr-addin', ids10[8]); await p.click('#live-side [data-mrb=add]'); await sleep(300);
   ok('加入已確認的題目：變成 4 題', (await p.$$eval('#live-side .lvq', (x) => x.length)) === 4);
@@ -239,8 +259,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await p.click('#copy'); await sleep(300);
   ls = await lines();
   ok('重新綁定後匯出 {"lock":{"round","ids":[4 題，新順序]}}', ls.length === 1 && JSON.stringify(ls[0]) === JSON.stringify({ lock: { round: 'test-r01', ids: want } }), ls);
+  ok('頂端狀態文字：尚未送出 1 項（只有 lock 未送出）', /尚未送出 1 項/.test(await p.textContent('#saved')), await p.textContent('#saved'));
+  await toastOk(p, '重新綁定匯出');
   await shot('12_匯出_lock');
   await p.click('#close');
+  // 已綁定的關卡裡的題目：已確認勾選框停用，不能取消確認（解鎖編輯中才可以）
+  const lkId = want[0];
+  const dis = await p.$eval(`#live-side [data-mrok="${lkId}"]`, (c) => ({ d: c.disabled, t: c.closest('label').title }));
+  ok('已綁定關卡內的題目：「✔ 已確認」勾選框停用並說明原因', dis.d && /這題在已綁定的關卡 test-r01 內，要取消確認請先解鎖該關卡/.test(dis.t), dis);
+  await p.$eval(`#live-side [data-mrok="${lkId}"]`, (c) => { c.disabled = false; c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); }); await sleep(300);
+  ok('繞過停用硬觸發 change：仍是已確認、沒有 unapprove，並跳提示', await p.evaluate((id) => ED.mr.isApproved(id) && !ED.mr.pendingLines().some((l) => l.includes('unapprove')), lkId) && /已綁定的關卡 test-r01/.test(await p.textContent('.ed-toast')));
+  ok('資料層 setApproved(false) 也被擋下', (await p.evaluate((id) => ED.mr.setApproved(id, false), lkId)) === false && await p.evaluate((id) => ED.mr.isApproved(id), lkId));
+  await toastOk(p, '取消確認被擋下');
   // 重新整理仍鎖著
   await p.reload(); await p.waitForFunction(() => window.ED && ED.mr && ED.items.length > 100 && ED.rounds.length, null, { timeout: 40000 }); await sleep(800);
   ok('重新整理後綁定狀態仍在（4 題、鎖著）', await p.evaluate((w) => JSON.stringify(ED.mr.lockIds('test-r01')) === JSON.stringify(w) && !ED.mr.workIds('test-r01'), want));
@@ -253,9 +283,81 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await p.click('#live-side [data-mrb=cancel]'); await sleep(400);
   ok('「放棄修改」：鎖回原本的 4 題', await p.evaluate((w) => JSON.stringify(ED.mr.lockIds('test-r01')) === JSON.stringify(w) && !ED.mr.workIds('test-r01'), want));
 
+  /* ---------- 5b. 解鎖後重新綁定：同時匯出 unlock＋lock ---------- */
+  console.log('\n== 5b. 解鎖後重新綁定 ==');
+  await p.click('#copy'); await sleep(300); if (!(await p.$eval('#m-copy', (b) => b.hidden))) { await p.click('#m-copy'); await sleep(900); } await p.click('#close');
+  ok('先把待送出的都送出：儲存（0 項）、狀態文字不再寫尚未送出', (await p.textContent('#copy')).trim() === '儲存（0 項）' && !/尚未送出/.test(await p.textContent('#saved')), await p.textContent('#saved'));
+  await p.click('#live-side [data-mrb=unlock]'); await sleep(200); await p.click('#mr-myes'); await sleep(400);
+  await p.click('#live-side [data-mrmv="0"][data-d="1"]'); await sleep(300);
+  await p.fill('#mr-addin', ids10[9]); await p.click('#live-side [data-mrb=add]'); await sleep(300);
+  await p.click('#live-side [data-mrb=rebind]'); await sleep(500);
+  ok('解鎖→調整→重新綁定後，待送出 2 項、狀態文字一致', (await p.textContent('#copy')).trim() === '儲存（2 項）' && /尚未送出 2 項/.test(await p.textContent('#saved')), [await p.textContent('#copy'), await p.textContent('#saved')]);
+  await p.click('#copy'); await sleep(300);
+  ls = await lines();
+  const want2 = await p.evaluate(() => ED.mr.lockIds('test-r01'));
+  ok('匯出同時有 unlock 與 lock 兩行，unlock 在前', ls.length === 2 && JSON.stringify(ls[0]) === JSON.stringify({ unlock: { round: 'test-r01' } }) && JSON.stringify(ls[1]) === JSON.stringify({ lock: { round: 'test-r01', ids: want2 } }) && /^【編輯結果】共 2 項/.test(await p.inputValue('#out')), ls);
+  await p.click('#close');
+  await p.reload(); await p.waitForFunction(() => window.ED && ED.mr && ED.items.length > 100 && ED.rounds.length, null, { timeout: 40000 }); await sleep(800);
+  await p.click('#copy'); await sleep(300); ls = await lines();
+  ok('重新整理後（還沒送出）仍是 unlock＋lock 兩行', ls.length === 2 && !!ls[0].unlock && !!ls[1].lock, ls);
+  await p.click('#m-copy'); await sleep(900); await p.click('#close');
+  ok('送出後：儲存（0 項）、沒有待送出（unlock 記號已清）', (await p.textContent('#copy')).trim() === '儲存（0 項）' && (await p.evaluate(() => ED.mr.pendingLines().length)) === 0);
+  // 放棄修改會清掉「有解鎖過」的記號
+  await live(); await p.click('#lv-mode [data-lmode=round]'); await sleep(900);
+  await p.evaluate(() => { const h = [...document.querySelectorAll('#live-list .sec-h')].find((x) => x.textContent.includes('新綁定')); if (h && h.querySelector('.ar').textContent === '▸') h.click(); }); await sleep(300);
+  await p.click('#live-list [data-lr="test-r01"]'); await sleep(600);
+  await p.click('#live-side [data-mrb=unlock]'); await sleep(200); await p.click('#mr-myes'); await sleep(400);
+  ok('解鎖中：待送出有 unlock 一行', JSON.stringify(await p.evaluate(() => ED.mr.pendingLines())) === JSON.stringify(['{"unlock":{"round":"test-r01"}}']));
+  await p.click('#live-side [data-mrb=cancel]'); await sleep(400);
+  ok('放棄修改：unlock 記號一併清除，沒有待送出', (await p.evaluate(() => ED.mr.pendingLines().length)) === 0 && (await p.textContent('#copy')).trim() === '儲存（0 項）');
+  // 取消確認：解鎖編輯中（老大已核准）才可取消
+  await p.click('#live-side [data-mrb=unlock]'); await sleep(200); await p.click('#mr-myes'); await sleep(400);
+  ok('解鎖編輯中：勾選框可用（可取消確認）', !(await p.$eval(`#live-side [data-mrok="${lkId}"]`, (c) => c.disabled)));
+  await p.click('#live-side [data-mrb=cancel]'); await sleep(400);
+
+  /* ---------- 5c. 混合素材標記、左欄切換列固定、提示泡泡 ---------- */
+  console.log('\n== 5c. 混合標記、左欄、泡泡 ==');
+  await p.click('#lv-mode [data-lmode=mat]'); await sleep(900);
+  const mixed = await p.evaluate(() => ED.mr.unitsAll().filter((u) => u.mixed).map((u) => ({ id: u.id, g: u.g, use: u.use, mixed: u.mixed })));
+  console.log('  混合素材的題目數：', mixed.length, JSON.stringify(mixed.slice(0, 3)));
+  if (mixed.length) {
+    const mx = mixed[0];
+    await openUse(mx.g, mx.use);
+    const tag = await p.$eval(`#live-list [data-mrq="${mx.id}"] .mr-mix`, (e) => ({ t: e.textContent, title: e.title }));
+    ok('同一題多種素材：清單該題旁標「混合」，滑過可看全部素材類型', tag.t === '混合' && mx.mixed.every((t) => tag.title.includes(t)), tag);
+  } else console.log('  （資料裡目前沒有混合素材的題目，改用假資料實測標記）');
+  {
+    // 假資料：讓第一個圖片題同時帶一個音檔素材行，確認清單標「混合」、歸在第一個素材（圖片）、滑過看得到全部類型
+    const fid = await p.evaluate(() => {
+      const u = ED.mr.unitsAll().find((x) => x.g === '圖片'); window.__fakeId = u.id;
+      const o = ED.matLines; window.__oML = o;
+      ED.matLines = function (it, ctx) { const r = o.apply(this, arguments) || []; return ctx && ctx.qid === window.__fakeId && r.length ? r.concat([Object.assign({}, r[0], { type: '音檔' })]) : r; };
+      ED.mr.unitsAll(true); ED.mr.mat.refresh(); return u.id;
+    });
+    const uu = await p.evaluate((id) => { const u = ED.mr.unitOf(id); return { g: u.g, use: u.use, mixed: u.mixed }; }, fid);
+    await openUse(uu.g, uu.use);
+    const tag = await p.$eval(`#live-list [data-mrq="${fid}"] .mr-mix`, (e) => ({ t: e.textContent, title: e.title }));
+    ok('同一題多種素材：清單該題旁標「混合」（仍歸第一個素材），滑過可看全部素材類型', tag.t === '混合' && uu.g === '圖片' && tag.title.includes('圖片') && tag.title.includes('聲音'), tag);
+    const none = await p.$$eval('#live-list [data-mrq]', (x) => x.filter((e) => e.dataset.mrq !== window.__fakeId && e.querySelector('.mr-mix')).length);
+    ok('沒有其他素材的題目不標「混合」', none === 0);
+    await shot('13_清單標示混合_假資料');
+    await p.evaluate(() => { ED.matLines = window.__oML; ED.mr.unitsAll(true); ED.mr.mat.refresh(); });
+  }
+  await p.evaluate(() => { const l = document.getElementById('live-list'); l.scrollTop = l.scrollHeight; });
+  await sleep(200);
+  const sticky = await p.evaluate(() => { const r = document.getElementById('lv-mode').getBoundingClientRect(), h = document.querySelector('.top').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(h.bottom), vis: r.top >= h.bottom - 1 && r.bottom <= innerHeight }; });
+  ok('左欄捲到底：「素材｜關卡｜題組」切換列仍在最上方', sticky.vis, sticky);
+  await p.evaluate(() => { const rows = document.querySelectorAll('#live-list [data-mrq]'); rows.length && rows[rows.length - 1].scrollIntoView({ block: 'end' }); });
+  ok('用 scrollIntoView 捲動清單：切換列也不會被捲出畫面', await p.evaluate(() => { const r = document.getElementById('lv-mode').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
+  await p.evaluate(() => { ED.toast('第一則'); ED.toast('第二則'); ED.toast('第三則'); });
+  ok('連續多個提示合併成同一個泡泡', (await p.$$eval('.ed-toast', (x) => x.length)) === 1 && /第一則/.test(await p.textContent('.ed-toast')) && /第三則/.test(await p.textContent('.ed-toast')));
+  await p.click('#lv-mode [data-lmode=group]'); await sleep(300);
+  ok('切換檢視：舊提示清掉', (await p.$$eval('.ed-toast', (x) => x.length)) === 0);
+  await p.click('#lv-mode [data-lmode=mat]'); await sleep(600);
+
   /* ---------- 6. 清除所有修改、檔案讀法 ---------- */
   console.log('\n== 6. 清除、bank/review.json 的讀法 ==');
-  await p.click('#copy'); await sleep(300); await p.click('#m-copy'); await sleep(900); await p.click('#close');
+  await p.click('#copy'); await sleep(300); if (!(await p.$eval('#m-copy', (b) => b.hidden))) { await p.click('#m-copy'); await sleep(900); } await p.click('#close');
   await p.evaluate((id) => { ED.mr.setApproved(id, true); }, idsWho[0]);
   ok('清除前有 1 項待送出', await p.evaluate(() => ED.mr.pendingLines().length) === 1);
   await p.click('#copy'); await sleep(300); await p.click('#clearall'); await p.click('#clearall'); await sleep(500);
