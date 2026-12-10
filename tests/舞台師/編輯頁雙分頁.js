@@ -32,6 +32,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const frameOf = async () => { const h = await p.$('#lv-if'); return h ? h.contentFrame() : null; };
   const state = async () => { const f = await frameOf(); if (!f) return {}; return f.evaluate(() => { const s = document.getElementById('stage'); return s ? { screen: s.dataset.screen, rev: s.classList.contains('is-revealed') } : {}; }).catch(() => ({})); };
   const expandAll = () => p.evaluate(() => { let n = 0; for (;;) { const h = [...document.querySelectorAll('#live-list .sec-h')].find((x) => x.querySelector('.ar').textContent === '▸'); if (!h || n++ > 40) break; h.click(); } });
+  const toGroup = async () => { await p.click('#lv-mode [data-lmode=group]'); await sleep(900); }; // 2026-12-10：整關試播預設改成「素材」檢視，舊行為在「題組」
   const next = async () => { await p.click('#live-stage [data-lv=next]'); await sleep(450); };
 
   await openEditor();
@@ -44,14 +45,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok('預設在素材編輯：編輯區看得到、整關試播區看不到', await p.isVisible('#edit-body') && !(await p.isVisible('#live-body')));
   ok('素材編輯底下有 文字／圖片／聲音／影片 分頁', (await p.$$eval('#tabs button', (b) => b.map((x) => x.firstChild.textContent.trim()))).join() .startsWith('文字,圖片,聲音,影片'));
   await shot('01_素材編輯_預設');
-  await p.click('#mtabs [data-view=live]'); await sleep(800);
+  await p.click('#mtabs [data-view=live]'); await sleep(800); await toGroup();
   ok('切到整關試播：編輯區隱藏、整關試播顯示、文字／圖片…分頁隱藏', !(await p.isVisible('#edit-body')) && await p.isVisible('#live-body') && !(await p.isVisible('#tabs')));
   await p.click('#mtabs [data-view=edit]'); await sleep(600);
   ok('切回素材編輯：回到原本的畫面', await p.isVisible('#edit-body') && !(await p.isVisible('#live-body')) && await p.isVisible('#tabs'));
 
   /* ---------- 2. 實際畫面：猜 LOGO 1 整關 ---------- */
   console.log('\n== 2. 整關試播：logo1 整關 ==');
-  await p.click('#mtabs [data-view=live]'); await sleep(500);
+  await p.click('#mtabs [data-view=live]'); await sleep(500); await toGroup();
   const secNames = await p.$$eval('#live-list .sec-h .nm', (x) => x.map((e) => e.textContent));
   ok('左側分為 系列關卡／示範關／題組／獨立關卡', secNames.includes('系列關卡') && secNames.includes('示範關') && secNames.some((n) => n.startsWith('題組：')) && secNames.includes('獨立關卡'), secNames.slice(0, 5));
   // 展開含 logo1 的題組、獨立關卡
@@ -131,7 +132,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok('意見存進草稿（opinion:logo1:題號）', await p.evaluate((id) => { const d = JSON.parse(localStorage.getItem('chill-editor-draft-v2') || '{}')['opinion:logo1:' + id]; return !!d && d.opinion.text === '馬賽克太快清楚了，換成遮罩比較好' && d.opinion.id === id && d.opinion.round === 'logo1'; }, qid2));
   ok('左欄關卡旁顯示意見數 💬 2', (await p.textContent('#live-list [data-lr=logo1]')).includes('💬 2'));
   await p.reload(); await p.waitForFunction(() => window.ED && ED.items && ED.items.length > 100, null, { timeout: 40000 }); await sleep(800);
-  await p.click('#mtabs [data-view=live]'); await sleep(500);
+  await p.click('#mtabs [data-view=live]'); await sleep(500); await toGroup();
   await p.waitForSelector('#live-side .lvq', { timeout: 20000 }); await sleep(800);
   ok('重新整理後意見還在（暫存在瀏覽器）', (await p.inputValue(`#live-side textarea[data-op="${qid2}"]`)) === '馬賽克太快清楚了，換成遮罩比較好');
   await shot('09_意見框_已填');
