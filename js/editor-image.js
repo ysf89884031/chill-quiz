@@ -127,7 +127,7 @@
   }
   function tabsUI() {
     const t = $('#fxtabs'); if (!t) return;
-    const u = ED.showInfo(it, st), only = u.kind === 'one' ? ED.SHOWS[u.show] : ''; // 已指定唯一展示方式：只留這個特效和「一直蓋住」
+    const u = ED.showInfo(it, st), only = u.show ? ED.SHOWS[u.show] : ''; // 已指定唯一展示方式：只留這個特效和「一直蓋住」
     t.innerHTML = TABS.filter(([k]) => !only || k === 'cover' || k === only).map(([k, n]) => {
       const on = tabOn(k), cnt = k === 'cover' ? (st.regions || []).filter((r) => HIDE.includes(r.kind)).length : Object.keys(fxSet(k)).length;
       return `<button type="button" data-tab="${k}" class="${k === tab ? 'on' : ''}${on ? '' : ' off'}"${on ? '' : ' aria-disabled="true" title="這張圖沒開這個特效"'}>${esc(n)}${cnt ? `<small>${cnt}</small>` : ''}</button>`;
@@ -339,8 +339,9 @@
     if (!isEl()) return '';
     if (roleOf() === 'extra') return '<div class="imgsec"><h3>題目頁展示方式</h3><p class="hint">補充圖不在題目頁出現，不用指定展示方式。</p></div><hr>';
     const u = ED.showInfo(it, st);
-    const chip = u.kind === 'one' ? '<span class="rolest ok">已指定</span>' : u.kind === 'multi' ? '<span class="rolest no">⚠ 多種</span>' : '<span class="rolest bad">未指定展示方式</span>';
-    const note = u.kind === 'none' ? '<p class="shownote bad">未指定展示方式（目前出題會用預設，請選一種）</p>' : u.kind === 'multi' ? `<p class="shownote warn">⚠ 這張圖有多種展示方式（${esc(u.all.join('、'))}），請改選一種</p>` : '';
+    const chip = u.kind === 'one' ? '<span class="rolest ok">已指定</span>' : u.kind === 'multi' ? '<span class="rolest no">⚠ 多種</span>' : u.kind === 'closed' ? '<span class="rolest bad">提問全關</span>' : '<span class="rolest bad">未指定展示方式</span>';
+    const note = u.kind === 'none' ? (ED.openAsks(it, st).length ? '<p class="shownote bad">未指定展示方式（目前出題會用預設，請選一種）</p>' : '<p class="shownote bad">未指定展示方式，而且目前沒有開啟的提問（這張圖不會出題）</p>')
+      : u.kind === 'closed' ? `<p class="shownote bad" id="closednote">提問方式全部關閉：這張圖不會出題。${u.show ? `在「提問方式」重新開啟，會沿用「${esc(u.show)}」。` : '在「提問方式」重新開啟後，再選一種展示方式。'}</p>` : u.kind === 'multi' ? `<p class="shownote warn">⚠ 這張圖有多種展示方式（${esc(u.all.join('、'))}），請改選一種</p>` : '';
     const shut = ED.shutNow(it, st), noQ = shut.length && !ED.openAsks(it, st).length;
     const shutNote = shut.length ? `<p class="shownote bad" id="shutnote">因不支援而關閉的提問：${esc(shut.join('、'))}${u.kind === 'one' ? `（不能用「${esc(u.show)}」；改選支援的展示方式就會恢復）` : '（改選支援的展示方式就會恢復）'}${noQ ? '<br>這張圖會因此不出題' : ''}</p>` : '';
     return `<div class="imgsec" id="showbox"><h3>題目頁展示方式（只能選一種）${chip}</h3>${note}
@@ -364,10 +365,12 @@
       st.imgRole = v; ED.changed(); ED.panes.image.open(it, st);
     });
     ED.bindChoice(S, 'uniq', (v) => {
-      if (!ED.wantAsks(it, st).length) return ED.toast('目前沒有開啟任何提問方式，請先在「提問方式」開啟，才能指定展示方式');
+      const u0 = ED.showInfo(it, st);
+      if (!ED.wantAsks(it, st).length && u0.kind !== 'closed') return ED.toast('目前沒有開啟任何提問方式，請先在「提問方式」開啟，才能指定展示方式');
       const shut = ED.setUniqueShow(it, st, v);
       tab = ED.SHOWS[v]; try { localStorage.setItem(TAB_K, tab); } catch (e) { /* 不能存就算了 */ }
       if (shut.length) ED.toast(`「${shut.join('、')}」不能用「${v}」，已關閉不出題`);
+      else if (u0.kind === 'closed' && !ED.openAsks(it, st).length) ED.toast(`已記住「${v}」；提問目前全關，開啟提問後就會用它`);
       ED.changed(); refresh();
     });
     const ap = $('[data-ansp]', S); if (ap) ap.onclick = pickAnswer;

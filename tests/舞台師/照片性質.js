@@ -5,14 +5,14 @@
 // 用法：先在專案根目錄開網站 python3 -m http.server 8765，再
 //   NODE_PATH=$(npm root -g) node tests/舞台師/照片性質.js
 //   SW=1 NODE_PATH=$(npm root -g) node tests/舞台師/照片性質.js   （啟用 Service Worker 再測一次，不重拍截圖）
-// 截圖存到 inbox/產出/2026-12-11_浮誇舞台師_照片性質_第二版/截圖/
+// 截圖存到 inbox/產出/2026-12-11_浮誇舞台師_照片性質_第三版/截圖/
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
 const BASE = 'http://localhost:8765/';
 const SW = !!process.env.SW;
-const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-11_浮誇舞台師_照片性質_第二版', '截圖');
+const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-11_浮誇舞台師_照片性質_第三版', '截圖');
 fs.mkdirSync(OUT, { recursive: true });
 let fails = 0;
 const ok = (name, cond, extra) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra !== undefined ? '  → ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)) : ''}`); if (!cond) fails++; };
@@ -232,6 +232,125 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     if (nb.length) { await nb[0].click(); await sleep(300); }
     ok('未指定狀態下開啟提問：shows 仍然沒有（不帶入預設組合）', !(await st()).shows);
   }
+  /* ---------- 5c. 狀態組合：展示方式（未指定／多種／單選）× 提問（關／全關後再開）、diffOf 與匯出 ---------- */
+  console.log('\n== 5c. 狀態組合 ==');
+  const rowsT = [];
+  const rec = (name, pass, extra) => { rowsT.push([name, pass ? 'PASS' : 'FAIL']); ok(name, pass, extra); };
+  const clickAsk = async (a) => { await p.click(`#itf [data-ask="${a}"]`); await sleep(350); };
+  const kindNow = () => p.evaluate(() => ED.showInfo(ED.cur, ED.state));
+  const asksOn = () => p.$$eval('#itf [data-ask].on', (b) => b.map((x) => x.dataset.ask));
+  const draftWith = (uid) => p.evaluate((u) => JSON.parse(JSON.stringify(ED.draft[u] || null)), uid);
+  // (a) LOGO 卡：單選，關掉再開
+  {
+    await open(LOGO);
+    await p.click('#revert'); await sleep(500); await open(LOGO); // 先還原成題庫的樣子（後面 7 節還要用 LOGO 的 imgRole，測完會補回）
+    const k0 = await kindNow(); const a0 = await asksOn();
+    rec('LOGO 卡原本是單選（已指定）', k0.kind === 'one' && a0.length === 1, [k0, a0]);
+    const ask = a0[0];
+    await clickAsk(ask);
+    let k = await kindNow();
+    rec('LOGO 關掉唯一提問：狀態是「提問全關」（不是未指定），記得原本的展示方式', k.kind === 'closed' && k.show === k0.show && (await txt('#showbox .rolest')) === '提問全關', k);
+    const note = await txt('#showbox .shownote');
+    rec('全關提示只說「不會出題」，沒有「會用預設」的矛盾', note.includes('不會出題') && !note.includes('用預設') && note.includes(k0.show), note);
+    await p.evaluate(() => { const e = document.querySelector('#side'); if (e) e.scrollTop = 0; document.querySelectorAll('.toast').forEach((t) => t.remove()); }); await sleep(300); await shot('14_LOGO卡_提問全關');
+    rec('全關的 shows 是 {提問:[]}，和沒寫 shows 不同', JSON.stringify((await st()).shows) === JSON.stringify({ [ask]: [] }) || Object.values((await st()).shows).every((v) => v.length === 0), (await st()).shows);
+    await clickAsk(ask);
+    k = await kindNow();
+    rec('LOGO 再按一次提問：開得回來，沿用原本的展示方式', k.kind === 'one' && k.show === k0.show && (await asksOn()).join() === ask, [k, await asksOn()]);
+    rec('開回後 shows 與題庫相同：沒有草稿（不算改動）', (await draftWith(LOGO)) === null, await draftWith(LOGO));
+    await p.evaluate(() => { const e = document.querySelector('#side'); if (e) e.scrollTop = 0; document.querySelectorAll('.toast').forEach((t) => t.remove()); }); await sleep(300); await shot('15_LOGO卡_關掉再開回來');
+    // 全關時改選展示方式 → 記住，再開提問就用新的
+    await clickAsk(ask);
+    const other = k0.show === '遮罩' ? '馬賽克' : '遮罩';
+    await p.click(showBtn(other)); await sleep(400);
+    k = await kindNow();
+    rec('全關時改選別種展示方式：記住、仍是提問全關', k.kind === 'closed' && k.show === other, k);
+    await clickAsk(ask);
+    k = await kindNow();
+    rec('再開提問：用剛才選的展示方式', k.kind === 'one' && k.show === other && (await st()).shows[ask].join() === other, [k, (await st()).shows]);
+    await p.click('#revert'); await sleep(500); await open(LOGO); await p.click(roleBtn('pair')); await sleep(400);
+  }
+  // (b) 多種：全部提問關掉再開
+  {
+    const U = M2;
+    await open(U);
+    await p.evaluate(() => { const st = ED.state, a = ED.openAsks(ED.cur, st); st.shows = {}; a.forEach((x, i) => { st.shows[x] = [i % 2 ? '滑動' : '馬賽克']; }); if (a.length < 2) st.shows[a[0]] = ['馬賽克', '滑動']; st.shutAsks = null; st.lastShow = null; ED.changed(); });
+    await open(U);
+    rec('多種：起始狀態是多種', (await kindNow()).kind === 'multi');
+    for (const a of await asksOn()) await clickAsk(a);
+    let k = await kindNow();
+    rec('多種：一路關到沒有提問＝提問全關、不出題', k.kind === 'closed' && (await asksOn()).length === 0 && (await txt('#showbox .shownote')).includes('不會出題'), k);
+    // 沒有單一展示方式的全關（例如舊草稿）：直接做出這個狀態
+    await p.evaluate(() => { const st = ED.state, sh = {}; ED.openAsks(ED.cur, st); Object.keys(st.shows).forEach((a) => { sh[a] = []; }); st.shows = sh; st.lastShow = null; st.shutAsks = null; ED.changed(); });
+    await open(U);
+    k = await kindNow();
+    rec('沒有單一展示方式的全關：提示請開啟提問後再選展示方式', k.kind === 'closed' && !k.show && (await txt('#showbox .shownote')).includes('再選一種展示方式'), k);
+    await p.evaluate(() => { const e = document.querySelector('#side'); if (e) e.scrollTop = 0; document.querySelectorAll('.toast').forEach((t) => t.remove()); }); await sleep(300); await shot('16_多種_提問全關');
+    const first = Object.keys((await st()).shows)[0];
+    await clickAsk(first);
+    k = await kindNow();
+    rec('多種全關後再開：開得回來（不被擋、不跳「請先選展示方式」）', (await asksOn()).includes(first) && k.kind !== 'closed', [k, await asksOn()]);
+    rec('多種全關再開：不寫入單一展示方式（lastShow 沒有）', !(await st()).lastShow, (await st()).shows);
+    await p.click('#revert'); await sleep(500);
+  }
+  // (c) 未指定：開關提問、不帶入預設
+  if (N2) {
+    await open(N2); await p.evaluate(() => { const st = ED.state; st.shows = null; st.shutAsks = null; st.lastShow = null; ED.changed(); });
+    await open(N2);
+    let k = await kindNow();
+    rec('未指定：沒有 shows，顯示「未指定展示方式」', k.kind === 'none' && (await txt('#showbox .rolest')) === '未指定展示方式');
+    const note = await txt('#showbox .shownote');
+    rec('未指定提示說「會用預設」', note.includes('用預設') || note.includes('不會出題'), note);
+    const on0 = await asksOn();
+    if (on0.length) {
+      await clickAsk(on0[0]);
+      k = await kindNow();
+      rec('未指定下關一個提問：還是有提問開著時不會變成提問全關', on0.length > 1 ? k.kind !== 'closed' : k.kind === 'closed', k);
+      await clickAsk(on0[0]);
+      rec('未指定下關掉再開：提問開回來', (await asksOn()).includes(on0[0]), await asksOn());
+    }
+    await p.click('#revert'); await sleep(500);
+  }
+  // (d) 單選 × 猜台詞限制 × 全關再開
+  if (Q) {
+    await open(Q);
+    await p.evaluate(() => { const st = ED.state, a = ED.openAsks(ED.cur, st); st.shows = {}; a.forEach((x) => { st.shows[x] = ['遮罩']; }); st.shutAsks = null; st.lastShow = null; ED.changed(); });
+    await open(Q);
+    await p.click(showBtn('放大拉遠')); await sleep(400);
+    let on = await asksOn();
+    for (const a of on) await clickAsk(a);
+    let k = await kindNow();
+    rec('單選（放大拉遠）關到全關：提問全關、記得放大拉遠', k.kind === 'closed' && k.show === '放大拉遠', k);
+    await clickAsk(on[0]);
+    k = await kindNow();
+    rec('單選全關後再開一個：沿用放大拉遠', k.kind === 'one' && k.show === '放大拉遠', k);
+    await p.click(showBtn('遮罩')); await sleep(400);
+    rec('改選遮罩：猜台詞可用', (await kindNow()).show === '遮罩');
+    await p.click('#revert'); await sleep(500);
+  }
+  // (e) diffOf／匯出：只有 shutAsks 不同時不算改動
+  {
+    const T = await p.evaluate(() => { const x = ED.items.find((i) => i.element && i.src === 'bank' && !ED.draft[i.uid] && ED.showInfo(i, ED.stateOf(i)).kind === 'one' && ED.openAsks(i, ED.stateOf(i)).length >= 1); return x && x.uid; });
+    await open(T);
+    const r = await p.evaluate((u) => { ED.state.shutAsks = ['猜台詞']; ED.state.lastShow = '遮罩'; ED.changed(); return { draft: ED.draft[u] || null }; }, T);
+    rec('shows 與題庫相同、只有 shutAsks／lastShow 不同：草稿沒有這張卡（不算改動）', r.draft === null, r);
+    const lines = (await exportLines());
+    rec('匯出沒有這張卡的空 {"id":…} 行', !lines.some((l) => l.id === T), lines.map((l) => l.id));
+    rec('匯出的每一行都有 id 以外的內容', lines.every((l) => Object.keys(l).length > 1), lines.filter((l) => Object.keys(l).length <= 1));
+    await p.evaluate((u) => { ED.draft[u] = { shutAsks: ['猜台詞'] }; localStorage.setItem('chill-editor-draft-v2', JSON.stringify(ED.draft)); }, T);
+    await openEditor();
+    rec('舊草稿只剩 shutAsks：重新整理後被丟掉', (await draft(T)) === null, await draft(T));
+    // 有真正的改動時，shutAsks／lastShow 跟著存（切換卡片後提示還在），匯出時拿掉
+    await open(T);
+    await p.evaluate(() => { const st = ED.state; st.shutAsks = ['猜台詞']; st.lastShow = '遮罩'; st.imgRole = 'same'; ED.changed(); });
+    const dr = await draft(T);
+    rec('有真正的改動：草稿連 shutAsks、lastShow 一起存', dr && dr.imgRole === 'same' && dr.shutAsks && dr.lastShow === '遮罩', dr);
+    const ex2 = (await exportLines()).find((l) => l.id === T);
+    rec('匯出只有 imgRole，沒有 shutAsks／lastShow', ex2 && ex2.imgRole === 'same' && !('shutAsks' in ex2) && !('lastShow' in ex2), ex2);
+    await p.click('#revert'); await sleep(400);
+  }
+  console.log('\n狀態組合結果');
+  rowsT.forEach(([n, r]) => console.log(`  ${r}  ${n}`));
   // 換答案圖視窗不列 inbox
   await open(LOGO); await p.click('#rolebox [data-ansp]'); await sleep(500);
   const listed = await p.$$eval('.pickov [data-f]', (n) => n.map((x) => x.dataset.f));
