@@ -328,7 +328,7 @@
     let body = '';
     if (role === 'pair') {
       const own = st.answerImage || (it.raw && it.raw.answerImage) ? true : false; // 答案圖寫在 answerImage 欄位才能換、清除
-      body = `<div class="slots">${slot('題目圖', it.file, '', false)}${slot('答案圖', ai, `<button type="button" class="small" data-ansp="1">${ai ? '換圖' : '＋ 選擇答案圖'}</button>${ai && own ? '<button type="button" class="small" data-ansx="1">清除</button>' : ''}`, !ai)}</div>`;
+      body = `<div class="slots">${slot('題目圖', it.file, '', false)}${slot('答案圖', ai, `<button type="button" class="small" data-ansp="1">${ai ? '換圖' : '＋ 選擇答案圖'}</button>${ai && own ? '<button type="button" class="small" data-ansx="1">清除</button>' : ''}`, !ai)}</div><p class="hint">預覽與整關試播暫時看不到這項變化</p>`;
     } else if (role === 'same' && ai) body = '<p class="shownote warn">⚠ 這張圖有答案圖，但性質是「題答同一張」；如果題目圖和答案圖不同，請改選 ①。</p>';
     else if (role === 'extra') body = '<p class="shownote warn">這張是補充圖，請到要用它的題目編輯頁指定。</p>';
     return `<div class="imgsec" id="rolebox"><h3>照片性質<span class="rolest ${ok ? 'ok' : 'no'}">${ok ? '已確認' : '未確認'}</span></h3>
@@ -341,8 +341,10 @@
     const u = ED.showInfo(it, st);
     const chip = u.kind === 'one' ? '<span class="rolest ok">已指定</span>' : u.kind === 'multi' ? '<span class="rolest no">⚠ 多種</span>' : '<span class="rolest bad">未指定展示方式</span>';
     const note = u.kind === 'none' ? '<p class="shownote bad">未指定展示方式（目前出題會用預設，請選一種）</p>' : u.kind === 'multi' ? `<p class="shownote warn">⚠ 這張圖有多種展示方式（${esc(u.all.join('、'))}），請改選一種</p>` : '';
+    const shut = ED.shutNow(it, st), noQ = shut.length && !ED.openAsks(it, st).length;
+    const shutNote = shut.length ? `<p class="shownote bad" id="shutnote">因不支援而關閉的提問：${esc(shut.join('、'))}${u.kind === 'one' ? `（不能用「${esc(u.show)}」；改選支援的展示方式就會恢復）` : '（改選支援的展示方式就會恢復）'}${noQ ? '<br>這張圖會因此不出題' : ''}</p>` : '';
     return `<div class="imgsec" id="showbox"><h3>題目頁展示方式（只能選一種）${chip}</h3>${note}
-      <div class="choice big" data-choice="uniq">${SHOW_LIST.map((c) => `<button type="button" class="${u.kind === 'one' && u.show === c ? 'on' : ''}" data-v="${c}">${c}</button>`).join('')}</div>
+      ${shutNote}<div class="choice big" data-choice="uniq">${SHOW_LIST.map((c) => `<button type="button" class="${u.kind === 'one' && u.show === c ? 'on' : ''}" data-v="${c}">${c}</button>`).join('')}</div>
       <p class="hint">選了之後，這張圖所有提問方式都用這一種${u.kind === 'one' ? `；現在只會出現「${esc(u.show)}」${u.show === '轉向' ? '（轉向沒有範圍框）' : '的範圍框'}` : '，也只會出現它的範圍框（轉向沒有範圍框）'}。</p></div><hr>`;
   }
   const extraCands = () => ED.items.filter((x) => x !== it && x.element && x.src === 'bank' && ED.stateOf(x).imgRole === 'extra');
@@ -351,6 +353,7 @@
     const sel = st.extras || [], cands = extraCands(), paths = cands.map((x) => x.file);
     const th = (f, on, x) => `<div class="xth${on ? ' on' : ''}" data-xf="${esc(f)}" title="${esc(f)}"><img src="${esc(f)}" alt="" draggable="false" loading="lazy"><span>${esc(base(f))}</span>${x ? '<button type="button" class="small" data-xrm="' + esc(f) + '">移除</button>' : ''}</div>`;
     return `<div class="imgsec" id="extrabox"><h3>補充圖（只在答案頁出現）<span class="rolest ${sel.length ? 'ok' : 'no'}">已選 ${sel.length} 張</span></h3>
+      <p class="hint">預覽與整關試播暫時看不到這項變化</p>
       ${sel.length ? `<div class="xthumbs">${sel.map((f) => th(f, true, true)).join('')}</div>` : ''}
       ${cands.length ? `<p class="hint">圖庫裡標為「③ 補充／插圖」的圖，點一下加入或取消：</p><div class="xthumbs">${cands.map((x) => th(x.file, sel.includes(x.file), false)).join('')}</div>` : '<p class="shownote warn">圖庫還沒有補充圖</p><p class="hint">先到補充圖自己的頁面，把照片性質選成「③ 補充／插圖」。</p>'}
       ${sel.filter((f) => !paths.includes(f)).length ? '<p class="shownote warn">有已選的圖不在補充圖清單裡（可能性質被改掉），可以移除。</p>' : ''}</div><hr>`;
@@ -361,7 +364,7 @@
       st.imgRole = v; ED.changed(); ED.panes.image.open(it, st);
     });
     ED.bindChoice(S, 'uniq', (v) => {
-      if (!ED.openAsks(it, st).length) return ED.toast('目前沒有開啟任何提問方式，請先在「提問方式」開啟，才能指定展示方式');
+      if (!ED.wantAsks(it, st).length) return ED.toast('目前沒有開啟任何提問方式，請先在「提問方式」開啟，才能指定展示方式');
       const shut = ED.setUniqueShow(it, st, v);
       tab = ED.SHOWS[v]; try { localStorage.setItem(TAB_K, tab); } catch (e) { /* 不能存就算了 */ }
       if (shut.length) ED.toast(`「${shut.join('、')}」不能用「${v}」，已關閉不出題`);
@@ -381,7 +384,7 @@
   }
   // 換答案圖：從圖庫挑一張
   function pickAnswer() {
-    const files = [...new Set(ED.items.filter((x) => x.tab === 'image' && x.file).flatMap((x) => [x.file, x.raw && x.raw.answerImage]).filter(Boolean))].filter((f) => f !== it.file);
+    const files = [...new Set(ED.items.filter((x) => x.tab === 'image' && x.src === 'bank' && x.file).flatMap((x) => [x.file, x.raw && x.raw.answerImage]).filter(Boolean))].filter((f) => f !== it.file);
     const ov = document.createElement('div'); ov.className = 'pickov';
     ov.innerHTML = `<div><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">從圖庫選擇答案圖</b><button type="button" class="small" data-x="1">取消</button></div><input placeholder="搜尋檔名，例如 pepsi" data-q="1"><div class="xthumbs"></div></div>`;
     const grid = $('.xthumbs', ov), draw2 = () => {

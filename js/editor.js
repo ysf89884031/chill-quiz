@@ -27,7 +27,7 @@
   FIELDS.video = FIELDS.audio;
   // 素材卡的答案資料（作品、人物、台詞、品牌…）
   const EL_KEYS = ['work', 'workNote', 'people', 'quote', 'brand', 'brandAsk', 'brandNote', 'move', 'item', 'place'];
-  const EDIT_KEYS = EL_KEYS.concat(['pending', 'pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'imgType', 'imgRole', 'extras', 'answerImage', 'shows', 'asksCustom', 'levels', 'fxBoxes', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover']);
+  const EDIT_KEYS = EL_KEYS.concat(['pending', 'pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'imgType', 'imgRole', 'extras', 'shutAsks', 'answerImage', 'shows', 'asksCustom', 'levels', 'fxBoxes', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover']);
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
   // 圖片類型（素材卡的 imgType）：所有類型都可以複選提問方式（2026-12-02 老大）
   const IMG_TYPES = ['標誌', '真人', '動畫人物', '動畫場景'];
@@ -690,6 +690,7 @@
       if (k === 'quote' && v && typeof v === 'object') { const r = {}; Object.keys(v).forEach((f) => { const x = typeof v[f] === 'string' ? v[f].trim() : v[f]; if (x != null && x !== '') r[f] = x; }); if (r.text) o[k] = r; return; }
       if (k === 'effects' && Array.isArray(v)) { o[k] = v.slice(); return; }
       if (k === 'shows') { o[k] = JSON.parse(JSON.stringify(v)); return; }
+      if (k === 'shutAsks') { if (Array.isArray(v) && v.length) o[k] = v.slice(); return; } // 因展示方式不支援而被關掉的提問（只放草稿，匯出時拿掉）
       if (k === 'extras') { if (Array.isArray(v) && v.length) o[k] = v.slice(); return; } // 補充圖：空清單＝不輸出（原本有就變 null＝刪除）
       // 自訂提問：name 必填，其他欄位去頭尾空白、空的不寫
       if (k === 'asksCustom') {
@@ -1319,14 +1320,18 @@
   };
   // 這個提問方式能不能用這種展示方式（猜台詞只能遮罩、馬賽克、滑動）
   ED.askAllows = (st, a, show) => { const only = askDef(st, a).only; return !only || only.includes(show); };
-  // 照「哪些提問開著」把全部提問寫成同一種展示方式；fxBoxes 只留這一種特效。回傳因不支援而被關掉的提問
-  ED.setUniqueShow = (it, st, show, openList) => {
-    const open = openList || ED.openAsks(it, st), sh = {}, shut = [];
+  // 想要開著的提問＝現在開著的＋因展示方式不支援而暫時關掉、被記住的（st.shutAsks，改回支援的展示方式時自動恢復）
+  ED.wantAsks = (it, st) => { const all = allAsks(it, st); return all.filter((a) => ED.openAsks(it, st).includes(a) || (st.shutAsks || []).includes(a)); };
+  // 目前還被關著的（不支援現在的展示方式）；只有在已指定唯一展示方式時才有
+  ED.shutNow = (it, st) => { const u = ED.showInfo(it, st); return (st.shutAsks || []).filter((a) => allAsks(it, st).includes(a) && (u.kind !== 'one' || !ED.askAllows(st, a, u.show))); };
+  // 照「想開著的提問」把全部提問寫成同一種展示方式；fxBoxes 只留這一種特效。回傳因不支援而被關掉的提問（同時記在 st.shutAsks）
+  ED.setUniqueShow = (it, st, show, wantList) => {
+    const want = wantList || ED.wantAsks(it, st), sh = {}, shut = [];
     allAsks(it, st).forEach((a) => {
-      if (open.includes(a)) { if (ED.askAllows(st, a, show)) sh[a] = [show]; else { sh[a] = []; shut.push(a); } }
+      if (want.includes(a)) { if (ED.askAllows(st, a, show)) sh[a] = [show]; else { sh[a] = []; shut.push(a); } }
       else if (hasData(it, st, a) || !ASKS[a]) sh[a] = [];
     });
-    st.shows = sh;
+    st.shows = sh; st.shutAsks = shut.length ? shut : null;
     const fx = SHOWS[show], fb = {};
     if (st.fxBoxes && st.fxBoxes[fx]) fb[fx] = st.fxBoxes[fx];
     st.fxBoxes = Object.keys(fb).length ? fb : null;
@@ -1372,18 +1377,14 @@
     const done = () => { ED.changed(); if (redraw) redraw(); if (ED.view === 'preview') ED.renderPreview(); };
     ED.bindChoice(f, 'imgtype', (v) => { if (st.imgType === v) return; st.imgType = v; done(); });
     f.querySelectorAll('[data-ask]').forEach((b) => (b.onclick = () => {
-      const a = b.dataset.ask, on = onShows(it, st, a).length, u = ED.showInfo(it, st);
+      const a = b.dataset.ask, on = onShows(it, st, a).length, u = ED.showInfo(it, st), wasShut = (st.shutAsks || []).includes(a);
       if (u.kind === 'one') { // 已指定唯一展示方式：開關提問，其他提問照同一種
-        const open = ED.openAsks(it, st).filter((x) => x !== a).concat(on ? [] : [a]), shut = ED.setUniqueShow(it, st, u.show, open);
-        if (shut.length) ED.toast(`「${shut.join('、')}」不能用「${u.show}」，不會出題`);
-      } else st.shows = tidyShows(it, st, Object.assign({}, st.shows || {}, { [a]: on ? [] : askDef(st, a).def.slice() }));
+        const want = ED.wantAsks(it, st).filter((x) => x !== a).concat(on || wasShut ? [] : [a]), shut = ED.setUniqueShow(it, st, u.show, want);
+        if (shut.includes(a)) ED.toast(`「${a}」不能用「${u.show}」，會維持關閉`);
+      } else if (on) st.shows = tidyShows(it, st, Object.assign({}, st.shows || {}, { [a]: [] })); // 關閉提問
+      else if (!st.shows || !Object.keys(st.shows).length) { if (ASKS[a] && !hasData(it, st, a)) ED.toast('這張圖還沒指定展示方式，缺答案資料的提問先不開；請先在右欄選一種展示方式'); } // 未指定：不寫入展示方式
+      else return ED.toast('這張圖還沒有唯一的展示方式，請先在右欄「題目頁展示方式」選一種，再開啟提問');
       pvSel = null; done();
-    }));
-    f.querySelectorAll('[data-show]').forEach((b) => (b.onclick = () => {
-      const a = b.dataset.sa, c = b.dataset.show, cur = new Set(onShows(it, st, a));
-      if (cur.has(c)) { if (cur.size === 1) return ED.toast('至少留一種展示方式；不出這種提問請點上面的提問方式關閉'); cur.delete(c); } else cur.add(c);
-      st.shows = tidyShows(it, st, Object.assign({}, st.shows || {}, { [a]: Object.keys(SHOWS).filter((x) => cur.has(x)) }));
-      pvSel = [a, c]; done();
     }));
     const ad = $('#it-addask', f), ni = $('#it-newask', f);
     if (ad) ad.onclick = () => { ni.hidden = false; ni.focus(); };
@@ -1422,14 +1423,10 @@
         ${pa === '猜人物' && (q.people || []).length > 1 ? `<span class="tip">預覽第 1 位人物；其他人物用同樣的展示方式</span>` : ''}</div></div>`;
     stage.querySelectorAll('.cell').forEach((b) => (b.onclick = () => {
       const a = b.dataset.a, c = b.dataset.c, cur = new Set(onShows(it, st, a)), u = ED.showInfo(it, st);
-      if (u.kind === 'one') { // 這張圖只用一種展示方式：這裡只能開關提問，換展示方式請到右欄
-        if (c !== u.show) { pvSel = [a, c]; return ED.toast(`這張圖只用「${u.show}」；要換請在右欄「題目頁展示方式」改選（這格只預覽）`), ED.renderPreview(); }
-        const open = ED.openAsks(it, st).filter((x) => x !== a).concat(cur.has(c) ? [] : [a]);
-        ED.setUniqueShow(it, st, u.show, open); pvSel = [a, c]; ED.changed(); return ED.renderPreview();
-      }
-      if (cur.has(c)) cur.delete(c); else cur.add(c);
-      st.shows = tidyShows(it, st, Object.assign({}, st.shows || {}, { [a]: cols.filter((x) => cur.has(x)) }));
-      pvSel = [a, c]; ED.changed(); ED.renderPreview();
+      if (u.kind !== 'one') { pvSel = [a, c]; ED.toast('這張圖還沒有唯一的展示方式：請先在右欄「題目頁展示方式」選一種（這格只預覽）'); return ED.renderPreview(); }
+      if (c !== u.show) { pvSel = [a, c]; ED.toast(`這張圖只用「${u.show}」；要換請在右欄「題目頁展示方式」改選（這格只預覽）`); return ED.renderPreview(); }
+      const want = ED.wantAsks(it, st).filter((x) => x !== a).concat(cur.has(c) ? [] : [a]);
+      ED.setUniqueShow(it, st, u.show, want); pvSel = [a, c]; ED.changed(); ED.renderPreview();
     }));
     stage.querySelectorAll('.eye').forEach((b) => (b.onclick = () => { pvSel = [b.dataset.pa, b.dataset.pc]; ED.renderPreview(); }));
   }
@@ -1531,7 +1528,7 @@
         if (o.review) { const rj = Object.keys(o.review).filter((p) => !o.review[p].ok); delete o.review; if (rj.length) o.reject = rj; }
         return JSON.stringify(o);
       }
-      const o = Object.assign({ id: it.id }, d);
+      const o = Object.assign({ id: it.id }, d); delete o.shutAsks; // shutAsks 只是編輯頁的草稿記憶
       // 題目是 {image, text}（例如錯棚現場）時，編輯頁只改 text：貼回完整物件，作品圖才不會掉
       const q0 = it.raw && it.raw.question;
       if (typeof o.question === 'string' && q0 && typeof q0 === 'object') o.question = Object.assign({}, q0, { text: o.question });

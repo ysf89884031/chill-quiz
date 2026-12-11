@@ -5,14 +5,14 @@
 // 用法：先在專案根目錄開網站 python3 -m http.server 8765，再
 //   NODE_PATH=$(npm root -g) node tests/舞台師/照片性質.js
 //   SW=1 NODE_PATH=$(npm root -g) node tests/舞台師/照片性質.js   （啟用 Service Worker 再測一次，不重拍截圖）
-// 截圖存到 inbox/產出/2026-12-11_浮誇舞台師_照片性質/截圖/
+// 截圖存到 inbox/產出/2026-12-11_浮誇舞台師_照片性質_第二版/截圖/
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
 const BASE = 'http://localhost:8765/';
 const SW = !!process.env.SW;
-const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-11_浮誇舞台師_照片性質', '截圖');
+const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-11_浮誇舞台師_照片性質_第二版', '截圖');
 fs.mkdirSync(OUT, { recursive: true });
 let fails = 0;
 const ok = (name, cond, extra) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra !== undefined ? '  → ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)) : ''}`); if (!cond) fails++; };
@@ -186,7 +186,59 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await open(Q); await p.click(showBtn('放大拉遠')); await sleep(500);
     s = await st();
     ok('猜台詞不能用放大拉遠：被關閉（[]），其他提問用放大拉遠，且有提示', (s.shows['猜台詞'] || []).length === 0 && Object.entries(s.shows).some(([a, v]) => a !== '猜台詞' && v.join() === '放大拉遠'), s.shows);
+    ok('固定提示「因不支援而關閉的提問：猜台詞」常駐在展示方式區', (await txt('#shutnote')).includes('因不支援而關閉的提問：猜台詞'));
+    await shot('12_被關閉提問的固定提示');
+    await open(Q);
+    ok('重新開啟這張卡，提示還在（記在草稿裡）', ((await txt('#shutnote')) || '').includes('猜台詞'));
+    await p.click(showBtn('遮罩')); await sleep(500);
+    s = await st();
+    ok('改回支援的展示方式：猜台詞自動恢復、提示消失、shutAsks 清掉', s.shows['猜台詞'].join() === '遮罩' && !s.shutAsks && (await p.$('#shutnote')) === null, s.shows);
+    const ex = (await exportLines()).find((l) => l.id === Q);
+    ok('shutAsks 不會出現在【編輯結果】', ex && !('shutAsks' in ex), ex);
+    // 只開猜台詞：整張圖不出題
+    let only = await p.evaluate(() => { const x = ED.items.find((i) => i.element && i.src === 'bank' && ED.openAsks(i, ED.stateOf(i)).join() === '猜台詞'); return x && x.uid; });
+    if (!only) {
+      only = Q; await open(Q);
+      await p.evaluate(() => { const st = ED.state; const o = ED.openAsks(ED.cur, st); st.shows = {}; o.forEach((a) => { st.shows[a] = a === '猜台詞' ? ['遮罩'] : []; }); ED.changed(); });
+    }
+    await open(only); await p.click(showBtn('放大拉遠')); await sleep(500);
+    ok('只開猜台詞時選放大拉遠：提示「這張圖會因此不出題」', ((await txt('#shutnote')) || '').includes('這張圖會因此不出題'));
+    await shot('13_這張圖會因此不出題');
+    await p.click(showBtn('馬賽克')); await sleep(500);
+    ok('改選馬賽克：猜台詞恢復', (await st()).shows['猜台詞'].join() === '馬賽克');
   } else console.log('（沒有同時開猜台詞與其他提問的卡，略過猜台詞限制）');
+
+  /* ---------- 5b. 入口一致：未指定／多種不複選、不帶預設 ---------- */
+  console.log('\n== 5b. 未指定／多種時的提問開關與開關表 ==');
+  const bankImgs = await p.evaluate(() => ED.items.filter((x) => x.tab === 'image').map((x) => ({ s: x.src, f: x.file })));
+  const M2 = pick.pics.filter((u) => ![ONE, EX1, EX2, NONE, M].includes(u))[3];
+  {
+    await open(M2);
+    await p.evaluate(() => { const st = ED.state, a = ED.openAsks(ED.cur, st); st.shows = {}; a.forEach((x, i) => { st.shows[x] = [i % 2 ? '滑動' : '馬賽克']; }); if (a.length < 2) st.shows[a[0]] = ['馬賽克', '滑動']; st.shutAsks = null; ED.changed(); });
+    await open(M2);
+    const mshows = JSON.stringify((await st()).shows);
+    const kb = await p.$$('#itf [data-ask]:not(.on)'); if (kb.length) { await kb[0].click(); await sleep(300); }
+    ok('多種狀態下開啟提問：不寫入展示方式', JSON.stringify((await st()).shows) === mshows);
+    await p.click('#viewbtn'); await sleep(1500);
+    const cells = await p.$$('.mx td .cell'); if (cells.length) await cells[0].click(); await sleep(300);
+    ok('多種狀態下點開關表格子：shows 不變（只預覽）', JSON.stringify(await p.evaluate(() => ED.state.shows)) === mshows);
+    await p.click('#viewbtn'); await sleep(500);
+  }
+  const N2 = pick.none[1] || pick.none[0];
+  if (N2) {
+    await open(N2); await p.evaluate(() => { const st = ED.state; st.shows = null; ED.changed(); });
+    await open(N2);
+    const nb = await p.$$('#itf [data-ask]:not(.on)');
+    if (nb.length) { await nb[0].click(); await sleep(300); }
+    ok('未指定狀態下開啟提問：shows 仍然沒有（不帶入預設組合）', !(await st()).shows);
+  }
+  // 換答案圖視窗不列 inbox
+  await open(LOGO); await p.click('#rolebox [data-ansp]'); await sleep(500);
+  const listed = await p.$$eval('.pickov [data-f]', (n) => n.map((x) => x.dataset.f));
+  const inboxFiles = bankImgs.filter((x) => x.s === 'inbox').map((x) => x.f);
+  ok('換答案圖視窗只列題庫圖，不列 inbox 新上傳圖', listed.length > 0 && !listed.some((f) => inboxFiles.includes(f)) && inboxFiles.length > 0, { listed: listed.length, inbox: inboxFiles.length });
+  await p.click('.pickov [data-x]'); await sleep(200);
+  ok('答案圖區與補充圖區有「預覽與整關試播暫時看不到這項變化」小字', ((await txt('#rolebox')) || '').includes('預覽與整關試播暫時看不到這項變化') && ((await txt('#extrabox')) || '').includes('預覽與整關試播暫時看不到這項變化'));
 
   /* ---------- 6. 篩選 ---------- */
   console.log('\n== 6. 左欄篩選 ==');
