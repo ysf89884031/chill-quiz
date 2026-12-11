@@ -16,13 +16,16 @@ const RESULTS = [];
     for (let i = 0; i < N; i++) { const w = new WebSocket(`ws://127.0.0.1:${PORT}/ws?role=buzz-team`); w.onmessage = () => { rx++; }; w.onopen = () => { w.timer = setInterval(() => w.send(JSON.stringify({ app: 'buzz', from: 'team', type: 'ping', team: i + 1 })), 2000); }; ws.push(w); }
     await sleep(8000);
     const open = ws.filter((w) => w.readyState === 1).length, a = proc(), c0 = process.cpuUsage(); rx = 0;
-    await sleep(SEC * 1000);
+    // 量測期間每秒數一次「實際連上」，取平均當分母（連線可能還在陸續連上或被擋掉）
+    const samples = [open]; for (let k = 0; k < SEC; k++) { await sleep(1000); samples.push(ws.filter((w) => w.readyState === 1).length); }
+    const openEnd = samples[samples.length - 1], openAvg = samples.reduce((x, y) => x + y, 0) / samples.length;
     const b = proc(), c1 = process.cpuUsage(c0);
     const cpuPct = ((b.cpu - a.cpu) / SEC) * 100, selfPct = ((c1.user + c1.system) / 1e6 / SEC) * 100;
     // 失真檢查：連上的連線一直有 ping，CPU 不可能剛好 0；執行緒數也不該少於連上的連線數
     if (open === 0 || cpuPct <= 0 || cpuPct > 100 || b.th < open) { console.error(`錯誤：數值失真（連上 ${open}、CPU ${cpuPct.toFixed(2)}%、執行緒 ${b.th}、PID ${pid}），不採用`); process.exit(3); }
-    RESULTS.push({ 連線數: N, 實際連上: open, CPU百分比: +cpuPct.toFixed(2), 記憶體MB: +b.rss.toFixed(1), 執行緒: b.th, 每條連線每秒收到則數: +(rx / N / SEC).toFixed(1), 測試程式自身CPU百分比: +selfPct.toFixed(1), 秒數: SEC, PID: +pid });
-    console.log(`連線數 ${N}（實際連上 ${open}）：連線程式 CPU ${(((b.cpu - a.cpu) / SEC) * 100).toFixed(1)}%（單核心）　記憶體 ${b.rss.toFixed(1)} MB　執行緒 ${b.th}　每條連線每秒收 ${(rx / N / SEC).toFixed(1)} 則（測試程式本身 CPU ${(((c1.user + c1.system) / 1e6 / SEC) * 100).toFixed(1)}%）`);
+    const per = rx / openAvg / SEC;
+    RESULTS.push({ 連線數: N, 實際連上_量測開始時: open, 實際連上_量測結束時: openEnd, 實際連上_量測期間平均: +openAvg.toFixed(1), CPU百分比: +cpuPct.toFixed(2), 記憶體MB: +b.rss.toFixed(1), 執行緒: b.th, 每條連線每秒收到則數_以平均連上數計算: +per.toFixed(1), 測試程式自身CPU百分比: +selfPct.toFixed(1), 秒數: SEC, PID: +pid });
+    console.log(`連線數 ${N}（量測開始時連上 ${open}、結束時 ${openEnd}、期間平均 ${openAvg.toFixed(1)}）：連線程式 CPU ${(((b.cpu - a.cpu) / SEC) * 100).toFixed(1)}%（單核心）　記憶體 ${b.rss.toFixed(1)} MB　執行緒 ${b.th}　每條連線每秒收 ${per.toFixed(1)} 則（分母＝期間平均連上數）（測試程式本身 CPU ${(((c1.user + c1.system) / 1e6 / SEC) * 100).toFixed(1)}%）`);
     ws.forEach((w) => { clearInterval(w.timer); w.close(); }); await sleep(2500);
   }
   console.log('JSON:' + JSON.stringify(RESULTS));
