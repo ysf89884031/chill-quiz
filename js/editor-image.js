@@ -367,6 +367,7 @@
     ED.bindChoice(S, 'uniq', (v) => {
       const u0 = ED.showInfo(it, st);
       if (!ED.wantAsks(it, st).length && u0.kind !== 'closed') return ED.toast('目前沒有開啟任何提問方式，請先在「提問方式」開啟，才能指定展示方式');
+      st.closedShows = null; // 老大明確選了展示方式：舊的「關掉前樣子」記憶作廢
       const shut = ED.setUniqueShow(it, st, v);
       tab = ED.SHOWS[v]; try { localStorage.setItem(TAB_K, tab); } catch (e) { /* 不能存就算了 */ }
       if (shut.length) ED.toast(`「${shut.join('、')}」不能用「${v}」，已關閉不出題`);

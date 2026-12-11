@@ -5,14 +5,14 @@
 // 用法：先在專案根目錄開網站 python3 -m http.server 8765，再
 //   NODE_PATH=$(npm root -g) node tests/舞台師/照片性質.js
 //   SW=1 NODE_PATH=$(npm root -g) node tests/舞台師/照片性質.js   （啟用 Service Worker 再測一次，不重拍截圖）
-// 截圖存到 inbox/產出/2026-12-11_浮誇舞台師_照片性質_第三版/截圖/
+// 截圖存到 inbox/產出/2026-12-11_浮誇舞台師_照片性質_第四版/截圖/
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
 const BASE = 'http://localhost:8765/';
 const SW = !!process.env.SW;
-const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-11_浮誇舞台師_照片性質_第三版', '截圖');
+const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-11_浮誇舞台師_照片性質_第四版', '截圖');
 fs.mkdirSync(OUT, { recursive: true });
 let fails = 0;
 const ok = (name, cond, extra) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra !== undefined ? '  → ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)) : ''}`); if (!cond) fails++; };
@@ -348,6 +348,41 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const ex2 = (await exportLines()).find((l) => l.id === T);
     rec('匯出只有 imgRole，沒有 shutAsks／lastShow', ex2 && ex2.imgRole === 'same' && !('shutAsks' in ex2) && !('lastShow' in ex2), ex2);
     await p.click('#revert'); await sleep(400);
+  }
+  // (f) 第三輪：靠預設開著的提問不算「明確指定的單一展示方式」；全關再開不得寫入預設、不得換掉明寫的展示方式
+  for (const [id, label] of [['pic-014', 'A（shows 完全沒寫）'], ['pic-005', 'B（猜人物、猜作品明寫馬賽克，猜台詞用預設）']]) {
+    const U = await p.evaluate((i) => { const x = ED.items.find((y) => y.id === i); return x && x.uid; }, id);
+    if (!U) { console.log('找不到', id); continue; }
+    await open(U); await p.click('#revert').catch(() => {}); await sleep(300); await open(U);
+    const orig0 = await p.evaluate(() => JSON.stringify(ED.state.shows || null));
+    const asks0 = await asksOn();
+    const orders = [[0, 1, 2], [1, 0, 2], [2, 1, 0], [2, 0, 1], [1, 2, 0], [0, 2, 1]];
+    for (const [oi, ord] of orders.entries()) {
+      await open(U);
+      const names = ord.map((i) => asks0[i]).filter(Boolean);
+      const trace = [];
+      for (const a of names) { await clickAsk(a); const k = await kindNow(); trace.push(k.kind); if (k.kind === 'none') { const chip = await txt('#showbox .rolest'); if (chip === '已指定') trace.push('錯：none 卻顯示已指定'); } }
+      const kEnd = await kindNow();
+      const lsEnd = (await st()).lastShow || null;
+      if (oi === 0) await shot(id === 'pic-014' ? '17_A_預設提問_全關' : '19_B_全關');
+      const back = names.slice().reverse();
+      for (const a of (oi % 2 ? names : back)) await clickAsk(a);
+      const sNow = await p.evaluate(() => JSON.stringify(ED.state.shows || null));
+      const chip2 = await txt('#showbox .rolest');
+      const dr = await draftWith(U);
+      rec(`重現 ${label} 順序${ord.join('')}：全關時 lastShow 沒有預設值`, id === 'pic-014' ? !lsEnd : true, { trace, lsEnd });
+      rec(`重現 ${label} 順序${ord.join('')}：全開回後 shows 回到原狀、不寫預設、沒有草稿`, sNow === orig0 && dr === null, { orig0, sNow, dr, chip2 });
+      if (id === 'pic-014') rec(`重現 A 順序${ord.join('')}：全開回後 chip 不是「已指定」`, chip2 !== '已指定', chip2);
+      if (id === 'pic-005' && oi === 0) await shot('20_B_全開回_原本的馬賽克還在');
+    }
+    if (id === 'pic-014') {
+      await open(U);
+      const a3 = asks0.slice(); await clickAsk(a3[0]); await clickAsk(a3[1]);
+      const k = await kindNow(); const chip = await txt('#showbox .rolest');
+      rec('重現 A：只剩一個靠預設開著的提問時 chip 是「未指定展示方式」，不是「已指定」', k.kind === 'none' && chip === '未指定展示方式', [k, chip]);
+      await shot('18_A_只剩預設提問_未指定');
+    }
+    await p.click('#revert').catch(() => {}); await sleep(300);
   }
   console.log('\n狀態組合結果');
   rowsT.forEach(([n, r]) => console.log(`  ${r}  ${n}`));
