@@ -598,6 +598,41 @@
   .segwarn { flex-basis: 100%; font-size: 13px; font-weight: 700; color: #FF8A8A; }
   .segwarn.soft { color: var(--c-focus); }
   .segrule { flex-basis: 100%; font-size: 12px; color: var(--muted); }
+
+  /* 照片性質與唯一展示方式（2026-12-11） */
+  .cfbar.imgf { flex-wrap: wrap; }
+  .cfbar.imgf button { border-color: rgba(169,147,255,.6); color: var(--accent); }
+  .cfbar.imgf button.on { background: var(--accent); color: #14121F; border-color: var(--accent); }
+  .side .imgsec { display: grid; gap: 8px; }
+  .side .imgsec h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rolest { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 9px; }
+  .rolest.no { background: rgba(255,216,77,.18); color: var(--c-focus); border: 1px solid rgba(255,216,77,.5); }
+  .rolest.ok { background: rgba(124,255,178,.14); color: var(--c-subject); border: 1px solid rgba(124,255,178,.5); }
+  .rolest.bad { background: rgba(255,92,92,.16); color: #FF8A8A; border: 1px solid rgba(255,92,92,.6); }
+  .choice.big button { padding: 6px 14px; font-size: 14px; }
+  .choice button.auto:not(.on) { border-color: var(--c-focus); }
+  .choice button.auto.on { border-style: dashed; border-color: var(--c-focus); background: rgba(169,147,255,.55); color: #14121F; }
+  .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .slot { border: 1px dashed var(--line); border-radius: 10px; padding: 8px; display: grid; gap: 6px; justify-items: center; text-align: center; align-content: start; }
+  .slot > b { font-size: 14px; }
+  .slot img { width: 100%; height: 90px; object-fit: contain; background: #0E0C17; border-radius: 6px; }
+  .slot .fn { font-size: 12px; color: var(--muted); word-break: break-all; }
+  .slot.miss { border-color: var(--c-focus); }
+  .slot .btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .shownote { font-size: 13px; font-weight: 700; margin: 0; }
+  .shownote.bad { color: #FF8A8A; }
+  .shownote.warn { color: var(--c-focus); }
+  .xthumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+  .xth { position: relative; border: 1px solid var(--line); border-radius: 8px; padding: 4px; display: grid; gap: 3px; background: var(--bg); cursor: pointer; }
+  .xth img { width: 100%; height: 64px; object-fit: contain; background: #0E0C17; border-radius: 4px; }
+  .xth span { font-size: 11px; color: var(--muted); word-break: break-all; line-height: 1.3; }
+  .xth.on { border-color: var(--c-subject); background: rgba(124,255,178,.08); }
+  .xth.on::after { content: '✓'; position: absolute; top: 3px; right: 5px; color: var(--c-subject); font-weight: 900; }
+  .xth button { padding: 1px 6px; font-size: 12px; }
+  .pickov { position: fixed; inset: 0; background: rgba(10,8,18,.82); z-index: 60; display: flex; align-items: center; justify-content: center; }
+  .pickov > div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; width: min(900px, 92vw); max-height: 86vh; display: grid; grid-template-rows: auto auto 1fr; gap: 10px; }
+  .pickov .xthumbs { overflow: auto; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .pickov .xth img { height: 80px; }
 </style>
 </head>
 <body>

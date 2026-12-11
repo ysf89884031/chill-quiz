@@ -24,7 +24,7 @@
   let it = null, st = null, boxes = [], sel = -1, preview = false, drag = null, ansMode = false, lastUid = '';
   const fxMode = () => !!(it && it.element && !ansMode);
   // 答案圖（公布時換上的圖）：只編輯它的文字區 answerTextBox
-  const ansImage = () => { const q = it && it.raw; if (!q) return ''; if (q.answerImage) return q.answerImage; const a = q.answer; return a && typeof a === 'object' && a.image && q.question && a.image !== q.question.image ? a.image : ''; };
+  const ansImage = () => { const q = it && it.raw; if (!q) return ''; if (st && st.answerImage) return st.answerImage; if (st && !st.answerImage && it.orig && it.orig.answerImage) return ''; /* 草稿清掉了答案圖 */ if (q.answerImage) return q.answerImage; const a = q.answer; return a && typeof a === 'object' && a.image && q.question && a.image !== q.question.image ? a.image : ''; };
 
   /* ---------- 特效：哪些提問有開、對象與預設範圍 ---------- */
   const fxAsks = (fx) => ED.openAsks(it, st).filter((a) => ED.onShows(it, st, a).some((c) => ED.SHOWS[c] === fx));
@@ -127,7 +127,8 @@
   }
   function tabsUI() {
     const t = $('#fxtabs'); if (!t) return;
-    t.innerHTML = TABS.map(([k, n]) => {
+    const u = ED.showInfo(it, st), only = u.kind === 'one' ? ED.SHOWS[u.show] : ''; // 已指定唯一展示方式：只留這個特效和「一直蓋住」
+    t.innerHTML = TABS.filter(([k]) => !only || k === 'cover' || k === only).map(([k, n]) => {
       const on = tabOn(k), cnt = k === 'cover' ? (st.regions || []).filter((r) => HIDE.includes(r.kind)).length : Object.keys(fxSet(k)).length;
       return `<button type="button" data-tab="${k}" class="${k === tab ? 'on' : ''}${on ? '' : ' off'}"${on ? '' : ' aria-disabled="true" title="這張圖沒開這個特效"'}>${esc(n)}${cnt ? `<small>${cnt}</small>` : ''}</button>`;
     }).join('');
@@ -285,9 +286,10 @@
     const note = $('#ctl-note');
     if (note) note.innerHTML = `<p class="tip">${fxMode() && tab === 'rotate' ? '轉向用整張圖，不用框。' : `拖曳框框移動，拉白色小方塊改大小。選取後方向鍵微調、Shift＋方向鍵改大小、Delete ${fxMode() && tab !== 'cover' ? '恢復預設' : '刪除'}。`}</p><div class="legend">${legend()}</div>`;
     const keep = $('#side').scrollTop;
-    $('#side').innerHTML = ED.statusHTML(it, st) + ED.imgTypeHTML(it, st) + box + '<div id="review"></div>' + ED.elementFormHTML(it, st) + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>' + ED.aiHTML();
+    $('#side').innerHTML = rolePanel() + showPanel() + extrasPanel() + ED.statusHTML(it, st) + ED.imgTypeHTML(it, st) + box + '<div id="review"></div>' + ED.elementFormHTML(it, st) + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>' + ED.aiHTML();
     $('#side').scrollTop = keep;
     const S = $('#side');
+    bindPhoto(S);
     ED.bindBasics(S, st);
     ED.bindImgType(S, it, st, refresh);
     ED.bindElement(S, it, st, refresh);
@@ -309,6 +311,90 @@
     ED.bindChoice(S, 'b-hide', (v) => { b.hide = v; commit(); side(); });
     S.querySelectorAll('[data-n]').forEach((inp) => (inp.oninput = () => { const v = parseFloat(inp.value); if (isNaN(v)) return; b.box[+inp.dataset.n] = v; clamp(b.box); const wasDef = b.def; b.def = false; commit(); if (wasDef) side(); }));
     const del0 = $('#b-del', S); if (del0) del0.onclick = del;
+  }
+
+  /* ---------- 照片性質、唯一展示方式、補充圖（2026-12-11 老大；資料欄位 imgRole／extras／shows／fxBoxes，見 docs/角色/流程/編輯頁與貼回格式.md） ---------- */
+  const ROLES = [['pair', '① 題答一組'], ['same', '② 題答同一張'], ['extra', '③ 補充／插圖']];
+  const ROLE_TIP = { pair: '題目一張、答案一張，一對一（例如 LOGO 題）。', same: '題目頁和答案頁用同一張圖（大部分圖片題）。', extra: '補充／插圖：只在答案頁出現，在題目的編輯頁指定；這張圖自己不出題。' };
+  const SHOW_LIST = ['馬賽克', '滑動', '遮罩', '放大拉遠', '轉向'];
+  const isEl = () => !!(it && it.element && it.src === 'bank');
+  // 沒選過性質時自動帶入（有答案圖＝題答一組，其他＝題答同一張），但仍算「未確認」，老大按一下按鈕才寫入
+  const roleOf = () => st.imgRole || (ansImage() ? 'pair' : 'same');
+  const base = (f) => String(f || '').split('/').pop();
+  const slot = (title, f, btns, miss) => `<div class="slot${miss ? ' miss' : ''}"><b>${title}</b>${f ? `<img src="${esc(f)}" alt="" draggable="false"><span class="fn">${esc(base(f))}</span>` : `<span class="shownote warn">還沒有${title}，請補上</span>`}<div class="btns">${btns}</div></div>`;
+  function rolePanel() {
+    if (!isEl()) return '';
+    const role = roleOf(), ok = !!st.imgRole, ai = ansImage();
+    let body = '';
+    if (role === 'pair') {
+      const own = st.answerImage || (it.raw && it.raw.answerImage) ? true : false; // 答案圖寫在 answerImage 欄位才能換、清除
+      body = `<div class="slots">${slot('題目圖', it.file, '', false)}${slot('答案圖', ai, `<button type="button" class="small" data-ansp="1">${ai ? '換圖' : '＋ 選擇答案圖'}</button>${ai && own ? '<button type="button" class="small" data-ansx="1">清除</button>' : ''}`, !ai)}</div>`;
+    } else if (role === 'same' && ai) body = '<p class="shownote warn">⚠ 這張圖有答案圖，但性質是「題答同一張」；如果題目圖和答案圖不同，請改選 ①。</p>';
+    else if (role === 'extra') body = '<p class="shownote warn">這張是補充圖，請到要用它的題目編輯頁指定。</p>';
+    return `<div class="imgsec" id="rolebox"><h3>照片性質<span class="rolest ${ok ? 'ok' : 'no'}">${ok ? '已確認' : '未確認'}</span></h3>
+      <div class="choice big" data-choice="imgrole">${ROLES.map(([v, l]) => `<button type="button" class="${v === role ? 'on' : ''}${!ok && v === role ? ' auto' : ''}" data-v="${v}">${l}</button>`).join('')}</div>
+      <p class="hint">${ok ? '' : '依資料先預選（虛線框），按一下按鈕才算確認。'}${esc(ROLE_TIP[role])}</p>${body}</div><hr>`;
+  }
+  function showPanel() {
+    if (!isEl()) return '';
+    if (roleOf() === 'extra') return '<div class="imgsec"><h3>題目頁展示方式</h3><p class="hint">補充圖不在題目頁出現，不用指定展示方式。</p></div><hr>';
+    const u = ED.showInfo(it, st);
+    const chip = u.kind === 'one' ? '<span class="rolest ok">已指定</span>' : u.kind === 'multi' ? '<span class="rolest no">⚠ 多種</span>' : '<span class="rolest bad">未指定展示方式</span>';
+    const note = u.kind === 'none' ? '<p class="shownote bad">未指定展示方式（目前出題會用預設，請選一種）</p>' : u.kind === 'multi' ? `<p class="shownote warn">⚠ 這張圖有多種展示方式（${esc(u.all.join('、'))}），請改選一種</p>` : '';
+    return `<div class="imgsec" id="showbox"><h3>題目頁展示方式（只能選一種）${chip}</h3>${note}
+      <div class="choice big" data-choice="uniq">${SHOW_LIST.map((c) => `<button type="button" class="${u.kind === 'one' && u.show === c ? 'on' : ''}" data-v="${c}">${c}</button>`).join('')}</div>
+      <p class="hint">選了之後，這張圖所有提問方式都用這一種${u.kind === 'one' ? `；現在只會出現「${esc(u.show)}」${u.show === '轉向' ? '（轉向沒有範圍框）' : '的範圍框'}` : '，也只會出現它的範圍框（轉向沒有範圍框）'}。</p></div><hr>`;
+  }
+  const extraCands = () => ED.items.filter((x) => x !== it && x.element && x.src === 'bank' && ED.stateOf(x).imgRole === 'extra');
+  function extrasPanel() {
+    if (!isEl() || roleOf() === 'extra') return '';
+    const sel = st.extras || [], cands = extraCands(), paths = cands.map((x) => x.file);
+    const th = (f, on, x) => `<div class="xth${on ? ' on' : ''}" data-xf="${esc(f)}" title="${esc(f)}"><img src="${esc(f)}" alt="" draggable="false" loading="lazy"><span>${esc(base(f))}</span>${x ? '<button type="button" class="small" data-xrm="' + esc(f) + '">移除</button>' : ''}</div>`;
+    return `<div class="imgsec" id="extrabox"><h3>補充圖（只在答案頁出現）<span class="rolest ${sel.length ? 'ok' : 'no'}">已選 ${sel.length} 張</span></h3>
+      ${sel.length ? `<div class="xthumbs">${sel.map((f) => th(f, true, true)).join('')}</div>` : ''}
+      ${cands.length ? `<p class="hint">圖庫裡標為「③ 補充／插圖」的圖，點一下加入或取消：</p><div class="xthumbs">${cands.map((x) => th(x.file, sel.includes(x.file), false)).join('')}</div>` : '<p class="shownote warn">圖庫還沒有補充圖</p><p class="hint">先到補充圖自己的頁面，把照片性質選成「③ 補充／插圖」。</p>'}
+      ${sel.filter((f) => !paths.includes(f)).length ? '<p class="shownote warn">有已選的圖不在補充圖清單裡（可能性質被改掉），可以移除。</p>' : ''}</div><hr>`;
+  }
+  function bindPhoto(S) {
+    ED.bindChoice(S, 'imgrole', (v) => {
+      if (st.imgRole === v) return;
+      st.imgRole = v; ED.changed(); ED.panes.image.open(it, st);
+    });
+    ED.bindChoice(S, 'uniq', (v) => {
+      if (!ED.openAsks(it, st).length) return ED.toast('目前沒有開啟任何提問方式，請先在「提問方式」開啟，才能指定展示方式');
+      const shut = ED.setUniqueShow(it, st, v);
+      tab = ED.SHOWS[v]; try { localStorage.setItem(TAB_K, tab); } catch (e) { /* 不能存就算了 */ }
+      if (shut.length) ED.toast(`「${shut.join('、')}」不能用「${v}」，已關閉不出題`);
+      ED.changed(); refresh();
+    });
+    const ap = $('[data-ansp]', S); if (ap) ap.onclick = pickAnswer;
+    const ax = $('[data-ansx]', S); if (ax) ax.onclick = () => { st.answerImage = null; ED.changed(); ED.panes.image.open(it, st); };
+    const xb = $('#extrabox', S);
+    if (xb) {
+      xb.querySelectorAll('[data-xrm]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); st.extras = (st.extras || []).filter((f) => f !== b.dataset.xrm); ED.changed(); side(); }));
+      xb.querySelectorAll('.xth[data-xf]').forEach((n) => (n.onclick = (e) => {
+        if (e.target.closest('button')) return;
+        const f = n.dataset.xf, cur = st.extras || [];
+        st.extras = cur.includes(f) ? cur.filter((x) => x !== f) : cur.concat([f]); ED.changed(); side();
+      }));
+    }
+  }
+  // 換答案圖：從圖庫挑一張
+  function pickAnswer() {
+    const files = [...new Set(ED.items.filter((x) => x.tab === 'image' && x.file).flatMap((x) => [x.file, x.raw && x.raw.answerImage]).filter(Boolean))].filter((f) => f !== it.file);
+    const ov = document.createElement('div'); ov.className = 'pickov';
+    ov.innerHTML = `<div><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">從圖庫選擇答案圖</b><button type="button" class="small" data-x="1">取消</button></div><input placeholder="搜尋檔名，例如 pepsi" data-q="1"><div class="xthumbs"></div></div>`;
+    const grid = $('.xthumbs', ov), draw2 = () => {
+      const q = $('[data-q]', ov).value.trim().toLowerCase();
+      grid.innerHTML = files.filter((f) => !q || f.toLowerCase().includes(q)).map((f) => `<div class="xth${f === st.answerImage ? ' on' : ''}" data-f="${esc(f)}"><img src="${esc(f)}" alt="" loading="lazy" draggable="false"><span>${esc(base(f))}</span></div>`).join('') || '<p class="tip">沒有符合的圖</p>';
+    };
+    draw2(); document.body.appendChild(ov);
+    $('[data-q]', ov).oninput = draw2; $('[data-x]', ov).onclick = () => ov.remove();
+    ov.addEventListener('click', (e) => {
+      if (e.target === ov) return ov.remove();
+      const n = e.target.closest('[data-f]'); if (!n) return;
+      st.answerImage = n.dataset.f; ov.remove(); ED.changed(); ED.panes.image.open(it, st);
+    });
   }
   function pick(i) { sel = i; draw(); side(); }
   function newBox(b) { boxes.push(b); sel = boxes.length - 1; commit(); side(); tabsUI(); }
