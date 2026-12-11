@@ -728,10 +728,11 @@
       && (g.part == null || g.part === part) && (g.level == null || g.level === q.level);
   }
   const DRAFT_ONLY = ['shutAsks', 'lastShow', 'closedShows']; // 只存在編輯頁草稿：有真正的改動才跟著存，自己不算改動、也不匯出
+  const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((r, y) => { r[y] = x[y]; return r; }, {}) : x)); // 比對值與物件 key 順序無關
   function diffOf(it, st) {
     const a = norm(it, st), b = norm(it, it.orig), d = {};
     DRAFT_ONLY.forEach((k) => { delete a[k]; delete b[k]; }); // 草稿記憶不算改動
-    Object.keys(a).forEach((k) => { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) d[k] = a[k]; });
+    Object.keys(a).forEach((k) => { if (canon(a[k]) !== canon(b[k])) d[k] = a[k]; });
     const NULLABLE = ['tips', 'extras', 'shows', 'asksCustom', 'levels', 'fxBoxes', 'answerTextBox', 'effects', 'focusBox', 'workEffect', 'personEffect'];
     Object.keys(b).forEach((k) => { if (!(k in a) && k !== 'newTags') d[k] = Array.isArray(b[k]) && !NULLABLE.includes(k) ? [] : null; });
     if (d.quote && b.quote && b.quote.blanks && !d.quote.blanks) d.quote = Object.assign({}, d.quote, { blanks: null }); // 清空指定空格＝刪除
@@ -1349,15 +1350,29 @@
     pvSel = null; // 預覽改看這個展示方式
     return shut;
   };
-  ED.imgWarn = () => false; // 照片類也能複選提問方式，不再警告
-  // shows 整理：和預設相同的不寫；內建提問沒資料時「關閉」就是預設；全部預設就是 null
-  const tidyShows = (it, st, sh, only) => { // only：只整理這幾個提問（其餘明寫的值原樣保留，就算剛好等於預設）
-    (only || Object.keys(sh)).forEach((a) => {
-      const d = hasData(it, st, a) || !ASKS[a] ? askDef(st, a).def : [];
-      if (JSON.stringify(sh[a]) === JSON.stringify(d)) delete sh[a];
-    });
-    return Object.keys(sh).length ? sh : null;
+  // 開關單一提問（硬規則）：只動 shows 裡「這一個提問」的 key，其他 key 的值、順序、明寫的 []、等於預設的值一律原樣；不碰 fxBoxes、不呼叫 setUniqueShow。
+  // 關：先把這個提問原本的樣子記在 closedShows（明寫的記原值，靠預設開著的記 'default'），再在原位寫 []；
+  // 開：有記錄就原位還原；沒有記錄時，有單一展示方式就只把這個提問寫成那一種，沒有就刪掉它的 key 回到預設（不寫入任何預設）。回傳要提示的訊息（沒有就 null）
+  ED.toggleAsk = (it, st, a) => {
+    const on = onShows(it, st, a).length, u = ED.showInfo(it, st), sh = Object.assign({}, st.shows || {}), cs = Object.assign({}, st.closedShows || {});
+    let msg = null;
+    if (on) {
+      cs[a] = Array.isArray(sh[a]) && sh[a].length ? sh[a].slice() : 'default';
+      sh[a] = [];
+      st.lastShow = u.show || null;
+    } else if (cs[a]) {
+      if (Array.isArray(cs[a])) sh[a] = cs[a]; else delete sh[a];
+      delete cs[a];
+    } else if (u.show) {
+      if (ED.askAllows(st, a, u.show)) sh[a] = [u.show]; else msg = `「${a}」不能用「${u.show}」，會維持關閉`;
+    } else if (ASKS[a] && !hasData(it, st, a)) msg = '這張圖還沒有唯一的展示方式，缺答案資料的提問先不開；請先在右欄選一種展示方式或填答案資料';
+    else delete sh[a];
+    st.shows = Object.keys(sh).length ? sh : null;
+    st.closedShows = Object.keys(cs).length ? cs : null;
+    pvSel = null;
+    return msg;
   };
+  ED.imgWarn = () => false; // 照片類也能複選提問方式，不再警告
   // 刪除自訂提問：一起清掉它的展示方式、難度與特效範圍
   ED.delCustomAsk = (st, name) => {
     st.asksCustom = customOf(st).filter((c) => c.name !== name);
@@ -1388,26 +1403,7 @@
     const done = () => { ED.changed(); if (redraw) redraw(); if (ED.view === 'preview') ED.renderPreview(); };
     ED.bindChoice(f, 'imgtype', (v) => { if (st.imgType === v) return; st.imgType = v; done(); });
     f.querySelectorAll('[data-ask]').forEach((b) => (b.onclick = () => {
-      const a = b.dataset.ask, on = onShows(it, st, a).length, u = ED.showInfo(it, st), wasShut = (st.shutAsks || []).includes(a);
-      if (on) { // 關掉前先記下這個提問的樣子：明寫的記原值，靠預設開著的記「回到預設」（開回時還原，不寫入預設）
-        const prev = st.shows && Array.isArray(st.shows[a]) && st.shows[a].length ? st.shows[a].slice() : 'default';
-        st.closedShows = Object.assign({}, st.closedShows || {}, { [a]: prev });
-      }
-      if (!on && st.closedShows && st.closedShows[a]) { // 這個提問是從「沒有唯一展示方式」的狀態關掉的：開回時還原它原本的樣子（明寫的就還原，靠預設的就回到預設），不寫入任何預設
-        const sh = Object.assign({}, st.shows || {}), cs = Object.assign({}, st.closedShows), rec = cs[a];
-        if (Array.isArray(rec)) sh[a] = rec; else delete sh[a];
-        delete cs[a]; st.closedShows = Object.keys(cs).length ? cs : null; st.shows = Object.keys(sh).length ? sh : null; // 原樣還原，不整理（明寫的值就算等於預設也要留著）
-      } else if (u.show) { // 已指定唯一展示方式（含提問全關、記得關掉前的那一種）：開關提問，其他提問照同一種
-        const want = ED.wantAsks(it, st).filter((x) => x !== a).concat(on || wasShut ? [] : [a]), shut = ED.setUniqueShow(it, st, u.show, want);
-        if (shut.includes(a)) ED.toast(`「${a}」不能用「${u.show}」，會維持關閉`);
-      } else if (on) {
-        st.shows = tidyShows(it, st, Object.assign({}, st.shows || {}, { [a]: [] }), [a]);
-        if (u.kind === 'multi') st.lastShow = null;
-      } // 關閉提問（多種：沒有單一展示方式可記）
-      else if (ASKS[a] && !hasData(it, st, a)) ED.toast('這張圖還沒有唯一的展示方式，缺答案資料的提問先不開；請先在右欄選一種展示方式或填答案資料');
-      else { // 開回：有記到原本明寫的就還原，沒有就刪掉 []（回到預設，不寫入）
-        const sh = Object.assign({}, st.shows || {}); delete sh[a]; st.shows = Object.keys(sh).length ? sh : null;
-      } // 沒有唯一展示方式：開回時這個提問回到預設（不寫入任何展示方式），不會被擋
+      const msg = ED.toggleAsk(it, st, b.dataset.ask); if (msg) ED.toast(msg);
       pvSel = null; done();
     }));
     const ad = $('#it-addask', f), ni = $('#it-newask', f);
@@ -1449,8 +1445,8 @@
       const a = b.dataset.a, c = b.dataset.c, cur = new Set(onShows(it, st, a)), u = ED.showInfo(it, st);
       if (!u.show) { pvSel = [a, c]; ED.toast('這張圖還沒有唯一的展示方式：請先在右欄「題目頁展示方式」選一種（這格只預覽）'); return ED.renderPreview(); }
       if (c !== u.show) { pvSel = [a, c]; ED.toast(`這張圖只用「${u.show}」；要換請在右欄「題目頁展示方式」改選（這格只預覽）`); return ED.renderPreview(); }
-      const want = ED.wantAsks(it, st).filter((x) => x !== a).concat(cur.has(c) ? [] : [a]);
-      st.closedShows = null; ED.setUniqueShow(it, st, u.show, want); pvSel = [a, c]; ED.changed(); ED.renderPreview();
+      const msg = ED.toggleAsk(it, st, a); if (msg) ED.toast(msg); // 展示方式沒換，只開關這個提問
+      pvSel = [a, c]; ED.changed(); ED.renderPreview();
     }));
     stage.querySelectorAll('.eye').forEach((b) => (b.onclick = () => { pvSel = [b.dataset.pa, b.dataset.pc]; ED.renderPreview(); }));
   }

@@ -5,14 +5,14 @@
 // 用法：先在專案根目錄開網站 python3 -m http.server 8765，再
 //   NODE_PATH=$(npm root -g) node tests/舞台師/照片性質.js
 //   SW=1 NODE_PATH=$(npm root -g) node tests/舞台師/照片性質.js   （啟用 Service Worker 再測一次，不重拍截圖）
-// 截圖存到 inbox/產出/2026-12-11_浮誇舞台師_照片性質_第五版/截圖/
+// 截圖存到 inbox/產出/2026-12-11_浮誇舞台師_照片性質_第六版/截圖/
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
 const BASE = 'http://localhost:8765/';
 const SW = !!process.env.SW;
-const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-11_浮誇舞台師_照片性質_第五版', '截圖');
+const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-11_浮誇舞台師_照片性質_第六版', '截圖');
 fs.mkdirSync(OUT, { recursive: true });
 let fails = 0;
 const ok = (name, cond, extra) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra !== undefined ? '  → ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)) : ''}`); if (!cond) fails++; };
@@ -145,7 +145,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   ok('轉向：沒有範圍框可拖、說明「轉向用整張圖」', (await p.$$('#cv .box.fx')).length === 0 && (await txt('#side')).includes('轉向用整張圖'));
   await p.click(showBtn('放大拉遠')); await sleep(500);
   const d1 = await draft(ONE);
-  ok('草稿含 imgRole、shows（沒有舊的多種設定）', d1.imgRole === 'same' && d1.shows && Object.values(d1.shows).every((v) => v.length === 0 || v.join() === '放大拉遠'), d1);
+  ok('草稿含 imgRole、shows（沒有舊的多種設定）', d1.imgRole === 'same' && (!d1.shows || Object.values(d1.shows).every((v) => v.length === 0 || v.join() === '放大拉遠')), d1); // 最後選回的展示方式和題庫原本相同時，shows 不算改動（不在草稿裡）
   // 預覽生效
   await p.click('#viewbtn'); await sleep(2500);
   const pv = await p.evaluate(() => { const f = document.querySelector('.pv-frame iframe'); return { src: f ? f.getAttribute('src') : '', cell: [...document.querySelectorAll('.mx td.cur')].length }; });
@@ -465,6 +465,74 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await p.click('#revert').catch(() => {}); await sleep(300);
     }
   }
+  // (i) 第六輪：全卡掃描。只開關提問只能動那一個提問的 key；最後每個提問的開關狀態回到原樣時，shows（含 key 順序）、fxBoxes 必須逐字相同、無草稿、匯出無該卡
+  console.log('\n== 5i. 全卡掃描（開關提問不得造成假改動）==');
+  {
+    const res = await p.evaluate(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      let seed = 12345; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+      const shuf = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+      const cards = ED.items.filter((x) => x.element && x.src === 'bank' && ED.stateOf(x).imgRole !== 'extra');
+      const had = new Set(Object.keys(ED.draft));
+      const bad = [], scanned = [], cnt = { cards: 0, runs: 0, withShows: 0 };
+      for (const it of cards) {
+        if (had.has(it.uid)) continue;
+        ED.open(it.uid); await wait(30);
+        const st = ED.state, sh0 = JSON.stringify(st.shows === undefined ? null : st.shows), fx0 = JSON.stringify(st.fxBoxes === undefined ? null : st.fxBoxes);
+        const on = ED.openAsks(it, st);
+        cnt.cards++; if (st.shows) cnt.withShows++; scanned.push(it.id);
+        const plans = [];
+        on.forEach((a) => plans.push({ name: '單獨 ' + a, close: [a], open: [a] }));
+        plans.push({ name: '正序全關、正序全開', close: on, open: on });
+        plans.push({ name: '正序全關、反序全開', close: on, open: on.slice().reverse() });
+        plans.push({ name: '反序全關、正序全開', close: on.slice().reverse(), open: on });
+        plans.push({ name: '反序全關、反序全開', close: on.slice().reverse(), open: on.slice().reverse() });
+        for (let i = 0; i < 30; i++) plans.push({ name: '隨機' + i, close: shuf(on), open: shuf(on) });
+        for (let i = 0; i < 10; i++) { const c = shuf(on), k = Math.floor(rnd() * (on.length + 1)); plans.push({ name: '穿插' + i, mix: true, c1: c.slice(0, k), o1: shuf(c.slice(0, k)), c2: c.slice(k), o2: shuf(c.slice(k)) }); }
+        for (const pl of plans) {
+          cnt.runs++;
+          const seq = pl.mix ? [['c', pl.c1], ['o', pl.o1], ['c', pl.c2], ['o', pl.o2]] : [['c', pl.close], ['o', pl.open]];
+          for (const [, list] of seq) for (const a of list) { ED.toggleAsk(it, st, a); ED.changed(); }
+          const sh1 = JSON.stringify(st.shows === undefined ? null : st.shows), fx1 = JSON.stringify(st.fxBoxes === undefined ? null : st.fxBoxes);
+          const same = ED.openAsks(it, st).join() === on.join();
+          if (sh1 !== sh0 || fx1 !== fx0 || !same || ED.draft[it.uid]) { bad.push({ id: it.id, plan: pl.name, sh0, sh1, fx0, fx1, same, draft: ED.draft[it.uid] || null }); delete ED.draft[it.uid]; ED.open(it.uid); await wait(30); break; }
+        }
+      }
+      return { cnt, bad: bad.slice(0, 5), nbad: bad.length, scanned };
+    });
+    rec(`全卡掃描：${res.cnt.cards} 張卡（其中有 shows ${res.cnt.withShows} 張）、${res.cnt.runs} 組開關次序，壞 ${res.nbad} 張`, res.nbad === 0 && res.cnt.cards >= 60, res.nbad ? res.bad : res.cnt);
+    const L5 = await exportLines();
+    rec('全卡掃描後匯出沒有任何被掃描的卡', !L5.some((l) => res.scanned.includes(l.id)), L5.map((l) => l.id).filter((i) => res.scanned.includes(i)));
+    // 具體卡
+    const spec = await p.evaluate(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const out = {};
+      const run = async (id, close, open) => {
+        const it = ED.items.find((x) => x.id === id); if (!it) return { missing: true };
+        const d0 = JSON.stringify(ED.draft[it.uid] || null); // 這張卡本來就有的草稿（前面測試留下的）不動，只看開關前後是否一致
+        ED.open(it.uid); await wait(40); const st = ED.state, sh0 = JSON.stringify(st.shows || null), fx0 = JSON.stringify(st.fxBoxes || null);
+        const k0 = ED.showInfo(it, st).kind;
+        close.forEach((a) => { ED.toggleAsk(it, st, a); ED.changed(); });
+        const kMid = ED.showInfo(it, st).kind;
+        open.forEach((a) => { ED.toggleAsk(it, st, a); ED.changed(); });
+        return { sh0, sh1: JSON.stringify(st.shows || null), fx0, fx1: JSON.stringify(st.fxBoxes || null), draft: (() => { const d = Object.assign({}, ED.draft[it.uid] || {}); ['lastShow', 'shutAsks', 'closedShows'].forEach((k) => delete d[k]); return JSON.stringify(Object.keys(d).length ? d : null) === d0 || (!Object.keys(d).length && d0 === 'null') ? null : d; })(), k0, kMid };
+      };
+      out.p002 = await run('pic-002', ['猜人物'], ['猜人物']);
+      out.p012 = await run('pic-012', ['猜人物'], ['猜人物']);
+      out.p020 = await run('pic-020', ['猜人物'], ['猜人物']);
+      out.p061 = await run('pic-061', ['猜人物'], ['猜人物']);
+      out.p011 = await run('pic-011', ['猜人物', '猜作品', '猜台詞'], ['猜人物', '猜作品', '猜台詞']);
+      out.p011r = await run('pic-011', ['猜台詞', '猜人物', '猜作品'], ['猜作品', '猜台詞', '猜人物']);
+      return out;
+    });
+    for (const [k, v] of Object.entries(spec)) rec(`具體卡 ${k}：關再開後 shows、fxBoxes 逐字相同、沒有草稿`, !v.missing && v.sh0 === v.sh1 && v.fx0 === v.fx1 && v.draft === null, v);
+    rec('pic-002 原本是單選', spec.p002.k0 === 'one', spec.p002.k0);
+    rec('pic-011 原本是多種，且關到一半不會讓開回時寫入預設', spec.p011.k0 === 'multi' && spec.p011.sh0 === spec.p011.sh1, spec.p011);
+    const diffSame = await p.evaluate(() => { const it = ED.items.find((x) => x.id === 'pic-061'); const st = JSON.parse(JSON.stringify(ED.stateOf(it))); if (!st.shows) return 'noshows'; ED.open(it.uid); const r = {}; Object.keys(st.shows).reverse().forEach((k) => { r[k] = st.shows[k]; }); st.shows = r; ED.items.find((x) => x.id === 'pic-061'); ED.patchItem(it, (s) => { s.shows = r; }); const d = ED.draft[it.uid]; return d && d.shows ? d : null; });
+    rec('pic-061 只有 key 順序不同：diffOf 不算改動（沒有草稿）', diffSame === null, diffSame);
+    await open(ONE);
+    await shot('25_全卡掃描後_畫面完整');
+  }
   console.log('\n狀態組合結果');
   rowsT.forEach(([n, r]) => console.log(`  ${r}  ${n}`));
   // 換答案圖視窗不列 inbox
@@ -501,7 +569,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   console.log('\n== 7. 【編輯結果】、重新整理、清除 ==');
   const L = await exportLines();
   const ol = L.find((l) => l.id === ONE), ml = L.find((l) => l.id === M), ll = L.find((l) => l.id === LOGO);
-  ok('輸出行沿用「有 id 的題庫項目」格式，含 imgRole／extras／shows', ol && ol.imgRole === 'same' && Array.isArray(ol.extras) && ol.shows && Object.values(ol.shows).every((v) => v.length === 0 || v.join() === '放大拉遠'), ol);
+  ok('輸出行沿用「有 id 的題庫項目」格式，含 imgRole／extras（shows 與題庫相同就不輸出）', ol && ol.imgRole === 'same' && Array.isArray(ol.extras) && (!ol.shows || Object.values(ol.shows).every((v) => v.length === 0 || v.join() === '放大拉遠')), ol);
   ok('補充圖路徑在 extras 裡、性質③的卡輸出 imgRole:extra', ol.extras[0] === f2 && L.find((l) => l.id === EX1).imgRole === 'extra');
   ok('LOGO 題輸出 imgRole:pair，沒動的 answerImage 不重複輸出', ll && ll.imgRole === 'pair' && !('answerImage' in ll), ll);
   ok('多種展示方式改選後輸出單一 shows', ml && ml.shows && Object.values(ml.shows).every((v) => v.length === 0 || v.join() === '滑動'), ml);
