@@ -5,14 +5,14 @@
 // 用法：先在專案根目錄開網站 python3 -m http.server 8765，再
 //   NODE_PATH=$(npm root -g) node tests/舞台師/照片性質.js
 //   SW=1 NODE_PATH=$(npm root -g) node tests/舞台師/照片性質.js   （啟用 Service Worker 再測一次，不重拍截圖）
-// 截圖存到 inbox/產出/2026-12-11_浮誇舞台師_照片性質_第四版/截圖/
+// 截圖存到 inbox/產出/2026-12-11_浮誇舞台師_照片性質_第五版/截圖/
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
 const BASE = 'http://localhost:8765/';
 const SW = !!process.env.SW;
-const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-11_浮誇舞台師_照片性質_第四版', '截圖');
+const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-11_浮誇舞台師_照片性質_第五版', '截圖');
 fs.mkdirSync(OUT, { recursive: true });
 let fails = 0;
 const ok = (name, cond, extra) => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra !== undefined ? '  → ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)) : ''}`); if (!cond) fails++; };
@@ -383,6 +383,87 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await shot('18_A_只剩預設提問_未指定');
     }
     await p.click('#revert').catch(() => {}); await sleep(300);
+  }
+  // (g) 第四輪：明寫的值剛好等於預設時，全關再開不得被當預設刪掉（不產生假改動）
+  {
+    const B8 = await p.evaluate(() => { const x = ED.items.find((y) => y.id === 'brand-008'); return x && x.uid; });
+    await open(B8); await p.click('#revert').catch(() => {}); await sleep(300); await open(B8);
+    const sh0 = await p.evaluate(() => JSON.stringify(ED.state.shows || null));
+    const k0 = await kindNow();
+    const ask = (await asksOn())[0];
+    const defEq = await p.evaluate((a) => { const st = Object.assign({}, ED.state, { shows: null }); return JSON.stringify(ED.onShows(ED.cur, st, a)) === JSON.stringify((ED.state.shows || {})[a]); }, ask);
+    rec('brand-008 原樣：shows 明寫且剛好等於該提問的預設（原始情境）', !!sh0 && sh0 !== 'null' && defEq, { sh0, k0, defEq });
+    const cnt0 = await p.$eval('#lbar [data-imgf=show]', (b) => b.textContent);
+    await clickAsk(ask);
+    rec('brand-008 關掉：提問全關', (await kindNow()).kind === 'closed' && (await asksOn()).length === 0);
+    await clickAsk(ask);
+    const sh1 = await p.evaluate(() => JSON.stringify(ED.state.shows || null));
+    rec('brand-008 再開回：shows 原樣還原、沒有草稿、狀態與原本相同、未指定張數不變', sh1 === sh0 && (await draftWith(B8)) === null && (await kindNow()).kind === k0.kind && (await p.$eval('#lbar [data-imgf=show]', (b) => b.textContent)) === cnt0, { sh0, sh1, draft: await draftWith(B8), cnt0 });
+    const ex = (await exportLines()).find((l) => l.id === 'brand-008');
+    rec('brand-008 匯出沒有 brand-008 這一行（沒有 shows:null）', !ex, ex);
+    await shot('21_brand-008_明寫等於預設_全關再開');
+    // 單選：明寫的單一展示方式剛好等於預設
+    const C = await p.evaluate(() => {
+      for (const it of ED.items) {
+        if (!(it.element && it.src === 'bank')) continue;
+        const base = ED.stateOf(it);
+        for (const a of ED.activeAsks(it, Object.assign({}, base, { shows: null }))) {
+          const d = ED.onShows(it, Object.assign({}, base, { shows: null }), a);
+          if (d.length === 1) return { uid: it.uid, a, d: d[0] };
+        }
+      }
+      return null;
+    });
+    rec('找得到「預設就是單一展示方式」的提問', !!C, C);
+    if (C) {
+      await open(C.uid); await p.click('#revert').catch(() => {}); await sleep(300); await open(C.uid);
+      await p.evaluate((c) => { const st = ED.state, o = ED.openAsks(ED.cur, Object.assign({}, st, { shows: null })); st.shows = {}; o.forEach((x) => { st.shows[x] = x === c.a ? [c.d] : []; }); ED.changed(); }, C);
+      await open(C.uid);
+      const kk = await kindNow(), shA = await p.evaluate(() => JSON.stringify(ED.state.shows));
+      const onA = await asksOn();
+      rec('單選明寫等於預設：狀態是已指定單選', kk.kind === 'one' && kk.show === C.d, { kk, onA });
+      const dBefore = await draftWith(C.uid);
+      await clickAsk(C.a); await clickAsk(C.a);
+      const shB = await p.evaluate(() => JSON.stringify(ED.state.shows));
+      rec('單選明寫等於預設：全關再開回，shows 與開關前相同、仍是單選', shB === shA && (await kindNow()).show === C.d, { shA, shB });
+      const dAfter = await draftWith(C.uid);
+      rec('單選明寫等於預設：開關前後草稿的 shows 相同、沒有 shows:null（fxBoxes 只留一種是單選本來的設計，另計）', JSON.stringify(dAfter.shows) === JSON.stringify(dBefore.shows) && !('shows' in dAfter && dAfter.shows === null), { dBefore, dAfter });
+      const cid = await p.evaluate((u) => ED.items.find((x) => x.uid === u).id, C.uid);
+      const exC = (await exportLines()).find((l) => l.id === cid);
+      rec('單選明寫等於預設：匯出沒有 lastShow、沒有 shows:null', !exC || (!('lastShow' in exC) && exC.shows !== null), exC);
+      await shot('22_單選明寫等於預設_全關再開');
+      await p.click('#revert').catch(() => {}); await sleep(300);
+    }
+  }
+  // (h) 第五輪：單選下只開關提問（沒換展示方式）不可動 fxBoxes；真的換了展示方式才整理
+  {
+    const F = await p.evaluate(() => { const pr = ['pic-003', 'pic-001'].map((i) => ED.items.find((y) => y.id === i)).find((x) => x && x.orig.fxBoxes && Object.keys(x.orig.fxBoxes).length && ED.showInfo(x, x.orig).kind === 'one'); return pr && { uid: pr.uid, id: pr.id }; });
+    rec('找得到原本有 fxBoxes 且是單選的卡', !!F, F);
+    if (F) {
+      await open(F.uid); await p.click('#revert').catch(() => {}); await sleep(300); await open(F.uid);
+      const fx0 = await p.evaluate(() => JSON.stringify(ED.state.fxBoxes || null)), sh0 = await p.evaluate(() => JSON.stringify(ED.state.shows || null));
+      const on0 = await asksOn(); const show0 = (await kindNow()).show;
+      for (const a of on0) await clickAsk(a);
+      const kc = await kindNow();
+      rec(`${F.id} 全關：提問全關、fxBoxes 沒動`, kc.kind === 'closed' && (await p.evaluate(() => JSON.stringify(ED.state.fxBoxes || null))) === fx0, kc);
+      for (const a of on0) await clickAsk(a);
+      rec(`${F.id} 全關再開回：shows、fxBoxes 原樣、沒有草稿`, (await p.evaluate(() => JSON.stringify(ED.state.shows || null))) === sh0 && (await p.evaluate(() => JSON.stringify(ED.state.fxBoxes || null))) === fx0 && (await draftWith(F.uid)) === null, { sh0, fx0, draft: await draftWith(F.uid) });
+      const exF = (await exportLines()).find((l) => l.id === F.id);
+      rec(`${F.id} 匯出沒有這張卡（沒有 "fxBoxes":null）`, !exF, exF);
+      await shot('23_pic-003類_有fxBoxes_全關再開_沒有草稿');
+      // 關掉後明確改選別種，再開
+      const other = ['馬賽克', '遮罩', '滑動'].find((x) => x !== show0);
+      for (const a of on0) await clickAsk(a);
+      await p.click(showBtn(other)); await sleep(400);
+      const fxSw = await p.evaluate(() => JSON.stringify(ED.state.fxBoxes || null));
+      const expectKeys = await p.evaluate((o) => Object.keys(ED.state.fxBoxes || {}).filter((k) => k !== ED.SHOWS[o]).length, other);
+      rec(`${F.id} 全關時明確改選「${other}」：fxBoxes 只留這一種特效`, expectKeys === 0, fxSw);
+      for (const a of on0) await clickAsk(a);
+      const kk = await kindNow();
+      rec(`${F.id} 改選別種後再開提問：用新展示方式、fxBoxes 不再變動`, kk.kind === 'one' && kk.show === other && (await p.evaluate(() => JSON.stringify(ED.state.fxBoxes || null))) === fxSw, { kk, fxSw });
+      await shot('24_全關改選別種再開_fxBoxes只留這一種');
+      await p.click('#revert').catch(() => {}); await sleep(300);
+    }
   }
   console.log('\n狀態組合結果');
   rowsT.forEach(([n, r]) => console.log(`  ${r}  ${n}`));

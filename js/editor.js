@@ -1335,22 +1335,24 @@
   ED.shutNow = (it, st) => { const u = ED.showInfo(it, st); return (st.shutAsks || []).filter((a) => allAsks(it, st).includes(a) && (!u.show || !ED.askAllows(st, a, u.show))); };
   // 照「想開著的提問」把全部提問寫成同一種展示方式；fxBoxes 只留這一種特效。回傳因不支援而被關掉的提問（同時記在 st.shutAsks）
   ED.setUniqueShow = (it, st, show, wantList) => {
-    const want = wantList || ED.wantAsks(it, st), sh = {}, shut = [];
+    const want = wantList || ED.wantAsks(it, st), sh = {}, shut = [], same = ED.showInfo(it, st).show === show; // same：展示方式沒換（只是開關提問），fxBoxes 不動
     allAsks(it, st).forEach((a) => {
       if (want.includes(a)) { if (ED.askAllows(st, a, show)) sh[a] = [show]; else { sh[a] = []; shut.push(a); } }
       else if (hasData(it, st, a) || !ASKS[a]) sh[a] = [];
     });
     st.shows = sh; st.shutAsks = shut.length ? shut : null; st.lastShow = show;
-    const fx = SHOWS[show], fb = {};
-    if (st.fxBoxes && st.fxBoxes[fx]) fb[fx] = st.fxBoxes[fx];
-    st.fxBoxes = Object.keys(fb).length ? fb : null;
+    if (!same) { // 真的換了展示方式才整理 fxBoxes：只留這一種特效
+      const fx = SHOWS[show], fb = {};
+      if (st.fxBoxes && st.fxBoxes[fx]) fb[fx] = st.fxBoxes[fx];
+      st.fxBoxes = Object.keys(fb).length ? fb : null;
+    }
     pvSel = null; // 預覽改看這個展示方式
     return shut;
   };
   ED.imgWarn = () => false; // 照片類也能複選提問方式，不再警告
   // shows 整理：和預設相同的不寫；內建提問沒資料時「關閉」就是預設；全部預設就是 null
-  const tidyShows = (it, st, sh) => {
-    Object.keys(sh).forEach((a) => {
+  const tidyShows = (it, st, sh, only) => { // only：只整理這幾個提問（其餘明寫的值原樣保留，就算剛好等於預設）
+    (only || Object.keys(sh)).forEach((a) => {
       const d = hasData(it, st, a) || !ASKS[a] ? askDef(st, a).def : [];
       if (JSON.stringify(sh[a]) === JSON.stringify(d)) delete sh[a];
     });
@@ -1394,17 +1396,17 @@
       if (!on && st.closedShows && st.closedShows[a]) { // 這個提問是從「沒有唯一展示方式」的狀態關掉的：開回時還原它原本的樣子（明寫的就還原，靠預設的就回到預設），不寫入任何預設
         const sh = Object.assign({}, st.shows || {}), cs = Object.assign({}, st.closedShows), rec = cs[a];
         if (Array.isArray(rec)) sh[a] = rec; else delete sh[a];
-        delete cs[a]; st.closedShows = Object.keys(cs).length ? cs : null; st.shows = tidyShows(it, st, sh);
+        delete cs[a]; st.closedShows = Object.keys(cs).length ? cs : null; st.shows = Object.keys(sh).length ? sh : null; // 原樣還原，不整理（明寫的值就算等於預設也要留著）
       } else if (u.show) { // 已指定唯一展示方式（含提問全關、記得關掉前的那一種）：開關提問，其他提問照同一種
         const want = ED.wantAsks(it, st).filter((x) => x !== a).concat(on || wasShut ? [] : [a]), shut = ED.setUniqueShow(it, st, u.show, want);
         if (shut.includes(a)) ED.toast(`「${a}」不能用「${u.show}」，會維持關閉`);
       } else if (on) {
-        st.shows = tidyShows(it, st, Object.assign({}, st.shows || {}, { [a]: [] }));
+        st.shows = tidyShows(it, st, Object.assign({}, st.shows || {}, { [a]: [] }), [a]);
         if (u.kind === 'multi') st.lastShow = null;
       } // 關閉提問（多種：沒有單一展示方式可記）
       else if (ASKS[a] && !hasData(it, st, a)) ED.toast('這張圖還沒有唯一的展示方式，缺答案資料的提問先不開；請先在右欄選一種展示方式或填答案資料');
       else { // 開回：有記到原本明寫的就還原，沒有就刪掉 []（回到預設，不寫入）
-        const sh = Object.assign({}, st.shows || {}); delete sh[a]; st.shows = tidyShows(it, st, sh);
+        const sh = Object.assign({}, st.shows || {}); delete sh[a]; st.shows = Object.keys(sh).length ? sh : null;
       } // 沒有唯一展示方式：開回時這個提問回到預設（不寫入任何展示方式），不會被擋
       pvSel = null; done();
     }));
