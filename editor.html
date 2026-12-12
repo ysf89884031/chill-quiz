@@ -598,6 +598,56 @@
   .segwarn { flex-basis: 100%; font-size: 13px; font-weight: 700; color: #FF8A8A; }
   .segwarn.soft { color: var(--c-focus); }
   .segrule { flex-basis: 100%; font-size: 12px; color: var(--muted); }
+  /* 圖片分頁新版畫面（?img=2，js/editor-image2.js）：只在圖片分頁新版開著時生效 */
+  body.img2-on #viewbtn { display: none; }
+  body.img2-on .cg:has(#viewbtn) { display: none; }
+  .i2f { display: flex; gap: 5px; flex-wrap: wrap; }
+  .i2f button { padding: 3px 11px; border-radius: 999px; font-size: 13px; }
+  .i2f button.on { background: var(--accent); color: #14121F; border-color: var(--accent); font-weight: 700; }
+  .i2f button small { margin-left: 4px; opacity: .8; }
+  .sec-h.i2g { position: static; font-size: 13px; padding: 7px 16px 7px 26px; color: var(--text); border-top: 0; background: rgba(255,255,255,.03); }
+  .item.i2row { padding: 6px 16px 6px 22px; }
+  .item.i2row .lb { flex: 1; min-width: 0; }
+  .item.i2row small.dup { margin-left: 6px; font-size: 11px; color: var(--muted); }
+  .item.i2row.auto .lb { color: #CFC8EE; font-style: italic; }
+  .item.i2row em.i2t { flex: none; font-style: normal; font-size: 11px; line-height: 1.5; padding: 0 5px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+  .item.i2row em.i2t.warn { border-color: #E0404F; color: #FFB3B3; }
+  .item.i2row em.i2t.fix { border-color: var(--c-new); color: var(--c-new); }
+  .item.i2row em.i2t.new { border-color: #7CD992; color: #7CD992; }
+  .item.i2row em.i2t.un { opacity: .7; }
+  .i2note { margin: 0 16px; }
+  .i2sec { display: grid; gap: 8px; }
+  .i2sec > h3 { margin: 0; }
+  .i2big { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .i2big button { min-height: 44px; font-size: 16px; font-weight: 700; border-radius: 10px; }
+  .i2big button.on.go { background: var(--c-subject); color: #14121F; border-color: var(--c-subject); }
+  .i2big button.on.stop { background: #C0394B; color: #fff; border-color: #FF5A6E; }
+  .i2ap { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); }
+  .i2ap.yes { border-color: var(--c-subject); background: rgba(124,255,178,.07); }
+  .i2ap > span { flex: 1; min-width: 8em; font-size: 14px; font-weight: 700; }
+  .i2ap button { min-height: 40px; font-weight: 700; }
+  .i2nm { display: grid; gap: 8px; }
+  .i2nm label { display: grid; grid-template-columns: 3.4em 1fr; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+  .i2nm input { width: 100%; font-size: 15px; color: var(--text); }
+  .i2nm.auto input { border-style: dashed; }
+  .i2st { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .i2st b.un { color: var(--c-focus); } .i2st b.ok { color: var(--c-subject); }
+  .i2rs { font-size: 12px; padding: 1px 8px; border-radius: 999px; color: var(--muted); }
+  .choice button.dim { border-style: dashed; opacity: .75; }
+  .choice button:disabled { opacity: .35; }
+  details.i2fold { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  details.i2fold > summary { cursor: pointer; font-size: 14px; color: var(--accent); font-weight: 700; }
+  details.i2fold[open] > summary { margin-bottom: 10px; }
+  details.i2fold > * + * { margin-top: 10px; }
+  .i2tags { display: grid; gap: 12px; }
+  .i2tags .tf { position: relative; }
+  .i2sg { display: flex; flex-wrap: wrap; gap: 5px; }
+  .i2pdw .pdbar > button { padding: 3px 10px; font-size: 13px; }
+  body.img2-on .imgwrap .canvas { max-width: 100%; }
+  .box.zoomb { border-style: dashed; }
+  /* 圖片往上靠：緊接工具列，不再貼在底部 */
+  body.img2-on main.pin .ctl { flex: none; max-height: 45vh; overflow: auto; }
+  body.img2-on main.pin .stage { flex: 1; align-items: flex-start; overflow: auto; }
 </style>
 </head>
 <body>
@@ -664,6 +714,8 @@
    讀取失敗會換新的時間再試一次；還是失敗就記在 ED_FAILS，由編輯頁在中欄上方列出（編輯頁程式本身失敗就直接顯示提示） */
 (function () {
   var t = Date.now(), list = ['js/core.js', 'js/editor.js', 'js/editor-image.js', 'js/editor-media.js', 'js/editor-series.js', 'js/editor-labels.js', 'js/editor-review.js', 'js/editor-live.js'], i = 0, fails = [];
+  // 圖片分頁新版畫面：網址加 ?img=2 才載入（預設仍是舊畫面 js/editor-image.js）
+  if (/[?&]img=2(&|$)/.test(location.search)) list.push('js/editor-image2.js');
   window.ED_T = t; window.ED_FAILS = fails;
   // 載入畫面：ED.boot(文字, 進度 0～1)；ED.start 接手後續步驟
   window.ED_BOOT = function (msg, frac) {

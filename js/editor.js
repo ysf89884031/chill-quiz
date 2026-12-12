@@ -26,7 +26,7 @@
   };
   FIELDS.video = FIELDS.audio;
   // 素材卡的答案資料（作品、人物、台詞、品牌…）
-  const EL_KEYS = ['work', 'workNote', 'people', 'quote', 'brand', 'brandAsk', 'brandNote', 'move', 'item', 'place'];
+  const EL_KEYS = ['work', 'workNote', 'people', 'quote', 'brand', 'brandAsk', 'brandNote', 'move', 'item', 'place', 'name']; // name＝素材卡名稱「分組｜種類｜主體」（圖片分頁新版 ?img=2，js/editor-image2.js 寫入）
   const EDIT_KEYS = EL_KEYS.concat(['pending', 'pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'imgType', 'shows', 'asksCustom', 'levels', 'fxBoxes', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover']);
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
   // 圖片類型（素材卡的 imgType）：所有類型都可以複選提問方式（2026-12-02 老大）
@@ -332,6 +332,7 @@
       const bar = $('#lbar'); bar.dataset.tab = 'series'; bar.innerHTML = '<p class="tip" style="margin:0">每組 10 題，順序與組合鎖定；改問法、作答方式、難度只寫進這組的改寫（不動原題）。</p>';
       $('#list').innerHTML = ED.seriesPane.listHTML(); return;
     }
+    if (ED.tab === 'image' && ED.imgList) { ED.imgList(); return; } // 圖片分頁新版左欄（?img=2，js/editor-image2.js 提供 ED.imgList）
     const list = ED.items.filter((x) => x.tab === ED.tab);
     // 已出題的歌：每首只列一筆，它的題目收在歌底下（選到這首歌或它的題目時才展開）
     const songOf = ED.songOf(), songs = list.filter((x) => x.done);
