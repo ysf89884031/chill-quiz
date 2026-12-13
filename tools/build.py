@@ -222,7 +222,7 @@ ASKS = {'猜人物': (2, ['放大拉遠', '馬賽克', '遮罩'], None), '猜作
         '猜台詞': (2, ['遮罩'], ['遮罩', '馬賽克', '滑動']), '猜招式': (2, ['放大拉遠', '馬賽克'], None),
         '猜品牌': (1, ['馬賽克', '轉向'], None), '猜物品': (2, ['放大拉遠'], None), '猜地點': (2, ['滑動', '馬賽克'], None)}
 ELEMENT_KEYS = {'bleed', 'cutout', 'tips', 'id', 'domain', 'tags', 'image', 'regions', 'work', 'workNote', 'people', 'quote', 'move', 'hideWork', 'levels', 'status', 'note',
-                'shows', 'brand', 'brandAsk', 'brandNote', 'logo', 'answerImage', 'answerTextBox', 'item', 'itemAsk', 'itemNote', 'place', 'placeAsk', 'placeNote', 'imgType', 'fxBoxes', 'asksCustom', 'repair'}
+                'shows', 'brand', 'brandAsk', 'brandNote', 'logo', 'answerImage', 'answerTextBox', 'item', 'itemAsk', 'itemNote', 'place', 'placeAsk', 'placeNote', 'imgType', 'fxBoxes', 'asksCustom', 'repair', 'mid', 'name'}
 IMG_TYPES = ['標誌', '真人', '動畫人物', '動畫場景']  # 前三種是照片類（單一提問方式），動畫場景可以多種
 REGION_KINDS = ['人物', '主體', '字幕', '作品名', '浮水印', '台標', '標誌', '文字區']
 HIDE_KINDS = ['字幕', '作品名', '浮水印', '台標', '標誌']
@@ -378,10 +378,24 @@ def element_advice(el):
     return tips
 
 
+SEEN_MID = {}
+
+
 def check_element(where, el):
     unknown = set(el) - ELEMENT_KEYS
     if unknown:
         errors.append(f'{where}：素材卡有不認得的欄位 {", ".join(sorted(unknown))}')
+    # mid（素材編號 M-0001）與 name（名稱）：還沒回填時沒有這兩欄不算失敗
+    if 'mid' in el:
+        m = el['mid']
+        if not isinstance(m, str) or not re.fullmatch(r'M-[0-9]{4}', m):
+            errors.append(f'{where}：mid 要是 M-四位數字（例：M-0001），目前是 {m!r}')
+        elif m in SEEN_MID and SEEN_MID[m] != where:
+            errors.append(f'{where}：mid {m} 重複（已在 {SEEN_MID[m]} 出現）')
+        else:
+            SEEN_MID[m] = where
+    if 'name' in el and (not isinstance(el['name'], str) or not el['name'].strip()):
+        errors.append(f'{where}：name 要是不空白的文字，目前是 {el["name"]!r}')
     fb = el.get('fxBoxes')
     if fb is not None:
         if not isinstance(fb, dict):
