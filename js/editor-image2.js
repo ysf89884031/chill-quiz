@@ -1,5 +1,8 @@
 /* 題庫編輯頁：圖片分頁新版畫面（2026-12-12 老大決定的新設計；已是預設；網址加 ?img=1 可退回舊畫面 js/editor-image.js（非素材卡仍沿用舊畫面））
-   只換「畫面層」：左欄清單（待定圖片區／圖片庫）、中欄（只剩放大起點一個框）、右欄（名稱三格、單選提問方式與展示方式…）。
+   只換「畫面層」：左欄清單（單一清單，依名稱分組、種類兩層摺疊）、中欄（只剩放大起點一個框）、右欄（名稱三格、單選提問方式與展示方式…）。
+   F-14（2026-12-13）：核准改以素材（mid）為單位；使用狀態（唯讀、由 bank/rounds.json 自動算，不存檔）；多處使用警告與「允許用在多題」。
+   本檔的模組層級狀態只有：filter／fAp／fUse（左欄篩選，畫面狀態）、viewing／prodNext（產品圖檢視）、USE（rounds.json 算出的使用處索引，唯讀快取）、
+   it／st／zb／sel／preview／drag／lastUid／usingOld（中右欄目前這張卡）；都不寫入草稿，不會造成假改動。
    儲存、匯出【編輯結果】、review.json 核准、diff 比對等資料層一律沿用 js/editor.js、js/editor-review.js 的函式。
    最高原則：不可以有假改動。只有老大真的動了某一欄，才寫那一欄；開卡、切卡、點開關再點回來都不會多出改動。
    - shows（提問方式、展示方式）：只動被點的那幾個 key，點回原本的有效值就把 key 還原成原本的樣子（原本沒有就刪掉）
@@ -29,6 +32,8 @@
   const SHOW_TIP = { 放大拉遠: '從範圍放大→拉遠', 馬賽克: '格子模糊→清楚', 遮罩: '色塊逐步掀開', 轉向: '顛倒→轉正' };
   const TAG_FIELDS = [['作品', ['作品']], ['人物', ['人物']], ['類型', ['類型', '知識主題', '活動', '品牌', '場景', '招式', '年代', '語言／地區']]];
   const FILTERS = [['all', '全部'], ['pend', '待確認'], ['fix', '需要修圖'], ['new', '新上傳']];
+  const AP_F = [['wait', '待審'], ['ok', '已核准']]; // 核准篩選（可和使用篩選、上面那排組合）
+  const USE_F = [['none', '未使用'], ['used', '已使用'], ['multi', '多處使用']]; // 使用篩選；多處使用＝使用處 ≥2 且沒勾「允許用在多題」
   const FK = 'chill-editor-img2-filter', SK = 'chill-editor-sections';
 
   /* ---------- 名稱：分組｜種類｜主體 ---------- */
@@ -62,7 +67,28 @@
     return unitCache.get(k);
   };
   const mr = () => ED.mr || null;
-  const isApproved = (x) => { const ids = unitIds(x); return !!mr() && ids.length > 0 && ids.every((id) => mr().isApproved(id)); };
+  const midOf = (x) => (x.element && x.raw && x.raw.mid) || '';
+  // 有 mid 的素材卡：核准以素材為單位（換提問方式不影響）；沒有 mid 的卡維持舊的題號核准
+  const isApproved = (x) => { const m = midOf(x); if (m) return !!mr() && mr().matApproved(m); const ids = unitIds(x); return !!mr() && ids.length > 0 && ids.every((id) => mr().isApproved(id)); };
+  /* ---------- 使用狀態：由 bank/rounds.json 算（唯讀、不存檔） ----------
+     使用處＝（題組，關卡）各 1 處；不屬於任何題組的關卡（獨立關卡）各 1 處；同一處裡一張卡展開的多題只算一次 */
+  let USE = null, USEN = '';
+  const useIndex = () => {
+    const sig = [ED.items.length, ED.rounds.length, ED.freeRounds.length, ED.groups.length].join(':');
+    if (USE && USEN === sig) return USE;
+    USE = {}; USEN = sig;
+    const cards = {}; ED.items.forEach((x) => { if (x.src === 'bank' && midOf(x)) cards[x.id] = true; });
+    const cardOf = (id) => { let q = String(id); for (;;) { if (cards[q]) return q; const i = q.lastIndexOf('-'); if (i < 0) return null; q = q.slice(0, i); } };
+    ED.rounds.concat(ED.freeRounds).forEach((r) => {
+      const gs = ED.groups.filter((g) => g.rounds.includes(r.key)), places = gs.length ? gs.map((g) => ({ k: g.key, n: g.name || g.key })) : [{ k: '', n: '獨立關卡' }];
+      r.ids.forEach((id) => {
+        const c = cardOf(id); if (!c) return;
+        places.forEach((pl) => { const a = (USE[c] = USE[c] || []); let e = a.find((y) => y.pl.k === pl.k && y.r === r); if (!e) a.push((e = { pl, r, ids: [] })); if (!e.ids.includes(id)) e.ids.push(id); });
+      });
+    });
+    return USE;
+  };
+  const usageOf = (x) => (midOf(x) ? useIndex()[x.id] || [] : []);
   const lockedRound = (id) => mr() && mr().lockedKeys().find((k) => !mr().workIds(k) && (mr().lockIds(k) || []).includes(id));
   const lockOf = (x) => unitIds(x).map(lockedRound).find(Boolean) || null;
   const cfTarget = (c) => { const t = c.target || c.id; return ED.items.find((x) => x.id === t || x.uid === t || (x.src === 'inbox' && x.file === t)); };
@@ -76,45 +102,61 @@
   const infoOf = (x) => {
     const s = x === ED.cur && ED.state ? ED.state : ED.stateOf(x);
     const p = x.element ? partsOf(s) : ['', '', ''];
+    const mid = midOf(x), n = mid ? usageOf(x).length : 0, multi = !!mid && !!mr() && mr().isMulti(mid);
     return { it: x, s, p, label: x.element ? showName(p, x.label) : x.label, auto: x.element && !hasName(s), approved: x.element || x.src === 'bank' ? isApproved(x) : false,
-      pend: marked(x, s), fix: repairOf(x), ser: x.src === 'bank' && seriesOf(x), neu: x.src === 'inbox', off: s.status === 'off' };
+      pend: marked(x, s), fix: repairOf(x), ser: x.src === 'bank' && seriesOf(x), neu: x.src === 'inbox', off: s.status === 'off', mid, n, multi, warn: n >= 2 && !multi };
   };
-  const matchFilter = (r) => filter === 'all' || (filter === 'pend' && r.pend) || (filter === 'fix' && r.fix) || (filter === 'new' && r.neu);
+  let fAp = '', fUse = ''; // 核准、使用篩選（畫面狀態，不存檔）
+  const matchFilter = (r) => (filter === 'all' || (filter === 'pend' && r.pend) || (filter === 'fix' && r.fix) || (filter === 'new' && r.neu))
+    && (!fAp || (fAp === 'wait' ? !r.approved : r.approved))
+    && (!fUse || (!!r.mid && (fUse === 'none' ? r.n === 0 : fUse === 'used' ? r.n >= 1 : r.warn)));
   ED.imgList = () => {
     ED.view = 'edit'; // 新版沒有「提問 × 展示開關表」，不進實際畫面檢視
     const rows = ED.items.filter((x) => x.tab === 'image').map(infoOf);
     const cnt = { all: rows.length, pend: rows.filter((r) => r.pend).length, fix: rows.filter((r) => r.fix).length, new: rows.filter((r) => r.neu).length };
+    const cAp = { wait: rows.filter((r) => !r.approved).length, ok: rows.filter((r) => r.approved).length };
+    const cUse = { none: rows.filter((r) => r.mid && r.n === 0).length, used: rows.filter((r) => r.mid && r.n >= 1).length, multi: rows.filter((r) => r.warn).length };
     const bar = $('#lbar'); bar.dataset.tab = 'img2'; bar.dataset.by = ''; bar.dataset.cf = '';
-    bar.innerHTML = `<div class="i2f" id="i2f">${FILTERS.map(([k, n]) => `<button type="button" data-i2f="${k}" class="${k === filter ? 'on' : ''}">${n}<small>${cnt[k]}</small></button>`).join('')}</div>`;
+    const btn = (a, k, n, c, on, cls) => `<button type="button" data-${a}="${k}" class="${cls || ''}${on ? ' on' : ''}">${n}<small>${c}</small></button>`;
+    bar.innerHTML = `<div class="i2f" id="i2f">${FILTERS.map(([k, n]) => btn('i2f', k, n, cnt[k], k === filter && (k !== 'all' || (!fAp && !fUse)))).join('')}</div>`
+      + `<div class="i2f i2f2" id="i2fa"><b>核准</b>${AP_F.map(([k, n]) => btn('i2a', k, n, cAp[k], k === fAp)).join('')}</div>`
+      + `<div class="i2f i2f2" id="i2fu"><b>使用</b>${USE_F.map(([k, n]) => btn('i2u', k, n, cUse[k], k === fUse, k === 'multi' ? 'hot' + (cUse.multi ? ' has' : '') : '')).join('')}</div>`;
     // 同名時名稱後面加小字素材編號（沒有素材編號就加「同名 n」）
     const seen = {}, total = {};
     rows.forEach((r) => { total[r.label] = (total[r.label] || 0) + 1; });
     const dup = (r) => { if (total[r.label] < 2) return ''; seen[r.label] = (seen[r.label] || 0) + 1; return `<small class="dup">${esc(r.it.raw && r.it.raw.mid ? r.it.raw.mid : '同名 ' + seen[r.label])}</small>`; };
     const secs = ED.store.get(SK, {});
+    const active = filter !== 'all' || !!fAp || !!fUse; // 有篩選時，摺疊區預設展開（老大自己收合的照記憶）
     const sec = (id, name, n, body, cls, def, has) => {
       const open = has && ED._opening ? (secs[id] = true) : id in secs ? secs[id] : def;
       return `<button type="button" class="sec-h ${cls || ''}" data-sec="${esc(id)}"><span class="ar">${open ? '▾' : '▸'}</span><span class="nm">${esc(name)}</span><span class="cnt">${n}</span></button>` + (open ? body() : '');
     };
     // 產品圖派生列：商標圖（有 answerImage 的素材卡）正下面多一列；不是獨立卡，狀態隨商標圖，不記錄任何東西
-    const prodRow = (r, inLib) => {
+    const prodRow = (r, cls) => {
       const x = r.it; if (!x.element || !(x.raw && x.raw.answerImage)) return '';
-      const nm = showName(inLib ? ['產品圖', r.p[2]] : [r.p[0], '產品圖', r.p[2]], x.label);
-      return `<button type="button" class="item i2row i2prod${viewing === x.uid && ED.cur === x ? ' on' : ''}${r.off ? ' paused' : ''}" data-prod="${esc(x.uid)}"><img class="i2th" src="${esc(x.raw.answerImage)}" alt=""><span class="lb" title="產品圖（公布答案時換上的去背圖），隨商標圖一起核准與停用">${esc(nm)}</span><em class="i2t">產品圖</em></button>`;
+      const nm = showName(['產品圖', r.p[2]], x.label);
+      return `<button type="button" class="item i2row i2prod${cls}${viewing === x.uid && ED.cur === x ? ' on' : ''}${r.off ? ' paused' : ''}" data-prod="${esc(x.uid)}"><img class="i2th" src="${esc(x.raw.answerImage)}" alt=""><span class="lb" title="產品圖（公布答案時換上的去背圖），隨商標圖一起核准與停用">${esc(nm)}</span><em class="i2t">產品圖</em></button>`;
     };
-    const row = (r, inLib) => {
-      const x = r.it, nm = inLib ? showName([r.p[1], r.p[2]], x.label) : r.label;
-      const tags = (r.pend ? '<em class="i2t warn" title="待確認">⚠待確認</em>' : '') + (r.fix ? '<em class="i2t fix" title="需要修圖">🛠需修圖</em>' : '') + (r.ser ? '<em class="i2t" title="系列關卡使用中">🔒系列關卡</em>' : '')
+    const row = (r, cls) => {
+      const x = r.it, nm = x.element ? showName([r.p[2]], x.label) : x.label;
+      const useTag = !r.mid ? '' : r.warn ? `<em class="i2t multi" title="排進 ${r.n} 處，預設一素材一處；到右欄確認後勾「允許用在多題」">⚠多處使用 ${r.n}</em>` : r.n ? `<em class="i2t used" title="已使用 ${r.n} 處${r.multi ? '（已允許用在多題）' : ''}">已使用 ${r.n}</em>` : '<em class="i2t un" title="沒有排進任何關卡">未使用</em>';
+      const apTag = r.approved ? '<em class="i2t ap" title="已核准：允許命題員使用">✔核准</em>' : '<em class="i2t wait" title="未核准（待審）">待審</em>';
+      const tags = apTag + useTag + (r.pend ? '<em class="i2t warn" title="待確認">⚠待確認</em>' : '') + (r.fix ? '<em class="i2t fix" title="需要修圖">🛠需修圖</em>' : '') + (r.ser ? '<em class="i2t" title="系列關卡使用中">🔒系列關卡</em>' : '')
         + (r.neu ? '<em class="i2t new" title="新上傳">新</em>' : '') + (r.off ? '<em class="offtag">停用</em>' : '') + (!x.element && x.src === 'bank' ? '<em class="i2t" title="舊格式圖片題（沿用舊畫面編輯）">舊格式</em>' : '');
-      return `<button type="button" class="item i2row${ED.cur === x && viewing !== x.uid ? ' on' : ''}${ED.draft[x.uid] ? ' changed' : ''}${r.off ? ' paused' : ''}${r.auto ? ' auto' : ''}" data-uid="${esc(x.uid)}"><i></i><span class="lb" title="${r.auto ? '未確認：名稱是編輯頁自動產生的，右欄按「確認名稱」才會寫入' : ''}">${esc(nm)}${dup(r)}</span>${tags}</button>` + prodRow(r, inLib);
+      return `<button type="button" class="item i2row${cls}${ED.cur === x && viewing !== x.uid ? ' on' : ''}${ED.draft[x.uid] ? ' changed' : ''}${r.off ? ' paused' : ''}${r.auto ? ' auto' : ''}" data-uid="${esc(x.uid)}"><i></i><span class="lb" title="${r.auto ? '未確認：名稱是編輯頁自動產生的，右欄按「確認名稱」才會寫入' : ''}">${esc(nm)}${dup(r)}</span><span class="i2tgs">${tags}</span></button>` + prodRow(r, cls);
     };
-    const shown = rows.filter(matchFilter).sort((a, b) => (!a.it.element - !b.it.element)), pending = shown.filter((r) => !r.approved), lib = shown.filter((r) => r.approved);
+    const shown = rows.filter(matchFilter).sort((a, b) => (!a.it.element - !b.it.element));
     const curIn = (arr) => arr.some((r) => r.it === ED.cur);
-    const groups = {};
-    lib.forEach((r) => { const g = r.p[0] || '（未分組）'; (groups[g] = groups[g] || []).push(r); });
+    const groups = {}; // 分組 → 種類 → 列
+    shown.forEach((r) => { const g = r.p[0] || '（未分組）', k = r.p[1] || ''; ((groups[g] = groups[g] || {})[k] = groups[g][k] || []).push(r); });
     const gNames = Object.keys(groups).sort((a, b) => (RESERVED_GROUP.includes(a) - RESERVED_GROUP.includes(b)) || a.localeCompare(b, 'zh-Hant'));
-    $('#list').innerHTML = `<p class="tip lsum">${rows.length} 張・${rows.filter((r) => r.approved).length} 張已核准・斜體名稱＝未確認${filter === 'all' ? '' : `・篩選「${FILTERS.find((f) => f[0] === filter)[1]}」${shown.length} 張`}</p>`
-      + sec('img2:pending', '待定圖片區', pending.length, () => pending.map((r) => row(r, false)).join('') || '<p class="empty">沒有圖片</p>', 'new', true, curIn(pending))
-      + sec('img2:lib', '圖片庫', lib.length, () => gNames.map((g) => sec('img2:g:' + g, g, groups[g].length, () => groups[g].map((r) => row(r, true)).join(''), 'i2g', false, curIn(groups[g]))).join('') || '<p class="empty">還沒有核准的圖片</p>', '', true, curIn(lib));
+    const kOrder = (k) => (k === '' ? -1 : KINDS.includes(k) ? KINDS.indexOf(k) : 99);
+    const gCount = (g) => Object.values(groups[g]).reduce((n, a) => n + a.length, 0);
+    const fl = [filter !== 'all' ? FILTERS.find((f) => f[0] === filter)[1] : '', fAp ? AP_F.find((f) => f[0] === fAp)[1] : '', fUse ? USE_F.find((f) => f[0] === fUse)[1] : ''].filter(Boolean);
+    $('#list').innerHTML = `<p class="tip lsum">${rows.length} 張・${cAp.ok} 張已核准・${cUse.multi} 張多處使用（未允許）・斜體名稱＝未確認${fl.length ? `・篩選「${fl.join('＋')}」${shown.length} 張` : ''}</p>`
+      + (gNames.map((g) => sec('img2:g:' + g, g, gCount(g), () => Object.keys(groups[g]).sort((a, b) => kOrder(a) - kOrder(b) || a.localeCompare(b, 'zh-Hant')).map((k) => (k === ''
+        ? groups[g][k].map((r) => row(r, '')).join('')
+        : sec('img2:k:' + g + '|' + k, k, groups[g][k].length, () => groups[g][k].map((r) => row(r, ' in2')).join(''), 'i2k', active, curIn(groups[g][k])))).join(''), 'i2g', active, curIn(shown.filter((r) => (r.p[0] || '（未分組）') === g)))).join('') || '<p class="empty">沒有符合的圖片</p>');
     ED.store.set(SK, secs);
   };
   // 點產品圖列：只是畫面狀態（viewing），開的還是同一張卡，不建立任何草稿
@@ -127,7 +169,12 @@
   });
   $('#lbar').addEventListener('click', (e) => {
     const b = e.target.closest('[data-i2f]'); if (!b || ED.tab !== 'image' || !ED.imgList) return;
-    filter = b.dataset.i2f; ED.store.set(FK, filter); ED.renderList();
+    filter = b.dataset.i2f; ED.store.set(FK, filter); if (filter === 'all') { fAp = ''; fUse = ''; } ED.renderList();
+  });
+  $('#lbar').addEventListener('click', (e) => {
+    const a = e.target.closest('[data-i2a]'), u = e.target.closest('[data-i2u]'); if ((!a && !u) || ED.tab !== 'image' || !ED.imgList) return;
+    if (a) fAp = fAp === a.dataset.i2a ? '' : a.dataset.i2a; else fUse = fUse === u.dataset.i2u ? '' : u.dataset.i2u;
+    ED.renderList();
   });
 
   /* ================= 中欄＋右欄 ================= */
@@ -324,7 +371,7 @@
   });
 
   /* ---------- 右欄 ---------- */
-  const SECS = ['status', 'approve', 'name', 'ask', 'show', 'notes'];
+  const SECS = ['status', 'approve', 'usage', 'name', 'ask', 'show', 'notes'];
   function side() {
     const S = $('#side'), keep = S.scrollTop;
     S.innerHTML = `<div class="i2pdw">${ED.pendHTML(it, st)}</div>${SECS.map((k) => `<div class="i2sec" id="i2-${k}"></div>`).join('')}<hr><div id="tags"></div><hr><div id="i2-more"></div>`;
@@ -341,22 +388,45 @@
   HTML.status = () => { const off = st.status === 'off'; return `<h3>啟用狀態</h3><div class="i2big"><button type="button" class="go${off ? '' : ' on'}" data-status="on">使用中</button><button type="button" class="stop${off ? ' on' : ''}" data-status="off">停用</button></div>`; };
   BIND.status = () => {};
 
-  // 2. 核准進圖片庫／退回待定區（bank/review.json 的 approved）
+  // 2. 核准這張素材（bank/review.json 的 materials；沒有 mid 的卡維持舊的題號核准）
   HTML.approve = () => {
+    const mid = midOf(it);
+    if (mid) {
+      const ok = isApproved(it), lk = ok && mr() ? mr().matLock(mid) : null, pendLine = !!mr() && mr().pendingEntries().some((e) => e.k === 'm:' + mid);
+      return `<h3>核准這張素材</h3><p class="hint">核准＝允許命題員使用。換提問方式不影響核准。</p><div class="i2ap${ok ? ' yes' : ''}"><span>${ok ? '✔ 已核准' : '還沒核准（待審）'}${pendLine ? '（未送出）' : ''}</span>`
+        + (ok ? `<button type="button" data-ap="off"${lk ? ' disabled' : ''}>取消核准</button>` : '<button type="button" class="primary" data-ap="on">核准這張素材</button>') + '</div>'
+        + (lk ? `<p class="hint">🔒 這張素材在已綁定的關卡 ${esc(lk)} 內，要取消核准請先到「整關試播」分頁解鎖該關卡。</p>` : '');
+    }
     const ids = unitIds(it), ok = isApproved(it), lk = ok ? lockOf(it) : null;
     const pendLine = !!mr() && mr().pendingEntries().some((e) => ids.some((id) => e.k === 'a:' + id));
-    if (!mr() || !ids.length) return '<h3>圖片庫</h3><p class="hint">這張圖目前沒有會出的題（提問方式都關閉），沒辦法核准。</p>';
-    return `<h3>圖片庫</h3><div class="i2ap${ok ? ' yes' : ''}"><span>${ok ? '✔ 已核准，在圖片庫' : '還在待定圖片區'}${pendLine ? '（未送出）' : ''}</span>`
-      + (ok ? `<button type="button" data-ap="off"${lk ? ' disabled' : ''}>退回待定區</button>` : '<button type="button" class="primary" data-ap="on">核准進圖片庫</button>') + '</div>'
-      + (lk ? `<p class="hint">🔒 這張圖在已綁定的關卡 ${esc(lk)} 內，要退回待定區請先到「整關試播」分頁解鎖該關卡。</p>` : '')
-      + (!ok && ids.some((id) => mr().isApproved(id)) ? '<p class="hint">這張圖的題目只核准了一部分，按「核准進圖片庫」補齊。</p>' : '');
+    if (!mr() || !ids.length) return '<h3>核准這張素材</h3><p class="hint">這張圖目前沒有會出的題（提問方式都關閉），沒辦法核准。</p>';
+    return `<h3>核准這張素材</h3><p class="hint">核准＝允許命題員使用。</p><div class="i2ap${ok ? ' yes' : ''}"><span>${ok ? '✔ 已核准' : '還沒核准（待審）'}${pendLine ? '（未送出）' : ''}</span>`
+      + (ok ? `<button type="button" data-ap="off"${lk ? ' disabled' : ''}>取消核准</button>` : '<button type="button" class="primary" data-ap="on">核准這張素材</button>') + '</div>'
+      + (lk ? `<p class="hint">🔒 這張圖在已綁定的關卡 ${esc(lk)} 內，要取消核准請先到「整關試播」分頁解鎖該關卡。</p>` : '')
+      + (!ok && ids.some((id) => mr().isApproved(id)) ? '<p class="hint">這張圖的題目只核准了一部分，按「核准這張素材」補齊。</p>' : '');
   };
   BIND.approve = (box) => {
     box.querySelectorAll('[data-ap]').forEach((b) => (b.onclick = () => {
-      const on = b.dataset.ap === 'on', ids = unitIds(it);
-      if (!on && lockOf(it)) { ED.toast('這張圖在已綁定的關卡內，要退回待定區請先解鎖該關卡'); return; }
+      const on = b.dataset.ap === 'on', mid = midOf(it);
+      if (mid) { mr().setMat(mid, on); return; } // 已綁定關卡內不能取消核准：setMat 會跳提示
+      const ids = unitIds(it);
+      if (!on && lockOf(it)) { ED.toast('這張圖在已綁定的關卡內，要取消核准請先解鎖該關卡'); return; }
       ids.forEach((id) => { if (mr().isApproved(id) !== on) mr().setApproved(id, on, '圖片'); });
     }));
+  };
+
+  // 2b. 使用狀態（唯讀、自動算）＋允許用在多題（寫 materials[mid].multi）
+  HTML.usage = () => {
+    const mid = midOf(it); if (!mid) return '';
+    const us = usageOf(it), n = us.length, multi = !!mr() && mr().isMulti(mid), warn = n >= 2 && !multi, pendLine = !!mr() && mr().pendingEntries().some((e) => e.k === 'x:' + mid);
+    const list = us.map((u) => `<li><b>${esc(u.pl.n)}・${esc(u.r.name || u.r.key)}</b><small>${esc(u.ids.join('、'))}</small></li>`).join('');
+    return `<h3>使用狀態<small class="tip">　唯讀・依關卡自動計算</small></h3><p class="i2use ${n ? 'used' : 'un'}">${n ? `已使用：${n} 處` : '未使用'}</p>`
+      + (n ? `<details class="i2fold i2uselist" open><summary>使用處與題號</summary><ul>${list}</ul></details>` : '')
+      + (warn ? `<p class="i2warn">⚠ 多處使用：這張素材排進 ${n} 處，預設一素材只用一處。確定要這樣用，請勾下面的「允許用在多題」。</p>` : '')
+      + `<label class="i2multi"><input type="checkbox" data-multi="1"${multi ? ' checked' : ''}> 允許用在多題${pendLine ? '<small>（未送出）</small>' : ''}</label>`;
+  };
+  BIND.usage = (box) => {
+    const c = box.querySelector('[data-multi]'); if (c) c.onchange = () => { mr().setMulti(midOf(it), c.checked); };
   };
 
   // 3. 名稱：分組｜種類｜主體（三格直接填）
@@ -468,7 +538,7 @@
     };
   };
   const restoreShows = () => { W(() => { st.shows = it.orig.shows ? clone(it.orig.shows) : null; }); reflow(); };
-  function reflow() { zb = calcZb(); note(); draw(); paint('ask'); paint('show'); paint('approve'); }
+  function reflow() { zb = calcZb(); note(); draw(); paint('ask'); paint('show'); paint('approve'); paint('usage'); }
 
   // 5. 展示方式（單選）
   HTML.show = () => {
@@ -576,6 +646,6 @@
   // 核准／鎖定有變：左欄與核准區重畫
   document.addEventListener('mr-change', () => {
     if (ED.tab !== 'image' || !ED.imgList) return;
-    ED.renderList(); if (it && !usingOld) paint('approve');
+    ED.renderList(); if (it && !usingOld) { paint('approve'); paint('usage'); }
   });
 })();
