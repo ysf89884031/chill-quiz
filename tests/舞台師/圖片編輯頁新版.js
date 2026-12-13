@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const BASE = 'http://localhost:8772/';
-const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-12_浮誇舞台師_圖片編輯頁新版');
+const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', process.env.OUT_DIR || '2026-12-13_浮誇舞台師_產品圖'); // 預設不寫進已提交的舊資料夾
 fs.mkdirSync(OUT, { recursive: true });
 const WHAT = process.argv[2] || 'all';
 const REPORT = [];
@@ -465,10 +465,11 @@ async function names(browser) {
   ok('名稱規則：疾風傳簡稱統一（火影忍者｜場景｜木葉村）', rule['pic-018'] === '火影忍者｜場景｜木葉村', rule['pic-018']);
   ok('名稱規則：logo｜商標｜馬自達', rule['brand-016'] === 'logo｜商標｜馬自達', rule['brand-016']);
   ok('名稱規則：多人物用＋連接', rule['who-003'] === '真人｜人物｜Lisa＋Jisoo＋Jennie＋Rosé', rule['who-003']);
-  // 2. 確認名稱：只寫 name
-  await open('pic-001'); await p.click('[data-nmok]'); await sleep(50);
-  let d = await draftOf('pic-001'); ok('確認名稱只寫 name', Object.keys(d).join() === 'name' && d.name === '咒術迴戰｜人物｜五條悟', d);
-  await p.click('#revert'); await sleep(60); ok('還原後回到 0', await clean());
+  // 2. 資料裡已有 name（命題員已回填）：右欄顯示「已確認」，沒有「確認名稱」按鈕；開卡不產生修改
+  await open('pic-001');
+  const hasOk = await p.evaluate(() => ({ btn: !!document.querySelector('[data-nmok]'), txt: document.querySelector('.i2st').textContent }));
+  ok('已有 name 的卡顯示已確認、沒有「確認名稱」按鈕', !hasOk.btn && /已確認/.test(hasOk.txt), hasOk);
+  let d;
   // 3. 改分組：寫 name＋work（只動 work）；再改回去 → 0
   await typeIn('g', '咒術廻戰'); d = await draftOf('pic-001');
   ok('改分組：只寫 name 與 work', Object.keys(d).sort().join() === 'name,work' && d.work === '咒術廻戰', d);
@@ -507,9 +508,9 @@ async function names(browser) {
 /* ================= 舊畫面、其他分頁、非素材卡 ================= */
 async function oldAndTabs(browser) {
   say('\n## 舊畫面與其他分頁沒變、非素材卡沿用舊畫面');
-  // 舊畫面（沒有 ?img=2）
+  // 舊畫面（?img=1）
   {
-    const { p, ctx, errs } = await newPage(browser, { qs: '' });
+    const { p, ctx, errs } = await newPage(browser, { qs: '?img=1' });
     const info = await p.evaluate(() => ({ cls: document.body.className, lbar: document.querySelector('#lbar').textContent.slice(0, 40), loaded: !!ED.imgList, scripts: [...document.scripts].some((s) => /editor-image2/.test(s.src)) }));
     ok('舊畫面：沒有載入新模組、左欄仍是舊的分類列', !info.loaded && !info.scripts && /題庫檔/.test(info.lbar), info);
     await p.evaluate(() => { const it = ED.items.find((x) => x.id === 'pic-001'); ED.open(it.uid); });

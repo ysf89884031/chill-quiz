@@ -645,6 +645,12 @@
   .i2pdw .pdbar > button { padding: 3px 10px; font-size: 13px; }
   body.img2-on .imgwrap .canvas { max-width: 100%; }
   .box.zoomb { border-style: dashed; }
+  /* 產品圖派生列與產品圖檢視（只讀） */
+  .item.i2prod { padding-left: 38px; }
+  .item.i2prod .i2th { flex: none; width: 34px; height: 24px; object-fit: contain; background: rgba(255,255,255,.08); border-radius: 4px; }
+  .item.i2prod .lb { color: var(--muted); }
+  .i2pname { margin: 0; font-size: 16px; font-weight: 700; }
+  body.img2-prod .cg:has(#revert) { display: none; }
   /* 圖片往上靠：緊接工具列，不再貼在底部 */
   body.img2-on main.pin .ctl { flex: none; max-height: 45vh; overflow: auto; }
   body.img2-on main.pin .stage { flex: 1; align-items: flex-start; overflow: auto; }

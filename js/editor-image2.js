@@ -95,11 +95,17 @@
       const open = has && ED._opening ? (secs[id] = true) : id in secs ? secs[id] : def;
       return `<button type="button" class="sec-h ${cls || ''}" data-sec="${esc(id)}"><span class="ar">${open ? '▾' : '▸'}</span><span class="nm">${esc(name)}</span><span class="cnt">${n}</span></button>` + (open ? body() : '');
     };
+    // 產品圖派生列：商標圖（有 answerImage 的素材卡）正下面多一列；不是獨立卡，狀態隨商標圖，不記錄任何東西
+    const prodRow = (r, inLib) => {
+      const x = r.it; if (!x.element || !(x.raw && x.raw.answerImage)) return '';
+      const nm = showName(inLib ? ['產品圖', r.p[2]] : [r.p[0], '產品圖', r.p[2]], x.label);
+      return `<button type="button" class="item i2row i2prod${viewing === x.uid && ED.cur === x ? ' on' : ''}${r.off ? ' paused' : ''}" data-prod="${esc(x.uid)}"><img class="i2th" src="${esc(x.raw.answerImage)}" alt=""><span class="lb" title="產品圖（公布答案時換上的去背圖），隨商標圖一起核准與停用">${esc(nm)}</span><em class="i2t">產品圖</em></button>`;
+    };
     const row = (r, inLib) => {
       const x = r.it, nm = inLib ? showName([r.p[1], r.p[2]], x.label) : r.label;
       const tags = (r.pend ? '<em class="i2t warn" title="待確認">⚠待確認</em>' : '') + (r.fix ? '<em class="i2t fix" title="需要修圖">🛠需修圖</em>' : '') + (r.ser ? '<em class="i2t" title="系列關卡使用中">🔒系列關卡</em>' : '')
         + (r.neu ? '<em class="i2t new" title="新上傳">新</em>' : '') + (r.off ? '<em class="offtag">停用</em>' : '') + (!x.element && x.src === 'bank' ? '<em class="i2t" title="舊格式圖片題（沿用舊畫面編輯）">舊格式</em>' : '');
-      return `<button type="button" class="item i2row${ED.cur === x ? ' on' : ''}${ED.draft[x.uid] ? ' changed' : ''}${r.off ? ' paused' : ''}${r.auto ? ' auto' : ''}" data-uid="${esc(x.uid)}"><i></i><span class="lb" title="${r.auto ? '未確認：名稱是編輯頁自動產生的，右欄按「確認名稱」才會寫入' : ''}">${esc(nm)}${dup(r)}</span>${tags}</button>`;
+      return `<button type="button" class="item i2row${ED.cur === x && viewing !== x.uid ? ' on' : ''}${ED.draft[x.uid] ? ' changed' : ''}${r.off ? ' paused' : ''}${r.auto ? ' auto' : ''}" data-uid="${esc(x.uid)}"><i></i><span class="lb" title="${r.auto ? '未確認：名稱是編輯頁自動產生的，右欄按「確認名稱」才會寫入' : ''}">${esc(nm)}${dup(r)}</span>${tags}</button>` + prodRow(r, inLib);
     };
     const shown = rows.filter(matchFilter).sort((a, b) => (!a.it.element - !b.it.element)), pending = shown.filter((r) => !r.approved), lib = shown.filter((r) => r.approved);
     const curIn = (arr) => arr.some((r) => r.it === ED.cur);
@@ -111,6 +117,14 @@
       + sec('img2:lib', '圖片庫', lib.length, () => gNames.map((g) => sec('img2:g:' + g, g, groups[g].length, () => groups[g].map((r) => row(r, true)).join(''), 'i2g', false, curIn(groups[g]))).join('') || '<p class="empty">還沒有核准的圖片</p>', '', true, curIn(lib));
     ED.store.set(SK, secs);
   };
+  // 點產品圖列：只是畫面狀態（viewing），開的還是同一張卡，不建立任何草稿
+  let viewing = null, prodNext = null;
+  const open0 = ED.open;
+  ED.open = (uid) => { viewing = prodNext === uid ? uid : null; prodNext = null; return open0(uid); }; // 開任何卡都先清掉；只有點產品圖列才會留下
+  $('#list').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-prod]'); if (!b || ED.tab !== 'image') return;
+    prodNext = b.dataset.prod; ED.open(b.dataset.prod);
+  });
   $('#lbar').addEventListener('click', (e) => {
     const b = e.target.closest('[data-i2f]'); if (!b || ED.tab !== 'image' || !ED.imgList) return;
     filter = b.dataset.i2f; ED.store.set(FK, filter); ED.renderList();
@@ -198,6 +212,8 @@
       usingOld = false; document.body.classList.add('img2-on');
       if (!lastUid || lastUid !== item.uid) $('#side').scrollTop = 0;
       lastUid = item.uid; it = item; st = state; sel = false;
+      document.body.classList.toggle('img2-prod', viewing === item.uid);
+      if (viewing === item.uid) { zb = null; return openProduct(); }
       const h2 = $('#bar h2'); if (h2) { h2.textContent = showName(partsOf(st), it.label); h2.title = it.id; }
       $('#tools').innerHTML = `<button type="button" id="pv">${preview ? '回到調整模式' : '▶ 預覽出題畫面'}</button>`;
       $('#pv').onclick = togglePv;
@@ -212,9 +228,25 @@
     },
     leave() {
       if (usingOld) { usingOld = false; OLD.leave(); }
-      it = null; zb = null; drag = null; document.body.classList.remove('img2-on');
+      it = null; zb = null; drag = null; document.body.classList.remove('img2-on', 'img2-prod');
     },
   };
+  // 產品圖檢視：中欄只放 answerImage 大圖，右欄只讀；不寫入任何東西
+  function openProduct() {
+    const p = partsOf(st), pn = showName([p[0], '產品圖', p[2]], it.label), cn = showName(p, it.label);
+    const h2 = $('#bar h2'); if (h2) { h2.textContent = pn; h2.title = it.id; }
+    $('#tools').innerHTML = ''; const nt = $('#ctl-note'); if (nt) nt.innerHTML = '';
+    // 停用橫幅只顯示、不能按（換掉「重新啟用」按鈕，bindStatus 綁的寫入也跟著沒了）；待確認問題卡的選項會寫入，產品圖檢視也不顯示
+    const ob = $('#bar .offbar'); if (ob) ob.innerHTML = '<b>⛔ 這張圖已停用（隨商標圖；要重新啟用請先回到商標圖）</b>';
+    [...document.querySelectorAll('#ctl .cfcards')].forEach((n) => n.parentNode.removeChild(n));
+    const stg = $('#stage'); stg.className = 'stage';
+    stg.innerHTML = `<div class="imgwrap"><div class="canvas" id="cv"><img src="${esc(it.raw.answerImage)}" alt="" draggable="false"></div></div>`;
+    $('#side').innerHTML = `<div class="i2sec"><h3>名稱</h3><p class="i2pname">${esc(pn)}</p><p class="hint">產品圖隨「${esc(cn)}」一起核准與停用。</p><button type="button" id="i2-back">回到商標圖</button></div>`;
+    $('#i2-back').onclick = () => ED.open(it.uid);
+    const img = $('#cv img'), go = () => { fit(); const c = $('#cv'); if (c) { c.dataset.ready = '1'; requestAnimationFrame(refit); } };
+    if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
+    img.addEventListener('error', () => { stg.innerHTML = '<p class="tip">圖片讀取失敗</p>'; }, { once: true });
+  }
   function note() {
     const n = $('#ctl-note'); if (!n) return;
     n.innerHTML = `<p class="tip">${zb ? '拖曳黃色虛線框移動、拉白色方塊改大小；選取後方向鍵微調、Shift＋方向鍵改大小、Delete 恢復預設。要蓋浮水印、字幕請標「需要修圖」。' : '這張圖不用範圍框（展示方式選「放大拉遠」才會出現放大起點）。要蓋浮水印、字幕請標「需要修圖」。'}</p>`;

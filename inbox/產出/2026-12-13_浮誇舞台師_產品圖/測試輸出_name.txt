@@ -1,0 +1,25 @@
+
+## 名稱確認與同步（只寫被改的那一個欄位）
+自動產生名稱：{"pic-001":"咒術迴戰｜人物｜五條悟","pic-004":"真人｜人物｜斷水流大師兄","pic-018":"火影忍者｜場景｜木葉村","pic-021":"火影忍者｜場景｜旗木卡卡西＋漩渦鳴人","brand-016":"logo｜商標｜馬自達","brand-025":"logo｜商標｜得正","who-003":"真人｜人物｜Lisa＋Jisoo＋Jennie＋Rosé","pic-014":"灌籃高手｜場景｜三井壽"}
+PASS  名稱規則：咒術迴戰｜人物｜五條悟
+PASS  名稱規則：真人｜人物｜斷水流大師兄
+PASS  名稱規則：疾風傳簡稱統一（火影忍者｜場景｜木葉村）  → 火影忍者｜場景｜木葉村
+PASS  名稱規則：logo｜商標｜馬自達  → logo｜商標｜馬自達
+PASS  名稱規則：多人物用＋連接  → 真人｜人物｜Lisa＋Jisoo＋Jennie＋Rosé
+PASS  已有 name 的卡顯示已確認、沒有「確認名稱」按鈕  → {"btn":false,"txt":"✓ 已確認"}
+PASS  改分組：只寫 name 與 work  → {"work":"咒術廻戰","name":"咒術廻戰｜人物｜五條悟"}
+PASS  分組改回原字後回到 0  → {}
+PASS  改主體（人物）：只寫 name、people，不動 regions、fxBoxes  → ["people","name"]
+PASS  改主體後放大起點仍找得到原本的 key（顯示的是已設定的框，不是預設）  → 放大起點：五條悟
+PASS  主體改回原字後回到 0  → {}
+PASS  改主體（品牌）：只寫 name、brand，英文保留  → {"brand":"馬自達汽車 Mazda","name":"logo｜商標｜馬自達汽車"}
+PASS  品牌改回 → 0
+PASS  改種類只寫 name（imgType 舊資料不動）  → {"name":"咒術迴戰｜商標｜五條悟"}
+PASS  種類改回 → 0
+PASS  主體人數和答案資料不同：只寫 name，不改 people  → {"name":"真人｜人物｜Lisa＋Jisoo"}
+PASS  主體清空：不會刪人物（只寫 name）  → ["name"]
+PASS  還原 → 0
+PASS  作品說明只寫 workNote  → {"workNote":"測試"}
+PASS  名稱測試沒有 console 錯誤  → []
+
+結果：全部通過（4 秒）
