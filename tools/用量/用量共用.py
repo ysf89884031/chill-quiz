@@ -9,8 +9,8 @@ from datetime import datetime
 from pathlib import Path
 
 # 退休門檻（token）
-詢問門檻 = 300_000
-自動退休門檻 = 330_000
+詢問門檻 = 430_000
+自動退休門檻 = 460_000
 
 # 每次回覆的 4 種 token 欄位（紀錄檔裡的名稱 → 白話名稱）
 TOKEN欄位 = {
