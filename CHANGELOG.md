@@ -1,5 +1,8 @@
 # 修改紀錄
 
+## 2026-12-13 中二命題員：素材卡 86 張新增 mid（M-0001～M-0086）與 name（分組｜種類｜主體）
+- bank/pic.js 63 張、brand.js 20 張、who.js 3 張；id、image、題號、rounds.json 都沒動，build.py 通過。
+
 ## 2026-12-13 甩鍋總監：素材卡 mid、name 欄位檢查與登記
 - tools/build.py 素材卡欄位白名單加 mid、name，檢查 mid 為 M-四位數字（半形）且不重複、name 為不空白文字，沒有這兩欄不算失敗；docs/角色/04_資料歸屬表.md 登記寫入者為中二命題員；新增 tests/總監/測試_素材卡mid與name.py（7 項）。
 
