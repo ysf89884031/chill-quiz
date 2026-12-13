@@ -1,5 +1,8 @@
 # 修改紀錄
 
+## 2026-12-13 中二命題員：LOGO 商標 20 張 shows 統一改馬賽克
+- bank/brand.js 12 張（brand-005、006、008、010、013、015、020～025）shows 改成 {"猜品牌":["馬賽克"]}，其餘 8 張本來就是；只改 shows，其他欄位沒動。
+
 ## 2026-12-13 中二命題員：素材卡 86 張新增 mid（M-0001～M-0086）與 name（分組｜種類｜主體）
 - bank/pic.js 63 張、brand.js 20 張、who.js 3 張；id、image、題號、rounds.json 都沒動，build.py 通過。
 
