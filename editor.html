@@ -714,8 +714,8 @@
    讀取失敗會換新的時間再試一次；還是失敗就記在 ED_FAILS，由編輯頁在中欄上方列出（編輯頁程式本身失敗就直接顯示提示） */
 (function () {
   var t = Date.now(), list = ['js/core.js', 'js/editor.js', 'js/editor-image.js', 'js/editor-media.js', 'js/editor-series.js', 'js/editor-labels.js', 'js/editor-review.js', 'js/editor-live.js'], i = 0, fails = [];
-  // 圖片分頁新版畫面：網址加 ?img=2 才載入（預設仍是舊畫面 js/editor-image.js）
-  if (/[?&]img=2(&|$)/.test(location.search)) list.push('js/editor-image2.js');
+  // 圖片分頁新版畫面（js/editor-image2.js）已是預設；網址加 ?img=1 可暫時退回舊畫面 js/editor-image.js
+  if (!/[?&]img=1(&|$)/.test(location.search)) list.push('js/editor-image2.js');
   window.ED_T = t; window.ED_FAILS = fails;
   // 載入畫面：ED.boot(文字, 進度 0～1)；ED.start 接手後續步驟
   window.ED_BOOT = function (msg, frac) {
