@@ -1,11 +1,12 @@
 // 圖片編輯頁新版：產品圖派生列（品牌卡 answerImage）實測
 // 用法：python3 -m http.server 8772 後，NODE_PATH=$(npm root -g) node tests/舞台師/產品圖列.js
-// 輸出（截圖與報告）：inbox/產出/2026-12-13_浮誇舞台師_產品圖/
+// 輸出（截圖與報告）：inbox/產出/2026-12-14_浮誇舞台師_F14修正/
+// 左欄是 F-14 新版（單一清單、分組→種類兩層摺疊），預設全部摺疊，所以用 expandAll 先全部展開再找列
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const BASE = 'http://localhost:8772/';
-const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-13_浮誇舞台師_產品圖');
+const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-14_浮誇舞台師_F14修正');
 fs.mkdirSync(OUT, { recursive: true });
 const REPORT = []; let fails = 0;
 const say = (s) => { console.log(s); REPORT.push(s); };
@@ -22,12 +23,15 @@ async function newPage(browser, o) {
   await p.goto(BASE + 'editor.html' + (o.qs === undefined ? '?img=2' : o.qs));
   await p.waitForFunction(() => window.ED && ED.items && ED.items.length > 100 && ED.rounds && ED.rounds.length && ED.cur && ED.mr, null, { timeout: 60000 });
   await sleep(800);
+  if (o.expand !== false && (o.qs === undefined || /img=2/.test(o.qs))) await expandAll(p);
   return { p, ctx, errs };
 }
 const state = (p) => p.evaluate(() => ({ n: document.querySelector('#copy').textContent, keys: Object.keys(ED.draft), extra: ED.extraPending(), ls: localStorage.getItem('chill-editor-draft-v2') }));
 const exportText = (p) => p.evaluate(() => { document.querySelector('#copy').click(); const t = document.querySelector('#out').value; document.querySelector('#close').click(); return t; });
 const clean = async (p) => { const s = await state(p); const t = await exportText(p); return s.n === '儲存（0 項）' && !s.keys.length && !s.extra && /還沒有修改任何項目/.test(t) && !/產品圖/.test(t); };
 const ready = (p) => p.waitForFunction(() => { const c = document.querySelector('#cv'); return c && c.dataset.ready; }, null, { timeout: 10000 });
+// 把左欄所有摺疊區展開（逐個點開，直到沒有「▸」）
+const expandAll = (p) => p.evaluate(() => { for (let i = 0; i < 200; i++) { const h = [...document.querySelectorAll('#list .sec-h')].find((x) => x.querySelector('.ar').textContent === '▸'); if (!h) return i; h.click(); } return -1; });
 const clickProd = async (p, uid) => { await p.evaluate((u) => { const b = document.querySelector(`[data-prod="${u}"]`); b.scrollIntoView(); b.click(); }, uid); await ready(p); await sleep(30); };
 const clickCard = async (p, uid) => { await p.evaluate((u) => { const b = document.querySelector(`#list [data-uid="${u}"]`); b.scrollIntoView(); b.click(); }, uid); await ready(p); await sleep(30); };
 
@@ -41,7 +45,7 @@ const clickCard = async (p, uid) => { await p.evaluate((u) => { const b = docume
       const cards = await p.evaluate(() => ED.items.filter((x) => x.element && x.raw.answerImage).map((x) => ({ uid: x.uid, img: x.raw.answerImage })));
       ok('有 answerImage 的素材卡是 20 張', cards.length === 20, cards.length);
       const rowCount = await p.evaluate(() => document.querySelectorAll('#list [data-prod]').length);
-      ok('待定區每張商標圖正下面都有一列產品圖（20 列）', rowCount === 20, rowCount);
+      ok('清單裡每張商標圖正下面都有一列產品圖（20 列）', rowCount === 20, rowCount);
       const place = await p.evaluate(() => [...document.querySelectorAll('#list [data-prod]')].every((b) => b.previousElementSibling && b.previousElementSibling.dataset.uid === b.dataset.prod));
       ok('每個產品圖列都緊接在自己的商標圖列後面', place);
       let bad = 0;
@@ -82,13 +86,13 @@ const clickCard = async (p, uid) => { await p.evaluate((u) => { const b = docume
       // 篩選：產品圖列跟著商標圖
       const fl = await p.evaluate(async () => {
         const out = {}; const sl = (ms) => new Promise((r) => setTimeout(r, ms));
-        for (const k of ['pend', 'fix', 'new', 'all']) { document.querySelector(`[data-i2f="${k}"]`).click(); await sl(80); out[k] = [document.querySelectorAll('#list .i2row:not(.i2prod)[data-uid^="brand-"]').length, document.querySelectorAll('#list [data-prod]').length]; }
+        for (const k of ['pend', 'fix', 'new', 'all']) { document.querySelector(`[data-i2f="${k}"]`).click(); await sl(80); for (let i = 0; i < 200; i++) { const h = [...document.querySelectorAll('#list .sec-h')].find((x) => x.querySelector('.ar').textContent === '▸'); if (!h) break; h.click(); } out[k] = [document.querySelectorAll('#list .i2row:not(.i2prod)[data-uid^="brand-"]').length, document.querySelectorAll('#list [data-prod]').length]; }
         return out;
       });
       ok('篩選時產品圖列數＝篩選出的商標圖列數', ['pend', 'fix', 'new', 'all'].every((k) => fl[k][0] === fl[k][1]) && fl.all[1] === 20, fl);
       // 總數仍是卡的數量
-      const cnt = await p.evaluate(() => ({ tip: document.querySelector('#list .lsum').textContent, pend: document.querySelector('#list .sec-h[data-sec="img2:pending"] .cnt').textContent }));
-      ok('左欄總數仍以「卡」計（89 張、待定 89），沒有把產品圖列算進去', /^89 張/.test(cnt.tip) && cnt.pend === '89', cnt);
+      const cnt = await p.evaluate(() => ({ tip: document.querySelector('#list .lsum').textContent, top: [...document.querySelectorAll('#list .sec-h.i2g .cnt')].reduce((a, c) => a + Number(c.textContent), 0), rows: document.querySelectorAll('#list [data-uid]').length }));
+      ok('左欄總數仍以「卡」計（89 張、各分組張數加起來 89、卡列 89），沒有把產品圖列算進去', /^89 張/.test(cnt.tip) && cnt.top === 89 && cnt.rows === 89, cnt);
       ok('全程沒有 console 錯誤', errs.length === 0, errs.slice(0, 3));
       await ctx.close();
     }
@@ -99,9 +103,11 @@ const clickCard = async (p, uid) => { await p.evaluate((u) => { const b = docume
       let bad = 0, first = true;
       for (const uid of uids) {
         await clickCard(p, uid);
-        await p.evaluate(() => document.querySelector('#side [data-status="off"]').click()); await ready(p); await sleep(30);
-        const s0 = await state(p);
-        if (s0.n !== '儲存（1 項）' || s0.keys.join() !== uid) { bad++; say('FAIL 停用後狀態 ' + uid + JSON.stringify(s0)); continue; }
+        // 資料裡本來就停用的卡（例：法拉利、得正）不用再停用一次：儲存應維持 0 項
+        const wasOff = await p.evaluate((u) => ED.stateOf(ED.items.find((x) => x.uid === u)).status === 'off', uid);
+        if (!wasOff) { await p.evaluate(() => document.querySelector('#side [data-status="off"]').click()); await ready(p); await sleep(30); }
+        const s0 = await state(p), want = wasOff ? '儲存（0 項）' : '儲存（1 項）';
+        if (s0.n !== want || s0.keys.join() !== (wasOff ? '' : uid)) { bad++; say('FAIL 停用後狀態 ' + uid + JSON.stringify(s0)); continue; }
         const draft0 = await p.evaluate(() => JSON.stringify(ED.draft));
         await clickProd(p, uid);
         const v = await p.evaluate(() => {
@@ -116,11 +122,11 @@ const clickCard = async (p, uid) => { await p.evaluate((u) => { const b = docume
         await sleep(50);
         const s1 = await state(p), draft1 = await p.evaluate(() => JSON.stringify(ED.draft)), still = await p.evaluate(() => document.body.classList.contains('img2-prod') && !!document.querySelector('#cv img') && !document.querySelector('[data-nm]'));
         const t = await exportText(p);
-        const good = v.off && v.offBtn === 0 && v.status === 0 && v.cf === 0 && s1.n === '儲存（1 項）' && draft1 === draft0 && still && !/產品圖/.test(t);
+        const good = v.off && v.offBtn === 0 && v.status === 0 && v.cf === 0 && s1.n === want && draft1 === draft0 && still && !/產品圖/.test(t);
         if (!good) { bad++; say('FAIL ' + uid + ' ' + JSON.stringify({ v, s1, same: draft1 === draft0, still })); }
         if (first) { await p.screenshot({ path: path.join(OUT, '4_停用的商標卡下的產品圖檢視.png') }); first = false; }
         await p.click('#i2-back'); await ready(p); await sleep(30);
-        await p.evaluate(() => document.querySelector('[data-status="on"]').click()); await ready(p); await sleep(30);
+        if (!wasOff) { await p.evaluate(() => document.querySelector('[data-status="on"]').click()); await ready(p); await sleep(30); }
         if (!(await clean(p))) { bad++; say('FAIL 重新啟用後沒回 0 ' + uid); }
       }
       ok(`20 張商標卡各停用一次後開產品圖列：只顯示停用橫幅（無按鈕）、無 data-status／問題卡、點遍可見按鈕後儲存仍是「只有那次停用」1 項且草稿不變，回商標圖按「重新啟用」回 0（${uids.length} 張）`, bad === 0 && uids.length === 20, bad);
@@ -129,24 +135,23 @@ const clickCard = async (p, uid) => { await p.evaluate((u) => { const b = docume
     }
     // ---- 3. 核准、鎖定 ----
     {
-      const review = { approved: { 'brand-002-brand': { group: '圖片' }, 'brand-004-brand': { group: '圖片' }, 'pic-001-person1': { group: '圖片' } }, locked: { 'TEST-R1': { ids: ['brand-004-brand'], date: '2026-12-13' } } };
+      // 核准以素材 mid 為單位（F-14）：先取三張卡的 mid
+      const mids = await (async () => { const t = await newPage(browser, { expand: false }); const m = await t.p.evaluate(() => Object.fromEntries(['brand-002', 'brand-004', 'pic-001'].map((u) => [u, ED.items.find((x) => x.uid === u).raw.mid]))); await t.ctx.close(); return m; })();
+      const review = { approved: {}, materials: { [mids['brand-002']]: { date: '2026-12-14' }, [mids['brand-004']]: { date: '2026-12-14' }, [mids['pic-001']]: { date: '2026-12-14' } }, locked: { 'TEST-R1': { ids: ['brand-004-brand'], date: '2026-12-13' } } };
       const { p, ctx, errs } = await newPage(browser, { review });
-      const lay = await p.evaluate(() => {
-        const secs = [...document.querySelectorAll('#list .sec-h')].map((h) => [h.dataset.sec, h.querySelector('.cnt').textContent]);
-        const lib = document.querySelector('#list [data-sec="img2:lib"]');
-        const g = document.querySelector('#list [data-sec="img2:g:logo"]');
-        const inLib = []; if (lib) { let n = lib.nextElementSibling; while (n) { inLib.push(n.dataset.sec ? 'H:' + n.dataset.sec : n.dataset.prod ? 'P:' + n.dataset.prod : 'C:' + (n.dataset.uid || '')); n = n.nextElementSibling; } }
-        return { secs, inLib, pendProd: [...document.querySelectorAll('#list [data-prod]')].map((b) => b.dataset.prod) };
-      });
-      say('圖片庫結構：' + JSON.stringify(lay));
-      ok('區的數字仍以卡計：待定 86、圖片庫 3', lay.secs.some((s) => s[0] === 'img2:pending' && s[1] === '86') && lay.secs.some((s) => s[0] === 'img2:lib' && s[1] === '3'), lay.secs);
-      // 圖庫分組沒展開時先展開 logo
-      await p.evaluate(() => { const s = ED.store.get('chill-editor-sections', {}); s['img2:g:logo'] = true; ED.store.set('chill-editor-sections', s); ED.renderList(); });
-      const lib2 = await p.evaluate(() => { const g = document.querySelector('#list [data-sec="img2:g:logo"]'); const out = []; let n = g.nextElementSibling; while (n && !n.dataset.sec) { out.push((n.dataset.prod ? 'P:' : 'C:') + (n.dataset.prod || n.dataset.uid) + ':' + n.querySelector('.lb').textContent); n = n.nextElementSibling; } return out; });
-      ok('圖片庫 logo 分組裡：商標圖列後面接產品圖列（brand-002、brand-004 各兩列），名稱不重複分組', lib2.length === 4 && lib2[0].startsWith('C:brand-002') && lib2[1] === 'P:brand-002:產品圖｜百事可樂' && lib2[2].startsWith('C:brand-004') && lib2[3].startsWith('P:brand-004'), lib2);
-      ok('待定區的產品圖列是其餘 18 張品牌卡（已核准的 2 張不在待定區）', lay.pendProd.length === 18 && !lay.pendProd.includes('brand-002') && !lay.pendProd.includes('brand-004'), lay.pendProd.length);
+      const lay = await p.evaluate(() => ({ top: [...document.querySelectorAll('#list .sec-h.i2g')].map((h) => [h.dataset.sec, h.querySelector('.cnt').textContent]), old: !!document.querySelector('#list [data-sec="img2:pending"], #list [data-sec="img2:lib"]'), tip: document.querySelector('#list .lsum').textContent, pendProd: [...document.querySelectorAll('#list [data-prod]')].map((b) => b.dataset.prod) }));
+      say('新版清單結構：' + JSON.stringify(lay));
+      ok('單一清單（沒有待定區／圖片庫兩區），各分組張數加起來 86＋3 張沒 mid 的卡＝89，摘要寫 3 張已核准', !lay.old && lay.top.reduce((a, c) => a + Number(c[1]), 0) === 89 && /3 張已核准/.test(lay.tip), lay);
+      const logoSec = async (ap) => { await p.evaluate((a) => { document.querySelector(`[data-i2a="${a}"]`).click(); }, ap); await sleep(250); await expandAll(p); return p.evaluate(() => { const g = document.querySelector('#list [data-sec="img2:g:logo"]'); const out = []; if (!g) return out; let n = g.nextElementSibling; while (n && !(n.dataset.sec && n.classList.contains('i2g'))) { if (n.dataset.uid || n.dataset.prod) out.push((n.dataset.prod ? 'P:' : 'C:') + (n.dataset.prod || n.dataset.uid) + ':' + n.querySelector('.lb').textContent); n = n.nextElementSibling; } return out; }); };
+      const okRows = await logoSec('ok');
+      ok('核准篩選「已核准」：logo 分組裡商標圖列後面接產品圖列（brand-002、brand-004 各兩列），名稱不重複分組', okRows.length === 4 && okRows[0].startsWith('C:brand-002') && okRows[1] === 'P:brand-002:產品圖｜百事可樂' && okRows[2].startsWith('C:brand-004') && okRows[3].startsWith('P:brand-004'), okRows);
       await p.evaluate(() => document.querySelector('[data-prod="brand-002"]').scrollIntoView({ block: 'center' }));
-      await p.screenshot({ path: path.join(OUT, '3_圖片庫_logo分組.png') });
+      await p.screenshot({ path: path.join(OUT, '3_已核准篩選_logo分組.png') });
+      await p.evaluate(() => { document.querySelector('[data-i2a="ok"]').click(); }); await sleep(250); // 取消核准篩選
+      const waitRows = await logoSec('wait');
+      const wp = await p.evaluate(() => [...document.querySelectorAll('#list [data-prod]')].map((b) => b.dataset.prod));
+      ok('核准篩選「待審」：其餘 18 張品牌卡的產品圖列都在（已核准的 2 張不在）', wp.length === 18 && !wp.includes('brand-002') && !wp.includes('brand-004') && waitRows.filter((r) => r.startsWith('P:')).length === 18, wp.length);
+      await p.evaluate(() => { document.querySelector('[data-i2a="wait"]').click(); }); await sleep(250); await expandAll(p);
       // 鎖定卡的產品圖列
       await clickProd(p, 'brand-004');
       const lk = await p.evaluate(() => ({ h2: document.querySelector('#bar h2').textContent, side: document.querySelector('#side').textContent, img: document.querySelector('#cv img').getAttribute('src') }));

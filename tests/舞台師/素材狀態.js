@@ -1,12 +1,12 @@
 // F-14 圖片素材核准與使用狀態：實測
 // 用法：python3 -m http.server 8765 &  然後  NODE_PATH=$(npm root -g) node tests/舞台師/素材狀態.js
-// 輸出（截圖與報告）：inbox/產出/2026-12-13_浮誇舞台師_F14素材狀態/
+// 輸出（截圖與報告）：inbox/產出/2026-12-14_浮誇舞台師_F14修正/
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8765/';
 const ROOT = path.join(__dirname, '..', '..');
-const OUT = path.join(ROOT, 'inbox', '產出', '2026-12-13_浮誇舞台師_F14素材狀態');
+const OUT = path.join(ROOT, 'inbox', '產出', '2026-12-14_浮誇舞台師_F14修正');
 fs.mkdirSync(OUT, { recursive: true });
 const REPORT = []; let fails = 0;
 const say = (s) => { console.log(s); REPORT.push(s); };
@@ -32,7 +32,8 @@ const ready = (p) => p.waitForFunction(() => { const c = document.querySelector(
 
 // ---- 獨立用資料算：每張素材卡的使用處（rounds.json 與 groups）----
 function expectedUsage(cards) {
-  const rl = [].concat(ROUNDS.demo && ROUNDS.demo.ids ? [ROUNDS.demo] : [], ROUNDS.rounds || [], ROUNDS.freeRounds || []);
+  // 示範關（rounds.json 的 demo）不算使用處（老大 12-14）
+  const rl = [].concat(ROUNDS.rounds || [], ROUNDS.freeRounds || []);
   const out = {};
   cards.forEach((c) => { out[c.id] = []; });
   rl.forEach((r) => {
@@ -88,6 +89,11 @@ function expectedUsage(cards) {
     ok('使用處列出的題號都屬於這張卡', badIds === 0);
     const dcnt = { none: 0, one: 0, multi: 0 }; Object.values(dom).forEach((d) => { const m = /已使用：(\d+)/.exec(d.head); const n = m ? +m[1] : 0; if (n === 0) dcnt.none++; else if (n === 1) dcnt.one++; else dcnt.multi++; });
     ok('畫面數字：未使用／單處／多處與資料相同', JSON.stringify(dcnt) === JSON.stringify(cnt), `畫面 ${JSON.stringify(dcnt)}；資料 ${JSON.stringify(cnt)}`);
+    // 示範關不算使用處（老大 12-14）：三張只出現在示範關＋少數關卡的卡
+    const demoIds = new Set(ROUNDS.demo.ids);
+    const dm = ['pic-005', 'pic-038', 'brand-017'].map((id) => [id, exp[id].length, dom[id].head, dom[id].places.some((x) => /示範關/.test(x))]);
+    ok('三張曾因示範關多算的卡（pic-005、pic-038 剩 1 處；brand-017 未使用）', dm.every((r) => r[1] === (r[0] === 'brand-017' ? 0 : 1) && r[2] === (r[1] ? '已使用：1 處' : '未使用')) && dm.every((r) => !r[3]), dm);
+    ok('任何一張卡的右欄處所清單都沒有「示範關」', Object.values(dom).every((d) => !d.places.some((x) => /示範關/.test(x))) && demoIds.size > 0);
     // logo1 規則
     const logo1 = ROUNDS.rounds.find((r) => r.key === 'logo1');
     const gOf = (k) => ROUNDS.groups.filter((g) => g.rounds.includes(k)).map((g) => g.key);
@@ -289,6 +295,7 @@ function expectedUsage(cards) {
     ok('摺疊記憶（沿用 chill-editor-sections）：重整後展開狀態相同', norm(memBefore) === norm(memAfter) && memAfter.length > 0, [memBefore, memAfter]);
     const _x = 0;
     // 篩選
+    const baseUids = await listUids();
     await click('[data-i2u="multi"]');
     const multiWarn = uidsOf((c) => exp[c.id].length >= 2);
     let got = await listUids();
@@ -296,7 +303,7 @@ function expectedUsage(cards) {
     const btnTxt = await S.p.evaluate(() => document.querySelector('[data-i2u="multi"]').textContent);
     ok('「多處使用」按鈕帶張數並有橘色醒目樣式', btnTxt === `多處使用${multiWarn.length}` && (await S.p.evaluate(() => getComputedStyle(document.querySelector('[data-i2u="multi"]')).borderColor)) !== '', btnTxt);
     await S.p.screenshot({ path: path.join(OUT, '4_篩選多處使用.png') });
-    await click('[data-i2u="multi"]'); got = await listUids(); ok('再點一次取消篩選', got.length === 0 || got.length >= 0, got.length);
+    await click('[data-i2u="multi"]'); got = await listUids(); ok('再點一次取消篩選（清單回到篩選前、不再是篩選結果）', same(got, baseUids) && !same(got, multiWarn), [got.length, baseUids.length, multiWarn.length]);
     await click('[data-i2u="none"]'); got = await listUids(); ok('篩選「未使用」', same(got, uidsOf((c) => exp[c.id].length === 0)), [got.length, cnt.none]);
     await click('[data-i2u="used"]'); got = await listUids(); ok('篩選「已使用」（切換使用篩選，不疊加）', same(got, uidsOf((c) => exp[c.id].length >= 1)), [got.length, cnt.one + cnt.multi]);
     await click('[data-i2a="ok"]'); got = await listUids(); ok('組合：已使用 ＋ 已核准', same(got, uidsOf((c) => exp[c.id].length >= 1 && apd.has(c.uid))), got.length);

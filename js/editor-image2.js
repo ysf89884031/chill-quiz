@@ -71,7 +71,7 @@
   // 有 mid 的素材卡：核准以素材為單位（換提問方式不影響）；沒有 mid 的卡維持舊的題號核准
   const isApproved = (x) => { const m = midOf(x); if (m) return !!mr() && mr().matApproved(m); const ids = unitIds(x); return !!mr() && ids.length > 0 && ids.every((id) => mr().isApproved(id)); };
   /* ---------- 使用狀態：由 bank/rounds.json 算（唯讀、不存檔） ----------
-     使用處＝（題組，關卡）各 1 處；不屬於任何題組的關卡（獨立關卡）各 1 處；同一處裡一張卡展開的多題只算一次 */
+     使用處＝（題組，關卡）各 1 處；不屬於任何題組的關卡（獨立關卡）各 1 處；同一處裡一張卡展開的多題只算一次；示範關（rounds.json 的 demo）不算使用處 */
   let USE = null, USEN = '';
   const useIndex = () => {
     const sig = [ED.items.length, ED.rounds.length, ED.freeRounds.length, ED.groups.length].join(':');
@@ -80,6 +80,7 @@
     const cards = {}; ED.items.forEach((x) => { if (x.src === 'bank' && midOf(x)) cards[x.id] = true; });
     const cardOf = (id) => { let q = String(id); for (;;) { if (cards[q]) return q; const i = q.lastIndexOf('-'); if (i < 0) return null; q = q.slice(0, i); } };
     ED.rounds.concat(ED.freeRounds).forEach((r) => {
+      if (r.demo || r.key === 'demo') return; // 示範關不算使用處
       const gs = ED.groups.filter((g) => g.rounds.includes(r.key)), places = gs.length ? gs.map((g) => ({ k: g.key, n: g.name || g.key })) : [{ k: '', n: '獨立關卡' }];
       r.ids.forEach((id) => {
         const c = cardOf(id); if (!c) return;

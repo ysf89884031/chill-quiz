@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const BASE = 'http://localhost:8772/';
-const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', process.env.OUT_DIR || '2026-12-13_浮誇舞台師_產品圖'); // 預設不寫進已提交的舊資料夾
+const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', process.env.OUT_DIR || '2026-12-14_浮誇舞台師_F14修正'); // 預設不寫進已提交的舊資料夾
 fs.mkdirSync(OUT, { recursive: true });
 const WHAT = process.argv[2] || 'all';
 const REPORT = [];
@@ -83,7 +83,7 @@ const PAGE = function () {
   const expectExport = (uid, active) => {
     const errs = [], lines = exportLines(), al = allowed(active);
     lines.forEach((l) => {
-      if (l.approve || l.unapprove) { if (!active.includes('approve')) errs.push('匯出多了核准行'); return; }
+      if (l.approve || l.unapprove || l.approveMat || l.unapproveMat) { if (!active.includes('approve')) errs.push('匯出多了核准行'); return; }
       if (l.id !== uid) { errs.push('匯出多了別的行 ' + J(l).slice(0, 60)); return; }
       Object.keys(l).filter((k) => k !== 'id').forEach((k) => { if (!al.has(k)) errs.push('匯出多了欄位 ' + k); });
     });
@@ -170,18 +170,17 @@ const PAGE = function () {
         R.seq++;
       }
     }
-    // P3b：核准後換提問方式（出的題目換了，這張卡要回到待定）；回到原本後核准狀態跟著回來
+    // P3b：核准以素材為單位（F-14）：核准後換提問方式，核准狀態不受影響（仍是已核准）；回到原本後行數不變，再取消核准回到 0
     if (names.includes('approve') && names.includes('ask')) {
       await openCard(uid);
       try {
         $('[data-ap]').click(); const n1 = snap().extra;
         const c = {}; OPS.ask.do(c); await waitImg();
-        const mid = $('#i2-approve').textContent;
+        if (!/已核准/.test($('#i2-approve').textContent)) F('P3b 換提問後核准被取消了（核准應以素材為單位，不受提問影響）：' + $('#i2-approve').textContent);
         const r = $('[data-shrs]'); if (r) r.click(); await waitImg();
-        if (!/已核准/.test($('#i2-approve').textContent)) F('P3b 回到原本的提問後，核准狀態沒回來：' + $('#i2-approve').textContent);
+        if (!/已核准/.test($('#i2-approve').textContent)) F('P3b 回到原本的提問後，核准狀態沒了：' + $('#i2-approve').textContent);
         if (snap().extra !== n1) F('P3b 回到原本後核准行數不同：' + snap().extra + '≠' + n1);
-        $('[data-ap]').click(); await waitImg(); cleanOr('P3b 退回待定後');
-        void mid;
+        $('[data-ap]').click(); await waitImg(); cleanOr('P3b 取消核准後');
       } catch (e) { F('P3b 例外：' + e.message); }
       if (!isClean()) await hardReset();
       R.seq++;
@@ -388,8 +387,9 @@ async function combo(browser) {
       // 先在空白頁取得這個組合的題號，再用 review.json 的攔截做出「核准、鎖定」的狀態
       const t0 = await newPage(browser);
       const ids = await t0.p.evaluate(([b, sh]) => { const it = ED.items.find((x) => x.id === b); it.orig.shows = sh; return window.ED_Q.expandElement(Object.assign({}, it.raw, { shows: sh || undefined })).map((q) => q.id); }, [def.base, def.shows]);
+      const matId = await t0.p.evaluate((b) => ED.items.find((x) => x.id === b).raw.mid, def.base); // 核准以素材 mid 為單位
       await t0.ctx.close();
-      const review = { approved: approved ? Object.fromEntries(ids.map((i) => [i, { group: '圖片' }])) : {}, locked: locked ? { 'TEST-R1': { ids: ids.slice(), date: '2026-12-12' } } : {} };
+      const review = { approved: {}, materials: approved ? { [matId]: { date: '2026-12-14' } } : {}, locked: locked ? { 'TEST-R1': { ids: ids.slice(), date: '2026-12-12' } } : {} };
       const { p, ctx, errs } = await newPage(browser, { review });
       const fails = [];
       await p.evaluate(([b, sh]) => { ED.items.find((x) => x.id === b).orig.shows = sh; }, [def.base, def.shows]);
@@ -408,9 +408,9 @@ async function combo(browser) {
       if (locked && ids.length && base.askDis === false) fails.push('鎖定關卡內的卡，提問方式按鈕應該反灰');
       if (ids.length) {
         if (approved && !/已核准/.test(base.ap)) fails.push('應顯示已核准：' + base.ap);
-        if (!approved && !/待定/.test(base.ap)) fails.push('應顯示在待定區：' + base.ap);
-        if (approved && locked && !base.dis) fails.push('鎖定的卡「退回待定區」應該不能按');
-        if (approved && !locked && base.dis) fails.push('沒鎖定的卡「退回待定區」應該能按');
+        if (!approved && !/還沒核准/.test(base.ap)) fails.push('應顯示還沒核准（待審）：' + base.ap);
+        if (approved && locked && !base.dis) fails.push('鎖定的卡「取消核准」應該不能按');
+        if (approved && !locked && base.dis) fails.push('沒鎖定的卡「取消核准」應該能按');
       }
       // 所有開關各動一次再點回
       const r = await p.evaluate(async ([u, inconsistent]) => {
@@ -559,11 +559,13 @@ async function oldAndTabs(browser) {
 async function shots(browser) {
   say('\n## 截圖（1600×900，deviceScaleFactor 1）');
   const ids = { pic001: 'pic-001', pic002: 'pic-002', brand16: 'brand-016' };
-  // 圖片庫那張：用 review.json 攔截把 pic-002 的題目標成已核准
-  const { p, ctx, errs } = await newPage(browser, { review: { approved: { 'pic-002-person1': { group: '圖片' }, 'pic-001-person1': { group: '圖片' }, 'brand-016-brand': { group: '圖片' } }, locked: {} } });
+  // 已核准的那張：用 review.json 攔截把 pic-002、pic-001、brand-016 的素材標成已核准（F-14：以素材 mid 為單位）
+  const t0 = await newPage(browser);
+  const mm = await t0.p.evaluate(() => ['pic-002', 'pic-001', 'brand-016'].map((u) => ED.items.find((x) => x.uid === u).raw.mid)); await t0.ctx.close();
+  const { p, ctx, errs } = await newPage(browser, { review: { approved: {}, materials: Object.fromEntries(mm.map((m) => [m, { date: '2026-12-14' }])), locked: {} } });
   const shot = async (name, uid, pre) => { await p.evaluate((u) => window.OPENCARD(u), uid); if (pre) await pre(); await sleep(400); await p.screenshot({ path: path.join(OUT, name + '.png') }); say('截圖 ' + name + '.png'); };
-  await shot('1_待定區的一張卡_馬賽克卡', 'pic-023');
-  await shot('2_圖片庫的一張卡', 'pic-002', async () => { await p.evaluate(() => { const s = ED.store.get('chill-editor-sections', {}); s['img2:g:神隱少女'] = true; ED.store.set('chill-editor-sections', s); ED.renderList(); const on = document.querySelector('#list .item.on'); if (on) on.scrollIntoView({ block: 'center' }); }); });
+  await shot('1_待審的一張卡_馬賽克卡', 'pic-023');
+  await shot('2_已核准的一張卡', 'pic-002', async () => { await p.evaluate(() => { const s = ED.store.get('chill-editor-sections', {}); s['img2:g:神隱少女'] = true; ED.store.set('chill-editor-sections', s); ED.renderList(); const on = document.querySelector('#list .item.on'); if (on) on.scrollIntoView({ block: 'center' }); }); });
   await shot('3_猜人物放大拉遠卡_顯示放大起點框', 'pic-001');
   await shot('4_標誌題卡', 'brand-016');
   await shot('5_舊資料多種展示方式卡', 'pic-031');
