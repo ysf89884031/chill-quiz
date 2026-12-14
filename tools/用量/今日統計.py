@@ -17,7 +17,7 @@ import argparse
 import json
 import sys
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from 用量共用 import TOKEN欄位, 單次長度, 讀紀錄, 找紀錄檔, 本地日期
@@ -154,7 +154,8 @@ def 萬(n):
 def main():
     p = argparse.ArgumentParser(description="今日統計")
     p.add_argument("--代號", required=True)
-    p.add_argument("--日期", default=date.today().isoformat())
+    p.add_argument("--日期", default=date.today().isoformat(), help="統計日期；加 --到 時是起始日期")
+    p.add_argument("--到", default=None, help="結束日期（含），例如一週統計：--日期 2026-12-07 --到 2026-12-13；範圍統計不能存小資料檔")
     p.add_argument("--角色", help="對話角色名稱（不含版本），有填才會存小資料檔給月統計用")
     p.add_argument("--版本", default="", help="例如 V03")
     p.add_argument("--退休", action="store_true", help="白天退休時加上")
@@ -163,21 +164,38 @@ def main():
     p.add_argument("--一次通過", type=int, default=None, help="今天一次就通過審查的件數")
     a = p.parse_args()
     日期 = date.fromisoformat(a.日期)
+    結束 = date.fromisoformat(a.到) if a.到 else 日期
+    if 結束 < 日期:
+        print("查無資料：--到 的日期不能早於 --日期。")
+        return
+    if a.到 and a.角色:
+        print("查無資料：範圍統計（有 --到）不能同時存小資料檔（--角色），請分日執行。")
+        return
+    日期清單 = [日期 + timedelta(days=i) for i in range((結束 - 日期).days + 1)]
 
     path = 找紀錄檔(a.代號)
     if not path:
         print(f"查無資料：找不到代號 {a.代號} 的對話紀錄檔（可能代號打錯，或紀錄已超過保留天數被刪除）。")
         return
 
-    用量, 工具, 長度, 壓縮, 總次數, 老大訊息 = 讀檔(path, 日期)
+    用量, 工具, 長度, 壓縮, 總次數, 老大訊息 = Counter(), Counter(), [], 0, 0, 0
+    for d in 日期清單:
+        u, t, l, c, n, m = 讀檔(path, d)
+        用量.update(u)
+        工具.update(t)
+        長度.extend(l)
+        壓縮 += c
+        總次數 += n
+        老大訊息 += m
     幫手用量 = Counter()
     幫手夾 = path.with_suffix("") / "subagents"
     if 幫手夾.exists():
         for sub in 幫手夾.glob("*.jsonl"):
-            u = 讀檔(sub, 日期)[0]
-            幫手用量.update(u)
+            for d in 日期清單:
+                幫手用量.update(讀檔(sub, d)[0])
 
-    print(f"### 今日統計（{a.日期}，對話代號 {a.代號}）\n")
+    範圍文字 = a.日期 if not a.到 else f"{a.日期}～{a.到}，共 {len(日期清單)} 天"
+    print(f"### 今日統計（{範圍文字}，對話代號 {a.代號}）\n")
     print("#### 4-0 跟老大的互動\n")
     print("| 項目 | 數字 | 來源 |\n|---|---|---|")
     print(f"| 老大傳來的訊息 | {老大訊息} | 實測（已排除【來自：…】【上工】【下班】等開頭） |")

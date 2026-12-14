@@ -830,8 +830,10 @@ def check_rounds(banks):
                     errors.append(f'{where}：song 要有 audio（主題曲檔案）')
                 elif not os.path.isfile(sa):
                     errors.append(f'{where}：找不到主題曲 {sa}')
-            if len(ids) != 10:
-                errors.append(f'{where}：系列關卡要剛好 10 題（目前 {len(ids)} 題）')
+            if not ids:
+                errors.append(f'{where}：系列關卡至少要有 1 題')
+            elif len(ids) != 10:
+                warnings.append(f'{where}：系列關卡通常 10 題（目前 {len(ids)} 題），示範關或特殊系列可不同')
             qmap1 = {q['id']: q for v in banks.values() for q in v}
             if ids:
                 ov1 = (r.get('override') or {}).get(ids[0])
