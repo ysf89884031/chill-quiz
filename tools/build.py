@@ -379,6 +379,7 @@ def element_advice(el):
 
 
 SEEN_MID = {}
+CARD_MID = {}      # 素材卡 id → mid（給 check_review 判斷展開題的素材是否已核准）
 
 
 def check_element(where, el):
@@ -496,6 +497,8 @@ def load_all():
             els, qs = qs, []
             for e in els:
                 ew = f"{p} {e.get('id', '?')}"
+                if isinstance(e.get('mid'), str):
+                    CARD_MID[str(e.get('id'))] = e['mid']
                 if not re.fullmatch(re.escape(key) + r'-\d{3,}', str(e.get('id', ''))):
                     errors.append(f'{ew}：素材卡 id 格式要是 {key}-001 這種形式')
                 qs.extend(check_element(ew, e))
@@ -982,10 +985,27 @@ def check_review(banks):
         errors.append(f'{path}：最外層要是 JSON 物件')
         return
     for k in data:
-        if k not in ('approved', 'locked'):
-            errors.append(f'{path}：不能有「{k}」欄位（只允許 approved、locked）')
+        if k not in ('approved', 'locked', 'materials'):
+            errors.append(f'{path}：不能有「{k}」欄位（只允許 approved、locked、materials）')
     approved = data.get('approved', {})
     locked = data.get('locked', {})
+    materials = data.get('materials', {})
+    if not isinstance(materials, dict):
+        errors.append(f'{path} materials：要是物件')
+        materials = {}
+    for m, v in materials.items():
+        if m not in SEEN_MID:
+            errors.append(f'{path} materials：素材編號 {m} 不在任何素材卡')
+        if not isinstance(v, dict):
+            errors.append(f'{path} materials「{m}」：要是物件（date、multi）')
+            continue
+        for kk in v:
+            if kk not in ('date', 'multi'):
+                errors.append(f'{path} materials「{m}」：不能有「{kk}」欄位（只允許 date、multi）')
+        if 'date' in v and not (isinstance(v['date'], str) and v['date'].strip()):
+            errors.append(f'{path} materials「{m}」：date 要是不空白的文字')
+        if 'multi' in v and not isinstance(v['multi'], bool):
+            errors.append(f'{path} materials「{m}」：multi 要是 true 或 false')
     if not isinstance(approved, dict):
         errors.append(f'{path} approved：要是物件')
         approved = {}
@@ -1003,6 +1023,13 @@ def check_review(banks):
             rkeys = {r.get('key') for r in rd.get('rounds', []) + rd.get('freeRounds', [])}
         except Exception:
             pass        # rounds.json 的格式問題由 check_rounds 回報
+    def mat_ok(qid):
+        if qid not in every:
+            return False
+        m = re.match(r'^([a-z]+-\d{3,})-', qid)
+        mid = CARD_MID.get(m.group(1)) if m else None
+        info = materials.get(mid) if mid else None
+        return isinstance(info, dict) and bool(info.get('date'))
     for k, v in locked.items():
         if k not in rkeys:
             errors.append(f'{path} locked：關卡 {k} 不在 bank/rounds.json')
@@ -1013,8 +1040,8 @@ def check_review(banks):
         for i in ids:
             if not isinstance(i, str):
                 errors.append(f'{path} locked「{k}」：ids 裡的題號要是文字（{i!r}）')
-            elif i not in approved:
-                errors.append(f'{path} locked「{k}」：題號 {i} 還沒在 approved 裡確認')
+            elif i not in approved and not mat_ok(i):
+                errors.append(f'{path} locked「{k}」：題號 {i} 還沒確認（不在 approved，所屬素材卡也還沒核准）')
 
 
 def main():

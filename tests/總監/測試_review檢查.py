@@ -2,7 +2,11 @@
 import json, os, subprocess, sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 P = 'bank/review.json'
-assert not os.path.exists(P), '請先移除現有 bank/review.json 再測'
+import shutil
+BAK = P + '.測試備份'
+had = os.path.exists(P)
+if had:
+    shutil.move(P, BAK)
 rd = json.load(open('bank/rounds.json', encoding='utf-8'))
 rk = rd['rounds'][0]['key']; rid = rd['rounds'][0]['ids'][0] if isinstance(rd['rounds'][0]['ids'][0], str) else None
 qid = rid or 'pic-004'
@@ -33,4 +37,5 @@ try:
         if os.path.exists(P): os.remove(P)
 finally:
     if os.path.exists(P): os.remove(P)
+    if had: shutil.move(BAK, P)
 sys.exit(1 if bad else 0)
