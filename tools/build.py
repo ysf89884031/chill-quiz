@@ -578,7 +578,8 @@ def collect_text():
     for pat in ['*.html', 'js/**/*.js', 'themes/*.js', 'bank/*.js', 'samples/*.js']:
         for p in glob.glob(pat, recursive=True):
             s += read(p)
-    return ''.join(sorted(set(ch for ch in s if ch.isprintable() and ch not in '\t\r\n')))
+    # 表情符號（U+10000 以上，例 📱🔊）不在 Noto Sans TC 裡，由系統表情字型顯示；放進子集會讓 Google 回 HTTP 400
+    return ''.join(sorted(set(ch for ch in s if ch.isprintable() and ch not in '\t\r\n' and ord(ch) <= 0xFFFF)))
 
 
 def fetch(url):
@@ -607,7 +608,7 @@ def build_fonts():
         print('字型：用字沒有變動，不需要更新')
         return
     print(f'字型：下載子集（中文 {len(cjk)} 字）…')
-    faces, files = [], []
+    faces, files, blobs = [], [], []
     jobs = [('Noto Sans TC', 'Noto+Sans+TC:wght@{w}', w, text) for w in (500, 700, 900)]
     jobs.append(('CQ Display', 'Bricolage+Grotesque:opsz,wght@12..96,{w}', 800, ''.join(chr(c) for c in range(0x20, 0x7F))))
     for fam, spec, w, txt in jobs:
@@ -616,10 +617,13 @@ def build_fonts():
             for k, (data, rng) in enumerate(google_subset(spec.format(w=w), chunk)):
                 name = f'assets/fonts/{"tc" if fam != "CQ Display" else "display"}-{w}-{ci}{"-" + str(k) if k else ""}.woff2'
                 files.append(name)
-                os.makedirs('assets/fonts', exist_ok=True)
-                with open(name, 'wb') as f:
-                    f.write(data)
+                blobs.append((name, data))
                 faces.append(f"@font-face {{ font-family: '{fam}'; font-style: normal; font-weight: {w}; font-display: swap; src: url(../{name}) format('woff2');{' unicode-range: ' + rng + ';' if rng else ''} }}")
+    # 全部下載成功才寫檔：中途失敗時（例外交給呼叫端）不會留下一半新、一半舊的字型檔
+    os.makedirs('assets/fonts', exist_ok=True)
+    for name, data in blobs:
+        with open(name, 'wb') as f:
+            f.write(data)
     for old in glob.glob('assets/fonts/*.woff2'):
         if old not in files:
             os.remove(old)
