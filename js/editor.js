@@ -826,7 +826,7 @@
     $('#rem-open').textContent = `📝 提醒（${(ED.reminders || []).length - r.done.length + r.add.length}）`;
     const t = at ? new Date(at).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
     $('#saved').innerHTML = ED.saveFailed ? '<b class="warn">這個瀏覽器無法暫存，關閉前請先送出</b>'
-      : n || ex ? `已自動暫存${t ? ' ' + t : ''}・${p ? `<b class="warn">尚未送出 ${p} 項</b>，貼給 Claude 才會生效` : '已複製給 Claude，貼上後才會生效'}${nb ? `・<b class="warn" style="color:#FF8A8A">⚠ ${nb} 筆片段重疊，改好才會匯出</b>` : ''}` : '沒有未送出的修改';
+      : n || ex ? `已自動暫存${t ? ' ' + t : ''}・${p ? `<b class="warn">尚未送出 ${p} 項</b>，貼給 Claude 才會生效` : '已複製給 Claude，貼上後才會生效'}${nb ? `・<b class="warn" style="color:#C93049">⚠ ${nb} 筆片段重疊，改好才會匯出</b>` : ''}` : '沒有未送出的修改';
   }
   window.addEventListener('beforeunload', (e) => { if (pending().length || (ED.extraPending && ED.extraPending())) { e.preventDefault(); e.returnValue = ''; } });
 
