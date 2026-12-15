@@ -64,11 +64,11 @@
     const tl = $('#tl'); if (!tl) return;
     const c = $('#wave'), W = (c.width = tl.clientWidth * 2), H = (c.height = tl.clientHeight * 2), g = c.getContext('2d');
     g.clearRect(0, 0, W, H);
-    g.fillStyle = 'rgba(169,147,255,.55)';
+    g.fillStyle = 'rgba(47,109,181,.55)';
     if (peaks) { const n = peaks.length; for (let x = 0; x < W; x++) { const p = peaks[Math.floor((x / W) * n)] || 0, h = Math.max(1, p * H * 0.9); g.fillRect(x, (H - h) / 2, 1, h); } }
     else { g.fillRect(0, H / 2 - 1, W, 2); }
     if (dur) { // 每 10 秒一條刻度
-      g.fillStyle = 'rgba(255,255,255,.35)'; g.font = '20px sans-serif';
+      g.fillStyle = 'rgba(31,42,55,.5)'; g.font = '20px sans-serif';
       const stepT = dur > 600 ? 60 : dur > 180 ? 30 : 10;
       for (let t = 0; t <= dur; t += stepT) { const x = (t / dur) * W; g.fillRect(x, H - 14, 2, 14); g.fillText(fmt(t).replace(/\.0$/, ''), x + 4, H - 4); }
     }
