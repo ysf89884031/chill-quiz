@@ -1,7 +1,7 @@
 /* 題庫編輯頁：圖片分頁
    素材卡（2026-12-02 老大）：以「展示特效」分頁設定範圍——放大拉遠／滑動／馬賽克／遮罩／轉向各自有每個提問對象的範圍（fxBoxes），
    「一直蓋住」分頁編輯 regions（遮蓋＋預設範圍：人物框、預設鏡頭範圍、文字區）。
-   舊的一般圖片題、新上傳圖片、答案圖文字區：照舊在圖上拖拉 regions／focusBox／answerTextBox。 */
+   舊的一般圖片題、新上傳圖片：照舊在圖上拖拉 regions。（放大起點框 focusBox、答案圖文字區 answerTextBox 已從編輯頁移除，題庫舊資料原樣保留不動。） */
 (function () {
   'use strict';
   const { $, esc } = ED;
@@ -9,7 +9,6 @@
   const hideName = (k) => (k === '標誌' ? '商標' : k); // 一直蓋住分頁的顯示名稱（資料仍存「標誌」）
   const TEXT = '文字區';
   const KINDS = ['人物', '主體', ...HIDE, TEXT];
-  const FOCUS = '放大起點';
   // 特效分頁（key＝Q.SHOWS 的值）
   const TABS = [['zoom', '放大拉遠'], ['pan', '滑動'], ['mosaic', '馬賽克'], ['tiles', '遮罩'], ['rotate', '轉向'], ['cover', '一直蓋住']];
   const TAB_NAME = Object.fromEntries(TABS);
@@ -21,10 +20,8 @@
   const WHOLE = ['mosaic', 'tiles']; // 沒設定時用整張圖
   const TAB_K = 'chill-editor-fxtab';
   let tab = (() => { try { return localStorage.getItem(TAB_K) || ''; } catch (e) { return ''; } })();
-  let it = null, st = null, boxes = [], sel = -1, preview = false, drag = null, ansMode = false, lastUid = '';
-  const fxMode = () => !!(it && it.element && !ansMode);
-  // 答案圖（公布時換上的圖）：只編輯它的文字區 answerTextBox
-  const ansImage = () => { const q = it && it.raw; if (!q) return ''; if (q.answerImage) return q.answerImage; const a = q.answer; return a && typeof a === 'object' && a.image && q.question && a.image !== q.question.image ? a.image : ''; };
+  let it = null, st = null, boxes = [], sel = -1, preview = false, drag = null, lastUid = '';
+  const fxMode = () => !!(it && it.element);
 
   /* ---------- 特效：哪些提問有開、對象與預設範圍 ---------- */
   const fxAsks = (fx) => ED.openAsks(it, st).filter((a) => ED.onShows(it, st, a).some((c) => ED.SHOWS[c] === fx));
@@ -57,7 +54,7 @@
 
   /* ---------- 資料 ⇄ 圖上的框 ---------- */
   const fromRegions = () => (st.regions || []).map((r) => ({ name: r.name || '', kind: r.kind, box: r.box.slice(), hide: r.hide || '' }));
-  const toRegions = (list) => list.filter((b) => b.kind !== FOCUS && b.kind !== 'fx').map((b) => {
+  const toRegions = (list) => list.filter((b) => b.kind !== 'fx').map((b) => {
     const r = {};
     if (b.name && b.kind === '人物') r.name = b.name;
     r.kind = b.kind; r.box = b.box.map((v) => Math.round(v));
@@ -65,19 +62,15 @@
     return r;
   });
   const fromState = () => {
-    if (ansMode) return st.answerTextBox ? [{ kind: TEXT, box: st.answerTextBox.slice() }] : [];
     if (fxMode()) {
       if (tab === 'cover') return fromRegions();
       if (tab === 'rotate') return [];
       const set = fxSet(tab);
       return targets(tab).map((t) => { const b = set[t.key], [d, dn] = defBox(tab, t); return { kind: 'fx', t, box: (b || d).slice(), def: !b, dn }; });
     }
-    const list = fromRegions();
-    if (st.focusBox) list.push({ kind: FOCUS, box: st.focusBox.slice() });
-    return list;
+    return fromRegions();
   };
   const toState = () => {
-    if (ansMode) { const t = boxes.find((b) => b.kind === TEXT); st.answerTextBox = t ? t.box.map((v) => Math.round(v)) : null; return; }
     if (fxMode()) {
       if (tab === 'cover') { st.regions = toRegions(boxes); return; }
       if (tab === 'rotate') return;
@@ -88,8 +81,6 @@
       return;
     }
     st.regions = toRegions(boxes);
-    const f = boxes.find((b) => b.kind === FOCUS);
-    st.focusBox = f ? f.box.map((v) => Math.round(v)) : null;
   };
 
   ED.panes.image = {
@@ -98,17 +89,13 @@
       if (!lastUid || lastUid !== item.uid) $('#side').scrollTop = 0;
       lastUid = item.uid;
       it = item; st = state; st.regions = ED.tidyRegions(st.regions);
-      if (!ansImage()) ansMode = false;
       if (fxMode()) ensureTab();
       boxes = fromState(); sel = -1;
-      const ai = ansImage();
-      $('#tools').innerHTML = `<button type="button" id="add">＋ 新增範圍</button><button type="button" id="pv">${preview ? '回到調整模式' : '預覽出題畫面'}</button>` +
-        (ai ? `<button type="button" id="ansmode" class="${ansMode ? 'primary' : ''}">${ansMode ? '← 回到題目圖' : '答案圖的文字區'}</button>` : '');
+      $('#tools').innerHTML = `<button type="button" id="add">＋ 新增範圍</button><button type="button" id="pv">${preview ? '回到調整模式' : '預覽出題畫面'}</button>`;
       $('#add').onclick = add; $('#pv').onclick = togglePv;
-      if (ai) $('#ansmode').onclick = () => { ansMode = !ansMode; ED.panes.image.open(it, st); };
       const st2 = $('#stage'); st2.className = 'stage';
-      st2.innerHTML = `<div class="imgwrap">${ansMode ? '<p class="tip above" style="text-align:center">答案圖：公布答案時換上這張圖，答案會寫在「文字區」裡</p>' : ''}` +
-        `${fxMode() ? '<div class="fxtabs above" id="fxtabs"></div>' : ''}<div class="canvas${preview ? ' pv' : ''}" id="cv"><img src="${esc(ansMode ? ai : it.file)}" alt="" draggable="false"></div></div>`;
+      st2.innerHTML = `<div class="imgwrap">` +
+        `${fxMode() ? '<div class="fxtabs above" id="fxtabs"></div>' : ''}<div class="canvas${preview ? ' pv' : ''}" id="cv"><img src="${esc(it.file)}" alt="" draggable="false"></div></div>`;
       tabsUI(); toolsUI();
       side(); // 先畫好右欄和上方說明，預覽圖才算得出剩下的空間
       const img = $('#cv img');
@@ -157,7 +144,7 @@
     const k = Math.min((s.clientWidth - 40) / img.naturalWidth, Math.max(160, H) / img.naturalHeight);
     img.style.width = Math.round(img.naturalWidth * k) + 'px'; img.style.height = Math.round(img.naturalHeight * k) + 'px';
   }
-  const colorOf = (b) => (b.kind === 'fx' ? (b.t.person ? 'var(--c-person)' : 'var(--c-subject)') : b.kind === '人物' ? 'var(--c-person)' : b.kind === '主體' ? 'var(--c-subject)' : b.kind === FOCUS ? 'var(--c-focus)' : b.kind === TEXT ? 'var(--c-text)' : 'var(--c-hide)');
+  const colorOf = (b) => (b.kind === 'fx' ? (b.t.person ? 'var(--c-person)' : 'var(--c-subject)') : b.kind === '人物' ? 'var(--c-person)' : b.kind === '主體' ? 'var(--c-subject)' : b.kind === TEXT ? 'var(--c-text)' : 'var(--c-hide)');
   const hideHow = (h) => (h === 'mosaic' ? '馬賽克' : h === 'blur' ? '一直模糊' : '遮罩');
   const label = (b) => {
     if (b.kind === 'fx') return `${FXL[tab]}：${b.t.name}${b.def ? '（預設）' : ''}`;
@@ -183,7 +170,7 @@
     boxes.forEach((b, i) => {
       if (only >= 0 && i !== only) return;
       const [x, y, w, h] = b.box, hide = HIDE.includes(b.kind), d = document.createElement('div');
-      let cls = `box${i === sel ? ' sel' : ''}${y < 8 ? ' low' : ''}${b.kind === FOCUS ? ' focus' : ''}${hide ? ` hide ${b.hide === 'mosaic' || b.hide === 'blur' ? 'mosaic' : 'mask'}` : ''}`;
+      let cls = `box${i === sel ? ' sel' : ''}${y < 8 ? ' low' : ''}${hide ? ` hide ${b.hide === 'mosaic' || b.hide === 'blur' ? 'mosaic' : 'mask'}` : ''}`;
       let kind = fxMode() && hide ? hideName(b.kind) : b.kind, cvs = hide && (b.hide === 'mosaic' || b.hide === 'blur');
       if (b.kind === 'fx') { // 預覽時照特效的樣子畫
         cls += ` fx${b.def ? ' def' : ''}` + ({ zoom: ' focus', pan: ' focus', mosaic: ' hide mosaic', tiles: ' hide mask', silhouette: ' hide sil' }[tab] || '');
@@ -251,8 +238,8 @@
   }
   function legend() {
     const L = [], hasHide = (st.regions || []).some((r) => HIDE.includes(r.kind));
-    if (!fxMode()) return `<span style="--c:var(--c-person)">人物：猜人物從這裡開始拉遠</span><span style="--c:var(--c-subject)">主體：猜作品、猜招式的鏡頭範圍</span>
-        <span style="--c:var(--c-hide)">遮罩：字幕、作品名、標誌等，出題時蓋住</span><span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span><span style="--c:var(--c-text)">文字區：圖上留白處，題目和答案會寫在這裡</span>`;
+    if (!fxMode()) return `<span style="--c:var(--c-person)">人物：猜人物從這裡開始拉遠</span><span style="--c:var(--c-subject)">主體：猜作品的鏡頭範圍</span>
+        <span style="--c:var(--c-hide)">遮罩：字幕、作品名、標誌等，出題時蓋住</span><span style="--c:var(--c-text)">文字區：圖上留白處，題目和答案會寫在這裡</span>`;
     if (tab === 'cover') {
       L.push('<span style="--c:var(--c-hide)">一直蓋住：字幕、作品名、浮水印、台標、商標</span>');
       if ((st.people || []).length || boxes.some((b) => b.kind === '人物')) L.push('<span style="--c:var(--c-person)">人物框：猜人物的預設範圍</span>');
@@ -274,9 +261,8 @@
     if (fxMode()) box = tab === 'cover' ? coverHTML() : fxHTML();
     else if (b) {
       const hide = HIDE.includes(b.kind);
-      const kinds = ansMode ? [TEXT] : KINDS.concat(!it.element && (b.kind === FOCUS || !boxes.some((x) => x.kind === FOCUS)) ? [FOCUS] : []);
       box = `<h3>選取的範圍</h3>
-        <div class="fld"><b>種類</b>${ED.choiceHTML('b-kind', kinds, b.kind)}</div>
+        <div class="fld"><b>種類</b>${ED.choiceHTML('b-kind', KINDS, b.kind)}</div>
         ${b.kind === '人物' ? `<div class="fld"><b>人物名稱</b>${ED.choiceHTML('b-name', names(b), b.name, '人物名稱')}</div>` : ''}
         ${hide ? `<div class="fld"><b>蓋法</b>${ED.choiceHTML('b-hide', [['', '遮罩'], ['mosaic', '馬賽克'], ['blur', '一直模糊']], b.hide === 'mosaic' || b.hide === 'blur' ? b.hide : '')}</div>` : ''}
         ${numsHTML(b)}
@@ -334,7 +320,6 @@
     boxes.splice(sel, 1); sel = -1; commit(); side(); tabsUI();
   }
   function add() {
-    if (ansMode) { if (boxes.length) return; boxes.push({ name: '', kind: TEXT, box: [5, 20, 40, 60], hide: '' }); sel = 0; commit(); side(); return; }
     if (fxMode()) { if (tab === 'cover') newBox({ name: '', kind: '字幕', box: [20, 78, 60, 14], hide: '' }); return; }
     boxes.push({ name: '', kind: it.element ? '人物' : '標誌', box: [35, 35, 30, 30], hide: it.element ? '' : 'mosaic' });
     sel = boxes.length - 1; commit(); side();
