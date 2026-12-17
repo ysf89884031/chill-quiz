@@ -72,7 +72,7 @@
           if (Array.isArray(q.wrong) && q.wrong.every((w) => typeof w === 'string')) it.orig.wrong = q.wrong.slice();
           it.orig.note = q.note || '';
         }
-        if (tab === 'image') Object.assign(it.orig, { regions: ED.tidyRegions(q.regions), focusBox: q.focusBox || null, effects: q.effects || null, answerTextBox: q.answerTextBox || null });
+        if (tab === 'image') Object.assign(it.orig, { regions: ED.tidyRegions(q.regions), focusBox: q.focusBox || null, effects: q.effects || null, answerTextBox: q.answerTextBox || null }, 'name' in q ? { name: q.name } : {}); // name：名稱「分組｜種類｜主體」（舊格式題也可以填，js/editor-image.js）
         if (tab === 'audio' || tab === 'video') it.orig.segments = [{ start: +b.start || 0, end: b.end != null ? +b.end : null, play: q.play || '' }];
         ED.items.push(it);
       });

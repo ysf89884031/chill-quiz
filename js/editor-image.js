@@ -1,15 +1,29 @@
 /* 題庫編輯頁：圖片分頁
    素材卡（2026-12-02 老大）：以「展示特效」分頁設定範圍——放大拉遠／滑動／馬賽克／遮罩／轉向各自有每個提問對象的範圍（fxBoxes），
    「一直蓋住」分頁編輯 regions（遮蓋＋預設範圍：人物框、預設鏡頭範圍、文字區）。
-   舊的一般圖片題、新上傳圖片、答案圖文字區：照舊在圖上拖拉 regions／focusBox／answerTextBox。 */
+   舊的一般圖片題、新上傳圖片（2026-12-15 老大：比照新畫面）：只能編輯「放大起點」一個框（focusBox，出題效果有放大拉遠時才出現）和三格名稱「分組｜種類｜主體」；
+   舊資料裡的人物、主體、蓋住類（字幕、作品名、浮水印、台標、標誌）、文字區框與答案圖文字區 answerTextBox 原樣保留：畫面不顯示、不能改，匯出也不動；
+   有蓋住類框的舊題會自動列入左欄「需要修圖」。 */
 (function () {
   'use strict';
   const { $, esc } = ED;
   const HIDE = ['字幕', '作品名', '浮水印', '台標', '標誌'];
   const hideName = (k) => (k === '標誌' ? '商標' : k); // 一直蓋住分頁的顯示名稱（資料仍存「標誌」）
   const TEXT = '文字區';
-  const KINDS = ['人物', '主體', ...HIDE, TEXT];
   const FOCUS = '放大起點';
+  /* ---------- 共用（新畫面 js/editor-image2.js 也用）：名稱三格、蓋住類判斷 ---------- */
+  const NMF = [['g', '分組', 0, '例如：咒術迴戰、logo、真人'], ['k', '種類', 1, '人物、場景、商標、產品圖'], ['s', '主體', 2, '人物名（多位用＋）、品牌名、場景名']];
+  const NAME_KINDS = ['人物', '場景', '商標', '產品圖'];
+  const splitName = (n) => { const p = String(n).split('｜').map((x) => x.trim()); while (p.length < 3) p.push(''); return [p[0], p[1], p.slice(2).join('')]; };
+  ED.nameHelp = {
+    NMF, KINDS: NAME_KINDS, splitName,
+    hasName: (s) => typeof s.name === 'string' && s.name.trim() !== '',
+    joinName: (p) => p.join('｜'),
+    showName: (p, fallback) => p.filter(Boolean).join('｜') || fallback || '',
+    gridHTML: (p, auto) => `<div class="i2nm${auto ? ' auto' : ''}">${NMF.map(([f, n, i, ph]) => `<label>${n}<input data-nm="${f}" value="${esc(p[i])}" placeholder="${esc(ph)}"${f === 'k' ? ' list="i2-kinds"' : ''} autocomplete="off"></label>`).join('')}<datalist id="i2-kinds">${NAME_KINDS.map((k) => `<option value="${k}">`).join('')}</datalist></div>`,
+  };
+  // 蓋住類框（字幕、作品名、浮水印、台標、標誌）：新畫面規則是「蓋住走需要修圖」；舊題有這種框就自動列入「需要修圖」
+  ED.hasCoverRegion = (s) => ((s && s.regions) || []).some((r) => HIDE.includes(r.kind));
   // 特效分頁（key＝Q.SHOWS 的值）
   const TABS = [['zoom', '放大拉遠'], ['pan', '滑動'], ['mosaic', '馬賽克'], ['tiles', '遮罩'], ['rotate', '轉向'], ['cover', '一直蓋住']];
   const TAB_NAME = Object.fromEntries(TABS);
@@ -21,10 +35,11 @@
   const WHOLE = ['mosaic', 'tiles']; // 沒設定時用整張圖
   const TAB_K = 'chill-editor-fxtab';
   let tab = (() => { try { return localStorage.getItem(TAB_K) || ''; } catch (e) { return ''; } })();
-  let it = null, st = null, boxes = [], sel = -1, preview = false, drag = null, ansMode = false, lastUid = '';
-  const fxMode = () => !!(it && it.element && !ansMode);
-  // 答案圖（公布時換上的圖）：只編輯它的文字區 answerTextBox
-  const ansImage = () => { const q = it && it.raw; if (!q) return ''; if (q.answerImage) return q.answerImage; const a = q.answer; return a && typeof a === 'object' && a.image && q.question && a.image !== q.question.image ? a.image : ''; };
+  let it = null, st = null, boxes = [], sel = -1, preview = false, drag = null, lastUid = '', title0 = '';
+  const fxMode = () => !!(it && it.element);
+  // 放大起點框 focusBox 的顯示條件＝投影端用得到它的時候（js/types/open.js viewE：出題效果 zoom 才用 focusBox 當起點；
+  // 效果來自題目的 effect 或 effects 清單，兩者都沒有就是預設 swap＝不用）。pan 也會用，但新畫面沒有滑動，這裡只管放大起點。
+  const zoomOn = () => !!it && !it.element && [].concat(st.effects || [], (it.raw && it.raw.effect) || []).includes('zoom');
 
   /* ---------- 特效：哪些提問有開、對象與預設範圍 ---------- */
   const fxAsks = (fx) => ED.openAsks(it, st).filter((a) => ED.onShows(it, st, a).some((c) => ED.SHOWS[c] === fx));
@@ -57,7 +72,7 @@
 
   /* ---------- 資料 ⇄ 圖上的框 ---------- */
   const fromRegions = () => (st.regions || []).map((r) => ({ name: r.name || '', kind: r.kind, box: r.box.slice(), hide: r.hide || '' }));
-  const toRegions = (list) => list.filter((b) => b.kind !== FOCUS && b.kind !== 'fx').map((b) => {
+  const toRegions = (list) => list.filter((b) => b.kind !== 'fx').map((b) => {
     const r = {};
     if (b.name && b.kind === '人物') r.name = b.name;
     r.kind = b.kind; r.box = b.box.map((v) => Math.round(v));
@@ -65,19 +80,15 @@
     return r;
   });
   const fromState = () => {
-    if (ansMode) return st.answerTextBox ? [{ kind: TEXT, box: st.answerTextBox.slice() }] : [];
     if (fxMode()) {
       if (tab === 'cover') return fromRegions();
       if (tab === 'rotate') return [];
       const set = fxSet(tab);
       return targets(tab).map((t) => { const b = set[t.key], [d, dn] = defBox(tab, t); return { kind: 'fx', t, box: (b || d).slice(), def: !b, dn }; });
     }
-    const list = fromRegions();
-    if (st.focusBox) list.push({ kind: FOCUS, box: st.focusBox.slice() });
-    return list;
+    return zoomOn() && st.focusBox ? [{ kind: FOCUS, box: st.focusBox.slice() }] : []; // 其他種類的舊框不進畫面，st.regions 原樣
   };
   const toState = () => {
-    if (ansMode) { const t = boxes.find((b) => b.kind === TEXT); st.answerTextBox = t ? t.box.map((v) => Math.round(v)) : null; return; }
     if (fxMode()) {
       if (tab === 'cover') { st.regions = toRegions(boxes); return; }
       if (tab === 'rotate') return;
@@ -87,9 +98,8 @@
       st.fxBoxes = Object.keys(fb).length ? fb : null;
       return;
     }
-    st.regions = toRegions(boxes);
     const f = boxes.find((b) => b.kind === FOCUS);
-    st.focusBox = f ? f.box.map((v) => Math.round(v)) : null;
+    st.focusBox = f ? f.box.map((v) => Math.round(v)) : null; // 只寫 focusBox，regions／answerTextBox 不碰
   };
 
   ED.panes.image = {
@@ -98,17 +108,18 @@
       if (!lastUid || lastUid !== item.uid) $('#side').scrollTop = 0;
       lastUid = item.uid;
       it = item; st = state; st.regions = ED.tidyRegions(st.regions);
-      if (!ansImage()) ansMode = false;
       if (fxMode()) ensureTab();
       boxes = fromState(); sel = -1;
-      const ai = ansImage();
-      $('#tools').innerHTML = `<button type="button" id="add">＋ 新增範圍</button><button type="button" id="pv">${preview ? '回到調整模式' : '預覽出題畫面'}</button>` +
-        (ai ? `<button type="button" id="ansmode" class="${ansMode ? 'primary' : ''}">${ansMode ? '← 回到題目圖' : '答案圖的文字區'}</button>` : '');
+      const h2 = $('#bar h2'); if (h2) title0 = h2.textContent; // ED.open 剛畫好的原標題（題號＋答案）
+      if (!fxMode()) { // 舊畫面：中欄上方不放「已停用」條（右欄已有啟用狀態）；有名稱就用名稱當標題
+        const ob = $('#bar .offbar'); if (ob) ob.remove();
+        if (h2 && ED.nameHelp.hasName(st)) h2.textContent = ED.nameHelp.showName(splitName(st.name), title0);
+      }
+      $('#tools').innerHTML = `<button type="button" id="add">＋ 新增範圍</button><button type="button" id="pv">${preview ? '回到調整模式' : '預覽出題畫面'}</button>`;
       $('#add').onclick = add; $('#pv').onclick = togglePv;
-      if (ai) $('#ansmode').onclick = () => { ansMode = !ansMode; ED.panes.image.open(it, st); };
       const st2 = $('#stage'); st2.className = 'stage';
-      st2.innerHTML = `<div class="imgwrap">${ansMode ? '<p class="tip above" style="text-align:center">答案圖：公布答案時換上這張圖，答案會寫在「文字區」裡</p>' : ''}` +
-        `${fxMode() ? '<div class="fxtabs above" id="fxtabs"></div>' : ''}<div class="canvas${preview ? ' pv' : ''}" id="cv"><img src="${esc(ansMode ? ai : it.file)}" alt="" draggable="false"></div></div>`;
+      st2.innerHTML = `<div class="imgwrap">` +
+        `${fxMode() ? '<div class="fxtabs above" id="fxtabs"></div>' : ''}<div class="canvas${preview ? ' pv' : ''}" id="cv"><img src="${esc(it.file)}" alt="" draggable="false"></div></div>`;
       tabsUI(); toolsUI();
       side(); // 先畫好右欄和上方說明，預覽圖才算得出剩下的空間
       const img = $('#cv img');
@@ -140,8 +151,8 @@
   }
   function toolsUI() {
     const a = $('#add'); if (!a) return;
-    a.hidden = fxMode() && tab !== 'cover';
-    a.textContent = fxMode() ? '＋ 新增遮蓋' : '＋ 新增範圍';
+    a.hidden = fxMode() ? tab !== 'cover' : !zoomOn() || boxes.some((b) => b.kind === FOCUS);
+    a.textContent = fxMode() ? '＋ 新增遮蓋' : '＋ 新增範圍'; a.title = fxMode() ? '' : '新增放大起點（舊畫面只有這一種範圍）';
   }
 
   // 預覽固定在中欄下方：寬度用滿，高度扣掉上方標題與按鈕區後放到最大
@@ -251,8 +262,7 @@
   }
   function legend() {
     const L = [], hasHide = (st.regions || []).some((r) => HIDE.includes(r.kind));
-    if (!fxMode()) return `<span style="--c:var(--c-person)">人物：猜人物從這裡開始拉遠</span><span style="--c:var(--c-subject)">主體：猜作品、猜招式的鏡頭範圍</span>
-        <span style="--c:var(--c-hide)">遮罩：字幕、作品名、標誌等，出題時蓋住</span><span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span><span style="--c:var(--c-text)">文字區：圖上留白處，題目和答案會寫在這裡</span>`;
+    if (!fxMode()) return zoomOn() ? '<span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span>' : '';
     if (tab === 'cover') {
       L.push('<span style="--c:var(--c-hide)">一直蓋住：字幕、作品名、浮水印、台標、商標</span>');
       if ((st.people || []).length || boxes.some((b) => b.kind === '人物')) L.push('<span style="--c:var(--c-person)">人物框：猜人物的預設範圍</span>');
@@ -273,22 +283,23 @@
     let box = '';
     if (fxMode()) box = tab === 'cover' ? coverHTML() : fxHTML();
     else if (b) {
-      const hide = HIDE.includes(b.kind);
-      const kinds = ansMode ? [TEXT] : KINDS.concat(!it.element && (b.kind === FOCUS || !boxes.some((x) => x.kind === FOCUS)) ? [FOCUS] : []);
       box = `<h3>選取的範圍</h3>
-        <div class="fld"><b>種類</b>${ED.choiceHTML('b-kind', kinds, b.kind)}</div>
-        ${b.kind === '人物' ? `<div class="fld"><b>人物名稱</b>${ED.choiceHTML('b-name', names(b), b.name, '人物名稱')}</div>` : ''}
-        ${hide ? `<div class="fld"><b>蓋法</b>${ED.choiceHTML('b-hide', [['', '遮罩'], ['mosaic', '馬賽克'], ['blur', '一直模糊']], b.hide === 'mosaic' || b.hide === 'blur' ? b.hide : '')}</div>` : ''}
+        <div class="fld"><b>種類</b>${ED.choiceHTML('b-kind', [FOCUS], b.kind)}</div>
         ${numsHTML(b)}
-        <button type="button" id="b-del">刪除這個範圍</button><hr>`;
-    } else box = `<p class="tip">範圍 ${boxes.length} 個。點圖上的框框可以調整種類、名稱和位置。</p><hr>`;
+        <button type="button" id="b-del">刪除放大起點</button>${oldHidden()}<hr>`;
+    } else box = `<p class="tip">${zoomOn() ? (boxes.length ? '點圖上的黃色框可以調整放大起點的位置。' : '還沒有放大起點，按上方「＋ 新增範圍」新增放大起點。') : '這張圖出題時不是放大拉遠，不用範圍框。'}</p>${oldHidden()}<hr>`;
     const note = $('#ctl-note');
-    if (note) note.innerHTML = `<p class="tip">${fxMode() && tab === 'rotate' ? '轉向用整張圖，不用框。' : `拖曳框框移動，拉白色小方塊改大小。選取後方向鍵微調、Shift＋方向鍵改大小、Delete ${fxMode() && tab !== 'cover' ? '恢復預設' : '刪除'}。`}</p><div class="legend">${legend()}</div>`;
+    if (note) note.innerHTML = `<p class="tip">${fxMode() && tab === 'rotate' ? '轉向用整張圖，不用框。' : fxMode() ? `拖曳框框移動，拉白色小方塊改大小。選取後方向鍵微調、Shift＋方向鍵改大小、Delete ${tab !== 'cover' ? '恢復預設' : '刪除'}。` : zoomOn() ? '拖曳黃色框移動、拉白色小方塊改大小；選取後方向鍵微調、Shift＋方向鍵改大小、Delete 刪除。要蓋浮水印、字幕請標「需要修圖」。' : '要蓋浮水印、字幕請標「需要修圖」。'}</p><div class="legend">${legend()}</div>`;
     const keep = $('#side').scrollTop;
-    $('#side').innerHTML = ED.statusHTML(it, st) + ED.imgTypeHTML(it, st) + box + '<div id="review"></div>' + ED.elementFormHTML(it, st) + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>' + ED.aiHTML();
+    // 舊畫面右欄順序比照新畫面：啟用狀態 → 名稱 → 其他（舊格式題不放自訂提示、難度；新上傳圖片的答案與補充說明照舊）
+    $('#side').innerHTML = fxMode()
+      ? ED.statusHTML(it, st) + ED.imgTypeHTML(it, st) + box + '<div id="review"></div>' + ED.elementFormHTML(it, st) + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>' + ED.aiHTML()
+      : ED.statusHTML(it, st) + `<div class="i2sec"><h3>名稱</h3>${ED.nameHelp.gridHTML(ED.nameHelp.hasName(st) ? splitName(st.name) : ['', '', ''], false)}<p class="hint">分組｜種類｜主體，三格都可以留空。</p></div><hr>`
+        + ED.imgTypeHTML(it, st) + box + '<div id="review"></div>' + (it.src === 'bank' ? '' : ED.basicsHTML(it, st)) + '<hr><div id="tags"></div>' + ED.aiHTML();
     $('#side').scrollTop = keep;
     const S = $('#side');
     ED.bindBasics(S, st);
+    if (!fxMode()) bindName(S);
     ED.bindImgType(S, it, st, refresh);
     ED.bindElement(S, it, st, refresh);
     ED.review($('#review'), it, st, () => ED.tagEditor($('#tags'), 'image', st));
@@ -309,6 +320,22 @@
     ED.bindChoice(S, 'b-hide', (v) => { b.hide = v; commit(); side(); });
     S.querySelectorAll('[data-n]').forEach((inp) => (inp.oninput = () => { const v = parseFloat(inp.value); if (isNaN(v)) return; b.box[+inp.dataset.n] = v; clamp(b.box); const wasDef = b.def; b.def = false; commit(); if (wasDef) side(); }));
     const del0 = $('#b-del', S); if (del0) del0.onclick = del;
+  }
+  // 舊資料裡不顯示、不能改的範圍框：說明一下（有蓋住類的會自動列入「需要修圖」）
+  function oldHidden() {
+    const rs = (st.regions || []).map((r) => r.kind), n = rs.length; if (!n || fxMode()) return '';
+    const cover = [...new Set(rs.filter((k) => HIDE.includes(k)))];
+    return `<p class="hint">舊資料有 ${n} 個其他範圍框（${[...new Set(rs)].join('、')}），編輯頁不顯示、不修改。${cover.length ? '有蓋住類的框，這張圖已列入「需要修圖」。' : ''}</p>`;
+  }
+  // 名稱三格：只改 st.name；全部留空＝沒有名稱（原本沒有就不留欄位）
+  function bindName(S) {
+    const { joinName, showName } = ED.nameHelp;
+    S.querySelectorAll('[data-nm]').forEach((inp) => inp.addEventListener('input', () => {
+      const v = {}; S.querySelectorAll('[data-nm]').forEach((n) => { v[n.dataset.nm] = n.value.replace(/[｜|]/g, '').trim(); });
+      if (v.g || v.k || v.s) st.name = joinName([v.g, v.k, v.s]); else if ('name' in it.orig) st.name = ''; else delete st.name;
+      ED.changed();
+      const h2 = $('#bar h2'); if (h2) h2.textContent = showName([v.g, v.k, v.s], title0);
+    }));
   }
   function pick(i) { sel = i; draw(); side(); }
   function newBox(b) { boxes.push(b); sel = boxes.length - 1; commit(); side(); tabsUI(); }
@@ -331,13 +358,13 @@
   function del() {
     if (sel < 0) return;
     if (boxes[sel].kind === 'fx') return resetBox(sel); // 特效範圍不能刪，只能恢復預設
-    boxes.splice(sel, 1); sel = -1; commit(); side(); tabsUI();
+    boxes.splice(sel, 1); sel = -1; commit(); side(); tabsUI(); toolsUI();
   }
   function add() {
-    if (ansMode) { if (boxes.length) return; boxes.push({ name: '', kind: TEXT, box: [5, 20, 40, 60], hide: '' }); sel = 0; commit(); side(); return; }
     if (fxMode()) { if (tab === 'cover') newBox({ name: '', kind: '字幕', box: [20, 78, 60, 14], hide: '' }); return; }
-    boxes.push({ name: '', kind: it.element ? '人物' : '標誌', box: [35, 35, 30, 30], hide: it.element ? '' : 'mosaic' });
-    sel = boxes.length - 1; commit(); side();
+    if (!zoomOn() || boxes.some((b) => b.kind === FOCUS)) return;
+    boxes.push({ name: '', kind: FOCUS, box: [25, 25, 50, 50], hide: '' });
+    sel = boxes.length - 1; commit(); side(); toolsUI();
   }
   function togglePv() {
     preview = !preview; if (!(fxMode() && preview)) sel = -1;

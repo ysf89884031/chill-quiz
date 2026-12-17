@@ -20,7 +20,7 @@
 
   /* ---------- 規格（容易調整的地方集中在這裡） ---------- */
   const KIND_OF = { 動畫人物: '人物', 真人: '人物', 動畫場景: '場景', 標誌: '商標' }; // 圖片類型 → 名稱第 2 段（種類）
-  const KINDS = ['人物', '場景', '商標', '產品圖'];
+  const { KINDS, NMF, hasName, splitName, joinName, showName } = ED.nameHelp; // 名稱三格的共用做法在 js/editor-image.js（舊畫面也用）
   const KIND_ASK = { 人物: '猜人物', 場景: '猜作品', 商標: '猜品牌', 產品圖: '猜品牌' }; // 種類 → 預設提問方式
   const GROUP_OF = { 標誌: 'logo', 真人: '真人' }; // 圖片類型 → 名稱第 1 段（其他用作品名）
   const RESERVED_GROUP = ['logo', '真人'];
@@ -48,11 +48,7 @@
     const sub = t === '標誌' ? brandZh(s) : t === '動畫場景' ? s.place || ppl : ppl || s.place || brandZh(s);
     return [g || '', k, sub || ''];
   };
-  const hasName = (s) => typeof s.name === 'string' && s.name.trim() !== '';
-  const splitName = (n) => { const p = String(n).split('｜').map((x) => x.trim()); while (p.length < 3) p.push(''); return [p[0], p[1], p.slice(2).join('')]; };
   const partsOf = (s) => (hasName(s) ? splitName(s.name) : autoParts(s));
-  const joinName = (p) => p.join('｜');
-  const showName = (p, fallback) => p.filter(Boolean).join('｜') || fallback || '';
 
   /* ---------- 查詢：核准、鎖定、待確認、修圖 ---------- */
   const unitCache = new Map();
@@ -102,10 +98,11 @@
   if (!FILTERS.some((f) => f[0] === filter)) filter = 'all';
   const infoOf = (x) => {
     const s = x === ED.cur && ED.state ? ED.state : ED.stateOf(x);
-    const p = x.element ? partsOf(s) : ['', '', ''];
+    const named = x.element || hasName(s); // 舊格式題、新上傳圖片：老大填過名稱才有分組；沒填維持「（未分組）」與原標題
+    const p = named ? partsOf(s) : ['', '', ''];
     const mid = midOf(x), n = mid ? usageOf(x).length : 0, multi = !!mid && !!mr() && mr().isMulti(mid);
-    return { it: x, s, p, label: x.element ? showName(p, x.label) : x.label, auto: x.element && !hasName(s), approved: x.element || x.src === 'bank' ? isApproved(x) : false,
-      pend: marked(x, s), fix: repairOf(x), ser: x.src === 'bank' && seriesOf(x), neu: x.src === 'inbox', off: s.status === 'off', mid, n, multi, warn: n >= 2 && !multi };
+    return { it: x, s, p, label: named ? showName(p, x.label) : x.label, named, auto: x.element && !hasName(s), approved: x.element || x.src === 'bank' ? isApproved(x) : false,
+      pend: marked(x, s), fix: repairOf(x) || (!x.element && ED.hasCoverRegion(s)), ser: x.src === 'bank' && seriesOf(x), neu: x.src === 'inbox', off: s.status === 'off', mid, n, multi, warn: n >= 2 && !multi };
   };
   let fAp = '', fUse = ''; // 核准、使用篩選（畫面狀態，不存檔）
   const matchFilter = (r) => (filter === 'all' || (filter === 'pend' && r.pend) || (filter === 'fix' && r.fix) || (filter === 'new' && r.neu))
@@ -139,7 +136,7 @@
       return `<button type="button" class="item i2row i2prod${cls}${viewing === x.uid && ED.cur === x ? ' on' : ''}${r.off ? ' paused' : ''}" data-prod="${esc(x.uid)}"><img class="i2th" src="${esc(x.raw.answerImage)}" alt=""><span class="lb" title="產品圖（公布答案時換上的去背圖），隨商標圖一起核准與停用">${esc(nm)}</span><em class="i2t">產品圖</em></button>`;
     };
     const row = (r, cls) => {
-      const x = r.it, nm = x.element ? showName([r.p[2]], x.label) : x.label;
+      const x = r.it, nm = r.named ? showName([r.p[2]], x.label) : x.label;
       const useTag = !r.mid ? '' : r.warn ? `<em class="i2t multi" title="排進 ${r.n} 處，預設一素材一處；到右欄確認後勾「允許用在多題」">⚠多處使用 ${r.n}</em>` : r.n ? `<em class="i2t used" title="已使用 ${r.n} 處${r.multi ? '（已允許用在多題）' : ''}">已使用 ${r.n}</em>` : '<em class="i2t un" title="沒有排進任何關卡">未使用</em>';
       const apTag = r.approved ? '<em class="i2t ap" title="已核准：允許命題員使用">✔核准</em>' : '<em class="i2t wait" title="未核准（待審）">待審</em>';
       const tags = apTag + useTag + (r.pend ? '<em class="i2t warn" title="待確認">⚠待確認</em>' : '') + (r.fix ? '<em class="i2t fix" title="需要修圖">🛠需修圖</em>' : '') + (r.ser ? '<em class="i2t" title="系列關卡使用中">🔒系列關卡</em>' : '')
@@ -431,10 +428,9 @@
   };
 
   // 3. 名稱：分組｜種類｜主體（三格直接填）
-  const NMF = [['g', '分組', 0, '例如：咒術迴戰、logo、真人'], ['k', '種類', 1, '人物、場景、商標、產品圖'], ['s', '主體', 2, '人物名（多位用＋）、品牌名、場景名']];
   HTML.name = () => {
     const p = partsOf(st), auto = !hasName(st), mid = it.raw && it.raw.mid;
-    return `<h3>名稱${mid ? `<small class="tip">　素材編號 ${esc(mid)}</small>` : ''}</h3><div class="i2nm${auto ? ' auto' : ''}">${NMF.map(([f, n, i, ph]) => `<label>${n}<input data-nm="${f}" value="${esc(p[i])}" placeholder="${esc(ph)}"${f === 'k' ? ' list="i2-kinds"' : ''} autocomplete="off"></label>`).join('')}<datalist id="i2-kinds">${KINDS.map((k) => `<option value="${k}">`).join('')}</datalist></div>
+    return `<h3>名稱${mid ? `<small class="tip">　素材編號 ${esc(mid)}</small>` : ''}</h3>${ED.nameHelp.gridHTML(p, auto)}
       <div class="i2st">${auto ? '<b class="un">未確認（自動產生）</b><button type="button" class="small primary" data-nmok="1">確認名稱</button>' : '<b class="ok">✓ 已確認</b>'}${J(st.name) !== J(it.orig.name) && 'name' in it.orig ? '<button type="button" class="small" data-nmrs="1">↺ 回到原本</button>' : ''}</div><p class="hint" id="i2-nmh"></p>`;
   };
   BIND.name = (box) => {
