@@ -939,7 +939,7 @@ def build_inbox_index():
     out = []
     for p in sorted(glob.glob('inbox/**/*', recursive=True)):
         kind = INBOX_TYPES.get(os.path.splitext(p)[1].lower())
-        if not kind or not os.path.isfile(p) or any(x in p.replace(os.sep, '/') for x in ('/原圖/', '/待修復/', '/封存/', '/產出/')):
+        if not kind or not os.path.isfile(p) or any(x in p.replace(os.sep, '/') for x in ('/原圖/', '/待修復/', '/封存/', '/產出/', '/未採用/')):
             continue
         item = {'file': p.replace(os.sep, '/'), 'type': kind, 'size': os.path.getsize(p)}
         # 檔名格式 主題_類型_名稱（見 docs/圖片修復prompt.md），整理時依主題與類型分類
@@ -1001,15 +1001,18 @@ def check_review(banks):
         if m not in SEEN_MID:
             errors.append(f'{path} materials：素材編號 {m} 不在任何素材卡')
         if not isinstance(v, dict):
-            errors.append(f'{path} materials「{m}」：要是物件（date、multi）')
+            errors.append(f'{path} materials「{m}」：要是物件（date、solo、illus）')
             continue
         for kk in v:
-            if kk not in ('date', 'multi'):
-                errors.append(f'{path} materials「{m}」：不能有「{kk}」欄位（只允許 date、multi）')
-        if 'date' in v and not (isinstance(v['date'], str) and v['date'].strip()):
-            errors.append(f'{path} materials「{m}」：date 要是不空白的文字')
-        if 'multi' in v and not isinstance(v['multi'], bool):
-            errors.append(f'{path} materials「{m}」：multi 要是 true 或 false')
+            if kk not in ('date', 'solo', 'illus'):
+                errors.append(f'{path} materials「{m}」：不能有「{kk}」欄位（只允許 date、solo、illus；multi 已在 2026-12-17 拿掉）')
+        if not (isinstance(v.get('date'), str) and v['date'].strip()):
+            errors.append(f'{path} materials「{m}」：要有 date（核准日期，不空白的文字）')
+        for kk in ('solo', 'illus'):
+            if kk in v and not isinstance(v[kk], bool):
+                errors.append(f'{path} materials「{m}」：{kk} 要是 true 或 false')
+        if v.get('solo') is not True and v.get('illus') is not True:
+            errors.append(f'{path} materials「{m}」：solo（允許單獨出題）與 illus（允許作為插圖）至少一個要是 true；都不允許就把這筆刪掉')
     if not isinstance(approved, dict):
         errors.append(f'{path} approved：要是物件')
         approved = {}
@@ -1033,7 +1036,7 @@ def check_review(banks):
         m = re.match(r'^([a-z]+-\d{3,})-', qid)
         mid = CARD_MID.get(m.group(1)) if m else None
         info = materials.get(mid) if mid else None
-        return isinstance(info, dict) and bool(info.get('date'))
+        return isinstance(info, dict) and (info.get('solo') is True or info.get('illus') is True)
     for k, v in locked.items():
         if k not in rkeys:
             errors.append(f'{path} locked：關卡 {k} 不在 bank/rounds.json')
