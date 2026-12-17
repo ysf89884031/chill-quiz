@@ -372,21 +372,21 @@
   });
 
   /* ---------- 右欄 ---------- */
-  const SECS = ['status', 'approve', 'usage', 'name', 'ask', 'show', 'notes'];
+  const SECS = ['status', 'name', 'approve', 'usage', 'ask', 'show', 'notes']; // 右欄順序：（停用提示）→ 名稱 → 核准 → 使用狀態 → 提問方式 → 展示方式
   function side() {
     const S = $('#side'), keep = S.scrollTop;
     S.innerHTML = `<div class="i2pdw">${ED.pendHTML(it, st)}</div>${SECS.map((k) => `<div class="i2sec" id="i2-${k}"></div>`).join('')}<hr><div id="tags"></div><hr><div id="i2-more"></div>`;
     SECS.forEach(paint);
     tagEditor($('#tags'));
     more();
-    ED.bindStatus(S); // 啟用狀態按鈕＋⚠ 標記待確認
+    ED.bindStatus(S); // ⚠ 標記待確認
     S.scrollTop = keep;
   }
   function paint(k) { const box = $('#i2-' + k); if (!box) return; box.innerHTML = HTML[k](); BIND[k](box); }
   const HTML = {}, BIND = {};
 
-  // 1. 啟用狀態
-  HTML.status = () => { const off = st.status === 'off'; return `<h3>啟用狀態</h3><div class="i2big"><button type="button" class="go${off ? '' : ' on'}" data-status="on">使用中</button><button type="button" class="stop${off ? ' on' : ''}" data-status="off">停用</button></div>`; };
+  // 1. 啟用狀態：不能切換（2026-12-17）；題庫已停用的卡只在最上方顯示唯讀提示，使用中不顯示任何東西
+  HTML.status = () => (st.status === 'off' ? '<div class="offbar side-off ro"><b>⛔ 已停用（題庫設定，等新圖或命題員處理）</b></div>' : '');
   BIND.status = () => {};
 
   // 2. 核准這張素材（bank/review.json 的 materials；沒有 mid 的卡維持舊的題號核准）

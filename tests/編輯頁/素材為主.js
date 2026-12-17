@@ -25,6 +25,15 @@ async function shot2(pg, n) { await sleep(500); await pg.screenshot({ path: path
   ok('初始：待審、兩框未勾', /還沒核准（待審）/.test(s.t) && !s.solo && !s.illus && /單獨出題/.test(s.t) && /猜人物/.test(s.t) && /作為插圖被使用/.test(s.t) && /答案頁插圖/.test(s.t), s);
   ok('沒有「允許用在多題」', !(await p.evaluate(() => /允許用在多題/.test(document.body.textContent) || !!document.querySelector('[data-multi]'))));
   await shot('01_待審_兩框未勾');
+  const top = await p.evaluate(() => ({ first: (document.querySelector('#side .i2sec:not(:empty) h3') || {}).textContent, order: [...document.querySelectorAll('#side .i2sec h3')].map((h) => h.textContent.replace(/　.*/, '')), stBtn: document.querySelectorAll('#side [data-status]').length, txt: /使用中|重新啟用|啟用狀態/.test(document.querySelector('#side').textContent) }));
+  ok('右欄第一塊是名稱、順序 名稱→核准→使用狀態→提問方式→展示方式、沒有使用中／停用按鈕', /^名稱/.test(top.first) && top.stBtn === 0 && !top.txt && top.order.slice(0, 5).join('|').startsWith('名稱|核准這張素材|使用狀態|提問方式|展示方式'), top);
+  // 題庫已停用的卡：只顯示唯讀提示、不能切換、不輸出 status
+  const off = await p.evaluate(() => { const c = ED.items.find((x) => x.tab === 'image' && x.element && x.orig.status === 'off'); if (!c) return null; ED.open(c.uid); const side = document.querySelector('#side'); const ro = side.querySelector('.offbar.ro');
+    const before = ED.pendingKeys().length; ED.toggleStatus(c); ED.patchItem(c, (st) => { st.status = 'on'; });
+    return { id: c.id, txt: ro && ro.textContent, btn: side.querySelectorAll('[data-status], .offbar button').length, still: ED.stateOf(c).status, keys: ED.pendingKeys().length - before, hasDraft: !!ED.draft[c.uid] }; });
+  ok('停用卡：右欄最上方唯讀提示、無按鈕、無法切換、不輸出 status', off && /已停用（題庫設定，等新圖或命題員處理）/.test(off.txt) && off.btn === 0 && off.keys === 0 && !off.hasDraft, off);
+  await p.screenshot({ path: path.join(OUT, '07_停用卡唯讀提示.png') });
+  await p.evaluate((u) => ED.open(u), pick.uid); await sleep(500);
   await p.click('[data-mat=solo]'); await sleep(400); s = await side();
   ok('勾單獨出題：已核准、列標籤✔出題', /✔ 已核准/.test(s.t) && s.solo && /✔出題/.test(s.row) && !/✔插圖/.test(s.row), s);
   ok('匯出 approveMat solo', JSON.stringify(await lines()) === JSON.stringify([JSON.stringify({ approveMat: { mid: pick.mid, solo: true, illus: false } })]), await lines());

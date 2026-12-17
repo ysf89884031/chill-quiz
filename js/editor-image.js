@@ -291,11 +291,11 @@
     const note = $('#ctl-note');
     if (note) note.innerHTML = `<p class="tip">${fxMode() && tab === 'rotate' ? '轉向用整張圖，不用框。' : fxMode() ? `拖曳框框移動，拉白色小方塊改大小。選取後方向鍵微調、Shift＋方向鍵改大小、Delete ${tab !== 'cover' ? '恢復預設' : '刪除'}。` : zoomOn() ? '拖曳黃色框移動、拉白色小方塊改大小；選取後方向鍵微調、Shift＋方向鍵改大小、Delete 刪除。要蓋浮水印、字幕請標「需要修圖」。' : '要蓋浮水印、字幕請標「需要修圖」。'}</p><div class="legend">${legend()}</div>`;
     const keep = $('#side').scrollTop;
-    // 舊畫面右欄順序比照新畫面：啟用狀態 → 名稱 → 其他（舊格式題不放自訂提示、難度；新上傳圖片的答案與補充說明照舊）
+    // 舊畫面右欄順序（2026-12-17）：（停用提示）→ 名稱 → 選取的範圍 → 其他；沒有啟用狀態按鈕（舊格式題不放自訂提示、難度；新上傳圖片的答案與補充說明照舊）
     $('#side').innerHTML = fxMode()
       ? ED.statusHTML(it, st) + ED.imgTypeHTML(it, st) + box + '<div id="review"></div>' + ED.elementFormHTML(it, st) + ED.basicsHTML(it, st) + '<hr><div id="tags"></div>' + ED.aiHTML()
       : ED.statusHTML(it, st) + `<div class="i2sec"><h3>名稱</h3>${ED.nameHelp.gridHTML(ED.nameHelp.hasName(st) ? splitName(st.name) : ['', '', ''], false)}<p class="hint">分組｜種類｜主體，三格都可以留空。</p></div><hr>`
-        + ED.imgTypeHTML(it, st) + box + '<div id="review"></div>' + (it.src === 'bank' ? '' : ED.basicsHTML(it, st)) + '<hr><div id="tags"></div>' + ED.aiHTML();
+        + box + ED.imgTypeHTML(it, st) + '<div id="review"></div>' + (it.src === 'bank' ? '' : ED.basicsHTML(it, st)) + '<hr><div id="tags"></div>' + ED.aiHTML();
     $('#side').scrollTop = keep;
     const S = $('#side');
     ED.bindBasics(S, st);

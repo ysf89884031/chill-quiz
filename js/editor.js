@@ -276,6 +276,7 @@
       // 已出題的歌：Claude 更新題庫之後，比它舊的暫存就清掉（避免舊內容一直被重複貼回）
       if (it.doneAt && !((dtime[k] || 0) > it.doneAt)) continue;
       const d = saved[k];
+      if (it.tab === 'image' && d && 'status' in d) delete d.status; // 舊草稿的圖片 status 改動忽略、不匯出
       if (sameAsBank(it, d)) continue; // 和題庫內容一樣（例如歌詞填空的歌詞、暫停點）就不算修改
       if (d.review) { const keep = new Set(ED.reviewPaths(it)); Object.keys(d.review).forEach((p) => { if (!keep.has(p)) delete d.review[p]; }); }
       if (Object.keys(diffOf(it, Object.assign(clone(it.orig), d))).length) ED.draft[k] = d;
@@ -658,7 +659,7 @@
     const title = it.done ? `已出題：${it.file.replace(/^inbox\//, '')}（${it.done.length} 題）` : it.src === 'inbox' ? `新上傳：${it.file.replace(/^inbox\//, '')}` : `${it.id}　${it.label}`;
     const pv = ED.view === 'preview';
     const off = it.src === 'bank' && ED.state.status === 'off';
-    $('#bar').innerHTML = `<h2>${esc(title)}</h2>` + (off ? `<div class="offbar"><b>⛔ ${it.element ? '這張圖' : '這題'}已停用（不會出題）</b><button type="button" class="big-on" data-status="on">重新啟用</button></div>` : '');
+    $('#bar').innerHTML = `<h2>${esc(title)}</h2>` + (off && it.tab !== 'image' ? `<div class="offbar"><b>⛔ ${it.element ? '這張圖' : '這題'}已停用（不會出題）</b><button type="button" class="big-on" data-status="on">重新啟用</button></div>` : '');
     $('#main').classList.toggle('is-off', off); $('#side').classList.toggle('is-off', off);
     ED.bindStatus($('#bar'));
     // 中欄上方：功能按鈕分區；下方是預覽
@@ -681,6 +682,7 @@
     const o = {};
     EDIT_KEYS.forEach((k) => {
       if (!(k in st)) return;
+      if (k === 'status' && it.tab === 'image') return; // 2026-12-17：圖片分頁不能改啟用狀態，也不輸出 status 行（題庫已停用的卡只顯示提示）
       const v = st[k];
       if (v == null || v === '' || (Array.isArray(v) && !v.length && !(k in it.orig))) return;
       if (k === 'people' && Array.isArray(v)) { o[k] = v.map((p) => { const r = Object.assign({}, p, { name: String(p.name || '').trim() }); ['pos', 'note'].forEach((f) => { if (r[f] != null) r[f] = String(r[f]).trim(); if (!r[f]) delete r[f]; }); return r; }).filter((p) => p.name); return; }
@@ -742,6 +744,7 @@
   ED.statusHTML = (it, st) => {
     if (!it) return '';
     if (it.src !== 'bank') return ED.pendHTML(it, st);
+    if (it.tab === 'image') return ED.pendHTML(it, st) + (ED.matBlock ? ED.matBlock(it) : '') + (st.status === 'off' ? '<div class="offbar side-off ro"><b>⛔ 已停用（題庫設定，等新圖或命題員處理）</b></div>' : ''); // 圖片分頁：不能切換，只顯示唯讀提示
     const what = it.element ? '這張圖' : '這題';
     return ED.pendHTML(it, st) + (ED.matBlock ? ED.matBlock(it) : '') + (st.status === 'off'
       ? `<div class="offbar side-off"><b>⛔ ${what}已停用（不會出題）</b><button type="button" class="big-on" data-status="on">重新啟用</button></div>`
@@ -755,6 +758,7 @@
     if (root && root !== document) bindPend(root);
   };
   ED.toggleStatus = (it) => {
+    if (it.tab === 'image') return; // 圖片分頁不能切換啟用狀態
     const st = ED.stateOf(it); st.status = st.status === 'off' ? 'on' : 'off'; commit(it, st);
     if (it === ED.cur) ED.open(it.uid);
   };

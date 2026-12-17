@@ -39,9 +39,8 @@ const PAGE = function () {
   const tagToAdd = (st) => { const g = ED.tags.groups['作品'] || []; return g.find((t) => !st.tags.includes(t)) || null; };
   const typeTag = (field, text) => { const inp = $(`input[data-f="${field}"]`); inp.value = text; inp.dispatchEvent(new Event('input', { bubbles: true })); return inp; };
   const OPS = {
-    status: { keys: ['status'], ok: () => true,
-      do(c) { c.st0 = ED.state.status === 'off' ? 'off' : 'on'; $(`[data-status="${c.st0 === 'off' ? 'on' : 'off'}"]`).click(); },
-      undo(c) { $(`[data-status="${c.st0}"]`).click(); } },
+    status: { keys: [], ok: () => true, // 2026-12-17：圖片分頁拿掉啟用狀態按鈕；這個操作改成「確認沒有 data-status 按鈕」，不動資料
+      do(c) { if ($('[data-status]')) throw new Error('圖片分頁不該有 data-status 按鈕'); }, undo(c) {} },
     approve: { keys: [], ok: () => { const b = $('[data-mat="solo"]'); return !!b && !b.disabled; },
       do() { $('[data-mat="solo"]').click(); }, undo() { $('[data-mat="solo"]').click(); } },
     ask: { keys: ['shows'], ok: () => $$('[data-ask]').some((b) => !b.disabled && !b.classList.contains('on')),
@@ -123,7 +122,7 @@ const PAGE = function () {
     for (const n of ['status', 'ask', 'show']) {
       if (!names.includes(n)) continue;
       await openCard(uid); const c = {};
-      if (n === 'status') { const cur = ED.state.status === 'off' ? 'off' : 'on'; $(`[data-status="${cur}"]`).click(); await waitImg(); cleanOr('P2 status 點目前的值'); }
+      if (n === 'status') { if ($('[data-status]')) errs.push('圖片分頁不該有 data-status 按鈕'); cleanOr('P2 status（已拿掉按鈕）'); }
       if (n === 'show') { const on = $$('[data-show]').find((b) => b.classList.contains('on')); if (on) { on.click(); cleanOr('P2 show 點目前亮著的'); } }
       if (n === 'ask') { const on = $$('[data-ask]').find((b) => b.classList.contains('on')); if (on) { on.click(); cleanOr('P2 ask 點目前亮著的'); } }
       OPS[n].do(c); await waitImg(); OPS[n].undo(c); await waitImg(); cleanOr(`P2 ${n} 先點原值再動再點回`); if (c.noLit) R.noLit++;
@@ -417,7 +416,7 @@ async function combo(browser) {
         const out = [], q = (s) => document.querySelector(s), qa = (s) => [...document.querySelectorAll(s)];
         const wait = () => window.WAITIMG();
         const steps = [
-          ['status', () => q('[data-status="off"]').click(), () => q('[data-status="on"]').click()],
+          ['status', () => {}, () => {}],
           ['approve', () => { const b = q('[data-mat="solo"]'); if (b && !b.disabled) b.click(); }, () => {
             const b = q('[data-mat="solo"]');
             // 「核准否＋鎖定是」是資料不一致的組合（鎖定關卡裡的題目一定要先核准）：核准後就被鎖住，不能再退回；這時用「清除所有修改」還原
