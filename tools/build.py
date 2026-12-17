@@ -92,7 +92,18 @@ def check_block(where, b, label):
             errors.append(f'{where}：{label} 的 {k} 要是秒數')
     if 'muted' in b and not isinstance(b['muted'], bool):
         errors.append(f'{where}：{label} 的 muted 只能是 true 或 false')
-    unknown = set(b) - set(MEDIA_KEYS) - {'text', 'start', 'end', 'muted'}
+    extra = set()
+    if label == 'question' and 'imageMid' in b:
+        # 過渡寫法（2026-12-17）：題目插圖來自哪張素材卡；F-15 長期寫法是 question.images:[{mid,…}]
+        extra.add('imageMid')
+        m = b['imageMid']
+        if 'image' not in b:
+            errors.append(f'{where}：question 有 imageMid 時要同時有 image')
+        if not (isinstance(m, str) and re.fullmatch(r'M-[0-9]{4}', m)):
+            errors.append(f'{where}：question 的 imageMid 格式要是 M-0001 這種（四位半形數字）')
+        else:
+            PENDING_MID.append((where, m))   # 素材卡可能還沒載入，全部載完再確認存在
+    unknown = set(b) - set(MEDIA_KEYS) - {'text', 'start', 'end', 'muted'} - extra
     if unknown:
         errors.append(f'{where}：{label} 有不認得的欄位 {", ".join(sorted(unknown))}')
 
@@ -379,6 +390,7 @@ def element_advice(el):
 
 
 SEEN_MID = {}
+PENDING_MID = []   # 題目 question.imageMid 引用的素材編號，載完全部素材卡後檢查
 CARD_MID = {}      # 素材卡 id → mid（給 check_review 判斷展開題的素材是否已核准）
 
 
@@ -1054,6 +1066,9 @@ def check_review(banks):
 def main():
     args = sys.argv[1:]
     themes, banks = load_all()
+    for where, m in PENDING_MID:
+        if m not in SEEN_MID:
+            errors.append(f'{where}：question 的 imageMid {m} 不在任何素材卡')
     check_rounds(banks)
     check_review(banks)
     check_sets(banks)

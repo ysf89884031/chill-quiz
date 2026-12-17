@@ -21,9 +21,9 @@ def case(name, ok, prep=None):
         print(('通過 ' if good else '失敗 ') + name, '' if good else out[-300:])
     finally:
         restore()
-case('沒有 mid、name（現況）', True)
-apply = lambda: subprocess.run(['git', 'apply', PATCH], check=True)
-case('套用 patch（86 張都有 mid、name）', True, apply)
+case('現況（2026-12-17 起素材卡已有 mid、name）', True)
+# 原本要套用的 patch 已在 d1457b7 併入 main；現在直接用題庫現況測，不再套 patch
+apply = lambda: None
 def dup(): apply(); edit('bank/pic.js', lambda s: s.replace('"mid": "M-0002"', '"mid": "M-0001"', 1))
 case('mid 重複', False, dup)
 def fmt(): apply(); edit('bank/pic.js', lambda s: s.replace('"mid": "M-0001"', '"mid": "M-1"', 1))
