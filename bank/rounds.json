@@ -3074,6 +3074,34 @@
    ]
   },
   {
+   "key": "free-logo1",
+   "family": "free-logo",
+   "name": "猜 LOGO 1",
+   "desc": "看標誌猜品牌",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "品牌",
+   "free": true,
+   "ids": [
+    "brand-022-brand",
+    "brand-005-brand",
+    "brand-014-brand",
+    "brand-017-brand",
+    "brand-021-brand",
+    "brand-004-brand",
+    "brand-015-brand",
+    "brand-020-brand",
+    "brand-008-brand",
+    "brand-025-brand"
+   ]
+  },
+  {
    "key": "free-logo2",
    "family": "free-logo",
    "name": "猜 LOGO 2",
