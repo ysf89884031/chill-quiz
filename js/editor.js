@@ -276,6 +276,7 @@
       // 已出題的歌：Claude 更新題庫之後，比它舊的暫存就清掉（避免舊內容一直被重複貼回）
       if (it.doneAt && !((dtime[k] || 0) > it.doneAt)) continue;
       const d = saved[k];
+      if (it.tab === 'image' && d && 'status' in d) delete d.status; // 舊草稿的圖片 status 改動忽略、不匯出
       if (sameAsBank(it, d)) continue; // 和題庫內容一樣（例如歌詞填空的歌詞、暫停點）就不算修改
       if (d.review) { const keep = new Set(ED.reviewPaths(it)); Object.keys(d.review).forEach((p) => { if (!keep.has(p)) delete d.review[p]; }); }
       if (Object.keys(diffOf(it, Object.assign(clone(it.orig), d))).length) ED.draft[k] = d;
@@ -298,7 +299,7 @@
   /* ---------- 分頁與清單 ---------- */
   function renderTabs() {
     $('#tabs').innerHTML = TABS.map(([t, n]) => {
-      const so = ED.songOf(), all = ED.items.filter((x) => x.tab === t && !(x.src === 'bank' && so[x.id])), nw = all.filter((x) => x.src === 'inbox' && !x.done).length, rc = ED.recent.filter((x) => x.tab === t).length;
+      const so = ED.songOf(), all = ED.items.filter((x) => x.tab === t && !(x.src === 'bank' && so[x.id]) && !(t === 'image' && x.src === 'inbox')), nw = all.filter((x) => x.src === 'inbox' && !x.done).length, rc = ED.recent.filter((x) => x.tab === t).length;
       const rv = all.filter((x) => ED.undecided(x) > 0).length, cf = cfEntries(t).filter((e) => !e.chosen).length;
       return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${all.length}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}${rv ? `・待審 ${rv}` : ''}${cf ? `・<b class="tcf">待確認 ${cf}</b>` : ''}</em></button>`;
     }).join('') + (ED.seriesPane && ED.series().length ? ED.seriesPane.tabHTML() : '');
@@ -489,6 +490,7 @@
   ED.ansText = (a) => ansText(a); ED.textOf = (b) => textOf(b); ED.blockOf = (b) => blockOf(b);
   ED.renderList = () => renderList(); ED.renderTabs = () => renderTabs(); ED.saveDraft = (q) => saveDraft(q);
   ED.RD = RD; ED.OPN = OPN;
+  ED.IMG_MID_FIELD = 'imageMid'; // 題目用素材當插圖時記在 question.<欄位>（改欄位名只改這裡）
   ED.rounds = []; ED.freeRounds = []; ED.groups = [];
   ED.series = () => ED.rounds.filter((r) => r.series);
   // 關卡裡的題號 → 編輯頁的項目（圖卡展開的題號如 pic-040-person1 對到圖卡 pic-040）
@@ -503,13 +505,16 @@
   ED.roundsOf = (it) => {
     const out = [];
     ED.rounds.forEach((r) => r.ids.forEach((id, i) => { if (id === it.id || (it.element && id.startsWith(it.id + '-'))) out.push({ r, n: i + 1, id }); }));
+    // 題目用這張素材當插圖（question.<IMG_MID_FIELD>）也算出現在該關卡，標「插圖」
+    const mid = it.element && it.raw && it.raw.mid;
+    if (mid) ED.rounds.forEach((r) => r.ids.forEach((id, i) => { const q = ED.items.find((x) => x.src === 'bank' && !x.element && x.id === id); if (q && q.raw && q.raw.question && q.raw.question[ED.IMG_MID_FIELD] === mid) out.push({ r, n: i + 1, id, ill: true }); }));
     return out;
   };
   // 中欄上方的「出現在關卡」資訊列（改答案草稿時即時更新）
   function roundInfoHTML(it) {
     if (!it || it.src !== 'bank') return '';
     const hits = ED.roundsOf(it), ser = hits.filter((h) => h.r.series);
-    const chip = (h) => `<span class="rchip${h.r.series ? ' ser' : ''}" title="${esc(h.r.key)}${h.id !== it.id ? '・' + esc(h.id) : ''}">${h.r.series ? '🔒 ' : ''}${esc(h.r.name || h.r.key)}・第 ${h.n} 題${h.id !== it.id ? `<small>（${esc(h.id.slice(it.id.length + 1))}）</small>` : ''}</span>`;
+    const chip = (h) => `<span class="rchip${h.r.series ? ' ser' : ''}" title="${esc(h.r.key)}${h.id !== it.id ? '・' + esc(h.id) : ''}">${h.r.series ? '🔒 ' : ''}${esc(h.r.name || h.r.key)}・第 ${h.n} 題${h.ill ? `<small>（插圖・${esc(h.id)}）</small>` : h.id !== it.id ? `<small>（${esc(h.id.slice(it.id.length + 1))}）</small>` : ''}</span>`;
     let h = `<div class="rline"><b>出現在關卡</b>${hits.length ? hits.map(chip).join('') : '<span class="rnone">目前不在任何關卡</span>'}</div>`;
     if (!ser.length) return h;
     const st = ED.cur === it && ED.state ? ED.state : ED.stateOf(it);
@@ -654,7 +659,7 @@
     const title = it.done ? `已出題：${it.file.replace(/^inbox\//, '')}（${it.done.length} 題）` : it.src === 'inbox' ? `新上傳：${it.file.replace(/^inbox\//, '')}` : `${it.id}　${it.label}`;
     const pv = ED.view === 'preview';
     const off = it.src === 'bank' && ED.state.status === 'off';
-    $('#bar').innerHTML = `<h2>${esc(title)}</h2>` + (off ? `<div class="offbar"><b>⛔ ${it.element ? '這張圖' : '這題'}已停用（不會出題）</b><button type="button" class="big-on" data-status="on">重新啟用</button></div>` : '');
+    $('#bar').innerHTML = `<h2>${esc(title)}</h2>` + (off && it.tab !== 'image' ? `<div class="offbar"><b>⛔ ${it.element ? '這張圖' : '這題'}已停用（不會出題）</b><button type="button" class="big-on" data-status="on">重新啟用</button></div>` : '');
     $('#main').classList.toggle('is-off', off); $('#side').classList.toggle('is-off', off);
     ED.bindStatus($('#bar'));
     // 中欄上方：功能按鈕分區；下方是預覽
@@ -677,6 +682,7 @@
     const o = {};
     EDIT_KEYS.forEach((k) => {
       if (!(k in st)) return;
+      if (k === 'status' && it.tab === 'image') return; // 2026-12-17：圖片分頁不能改啟用狀態，也不輸出 status 行（題庫已停用的卡只顯示提示）
       const v = st[k];
       if (v == null || v === '' || (Array.isArray(v) && !v.length && !(k in it.orig))) return;
       if (k === 'people' && Array.isArray(v)) { o[k] = v.map((p) => { const r = Object.assign({}, p, { name: String(p.name || '').trim() }); ['pos', 'note'].forEach((f) => { if (r[f] != null) r[f] = String(r[f]).trim(); if (!r[f]) delete r[f]; }); return r; }).filter((p) => p.name); return; }
@@ -738,6 +744,7 @@
   ED.statusHTML = (it, st) => {
     if (!it) return '';
     if (it.src !== 'bank') return ED.pendHTML(it, st);
+    if (it.tab === 'image') return ED.pendHTML(it, st) + (ED.matBlock ? ED.matBlock(it) : '') + (st.status === 'off' ? '<div class="offbar side-off ro"><b>⛔ 已停用（題庫設定，等新圖或命題員處理）</b></div>' : ''); // 圖片分頁：不能切換，只顯示唯讀提示
     const what = it.element ? '這張圖' : '這題';
     return ED.pendHTML(it, st) + (ED.matBlock ? ED.matBlock(it) : '') + (st.status === 'off'
       ? `<div class="offbar side-off"><b>⛔ ${what}已停用（不會出題）</b><button type="button" class="big-on" data-status="on">重新啟用</button></div>`
@@ -751,6 +758,7 @@
     if (root && root !== document) bindPend(root);
   };
   ED.toggleStatus = (it) => {
+    if (it.tab === 'image') return; // 圖片分頁不能切換啟用狀態
     const st = ED.stateOf(it); st.status = st.status === 'off' ? 'on' : 'off'; commit(it, st);
     if (it === ED.cur) ED.open(it.uid);
   };

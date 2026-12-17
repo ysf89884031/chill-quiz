@@ -31,7 +31,7 @@ async function run(browser, qs, tag) {
 
   // ---- 三張未分組的卡 ----
   const three = await p.evaluate(() => ED.items.filter((x) => x.tab === 'image' && !x.element && /斑胸口|爆炸|移植了柱|anime-059/.test(x.label + x.id + x.file)).map((x) => ({ uid: x.uid, label: x.label, id: x.id })));
-  ok(`${tag}：找到 3 張未分組卡`, three.length >= 3, three.map((x) => x.id || x.label).join('、'));
+  ok(`${tag}：找到 2 張舊格式未分組卡（inbox 新上傳已改成素材卡、不再列）`, three.length >= 2, three.map((x) => x.id || x.label).join('、'));
   for (const c of three) {
     await p.evaluate((u) => ED.open(u), c.uid); await sleep(700);
     const s = await panel();
@@ -66,7 +66,7 @@ async function run(browser, qs, tag) {
   const h2 = await p.evaluate(() => document.querySelector('#bar h2').textContent);
   ok(`${tag}：中欄標題跟著名稱`, h2 === '火影忍者｜人物｜迪達拉', h2);
   const left = await p.evaluate(() => document.querySelector('#list').innerText);
-  if (!qs) ok(`${tag}：左欄「（未分組）」少一張、這張歸進「火影忍者」組（摺疊中，看張數）`, /（未分組）\n2\n/.test(left) && /火影忍者\n5\n/.test(left), left.slice(left.indexOf('（未分組）'), left.indexOf('（未分組）') + 12)); // ?img=1 用最舊的左欄，不分組
+  if (!qs) ok(`${tag}：左欄「（未分組）」少一張、這張歸進「火影忍者」組（摺疊中，看張數）`, /（未分組）\n1\n/.test(left) && /火影忍者\n7\n/.test(left), JSON.stringify(left.slice(0, 200))); // ?img=1 用最舊的左欄，不分組
   const ex = await exportText();
   const line = ex.split('\n').find((l) => l.includes('anime-059')) || '';
   console.log(line);
