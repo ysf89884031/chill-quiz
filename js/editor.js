@@ -298,7 +298,7 @@
   /* ---------- 分頁與清單 ---------- */
   function renderTabs() {
     $('#tabs').innerHTML = TABS.map(([t, n]) => {
-      const so = ED.songOf(), all = ED.items.filter((x) => x.tab === t && !(x.src === 'bank' && so[x.id])), nw = all.filter((x) => x.src === 'inbox' && !x.done).length, rc = ED.recent.filter((x) => x.tab === t).length;
+      const so = ED.songOf(), all = ED.items.filter((x) => x.tab === t && !(x.src === 'bank' && so[x.id]) && !(t === 'image' && x.src === 'inbox')), nw = all.filter((x) => x.src === 'inbox' && !x.done).length, rc = ED.recent.filter((x) => x.tab === t).length;
       const rv = all.filter((x) => ED.undecided(x) > 0).length, cf = cfEntries(t).filter((e) => !e.chosen).length;
       return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${all.length}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}${rv ? `・待審 ${rv}` : ''}${cf ? `・<b class="tcf">待確認 ${cf}</b>` : ''}</em></button>`;
     }).join('') + (ED.seriesPane && ED.series().length ? ED.seriesPane.tabHTML() : '');
@@ -489,6 +489,7 @@
   ED.ansText = (a) => ansText(a); ED.textOf = (b) => textOf(b); ED.blockOf = (b) => blockOf(b);
   ED.renderList = () => renderList(); ED.renderTabs = () => renderTabs(); ED.saveDraft = (q) => saveDraft(q);
   ED.RD = RD; ED.OPN = OPN;
+  ED.IMG_MID_FIELD = 'imageMid'; // 題目用素材當插圖時記在 question.<欄位>（改欄位名只改這裡）
   ED.rounds = []; ED.freeRounds = []; ED.groups = [];
   ED.series = () => ED.rounds.filter((r) => r.series);
   // 關卡裡的題號 → 編輯頁的項目（圖卡展開的題號如 pic-040-person1 對到圖卡 pic-040）
@@ -503,13 +504,16 @@
   ED.roundsOf = (it) => {
     const out = [];
     ED.rounds.forEach((r) => r.ids.forEach((id, i) => { if (id === it.id || (it.element && id.startsWith(it.id + '-'))) out.push({ r, n: i + 1, id }); }));
+    // 題目用這張素材當插圖（question.<IMG_MID_FIELD>）也算出現在該關卡，標「插圖」
+    const mid = it.element && it.raw && it.raw.mid;
+    if (mid) ED.rounds.forEach((r) => r.ids.forEach((id, i) => { const q = ED.items.find((x) => x.src === 'bank' && !x.element && x.id === id); if (q && q.raw && q.raw.question && q.raw.question[ED.IMG_MID_FIELD] === mid) out.push({ r, n: i + 1, id, ill: true }); }));
     return out;
   };
   // 中欄上方的「出現在關卡」資訊列（改答案草稿時即時更新）
   function roundInfoHTML(it) {
     if (!it || it.src !== 'bank') return '';
     const hits = ED.roundsOf(it), ser = hits.filter((h) => h.r.series);
-    const chip = (h) => `<span class="rchip${h.r.series ? ' ser' : ''}" title="${esc(h.r.key)}${h.id !== it.id ? '・' + esc(h.id) : ''}">${h.r.series ? '🔒 ' : ''}${esc(h.r.name || h.r.key)}・第 ${h.n} 題${h.id !== it.id ? `<small>（${esc(h.id.slice(it.id.length + 1))}）</small>` : ''}</span>`;
+    const chip = (h) => `<span class="rchip${h.r.series ? ' ser' : ''}" title="${esc(h.r.key)}${h.id !== it.id ? '・' + esc(h.id) : ''}">${h.r.series ? '🔒 ' : ''}${esc(h.r.name || h.r.key)}・第 ${h.n} 題${h.ill ? `<small>（插圖・${esc(h.id)}）</small>` : h.id !== it.id ? `<small>（${esc(h.id.slice(it.id.length + 1))}）</small>` : ''}</span>`;
     let h = `<div class="rline"><b>出現在關卡</b>${hits.length ? hits.map(chip).join('') : '<span class="rnone">目前不在任何關卡</span>'}</div>`;
     if (!ser.length) return h;
     const st = ED.cur === it && ED.state ? ED.state : ED.stateOf(it);

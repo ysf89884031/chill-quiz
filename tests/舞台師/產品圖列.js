@@ -158,7 +158,7 @@ const clickCard = async (p, uid) => { await p.evaluate((u) => { const b = docume
       ok('鎖定關卡內的卡，產品圖列也能開啟檢視', /產品圖/.test(lk.h2) && /回到商標圖/.test(lk.side) && /brand/.test(lk.img), lk.h2);
       ok('開啟鎖定卡的產品圖後儲存 0、匯出空', await clean(p));
       await clickCard(p, 'brand-004');
-      ok('鎖定卡回到商標圖，核准按鈕仍反灰', await p.evaluate(() => { const b = document.querySelector('[data-ap="off"]'); return !!b && b.disabled; }));
+      ok('鎖定卡回到商標圖，核准按鈕仍反灰', await p.evaluate(() => { const b = document.querySelector('[data-mat="solo"]'); return !!b && b.disabled; }));
       ok('核准／鎖定測試沒有 console 錯誤', errs.length === 0, errs.slice(0, 3));
       await ctx.close();
     }

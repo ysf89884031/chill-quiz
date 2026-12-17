@@ -33,7 +33,7 @@
   const TAG_FIELDS = [['作品', ['作品']], ['人物', ['人物']], ['類型', ['類型', '知識主題', '活動', '品牌', '場景', '招式', '年代', '語言／地區']]];
   const FILTERS = [['all', '全部'], ['pend', '待確認'], ['fix', '需要修圖'], ['new', '新上傳']];
   const AP_F = [['wait', '待審'], ['ok', '已核准']]; // 核准篩選（可和使用篩選、上面那排組合）
-  const USE_F = [['none', '未使用'], ['used', '已使用'], ['multi', '多處使用']]; // 使用篩選；多處使用＝使用處 ≥2 且沒勾「允許用在多題」
+  const USE_F = [['none', '未使用'], ['used', '已使用'], ['multi', '多處使用']]; // 使用篩選；多處使用＝使用處 ≥2（只警告、不能解除）
   const FK = 'chill-editor-img2-filter', SK = 'chill-editor-sections';
 
   /* ---------- 名稱：分組｜種類｜主體 ---------- */
@@ -68,19 +68,22 @@
   const isApproved = (x) => { const m = midOf(x); if (m) return !!mr() && mr().matApproved(m); const ids = unitIds(x); return !!mr() && ids.length > 0 && ids.every((id) => mr().isApproved(id)); };
   /* ---------- 使用狀態：由 bank/rounds.json 算（唯讀、不存檔） ----------
      使用處＝（題組，關卡）各 1 處；不屬於任何題組的關卡（獨立關卡）各 1 處；同一處裡一張卡展開的多題只算一次；示範關（rounds.json 的 demo）不算使用處 */
+  const IMG_MID_FIELD = ED.IMG_MID_FIELD; // 題目用素材當插圖時記在 question.<欄位>（欄位名集中在 js/editor.js 的 ED.IMG_MID_FIELD）
+  const illusMid = (raw) => (raw && raw.question && typeof raw.question === 'object' && raw.question[IMG_MID_FIELD]) || '';
   let USE = null, USEN = '';
   const useIndex = () => {
-    const sig = [ED.items.length, ED.rounds.length, ED.freeRounds.length, ED.groups.length].join(':');
+    const sig = [ED.items.length, ED.items.map((x) => illusMid(x.raw)).filter(Boolean).join('+'), ED.rounds.length, ED.freeRounds.length, ED.groups.length].join(':');
     if (USE && USEN === sig) return USE;
     USE = {}; USEN = sig;
-    const cards = {}; ED.items.forEach((x) => { if (x.src === 'bank' && midOf(x)) cards[x.id] = true; });
+    const cards = {}, cardOfMid = {}, qIll = {}; ED.items.forEach((x) => { if (x.src === 'bank' && midOf(x)) { cards[x.id] = true; cardOfMid[midOf(x)] = x.id; } else if (x.src === 'bank' && !x.element && illusMid(x.raw)) qIll[x.id] = illusMid(x.raw); });
     const cardOf = (id) => { let q = String(id); for (;;) { if (cards[q]) return q; const i = q.lastIndexOf('-'); if (i < 0) return null; q = q.slice(0, i); } };
     ED.rounds.concat(ED.freeRounds).forEach((r) => {
       if (r.demo || r.key === 'demo') return; // 示範關不算使用處
       const gs = ED.groups.filter((g) => g.rounds.includes(r.key)), places = gs.length ? gs.map((g) => ({ k: g.key, n: g.name || g.key })) : [{ k: '', n: '獨立關卡' }];
       r.ids.forEach((id) => {
-        const c = cardOf(id); if (!c) return;
-        places.forEach((pl) => { const a = (USE[c] = USE[c] || []); let e = a.find((y) => y.pl.k === pl.k && y.r === r); if (!e) a.push((e = { pl, r, ids: [] })); if (!e.ids.includes(id)) e.ids.push(id); });
+        const c = cardOf(id), ic = qIll[id] ? cardOfMid[qIll[id]] : null; // ic：這題用素材當插圖，也算該素材一處使用
+        if (c) places.forEach((pl) => { const a = (USE[c] = USE[c] || []); let e = a.find((y) => y.pl.k === pl.k && y.r === r); if (!e) a.push((e = { pl, r, ids: [] })); if (!e.ids.includes(id)) e.ids.push(id); });
+        if (ic && ic !== c) places.forEach((pl) => { const a = (USE[ic] = USE[ic] || []); let e = a.find((y) => y.pl.k === pl.k && y.r === r); if (!e) a.push((e = { pl, r, ids: [], ill: true })); if (!e.ids.includes(id)) e.ids.push(id); });
       });
     });
     return USE;
@@ -100,9 +103,9 @@
     const s = x === ED.cur && ED.state ? ED.state : ED.stateOf(x);
     const named = x.element || hasName(s); // 舊格式題、新上傳圖片：老大填過名稱才有分組；沒填維持「（未分組）」與原標題
     const p = named ? partsOf(s) : ['', '', ''];
-    const mid = midOf(x), n = mid ? usageOf(x).length : 0, multi = !!mid && !!mr() && mr().isMulti(mid);
+    const mid = midOf(x), n = mid ? usageOf(x).length : 0, ms = mid && mr() ? mr().matState(mid) : { solo: false, illus: false };
     return { it: x, s, p, label: named ? showName(p, x.label) : x.label, named, auto: x.element && !hasName(s), approved: x.element || x.src === 'bank' ? isApproved(x) : false,
-      pend: marked(x, s), fix: repairOf(x) || (!x.element && ED.hasCoverRegion(s)), ser: x.src === 'bank' && seriesOf(x), neu: x.src === 'inbox', off: s.status === 'off', mid, n, multi, warn: n >= 2 && !multi };
+      pend: marked(x, s), fix: repairOf(x) || (!x.element && ED.hasCoverRegion(s)), ser: x.src === 'bank' && seriesOf(x), neu: !!x.element && !isApproved(x) && unitIds(x).length === 0, off: s.status === 'off', mid, n, solo: !!ms.solo, illus: !!ms.illus, warn: n >= 2 };
   };
   let fAp = '', fUse = ''; // 核准、使用篩選（畫面狀態，不存檔）
   const matchFilter = (r) => (filter === 'all' || (filter === 'pend' && r.pend) || (filter === 'fix' && r.fix) || (filter === 'new' && r.neu))
@@ -110,7 +113,7 @@
     && (!fUse || (!!r.mid && (fUse === 'none' ? r.n === 0 : fUse === 'used' ? r.n >= 1 : r.warn)));
   ED.imgList = () => {
     ED.view = 'edit'; // 新版沒有「提問 × 展示開關表」，不進實際畫面檢視
-    const rows = ED.items.filter((x) => x.tab === 'image').map(infoOf);
+    const rows = ED.items.filter((x) => x.tab === 'image' && x.src !== 'inbox').map(infoOf); // inbox 新上傳的圖不再列（一進來就是素材卡）；新上傳＝還沒核准、提問方式全關的素材卡
     const cnt = { all: rows.length, pend: rows.filter((r) => r.pend).length, fix: rows.filter((r) => r.fix).length, new: rows.filter((r) => r.neu).length };
     const cAp = { wait: rows.filter((r) => !r.approved).length, ok: rows.filter((r) => r.approved).length };
     const cUse = { none: rows.filter((r) => r.mid && r.n === 0).length, used: rows.filter((r) => r.mid && r.n >= 1).length, multi: rows.filter((r) => r.warn).length };
@@ -137,8 +140,8 @@
     };
     const row = (r, cls) => {
       const x = r.it, nm = r.named ? showName([r.p[2]], x.label) : x.label;
-      const useTag = !r.mid ? '' : r.warn ? `<em class="i2t multi" title="排進 ${r.n} 處，預設一素材一處；到右欄確認後勾「允許用在多題」">⚠多處使用 ${r.n}</em>` : r.n ? `<em class="i2t used" title="已使用 ${r.n} 處${r.multi ? '（已允許用在多題）' : ''}">已使用 ${r.n}</em>` : '<em class="i2t un" title="沒有排進任何關卡">未使用</em>';
-      const apTag = r.approved ? '<em class="i2t ap" title="已核准：允許命題員使用">✔核准</em>' : '<em class="i2t wait" title="未核准（待審）">待審</em>';
+      const useTag = !r.mid ? '' : r.warn ? `<em class="i2t multi" title="排進 ${r.n} 處，預設一素材一處；預設一素材只用一處（只警告，不能解除）">⚠多處使用 ${r.n}</em>` : r.n ? `<em class="i2t used" title="已使用 ${r.n} 處">已使用 ${r.n}</em>` : '<em class="i2t un" title="沒有排進任何關卡">未使用</em>';
+      const apTag = r.approved ? (r.mid ? (r.solo ? '<em class="i2t ap" title="允許單獨出題">✔出題</em>' : '') + (r.illus ? '<em class="i2t ap" title="允許作為插圖被使用">✔插圖</em>' : '') : '<em class="i2t ap" title="已核准：允許命題員使用">✔核准</em>') : '<em class="i2t wait" title="未核准（待審）">待審</em>';
       const tags = apTag + useTag + (r.pend ? '<em class="i2t warn" title="待確認">⚠待確認</em>' : '') + (r.fix ? '<em class="i2t fix" title="需要修圖">🛠需修圖</em>' : '') + (r.ser ? '<em class="i2t" title="系列關卡使用中">🔒系列關卡</em>' : '')
         + (r.neu ? '<em class="i2t new" title="新上傳">新</em>' : '') + (r.off ? '<em class="offtag">停用</em>' : '') + (!x.element && x.src === 'bank' ? '<em class="i2t" title="舊格式圖片題（沿用舊畫面編輯）">舊格式</em>' : '');
       return `<button type="button" class="item i2row${cls}${ED.cur === x && viewing !== x.uid ? ' on' : ''}${ED.draft[x.uid] ? ' changed' : ''}${r.off ? ' paused' : ''}${r.auto ? ' auto' : ''}" data-uid="${esc(x.uid)}"><i></i><span class="lb" title="${r.auto ? '未確認：名稱是編輯頁自動產生的，右欄按「確認名稱」才會寫入' : ''}">${esc(nm)}${dup(r)}</span><span class="i2tgs">${tags}</span></button>` + prodRow(r, cls);
@@ -151,7 +154,7 @@
     const kOrder = (k) => (k === '' ? -1 : KINDS.includes(k) ? KINDS.indexOf(k) : 99);
     const gCount = (g) => Object.values(groups[g]).reduce((n, a) => n + a.length, 0);
     const fl = [filter !== 'all' ? FILTERS.find((f) => f[0] === filter)[1] : '', fAp ? AP_F.find((f) => f[0] === fAp)[1] : '', fUse ? USE_F.find((f) => f[0] === fUse)[1] : ''].filter(Boolean);
-    $('#list').innerHTML = `<p class="tip lsum">${rows.length} 張・${cAp.ok} 張已核准・${cUse.multi} 張多處使用（未允許）・斜體名稱＝未確認${fl.length ? `・篩選「${fl.join('＋')}」${shown.length} 張` : ''}</p>`
+    $('#list').innerHTML = `<p class="tip lsum">${rows.length} 張・${cAp.ok} 張已核准・${cUse.multi} 張多處使用・斜體名稱＝未確認${fl.length ? `・篩選「${fl.join('＋')}」${shown.length} 張` : ''}</p>`
       + (gNames.map((g) => sec('img2:g:' + g, g, gCount(g), () => Object.keys(groups[g]).sort((a, b) => kOrder(a) - kOrder(b) || a.localeCompare(b, 'zh-Hant')).map((k) => (k === ''
         ? groups[g][k].map((r) => row(r, '')).join('')
         : sec('img2:k:' + g + '|' + k, k, groups[g][k].length, () => groups[g][k].map((r) => row(r, ' in2')).join(''), 'i2k', active, curIn(groups[g][k])))).join(''), 'i2g', active, curIn(shown.filter((r) => (r.p[0] || '（未分組）') === g)))).join('') || '<p class="empty">沒有符合的圖片</p>');
@@ -390,9 +393,10 @@
   HTML.approve = () => {
     const mid = midOf(it);
     if (mid) {
-      const ok = isApproved(it), lk = ok && mr() ? mr().matLock(mid) : null, pendLine = !!mr() && mr().pendingEntries().some((e) => e.k === 'm:' + mid);
-      return `<h3>核准這張素材</h3><p class="hint">核准＝允許命題員使用。換提問方式不影響核准。</p><div class="i2ap${ok ? ' yes' : ''}"><span>${ok ? '✔ 已核准' : '還沒核准（待審）'}${pendLine ? '（未送出）' : ''}</span>`
-        + (ok ? `<button type="button" data-ap="off"${lk ? ' disabled' : ''}>取消核准</button>` : '<button type="button" class="primary" data-ap="on">核准這張素材</button>') + '</div>'
+      const ok = isApproved(it), lk = ok && mr() ? mr().matLock(mid) : null, pendLine = !!mr() && mr().pendingEntries().some((e) => e.k === 'm:' + mid), v = mr() ? mr().matState(mid) : { solo: false, illus: false };
+      const cb = (k, nm, ex) => `<label class="i2ck"><input type="checkbox" data-mat="${k}"${v[k] ? ' checked' : ''}${lk && v[k] && !(v.solo && v.illus) ? ' disabled' : ''}><span><b>${nm}</b><small>例如${ex}</small></span></label>`;
+      return `<h3>核准這張素材</h3><p class="hint">兩個都沒勾＝不核准。換提問方式不影響核准。</p><div class="i2ap${ok ? ' yes' : ''}"><span>${ok ? '✔ 已核准' : '還沒核准（待審）'}${pendLine ? '（未送出）' : ''}</span></div>`
+        + `<div class="i2cks">${cb('solo', '允許單獨出題', '猜人物')}${cb('illus', '允許作為插圖被使用', '選項中的圖片、答案頁插圖')}</div>`
         + (lk ? `<p class="hint">🔒 這張素材在已綁定的關卡 ${esc(lk)} 內，要取消核准請先到「整關試播」分頁解鎖該關卡。</p>` : '');
     }
     const ids = unitIds(it), ok = isApproved(it), lk = ok ? lockOf(it) : null;
@@ -404,27 +408,29 @@
       + (!ok && ids.some((id) => mr().isApproved(id)) ? '<p class="hint">這張圖的題目只核准了一部分，按「核准這張素材」補齊。</p>' : '');
   };
   BIND.approve = (box) => {
+    box.querySelectorAll('[data-mat]').forEach((c) => (c.onchange = () => { // 已綁定關卡內不能取消核准：setMat 會跳提示並重畫
+      const mid = midOf(it), v = mr().matState(mid), n = { solo: v.solo, illus: v.illus }; n[c.dataset.mat] = c.checked;
+      if (!mr().setMat(mid, n.solo, n.illus)) c.checked = !c.checked;
+    }));
     box.querySelectorAll('[data-ap]').forEach((b) => (b.onclick = () => {
       const on = b.dataset.ap === 'on', mid = midOf(it);
-      if (mid) { mr().setMat(mid, on); return; } // 已綁定關卡內不能取消核准：setMat 會跳提示
+      if (mid) return;
       const ids = unitIds(it);
       if (!on && lockOf(it)) { ED.toast('這張圖在已綁定的關卡內，要取消核准請先解鎖該關卡'); return; }
       ids.forEach((id) => { if (mr().isApproved(id) !== on) mr().setApproved(id, on, '圖片'); });
     }));
   };
 
-  // 2b. 使用狀態（唯讀、自動算）＋允許用在多題（寫 materials[mid].multi）
+  // 2b. 使用狀態（唯讀、自動算）
   HTML.usage = () => {
     const mid = midOf(it); if (!mid) return '';
-    const us = usageOf(it), n = us.length, multi = !!mr() && mr().isMulti(mid), warn = n >= 2 && !multi, pendLine = !!mr() && mr().pendingEntries().some((e) => e.k === 'x:' + mid);
-    const list = us.map((u) => `<li><b>${esc(u.pl.n)}・${esc(u.r.name || u.r.key)}</b><small>${esc(u.ids.join('、'))}</small></li>`).join('');
+    const us = usageOf(it), n = us.length, warn = n >= 2;
+    const list = us.map((u) => `<li><b>${esc(u.pl.n)}・${esc(u.r.name || u.r.key)}${u.ill ? '（插圖）' : ''}</b><small>${esc(u.ids.join('、'))}</small></li>`).join('');
     return `<h3>使用狀態<small class="tip">　唯讀・依關卡自動計算</small></h3><p class="i2use ${n ? 'used' : 'un'}">${n ? `已使用：${n} 處` : '未使用'}</p>`
       + (n ? `<details class="i2fold i2uselist" open><summary>使用處與題號</summary><ul>${list}</ul></details>` : '')
-      + (warn ? `<p class="i2warn">⚠ 多處使用：這張素材排進 ${n} 處，預設一素材只用一處。確定要這樣用，請勾下面的「允許用在多題」。</p>` : '')
-      + `<label class="i2multi"><input type="checkbox" data-multi="1"${multi ? ' checked' : ''}> 允許用在多題${pendLine ? '<small>（未送出）</small>' : ''}</label>`;
+      + (warn ? `<p class="i2warn">⚠ 多處使用：這張素材排進 ${n} 處，預設一素材只用一處，這裡只警告、不能解除；請中二命題員調整題組。</p>` : '');
   };
   BIND.usage = (box) => {
-    const c = box.querySelector('[data-multi]'); if (c) c.onchange = () => { mr().setMulti(midOf(it), c.checked); };
   };
 
   // 3. 名稱：分組｜種類｜主體（三格直接填）

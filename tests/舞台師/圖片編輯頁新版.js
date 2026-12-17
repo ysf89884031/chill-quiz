@@ -42,8 +42,8 @@ const PAGE = function () {
     status: { keys: ['status'], ok: () => true,
       do(c) { c.st0 = ED.state.status === 'off' ? 'off' : 'on'; $(`[data-status="${c.st0 === 'off' ? 'on' : 'off'}"]`).click(); },
       undo(c) { $(`[data-status="${c.st0}"]`).click(); } },
-    approve: { keys: [], ok: () => { const b = $('[data-ap]'); return !!b && !b.disabled; },
-      do() { $('[data-ap]').click(); }, undo() { $('[data-ap]').click(); } },
+    approve: { keys: [], ok: () => { const b = $('[data-mat="solo"]'); return !!b && !b.disabled; },
+      do() { $('[data-mat="solo"]').click(); }, undo() { $('[data-mat="solo"]').click(); } },
     ask: { keys: ['shows'], ok: () => $$('[data-ask]').some((b) => !b.disabled && !b.classList.contains('on')),
       do(c) { const on = $$('[data-ask]').find((b) => b.classList.contains('on')); c.askPrev = on ? on.dataset.ask : ''; const b = $$('[data-ask]').find((x) => !x.disabled && !x.classList.contains('on')); c.askClicked = b.dataset.ask; b.click(); },
       undo(c) { if (c.askPrev) $(`[data-ask="${c.askPrev}"]`).click(); else { c.noLit = true; const r = $('[data-shrs]'); if (r) r.click(); } } }, // 原本沒有亮著的提問按鈕（例如原本只開猜台詞）：只能用「回到原本」連結
@@ -174,13 +174,13 @@ const PAGE = function () {
     if (names.includes('approve') && names.includes('ask')) {
       await openCard(uid);
       try {
-        $('[data-ap]').click(); const n1 = snap().extra;
+        $('[data-mat="solo"]').click(); const n1 = snap().extra;
         const c = {}; OPS.ask.do(c); await waitImg();
         if (!/已核准/.test($('#i2-approve').textContent)) F('P3b 換提問後核准被取消了（核准應以素材為單位，不受提問影響）：' + $('#i2-approve').textContent);
         const r = $('[data-shrs]'); if (r) r.click(); await waitImg();
         if (!/已核准/.test($('#i2-approve').textContent)) F('P3b 回到原本的提問後，核准狀態沒了：' + $('#i2-approve').textContent);
         if (snap().extra !== n1) F('P3b 回到原本後核准行數不同：' + snap().extra + '≠' + n1);
-        $('[data-ap]').click(); await waitImg(); cleanOr('P3b 取消核准後');
+        $('[data-mat="solo"]').click(); await waitImg(); cleanOr('P3b 取消核准後');
       } catch (e) { F('P3b 例外：' + e.message); }
       if (!isClean()) await hardReset();
       R.seq++;
@@ -389,13 +389,13 @@ async function combo(browser) {
       const ids = await t0.p.evaluate(([b, sh]) => { const it = ED.items.find((x) => x.id === b); it.orig.shows = sh; return window.ED_Q.expandElement(Object.assign({}, it.raw, { shows: sh || undefined })).map((q) => q.id); }, [def.base, def.shows]);
       const matId = await t0.p.evaluate((b) => ED.items.find((x) => x.id === b).raw.mid, def.base); // 核准以素材 mid 為單位
       await t0.ctx.close();
-      const review = { approved: {}, materials: approved ? { [matId]: { date: '2026-12-14' } } : {}, locked: locked ? { 'TEST-R1': { ids: ids.slice(), date: '2026-12-12' } } : {} };
+      const review = { approved: {}, materials: approved ? { [matId]: { date: '2026-12-14', solo: true, illus: false } } : {}, locked: locked ? { 'TEST-R1': { ids: ids.slice(), date: '2026-12-12' } } : {} };
       const { p, ctx, errs } = await newPage(browser, { review });
       const fails = [];
       await p.evaluate(([b, sh]) => { ED.items.find((x) => x.id === b).orig.shows = sh; }, [def.base, def.shows]);
       const uid = def.base;
       await p.evaluate((u) => window.OPENCARD(u), uid);
-      const base = await p.evaluate(() => ({ s: window.SNAP(), ap: document.querySelector('#i2-approve').textContent, dis: !!(document.querySelector('[data-ap="off"]') || {}).disabled, ask: document.querySelector('#i2-ask').textContent, askDis: [...document.querySelectorAll('[data-ask]')].every((x) => x.disabled), show: document.querySelector('#i2-show').textContent }));
+      const base = await p.evaluate(() => ({ s: window.SNAP(), ap: document.querySelector('#i2-approve').textContent, dis: !!(document.querySelector('[data-mat="solo"]') || {}).disabled, ask: document.querySelector('#i2-ask').textContent, askDis: [...document.querySelectorAll('[data-ask]')].every((x) => x.disabled), show: document.querySelector('#i2-show').textContent }));
       if (base.s.keys.length || base.s.extra) fails.push('開啟後不是 0：' + JSON.stringify(base.s));
       if (approved && !ids.length) { /* 沒有題目時不能核准 */ }
       { // 畫面上的說明文字要對（舊資料多種、沒指定、滑動…都要註明「未改動」）
@@ -418,8 +418,8 @@ async function combo(browser) {
         const wait = () => window.WAITIMG();
         const steps = [
           ['status', () => q('[data-status="off"]').click(), () => q('[data-status="on"]').click()],
-          ['approve', () => { const b = q('[data-ap]'); if (b && !b.disabled) b.click(); }, () => {
-            const b = q('[data-ap]');
+          ['approve', () => { const b = q('[data-mat="solo"]'); if (b && !b.disabled) b.click(); }, () => {
+            const b = q('[data-mat="solo"]');
             // 「核准否＋鎖定是」是資料不一致的組合（鎖定關卡裡的題目一定要先核准）：核准後就被鎖住，不能再退回；這時用「清除所有修改」還原
             if (inconsistent && b && b.disabled) { const c = q('#clearall'); c.click(); c.click(); return; }
             if (b && !b.disabled) b.click();
@@ -562,7 +562,7 @@ async function shots(browser) {
   // 已核准的那張：用 review.json 攔截把 pic-002、pic-001、brand-016 的素材標成已核准（F-14：以素材 mid 為單位）
   const t0 = await newPage(browser);
   const mm = await t0.p.evaluate(() => ['pic-002', 'pic-001', 'brand-016'].map((u) => ED.items.find((x) => x.uid === u).raw.mid)); await t0.ctx.close();
-  const { p, ctx, errs } = await newPage(browser, { review: { approved: {}, materials: Object.fromEntries(mm.map((m) => [m, { date: '2026-12-14' }])), locked: {} } });
+  const { p, ctx, errs } = await newPage(browser, { review: { approved: {}, materials: Object.fromEntries(mm.map((m) => [m, { date: '2026-12-14', solo: true, illus: false }])), locked: {} } });
   const shot = async (name, uid, pre) => { await p.evaluate((u) => window.OPENCARD(u), uid); if (pre) await pre(); await sleep(400); await p.screenshot({ path: path.join(OUT, name + '.png') }); say('截圖 ' + name + '.png'); };
   await shot('1_待審的一張卡_馬賽克卡', 'pic-023');
   await shot('2_已核准的一張卡', 'pic-002', async () => { await p.evaluate(() => { const s = ED.store.get('chill-editor-sections', {}); s['img2:g:神隱少女'] = true; ED.store.set('chill-editor-sections', s); ED.renderList(); const on = document.querySelector('#list .item.on'); if (on) on.scrollIntoView({ block: 'center' }); }); });

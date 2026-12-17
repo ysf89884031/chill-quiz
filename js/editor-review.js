@@ -4,8 +4,8 @@
    - 已確認：bank/review.json 的 approved；關卡綁定：locked。草稿暫存在瀏覽器（和編輯頁其他修改分開存，【編輯結果】輸出時一起附上）
    - 解鎖後重新綁定：草稿記下「這關這次有解鎖過」（d.u），重新綁定時保留，輸出依序 unlock、lock 兩行；送出、放棄修改、清除時一併清掉
    - 【編輯結果】新增四種行：{"approve":{"id","group"}}、{"unapprove":{"id"}}、{"lock":{"round","ids"}}、{"unlock":{"round"}}（只輸出還沒送出的）
-   - F-14（2026-12-13）素材核准：圖片素材卡（有 mid）改以素材為單位，review.json 的 materials：{"M-0001":{"date","multi"?}}；素材已核准時，它展開的每一題 isApproved 都回 true；
-     另有三種行 {"approveMat":{"mid"}}、{"unapproveMat":{"mid"}}、{"multi":{"mid","on"}}（草稿 d.m／d.x，與 approve 行同機制）；沒有 mid 的卡仍用題號核准
+   - F-14（2026-12-13）素材核准：圖片素材卡（有 mid）改以素材為單位，review.json 的 materials：{"M-0001":{"date","solo","illus"}}；素材已核准時，它展開的每一題 isApproved 都回 true；
+     另有兩種行 {"approveMat":{"mid","solo","illus"}}、{"unapproveMat":{"mid"}}（2026-12-17 起兩個勾選框 solo、illus，拿掉 multi）；沒有 mid 的卡仍用題號核准
    - 這支檔案提供 ED.mr（資料、輸出、鎖定流程）與 ED.mr.mat（整關試播分頁的「素材」檢視）；整關試播分頁本身在 js/editor-live.js */
 (function () {
   'use strict';
@@ -39,13 +39,18 @@
   /* ---------- 資料：檔案（bank/review.json）＋草稿 ---------- */
   // d.a[題號]＝素材組名稱（已確認）或 null（取消確認）；d.l[關卡 key]＝題號陣列（綁定）或 null（解鎖）；
   // d.w[關卡 key]＝解鎖後編輯中的題號清單；d.o[關卡 key]＝解鎖前的題號（放棄修改時還原）；d.u[關卡 key]＝這關這次有解鎖過（要輸出 unlock 行）
-  // d.m[mid]＝true／false（核准／取消核准素材）；d.x[mid]＝true／false（允許用在多題）；草稿值和檔案（或已送出的值）相同就不留
-const R = { file: { approved: {}, locked: {}, materials: {} }, d: { a: {}, l: {}, w: {}, o: {}, u: {}, m: {}, x: {} }, sent: {}, note: {} };
+  // d.m[mid]＝{solo,illus}（素材的兩個核准勾選框；兩個都 false＝取消核准）；草稿值和檔案（或已送出的值）相同就不留
+const R = { file: { approved: {}, locked: {}, materials: {} }, d: { a: {}, l: {}, w: {}, o: {}, u: {}, m: {} }, sent: {}, note: {} };
   const norm = (f) => ({ approved: f && typeof f.approved === 'object' && f.approved ? f.approved : {}, locked: f && typeof f.locked === 'object' && f.locked ? f.locked : {}, materials: f && typeof f.materials === 'object' && f.materials ? f.materials : {} });
   const fileA = (id) => (R.file.approved[id] ? R.file.approved[id].group || '' : null);
-  // 素材核准：materials[mid] 有 date 才算核准（只有 multi 的項目＝尚未核准、但允許多題）
-const fileM = (mid) => !!(R.file.materials[mid] && typeof R.file.materials[mid] === 'object' && 'date' in R.file.materials[mid]);
-const fileX = (mid) => !!(R.file.materials[mid] && typeof R.file.materials[mid] === 'object' && R.file.materials[mid].multi);
+  // 素材核准（2026-12-17 起兩個勾選框）：materials[mid]＝{date,solo,illus}；solo 或 illus 任一為 true 就算已核准。
+  // 舊格式只有 date（沒有 solo／illus 欄位）＝兩項都勾；沒有 date 的項目（舊 multi 殘留）＝未核准。傳回 {solo,illus}
+const fileM = (mid) => {
+  const e = R.file.materials[mid];
+  if (!e || typeof e !== 'object') return { solo: false, illus: false };
+  if ('solo' in e || 'illus' in e) return { solo: !!e.solo, illus: !!e.illus };
+  return 'date' in e ? { solo: true, illus: true } : { solo: false, illus: false };
+};
 const fileL = (k) => (R.file.locked[k] && Array.isArray(R.file.locked[k].ids) ? R.file.locked[k].ids : null);
   const saveD = () => { lset(KD, R.d); lset(KS, R.sent); };
   async function loadFile() {
@@ -56,11 +61,14 @@ const fileL = (k) => (R.file.locked[k] && Array.isArray(R.file.locked[k].ids) ? 
     } catch (e) { f = lget(KF, null); } // 離線讀不到：用上次讀到的
     R.file = norm(f || lget(KF, null));
     const d = lget(KD, null) || {};
-    R.d = { a: d.a || {}, l: d.l || {}, w: d.w || {}, o: d.o || {}, u: d.u || {}, m: d.m || {}, x: d.x || {} }; R.sent = lget(KS, {}) || {};
+    R.d = { a: d.a || {}, l: d.l || {}, w: d.w || {}, o: d.o || {}, u: d.u || {}, m: d.m || {} }; R.sent = lget(KS, {}) || {};
+    // 舊版草稿（2026-12-17 前）d.m[mid]、sent['m:'+mid] 是布林：true → 兩項都勾，false → 兩項都沒勾；刪掉已沒有的 multi 草稿
+    const cv = (v) => (typeof v === 'boolean' ? { solo: v, illus: v } : v);
+    Object.keys(R.d.m).forEach((mid) => { R.d.m[mid] = cv(R.d.m[mid]); });
+    Object.keys(R.sent).forEach((k) => { if (k.startsWith('m:')) R.sent[k] = cv(R.sent[k]); else if (k.startsWith('x:')) delete R.sent[k]; });
     // 檔案已經跟上（內容一樣）的草稿與送出記錄就清掉；解鎖編輯到一半的保留
     Object.keys(R.d.a).forEach((id) => { if (J(R.d.a[id]) === J(fileA(id))) { delete R.d.a[id]; delete R.sent['a:' + id]; } });
-    Object.keys(R.d.m).forEach((mid) => { if (R.d.m[mid] === fileM(mid)) { delete R.d.m[mid]; delete R.sent['m:' + mid]; } });
-    Object.keys(R.d.x).forEach((mid) => { if (R.d.x[mid] === fileX(mid)) { delete R.d.x[mid]; delete R.sent['x:' + mid]; } });
+    Object.keys(R.d.m).forEach((mid) => { if (J(R.d.m[mid]) === J(fileM(mid))) { delete R.d.m[mid]; delete R.sent['m:' + mid]; } });
     Object.keys(R.d.l).forEach((k) => { if (J(R.d.l[k]) === J(fileL(k)) && !R.d.w[k]) { delete R.d.l[k]; delete R.sent['l:' + k]; delete R.d.o[k]; delete R.d.u[k]; delete R.sent['u:' + k]; } });
     saveD();
   }
@@ -73,8 +81,8 @@ const fileL = (k) => (R.file.locked[k] && Array.isArray(R.file.locked[k].ids) ? 
     let s = String(id);
     for (;;) { if (MID[s]) return MID[s]; const i = s.lastIndexOf('-'); if (i < 0) return null; s = s.slice(0, i); }
   };
-  const matApproved = (mid) => (mid in R.d.m ? R.d.m[mid] : fileM(mid));
-  const isMulti = (mid) => (mid in R.d.x ? R.d.x[mid] : fileX(mid));
+  const matState = (mid) => (mid in R.d.m ? R.d.m[mid] : fileM(mid)); // {solo,illus}
+  const matApproved = (mid) => { const v = matState(mid); return !!(v.solo || v.illus); };
   const isApproved = (id) => { const m = midOfId(id); return (!!m && matApproved(m)) || (id in R.d.a ? R.d.a[id] !== null : !!R.file.approved[id]); };
   const lockIds = (k) => (k in R.d.l ? R.d.l[k] : fileL(k));
   const isLocked = (k) => !!lockIds(k);
@@ -102,11 +110,7 @@ const fileL = (k) => (R.file.locked[k] && Array.isArray(R.file.locked[k].ids) ? 
     });
     Object.keys(R.d.m).forEach((mid) => {
       const k = 'm:' + mid, v = R.d.m[mid], base = k in R.sent ? R.sent[k] : fileM(mid);
-      if (v !== base) out.push({ k, v, line: JSON.stringify(v ? { approveMat: { mid } } : { unapproveMat: { mid } }) });
-    });
-    Object.keys(R.d.x).forEach((mid) => {
-      const k = 'x:' + mid, v = R.d.x[mid], base = k in R.sent ? R.sent[k] : fileX(mid);
-      if (v !== base) out.push({ k, v, line: JSON.stringify({ multi: { mid, on: v } }) });
+      if (J(v) !== J(base)) out.push({ k, v, line: JSON.stringify(v.solo || v.illus ? { approveMat: { mid, solo: !!v.solo, illus: !!v.illus } } : { unapproveMat: { mid } }) });
     });
     Object.keys(R.d.l).forEach((key) => {
       const v = R.d.l[key], uk = 'u:' + key, lk = 'l:' + key;
@@ -143,21 +147,14 @@ const fileL = (k) => (R.file.locked[k] && Array.isArray(R.file.locked[k].ids) ? 
     saveD(); fire();
     return true;
   }
-  // 素材核准／允許多題：只在真的有變時寫草稿；回到檔案（或已送出）的值就不留草稿
-  function setMat(mid, on) {
-    on = !!on;
-    if (on === matApproved(mid)) return true;
-    if (!on) { const lk = matLock(mid); if (lk) { ED.toast(`這張素材在已綁定的關卡 ${lk} 內，要取消核准請先解鎖該關卡`); fire(); return false; } }
-    R.d.m[mid] = on;
-    if (on === fileM(mid) && !('m:' + mid in R.sent)) delete R.d.m[mid];
-    saveD(); fire();
-    return true;
-  }
-  function setMulti(mid, on) {
-    on = !!on;
-    if (on === isMulti(mid)) return true;
-    R.d.x[mid] = on;
-    if (on === fileX(mid) && !('x:' + mid in R.sent)) delete R.d.x[mid];
+  // 素材核准（兩個勾選框 solo、illus）：只在真的有變時寫草稿；回到檔案（或已送出）的值就不留草稿
+  function setMat(mid, solo, illus) {
+    const v = { solo: !!solo, illus: !!illus }, cur = matState(mid);
+    if (J(v) === J(cur)) return true;
+    if (!(v.solo || v.illus) && matApproved(mid)) { const lk = matLock(mid); if (lk) { ED.toast(`這張素材在已綁定的關卡 ${lk} 內，要取消核准請先解鎖該關卡`); fire(); return false; } }
+    R.d.m[mid] = v;
+    const base = 'm:' + mid in R.sent ? R.sent['m:' + mid] : fileM(mid);
+    if (J(v) === J(base)) delete R.d.m[mid];
     saveD(); fire();
     return true;
   }
@@ -517,11 +514,11 @@ const fileL = (k) => (R.file.locked[k] && Array.isArray(R.file.locked[k].ids) ? 
   // 「清除所有修改」：連同已確認／綁定的草稿一起清（要按兩次才會真的清）
   let wasArmed = false;
   $('#clearall').addEventListener('click', () => { wasArmed = !!$('#clearall').dataset.armed; }, true);
-  $('#clearall').addEventListener('click', () => { if (wasArmed && !$('#clearall').dataset.armed) { R.d = { a: {}, l: {}, w: {}, o: {}, u: {}, m: {}, x: {} }; R.sent = {}; R.note = {}; saveD(); fire(); } wasArmed = false; });
+  $('#clearall').addEventListener('click', () => { if (wasArmed && !$('#clearall').dataset.armed) { R.d = { a: {}, l: {}, w: {}, o: {}, u: {}, m: {} }; R.sent = {}; R.note = {}; saveD(); fire(); } wasArmed = false; });
   /* ---------- 對外 ---------- */
   ED.extraPending = () => pendingEntries().length; // editor.js 的 updateStatus／beforeunload 用：待送出的確認／綁定
   ED.mr = {
-    isApproved, setApproved, matApproved, isMulti, setMat, setMulti, matLock, midOfId, lockIds, isLocked, workIds, shownIds, lockedKeys, pendingLines, pendingEntries, bind, unlock, cancelEdit, bannerHTML, cardHTML, unitOf, unitsAll, approvedCount,
+    isApproved, setApproved, matApproved, matState, setMat, matLock, midOfId, lockIds, isLocked, workIds, shownIds, lockedKeys, pendingLines, pendingEntries, bind, unlock, cancelEdit, bannerHTML, cardHTML, unitOf, unitsAll, approvedCount,
     pseudo: (k) => { const ids = shownIds(k); return ids ? { key: k, name: `${k}（新綁定）`, ids: ids.slice(), pseudo: true } : null; },
     setCurRound: (fn) => { curRound = fn; },
     mat: { open, stop, renderList, active: () => M.active, refresh, state: M }
