@@ -1,0 +1,410 @@
+[
+ {
+  "name": "上一頁（開場卡，畫面 intro）顯示「上一頁」並直接跳出",
+  "pass": true,
+  "extra": {
+   "url": "/index.html"
+  }
+ },
+ {
+  "name": "上一頁（題目頁，畫面 q）顯示「上一頁」並直接跳出",
+  "pass": true,
+  "extra": {
+   "url": "/index.html"
+  }
+ },
+ {
+  "name": "公布頁已揭曉",
+  "pass": true
+ },
+ {
+  "name": "上一頁（公布頁，畫面 q）顯示「上一頁」並直接跳出",
+  "pass": true,
+  "extra": {
+   "url": "/index.html"
+  }
+ },
+ {
+  "name": "上一頁（小結，畫面 setend）顯示「上一頁」並直接跳出",
+  "pass": true,
+  "extra": {
+   "url": "/index.html"
+  }
+ },
+ {
+  "name": "上一頁（結算，畫面 result）顯示「上一頁」並直接跳出",
+  "pass": true,
+  "extra": {
+   "url": "/index.html"
+  }
+ },
+ {
+  "name": "單螢幕：題目頁有設定鈕、左下角顯示單螢幕",
+  "pass": true
+ },
+ {
+  "name": "設定鈕在提示鈕右側",
+  "pass": true,
+  "extra": {
+   "tip": [
+    1486,
+    1634
+   ],
+   "set": [
+    1741,
+    1880
+   ]
+  }
+ },
+ {
+  "name": "點設定打開面板",
+  "pass": true
+ },
+ {
+  "name": "再按一次設定關閉面板",
+  "pass": true
+ },
+ {
+  "name": "點面板外面關閉面板（且不跳下一步）",
+  "pass": true
+ },
+ {
+  "name": "雙螢幕（主持人視窗 ping）：顯示雙螢幕、設定鈕隱藏",
+  "pass": true,
+  "extra": "🖥🖥雙螢幕"
+ },
+ {
+  "name": "手機控制：顯示手機控制、設定鈕隱藏",
+  "pass": true,
+  "extra": "📱手機控制"
+ },
+ {
+  "name": "第 1 題（自己有音檔）：主題曲還沒開始",
+  "pass": true,
+  "extra": null
+ },
+ {
+  "name": "第 1 題面板：背景音樂開關停用（第 2 題起才播）",
+  "pass": true
+ },
+ {
+  "name": "第 2 題：主題曲小聲播放",
+  "pass": true,
+  "extra": {
+   "idx": 1,
+   "n": 2,
+   "paused": false,
+   "vol": 0.175,
+   "t": 2.82
+  }
+ },
+ {
+  "name": "面板初始：音樂音量與題目影音音量一致（都 70%），實際播放音量 0.175",
+  "pass": true,
+  "extra": {
+   "iv": {
+    "bgm": "70%",
+    "media": "70%"
+   },
+   "a": {
+    "idx": 1,
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 2.82
+   }
+  }
+ },
+ {
+  "name": "第 3 題：同一首繼續（沒有新建、播放位置沒歸零）",
+  "pass": true,
+  "extra": {
+   "a": {
+    "idx": 1,
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 2.82
+   },
+   "b": {
+    "idx": 1,
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 6
+   }
+  }
+ },
+ {
+  "name": "面板關閉背景音樂：暫停",
+  "pass": true,
+  "extra": {
+   "idx": 1,
+   "n": 2,
+   "paused": true,
+   "vol": 0,
+   "t": 0.02
+  }
+ },
+ {
+  "name": "換 2 題後仍暫停、位置沒歸零",
+  "pass": true,
+  "extra": {
+   "c": {
+    "idx": 1,
+    "n": 2,
+    "paused": true,
+    "vol": 0,
+    "t": 0.02
+   },
+   "d": {
+    "idx": 1,
+    "n": 2,
+    "paused": true,
+    "vol": 0,
+    "t": 0.02
+   }
+  }
+ },
+ {
+  "name": "再開：同一首從暫停處繼續播（曲長 6.7 秒，循環會回到開頭附近）",
+  "pass": true,
+  "extra": {
+   "d": {
+    "idx": 1,
+    "n": 2,
+    "paused": true,
+    "vol": 0,
+    "t": 0.02
+   },
+   "e": {
+    "idx": 1,
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 1.81
+   }
+  }
+ },
+ {
+  "name": "音樂音量 40%：實際音量＝40%×小聲 25%",
+  "pass": true,
+  "extra": {
+   "idx": 1,
+   "n": 2,
+   "paused": false,
+   "vol": 0.1,
+   "t": 2.51
+  }
+ },
+ {
+  "name": "換題後音量保持",
+  "pass": true,
+  "extra": {
+   "idx": 1,
+   "n": 2,
+   "paused": false,
+   "vol": 0.1,
+   "t": 6.05
+  }
+ },
+ {
+  "name": "題目影音音量 30%",
+  "pass": true,
+  "extra": 0.3
+ },
+ {
+  "name": "題目影音音量不影響背景音樂音量",
+  "pass": true,
+  "extra": {
+   "idx": 1,
+   "n": 2,
+   "paused": false,
+   "vol": 0.1,
+   "t": 6.39
+  }
+ },
+ {
+  "name": "音效開關：關",
+  "pass": true
+ },
+ {
+  "name": "換題後題目影音、音效、音樂的設定都保持",
+  "pass": true,
+  "extra": {
+   "mv": 0.3,
+   "sfx": "關",
+   "sv": "20%",
+   "mvs": "30%",
+   "bv": "40%"
+  }
+ },
+ {
+  "name": "第 10 題（override music mute）：主題曲靜音暫停",
+  "pass": true,
+  "extra": {
+   "idx": 1,
+   "n": 2,
+   "paused": true,
+   "vol": 0,
+   "t": 3.68
+  }
+ },
+ {
+  "name": "第 10 題公布後仍靜音",
+  "pass": true,
+  "extra": {
+   "idx": 1,
+   "n": 2,
+   "paused": true,
+   "vol": 0,
+   "t": 3.68
+  }
+ },
+ {
+  "name": "第 11 題：主題曲接回小聲（同一首，沒重建）",
+  "pass": true,
+  "extra": {
+   "a": {
+    "idx": 1,
+    "n": 2,
+    "paused": true,
+    "vol": 0,
+    "t": 3.68
+   },
+   "b": {
+    "idx": 1,
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 5.76
+   }
+  }
+ },
+ {
+  "name": "全卡×基準矩陣（132 格）全部符合",
+  "pass": true,
+  "extra": []
+ },
+ {
+  "name": "第 11 題（歌詞填空）題目音檔播放時背景音樂讓位，回到第 9 題恢復基準",
+  "pass": true
+ },
+ {
+  "name": "音樂音量初始值與實際播放一致（未手動第 2 題 0.175＝70%×25%，面板顯示 70%）",
+  "pass": true
+ },
+ {
+  "name": "大聲＋G：關掉後整關保持關，第 11 題再開回到 0.7",
+  "pass": true,
+  "extra": {
+   "off": {
+    "idx": 1,
+    "n": 2,
+    "paused": true,
+    "vol": 0,
+    "t": 3.05
+   },
+   "still": {
+    "idx": 1,
+    "n": 2,
+    "paused": true,
+    "vol": 0,
+    "t": 3.05
+   },
+   "on": {
+    "idx": 1,
+    "n": 2,
+    "paused": false,
+    "vol": 0.7,
+    "t": 4.49
+   }
+  }
+ },
+ {
+  "name": "小聲＋G：關掉後整關保持關，第 11 題再開回到 0.175",
+  "pass": true,
+  "extra": {
+   "off": {
+    "idx": 1,
+    "n": 2,
+    "paused": true,
+    "vol": 0,
+    "t": 3.3
+   },
+   "still": {
+    "idx": 1,
+    "n": 2,
+    "paused": true,
+    "vol": 0,
+    "t": 3.3
+   },
+   "on": {
+    "idx": 1,
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 4.76
+   }
+  }
+ },
+ {
+  "name": "大聲＋面板：關掉後整關保持關，第 11 題再開回到 0.7",
+  "pass": true,
+  "extra": {
+   "off": {
+    "idx": 1,
+    "n": 2,
+    "paused": true,
+    "vol": 0,
+    "t": 3.42
+   },
+   "still": {
+    "idx": 1,
+    "n": 2,
+    "paused": true,
+    "vol": 0,
+    "t": 3.42
+   },
+   "on": {
+    "idx": 1,
+    "n": 2,
+    "paused": false,
+    "vol": 0.7,
+    "t": 5.17
+   }
+  }
+ },
+ {
+  "name": "小聲＋面板：關掉後整關保持關，第 11 題再開回到 0.175",
+  "pass": true,
+  "extra": {
+   "off": {
+    "idx": 1,
+    "n": 2,
+    "paused": true,
+    "vol": 0,
+    "t": 3.67
+   },
+   "still": {
+    "idx": 1,
+    "n": 2,
+    "paused": true,
+    "vol": 0,
+    "t": 3.67
+   },
+   "on": {
+    "idx": 1,
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 5.42
+   }
+  }
+ },
+ {
+  "name": "console 沒有錯誤",
+  "pass": true,
+  "extra": []
+ }
+]

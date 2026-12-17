@@ -1,0 +1,577 @@
+{
+ "頁面": [
+  {
+   "screen": "intro",
+   "revealed": false,
+   "head": [],
+   "exit": "上一頁",
+   "setBtn": false,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "01_開場卡",
+   "bgm": null
+  },
+  {
+   "screen": "q",
+   "revealed": false,
+   "head": [
+    "q-no:第 1／11 題",
+    "q-mode:猜主題曲",
+    "q-level:簡單",
+    "mat-chip:♪示範關第 1／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "02_第1題_題目",
+   "bgm": null
+  },
+  {
+   "screen": "q",
+   "revealed": true,
+   "head": [
+    "q-no:第 1／11 題",
+    "q-mode:猜主題曲",
+    "q-level:簡單",
+    "mat-chip:♪示範關第 1／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "03_第1題_公布",
+   "bgm": null
+  },
+  {
+   "screen": "q",
+   "revealed": false,
+   "head": [
+    "q-no:第 2／11 題",
+    "q-mode:知識問答",
+    "q-level:簡單",
+    "mat-chip:♪示範關第 2／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "04_第2題_題目",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 1.79
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": true,
+   "head": [
+    "q-no:第 2／11 題",
+    "q-mode:知識問答",
+    "q-level:簡單",
+    "mat-chip:♪示範關第 2／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "05_第2題_公布",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 0
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": false,
+   "head": [
+    "q-no:第 3／11 題",
+    "q-mode:猜品牌",
+    "q-level:簡單",
+    "mat-chip:♪示範關第 3／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": true,
+   "name": "06_第3題_題目",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 1.92
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": true,
+   "head": [
+    "q-no:第 3／11 題",
+    "q-mode:猜品牌",
+    "q-level:簡單",
+    "mat-chip:♪示範關第 3／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": true,
+   "name": "07_第3題_公布",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 1.32
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": false,
+   "head": [
+    "q-no:第 4／11 題",
+    "q-mode:猜人物",
+    "q-level:中等",
+    "mat-chip:♪示範關第 4／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "08_第4題_題目",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 3.21
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": true,
+   "head": [
+    "q-no:第 4／11 題",
+    "q-mode:猜人物",
+    "q-level:中等",
+    "mat-chip:♪示範關第 4／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "09_第4題_公布",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 2.62
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": false,
+   "head": [
+    "q-no:第 5／11 題",
+    "q-mode:真假LOGO",
+    "q-level:中等",
+    "mat-chip:♪示範關第 5／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "10_第5題_題目",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 4.51
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": true,
+   "head": [
+    "q-no:第 5／11 題",
+    "q-mode:真假LOGO",
+    "q-level:中等",
+    "mat-chip:♪示範關第 5／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "11_第5題_公布",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 2.72
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": false,
+   "head": [
+    "q-no:第 6／11 題",
+    "q-mode:猜台詞",
+    "q-level:中等",
+    "mat-chip:♪示範關第 6／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "12_第6題_題目",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 4.63
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": true,
+   "head": [
+    "q-no:第 6／11 題",
+    "q-mode:猜台詞",
+    "q-level:中等",
+    "mat-chip:♪示範關第 6／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "13_第6題_公布",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 2.83
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": false,
+   "head": [
+    "q-no:第 7／11 題",
+    "q-mode:知識問答",
+    "q-level:簡單",
+    "mat-chip:♪示範關第 7／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "14_第7題_題目",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 4.76
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": true,
+   "head": [
+    "q-no:第 7／11 題",
+    "q-mode:知識問答",
+    "q-level:簡單",
+    "mat-chip:♪示範關第 7／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "15_第7題_公布",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 1.74
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": false,
+   "head": [
+    "q-no:第 8／11 題",
+    "q-mode:猜品牌",
+    "q-level:簡單",
+    "mat-chip:♪示範關第 8／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "16_第8題_題目",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 3.64
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": true,
+   "head": [
+    "q-no:第 8／11 題",
+    "q-mode:猜品牌",
+    "q-level:簡單",
+    "mat-chip:♪示範關第 8／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "17_第8題_公布",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 3.03
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": false,
+   "head": [
+    "q-no:第 9／11 題",
+    "q-mode:猜地點",
+    "q-level:中等",
+    "mat-chip:♪示範關第 9／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "18_第9題_題目",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 4.94
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": true,
+   "head": [
+    "q-no:第 9／11 題",
+    "q-mode:猜地點",
+    "q-level:中等",
+    "mat-chip:♪示範關第 9／11 題♪ 〈小星星〉G"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "19_第9題_公布",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 4.35
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": false,
+   "head": [
+    "q-no:第 10／11 題",
+    "q-mode:看片猜作品",
+    "q-level:中等",
+    "mat-chip:♪示範關第 10／11 題♪ 〈小星星〉"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "20_第10題_題目",
+   "bgm": {
+    "n": 2,
+    "paused": true,
+    "vol": 0,
+    "t": 4.81
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": true,
+   "head": [
+    "q-no:第 10／11 題",
+    "q-mode:看片猜作品",
+    "q-level:中等",
+    "mat-chip:♪示範關第 10／11 題♪ 〈小星星〉"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "21_第10題_公布",
+   "bgm": {
+    "n": 2,
+    "paused": true,
+    "vol": 0,
+    "t": 4.81
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": false,
+   "head": [
+    "q-no:第 11／11 題",
+    "q-mode:歌詞填空",
+    "q-level:簡單",
+    "mat-chip:♪示範關第 11／11 題♪ 〈小星星〉"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "22_第11題_題目",
+   "bgm": {
+    "n": 2,
+    "paused": false,
+    "vol": 0.175,
+    "t": 6.29
+   }
+  },
+  {
+   "screen": "q",
+   "revealed": true,
+   "head": [
+    "q-no:第 11／11 題",
+    "q-mode:歌詞填空",
+    "q-level:簡單",
+    "mat-chip:♪示範關第 11／11 題♪ 〈小星星〉"
+   ],
+   "exit": "上一頁",
+   "setBtn": true,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "23_第11題_公布",
+   "bgm": {
+    "n": 3,
+    "paused": true,
+    "vol": 0,
+    "t": 6.64
+   }
+  },
+  {
+   "screen": "setend",
+   "revealed": false,
+   "head": [],
+   "exit": "上一頁",
+   "setBtn": false,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "24_小結",
+   "bgm": {
+    "n": 3,
+    "paused": false,
+    "vol": 0.462,
+    "t": 0.48
+   }
+  },
+  {
+   "screen": "result",
+   "revealed": false,
+   "head": [],
+   "exit": "上一頁",
+   "setBtn": false,
+   "tpl": "",
+   "ctl": "🖥單螢幕",
+   "introMode": false,
+   "howline": false,
+   "brand": false,
+   "name": "25_結算",
+   "bgm": {
+    "n": 3,
+    "paused": true,
+    "vol": 0,
+    "t": 0
+   }
+  }
+ ],
+ "檢查": {
+  "錯誤": []
+ }
+}

@@ -1099,4 +1099,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .spec2 .e-banner:not(.in-box) span, .spec2 .ans-body span { font-size: calc(28px * var(--fs)); color: var(--t-muted); }
 /* 3. 上方標頭列固定順序：關卡名｜作答方式｜第 N／總題數｜難度｜領域｜不計分｜（留白）｜素材鈕｜倒數圈；「怎麼答」說明放在標頭下方一行（不佔版面） */
 .spec2 .qs { position: relative; }
-.spec2 .q-howline { position: absolute; left: 0; right: 0; top: 118px; margin: 0; font-size: 22px; font-weight: 700; color: var(--t-muted); line-height: 1.2; }
+/* 左上角：常駐「上一頁」（直接跳出）；題目頁左上角只留題號／玩法／難易度，所以標題列往右讓出按鈕的位置 */
+.exit-btn.s2 { opacity: .8; color: var(--t-text); background: color-mix(in srgb, var(--t-bg1) 70%, transparent); border-color: var(--t-line); }
+.exit-btn.s2 small { font-size: 22px; }
+.spec2 .q-head { padding-left: 150px; }
+/* 單螢幕答題設定：【設定】在【提示】右側，面板往上展開、靠右，不擋題目主要內容 */
+.set-btn { position: absolute; right: 40px; bottom: 34px; z-index: 30; font: inherit; font-size: 26px; font-weight: 900; padding: 10px 26px; border-radius: 999px; border: 3px solid var(--t-muted); background: color-mix(in srgb, var(--t-bg1) 80%, transparent); color: var(--t-muted); cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+.set-btn:hover { background: var(--t-muted); color: var(--t-bg1); }
+.has-set .tip-btn { right: 190px; }
+.set-panel { position: absolute; right: 40px; bottom: 100px; z-index: 40; width: 480px; padding: 18px 24px 16px; border-radius: 18px; border: 2px solid var(--t-line); background: color-mix(in srgb, var(--t-bg1) 94%, #000); box-shadow: 0 16px 48px rgba(0,0,0,.5); color: var(--t-text); }
+.set-panel[hidden] { display: none; }
+.set-panel h3 { margin: 0 0 10px; font-size: 24px; color: var(--t-muted); }
+.sp-row { display: flex; align-items: center; gap: 14px; margin: 8px 0; font-size: 24px; font-weight: 700; }
+.sp-row > span { width: 120px; flex: none; }
+.sp-row input[type=range] { flex: 1; min-width: 0; accent-color: var(--t-accent); height: 28px; }
+.sp-row b { width: 64px; text-align: right; font-variant-numeric: tabular-nums; color: var(--t-muted); }
+.sp-tog { font: inherit; font-size: 24px; font-weight: 900; padding: 4px 28px; border-radius: 999px; border: 2px solid var(--t-line); background: transparent; color: var(--t-muted); cursor: pointer; }
+.sp-tog.on { background: var(--t-ok); border-color: var(--t-ok); color: var(--t-bg1); }
+.sp-tog:disabled { opacity: .4; cursor: default; }
+.sp-note { margin: 6px 0 0; font-size: 20px; color: var(--t-muted); }

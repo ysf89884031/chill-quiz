@@ -37,6 +37,7 @@
   const round = () => (G.set && G.set.round) || null;   // 目前是活動題組（bank/rounds.json）時的設定
   const isDemo = () => !!(round() && round().demo);
   // 完整的關卡資料（rounds.json；作答方式標示要看全部題目與系列 override）；找不到就用題組裡存的摘要
+  const spec2 = () => !!(round() && round().spec2);   // 示範關新規格預覽（samples/demo/demo.js）才有
   const roundFull = () => { const r = round(); return r ? Q.findRound(r.key) || r : null; };
 
   /* ---------- 作答方式（過場卡、示範關、題目上方標示） ----------
@@ -70,9 +71,9 @@
   // 素材題組整組視為一塊：組的前後一定放過場卡，組內不因答題方式不同而插過場卡
   function needsGap(i) {
     const r = round(); if (!r || r.demo || !G.set) return false;
+    if (r.spec2) return false;   // 示範關（新規格預覽，2026-12-17 老大）：任何地方都不放過場卡（第 1 題前只有開場卡，作答方式換了也直接接下一題）
     if (i === 0) return true;
     const a = sq(G.set.ids[i]), b = sq(G.set.ids[i - 1]);
-    if (r.spec2) return modeKey(a) !== modeKey(b);   // 示範關（新規格預覽）：系列裡作答方式換了也放過場卡
     if (setKey(a) || setKey(b)) return setKey(a) !== setKey(b);
     return modeKey(a) !== modeKey(b);
   }
@@ -196,7 +197,9 @@
      主持人可開／關（G）、切換大／小聲（K）；手動的設定優先於自動，到下一題（換畫面）時恢復自動。單題預覽不播（照舊靜音）；整關試播照常播。 */
   const BGM_SMALL = 0.25;   // 背景小聲＝正常音量的 25%
   const MUSIC_LV = ['play', 'low', 'mute'];
-  const BGM = { el: null, key: '', slot: '', want: null, man: '', ducked: false, resumeT: 0 };
+  let bgmVol = null;   // 示範關新規格：背景音樂自己的音量（設定面板調整，換題保持）；null＝還沒調過，沿用目前的影音音量（啟動時才設成設定值，所以不能在這裡先抓）；一般流程仍跟著影音音量
+  const bgmVolNow = () => (bgmVol == null ? (Q.getMediaVolume ? Q.getMediaVolume() : 0.8) : bgmVol);
+  const BGM = { el: null, key: '', slot: '', want: null, off: false, man: '', ducked: false, resumeT: 0 };
   // 題目自己有聲音或影片（題目區塊的 audio／video；靜音影片也算，第 1 題就不是主題曲）
   const ownAV = (q) => { const b = Q.blk(q && q.question); return !!(b.audio || b.video); };
   // 系列第 1 題自己有影音（情況 ②③）：背景音樂第 2 題起才播
@@ -215,14 +218,17 @@
       level = Q.musicDefault(first, first && bgmLate(sb))[revealed ? 'a' : 'q'];   // ① 公布後也保持正常音量；預設值統一在 js/core.js
       if (first && level === 'mute') level = 'none';   // 情況 ②③ 的第 1 題：還沒開始
     }
-    return Object.assign(base, { level, duck, secret: (first || seriesSecret()) && !revealed, loop: !!sb.mat.loop });   // 系列關卡：每題公布前都不顯示曲名
+    return Object.assign(base, { fixed: MUSIC_LV.includes(ov), level, duck, secret: (first || seriesSecret()) && !revealed, loop: !!sb.mat.loop });   // 系列關卡：每題公布前都不顯示曲名
   }
   // 實際音量等級：主持人手動（off／big／small）優先，其次自動
-  const bgmLv = () => (BGM.man === 'off' ? 'mute' : BGM.man === 'big' ? 'play' : BGM.man === 'small' ? 'low' : !BGM.want || BGM.want.level === 'none' ? 'mute' : BGM.want.level);
-  const bgmDucking = () => !BGM.man && !!BGM.want && BGM.want.duck && BGM.ducked;
+  // 示範關新規格（2026-12-17）：主持人手動的開關與大小聲（G、K、設定面板）是「基準」，換題保持；
+  // 每一題仍套用預設的暫時讓位：override.music 指定的面（例如 mute）照寫的播，題目自帶影音播放時照樣讓位；換題後回到基準。基準是「關」時一律關。
+  const bgmLv2 = () => (BGM.off ? 'mute' : BGM.want && BGM.want.fixed ? BGM.want.level : BGM.man === 'big' ? 'play' : BGM.man === 'small' ? 'low' : !BGM.want || BGM.want.level === 'none' ? 'mute' : BGM.want.level);
+  const bgmLv = () => spec2() ? bgmLv2() : (BGM.man === 'off' ? 'mute' : BGM.man === 'big' ? 'play' : BGM.man === 'small' ? 'low' : !BGM.want || BGM.want.level === 'none' ? 'mute' : BGM.want.level);
+  const bgmDucking = () => (spec2() || !BGM.man) && !!BGM.want && BGM.want.duck && BGM.ducked;
   const bgmOn = () => bgmLv() !== 'mute';
   const bgmLoud = () => bgmLv() === 'play';
-  const bgmTarget = () => (Q.getMediaVolume ? Q.getMediaVolume() : 0.8) * (bgmLoud() ? 1 : BGM_SMALL);
+  const bgmTarget = () => (spec2() ? bgmVolNow() : Q.getMediaVolume ? Q.getMediaVolume() : 0.8) * (bgmLoud() ? 1 : BGM_SMALL);
   const bgmShould = () => !!BGM.el && bgmOn() && !blackout && !bgmDucking();
   function bgmFade(a, to, ms, done) {
     clearInterval(a._fade);
@@ -240,12 +246,12 @@
       if (a.paused) { if (ms !== 0) a.volume = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); }
       bgmFade(a, bgmTarget(), ms == null ? 700 : ms);
     } else if (!a.paused) bgmFade(a, 0, ms == null ? 400 : ms, () => { if (BGM.el === a && !bgmShould()) a.pause(); });
-    bgmChip();
+    bgmChip(); setSync();
   }
   function bgmStop() {
     const a = BGM.el; if (!a) return;
     clearTimeout(BGM.resumeT);
-    Object.assign(BGM, { el: null, key: '', slot: '', want: null, man: '', ducked: false });
+    Object.assign(BGM, { el: null, key: '', slot: '', want: null, off: false, man: '', ducked: false });
     if (a.paused) { clearInterval(a._fade); return; }
     bgmFade(a, 0, 900, () => { a.pause(); a.removeAttribute('src'); try { a.load(); } catch (e) {} });
   }
@@ -253,7 +259,7 @@
     const w = bgmWant();
     if (!w) { if (BGM.el) bgmStop(); BGM.want = null; return bgmChip(); }
     if (BGM.el && BGM.key !== w.key) bgmStop();
-    if (BGM.slot !== w.slot) { BGM.slot = w.slot; BGM.man = ''; }   // 換題／換畫面：主持人手動的設定恢復自動
+    if (BGM.slot !== w.slot) { BGM.slot = w.slot; if (!spec2()) BGM.man = ''; }   // 換題／換畫面：主持人手動的設定恢復自動（示範關新規格：手動的暫停／大小聲優先於預設，換題也保持）
     const was = BGM.want && BGM.el ? bgmLv() : '';
     BGM.want = w;
     if (!BGM.el) {
@@ -276,6 +282,7 @@
   Q.onVolume = () => { if (BGM.el) bgmApply(200); };
   function bgmToggle() {
     if (!BGM.el) return flash('目前沒有背景音樂');
+    if (spec2()) { BGM.off = !BGM.off; bgmApply(); flash(BGM.off ? '背景音樂：關（之後每題都保持關）' : '背景音樂：開'); return broadcast(); }   // 示範關：只切換「開關」基準（大小聲另外記在 BGM.man，關掉再打開回到 K 設的大小聲）；這題被預設暫時靜音／讓位時照舊
     if (bgmOn()) BGM.man = 'off';
     else { BGM.man = ''; if (!bgmOn()) BGM.man = 'small'; }   // 打開：回到自動；自動是靜音（music: mute）時改成小聲播
     bgmApply();
@@ -283,6 +290,11 @@
   }
   function bgmLevel(lv) {
     if (!BGM.el) return flash('目前沒有背景音樂');
+    if (spec2()) {   // 示範關：K 只改大小聲基準（不動開關）
+      const loud = BGM.man ? BGM.man === 'big' : !!BGM.want && BGM.want.level === 'play' && !BGM.want.fixed;
+      BGM.man = lv === 'big' || lv === 'small' ? lv : loud ? 'small' : 'big';
+      bgmApply(500); flash(`背景音樂：${BGM.man === 'big' ? '大聲' : '小聲'}${BGM.off ? '（目前是關，打開後生效）' : ''}`); return broadcast();
+    }
     BGM.man = lv === 'big' || lv === 'small' ? lv : bgmLoud() ? 'small' : 'big';
     bgmApply(500);
     flash(`背景音樂：${BGM.man === 'big' ? '大聲' : '小聲'}`); broadcast();
@@ -292,7 +304,7 @@
     const c = $('.bgm-chip'); if (!c) return;
     const late = !BGM.el && bgmLate(setBlock(G.qi));
     c.classList.toggle('off', !BGM.el || !bgmOn() || blackout);
-    const s = c.querySelector('.mc-state'); if (s) s.textContent = late ? '第 2 題起' : !BGM.el ? '' : !bgmOn() ? (BGM.man === 'off' ? '已暫停' : '靜音') : bgmDucking() ? '題目播放中' : bgmLoud() ? '大聲' : '小聲';
+    const s = c.querySelector('.mc-state'); if (s) s.textContent = late ? '第 2 題起' : !BGM.el ? '' : !bgmOn() ? (BGM.man === 'off' || BGM.off ? '已暫停' : '靜音') : bgmDucking() ? '題目播放中' : bgmLoud() ? '大聲' : '小聲';
     const cap = c.querySelector('.mc-cap'); if (cap) cap.hidden = !BGM.el || !BGM.want || BGM.want.secret;   // 曲名：第 1 題公布後才顯示（第 1 題要猜）
     seriesEqState();
   }
@@ -712,7 +724,7 @@
     }
     RENDER[screen]();
     bgmSync();
-    renderExit(); renderScorebar(); renderHints(); persist(); broadcast();
+    renderExit(); setSync(); renderScorebar(); renderHints(); persist(); broadcast();
     if (updInit) { renderUpd(); pollUpd(); }   // 新版本下載小標籤（定義在「控制方式小標籤」後面）
   }
 
@@ -910,7 +922,7 @@
             <p class="intro-kicker">${r.spec2 ? '開始之前' : no ? `第 ${no}／${tot} 關` : G.quick ? `快速玩｜${esc(G.quick)}` : '關卡'}${r.music ? '｜🎵 音樂' : ''}</p>
             <h1 class="intro-name">${esc(rTitle(r))}</h1>
             ${r.desc && !Q.isSeries(r) ? `<p class="intro-tag">${esc(maskNames(r.desc, [r]))}</p>` : ''}
-            <div class="intro-mode"><b>作答方式：${esc(Q.roundModeLabel(fr))}</b>${ans === 'mixed' ? '<span>選擇題所有人一起回答；問答題搶答</span>' : ''}</div>
+            ${r.spec2 ? '' : `<div class="intro-mode"><b>作答方式：${esc(Q.roundModeLabel(fr))}</b>${ans === 'mixed' ? '<span>選擇題所有人一起回答；問答題搶答</span>' : ''}</div>`}
             <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">${r.spec2 ? '不計分' : esc(Q.scoringText(r.scoring))}</span><span>${cd}</span></div>
           </div>`;
         Q.sound.play('whoosh');
@@ -983,18 +995,18 @@
     q() {
       const t = theme(), q = curQ(), r = round();
       applyTheme(t);
-      const n = G.set.ids.length, mi = r ? modeInfo(q, r) : null, sb = setBlock(G.qi);
+      const n = G.set.ids.length, mi = r ? modeInfo(q, r) : null, sb = setBlock(G.qi), sp = !!(r && r.spec2);   // sp：示範關新規格，左上角只留題號／玩法／難易度（2026-12-17 老大）
       screenEl.innerHTML = `
         <div class="qs${r && r.demo ? ' is-demo' : ''}">
           <header class="q-head">
-            <span class="q-pill">${esc(r ? rTitle(r) : t.name)}</span>
-            ${mi && mi.name ? `<span class="q-mode">${esc(mi.name)}</span>` : ''}
-            ${q.playName ? `<span class="q-mode">${esc(q.playName)}</span>` : ''}
+            ${sp ? '' : `<span class="q-pill">${esc(r ? rTitle(r) : t.name)}</span>`}
+            ${!sp && mi && mi.name ? `<span class="q-mode">${esc(mi.name)}</span>` : ''}
+            ${!sp && q.playName ? `<span class="q-mode">${esc(q.playName)}</span>` : ''}
             ${r && r.demo && mi.how ? `<span class="q-how">${esc(mi.how)}</span><span class="q-free">不計分</span>` : ''}
-            <span class="q-no">${r && r.spec2 ? `第 ${G.qi + 1}<small>／${n} 題</small>` : `Q${pad(G.qi + 1)}<small> / ${pad(n)}</small>`}</span>
+            <span class="q-no">${sp ? `第 ${G.qi + 1}<small>／${n} 題</small>` : `Q${pad(G.qi + 1)}<small> / ${pad(n)}</small>`}</span>
+            ${sp && (q.playName || q.play) ? `<span class="q-mode">${esc(q.playName || q.play)}</span>` : ''}
             <span class="q-level l${q.level}">${Q.LEVEL[q.level]}</span>
-            ${!(r && r.demo) && (q.domain || q.category) ? `<span class="q-cat">${esc(q.domain || q.category)}</span>` : ''}
-            ${r && r.spec2 ? '<span class="q-free">不計分</span>' : ''}
+            ${!sp && !(r && r.demo) && (q.domain || q.category) ? `<span class="q-cat">${esc(q.domain || q.category)}</span>` : ''}
             <span class="grow"></span>
             ${sb && sb.bgm ? `<button type="button" class="mat-chip bgm-chip" data-act="bgm" title="按一下或按 G 開／關背景音樂"><span class="mc-thumb k-audio"><i>♪</i></span><span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small>${sb.mat.caption ? `<em class="mc-cap" hidden>♪ ${esc(sb.mat.caption)}</em>` : ''}</span><span class="mc-key">G 背景音樂<em class="mc-state"></em></span></button>` : ''}
             ${sb && sb.ser && !sb.bgm && !(r && r.spec2) ? `<span class="mat-chip series-chip"><span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small></span></span>` : ''}
@@ -1004,7 +1016,6 @@
               <b id="tr-num"></b>
             </div>
           </header>
-          ${r && r.spec2 && mi && mi.how && !['open', 'choice'].includes(mi.key) ? `<p class="q-howline">怎麼答：${esc(mi.how)}</p>` : ''}
           <div class="q-body type-${q.type}" id="qbody"></div>
           <div class="tipbox" id="tipbox" hidden></div>
           <button type="button" class="tip-btn" id="tip-btn" data-act="tip" hidden>💡 提示</button>
@@ -1749,7 +1760,13 @@
   exitBtn.setAttribute('aria-label', '回到選單');
   exitBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><small>選單</small>';
   stage.appendChild(exitBtn);
-  function renderExit() { exitBtn.hidden = PREVIEW || GALLERY || !['intro', 'q', 'gap', 'material', 'setend'].includes(G.screen); }
+  function renderExit() {
+    const sp = spec2();   // 示範關新規格：左上角常駐「上一頁」，題目、公布、過場卡、結算都有，按下直接跳出（2026-12-17 老大）
+    exitBtn.hidden = (PREVIEW && !(PREVIEW_ROUND && sp)) || GALLERY || !(sp ? ['intro', 'q', 'gap', 'material', 'setend', 'result'] : ['intro', 'q', 'gap', 'material', 'setend']).includes(G.screen);
+    exitBtn.dataset.act = sp ? 'exitnow' : 'exitask'; exitBtn.classList.toggle('s2', sp);
+    const sm = exitBtn.querySelector('small'); if (sm) sm.textContent = sp ? '上一頁' : '選單';
+    exitBtn.setAttribute('aria-label', sp ? '上一頁（跳出關卡）' : '回到選單');
+  }
   stage.appendChild(matView);
   matView.addEventListener('click', (e) => { e.stopPropagation(); closeMatView(); });
   function askExit() {
@@ -1762,6 +1779,11 @@
         <div class="exit-act"><button type="button" class="btn ghost" data-act="closeov">繼續</button><button type="button" class="btn primary" data-act="exitok" id="exit-ok">${G.quick ? '回到開始畫面' : '回到選單'}</button></div>
       </div>`;
     const ok = $('#exit-ok'); if (ok) ok.focus();
+  }
+  function exitNow() {   // 示範關新規格：不問，直接跳出關卡；分數保留（整關試播沒有選單，回到首頁）
+    bgmStop(); timerStop(); Q.stopMedia();
+    if (PREVIEW_ROUND) { location.href = location.pathname.replace(/[^/]*$/, '') + 'index.html'; return; }
+    overlay = null; menuArmed = Date.now(); toMenu();
   }
   function exitOk() { overlay = null; $('#overlay').hidden = true; $('#overlay').innerHTML = ''; menuArmed = Date.now(); toMenu(); }
 
@@ -1920,7 +1942,7 @@
     return ['single', '單螢幕'];
   }
   const ctlEl = document.createElement('div');
-  ctlEl.className = 'ctl-mode'; ctlEl.setAttribute('aria-hidden', 'true'); ctlEl.hidden = !!(PREVIEW || GALLERY);
+  ctlEl.className = 'ctl-mode'; ctlEl.setAttribute('aria-hidden', 'true'); ctlEl.hidden = !!((PREVIEW && PREVIEW_ROUND !== 'DEMO') || GALLERY);   // 示範關預覽（新規格）也顯示，設定鈕只在單螢幕出現
   stage.appendChild(ctlEl);
   let ctlLast = '';
   function renderCtl() {
@@ -1930,9 +1952,59 @@
     const first = !ctlLast; ctlLast = k;
     ctlEl.dataset.mode = k;
     ctlEl.innerHTML = `<i>${k === 'phone' ? '📱' : k === 'dual' ? '🖥🖥' : '🖥'}</i>${t}`;
+    setSync();
     if (!first) broadcast();
   }
   setInterval(renderCtl, 2000);
+  /* ---------- 單螢幕答題設定（示範關新規格，2026-12-17 老大）：畫面右下角【提示】右側的【設定】----------
+     只在示範關、題目頁、單螢幕（沒有主持人視窗、沒有手機）出現。背景音樂開關／音量、題目影音音量、音效開關／音量；調整立即生效，
+     都存在這個頁面的記憶體裡，換題不重設（背景音樂的手動暫停也一樣）。再按一次【設定】或點面板外面關閉。 */
+  const sfx = { on: !!settings.global.sound.enabled, vol: +settings.global.sound.volume || 0.7 };
+  const setBtn = document.createElement('button');
+  setBtn.type = 'button'; setBtn.className = 'set-btn'; setBtn.hidden = true; setBtn.textContent = '⚙ 設定';
+  const setPanel = document.createElement('div');
+  setPanel.className = 'set-panel'; setPanel.hidden = true;
+  setPanel.innerHTML = `
+    <h3>答題設定</h3>
+    <div class="sp-row"><span>背景音樂</span><button type="button" class="sp-tog" data-sp="bgmon"></button></div>
+    <div class="sp-row"><span>音樂音量</span><input type="range" min="0" max="100" step="5" data-sp="bgmvol"><b data-sv="bgmvol"></b></div>
+    <div class="sp-row"><span>題目影音</span><input type="range" min="0" max="100" step="5" data-sp="mediavol"><b data-sv="mediavol"></b></div>
+    <div class="sp-row"><span>音效</span><button type="button" class="sp-tog" data-sp="sfxon"></button></div>
+    <div class="sp-row"><span>音效音量</span><input type="range" min="0" max="100" step="5" data-sp="sfxvol"><b data-sv="sfxvol"></b></div>
+    <p class="sp-note" hidden></p>`;
+  stage.appendChild(setBtn); stage.appendChild(setPanel);
+  const pct = (v) => Math.round(v * 100);
+  function setSync() {
+    const show = spec2() && G.screen === 'q' && !ctlEl.hidden && ctlMode()[0] === 'single';
+    setBtn.hidden = !show; stage.classList.toggle('has-set', show);
+    if (!show) setPanel.hidden = true;
+    if (setPanel.hidden) return;
+    const tog = (k, on, dis) => { const b = setPanel.querySelector(`[data-sp="${k}"]`); b.textContent = on ? '開' : '關'; b.classList.toggle('on', !!on); b.disabled = !!dis; };
+    tog('bgmon', BGM.el ? !BGM.off : false, !BGM.el);   // 顯示的是基準（開／關），這題被預設暫時靜音時仍顯示開
+    tog('sfxon', sfx.on);
+    const put = (k, v) => { const i = setPanel.querySelector(`input[data-sp="${k}"]`); if (i !== document.activeElement) i.value = pct(v); setPanel.querySelector(`[data-sv="${k}"]`).textContent = pct(v) + '%'; };
+    put('bgmvol', bgmVolNow()); put('mediavol', Q.getMediaVolume()); put('sfxvol', sfx.vol);
+    const note = setPanel.querySelector('.sp-note'); note.textContent = '這題還沒有背景音樂（第 2 題起才播）'; note.hidden = !!BGM.el;
+  }
+  setBtn.addEventListener('click', (e) => { e.stopPropagation(); setPanel.hidden = !setPanel.hidden; setSync(); setBtn.blur(); });
+  setPanel.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const b = e.target.closest('button[data-sp]'); if (!b) return;
+    if (b.dataset.sp === 'bgmon') bgmToggle();
+    else if (b.dataset.sp === 'sfxon') { sfx.on = !sfx.on; Q.sound.config({ enabled: sfx.on, volume: sfx.vol }); if (sfx.on) Q.sound.play('option', 1); }
+    b.blur(); setSync();
+  });
+  setPanel.addEventListener('input', (e) => {
+    const k = e.target.dataset.sp, v = (+e.target.value || 0) / 100;
+    if (k === 'bgmvol') { bgmVol = v; bgmApply(150); }
+    else if (k === 'mediavol') Q.mediaVolume(v);
+    else if (k === 'sfxvol') { sfx.vol = v; Q.sound.config({ enabled: sfx.on, volume: v }); }
+    setSync();
+  });
+  setPanel.addEventListener('change', (e) => { if (e.target.dataset.sp === 'sfxvol' && sfx.on) Q.sound.play('option', 1); e.target.blur(); });
+  let spClosed = 0;   // 點面板外面只是關閉面板，這一下不算「點一下＝下一步」
+  document.addEventListener('pointerdown', (e) => { if (!setPanel.hidden && !e.target.closest('.set-panel, .set-btn')) { setPanel.hidden = true; spClosed = Date.now(); } }, true);
+
   /* ---------- 版本狀態小標籤（投影右上角，2026-12-03 老大）----------
      只在開始畫面與選題組畫面顯示（題目、說明、結算一律不顯示；預覽、版型展示不顯示）。文字由 js/core.js Q.checkUpdate() 決定：
      綠＝已是最新｜黃＝下載中、已下載好、網站上有新版本（可以點：重新整理）｜灰＝離線無法確認。畫面顯示時每 3 秒問一次。 */
@@ -2241,7 +2313,8 @@
 
   // 點一下畫面任一處＝下一步（題目、關卡說明、排名畫面；按鈕、輸入框、選單、設定開著時除外）
   document.addEventListener('click', (e) => {
-    if (e.button || e.target.closest('button, a, input, select, textarea, label, .overlay, .dock, .scorebar, .scores-full, .matview')) return;
+    if (e.button || e.target.closest('button, a, input, select, textarea, label, .overlay, .dock, .scorebar, .scores-full, .matview, .set-panel')) return;
+    if (spClosed && Date.now() - spClosed < 600) { spClosed = 0; return; }   // 剛用這一下關掉設定面板（示範關新規格）
     if (overlay || !$('#dock').hidden || sampleOn || !matView.hidden || !['q', 'intro', 'gap', 'material', 'setend', 'ranking'].includes(G.screen)) return;
     Q.sound.unlock(); next();
   });
@@ -2289,6 +2362,7 @@
       case 'pickshuffle': return handle('pickShuffle');
       case 'pickedit': return pickEdit();
       case 'exitask': return askExit();
+      case 'exitnow': return exitNow();
       case 'exitok': return exitOk();
       case 'randall': { const names = []; G.teams.forEach((t) => { t.name = randomName(names); names.push(t.name); }); Q.sound.play('start'); return show('teams'); }
       case 'teamsdone': return teamsDone();
