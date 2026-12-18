@@ -1,7 +1,7 @@
 {
  "說明": "2026-12-13 聲音題新邏輯整理時從 bank/songs.json 移除的片段（音檔沒有刪），要還原時照原樣貼回該歌的 segments。",
  "items": {
-  "inbox/音樂/入陣曲.mp3": [
+  "inbox/素材/已採用/音樂/入陣曲.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -41,7 +41,7 @@
     "lyrics": "忘不記原不諒憤恨無疆，[肅不清除不盡魑魅魍魎]"
    }
   ],
-  "inbox/音樂/下一個天亮.mp3": [
+  "inbox/素材/已採用/音樂/下一個天亮.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -79,7 +79,7 @@
     "mondegreen": "時間可以抹去我的懶覺"
    }
   ],
-  "inbox/音樂/蘭亭序.mp3": [
+  "inbox/素材/已採用/音樂/蘭亭序.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -117,7 +117,7 @@
     "mondegreen": "你的腳也 有小小的雞眼"
    }
   ],
-  "inbox/音樂/聽媽媽的話.mp3": [
+  "inbox/素材/已採用/音樂/聽媽媽的話.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -164,7 +164,7 @@
     "mondegreen": "我周末要一直打打打飛機"
    }
   ],
-  "inbox/音樂/眼底星空.mp3": [
+  "inbox/素材/已採用/音樂/眼底星空.mp3": [
    {
     "start": 1,
     "end": 11,
@@ -202,7 +202,7 @@
     "mondegreen": "我靜靜握著抬頭向上天起邱"
    }
   ],
-  "inbox/音樂/Da Mian.mp3": [
+  "inbox/素材/已採用/音樂/Da Mian.mp3": [
    {
     "start": 3.5,
     "end": 13.5,
@@ -240,7 +240,7 @@
     "level": 2
    }
   ],
-  "inbox/音樂/Qi Shi Jing Shen.mp3": [
+  "inbox/素材/已採用/音樂/Qi Shi Jing Shen.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -281,7 +281,7 @@
     "original": "這過程 一直放在我心底"
    }
   ],
-  "inbox/音樂/你那麼愛她.mp3": [
+  "inbox/素材/已採用/音樂/你那麼愛她.mp3": [
    {
     "start": 2,
     "end": 12,
@@ -305,7 +305,7 @@
     "mondegreen": "為什麼不巴她六下"
    }
   ],
-  "inbox/音樂/小宇.mp3": [
+  "inbox/素材/已採用/音樂/小宇.mp3": [
    {
     "start": 119.1,
     "end": 125.6,
@@ -320,7 +320,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/慢慢喜歡你.mp3": [
+  "inbox/素材/已採用/音樂/慢慢喜歡你.mp3": [
    {
     "start": 1,
     "end": 11,
@@ -357,7 +357,7 @@
     "lyrics": "慢慢喜歡你 慢慢的親密 [慢慢聊自己] [慢慢和你走在一起]"
    }
   ],
-  "inbox/音樂/最長的電影.mp3": [
+  "inbox/素材/已採用/音樂/最長的電影.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -395,7 +395,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/浪漫手機.mp3": [
+  "inbox/素材/已採用/音樂/浪漫手機.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -430,7 +430,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/浪漫血液.mp3": [
+  "inbox/素材/已採用/音樂/浪漫血液.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -468,7 +468,7 @@
     "pause": 98
    }
   ],
-  "inbox/音樂/唯一.mp3": [
+  "inbox/素材/已採用/音樂/唯一.mp3": [
    {
     "start": 6,
     "end": 16,
@@ -493,7 +493,7 @@
     "mondegreen": "泥鰍是我的唯一，兩個師姐都變性"
    }
   ],
-  "inbox/音樂/風雲變色.mp3": [
+  "inbox/素材/已採用/音樂/風雲變色.mp3": [
    {
     "start": 14,
     "end": 24,
@@ -528,7 +528,7 @@
     "pause": 60.7
    }
   ],
-  "inbox/音樂/缺口.mp3": [
+  "inbox/素材/已採用/音樂/缺口.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -553,7 +553,7 @@
     "pause": 81.7
    }
   ],
-  "inbox/音樂/當.mp3": [
+  "inbox/素材/已採用/音樂/當.mp3": [
    {
     "start": 17.9,
     "end": 27.9,
@@ -594,7 +594,7 @@
     "lyrics": "讓我們紅塵作伴，活得瀟瀟灑灑，[策馬奔騰]，[共享人世繁華]"
    }
   ],
-  "inbox/音樂/無樂不作.mp3": [
+  "inbox/素材/已採用/音樂/無樂不作.mp3": [
    {
     "start": 0,
     "end": 8.5,
@@ -632,7 +632,7 @@
     "pause": 76.2
    }
   ],
-  "inbox/音樂/新忍者哈特利片頭.mp3": [
+  "inbox/素材/已採用/音樂/新忍者哈特利片頭.mp3": [
    {
     "start": 1,
     "end": 11,
@@ -652,7 +652,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/我難過.mp3": [
+  "inbox/素材/已採用/音樂/我難過.mp3": [
    {
     "start": 1.8,
     "end": 11.8,
@@ -677,7 +677,7 @@
     "pause": 72.4
    }
   ],
-  "inbox/音樂/想見你想見你想見你.mp3": [
+  "inbox/素材/已採用/音樂/想見你想見你想見你.mp3": [
    {
     "start": 1,
     "end": 11,
@@ -715,7 +715,7 @@
     "pause": 167.5
    }
   ],
-  "inbox/音樂/元若藍_Shorty_Yuan【99次我愛他_99Times_I_Love_You】台視、三立偶像劇「命中注定我愛你」片頭曲_Official_Music_Video.mp3": [
+  "inbox/素材/已採用/音樂/元若藍_Shorty_Yuan【99次我愛他_99Times_I_Love_You】台視、三立偶像劇「命中注定我愛你」片頭曲_Official_Music_Video.mp3": [
    {
     "start": 5.5,
     "end": 15.5,
@@ -740,7 +740,7 @@
     "pause": 47.6
    }
   ],
-  "inbox/音樂/Zoo_(From_Zootopia_2_).mp3": [
+  "inbox/素材/已採用/音樂/Zoo_(From_Zootopia_2_).mp3": [
    {
     "start": 0,
     "end": 10,
@@ -763,7 +763,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/Tokyo_Drift_(Fast_&_Furious).mp3": [
+  "inbox/素材/已採用/音樂/Tokyo_Drift_(Fast_&_Furious).mp3": [
    {
     "start": 0,
     "end": 11,
@@ -785,7 +785,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/Those_Bygone_Years.mp3": [
+  "inbox/素材/已採用/音樂/Those_Bygone_Years.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -810,7 +810,7 @@
     "pause": 100.1
    }
   ],
-  "inbox/音樂/Soda_Pop.mp3": [
+  "inbox/素材/已採用/音樂/Soda_Pop.mp3": [
    {
     "start": 2,
     "end": 8.5,
@@ -832,7 +832,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/My_Heart_Will_Go_On_(Love_Theme_from_Titanic_).mp3": [
+  "inbox/素材/已採用/音樂/My_Heart_Will_Go_On_(Love_Theme_from_Titanic_).mp3": [
    {
     "start": 11,
     "end": 21,
@@ -854,7 +854,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/Liu_Xing_Yu.mp3": [
+  "inbox/素材/已採用/音樂/Liu_Xing_Yu.mp3": [
    {
     "start": 4.5,
     "end": 14.5,
@@ -880,7 +880,7 @@
     "pause": 74.1
    }
   ],
-  "inbox/音樂/Let_It_Go_(From_Frozen_Soundtrack_Version).mp3": [
+  "inbox/素材/已採用/音樂/Let_It_Go_(From_Frozen_Soundtrack_Version).mp3": [
    {
     "start": 0,
     "end": 10,
@@ -911,7 +911,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/Cai_Hong_De_Wei_Xiao_(Wei_Xiao_pasta_Zhu_Ti_Qu).mp3": [
+  "inbox/素材/已採用/音樂/Cai_Hong_De_Wei_Xiao_(Wei_Xiao_pasta_Zhu_Ti_Qu).mp3": [
    {
     "start": 0,
     "end": 10,
@@ -946,7 +946,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/A_Whole_New_World.mp3": [
+  "inbox/素材/已採用/音樂/A_Whole_New_World.mp3": [
    {
     "start": 17,
     "end": 27,
@@ -966,7 +966,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/龍捲風.mp3": [
+  "inbox/素材/已採用/音樂/龍捲風.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -1000,7 +1000,7 @@
     "pause": 70.9
    }
   ],
-  "inbox/音樂/離開我的依賴.mp3": [
+  "inbox/素材/已採用/音樂/離開我的依賴.mp3": [
    {
     "start": 0,
     "end": 8.5,
@@ -1035,7 +1035,7 @@
     "level": 2
    }
   ],
-  "inbox/音樂/那些你很冒險的夢.mp3": [
+  "inbox/素材/已採用/音樂/那些你很冒險的夢.mp3": [
    {
     "start": 0,
     "end": 7,
@@ -1060,7 +1060,7 @@
     "pause": 77.6
    }
   ],
-  "inbox/音樂/童話.mp3": [
+  "inbox/素材/已採用/音樂/童話.mp3": [
    {
     "start": 0.5,
     "end": 6.5,
@@ -1098,7 +1098,7 @@
     "lyrics": "我願變成童話裡你愛的天使，[張開雙手變成翅膀守護你]。"
    }
   ],
-  "inbox/音樂/痴心絕對.mp3": [
+  "inbox/素材/已採用/音樂/痴心絕對.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -1136,7 +1136,7 @@
     "lyrics": "明知道讓妳離開他的世界不可能會，[我還傻傻等到奇蹟出現的那一天]。"
    }
   ],
-  "inbox/音樂/特別的愛給特別的你.mp3": [
+  "inbox/素材/已採用/音樂/特別的愛給特別的你.mp3": [
    {
     "start": 1,
     "end": 11,
@@ -1161,7 +1161,7 @@
     "pause": 68.2
    }
   ],
-  "inbox/音樂/星空.mp3": [
+  "inbox/素材/已採用/音樂/星空.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -1196,7 +1196,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/洋蔥.mp3": [
+  "inbox/素材/已採用/音樂/洋蔥.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -1221,7 +1221,7 @@
     "lyrics": "你會發現你會訝異，[你是我最壓抑最深處的秘密]"
    }
   ],
-  "inbox/音樂/挪威的森林.mp3": [
+  "inbox/素材/已採用/音樂/挪威的森林.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -1259,7 +1259,7 @@
     "pause": 143.8
    }
   ],
-  "inbox/音樂/我相信.mp3": [
+  "inbox/素材/已採用/音樂/我相信.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -1297,7 +1297,7 @@
     "pause": 116.6
    }
   ],
-  "inbox/音樂/愛情的大壞蛋.mp3": [
+  "inbox/素材/已採用/音樂/愛情的大壞蛋.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -1344,7 +1344,7 @@
     ]
    }
   ],
-  "inbox/音樂/後來.mp3": [
+  "inbox/素材/已採用/音樂/後來.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -1391,7 +1391,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/因為愛.mp3": [
+  "inbox/素材/已採用/音樂/因為愛.mp3": [
    {
     "start": 2.5,
     "end": 12.5,
@@ -1416,7 +1416,7 @@
     "pause": 153.4
    }
   ],
-  "inbox/音樂/嚣张.mp3": [
+  "inbox/素材/已採用/音樂/嚣张.mp3": [
    {
     "start": 1,
     "end": 11,
@@ -1440,7 +1440,7 @@
     "lyrics": "你的一字一句猶如刀疤劃心上，[我的一舉一動隨你改變多荒唐]"
    }
   ],
-  "inbox/音樂/吳青峰〈起風了〉（電視劇【加油，你是最棒的】主題曲）.mp3": [
+  "inbox/素材/已採用/音樂/吳青峰〈起風了〉（電視劇【加油，你是最棒的】主題曲）.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -1478,7 +1478,7 @@
     "pause": 227.2
    }
   ],
-  "inbox/音樂/勇士進行曲_中華民國國軍軍歌_軍歌傳唱.mp3": [
+  "inbox/素材/已採用/音樂/勇士進行曲_中華民國國軍軍歌_軍歌傳唱.mp3": [
    {
     "start": 1.5,
     "end": 11.5,
@@ -1500,7 +1500,7 @@
     "lyrics": "男兒立志在沙場，[馬革裹屍氣豪壯]"
    }
   ],
-  "inbox/音樂/从前说.mp3": [
+  "inbox/素材/已採用/音樂/从前说.mp3": [
    {
     "start": 4.5,
     "end": 14.5,
@@ -1538,7 +1538,7 @@
     "lyrics": "從前對媽媽說謊，[翻山越嶺只為能與你擁抱一場]，[幻想披上紅妝]"
    }
   ],
-  "inbox/音樂/丑八怪.mp3": [
+  "inbox/素材/已採用/音樂/丑八怪.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -1573,7 +1573,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/不想懂得.mp3": [
+  "inbox/素材/已採用/音樂/不想懂得.mp3": [
    {
     "start": 5,
     "end": 15,
@@ -1597,7 +1597,7 @@
     "lyrics": "我不想捨得不想懂得，[是誰惹誰言不由衷]"
    }
   ],
-  "inbox/音樂/Unbreakable_Love_(demo).mp3": [
+  "inbox/素材/已採用/音樂/Unbreakable_Love_(demo).mp3": [
    {
     "start": 3,
     "end": 13,
@@ -1623,7 +1623,7 @@
     "pause": 188.5
    }
   ],
-  "inbox/音樂/Shape_of_You.mp3": [
+  "inbox/素材/已採用/音樂/Shape_of_You.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -1645,7 +1645,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/Lydia.mp3": [
+  "inbox/素材/已採用/音樂/Lydia.mp3": [
    {
     "start": 6,
     "end": 16,
@@ -1670,7 +1670,7 @@
     "pause": 58.7
    }
   ],
-  "inbox/音樂/Love_Story.mp3": [
+  "inbox/素材/已採用/音樂/Love_Story.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -1695,7 +1695,7 @@
     "pause": 199.9
    }
   ],
-  "inbox/音樂/K歌之王_(國).mp3": [
+  "inbox/素材/已採用/音樂/K歌之王_(國).mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -1732,7 +1732,7 @@
     "lyrics": "讓我 斷了氣 鐵了心 愛的過火\n一回頭就找到出路\n[讓我 成為了 無情的 K歌之王\n麥克風都讓我征服]"
    }
   ],
-  "inbox/音樂/Billie_Jean.mp3": [
+  "inbox/素材/已採用/音樂/Billie_Jean.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -1764,7 +1764,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/Believer.mp3": [
+  "inbox/素材/已採用/音樂/Believer.mp3": [
    {
     "start": 0,
     "end": 8,
@@ -1784,7 +1784,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/Beauty_And_A_Beat.mp3": [
+  "inbox/素材/已採用/音樂/Beauty_And_A_Beat.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -1806,7 +1806,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/Melody.mp3": [
+  "inbox/素材/已採用/音樂/Melody.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -1828,7 +1828,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/倒數.mp3": [
+  "inbox/素材/已採用/音樂/倒數.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -1863,7 +1863,7 @@
     "pause": 76.3
    }
   ],
-  "inbox/音樂/黑色毛衣.mp3": [
+  "inbox/素材/已採用/音樂/黑色毛衣.mp3": [
    {
     "start": 0,
     "end": 13,
@@ -1888,7 +1888,7 @@
     "pause": 66.2
    }
   ],
-  "inbox/音樂/半島鐵盒.mp3": [
+  "inbox/素材/已採用/音樂/半島鐵盒.mp3": [
    {
     "start": 1.5,
     "end": 11.5,
@@ -1923,7 +1923,7 @@
     "pause": 121.6
    }
   ],
-  "inbox/音樂/不能說的秘密.mp3": [
+  "inbox/素材/已採用/音樂/不能說的秘密.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -1961,7 +1961,7 @@
     "pause": 30.7
    }
   ],
-  "inbox/音樂/江南.mp3": [
+  "inbox/素材/已採用/音樂/江南.mp3": [
    {
     "start": 5,
     "end": 15,
@@ -1999,7 +1999,7 @@
     "pause": 142.7
    }
   ],
-  "inbox/音樂/派對動物.mp3": [
+  "inbox/素材/已採用/音樂/派對動物.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -2024,7 +2024,7 @@
     "pause": 50.6
    }
   ],
-  "inbox/音樂/步步.mp3": [
+  "inbox/素材/已採用/音樂/步步.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -2072,7 +2072,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/Perfect.mp3": [
+  "inbox/素材/已採用/音樂/Perfect.mp3": [
    {
     "start": 2.5,
     "end": 10.5,
@@ -2097,7 +2097,7 @@
     "pause": 66.2
    }
   ],
-  "inbox/音樂/手心的薔薇.mp3": [
+  "inbox/素材/已採用/音樂/手心的薔薇.mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -2140,7 +2140,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/心願便利貼.mp3": [
+  "inbox/素材/已採用/音樂/心願便利貼.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -2175,7 +2175,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/小酒窩.mp3": [
+  "inbox/素材/已採用/音樂/小酒窩.mp3": [
    {
     "start": 0,
     "end": 10,
@@ -2195,7 +2195,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/孤單北半球.mp3": [
+  "inbox/素材/已採用/音樂/孤單北半球.mp3": [
    {
     "start": 10.5,
     "end": 20.5,
@@ -2233,7 +2233,7 @@
     "lyrics": "少了你的手臂當枕頭我還不習慣，[你的望遠鏡望不到我北半球的孤單]。"
    }
   ],
-  "inbox/音樂/在加納共和國離婚.mp3": [
+  "inbox/素材/已採用/音樂/在加納共和國離婚.mp3": [
    {
     "start": 4.5,
     "end": 14.5,
@@ -2256,7 +2256,7 @@
     "pause": 175
    }
   ],
-  "inbox/音樂/Die_With_A_Smile.mp3": [
+  "inbox/素材/已採用/音樂/Die_With_A_Smile.mp3": [
    {
     "start": 3.5,
     "end": 13.5,
@@ -2276,7 +2276,7 @@
     "level": 1
    }
   ],
-  "inbox/音樂/APT..mp3": [
+  "inbox/素材/已採用/音樂/APT..mp3": [
    {
     "start": 0.5,
     "end": 10.5,
@@ -2307,7 +2307,7 @@
     "level": 2
    }
   ],
-  "inbox/音樂/Beat_It.mp3": [
+  "inbox/素材/已採用/音樂/Beat_It.mp3": [
    {
     "start": 0,
     "end": 10,
