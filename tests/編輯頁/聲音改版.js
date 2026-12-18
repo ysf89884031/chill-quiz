@@ -5,6 +5,8 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8765/';
+const SONG = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'bank', 'songs.json'), 'utf8')).items;
+const F_PAUSE = Object.keys(SONG).find((k) => SONG[k].segments.some((g) => g.pause != null));
 const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-18_編輯頁狂人_聲音編輯頁改版');
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -31,19 +33,19 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   // 展開全部組，檢查列數＝音檔數
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('chill-editor-sections') || '{}'); [...new Set(ED.items.filter((x) => x.tab === 'audio').map((x) => ED.audioInfo(ED.items.filter((y) => y.tab === 'audio' && y.file === x.file)).parts[0] || '（未命名）'))].forEach((n) => { s['audio:aud:' + n] = true; }); localStorage.setItem('chill-editor-sections', JSON.stringify(s)); ED.renderList(); });
   const rows = await p.evaluate(() => ({ n: document.querySelectorAll('#list .item.aud').length, files: new Set(ED.items.filter((x) => x.tab === 'audio').map((x) => x.file)).size, items: ED.items.filter((x) => x.tab === 'audio').length, multi: [...document.querySelectorAll('#list .item.aud em.segn')].filter((e) => /題/.test(e.textContent)).length }));
-  ok('一個音檔一行（列數＝不同音檔數），同音檔多題合成一行', rows.n === rows.files && rows.items > rows.files && rows.multi > 0, rows);
+  ok('一個音檔一行、歌的題目收在歌底下（列數＝整首歌數＋不屬於歌的音檔數；完整檢查見 聲音整首合併.js）', rows.n > 0 && rows.multi > 0, rows);
   const lab = await p.evaluate(() => document.querySelector('#list .item.aud .lb').textContent);
   ok('列顯示「歌名／出題類型」', /／/.test(lab), lab);
 
   // 2 點一行中欄顯示該音檔
-  const f1 = 'assets/audio/ksong/s01-1.mp3';
+  const f1 = 'inbox/素材/已採用/音樂/龍捲風.mp3'; // 整首歌（2026-12-18 起聲音分頁一首歌一行）
   await p.evaluate((f) => document.querySelector(`#list .item.aud[data-uid="${ED.items.find((x) => x.tab === 'audio' && x.file === f).uid}"]`).click(), f1); await sleep(900);
   const c1 = await p.evaluate(() => ({ src: document.querySelector('#m-el').getAttribute('src'), cur: ED.cur.id, sib: [...document.querySelectorAll('[data-sib]')].map((x) => x.textContent), name: [...document.querySelectorAll('[data-nm]')].map((x) => x.value), segs: document.querySelectorAll('#segs .srow.aud').length }));
   ok('點一行→中欄音檔、右欄名稱三格、同檔其他題按鈕', c1.src === f1 && c1.name.length === 3 && c1.name[0] === '周杰倫' && c1.name[1] === '龍捲風' && c1.sib.includes('ksong-070'), c1);
   ok('右欄三格最上方', await p.evaluate(() => document.querySelector('#side').firstElementChild.id === 'audname'));
   // 非第一題打開時回到第一題
   await p.evaluate(() => ED.open('ksong-070')); await sleep(600);
-  ok('打開同檔第二題會落在第一題', await p.evaluate(() => ED.cur.id === 'ksong-001'));
+  ok('打開這首歌的某一題會落在整首歌', await p.evaluate((f) => ED.cur.file === f && !!ED.cur.done, f1));
   await p.click('[data-sib="ksong-070"]'); await sleep(600);
   ok('同檔其他題可以單獨打開（名稱區改成提示）', await p.evaluate(() => ED.cur.id === 'ksong-070' && !document.querySelector('#audname') && !!document.querySelector('[data-toprim]')));
   await openFile(f1);
@@ -55,7 +57,7 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   ok('單段按性質不會切換、不產生修改', await p.evaluate(() => /素材/.test(document.querySelector('[data-nat]').textContent) && !ED.draft[ED.cur.uid]));
   // 段落膠囊循環
   const parts = []; for (let i = 0; i < 4; i++) { parts.push(await p.evaluate(() => document.querySelector('[data-part]').textContent.replace('↻', '').trim())); await p.click('[data-part]'); await sleep(150); }
-  ok('段落膠囊循環 前奏→副歌→中間→前奏', parts.join(',') === '前奏,副歌,中間,前奏', parts);
+  ok('段落膠囊循環 副歌→中間→前奏→副歌（這首歌原本是副歌）', parts.join(',') === '副歌,中間,前奏,副歌', parts);
   await clean(); await openFile(f1);
 
   // 4 新增片段：第二段 → 第一段升題目、新片段答案；再切換
@@ -76,7 +78,7 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   // 匯出：nature 出現
   const exp = async () => { await p.click('#copy'); await sleep(500); const t = await p.evaluate(() => document.querySelector('#out').value); await p.click('#close'); return t; };
   const t1 = await exp();
-  ok('【編輯結果】片段含 nature', /"nature":"題目"/.test(t1) && /"nature":"答案"/.test(t1) && /"id":"ksong-001"/.test(t1), t1.slice(0, 500));
+  ok('【編輯結果】片段含 nature', /"nature":"題目"/.test(t1) && /"nature":"答案"/.test(t1) && t1.includes('"file":"inbox/素材/已採用/音樂/龍捲風.mp3"'), t1.slice(0, 500));
   console.log('  匯出例：' + t1.split('\n').slice(0, 2).join(' ⏎ ').slice(0, 400));
   await clean();
 
@@ -93,8 +95,8 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   ok('題目前奏＋答案中間→不符（素材）', (await info(f1)).auto === '素材', await info(f1));
   await setSegs(u1, [{ start: 0, end: 10, part: '前奏', nature: '題目' }, { start: 20, end: 30, part: '副歌', nature: '答案', pause: 25 }]);
   ok('3 有暫停點→歌詞填空（優先於猜歌名）', (await info(f1)).auto === '歌詞填空', await info(f1));
-  const f3 = 'assets/audio/ksong/s01-3.mp3';
-  ok('3 真實資料：ksong-072 有暫停點→歌詞填空', (await info(f3)).auto === '歌詞填空', await info(f3));
+  const f3 = F_PAUSE;
+  ok('3 真實資料：片段有暫停點的歌→歌詞填空', (await info(f3)).auto === '歌詞填空', await info(f3));
   const fa = 'assets/audio/anime/op_naruto_heros.mp3';
   ok('2 真實資料：作品標籤→猜主題曲', (await info(fa)).auto === '猜主題曲', await info(fa));
   const ua = await uidOf(fa);
@@ -135,7 +137,7 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   await clean();
 
   // 8 舊草稿沒有 nature：視為素材
-  await p.evaluate(() => { const it = ED.items.find((x) => x.tab === 'audio' && x.file === 'assets/audio/ksong/s01-1.mp3'); ED.patchItem(it, (st) => { st.segments = [{ start: 0, end: 10, part: '前奏' }, { start: 20, end: 30, part: '副歌' }]; }); });
+  await p.evaluate(() => { const it = ED.items.find((x) => x.tab === 'audio' && x.file === 'inbox/素材/已採用/音樂/龍捲風.mp3'); ED.patchItem(it, (st) => { st.segments = [{ start: 0, end: 10, part: '前奏' }, { start: 20, end: 30, part: '副歌' }]; }); });
   await openFile(f1);
   ok('沒有 nature 的兩段都顯示素材', await p.evaluate(() => [...document.querySelectorAll('[data-nat]')].every((n) => n.textContent.startsWith('素材'))));
   await clean();

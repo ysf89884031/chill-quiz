@@ -44,7 +44,8 @@
     const nm = typeof st0.name === 'string' && st0.name ? splitNm(st0.name) : ['', '', ''], auto = autoPlay(g);
     return { parts: [nm[0] || singer, nm[1] || title, nm[2] || auto], auto, segN: (st0.segments || []).length, stored: !!nm[0] };
   };
-  ED.audioPrimary = (it) => ED.items.find((x) => x.tab === 'audio' && x.file && x.file === it.file) || it;
+  // 同音檔的第一筆；屬於某首歌（bank/songs.json）的題目一律回到「整首歌」項目（2026-12-18）
+  ED.audioPrimary = (it) => { const so = it.src === 'bank' && ED.songOf()[it.id]; return so || ED.items.find((x) => x.tab === 'audio' && x.file && x.file === it.file) || it; };
   ED.audioList = true;
   let lastT = 0, it = null, st = null, el = null, dur = 0, peaks = null, sel = 0, stopAt = null, raf = 0, drag = null, actx = null;
   const r1 = (v) => Math.round(v * 10) / 10;
@@ -191,7 +192,7 @@
   // 名稱三格（歌手或作品／歌名／出題類型）：第三格留空或等於自動算的＝自動；改了才寫 name（匯出 {"id":…,"name":"歌手或作品/歌名/出題類型"}）
   function nameHTML() {
     const g = grp(), inf = ED.audioInfo(g), [a, b, c] = inf.parts;
-    if (!isPrim()) return `<div class="i2sec"><h3>名稱</h3><p class="hint">這是同一個音檔的另一題（${esc(it.id)}），名稱寫在第一題。</p><button type="button" class="small" data-toprim>回到音檔的第一題</button></div><hr>`;
+    if (!isPrim()) { const song = it.src === 'bank' && ED.songOf()[it.id]; return `<div class="i2sec"><h3>名稱</h3><p class="hint">這是${song ? '整首歌底下的單一題目' : '同一個音檔的另一題'}（${esc(it.id)}），名稱寫在${song ? '整首歌' : '第一題'}。</p><button type="button" class="small" data-toprim>${song ? '回到整首歌' : '回到音檔的第一題'}</button></div><hr>`; }
     return `<div class="i2sec" id="audname"><h3>名稱${inf.stored ? '' : '<small class="tip">　自動推算（改了才存）</small>'}</h3>
       <label class="col"><span class="tip">歌手或作品</span><input data-nm="0" value="${esc(a)}" placeholder="例如：周杰倫、火影忍者"></label>
       <label class="col"><span class="tip">歌名（OP 順序）</span><input data-nm="1" value="${esc(b)}" placeholder="例如：龍捲風、OP1 hero"></label>
@@ -242,9 +243,9 @@
         <span class="tip">玩法（可複選，出題時隨機挑一個）</span><div class="choice multi" data-multi="${i}">${opts.map((p) => `<button type="button" class="${ps.includes(p) ? 'on' : ''}" data-p="${esc(p)}">${esc(p)}</button>`).join('')}<button type="button" class="addopt" data-addp>＋ 新增</button><input class="addin" hidden placeholder="新玩法名稱，按 Enter"></div></div>`;
     }).join('')
       : `<p class="tip">還沒有片段。播放到想要的位置後按「＋ 從播放位置新增一段」，或直接點時間軸。</p>`);
-    const sib = !video ? grp().filter((x) => x !== it) : [];
+    const sib = !video ? (it.done ? it.done.map((id) => ED.items.find((x) => x.id === id)).filter(Boolean) : grp().filter((x) => x !== it)) : [];
     const cover = video ? `<p class="tip">預覽圖：${st.cover != null ? fmt(st.cover) + '（時間軸上的橘色三角形）' : '未指定（用第 1 段的開頭）'}</p>` : '';
-    if (sib.length) $('#segs').insertAdjacentHTML('beforeend', `<p class="segrule sibs">同一個音檔還有 ${sib.length} 題使用：${sib.map((x) => `<button type="button" class="small" data-sib="${esc(x.uid)}">${esc(x.id)}</button>`).join(' ')}（點一下單獨編輯那一題）</p>`);
+    if (sib.length) $('#segs').insertAdjacentHTML('beforeend', `<p class="segrule sibs">${it.done ? `這首歌底下共有 ${sib.length} 題` : `同一個音檔還有 ${sib.length} 題使用`}：${sib.map((x) => `<button type="button" class="small" data-sib="${esc(x.uid)}">${esc(x.id)}</button>`).join(' ')}（點一下單獨編輯那一題）</p>`);
     $('#side').innerHTML = (video ? '' : nameHTML()) + ED.statusHTML(it, st) + '<div id="review"></div>' + (it.src === 'bank' ? ED.songInfoHTML(it) : '') + ED.basicsHTML(it, st) + cover + '<hr><div id="tags"></div>' + ED.aiHTML();
     if (!video) { bindName(); const tp = $('[data-toprim]', $('#side')); if (tp) tp.onclick = () => ED.open(ED.audioPrimary(it).uid); }
     ED.bindBasics($('#side'), st);
