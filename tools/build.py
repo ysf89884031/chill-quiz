@@ -796,6 +796,14 @@ def check_rounds(banks):
         if miss:
             errors.append(f'{gw}：找不到關卡 {"、".join(miss)}')
             continue
+        if 'chase' in g:   # F-20（老大 2026-12-18）：第幾關啟動追分，示範關不算，即 rounds[chase]，必須是系列關卡
+            ch = g['chase']
+            if type(ch) is not int or not 1 <= ch <= 10:
+                errors.append(f'{gw}：chase 要是 1～10 的整數（第幾關啟動追分，示範關不算），目前是 {ch!r}')
+            elif ch >= len(keys):
+                errors.append(f'{gw}：chase {ch} 超過題組的關卡數')
+            elif not rmap[keys[ch]].get('series'):
+                errors.append(f'{gw}：chase {ch} 指到的第 {ch} 關「{keys[ch]}」不是系列關卡（series: true）')
         if len(keys) != 11:   # 2026-12-03 老大定案：示範關＋10 個正式關卡（示範關不佔名額）
             warnings.append(f'{gw}：題組應為示範關＋10 個正式關卡（共 11 個），目前 {len(keys)} 個')
         if keys and keys[0] != 'demo':
