@@ -607,6 +607,26 @@
   .segwarn { flex-basis: 100%; font-size: 13px; font-weight: 700; color: #C93049; }
   .segwarn.soft { color: var(--c-focus-ink); }
   .segrule { flex-basis: 100%; font-size: 12px; color: var(--muted); }
+  /* 聲音分頁改版（2026-12-18）：片段卡一行＋兩個膠囊（段落、性質），卡片外框顏色跟性質 */
+  .mhd { margin: 10px 0 4px; font-size: 14px; color: var(--accent-ink); }
+  .srow.aud { border: 2px solid #888; flex-direction: column; align-items: stretch; }
+  .srow.aud.nq { border-color: #D9A400; } .srow.aud.na { border-color: #2E9B4B; } .srow.aud.nm { border-color: #888; }
+  .srow.aud > * { flex-basis: auto !important; min-width: 0; }
+  .srow.aud.sel { box-shadow: 0 0 0 3px rgba(134,182,242,.55); }
+  .srow.aud .sline { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .srow.aud .sl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .srow.aud .caps { display: flex; gap: 8px; align-items: center; flex: none; margin-left: auto; }
+  .cap { border: 0; border-radius: 18px; padding: 4px 16px; font-weight: 700; color: #fff; cursor: pointer; font-size: 14px; background: #5B7FB0; white-space: nowrap; }
+  .cap small { opacity: .8; font-weight: 400; margin-left: 4px; }
+  .cap.part.p0 { background: #5B7FB0; } .cap.part.p1 { background: #7A5BB0; } .cap.part.p2 { background: #3D8F95; }
+  .cap.nat.nq { background: #D9A400; } .cap.nat.na { background: #2E9B4B; } .cap.nat.nm { background: #888; }
+  .cap.nat.off { opacity: .6; cursor: not-allowed; }
+  .seg.nq { background: rgba(246,215,122,.35); border-color: #D9A400; } .seg.na { background: rgba(143,209,158,.35); border-color: #2E9B4B; } .seg.nm { background: rgba(201,201,201,.35); border-color: #888; }
+  .seg.sel { box-shadow: 0 0 0 2px var(--c-focus); }
+  .seg b { white-space: nowrap; }
+  .segrule.pairwarn { color: #8A6A00; background: rgba(224,164,0,.10); border-radius: 6px; padding: 2px 8px; }
+  .item.aud em.segn { flex: none; font-style: normal; font-size: 12px; color: #578; border: 1px solid #bcd; border-radius: 8px; padding: 0 6px; }
+  .item.aud { padding-left: 26px; }
   /* 圖片分頁新版畫面（?img=2，js/editor-image2.js）：只在圖片分頁新版開著時生效 */
   body.img2-on #viewbtn { display: none; }
   body.img2-on .cg:has(#viewbtn) { display: none; }
