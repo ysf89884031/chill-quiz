@@ -12,7 +12,7 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   };
-  const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', sentMeta: 'chill-editor-sent-meta', url: 'chill-claude-url', saved: 'chill-editor-saved-at', rem: 'chill-editor-remind', remSent: 'chill-editor-remind-sent', groups: 'chill-editor-groups', sec: 'chill-editor-sections', by: 'chill-editor-classby', wf: 'chill-editor-warnfilter' };
+  const K = { draft: 'chill-editor-draft-v2', sent: 'chill-editor-sent', sentMeta: 'chill-editor-sent-meta', url: 'chill-claude-url', saved: 'chill-editor-saved-at', rem: 'chill-editor-remind', remSent: 'chill-editor-remind-sent', groups: 'chill-editor-groups', sec: 'chill-editor-sections', by: 'chill-editor-classby', wf: 'chill-editor-warnfilter', rc: 'chill-editor-recheck' };
   // 題組說明（左欄「題組」分類時顯示）
   const THEME_NOTE = { pic: '看圖回答問題' };
 
@@ -322,13 +322,18 @@
     const bar = $('#lbar'), cfN = cfEntries(ED.tab).filter((e) => !e.chosen).length, had = bar.dataset.tab === ED.tab && bar.dataset.by === by && bar.dataset.cf === (ED.cfOnly ? '1' : '0') + cfN;
     if (had) return;
     bar.dataset.tab = ED.tab; bar.dataset.by = by; bar.dataset.cf = (ED.cfOnly ? '1' : '0') + cfN;
-    bar.innerHTML = `${ED.tab === 'audio' && ED.audioList ? '<p class="tip" style="margin:0 0 6px">依「歌手或作品」（名稱第一段）分組，一首歌一行（其他音檔一個檔一行）</p>' : `<div class="choice" data-choice="classby">${opts.map((o) => `<button type="button" class="${o === by ? 'on' : ''}" data-v="${esc(o)}">${esc(o === '題組' ? '題庫檔' : o)}</button>`).join('')}</div>`}
+    bar.innerHTML = `${ED.tab === 'audio' && ED.audioList ? '<p class="tip" style="margin:0 0 6px">依玩法（名稱第三段）分組，一首歌一行（其他音檔一個檔一行）</p>' : `<div class="choice" data-choice="classby">${opts.map((o) => `<button type="button" class="${o === by ? 'on' : ''}" data-v="${esc(o)}">${esc(o === '題組' ? '題庫檔' : o)}</button>`).join('')}</div>`}
+      ${ED.tab === 'audio' && ED.audioList ? rcBtnHTML('audio') : ''}
       <div class="cfbar"><button type="button" id="cf-only" class="${ED.cfOnly ? 'on' : ''}">${ED.cfOnly ? '✓ ' : ''}只看待確認（${cfN}）</button></div>
       ${ED.cfOnly || (ED.tab === 'audio' && ED.audioList) || by === '題組' || by === '作答方式' || by === '領域' || by === '圖片類型' ? '' : `<input id="tagq" placeholder="搜尋標籤，例如 #周" value="${esc(ED.tagQ || '')}">`}`;
     $('#cf-only', bar).onclick = () => { ED.cfOnly = !ED.cfOnly; renderList(); };
     if (!(ED.tab === 'audio' && ED.audioList)) ED.bindChoice(bar, 'classby', (v) => { const m = store.get(K.by, {}) || {}; m[ED.tab] = v; store.set(K.by, m); ED.tagQ = ''; ED._opening = true; renderList(); ED._opening = false; const cb = $('#list .item.on'); if (cb) cb.scrollIntoView({ block: 'center' }); });
     const qi = $('#tagq', bar); if (qi) qi.addEventListener('input', () => { ED.tagQ = qi.value; renderList(); });
   }
+  $('#lbar').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-rcall]'); if (!b) return;
+    if (ED.rcMarkAll(b.dataset.rcall)) { renderList(); renderTabs(); ED.toast && ED.toast('已把這個分頁全部標成待確認（只存這台電腦）'); }
+  });
   function renderList() {
     if (ED.tab === 'series' && ED.seriesPane) { // 系列關卡分頁：左欄每組一列（js/editor-series.js）
       const bar = $('#lbar'); bar.dataset.tab = 'series'; bar.innerHTML = '<p class="tip" style="margin:0">每組 10 題，順序與組合鎖定；改問法、作答方式、難度只寫進這組的改寫（不動原題）。</p>';
@@ -404,15 +409,17 @@
       const fm = {}, fo = [], so = ED.songOf(), alist = list.filter((x) => !(x.src === 'bank' && so[x.id])); // 屬於某首歌的題目不單獨列出
       alist.forEach((x) => { const k = x.file || x.uid; if (!fm[k]) { fm[k] = []; fo.push(k); } fm[k].push(x); });
       const bs = {};
-      fo.forEach((k) => { const g = fm[k], inf = ED.audioInfo(g), a = inf.parts[0] || '（未命名）'; (bs[a] = bs[a] || []).push({ g, inf }); });
-      const names = Object.keys(bs).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+      fo.forEach((k) => { const g = fm[k], inf = ED.audioInfo(g), a = inf.parts[2] || '素材'; (bs[a] = bs[a] || []).push({ g, inf }); });
+      Object.keys(bs).forEach((k) => bs[k].sort((x, y) => (x.inf.parts[0] || '').localeCompare(y.inf.parts[0] || '', 'zh-Hant') || (x.inf.parts[1] || '').localeCompare(y.inf.parts[1] || '', 'zh-Hant')));
+      const PORD = ['空耳', '猜主題曲', '歌詞填空', '猜歌手', '猜歌名', '素材'], pr = (n) => { const i = PORD.indexOf(n); return i < 0 ? PORD.length : i; };
+      const names = Object.keys(bs).sort((a, b) => pr(a) - pr(b) || a.localeCompare(b, 'zh-Hant'));
       const arow = ({ g, inf }) => {
         const p = g[0], on = g.includes(ED.cur) || (!!p.done && !!ED.cur && p.done.includes(ED.cur.id)), ch = g.some((x) => ED.draft[x.uid]);
-        return `<button type="button" class="item aud${on ? ' on' : ''}${ch ? ' changed' : ''}" data-uid="${esc(p.uid)}"><i></i>${p.src === 'inbox' && !p.done ? '<span class="nb">新</span>' : ''}${ED.undecided(p) ? `<span class="ab">AI ${ED.undecided(p)}</span>` : ''}${cfMarked(p) ? '<span class="pdtag">待確認</span>' : ''}<span class="lb">${esc(inf.parts[1] || p.label)}／${esc(inf.parts[2])}</span><em class="segn" title="${p.done ? `這首歌共 ${p.done.length} 題` : g.length > 1 ? `同一個音檔共 ${g.length} 題使用` : ''}">${inf.segN} 段${p.done ? `・${p.done.length} 題` : g.length > 1 ? `・${g.length} 題` : ''}</em></button>`;
+        return `<button type="button" class="item aud${on ? ' on' : ''}${ch ? ' changed' : ''}" data-uid="${esc(p.uid)}"><i></i>${p.src === 'inbox' && !p.done ? '<span class="nb">新</span>' : ''}${ED.undecided(p) ? `<span class="ab">AI ${ED.undecided(p)}</span>` : ''}${cfMarked(p) ? '<span class="pdtag">待確認</span>' : ''}<span class="lb">${esc(inf.parts[0] || '（未命名）')}／${esc(inf.parts[1] || p.label)}</span><em class="segn" title="${p.done ? `這首歌共 ${p.done.length} 題` : g.length > 1 ? `同一個音檔共 ${g.length} 題使用` : ''}">${inf.segN} 段${p.done ? `・${p.done.length} 題` : g.length > 1 ? `・${g.length} 題` : ''}</em></button>`;
       };
       $('#list').innerHTML = cfSec() + repSec() + serSec() + (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => [...new Set(rc.map((x) => ED.audioPrimary(x)))].map((it) => row(it)).join(''), 'upd', true, false) : '') +
         (nw.length ? sec(ED.tab + ':new', '新上傳', nw.length, () => nw.map((it) => row(it)).join(''), 'new', true, curIn(nw)) : '') +
-        `<p class="tip lsum">歌手或作品：${names.length} 組・${fo.length} 行（一首歌一行）</p>` +
+        `<p class="tip lsum">玩法：${names.length} 組・${fo.length} 行（一首歌一行）</p>` +
         names.map((n) => sec(ED.tab + ':aud:' + n, n, bs[n].length, () => bs[n].map(arow).join(''), '', false, bs[n].some((x) => x.g.includes(ED.cur)), '個')).join('') +
         (alist.length ? '' : '<p class="empty">目前沒有內容</p>');
       store.set(K.sec, secs); return;
@@ -573,7 +580,29 @@
     return `<div class="cfsong"><b>聽這首歌</b>${btn(song.file, '原曲（整首）')}${clips.map((x) => btn(x.src, x.name)).join('')}${here ? '' : `<button type="button" class="small" data-cfsong="${esc(song.uid)}">打開這首歌 →</button>`}
       <audio controls preload="none" hidden></audio></div>`;
   };
-  const cfMarked = (it) => !!pendOf(it) || cfOf(it).some((c) => !c.repair && !cfChosen(c));
+  /* ---------- 全面重審清單（老大審查用，只存這台電腦、不匯出、不算尚未送出） ---------- */
+  // 單位：圖片分頁＝每張素材卡；聲音分頁＝左欄每一行（整首歌或單一音檔，存該行代表項目的 uid）
+  const rcData = () => { const d = store.get(K.rc, null); return d && typeof d === 'object' && Array.isArray(d.ids) ? d : { ids: [], done: {} }; };
+  const rcSave = (d) => store.set(K.rc, d);
+  ED.rcUnits = (tab) => {
+    if (tab === 'image') return ED.items.filter((x) => x.tab === 'image' && x.src !== 'inbox' && x.element);
+    if (tab !== 'audio') return [];
+    const so = ED.songOf(), seen = {}, out = [];
+    ED.items.filter((x) => x.tab === 'audio' && !(x.src === 'bank' && so[x.id])).forEach((x) => { const k = x.file || x.uid; if (!seen[k]) { seen[k] = 1; out.push(ED.audioPrimary ? ED.audioPrimary(x) : x); } });
+    return out;
+  };
+  ED.rcHas = (it) => { if (!it) return false; const u = it.tab === 'audio' && ED.audioPrimary ? ED.audioPrimary(it) : it; return rcData().ids.indexOf(u.uid) >= 0; };
+  ED.rcMarkAll = (tab) => {
+    const d = rcData(), us = ED.rcUnits(tab); if (!us.length) return false;
+    if (d.done[tab] && !confirm('這個分頁已經「全部標記待確認」過了。\n再按一次會把已經取消的項目又全部標回來，確定嗎？')) return false;
+    us.forEach((u) => { if (d.ids.indexOf(u.uid) < 0) d.ids.push(u.uid); });
+    d.done[tab] = new Date().toISOString().slice(0, 10); rcSave(d); return true;
+  };
+  ED.rcClear = (it) => { const u = it.tab === 'audio' && ED.audioPrimary ? ED.audioPrimary(it) : it, d = rcData(); d.ids = d.ids.filter((x) => x !== u.uid); rcSave(d); };
+  ED.rcCount = (tab) => ED.rcUnits(tab).filter(ED.rcHas).length;
+  const rcBtnHTML = (tab) => `<div class="rcbar"><button type="button" class="small" data-rcall="${tab}" title="審查用：把這個分頁左欄全部項目標成待確認">全部標記待確認</button><small>審查用，只存這台電腦、不會送出</small></div>`;
+  ED.rcBtnHTML = rcBtnHTML;
+  const cfMarked = (it) => !!pendOf(it) || ED.rcHas(it) || cfOf(it).some((c) => !c.repair && !cfChosen(c));
   // 左欄「⚠ 待確認」的項目：還沒選的問題 → 標記的題目 → 已選的問題
   // tab：只列這個分頁的（題目所在分頁；還沒匯入的項目依附的素材判斷，沒有素材算文字）；不給＝全部
   const cfTab = (c, it) => { if (it) return it.tab; const m = c.media || {}; return m.audio ? 'audio' : m.video ? 'video' : m.image ? 'image' : 'text'; };
@@ -584,7 +613,9 @@
     const qs = ED.confirms.filter((c) => !c.repair).map((c) => { const it = cfTarget(c); return { c, it, chosen: cfChosen(c), tab: cfTab(c, it) }; });
     const marks = ED.items.filter((it) => pendOf(it)).map((it) => ({ it, chosen: '', tab: it.tab }));
     const hid = (e) => e.it && e.it.tab === 'image' && e.it.src === 'bank' && !e.it.element; // 舊格式題不列在圖片分頁（和左欄同條件），待確認數也不算
-    const all = qs.filter((e) => !e.chosen).concat(marks, qs.filter((e) => e.chosen)).filter((e) => !hid(e));
+    const have = new Set(qs.filter((e) => !e.chosen && e.it).map((e) => e.it).concat(marks.map((e) => e.it)));
+    const rcs = (!tab || tab === 'audio' ? ED.rcUnits('audio') : []).filter((it) => ED.rcHas(it) && !have.has(it)).map((it) => ({ it, chosen: '', tab: it.tab, rc: true }));
+    const all = qs.filter((e) => !e.chosen).concat(marks, rcs, qs.filter((e) => e.chosen)).filter((e) => !hid(e));
     return tab ? all.filter((e) => e.tab === tab) : all;
   }
   // 中欄上方的問題卡：問題、補充、媒體、選項大按鈕（點一下選定，再點一次取消）
@@ -632,13 +663,15 @@
   }
   // 右欄最上方：⚠ 標記待確認（輸入一句原因）／已標記＝紅色橫幅＋修改原因、取消標記
   ED.pendHTML = (it, st) => {
-    const why = st.pending || '';
-    return why
+    const why = st.pending || '', rc = ED.rcHas(it) ? '<div class="pdrc"><div><b>⚠ 待確認</b><span>全面重審（只存這台電腦）</span></div><div class="pdbtn"><button type="button" class="small" data-rcoff>取消標記</button></div></div>' : '';
+    return (why
       ? `<div class="pdbar on"><div><b>⚠ 待確認</b><span>${esc(why)}</span></div><div class="pdbtn"><button type="button" class="small" data-pd="edit">修改原因</button><button type="button" class="small" data-pd="off">取消標記</button></div>
         <div class="pdin" hidden><input data-pdin value="${esc(why)}" placeholder="原因"><button type="button" class="small primary" data-pd="ok">確定</button></div></div>`
-      : `<div class="pdbar"><button type="button" data-pd="mark">⚠ 標記待確認</button><div class="pdin" hidden><input data-pdin placeholder="一句原因，例如：答案好像有爭議"><button type="button" class="small primary" data-pd="ok">確定</button><button type="button" class="small" data-pd="cancel">取消</button></div></div>`;
+      : `<div class="pdbar"><button type="button" data-pd="mark">⚠ 標記待確認</button><div class="pdin" hidden><input data-pdin placeholder="一句原因，例如：答案好像有爭議"><button type="button" class="small primary" data-pd="ok">確定</button><button type="button" class="small" data-pd="cancel">取消</button></div></div>`) + rc;
   };
   const bindPend = (root) => {
+    const ro = root && root.querySelector('[data-rcoff]');
+    if (ro) ro.onclick = () => { if (!ED.cur) return; ED.rcClear(ED.cur); const w = ro.closest('.pdrc'); if (w) w.remove(); renderList(); renderTabs(); };
     const bar = root && root.querySelector('.pdbar'); if (!bar) return;
     const inBox = bar.querySelector('.pdin'), inp = bar.querySelector('[data-pdin]');
     const set = (v) => { const it = ED.cur; if (!it) return; ED.state.pending = v; commit(it, ED.state); ED.open(it.uid); };

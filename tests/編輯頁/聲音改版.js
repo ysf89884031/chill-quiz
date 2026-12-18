@@ -1,4 +1,4 @@
-// 聲音編輯頁改版（2026-12-18）：左欄依「歌手或作品」分組、一音檔一行；片段卡兩個膠囊（段落、性質）；
+// 聲音編輯頁改版（2026-12-18）：左欄依「玩法（名稱第三段）」分組、一音檔一行；片段卡兩個膠囊（段落、性質）；
 // 單段只能素材；自動專屬玩法六條；名稱與 nature 進【編輯結果】；影片分頁沒壞。用法：
 //   python3 -m http.server 8765 &   然後   NODE_PATH=$(npm root -g) node tests/編輯頁/聲音改版.js
 // 只動瀏覽器記憶體；截圖存 inbox/產出/2026-12-18_編輯頁狂人_聲音編輯頁改版/。
@@ -29,13 +29,13 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
     const heads = [...document.querySelectorAll('#list .sec-h')].map((h) => h.textContent);
     return { files: files.size, heads: heads.length, cnts: [...document.querySelectorAll('#list .sec-h .cnt')].map((c) => c.textContent), sample: heads.slice(1, 4), classby: !!document.querySelector('#lbar [data-choice=classby]') };
   });
-  ok('左欄有分組標題、數量、沒有舊分類按鈕', L.heads > 10 && L.cnts.every((c) => /個|組|張|題|首/.test(c)) && !L.classby, L);
+  ok('左欄有分組標題（依玩法，組數比依歌手少）、數量、沒有舊分類按鈕', L.heads >= 4 && L.cnts.every((c) => /^\d+|個|組|張|題|首/.test(c)) && !L.classby, L);
   // 展開全部組，檢查列數＝音檔數
-  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('chill-editor-sections') || '{}'); [...new Set(ED.items.filter((x) => x.tab === 'audio').map((x) => ED.audioInfo(ED.items.filter((y) => y.tab === 'audio' && y.file === x.file)).parts[0] || '（未命名）'))].forEach((n) => { s['audio:aud:' + n] = true; }); localStorage.setItem('chill-editor-sections', JSON.stringify(s)); ED.renderList(); });
+  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('chill-editor-sections') || '{}'); [...new Set(ED.items.filter((x) => x.tab === 'audio').map((x) => ED.audioInfo(ED.items.filter((y) => y.tab === 'audio' && y.file === x.file)).parts[2] || '素材'))].forEach((n) => { s['audio:aud:' + n] = true; }); localStorage.setItem('chill-editor-sections', JSON.stringify(s)); ED.renderList(); });
   const rows = await p.evaluate(() => ({ n: document.querySelectorAll('#list .item.aud').length, files: new Set(ED.items.filter((x) => x.tab === 'audio').map((x) => x.file)).size, items: ED.items.filter((x) => x.tab === 'audio').length, multi: [...document.querySelectorAll('#list .item.aud em.segn')].filter((e) => /題/.test(e.textContent)).length }));
   ok('一個音檔一行、歌的題目收在歌底下（列數＝整首歌數＋不屬於歌的音檔數；完整檢查見 聲音整首合併.js）', rows.n > 0 && rows.multi > 0, rows);
   const lab = await p.evaluate(() => document.querySelector('#list .item.aud .lb').textContent);
-  ok('列顯示「歌名／出題類型」', /／/.test(lab), lab);
+  ok('列顯示「歌手或作品／歌名」', /／/.test(lab), lab);
 
   // 2 點一行中欄顯示該音檔
   const f1 = 'inbox/素材/已採用/音樂/龍捲風.mp3'; // 整首歌（2026-12-18 起聲音分頁一首歌一行）
@@ -110,8 +110,9 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
 
   // 6 名稱修改進匯出
   await p.fill('[data-nm="0"]', '火影忍者'); await p.fill('[data-nm="1"]', 'OP1 hero'); await p.fill('[data-nm="2"]', '系列關'); await sleep(400);
+  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('chill-editor-sections') || '{}'); s['audio:aud:系列關'] = true; localStorage.setItem('chill-editor-sections', JSON.stringify(s)); ED.renderList(); }); await sleep(300); // 該行換到新組（系列關）後要展開
   const lbl = await p.evaluate(() => document.querySelector('#list .item.aud.on .lb').textContent);
-  ok('改名稱後左欄列跟著變', lbl === 'OP1 hero／系列關', lbl);
+  ok('改名稱後左欄列跟著變', lbl === '火影忍者／OP1 hero', lbl);
   const t2 = await exp();
   ok('【編輯結果】輸出 name 行', t2.split('\n').some((l) => l.includes('"name":"火影忍者/OP1 hero/系列關"')), t2);
   console.log('  name 行：' + t2.split('\n').find((l) => l.includes('"name"')));

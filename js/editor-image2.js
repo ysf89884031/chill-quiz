@@ -92,7 +92,7 @@
   const lockedRound = (id) => mr() && mr().lockedKeys().find((k) => !mr().workIds(k) && (mr().lockIds(k) || []).includes(id));
   const lockOf = (x) => unitIds(x).map(lockedRound).find(Boolean) || null;
   const cfTarget = (c) => { const t = c.target || c.id; return ED.items.find((x) => x.id === t || x.uid === t || (x.src === 'inbox' && x.file === t)); };
-  const marked = (x, s) => !!(s.pending) || ED.confirms.some((c) => !c.repair && cfTarget(c) === x && !((ED.draft['confirm:' + c.id] || {}).confirm));
+  const marked = (x, s) => !!(s.pending) || ED.rcHas(x) || ED.confirms.some((c) => !c.repair && cfTarget(c) === x && !((ED.draft['confirm:' + c.id] || {}).confirm));
   const repairOf = (x) => ED.confirms.some((c) => c.repair && cfTarget(c) === x);
   const seriesOf = (x) => ED.roundsOf(x).some((h) => h.r.series);
 
@@ -121,7 +121,7 @@
     const cUse = { none: rows.filter((r) => r.mid && r.n === 0).length, used: rows.filter((r) => r.mid && r.n >= 1).length, multi: rows.filter((r) => r.warn).length };
     const bar = $('#lbar'); bar.dataset.tab = 'img2'; bar.dataset.by = ''; bar.dataset.cf = '';
     const btn = (a, k, n, c, on, cls) => `<button type="button" data-${a}="${k}" class="${cls || ''}${on ? ' on' : ''}">${n}<small>${c}</small></button>`;
-    bar.innerHTML = `<div class="i2f" id="i2f">${FILTERS.map(([k, n]) => btn('i2f', k, n, cnt[k], k === filter && (k !== 'all' || (!fAp && !fUse)))).join('')}</div>`
+    bar.innerHTML = ED.rcBtnHTML('image') + `<div class="i2f" id="i2f">${FILTERS.map(([k, n]) => btn('i2f', k, n, cnt[k], k === filter && (k !== 'all' || (!fAp && !fUse)))).join('')}</div>`
       + `<div class="i2f i2f2" id="i2fa"><b>核准</b>${AP_F.map(([k, n]) => btn('i2a', k, n, cAp[k], k === fAp)).join('')}</div>`
       + `<div class="i2f i2f2" id="i2fu"><b>使用</b>${USE_F.map(([k, n]) => btn('i2u', k, n, cUse[k], k === fUse, k === 'multi' ? 'hot' + (cUse.multi ? ' has' : '') : '')).join('')}</div>`;
     // 同名時名稱後面加小字素材編號（沒有素材編號就加「同名 n」）

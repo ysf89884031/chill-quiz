@@ -18,7 +18,7 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   await p.goto(BASE + 'editor.html'); await p.waitForFunction(() => window.ED && ED.items && ED.items.length > 100 && ED.rounds && ED.audioInfo, null, { timeout: 60000 }); await sleep(1500);
   await p.click('#tabs [data-tab=audio]'); await sleep(800);
   const shot = async (n) => { await sleep(600); await p.screenshot({ path: path.join(OUT, n + '.png') }); };
-  const expandAll = () => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('chill-editor-sections') || '{}'); document.querySelectorAll('#list .sec-h').forEach((h) => { const k = h.dataset.sec || h.dataset.key; if (k) s[k] = true; }); [...new Set(ED.items.filter((x) => x.tab === 'audio' && !(x.src === 'bank' && ED.songOf()[x.id])).map((x) => ED.audioInfo(ED.items.filter((y) => y.tab === 'audio' && y.file === x.file)).parts[0] || '（未命名）'))].forEach((n) => { s['audio:aud:' + n] = true; }); localStorage.setItem('chill-editor-sections', JSON.stringify(s)); ED.renderList(); });
+  const expandAll = () => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('chill-editor-sections') || '{}'); document.querySelectorAll('#list .sec-h').forEach((h) => { const k = h.dataset.sec || h.dataset.key; if (k) s[k] = true; }); [...new Set(ED.items.filter((x) => x.tab === 'audio' && !(x.src === 'bank' && ED.songOf()[x.id])).map((x) => ED.audioInfo(ED.items.filter((y) => y.tab === 'audio' && y.file === x.file)).parts[2] || '素材'))].forEach((n) => { s['audio:aud:' + n] = true; }); localStorage.setItem('chill-editor-sections', JSON.stringify(s)); ED.renderList(); });
   await expandAll(); await sleep(500);
 
   const songKeys = Object.keys(SONGS), qSet = new Set(songKeys.flatMap((k) => SONGS[k].questions));
@@ -29,13 +29,31 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
     const tabN = +(document.querySelector('#tabs [data-tab=audio] em').textContent.match(/^\d+/) || [])[0];
     const songItems = au.filter((x) => x.src === 'inbox' && x.done);
     const nonSongFiles = new Set(au.filter((x) => x.src === 'bank' && !ED.songOf()[x.id]).map((x) => x.file)).size;
-    return { before, rows: rows.length, tabN, songItems: songItems.length, nonSongFiles, bankInRows: rows.filter((r) => { const i = ED.items.find((x) => x.uid === r.dataset.uid); return i && i.src === 'bank' && ED.songOf()[i.id]; }).length, items: au.length };
+    const bankFiles = new Set(au.filter((x) => x.src === 'bank' && !ED.songOf()[x.id]).map((x) => x.file)), inboxFiles = new Set(au.filter((x) => x.src === 'inbox' && !x.done && !bankFiles.has(x.file)).map((x) => x.file || x.uid)).size; // 新上傳（inbox，不是整首歌、也沒被題庫用到）的音檔一檔一行
+    return { before, rows: rows.length, tabN, songItems: songItems.length, nonSongFiles: bankFiles.size, inboxFiles, bankInRows: rows.filter((r) => { const i = ED.items.find((x) => x.uid === r.dataset.uid); return i && i.src === 'bank' && ED.songOf()[i.id]; }).length, items: au.length };
   }, songKeys);
   console.log('  左欄行數 合併前（一個剪輯檔一行）=' + D.before + '，合併後=' + D.rows + '；聲音分頁標籤數字=' + D.tabN);
   ok('songs.json 每首歌都有整首歌項目', D.songItems === songKeys.length && songKeys.length === 76, D);
-  ok('左欄行數＝整首歌數＋不在 songs.json 的音檔數', D.rows === D.songItems + D.nonSongFiles, D);
+  ok('左欄行數＝整首歌數＋不在 songs.json 的題庫音檔數＋inbox 新上傳音檔數', D.rows === D.songItems + D.nonSongFiles + D.inboxFiles, D);
   ok('分頁標籤聲音數字＝左欄行數', D.tabN === D.rows, D);
   ok('屬於歌的題目不再單獨列在左欄', D.bankInRows === 0, D);
+  // 左欄第一層＝玩法（名稱第三段）
+  const G = await p.evaluate(() => {
+    const heads = [...document.querySelectorAll('#list .sec-h')].filter((h) => (h.dataset.sec || '').startsWith('audio:aud:'));
+    return { names: heads.map((h) => h.querySelector('.nm').textContent), cnts: heads.map((h) => +h.querySelector('.cnt').textContent.match(/\d+/)[0]), tip: (document.querySelector('#lbar .tip') || {}).textContent || '' };
+  });
+  const ORD = ['空耳', '猜主題曲', '歌詞填空', '猜歌手', '猜歌名', '素材'], ix = (n) => (ORD.indexOf(n) < 0 ? 99 : ORD.indexOf(n));
+  ok('分組名稱都是玩法、順序為 空耳→猜主題曲→歌詞填空→猜歌手→猜歌名→素材→其他', G.names.length >= 2 && G.names.every((n, i) => i === 0 || ix(G.names[i - 1]) <= ix(n)) && G.names.some((n) => ORD.includes(n)), G.names);
+  ok('各組行數加總＝左欄行數', G.cnts.reduce((a, b) => a + b, 0) === D.rows, [G.cnts, D.rows]);
+  ok('左上說明字「依玩法（名稱第三段）分組，一首歌一行」', /依玩法（名稱第三段）分組，一首歌一行/.test(G.tip), G.tip);
+  const chg = await p.evaluate(() => { const r = document.querySelector('#list .item.aud'); const it = ED.items.find((x) => x.uid === r.dataset.uid); return { uid: it.uid, cur: ED.audioInfo([it]).parts[2] || '素材' }; });
+  await p.evaluate((u) => ED.open(u), chg.uid); await sleep(700);
+  const to = chg.cur === '素材' ? '歌詞填空' : '素材';
+  await p.fill('[data-nm="2"]', to); await sleep(600);
+  await expandAll(); await sleep(400);
+  const G2 = await p.evaluate((u) => { const r = document.querySelector(`#list .item.aud[data-uid="${u}"]`); let h = r; while (h && !(h.classList && h.classList.contains('sec-h'))) h = h.previousElementSibling; return h ? h.querySelector('.nm').textContent : null; }, chg.uid);
+  ok('改名稱第三段後該行立即換到新組', G2 === to, [chg.cur, to, G2]);
+  await p.evaluate(() => { ED.draft = {}; ED.saveDraft(true); }); await p.evaluate(() => ED.renderList());
   ok('行數比合併前少', D.rows < D.before, D);
 
   // 龍捲風只有一行
