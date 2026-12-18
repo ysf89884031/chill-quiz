@@ -271,7 +271,7 @@
   }
   function legend() {
     const L = [], hasHide = (st.regions || []).some((r) => HIDE.includes(r.kind));
-    if (!fxMode()) return zoomOn() ? '<span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span><span class="dash" style="--c:var(--muted)">淡色外框＝活動時開場、縮小 1、縮小 2 實際看到的範圍</span>' : '';
+    if (!fxMode()) return zoomOn() ? '<span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span><span class="dash" style="--c:var(--muted)">淡色外框＝活動時縮小 1、縮小 2 實際看到的範圍（開場＝黃框換成原圖比例，不另畫）</span>' : '';
     if (tab === 'cover') {
       L.push('<span style="--c:var(--c-hide)">一直蓋住：字幕、作品名、浮水印、台標、商標</span>');
       if ((st.people || []).length || boxes.some((b) => b.kind === '人物')) L.push('<span style="--c:var(--c-person)">人物框：猜人物的預設範圍</span>');
