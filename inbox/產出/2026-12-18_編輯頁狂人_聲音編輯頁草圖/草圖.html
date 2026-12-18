@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>聲音編輯頁草圖</title>
+<style>
+body{margin:0;font:15px/1.5 "Noto Sans TC",sans-serif;background:#eef2f7;color:#223}
+.top{background:#fff;padding:10px 16px;border-bottom:1px solid #d5dde8;display:flex;gap:8px;align-items:center}
+.tab{padding:4px 14px;border-radius:16px;border:1px solid #ccd;background:#fff}.tab.on{background:#7aa7e0;color:#fff;border-color:#7aa7e0}
+.wrap{display:grid;grid-template-columns:300px 1fr 340px;height:calc(100vh - 52px)}
+.col{overflow:auto;padding:12px;border-right:1px solid #d5dde8}.col:last-child{border:0;background:#f7f9fc}
+.g{font-weight:700;margin:8px 0 4px;display:flex;justify-content:space-between}.g small{background:#dfe8f5;border-radius:10px;padding:0 8px}
+.sub{color:#678;font-size:13px;margin:6px 0 2px 10px}
+.row{padding:6px 10px 6px 22px;border-radius:6px;display:flex;justify-content:space-between;font-size:14px}.row.on{background:#dbe7f7}
+.row em{font-style:normal;font-size:12px;color:#578;border:1px solid #bcd;border-radius:8px;padding:0 6px}
+h2{margin:0 0 6px;font-size:20px}.hint{color:#678;font-size:13px}
+.box{background:#fff;border:1px solid #cfd8e4;border-radius:8px;padding:12px;margin:10px 0}
+.box h3{margin:0 0 8px;font-size:15px;color:#356}
+.wave{height:90px;border-radius:6px;background:repeating-linear-gradient(90deg,#9db8d8 0 2px,transparent 2px 5px);position:relative}
+.seg{position:absolute;top:0;bottom:0;border:2px solid;border-radius:4px;font-size:12px;padding:2px 4px;font-weight:700}
+.q{background:#f6d77a55;border-color:#d9a400}.a{background:#8fd19e55;border-color:#2e9b4b}.m{background:#c9c9c955;border-color:#888}
+.btns span{display:inline-block;border:1px solid #bcd;border-radius:6px;padding:2px 10px;margin:6px 4px 0 0;background:#fff;font-size:13px}
+.card{border:2px solid;border-radius:8px;padding:10px;margin:8px 0;background:#fff}
+.card{display:flex;align-items:center;justify-content:space-between}.card b{margin-right:8px}.caps{display:flex;gap:8px;align-items:center}.cap{border-radius:18px;padding:4px 16px;font-weight:700;color:#fff;cursor:pointer;font-size:14px}.cap small{opacity:.8;font-weight:400;margin-left:4px}.pill{display:inline-block;border-radius:12px;padding:1px 10px;margin:2px;border:1px solid #bcd;font-size:13px}
+.pill.sel{background:#356;color:#fff;border-color:#356}
+.lab{color:#678;font-size:12px;margin-right:4px}
+.note{background:#fff8e1;border:1px dashed #d9a400;border-radius:6px;padding:6px 10px;font-size:13px;margin-top:10px}
+</style>
+<div class="top"><b>題庫編輯</b>　<span class="tab">文字</span><span class="tab">圖片</span><span class="tab on">聲音</span><span class="tab">影片</span><span class="hint">　（草圖，只示意版面，不是正式畫面）</span></div>
+<div class="wrap">
+<div class="col">
+ <div class="hint">① 左欄：依「歌手、作品」分組收合，一個音檔一行</div>
+ <div class="g">▾ 火影忍者 <small>3</small></div>
+ <div class="row on">OP1 hero／系列關 <em>3 段</em></div>
+ <div class="row">OP3 青鳥／猜主題曲 <em>2 段</em></div>
+ <div class="row">ED 風之聲／猜歌名 <em>1 段</em></div>
+ <div class="g">▾ 周杰倫 <small>2</small></div>
+ <div class="row">龍捲風／猜歌手 <em>2 段</em></div>
+ <div class="row">黑色毛衣／歌詞填空 <em>1 段</em></div>
+ <div class="g">▸ 五月天 <small>4</small></div>
+ <div class="g">▸ 名偵探柯南 <small>2</small></div>
+</div>
+<div class="col">
+ <h2>火影忍者／OP1 hero／系列關</h2>
+ <div class="hint">名稱＝歌手或作品／歌名（OP 順序）／出題類型（主要一種）</div>
+ <div class="box"><h3>② 完整音軌與剪輯</h3>
+  <div class="wave"><div class="seg q" style="left:4%;width:14%">1 前奏・題目</div><div class="seg a" style="left:38%;width:20%">2 副歌・答案</div><div class="seg m" style="left:66%;width:12%">3 中間・素材</div></div>
+  <div class="btns"><span>▶ 播放</span><span>＋ 從播放位置新增一段</span><span>還原</span><span class="hint">0:31.0 / 1:30.0　點波形設起點，片段可拖曳</span></div>
+ </div>
+ <div class="box"><h3>③ 剪輯片段卡片</h3>
+  <div class="card" style="border-color:#d9a400"><div><b>第 1 段</b>0:03.0 – 0:13.0　<span class="pill">▶ 試聽</span><span class="pill">刪除</span></div><div class="caps"><span class="cap" style="background:#5b7fb0">前奏<small>↻</small></span><span class="cap" style="background:#d9a400">題目<small>↻</small></span></div></div><div class="card" style="border-color:#2e9b4b"><div><b>第 2 段</b>0:34.0 – 0:52.0　<span class="pill">▶ 試聽</span><span class="pill">刪除</span></div><div class="caps"><span class="cap" style="background:#7a5bb0">副歌<small>↻</small></span><span class="cap" style="background:#2e9b4b">答案<small>↻</small></span></div></div><div class="card" style="border-color:#888"><div><b>第 3 段</b>1:00.0 – 1:10.0　<span class="pill">▶ 試聽</span><span class="pill">刪除</span></div><div class="caps"><span class="cap" style="background:#3d8f95">中間<small>↻</small></span><span class="cap" style="background:#888">素材<small>↻</small></span></div></div><div class="note">卡片右側兩個膠囊：左＝段落、右＝性質，按一下依序切換（前奏→副歌→中間→前奏；題目→答案→素材→題目）。新增片段時，依名稱的出題類型自動帶「段落＋性質」（例：猜歌名→第一段前奏・題目、第二段副歌・答案），可以自己改。素材＝備用片段，不出題也不當答案。</div>
+ </div>
+</div>
+<div class="col">
+ <div class="hint">右欄：名稱三格與其他設定（和圖片分頁同一套）</div>
+ <div class="box"><h3>名稱</h3>歌手或作品：火影忍者<br>歌名：OP1 hero<br>出題類型：系列關</div>
+ <div class="box"><h3>標籤、提醒</h3><span class="hint">沿用現在的欄位</span></div>
+</div>
+</div></html>
