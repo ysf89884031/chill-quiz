@@ -84,7 +84,7 @@
     if (!g || !box) return { tx: 0, ty: 0, s: 1 };
     const [bx, by, bw, bh] = box;
     const px = (bx / 100) * g.w, py = (by / 100) * g.h, pw = Math.max(1, (bw / 100) * g.w), ph = Math.max(1, (bh / 100) * g.h);
-    const s = Math.max(1, Math.min(6, Math.min(g.FW / pw, g.FH / ph) * (opt.extra || 1)));
+    const s = opt.s != null ? opt.s : Math.max(1, Math.min(6, Math.min(g.FW / pw, g.FH / ph) * (opt.extra || 1)));
     const cx = opt.cx != null ? opt.cx : px + pw / 2, cy = opt.cy != null ? opt.cy : py + ph / 2;
     const axis = (F, o, len, c) => {
       const span = s * len; const t = F / 2 - o - s * c;
@@ -92,6 +92,9 @@
     };
     return { tx: axis(g.FW, g.ox, g.w, cx), ty: axis(g.FH, g.oy, g.h, cy), s };
   };
+  // 放大拉遠：以起點框中心為中心、倍率 s（1～6）看原圖；水平垂直都置中，碰到圖片邊緣才往內推（不出圖）
+  // 第 n 步（共 reveal 段）：s ＝ s0 ＋ (1 − s0) × n / reveal，s0 ＝ Q.figView(fig, box).s
+  Q.figZoomAt = (fig, box, s) => Q.figView(fig, box, { s: Math.max(1, Math.min(6, s)) });
   Q.figLerp = (a, b, t) => ({ tx: a.tx + (b.tx - a.tx) * t, ty: a.ty + (b.ty - a.ty) * t, s: a.s + (b.s - a.s) * t });
   const tf = (v) => `translate(${v.tx}px, ${v.ty}px) scale(${v.s})`;
   Q.figSet = (fig, v, animate) => {

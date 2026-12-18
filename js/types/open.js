@@ -8,7 +8,7 @@
      "effects": ["mosaic", "rotate", …] 每次出題從清單隨機挑一個（build 時決定，同一個題組固定）
      "focusBox": [左, 上, 寬, 高] 主題範圍（百分比）；舊寫法 "focus": [x, y] 放大中心
      "regions"：字幕、作品名等區域，出題時蓋住、公布時露出（見 js/figure.js）
-     "hints": 揭曉前的提示段數（zoom／mosaic，預設 2）
+     "hints": 揭曉前的提示段數（mosaic 預設 2；zoom 預設 1）
    answer = {"video", "start", "end", "text"}：影片和題目相同 → H 公布時接著播後段；不同（或題目沒有影片）→ 公布後放大播放這支影片
    "reveal": {"video", "start", "end", "text"}：揭曉影片（看片猜作品／聽片頭曲猜作品的答案頁片頭），E／G／H／D 都可用，優先於 answer 的影片
    H：question.video 加 "muted": true＝靜音片段（重播也靜音、背景音樂不讓位、右上角標「🔇 靜音片段」）；
@@ -16,7 +16,7 @@
 (function () {
   const Q = window.QUIZ;
   const esc = Q.esc;
-  const hintsOf = (q) => (q.hints != null ? Math.max(0, Math.min(4, +q.hints)) : 2);
+  const hintsOf = (q, eff) => (q.hints != null ? Math.max(0, Math.min(4, +q.hints)) : eff === 'zoom' ? 1 : 2); // 放大拉遠預設 1 段（2 個畫面再揭曉），其他效果預設 2
   const effectOf = (q, ctx) => (ctx && ctx.opts && ctx.opts.effect) || q.effect || 'swap';
   const STEPPED = ['mosaic', 'rotate', 'mosaic-rotate', 'tiles'];
   // 答案文字只在空白處換行（每個詞不拆開）
@@ -45,7 +45,8 @@
     const fig = el.querySelector('.fig'); if (!fig || !fig._g) return;
     const eff = el._eff || effectOf(q), p = Q.types.open.plan(q, el._ctx), revealed = n >= p.reveal, box = camBoxOf(q, eff);
     const full = { tx: 0, ty: 0, s: 1 };
-    if (eff === 'zoom' && box) Q.figSet(fig, revealed ? full : Q.figLerp(Q.figView(fig, box), full, n / p.reveal), animate);
+    // 放大拉遠：第 n 步倍率 s0＋(1−s0)×n/reveal，中心固定在起點框中心，碰邊才內推
+    if (eff === 'zoom' && box) Q.figSet(fig, revealed ? full : (() => { const s0 = Q.figView(fig, box).s; return Q.figZoomAt(fig, box, s0 + (1 - s0) * n / p.reveal); })(), animate);
     else if (eff === 'pan' && box) { if (revealed) Q.figSet(fig, full, animate); else Q.figPan(fig, box); }
     else Q.figSet(fig, full, false);
     if (eff.includes('mosaic')) Q.figMosaic(fig, revealed ? null : n);
@@ -378,7 +379,7 @@
       if (t === 'G' || t === 'H' || t === 'J') return { ready: 1, reveal: 2 };
       if (t === 'K') return { ready: 0, reveal: Math.max(1, mixPairs(q).length) };
       const e = effectOf(q, ctx);
-      if (t === 'E' && (STEPPED.includes(e) || (e === 'zoom' && camBoxOf(q, e)))) return { ready: 0, reveal: hintsOf(q) + 1 };
+      if (t === 'E' && (STEPPED.includes(e) || (e === 'zoom' && camBoxOf(q, e)))) return { ready: 0, reveal: hintsOf(q, e) + 1 };
       return { ready: 0, reveal: 1 };
     },
     // 有 effects 清單時，出題時隨機挑一個效果
