@@ -223,13 +223,16 @@
   }
 
   /* ---------- G：聽音 ---------- */
-  function playAudio(el, q) {
-    const b = Q.blk(q.question);
+  // ans＝true：播答案片段（題目／答案成對的聲音題，公布與公布後按 L；2026-12-18 偏執素材控轉老大指示）
+  function playAudio(el, q, ans) {
+    const b = ans ? Q.blk(q.answer) : Q.blk(q.question);
     if (!b.audio) return;
-    if (!el._audio) el._audio = Q.audioFor(b.audio);
+    const key = ans ? '_ansAudio' : '_audio';
+    if (ans) { Q.stopMedia(el); if (el._audio) { Q.segOff(el._audio); try { el._audio.pause(); } catch (e) {} } }
+    if (!el[key]) el[key] = Q.audioFor(b.audio);
     el.classList.add('playing'); el.classList.remove('ended');
-    const st = el.querySelector('.g-status'); if (st) st.textContent = '播放中…';
-    Q.playSeg(el._audio, b.start, b.end, () => {
+    const st = el.querySelector('.g-status'); if (st) st.textContent = ans ? '♪ 答案片段播放中…' : '播放中…';
+    Q.playSeg(el[key], b.start, b.end, () => {
       el.classList.remove('playing'); el.classList.add('ended');
       const s = el.querySelector('.g-status'); if (s) s.textContent = '播放結束｜按 L 重播';
     });
@@ -570,8 +573,7 @@
       if (t === 'G') {
         if (!first && n === 1 && prev === 0) playAudio(el, q);
         if (revealed && !first && prev < p.reveal) {
-          const a = Q.blk(q.answer);
-          if (a.audio) { Q.stopMedia(el); el._audio = null; const au = Q.audioFor(a.audio); Q.playSeg(au, a.start, a.end); }
+          if (Q.blk(q.answer).audio) playAudio(el, q, true);
           return 'reveal';
         }
         return revealed && first ? null : null;
@@ -621,11 +623,11 @@
       if (t === 'E' && effectOf(q, ctx) === 'pan') return '畫面在主題範圍內移動中，下一步拉遠並公布答案';
       return '題目已顯示，下一步公布答案';
     },
-    leave(el) { if (el._jt) { el._jt(); el._jt = null; } const f = el.querySelector('.fig'); if (f) Q.figStop(f); Q.stopMedia(el); if (el._audio) { try { el._audio.pause(); } catch (e) {} } },
+    leave(el) { if (el._jt) { el._jt(); el._jt = null; } const f = el.querySelector('.fig'); if (f) Q.figStop(f); Q.stopMedia(el); [el._audio, el._ansAudio].forEach((a) => { if (a) { try { a.pause(); } catch (e) {} } }); },
     replay(el, q) {
       if (el.classList.contains('revealed') && Q.rvPlay(el, q, 0)) return;
       const t = this.template(q);
-      if (t === 'G') playAudio(el, q);
+      if (t === 'G') playAudio(el, q, el.classList.contains('revealed') && !!Q.blk(q.answer).audio);
       if (t === 'D' && el._audio && el.classList.contains('revealed')) { const ad = Q.blk(q.answer); Q.playSeg(el._audio, ad.start, ad.end); }
       if (t === 'J') playJ(el, q, el.classList.contains('revealed'));
       if (t === 'H') { const seg = el.classList.contains('revealed') && answerSeg(q) ? answerSeg(q) : Q.blk(q.question); playVideo(el, seg); }

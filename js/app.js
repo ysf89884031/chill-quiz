@@ -1338,6 +1338,7 @@
   function chorusOf(q) {
     if (!q || !q.group || !['猜歌名', '猜歌手'].includes(q.play)) return null;
     if (!Q.blk(q.question).audio || songPart(q) === '副歌') return null;
+    if (Q.blk(q.answer).audio) return null;   // 題目自己有答案片段（題目／答案成對）：公布與按 L 都播自己的答案片段，不找別題的副歌（2026-12-18 偏執素材控轉老大指示）
     if (q.group in chorusMemo) return chorusMemo[q.group];
     const all = [];
     for (const k in Q.bank) Q.bank[k].forEach((x) => { if (x.group === q.group) all.push(x); });
