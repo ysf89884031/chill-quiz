@@ -1,0 +1,66 @@
+@echo off
+chcp 65001 >nul
+rem CHILL 批量下載 MP3（偏執素材控，2026-12-18）
+rem 用法：放在任何資料夾，按兩下執行。檔案會存到 桌面\CHILL素材\
+rem 每首用 YouTube 搜尋第 1 筆，抓錯的請手動換網址重抓。已抓過的會自動跳過。
+rem 沒列：D-24 與 B-05 同一首（紅蓮華只抓一次）；D-05 德雷斯羅薩主題曲待老大決定；D-01、D-14、D-26 已有。
+set OUT=%USERPROFILE%\Desktop\CHILL素材
+set OPT=-x --audio-format mp3 --audio-quality 0 --no-playlist --match-filter "duration < 600" --download-archive "%OUT%\已下載紀錄.txt" -P "%OUT%"
+
+yt-dlp %OPT% -o "B-01_還是會.%%(ext)s" "ytsearch1:韋禮安 還是會 official"
+yt-dlp %OPT% -o "B-02_花香.%%(ext)s" "ytsearch1:許紹洋 花香 薰衣草 主題曲"
+yt-dlp %OPT% -o "B-03_沒有如果.%%(ext)s" "ytsearch1:梁靜茹 沒有如果 official"
+yt-dlp %OPT% -o "B-04_哆啦A夢之歌.%%(ext)s" "ytsearch1:哆啦A夢之歌 中文版 主題曲"
+yt-dlp %OPT% -o "B-05_紅蓮華.%%(ext)s" "ytsearch1:LiSA 紅蓮華 official"
+yt-dlp %OPT% -o "B-06_Beauty_and_the_Beast.%%(ext)s" "ytsearch1:Beauty and the Beast Disney official"
+yt-dlp %OPT% -o "B-07_Moonlight伝説.%%(ext)s" "ytsearch1:美少女戰士 Moonlight 伝説 主題曲"
+yt-dlp %OPT% -o "B-08_Youve_Got_a_Friend_in_Me.%%(ext)s" "ytsearch1:Randy Newman You've Got a Friend in Me official"
+yt-dlp %OPT% -o "B-09_Circle_of_Life.%%(ext)s" "ytsearch1:The Lion King Circle of Life official"
+yt-dlp %OPT% -o "B-10_小幸運.%%(ext)s" "ytsearch1:田馥甄 小幸運 official"
+yt-dlp %OPT% -o "B-14_Under_the_Sea.%%(ext)s" "ytsearch1:The Little Mermaid Under the Sea official"
+yt-dlp %OPT% -o "B-15_龍貓.%%(ext)s" "ytsearch1:となりのトトロ 主題歌 井上あずみ"
+yt-dlp %OPT% -o "C-01_吻別.%%(ext)s" "ytsearch1:張學友 吻別 official"
+yt-dlp %OPT% -o "C-02_朋友.%%(ext)s" "ytsearch1:周華健 朋友 official"
+yt-dlp %OPT% -o "C-03_聽海.%%(ext)s" "ytsearch1:張惠妹 聽海 official"
+yt-dlp %OPT% -o "C-04_心太軟.%%(ext)s" "ytsearch1:任賢齊 心太軟 official"
+yt-dlp %OPT% -o "C-05_忘情水.%%(ext)s" "ytsearch1:劉德華 忘情水 official"
+yt-dlp %OPT% -o "C-06_愛如潮水.%%(ext)s" "ytsearch1:張信哲 愛如潮水 official"
+yt-dlp %OPT% -o "C-07_一場遊戲一場夢.%%(ext)s" "ytsearch1:王傑 一場遊戲一場夢"
+yt-dlp %OPT% -o "C-08_大約在冬季.%%(ext)s" "ytsearch1:齊秦 大約在冬季"
+yt-dlp %OPT% -o "C-09_愛拚才會贏.%%(ext)s" "ytsearch1:葉啟田 愛拚才會贏"
+yt-dlp %OPT% -o "C-10_小情歌.%%(ext)s" "ytsearch1:蘇打綠 小情歌 official"
+yt-dlp %OPT% -o "C-11_曖昧.%%(ext)s" "ytsearch1:楊丞琳 曖昧 official"
+yt-dlp %OPT% -o "C-12_王妃.%%(ext)s" "ytsearch1:蕭敬騰 王妃 official"
+yt-dlp %OPT% -o "C-13_泡沫.%%(ext)s" "ytsearch1:鄧紫棋 泡沫 official"
+yt-dlp %OPT% -o "C-14_給我一個理由忘記.%%(ext)s" "ytsearch1:A-Lin 給我一個理由忘記 official"
+yt-dlp %OPT% -o "C-15_I_Want_It_That_Way.%%(ext)s" "ytsearch1:Backstreet Boys I Want It That Way official"
+yt-dlp %OPT% -o "C-16_I_Gotta_Feeling.%%(ext)s" "ytsearch1:Black Eyed Peas I Gotta Feeling official"
+yt-dlp %OPT% -o "C-17_Happy.%%(ext)s" "ytsearch1:Pharrell Williams Happy official"
+yt-dlp %OPT% -o "C-18_Dynamite.%%(ext)s" "ytsearch1:BTS Dynamite official"
+yt-dlp %OPT% -o "C-19_Flowers.%%(ext)s" "ytsearch1:Miley Cyrus Flowers official"
+yt-dlp %OPT% -o "C-20_死了都要愛.%%(ext)s" "ytsearch1:信樂團 死了都要愛 official"
+yt-dlp %OPT% -o "C-21_愛人錯過.%%(ext)s" "ytsearch1:告五人 愛人錯過 official"
+yt-dlp %OPT% -o "C-22_突然好想你.%%(ext)s" "ytsearch1:五月天 突然好想你 official"
+yt-dlp %OPT% -o "C-23_倔強.%%(ext)s" "ytsearch1:五月天 倔強 official"
+yt-dlp %OPT% -o "C-24_遇見.%%(ext)s" "ytsearch1:孫燕姿 遇見 official"
+yt-dlp %OPT% -o "C-25_勇氣.%%(ext)s" "ytsearch1:梁靜茹 勇氣 official"
+yt-dlp %OPT% -o "D-04_One_day.%%(ext)s" "ytsearch1:The ROOTLESS One day ONE PIECE"
+yt-dlp %OPT% -o "D-06_遙か彼方.%%(ext)s" "ytsearch1:ASIAN KUNG-FU GENERATION 遥か彼方 NARUTO"
+yt-dlp %OPT% -o "D-08_Sign.%%(ext)s" "ytsearch1:FLOW Sign NARUTO"
+yt-dlp %OPT% -o "D-12_D-tecnoLife.%%(ext)s" "ytsearch1:UVERworld D-tecnoLife BLEACH"
+yt-dlp %OPT% -o "D-13_ALONES.%%(ext)s" "ytsearch1:Aqua Timez ALONES BLEACH"
+yt-dlp %OPT% -o "D-15_ゴールデンタイムラバー.%%(ext)s" "ytsearch1:スキマスイッチ ゴールデンタイムラバー"
+yt-dlp %OPT% -o "D-16_レイン.%%(ext)s" "ytsearch1:シド レイン 鋼の錬金術師"
+yt-dlp %OPT% -o "D-17_Hedwigs_Theme.%%(ext)s" "ytsearch1:John Williams Hedwig's Theme"
+yt-dlp %OPT% -o "D-19_Double_Trouble.%%(ext)s" "ytsearch1:John Williams Double Trouble Harry Potter"
+yt-dlp %OPT% -o "D-20_Harry_in_Winter.%%(ext)s" "ytsearch1:Patrick Doyle Harry in Winter"
+yt-dlp %OPT% -o "D-21_Lilys_Theme.%%(ext)s" "ytsearch1:Alexandre Desplat Lily's Theme"
+yt-dlp %OPT% -o "D-22_青のすみか.%%(ext)s" "ytsearch1:キタニタツヤ 青のすみか"
+yt-dlp %OPT% -o "D-23_SPECIALZ.%%(ext)s" "ytsearch1:King Gnu SPECIALZ"
+yt-dlp %OPT% -o "D-25_炎.%%(ext)s" "ytsearch1:LiSA 炎 homura"
+yt-dlp %OPT% -o "D-27_Fatal.%%(ext)s" "ytsearch1:GEMN Fatal"
+yt-dlp %OPT% -o "D-28_讓子彈飛配樂.%%(ext)s" "ytsearch1:讓子彈飛 配樂 久石讓"
+
+echo.
+echo 全部跑完了。請檢查 %OUT% 裡的檔案，再上傳到 inbox/素材/待處理/。
+pause
