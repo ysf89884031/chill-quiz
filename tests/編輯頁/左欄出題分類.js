@@ -6,6 +6,7 @@ const fs = require('fs'), path = require('path');
 const BASE = process.env.BASE || `http://localhost:${process.env.PORT || 8941}/`;
 const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-18_編輯頁狂人_左欄出題分類');
 fs.mkdirSync(OUT, { recursive: true });
+const OUT2 = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-18_編輯頁狂人_小修正'); fs.mkdirSync(OUT2, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x))); if (!c) bad++; };
 (async () => {
@@ -14,7 +15,7 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   p.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   p.on('pageerror', (e) => errs.push('PAGEERR ' + e.message));
   const load = async (q) => { await p.goto(BASE + 'editor.html' + (q || '')); await p.waitForFunction(() => window.ED && ED.items && ED.items.length > 100 && ED.rounds && ED.audioInfo && ED.imgList && ED.mr, null, { timeout: 60000 }); await sleep(1500); };
-  const shot = async (n) => { await sleep(600); await p.screenshot({ path: path.join(OUT, n + '.png') }); };
+  const shot = async (n) => { await sleep(600); await p.screenshot({ path: path.join(/^小修正/.test(n) ? OUT2 : OUT, n + '.png') }); };
   const secs = (v) => p.evaluate((v) => { localStorage.setItem('chill-editor-sections', JSON.stringify(v)); ED.renderList(); }, v);
   await load();
 
@@ -117,18 +118,95 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   ok('下拉有「自動」＋ 9 種類型', !!sel0 && sel0.opts.length === 10 && /^自動/.test(sel0.opts[0]) && sel0.val === '', sel0);
   await shot('6_聲音右欄出題類型下拉');
   await p.selectOption('select#audtype', '猜歌名'); await sleep(500);
-  const nm3 = await p.evaluate((u) => ({ name: ED.stateOf(ED.items.find((x) => x.uid === u)).name, inp: document.querySelector('select#audtype').value }), nu);
-  ok('選猜歌名後名稱第三段＝猜歌名', /猜歌名$/.test(nm3.name || '') && nm3.inp === '猜歌名', nm3);
+  const nm3 = await p.evaluate((u) => ({ name: ED.stateOf(ED.items.find((x) => x.uid === u)).name, nt: ED.stateOf(ED.items.find((x) => x.uid === u)).nameType, inp: document.querySelector('select#audtype').value }), nu);
+  ok('選猜歌名後類型＝猜歌名（name 第三段或 nameType）', (/猜歌名$/.test(nm3.name || '') || nm3.nt === '猜歌名') && nm3.inp === '猜歌名', nm3);
+  // 小修正（2026-12-18）：未填歌手選類型，name 不能以斜線開頭；左欄不出現「（未命名）／」；老大選的類型不被自動蓋掉
+  ok('name 沒有開頭斜線／空白', !/^[\/\s]/.test(nm3.name || ''), nm3);
+  await shot('小修正_未填歌手選類型_右欄');
+  const lf = await p.evaluate((u) => { ED.renderList(); const r = document.querySelector(`#list [data-uid="${u}"] .lb`); return r ? r.textContent : null; }, nu);
+  ok('左欄沒有「（未命名）」', lf != null && !/未命名/.test(lf) && !/^／/.test(lf), lf);
+  const hasSinger = await p.evaluate((u) => ED.audioInfo(ED.items.filter((x) => x.file === ED.items.find((y) => y.uid === u).file)).parts[0], nu);
+  console.log('  自動歌手或作品=', JSON.stringify(hasSinger), '左欄=', lf);
+  await p.evaluate(() => { const l = document.querySelector('#list'); const r = document.querySelector('#list .item.aud.on'); if (r) r.scrollIntoView({ block: 'center' }); }); await sleep(300);
+  await shot('小修正_未填歌手選類型_左欄');
+  await p.selectOption('select#audtype', '猜歌手'); await sleep(300);
+  ok('再選猜歌手＝以選的為準', await p.evaluate(() => document.querySelector('select#audtype').value === '猜歌手' && /猜歌手/.test(ED.audioInfo(ED.items.filter((x) => x.file === ED.cur.file)).parts[2])), 0);
+  await p.selectOption('select#audtype', '猜歌名'); await sleep(300);
   await p.evaluate(() => document.querySelector('#m-add').click()); await sleep(400);
   const still = await p.evaluate(() => ({ v: document.querySelector('select#audtype').value, dis: document.querySelector('select#audtype').disabled, n: ED.state.segments.length }));
   ok('再新增一段後類型仍是猜歌名、下拉沒鎖', still.v === '猜歌名' && !still.dis && still.n >= 2, still);
   await p.evaluate(() => { const s = [...document.querySelectorAll('[data-del]')]; s.slice(1).forEach((b) => b.click()); }); await sleep(300);
   const ex3 = await p.evaluate(async () => { let t = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (x) => { t = x; } }, configurable: true }); document.querySelector('#copy').click(); await new Promise((r) => setTimeout(r, 400)); return t || document.querySelector('#out').value; });
-  ok('匯出含名稱第三段猜歌名', /"name":"[^"]*猜歌名"/.test(ex3), ex3.slice(0, 400));
+  ok('匯出含出題類型猜歌名（name 第三段或 nameType）', /"name":"[^"]*猜歌名"/.test(ex3) || /"nameType":"猜歌名"/.test(ex3), ex3.slice(0, 400));
   await p.evaluate(() => { const c = document.querySelector('#close'); if (c && !document.querySelector('#modal').hidden) c.click(); });
   await p.selectOption('select#audtype', ''); await sleep(300);
   ok('選回自動後下拉顯示「自動」', await p.evaluate(() => document.querySelector('select#audtype').value === ''), 0);
-  ok('選回自動＝第三格留空', await p.evaluate((u) => { const n = ED.stateOf(ED.items.find((x) => x.uid === u)).name || ''; return n.split('/').length < 3 || !n.split('/')[2]; }, nu), 0);
+  ok('選回自動＝第三格留空', await p.evaluate((u) => { const st = ED.stateOf(ED.items.find((x) => x.uid === u)), n = st.name || ''; return (n.split('/').length < 3 || !n.split('/')[2]) && !st.nameType; }, nu), 0);
+  await p.evaluate((u) => { delete ED.draft[u]; }, nu);
+  // 審查退回修正：沒歌手的新歌，改歌名＋選類型（兩種順序），匯出不能有開頭「/」的 name，要有 nameTitle、nameType
+  const expo = () => p.evaluate(async () => { let t = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (x) => { t = x; } }, configurable: true }); document.querySelector('#copy').click(); await new Promise((r) => setTimeout(r, 400)); const o = t || document.querySelector('#out').value; const c = document.querySelector('#close'); if (c && !document.querySelector('#modal').hidden) c.click(); return o; });
+  const stN = () => p.evaluate((u) => { const s = ED.stateOf(ED.items.find((x) => x.uid === u)); return { name: s.name || '', nt: s.nameTitle || '', ny: s.nameType || '' }; }, nu);
+  const autoT = await p.evaluate((u) => ED.audioInfo(ED.items.filter((x) => x.file === ED.items.find((y) => y.uid === u).file)).autoTitle, nu);
+  for (const order of ['先改歌名再選類型', '先選類型再改歌名']) {
+    await p.evaluate((u) => { delete ED.draft[u]; ED.open(u); }, nu); await sleep(800);
+    const setT = async () => { await p.selectOption('select#audtype', '猜歌名'); await sleep(300); };
+    const setN = async () => { await p.fill('[data-nm="1"]', '我問天'); await p.dispatchEvent('[data-nm="1"]', 'change'); await sleep(300); };
+    if (order === '先改歌名再選類型') { await setN(); await setT(); } else { await setT(); await setN(); }
+    const S = await stN(), X = await expo();
+    ok(order + '：name 空、nameTitle=我問天、nameType=猜歌名', S.name === '' && S.nt === '我問天' && S.ny === '猜歌名', S);
+    ok(order + '：匯出沒有開頭「/」的 name，有 nameTitle 與 nameType', !/"name":"\//.test(X) && /"nameTitle":"我問天"/.test(X) && /"nameType":"猜歌名"/.test(X), X.slice(0, 300));
+    await p.evaluate((u) => ED.open(u), nu); await sleep(800);
+    ok(order + '：左欄顯示歌名、重開後右欄不再顯示「自動推算」', await p.evaluate(() => { ED.renderList(); const r = document.querySelector('#list .item.aud.on .lb'); return !!r && !/未命名|^／/.test(r.textContent) && r.textContent.includes('我問天') && !document.querySelector('#audname h3 .tip'); }), 0);
+    if (order === '先改歌名再選類型') { await shot('小修正_未填歌手改歌名選類型_右欄'); }
+    await p.fill('[data-nm="1"]', autoT); await p.dispatchEvent('[data-nm="1"]', 'change'); await sleep(300);
+    ok(order + '：歌名改回推算值清掉 nameTitle', (await stN()).nt === '', await stN());
+    await p.selectOption('select#audtype', ''); await sleep(300);
+    const S2 = await stN();
+    ok(order + '：選回自動清掉 nameType、沒有 name', S2.ny === '' && S2.name === '', S2);
+  }
+  // 二審：清空歌手欄不能帶回舊歌手；沒推算歌手時不寫 name，並與重開後畫面一致
+  await p.evaluate((u) => { delete ED.draft[u]; ED.open(u); }, nu); await sleep(800);
+  const fillN = async (i, v) => { await p.fill(`[data-nm="${i}"]`, v); await p.dispatchEvent(`[data-nm="${i}"]`, 'change'); await sleep(250); };
+  await fillN(1, '我問天'); await p.selectOption('select#audtype', '猜歌名'); await sleep(250);
+  await fillN(0, '某歌手'); ok('填歌手後 name＝某歌手/我問天/猜歌名', (await stN()).name === '某歌手/我問天/猜歌名', await stN());
+  await fillN(0, '');
+  const c1 = await stN(), X1 = await expo();
+  ok('清空歌手欄：name 空、改記 nameTitle／nameType', c1.name === '' && c1.nt === '我問天' && c1.ny === '猜歌名', c1);
+  ok('清空歌手欄：匯出沒有某歌手、沒有開頭「/」的 name', !/某歌手/.test(X1) && !/"name":"\//.test(X1) && /"nameTitle":"我問天"/.test(X1), X1.slice(0, 300));
+  await p.evaluate((u) => ED.open(u), nu); await sleep(800);
+  ok('重開後歌手欄仍是空的、歌名與類型都在', await p.evaluate(() => document.querySelector('[data-nm="0"]').value === '' && document.querySelector('[data-nm="1"]').value === '我問天' && document.querySelector('select#audtype').value === '猜歌名'), 0);
+  // 已存 name 的歌：清空歌手欄 → 匯出 "name":null（或推算歌手），重開畫面一致
+  const nmd = await p.evaluate((u) => { const x = ED.items.find((y) => y.tab === 'audio' && y.src === 'inbox' && !y.done && y.uid !== u && ED.items.filter((z) => z.file === y.file).length === 1 && !ED.draft[y.uid]); if (!x) return null; x.orig.name = '王力宏/唯一/猜歌名'; delete ED.draft[x.uid]; return { uid: x.uid, name: x.orig.name, auto: ED.audioInfo(ED.items.filter((z) => z.tab === 'audio' && z.file === x.file)).autoSinger }; }, nu);
+  console.log('  已存 name 的歌', JSON.stringify(nmd));
+  if (nmd) {
+    await p.evaluate((u) => { ED.open(u); }, nmd.uid); await sleep(800);
+    await fillN(0, '');
+    const X2 = await expo(), box0 = await p.evaluate(() => document.querySelector('[data-nm="0"]').value);
+    await p.evaluate((u) => ED.open(u), nmd.uid); await sleep(800);
+    const box1 = await p.evaluate(() => document.querySelector('[data-nm="0"]').value);
+    ok('已存 name 清空歌手：匯出不帶舊歌手（name:null 或推算歌手）', !new RegExp('"name":"' + nmd.name.split('/')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/').test(X2) || nmd.auto === nmd.name.split('/')[0], X2.slice(0, 300));
+    const L2 = X2.split('\n').find((l) => /060_Happiness/.test(l)) || ''; // 素材（inbox）整筆匯出，沒有 name 欄就等於清掉；已有 orig.name 的題走 diffOf 會輸出 "name":null（既有做法）
+    ok('已存 name 清空歌手：匯出沒有 name（或 null），重開後歌手欄一致', box1 === (nmd.auto || '') && !/"name":"/.test(L2) && /"nameType":"猜歌名"/.test(L2), { box0, box1, L2 });
+    await p.evaluate((u) => { delete ED.draft[u]; delete ED.items.find((y) => y.uid === u).orig.name; }, nmd.uid);
+  }
+  // 二審：名稱欄 change 在換題後才觸發，不能寫到新打開的那首
+  const two = await p.evaluate((u) => { const x = ED.items.find((y) => y.tab === 'audio' && y.src === 'inbox' && !y.done && y.uid !== u && ED.items.filter((z) => z.file === y.file).length === 1); return x ? x.uid : null; }, nu);
+  await p.evaluate((u) => { delete ED.draft[u]; ED.open(u); }, two); await sleep(800);
+  await p.evaluate(() => { const i = document.querySelector('[data-nm="1"]'); i.value = '乙歌名'; window.__i = i; });
+  await p.evaluate((u) => { delete ED.draft[u]; }, nu);
+  await p.evaluate((u) => ED.open(u), nu); await sleep(800);
+  await p.evaluate(() => window.__i.dispatchEvent(new Event('change'))); await sleep(300);
+  ok('乙歌的草稿有寫到乙歌自己', await p.evaluate((u) => (ED.draft[u] || {}).nameTitle === '乙歌名', two), await p.evaluate((u) => ED.draft[u], two));
+  const nA = await stN();
+  ok('換題後才觸發的名稱寫入沒有寫到新打開的那首', nA.name === '' && nA.nt === '' && nA.ny === '', nA);
+  await p.evaluate((u) => { delete ED.draft[u]; }, two); await p.evaluate((u) => { delete ED.draft[u]; }, nu);
+  // 舊資料：已存開頭「/」的 name 能正確拆、再改時改寫成 nameTitle／nameType
+  await p.evaluate((u) => { ED.draft[u] = { name: '/我問天/猜歌名' }; ED.open(u); }, nu); await sleep(800);
+  const lg = await p.evaluate(() => ({ b: document.querySelector('[data-nm="1"]').value, c: document.querySelector('select#audtype').value }));
+  ok('舊「/歌名/類型」讀得出歌名與類型', lg.b === '我問天' && lg.c === '猜歌名', lg);
+  await p.selectOption('select#audtype', '猜歌手'); await sleep(300);
+  const lg2 = await stN();
+  ok('舊資料再改＝改寫成 nameTitle／nameType', lg2.name === '' && lg2.nt === '我問天' && lg2.ny === '猜歌手', lg2);
   await p.evaluate((u) => { delete ED.draft[u]; }, nu);
 
   /* ===== 系列關卡 ===== */
@@ -168,6 +246,16 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   }, key);
   ok('系列關卡草稿 round:<key> 列入可匯出', ex, ex);
 
+  /* ===== 產品圖列不截斷（小修正） ===== */
+  await load(); await p.click('#tabs [data-tab=image]'); await sleep(800);
+  await p.evaluate(() => { const o = {}; document.querySelectorAll('#list .sec-h').forEach((h) => { o[h.dataset.sec] = true; }); ['img2:t:出題', 'img2:t:未出題', 'img2:s:出題|LOGO 商標', 'img2:s:未出題|LOGO 商標'].forEach((k) => { o[k] = true; }); localStorage.setItem('chill-editor-sections', JSON.stringify(o)); ED.renderList(); }); await sleep(600);
+  for (const w of [1366, 1024]) {
+    await p.setViewportSize({ width: w, height: 900 }); await sleep(600);
+    const P = await p.evaluate(() => { const r = [...document.querySelectorAll('#list .i2prod')]; r[0] && r[0].scrollIntoView({ block: 'center' }); return { n: r.length, cut: r.filter((x) => { const l = x.querySelector('.lb'); const cs = getComputedStyle(l); return cs.textOverflow === 'ellipsis' || cs.whiteSpace === 'nowrap' || l.scrollWidth > l.clientWidth + 1; }).length, txt: r.slice(0, 3).map((x) => x.querySelector('.lb').textContent) }; });
+    console.log('  ' + w + ' 寬產品圖列', JSON.stringify(P));
+    ok(w + ' 寬：有產品圖列且名稱沒被截斷', P.n > 0 && P.cut === 0, P);
+    await sleep(300); await p.screenshot({ path: path.join(OUT2, '產品圖列_' + w + '.png') });
+  }
   ok('console 沒有錯誤', errs.length === 0, errs);
   console.log(bad ? `\n失敗 ${bad} 項` : '\n全部通過');
   await b.close();

@@ -27,7 +27,7 @@
   FIELDS.video = FIELDS.audio;
   // 素材卡的答案資料（作品、人物、台詞、品牌…）
   const EL_KEYS = ['work', 'workNote', 'people', 'quote', 'brand', 'brandAsk', 'brandNote', 'move', 'item', 'place', 'name']; // name＝素材卡名稱「分組｜種類｜主體」（圖片分頁新版 ?img=2，js/editor-image2.js 寫入）
-  const EDIT_KEYS = EL_KEYS.concat(['pending', 'pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'imgType', 'shows', 'asksCustom', 'levels', 'fxBoxes', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover', 'wholeMat']);
+  const EDIT_KEYS = EL_KEYS.concat(['pending', 'pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'imgType', 'shows', 'asksCustom', 'levels', 'fxBoxes', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover', 'wholeMat', 'nameType', 'nameTitle']);
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
   // 圖片類型（素材卡的 imgType）：所有類型都可以複選提問方式（2026-12-02 老大）
   const IMG_TYPES = ['標誌', '真人', '動畫人物', '動畫場景'];
@@ -402,7 +402,7 @@
       const cmp = (x, y) => (x.inf.parts[0] || '').localeCompare(y.inf.parts[0] || '', 'zh-Hant') || (x.inf.parts[1] || '').localeCompare(y.inf.parts[1] || '', 'zh-Hant');
       const arow = ({ g, inf }) => {
         const p = g[0], on = g.includes(ED.cur) || (!!p.done && !!ED.cur && p.done.includes(ED.cur.id)), ch = g.some((x) => ED.draft[x.uid]);
-        return `<button type="button" class="item aud${on ? ' on' : ''}${ch ? ' changed' : ''}" data-uid="${esc(p.uid)}"><i></i>${p.src === 'inbox' && !p.done ? '<span class="nb">新</span>' : ''}${ED.undecided(p) ? `<span class="ab">AI ${ED.undecided(p)}</span>` : ''}${cfMarked(p) ? '<span class="pdtag">待確認</span>' : ''}<span class="lb">${esc(inf.parts[0] || '（未命名）')}／${esc(inf.parts[1] || p.label)}</span><em class="segn" title="${p.done ? `這首歌共 ${p.done.length} 題` : g.length > 1 ? `同一個音檔共 ${g.length} 題使用` : ''}">${inf.segN} 段${p.done ? `・${p.done.length} 題` : g.length > 1 ? `・${g.length} 題` : ''}</em></button>`;
+        return `<button type="button" class="item aud${on ? ' on' : ''}${ch ? ' changed' : ''}" data-uid="${esc(p.uid)}"><i></i>${p.src === 'inbox' && !p.done ? '<span class="nb">新</span>' : ''}${ED.undecided(p) ? `<span class="ab">AI ${ED.undecided(p)}</span>` : ''}${cfMarked(p) ? '<span class="pdtag">待確認</span>' : ''}<span class="lb">${esc(inf.parts[0] ? inf.parts[0] + '／' + (inf.parts[1] || p.label) : inf.parts[1] || p.label)}</span><em class="segn" title="${p.done ? `這首歌共 ${p.done.length} 題` : g.length > 1 ? `同一個音檔共 ${g.length} 題使用` : ''}">${inf.segN} 段${p.done ? `・${p.done.length} 題` : g.length > 1 ? `・${g.length} 題` : ''}</em></button>`;
       };
       const outA = rowsA.filter((r) => r.out).sort(cmp), unA = rowsA.filter((r) => !r.out).sort(cmp);
       $('#list').innerHTML = cfSec() + repSec() + (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => [...new Set(rc.map((x) => ED.audioPrimary(x)))].map((it) => row(it)).join(''), 'upd', true, false) : '') +
