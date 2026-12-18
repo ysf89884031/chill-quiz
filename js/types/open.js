@@ -170,6 +170,24 @@
     bn.style.maxWidth = Math.round(W * 0.92) + 'px';
     Q.fitNote(bn.querySelector('span'), () => bn.offsetHeight <= H - 56);
   }
+  // 直式照片（乙排法）E：題目、答案卡放不下時依序縮：說明（最小 26px）→ 題目（最小 72%）→ 答案字（最小 70%）→ 說明（最小 22px、限制行數）→ 題目（最小 60%）
+  function fitPtE(el) {
+    const qt = el.querySelector(':scope > .q-text'), card = el.querySelector(':scope > .pt-ans');
+    if (!qt || !card || !el.isConnected || !el.clientHeight) return;
+    const b = card.querySelector('b'), note = card.querySelector('span');
+    qt.style.fontSize = ''; b.style.fontSize = ''; el.style.gap = '';
+    if (note) { note.style.fontSize = ''; note.style.webkitLineClamp = ''; note.classList.remove('note-clamp'); }
+    const fs = (e) => parseFloat(getComputedStyle(e).fontSize);
+    const room = Q.bodyRoom(el), fits = () => Q.bodyNeed(el) <= room;
+    const qBase = fs(qt), bBase = fs(b);
+    const shrink = (e, min) => { let n = 0; while (!fits() && fs(e) > min && n++ < 80) e.style.fontSize = (fs(e) - 2) + 'px'; };
+    if (fits()) return;
+    if (parseFloat(getComputedStyle(el).rowGap) > 32) el.style.gap = '32px';
+    if (note) Q.fitNote(note, fits, { min: 26, keep: true, noClamp: true });
+    shrink(qt, qBase * 0.72); shrink(b, bBase * 0.7);
+    if (note) Q.fitNote(note, fits, { min: 22, keep: true });
+    shrink(qt, qBase * 0.6); shrink(b, bBase * 0.5);
+  }
   // D 翻牌：答案卡放不下說明時先把卡片長高（最多到題目區剩餘高度），再縮說明字級、限制行數
   function fitFlip(el) {
     const flip = el.querySelector(':scope > .flip'), back = flip && flip.querySelector('.flip-back');
@@ -404,6 +422,26 @@
         });
         fitE(el, b.image, null, null, null, () => Q.figMount(el.querySelector('.fig'), () => viewE(el, q, el._n || 0, false)), false);
         Q.watchFit(el, () => fitBrand(el));
+        return;
+      }
+      if (t === 'E' && ctx && ctx.pt) {
+        // 直式照片（乙排法）：照片靠右從上排到下（css 的 .pt-fig），左側是題目與答案卡（公布時才顯示，位置先留好）。
+        // 文字區（regions 的「文字區」、answerTextBox）、plate、feather 在這個版型不使用：字一律寫在左側。
+        const eff = effectOf(q, ctx), swap = a.image && a.image !== b.image;
+        el._eff = eff; el._ctx = ctx;
+        el.classList.add('pt');
+        const qText = (q.fxAsk && q.fxAsk[eff.includes('rotate') ? 'rotate' : eff]) || b.text || '';
+        const txt = a.text || '', len = [...txt].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);
+        el.innerHTML = `
+          <h2 class="q-text sm e-q">${esc(qText)}</h2>
+          <div class="pt-ans${len > 24 ? ' xlong' : len > 14 ? ' long' : ''}"><small>答案</small><b>${words(txt)}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+          <div class="pt-fig"><div class="e-frame fx-${eff}">
+            ${Q.figHTML(b.image, q.regions, figOpts(q, eff))}
+            ${swap ? `<img class="e-ans" src="${esc(Q.url(a.image))}" alt="" draggable="false">` : ''}
+          </div></div>`;
+        if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id, fxBoxOf(q, 'tiles'));
+        Q.ptMount(el.querySelector('.e-frame'), () => viewE(el, q, el._n || 0, false));
+        Q.watchFit(el, () => fitPtE(el));
         return;
       }
       if (t === 'E') {

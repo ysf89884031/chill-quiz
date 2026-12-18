@@ -39,7 +39,7 @@
   function fitChoice(el) {
     const qt = el.querySelector(':scope > .q-text'), note = el.querySelector(':scope > .q-note');
     if (!qt || !el.isConnected || !el.clientHeight) return;
-    qt.style.fontSize = ''; el.style.gap = '';
+    qt.style.fontSize = ''; el.style.gap = ''; el.style.removeProperty('--pt-k');
     if (note) { note.style.fontSize = ''; note.style.webkitLineClamp = ''; note.classList.remove('note-clamp'); }
     const fs = (e) => parseFloat(getComputedStyle(e).fontSize);
     const room = Q.bodyRoom(el), need = () => Q.bodyNeed(el), fits = () => need() <= room;
@@ -49,6 +49,8 @@
     while (lines() > 2.3 && fs(qt) > base * 0.72 && n++ < 60) qt.style.fontSize = (fs(qt) - 2) + 'px';
     if (!fits() && parseFloat(getComputedStyle(el).rowGap) > 32) el.style.gap = '32px';
     if (note) Q.fitNote(note, fits, { min: 26, keep: true, noClamp: true });
+    // 直式照片版型（乙排法）：左側欄比較窄，選項依序縮小（字、鍵、間距一起縮，最小 70%）
+    if (el.classList.contains('pt')) { let k = 1; while (!fits() && k > 0.7) { k = Math.round((k - 0.05) * 100) / 100; el.style.setProperty('--pt-k', k); } }
     n = 0; while (!fits() && fs(qt) > base * 0.6 && n++ < 60) qt.style.fontSize = (fs(qt) - 2) + 'px';
     if (note) Q.fitNote(note, fits, { min: 22, keep: true });
   }
@@ -116,7 +118,16 @@
           <span class="opt-mark" aria-hidden="true"></span>
         </div>`).join('');
       el.dataset.tpl = t;
-      if (t === 'B') {
+      if (t === 'B' && ctx && ctx.pt && !cv) {
+        // 直式照片（乙排法）：照片靠右從上排到下（絕對定位，css 的 .pt-fig），左側是題目、直排選項、公布說明
+        el.classList.add('pt');
+        el.innerHTML = `
+          <h2 class="q-text sm">${esc(qb.text || '')}</h2>
+          <div class="opts stack">${optHTML('')}</div>
+          ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}
+          <div class="pt-fig">${qMediaHTML(q)}</div>`;
+        Q.ptMount(el.querySelector('.pt-fig'));
+      } else if (t === 'B') {
         el.innerHTML = `
           <h2 class="q-text sm">${esc(qb.text || '')}</h2>
           <div class="tb-split${cv ? ' carry' : ''}"><div class="tb-media${cv ? ' carry-media' : ''}">${cv ? '' : qMediaHTML(q)}</div><div class="opts stack">${optHTML('')}</div></div>

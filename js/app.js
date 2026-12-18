@@ -608,6 +608,7 @@
     const c = { flow: (GALLERY && galleryFlow) || eff().reveal.flow, opts: G.set && G.set.opts && G.set.opts[q.id] };
     const ci = carryInfo(q); if (ci) c.carry = ci;
     const cn = carryNext(q); if (cn) c.carryNext = cn;
+    if (Q.portraitOf(q, c) === true) c.pt = true;   // 直式照片版型（乙排法）：題目圖片高大於寬（js/media.js Q.portraitOf）
     return c;
   };
   const planFor = (q) => Q.types[q.type].plan(q, ctxFor(q));
@@ -717,6 +718,7 @@
     if (tk !== toastQ) { clearScoreToasts(); toastQ = tk; }
     G.screen = screen;
     stage.dataset.screen = screen;
+    stage.classList.remove('portrait');   // 直式照片版型只有題目頁用到，RENDER.q 會再加回去
     stage.classList.toggle('spec2', !!(G.set && G.set.round && G.set.round.spec2));   // 示範關（新規格預覽）才有；一般流程永遠沒有這個 class
     if (screen === 'q' && carryHand) screenEl.className = 'screen';   // carry 換題：畫面不整個淡入（影片不能閃）
     else {
@@ -730,6 +732,7 @@
     if (updInit) { renderUpd(); pollUpd(); }   // 新版本下載小標籤（定義在「控制方式小標籤」後面）
   }
 
+  let ptRedraw = false;   // 直式照片：量到圖片尺寸後重畫同一題（不再播一次出題音效）
   const RENDER = {
     gallery() {
       const themes = Q.themeList();
@@ -998,9 +1001,14 @@
     q() {
       const t = theme(), q = curQ(), r = round();
       applyTheme(t);
+      const qctx = ctxFor(q);
+      if (qctx.pt) stage.classList.add('portrait');
+      else if (Q.portraitOf(q, qctx) === null) {   // 還不知道圖片尺寸（沒預載過，例如預覽）：先照一般版型，量到是直式就重畫這一題
+        Q.probeDims(Q.ptSrc(q, qctx)).then(() => { if (G.screen === 'q' && curQ() === q && ctxFor(q).pt) { ptRedraw = true; show('q'); } });
+      }
       const n = G.set.ids.length, mi = r ? modeInfo(q, r) : null, sb = setBlock(G.qi), sp = !!(r && r.spec2);   // sp：示範關新規格，左上角只留題號／玩法／難易度（2026-12-17 老大）
       screenEl.innerHTML = `
-        <div class="qs${r && r.demo ? ' is-demo' : ''}">
+        <div class="qs${r && r.demo ? ' is-demo' : ''}${qctx.pt ? ' pt' : ''}">
           <header class="q-head">
             ${sp ? '' : `<span class="q-pill">${esc(r ? rTitle(r) : t.name)}</span>`}
             ${!sp && mi && mi.name ? `<span class="q-mode">${esc(mi.name)}</span>` : ''}
@@ -1039,7 +1047,7 @@
       }
       carryQi = G.qi;
       if (carryHand) Q.carryVid = carryHand.v;
-      Q.types[q.type].mount(body, q, ctxFor(q));
+      Q.types[q.type].mount(body, q, qctx);
       Q.carryVid = null;
       carryLand();
       if (sb && sb.bgm && G.qi === sb.start && !bgmLate(sb)) {   // 系列第 1 題（主題曲就是題目）：放在題目文字下方
@@ -1053,7 +1061,8 @@
       tipN = 0; tipOut = [];
       timerReset(q, false);
       applyStep(null, G.step > 0);
-      if (G.step === 0) Q.sound.play('question');
+      if (G.step === 0 && !ptRedraw) Q.sound.play('question');
+      ptRedraw = false;
     },
 
     result() {

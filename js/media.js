@@ -10,6 +10,7 @@
   const Q = window.QUIZ;
   const esc = Q.esc;
   const blobs = {};
+  const dims = {};   // 圖片原始尺寸（預載或探測時記下），直式照片版型靠它判斷
 
   Q.blk = (b) => (b == null ? { text: '' } : typeof b === 'string' ? { text: b } : b);
   Q.blkText = (b) => {
@@ -50,10 +51,53 @@
     }
     return new Promise((res) => {
       const im = new Image();
-      im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => res(true));
+      im.onload = () => { dims[src] = { w: im.naturalWidth, h: im.naturalHeight }; (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => res(true)); };
       im.onerror = () => res(false);
       im.src = src;
     });
+  };
+
+  /* ---------- 直式照片版型（乙排法，2026-12-18 老大）----------
+     題目圖片「高大於寬」就用乙排法：照片靠右、從上排到下（3:4，其他直式比例置中裁成 3:4），題目與選項／答案卡在左側。
+     只支援：選擇題版型 B（一般，不含系列 carry）、問答題版型 E（不含品牌題）。出題時不用另外標，依圖片比例自動判斷。
+     Q.ptSrc(q, ctx)       可以用乙排法的題目圖片路徑（不符合條件回傳 ''）
+     Q.portraitOf(q, ctx)  true＝直式、false＝橫式／不適用、null＝還不知道圖片尺寸（沒預載過）
+     Q.probeDims(src)      載入圖片取得尺寸（已知就直接回覆） */
+  Q.ptSrc = (q, ctx) => {
+    const b = Q.blk(q && q.question);
+    if (!b.image || (ctx && ctx.carry)) return '';
+    const ty = Q.types[q.type]; if (!ty || !ty.template) return '';
+    const t = ty.template(q);
+    if (q.type === 'choice' && t === 'B') return b.image;
+    if (q.type === 'open' && t === 'E' && q.layout !== 'brand') return b.image;
+    return '';
+  };
+  Q.portraitOf = (q, ctx) => {
+    const s = Q.ptSrc(q, ctx); if (!s) return false;
+    const d = dims[s]; return d ? d.h > d.w : null;
+  };
+  Q.probeDims = (src) => new Promise((res) => {
+    if (dims[src]) return res(dims[src]);
+    const im = new Image();
+    im.onload = () => { dims[src] = { w: im.naturalWidth, h: im.naturalHeight }; res(dims[src]); };
+    im.onerror = () => res(null);
+    im.src = Q.url(src);
+  });
+
+  /* 照片放進 3:4 的框（frame，裡面有一個 Q.figHTML 的 .fig）：圖片比 3:4 寬或窄時置中裁切（cover）。
+     做法：把 .fig 放大成「剛好蓋滿框」的尺寸、置中，框本身 overflow:hidden；之後照 figure.js 原本的流程排版，區域（regions）百分比仍對得上圖片。
+     done：排版完成後呼叫。 */
+  Q.ptMount = (frame, done) => {
+    const fig = frame && frame.querySelector('.fig'), img = fig && fig.querySelector('.fig-img'); if (!img) return;
+    const go = () => {
+      const FW = frame.clientWidth, FH = frame.clientHeight, r = img.naturalWidth / img.naturalHeight;
+      if (FW && FH && r) {
+        let w = FW, h = FW / r; if (h < FH) { h = FH; w = FH * r; }
+        Object.assign(fig.style, { inset: 'auto', left: (FW - w) / 2 + 'px', top: (FH - h) / 2 + 'px', width: w + 'px', height: h + 'px' });
+      }
+      Q.figMount(fig, done);
+    };
+    if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
   };
 
   // 產生區塊的 HTML。opts.cls 額外 class；opts.noAuto 影片不自動播放

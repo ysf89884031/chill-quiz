@@ -1200,3 +1200,45 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ce.is-steal::before { content: ""; position: fixed; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--t-l2) 70%, #fff) 0%, transparent 70%); animation: stealFlash 1.4s ease-out both; }
 @keyframes stealPop { from { opacity: 0; transform: scale(.4) rotate(-4deg); } 60% { transform: scale(1.12) rotate(1deg); } }
 @keyframes stealFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
+
+/* ===== 直式照片版型（乙排法，2026-12-18 老大）：題目圖片高大於寬時自動套用（js/media.js Q.portraitOf → app.js 在 #stage 加 .portrait、.qs 加 .pt） =====
+   照片靠右、從上排到下（上／右／下各留 56px 露出背景），3:4（寬 726 × 高 968）；其他直式比例由 Q.ptMount 置中裁成 3:4。
+   左側（題目列、題目、選項或答案卡、進度條、提示鈕、按鍵提示列、計分板）整體縮在照片左邊。照片是絕對定位在 .screen 裡，位置跟著畫面底部（有沒有計分板）換算。 */
+:root { --pt-w: 726px; --pt-edge: 56px; }
+#stage.portrait { --pt-sb: 84px; --pt-sb0: 40px; }   /* --pt-sb0：橫式版 .screen 底部留白（用來算揭曉影片範圍） */                      /* .screen 底部留白（按鍵提示列最多兩行） */
+#stage.portrait[data-sb="on"] { --pt-sb: 150px; --pt-sb0: 120px; }       /* 計分板叫出時 */
+#stage.portrait[data-screen="q"] .screen { bottom: var(--pt-sb); }
+.qs.pt { margin-right: calc(var(--pt-w) + var(--pt-edge) + 40px - 96px); }   /* 左側欄右緣離照片 40px */
+.pt-fig { position: absolute; z-index: 3; top: var(--pt-edge); right: var(--pt-edge); bottom: calc(var(--pt-edge) - var(--pt-sb, 84px)); width: var(--pt-w); overflow: hidden; border-radius: 26px; background: rgba(0,0,0,.35); border: 3px solid var(--t-line); box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+.pt-fig .e-frame { position: absolute; inset: 0; width: auto; height: auto; border: 0; border-radius: 0; background: none; transition: none; overflow: hidden; }
+.pt-fig .e-ans { object-fit: cover; }
+.q-body.pt { justify-content: safe center; }
+.q-body.pt[data-tpl="E"] { justify-content: flex-start; }
+.q-body.pt .q-text, .q-body.pt .q-text.e-q { font-size: calc(58px * var(--fs)); max-width: none; }
+/* 選擇題：直排選項（字、鍵、間距跟著 --pt-k 縮小，fitChoice 設定） */
+.q-body.pt .opts.stack { gap: calc(14px * var(--pt-k, 1)); }
+.q-body.pt .opts.stack .opt { min-height: 0; padding: calc(8px * var(--pt-k, 1)) 30px calc(8px * var(--pt-k, 1)) 14px; gap: 20px; font-size: calc(44px * var(--fs) * var(--pt-k, 1)); }
+.q-body.pt .opts.stack .opt-key { width: calc(72px * var(--pt-k, 1)); height: calc(72px * var(--pt-k, 1)); font-size: calc(42px * var(--pt-k, 1)); }
+.q-body.pt .opts.stack .opt-mark { width: calc(56px * var(--pt-k, 1)); height: calc(56px * var(--pt-k, 1)); font-size: calc(38px * var(--pt-k, 1)); }
+.q-body.pt .q-note { font-size: calc(30px * var(--fs)); line-height: 1.45; }
+/* 問答題：答案卡在題目下方（公布前透明但先留好位置，公布時版面不跳動） */
+.pt-ans { border-radius: 22px; padding: 22px 34px 24px; background: color-mix(in srgb, var(--t-ok) 14%, var(--t-bg1)); border: 3px solid var(--t-ok); box-shadow: 0 0 70px -22px var(--t-ok); opacity: 0; transform: translateY(24px); transition: opacity .5s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+.q-body.pt.revealed .pt-ans { opacity: 1; transform: none; transition-delay: .6s; }
+.pt-ans small { display: block; font-size: 26px; font-weight: 700; color: var(--t-ok); letter-spacing: .2em; margin-bottom: 6px; }
+.pt-ans b { display: block; font-size: calc(72px * var(--fs)); font-weight: 900; line-height: 1.2; color: var(--t-text); }
+.pt-ans b .w { white-space: normal; overflow-wrap: anywhere; }   /* 中文答案沒有空白，不能整串不換行 */
+.pt-ans.long b { font-size: calc(56px * var(--fs)); }
+.pt-ans.xlong b { font-size: calc(44px * var(--fs)); }
+.pt-ans span { display: block; margin-top: 12px; font-size: calc(30px * var(--fs)); line-height: 1.5; color: var(--t-muted); }
+/* 按鍵提示列、計分板、加分提示、提示鈕與提示框、設定鈕：都縮到照片左邊 */
+#stage.portrait .hints { right: calc(var(--pt-w) + var(--pt-edge) + 24px); padding-left: 96px; font-size: 14px; line-height: 1.3; bottom: 4px; }
+#stage.portrait .scorebar { right: calc(var(--pt-w) + var(--pt-edge) + 24px); bottom: 44px; height: 70px; }
+#stage.portrait .sb-toasts { right: calc(var(--pt-w) + var(--pt-edge) + 24px); }
+#stage.portrait .tip-btn { right: calc(var(--pt-w) + var(--pt-edge) + 24px); }
+#stage.portrait.has-set .tip-btn { right: calc(var(--pt-w) + var(--pt-edge) + 174px); }
+#stage.portrait .set-btn, #stage.portrait .set-panel { right: calc(var(--pt-w) + var(--pt-edge) + 24px); }
+#stage.portrait .tipbox { right: calc(var(--pt-w) + var(--pt-edge) + 24px); max-width: 780px; }
+/* 揭曉影片（q.reveal）：.has-rv 原本把題目區設成定位基準，照片會跟著跑掉 → 直式版題目區不當基準，照片以 .screen 定位；
+   揭曉影片的放大範圍改用 .screen 座標換算成和橫式版完全相同的範圍（播放期間可以蓋住照片） */
+.q-body.pt.has-rv { position: static; }
+.q-body.pt > .rv { inset: auto; left: 48px; right: 48px; top: 214px; bottom: calc(28px - (var(--pt-sb) - var(--pt-sb0))); }
