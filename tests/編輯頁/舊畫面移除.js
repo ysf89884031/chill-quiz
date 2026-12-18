@@ -66,7 +66,7 @@ async function run(browser, qs, tag) {
   const h2 = await p.evaluate(() => document.querySelector('#bar h2').textContent);
   ok(`${tag}：中欄標題跟著名稱`, h2 === '火影忍者｜人物｜迪達拉', h2);
   const left = await p.evaluate(() => document.querySelector('#list').innerText);
-  if (!qs) ok(`${tag}：左欄「（未分組）」少一張、這張歸進「火影忍者」組（摺疊中，看張數）`, /（未分組）\n1\n/.test(left) && /火影忍者\n7\n/.test(left), JSON.stringify(left.slice(0, 200))); // ?img=1 用最舊的左欄，不分組
+  if (!qs) ok(`${tag}：左欄不再列舊格式題 anime-059、anime-309（2026-12-18 老大決定改用素材卡 pic-065、pic-066）`, await p.evaluate(() => !document.querySelector('#list [data-uid="anime-059"], #list [data-uid="anime-309"]')));
   const ex = await exportText();
   const line = ex.split('\n').find((l) => l.includes('anime-059')) || '';
   console.log(line);
@@ -87,7 +87,7 @@ async function run(browser, qs, tag) {
   if (!qs) {
     await p.click('[data-i2f="fix"]'); await sleep(400);
     const lst = await p.evaluate(() => document.querySelector('#list').innerText);
-    ok(`${tag}：這張出現在左欄「需要修圖」篩選`, /迪達拉/.test(lst), lst.slice(0, 160));
+    ok(`${tag}：舊格式題不列在左欄，「需要修圖」篩選也沒有 anime-059`, await p.evaluate(() => !document.querySelector('#list [data-uid="anime-059"]')), lst.slice(0, 160));
     await p.screenshot({ path: path.join(OUT, `舊畫面_${tag}_需要修圖.png`) });
   }
   if (!qs) await p.click('[data-i2f="all"]');

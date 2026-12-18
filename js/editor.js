@@ -298,9 +298,9 @@
   /* ---------- 分頁與清單 ---------- */
   function renderTabs() {
     $('#tabs').innerHTML = TABS.map(([t, n]) => {
-      const so = ED.songOf(), all = ED.items.filter((x) => x.tab === t && !(x.src === 'bank' && so[x.id]) && !(t === 'image' && x.src === 'inbox')), nw = all.filter((x) => x.src === 'inbox' && !x.done).length, rc = ED.recent.filter((x) => x.tab === t).length;
-      const rv = all.filter((x) => ED.undecided(x) > 0).length, cf = cfEntries(t).filter((e) => !e.chosen).length;
-      return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${all.length}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}${rv ? `・待審 ${rv}` : ''}${cf ? `・<b class="tcf">待確認 ${cf}</b>` : ''}</em></button>`;
+      const so = ED.songOf(), all = ED.items.filter((x) => x.tab === t && !(x.src === 'bank' && so[x.id]) && !(t === 'image' && (x.src === 'inbox' || !x.element))), nw = all.filter((x) => x.src === 'inbox' && !x.done).length, rc = ED.recent.filter((x) => x.tab === t).length;
+      const rv = all.filter((x) => ED.undecided(x) > 0).length, cf = t === 'image' && ED.imgPendCount ? ED.imgPendCount() : cfEntries(t).filter((e) => !e.chosen).length;
+      return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${all.length}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}${rv ? `・待決定 ${rv}` : ''}${cf ? `・<b class="tcf">待確認 ${cf}</b>` : ''}</em></button>`;
     }).join('') + (ED.seriesPane && ED.series().length ? ED.seriesPane.tabHTML() : '');
   }
   $('#tabs').addEventListener('click', (e) => {
@@ -563,7 +563,8 @@
   function cfEntries(tab) {
     const qs = ED.confirms.filter((c) => !c.repair).map((c) => { const it = cfTarget(c); return { c, it, chosen: cfChosen(c), tab: cfTab(c, it) }; });
     const marks = ED.items.filter((it) => pendOf(it)).map((it) => ({ it, chosen: '', tab: it.tab }));
-    const all = qs.filter((e) => !e.chosen).concat(marks, qs.filter((e) => e.chosen));
+    const hid = (e) => e.it && e.it.tab === 'image' && e.it.src === 'bank' && !e.it.element; // 舊格式題不列在圖片分頁（和左欄同條件），待確認數也不算
+    const all = qs.filter((e) => !e.chosen).concat(marks, qs.filter((e) => e.chosen)).filter((e) => !hid(e));
     return tab ? all.filter((e) => e.tab === tab) : all;
   }
   // 中欄上方的問題卡：問題、補充、媒體、選項大按鈕（點一下選定，再點一次取消）
@@ -742,7 +743,8 @@
   ED.statusHTML = (it, st) => {
     if (!it) return '';
     if (it.src !== 'bank') return ED.pendHTML(it, st);
-    return ED.pendHTML(it, st) + (ED.matBlock ? ED.matBlock(it) : '') + ED.statusBar(it, st);
+    // 圖片分頁沒有使用中／停用按鈕：啟用狀態跟著「核准這張素材」兩個勾選走（js/editor-image2.js，老大 12-18 決定）
+    return ED.pendHTML(it, st) + (ED.matBlock ? ED.matBlock(it) : '') + (it.tab === 'image' ? '' : ED.statusBar(it, st));
   };
   // 啟用／停用列（所有分頁共用；圖片分頁右欄最上方也用這個，2026-12-18 老大決定啟用停用由老大決定）
   ED.statusBar = (it, st) => {
@@ -766,7 +768,10 @@
     }));
     if (root && root !== document) bindPend(root);
   };
+  // 老大動過核准勾選時，依勾選結果改 status（和題庫原值相同就不輸出）
+  ED.setStatus = (it, v) => { const st = it === ED.cur ? ED.state : ED.stateOf(it); if ((st.status || 'on') === v) return; st.status = v; commit(it, st); };
   ED.toggleStatus = (it) => {
+    if (it.tab === 'image') return; // 圖片分頁的啟用狀態由核准勾選決定
     const st = ED.stateOf(it); st.status = st.status === 'off' ? 'on' : 'off'; commit(it, st); ED.lockHint(it, st);
     if (it === ED.cur) ED.open(it.uid);
   };

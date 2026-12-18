@@ -111,9 +111,11 @@
   const matchFilter = (r) => (filter === 'all' || (filter === 'pend' && r.pend) || (filter === 'fix' && r.fix) || (filter === 'new' && r.neu))
     && (!fAp || (fAp === 'wait' ? !r.approved : r.approved))
     && (!fUse || (!!r.mid && (fUse === 'none' ? r.n === 0 : fUse === 'used' ? r.n >= 1 : r.warn)));
+  // 上方分頁標籤的圖片「待確認」數：和左欄「待確認」篩選同算法（按卡片數）
+  ED.imgPendCount = () => ED.items.filter((x) => x.tab === 'image' && x.src !== 'inbox' && x.element).filter((x) => marked(x, x === ED.cur && ED.state ? ED.state : ED.stateOf(x))).length;
   ED.imgList = () => {
     ED.view = 'edit'; // 新版沒有「提問 × 展示開關表」，不進實際畫面檢視
-    const rows = ED.items.filter((x) => x.tab === 'image' && x.src !== 'inbox').map(infoOf); // inbox 新上傳的圖不再列（一進來就是素材卡）；新上傳＝還沒核准、提問方式全關的素材卡
+    const rows = ED.items.filter((x) => x.tab === 'image' && x.src !== 'inbox' && x.element).map(infoOf); // 舊格式題（沒有素材編號）不再列；inbox 新上傳的圖不再列（一進來就是素材卡）；新上傳＝還沒核准、提問方式全關的素材卡
     const cnt = { all: rows.length, pend: rows.filter((r) => r.pend).length, fix: rows.filter((r) => r.fix).length, new: rows.filter((r) => r.neu).length };
     const cAp = { wait: rows.filter((r) => !r.approved).length, ok: rows.filter((r) => r.approved).length };
     const cUse = { none: rows.filter((r) => r.mid && r.n === 0).length, used: rows.filter((r) => r.mid && r.n >= 1).length, multi: rows.filter((r) => r.warn).length };
@@ -378,7 +380,7 @@
   });
 
   /* ---------- 右欄 ---------- */
-  const SECS = ['status', 'name', 'approve', 'usage', 'ask', 'show', 'notes']; // 右欄順序：（停用提示）→ 名稱 → 核准 → 使用狀態 → 提問方式 → 展示方式
+  const SECS = ['name', 'approve', 'usage', 'ask', 'show', 'notes']; // 右欄順序：（停用提示）→ 名稱 → 核准 → 使用狀態 → 提問方式 → 展示方式
   function side() {
     const S = $('#side'), keep = S.scrollTop;
     S.innerHTML = `<div class="i2pdw">${ED.pendHTML(it, st)}</div>${SECS.map((k) => `<div class="i2sec" id="i2-${k}"></div>`).join('')}<hr><div id="tags"></div><hr><div id="i2-more"></div>`;
@@ -391,9 +393,6 @@
   function paint(k) { const box = $('#i2-' + k); if (!box) return; box.innerHTML = HTML[k](); BIND[k](box); }
   const HTML = {}, BIND = {};
 
-  // 1. 啟用狀態：使用中＋停用按鈕／已停用＋重新啟用按鈕（2026-12-18 老大決定啟用停用由老大決定，圖片分頁加回；匯出一般 status 行）
-  HTML.status = () => ED.statusBar(it, st); // 啟用／停用按鈕（bindStatus 在 side() 綁）
-  BIND.status = () => {};
 
   // 2. 核准這張素材（bank/review.json 的 materials；沒有 mid 的卡維持舊的題號核准）
   HTML.approve = () => {
@@ -401,7 +400,7 @@
     if (mid) {
       const ok = isApproved(it), lk = ok && mr() ? mr().matLock(mid) : null, pendLine = !!mr() && mr().pendingEntries().some((e) => e.k === 'm:' + mid), v = mr() ? mr().matState(mid) : { solo: false, illus: false };
       const cb = (k, nm, ex) => `<label class="i2ck"><input type="checkbox" data-mat="${k}"${v[k] ? ' checked' : ''}${lk && v[k] && !(v.solo && v.illus) ? ' disabled' : ''}><span><b>${nm}</b><small>例如${ex}</small></span></label>`;
-      return `<h3>核准這張素材</h3><p class="hint">兩個都沒勾＝不核准。換提問方式不影響核准。</p><div class="i2ap${ok ? ' yes' : ''}"><span>${ok ? '✔ 已核准' : '還沒核准（待審）'}${pendLine ? '（未送出）' : ''}</span></div>`
+      return `<h3>核准這張素材</h3><p class="hint">兩個都沒勾＝停用（不會出題）。換提問方式不影響核准。</p><div class="i2ap${ok && st.status !== 'off' ? ' yes' : ''}"><span>${st.status === 'off' ? '⛔ 已停用' : ok ? '✔ 已核准・使用中' : '待審（還沒勾）'}${pendLine ? '（未送出）' : ''}</span></div>`
         + `<div class="i2cks">${cb('solo', '允許單獨出題', '猜人物')}${cb('illus', '允許作為插圖被使用', '選項中的圖片、答案頁插圖')}</div>`
         + (lk ? `<p class="hint">🔒 這張素材在已綁定的關卡 ${esc(lk)} 內，要取消核准請先到「整關試播」分頁解鎖該關卡。</p>` : '');
     }
@@ -416,7 +415,9 @@
   BIND.approve = (box) => {
     box.querySelectorAll('[data-mat]').forEach((c) => (c.onchange = () => { // 已綁定關卡內不能取消核准：setMat 會跳提示並重畫
       const mid = midOf(it), v = mr().matState(mid), n = { solo: v.solo, illus: v.illus }; n[c.dataset.mat] = c.checked;
-      if (!mr().setMat(mid, n.solo, n.illus)) c.checked = !c.checked;
+      if (!mr().setMat(mid, n.solo, n.illus)) { c.checked = !c.checked; return; }
+      ED.setStatus(it, n.solo || n.illus ? 'on' : 'off'); // 老大動過勾選才算：勾任一個＝使用中、都不勾＝停用
+      paint('approve');
     }));
     box.querySelectorAll('[data-ap]').forEach((b) => (b.onclick = () => {
       const on = b.dataset.ap === 'on', mid = midOf(it);
