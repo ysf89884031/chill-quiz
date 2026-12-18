@@ -527,7 +527,7 @@
   .mtabs button { font-weight: 700; white-space: nowrap; }
   .top { flex-wrap: wrap; row-gap: 6px; }
   .top h1 { white-space: nowrap; }
-  body.live-mode #tabs { display: none; }
+  body.live-mode #tabs, body.ser-mode #tabs { display: none; }
   /* 素材標籤（類型／用途／遮罩／是否問答／作品／題目或答案） */
   .item:has(.mt) { flex-wrap: wrap; row-gap: 2px; }
   .item em.mt, .lvq em.mt { flex-basis: 100%; font-style: normal; font-size: 11px; line-height: 1.5; color: var(--muted); white-space: normal; overflow-wrap: anywhere; }
@@ -564,6 +564,7 @@
   /* 依素材分組審查（F-13）：整關試播分頁的「素材｜關卡｜題組」切換、素材組清單、鎖定列 */
   .lvmode { display: flex; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .lvmode button { flex: 1; border: 0; border-radius: 0; padding: 6px 4px; font-weight: 700; font-size: 14px; }
+  .lvmode button small { margin-left: 3px; font-weight: 400; }
   .lvmode button.on { background: var(--accent); color: #1F2A37; }
   /* 左欄：切換列固定在最上方（清單自己捲，不會把切換列捲出畫面） */
   #live-lbar { position: sticky; top: 0; z-index: 3; background: var(--panel); }
@@ -631,7 +632,9 @@
   .seg b { white-space: nowrap; }
   .segrule.pairwarn { color: #8A6A00; background: rgba(224,164,0,.10); border-radius: 6px; padding: 2px 8px; }
   .item.aud em.segn { flex: none; font-style: normal; font-size: 12px; color: #578; border: 1px solid #bcd; border-radius: 8px; padding: 0 6px; }
-  .item.aud { padding-left: 26px; }
+  .item.aud { padding-left: 26px; flex-wrap: wrap; row-gap: 2px; }
+  .item.aud .lb { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; flex: 1 1 calc(100% - 30px); min-width: 0; }
+  .item.aud em.segn { margin-left: 16px; }
   /* 圖片分頁新版畫面（?img=2，js/editor-image2.js）：只在圖片分頁新版開著時生效 */
   body.img2-on #viewbtn { display: none; }
   body.img2-on .cg:has(#viewbtn) { display: none; }
@@ -654,6 +657,10 @@
   .i2f button.hot { border-color: #C46A0E; color: #C4621A; } .i2f button.hot.has { background: rgba(196,106,14,.16); font-weight: 700; } .i2f button.hot.on { background: #C46A0E; color: #fff; border-color: #C46A0E; }
   .sec-h.i2k { position: static; font-size: 13px; padding: 6px 16px 6px 36px; color: var(--muted); border-top: 0; background: transparent; }
   .item.i2row.in2 { padding-left: 46px; }
+  /* 名稱獨佔一行（可換行不截斷），小標籤移到名稱下一行 */
+  .item.i2row:not(.i2prod) { flex-wrap: wrap; row-gap: 3px; }
+  .item.i2row:not(.i2prod) .lb { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; flex: 1 1 calc(100% - 24px); }
+  .item.i2row:not(.i2prod) .i2tgs { flex: 1 1 100%; max-width: none; justify-content: flex-start; padding-left: 16px; }
   .item.i2row .i2tgs { flex: none; display: flex; flex-wrap: wrap; gap: 3px; justify-content: flex-end; max-width: 58%; }
   .item.i2row em.i2t.ap { border-color: #23894B; color: #23894B; }
   .item.i2row em.i2t.wait { border-color: #6B7A8C; color: #6B7A8C; border-style: dashed; }

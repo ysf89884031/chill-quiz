@@ -27,7 +27,7 @@
   FIELDS.video = FIELDS.audio;
   // 素材卡的答案資料（作品、人物、台詞、品牌…）
   const EL_KEYS = ['work', 'workNote', 'people', 'quote', 'brand', 'brandAsk', 'brandNote', 'move', 'item', 'place', 'name']; // name＝素材卡名稱「分組｜種類｜主體」（圖片分頁新版 ?img=2，js/editor-image2.js 寫入）
-  const EDIT_KEYS = EL_KEYS.concat(['pending', 'pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'imgType', 'shows', 'asksCustom', 'levels', 'fxBoxes', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover']);
+  const EDIT_KEYS = EL_KEYS.concat(['pending', 'pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'imgType', 'shows', 'asksCustom', 'levels', 'fxBoxes', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover', 'wholeMat']);
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
   // 圖片類型（素材卡的 imgType）：所有類型都可以複選提問方式（2026-12-02 老大）
   const IMG_TYPES = ['標誌', '真人', '動畫人物', '動畫場景'];
@@ -245,7 +245,7 @@
       const orig = Object.assign({ answer: '', note: '', tags: [] }, f.type === 'image' ? { regions: [], focusBox: null } : { segments: [] }, f.type === 'video' ? { cover: null } : {});
       // 新上傳的圖片：依檔名類型預設圖片類型（標誌→標誌、人物→真人、劇照→動畫場景），可以在右欄改
       if (f.type === 'image' && KIND_TYPE[f.kind]) orig.imgType = KIND_TYPE[f.kind];
-      if (done) Object.assign(orig, { answer: done.answer || '', tags: (done.tags || []).slice(), segments: JSON.parse(JSON.stringify(done.segments || [])), pop: done.pop || '熱門' });
+      if (done) Object.assign(orig, { answer: done.answer || '', tags: (done.tags || []).slice(), segments: JSON.parse(JSON.stringify(done.segments || [])), pop: done.pop || '熱門' }, done.wholeMat ? { wholeMat: true } : {});
       ED.items.unshift({ uid: 'inbox:' + f.file, src: 'inbox', tab: f.type, key: '', id: '', file: f.file, info: f, done: done ? done.questions || [] : null, doneAt: done && done.updated ? Date.parse(done.updated) : 0, label: name.replace(/\.[^.]+$/, ''), people: [], orig });
     });
     // AI 補齊的建議（bank/suggest.json），等使用者審核
@@ -303,7 +303,8 @@
       const so = ED.songOf(), all = ED.items.filter((x) => x.tab === t && !(x.src === 'bank' && so[x.id]) && !(t === 'image' && (x.src === 'inbox' || !x.element))), cnt = t === 'audio' ? new Set(all.map((x) => x.file || x.uid)).size : all.length, nw = all.filter((x) => x.src === 'inbox' && !x.done).length, rc = ED.recent.filter((x) => x.tab === t).length;
       const rv = all.filter((x) => ED.undecided(x) > 0).length, cf = t === 'image' && ED.imgPendCount ? ED.imgPendCount() : cfEntries(t).filter((e) => !e.chosen).length;
       return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${cnt}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}${rv ? `・待決定 ${rv}` : ''}${cf ? `・<b class="tcf">待確認 ${cf}</b>` : ''}</em></button>`;
-    }).join('') + (ED.seriesPane && ED.series().length ? ED.seriesPane.tabHTML() : '');
+    }).join(''); // 系列關卡入口已移到「整關試播」（js/editor-live.js）
+    ED.markTabs && ED.markTabs();
   }
   $('#tabs').addEventListener('click', (e) => {
     const b = e.target.closest('[data-tab]'); if (!b) return;
@@ -322,7 +323,7 @@
     const bar = $('#lbar'), cfN = cfEntries(ED.tab).filter((e) => !e.chosen).length, had = bar.dataset.tab === ED.tab && bar.dataset.by === by && bar.dataset.cf === (ED.cfOnly ? '1' : '0') + cfN;
     if (had) return;
     bar.dataset.tab = ED.tab; bar.dataset.by = by; bar.dataset.cf = (ED.cfOnly ? '1' : '0') + cfN;
-    bar.innerHTML = `${ED.tab === 'audio' && ED.audioList ? '<p class="tip" style="margin:0 0 6px">依玩法（名稱第三段）分組，一首歌一行（其他音檔一個檔一行）</p>' : `<div class="choice" data-choice="classby">${opts.map((o) => `<button type="button" class="${o === by ? 'on' : ''}" data-v="${esc(o)}">${esc(o === '題組' ? '題庫檔' : o)}</button>`).join('')}</div>`}
+    bar.innerHTML = `${ED.tab === 'audio' && ED.audioList ? '<p class="tip" style="margin:0 0 6px">分成【出題】【未出題】：剪出至少一段，或勾了「整首是素材」就算出題。一首歌一行，依歌手、歌名排序。</p>' : `<div class="choice" data-choice="classby">${opts.map((o) => `<button type="button" class="${o === by ? 'on' : ''}" data-v="${esc(o)}">${esc(o === '題組' ? '題庫檔' : o)}</button>`).join('')}</div>`}
       ${ED.tab === 'audio' && ED.audioList ? rcBtnHTML('audio') : ''}
       <div class="cfbar"><button type="button" id="cf-only" class="${ED.cfOnly ? 'on' : ''}">${ED.cfOnly ? '✓ ' : ''}只看待確認（${cfN}）</button></div>
       ${ED.cfOnly || (ED.tab === 'audio' && ED.audioList) || by === '題組' || by === '作答方式' || by === '領域' || by === '圖片類型' ? '' : `<input id="tagq" placeholder="搜尋標籤，例如 #周" value="${esc(ED.tagQ || '')}">`}`;
@@ -392,35 +393,21 @@
       const body = () => rs.map((e) => `<button type="button" class="item cf rp${(e.it ? ED.cur === e.it : ED.cfLone === e.c.id) ? ' on' : ''}" data-cf="${esc(e.c.id)}"><span class="rptag">需要修圖</span><small>${esc(e.c.target || e.c.id)}</small><span class="lb">${esc((e.c.ask || '').replace(/^新照片：/, '').replace(/，?資料與範圍框正確嗎？$/, ''))}</span></button>`).join('');
       return sec('repair', '🛠 需要修圖', rs.length, body, 'rp', false, rs.some((e) => e.it && e.it === ED.cur), '張');
     };
-    // 🔒 系列關卡：每個分頁都列（系列題可能在別的分頁）；預設收合，組內照 1→10、不能改順序
-    const serSec = () => {
-      const ss = ED.series(); if (!ss.length) return '';
-      const tabName = (t) => (TABS.find((x) => x[0] === t) || [, ''])[1];
-      const body = () => ss.map((r) => sec('series:' + r.key, `🔒 ${r.key}　${r.name || ''}`, r.ids.length, () => `<p class="serlock">🔒 順序與組合鎖定（要調整請告訴命題員）</p>` + r.ids.map((id, i) => {
-        const it = ED.itemOfQid(id), ov = (r.override || {})[id], stale = ov && ED.overrideStale(id, ov);
-        if (!it) return `<div class="item ser miss"><b class="sn">${i + 1}</b><small>${esc(id)}</small><span class="lb">⚠ 題庫裡找不到這題</span></div>`;
-        return `<button type="button" class="item ser${ED.cur === it ? ' on' : ''}" data-uid="${esc(it.uid)}"><b class="sn">${i + 1}</b><small>${esc(id)}</small><span class="lb" title="${esc(ov && ov.question ? '系列問法：' + ov.question : '')}">${esc(ED.qLabel(id, it))}</span>${ov ? '<em class="ovtag">改問法</em>' : ''}${stale ? '<em class="sttag" title="原題答案和寫系列問法時不同">⚠ 原題已更新</em>' : ''}${it.tab !== ED.tab ? `<small class="cftab">${esc(tabName(it.tab))}</small>` : ''}</button>`;
-      }).join(''), 'sersub', false, false, ED.draft[RD + r.key] ? '題・✎ 未送出' : '題')).join('');
-      return sec('series', '🔒 系列關卡', ss.length, body, 'ser', false, false, '組');
-    };
     if (ED.cfOnly) { secs.confirm = true; $('#list').innerHTML = cfSec(); store.set(K.sec, secs); return; }
     // 聲音分頁（2026-12-18）：依名稱第 1 段「歌手或作品」分組收合，同一個音檔的多題合成一行（名稱規則見 js/editor-media.js 的 ED.audioInfo）
     if (ED.tab === 'audio' && ED.audioList) {
       const fm = {}, fo = [], so = ED.songOf(), alist = list.filter((x) => !(x.src === 'bank' && so[x.id])); // 屬於某首歌的題目不單獨列出
       alist.forEach((x) => { const k = x.file || x.uid; if (!fm[k]) { fm[k] = []; fo.push(k); } fm[k].push(x); });
-      const bs = {};
-      fo.forEach((k) => { const g = fm[k], inf = ED.audioInfo(g), a = inf.parts[2] || '素材'; (bs[a] = bs[a] || []).push({ g, inf }); });
-      Object.keys(bs).forEach((k) => bs[k].sort((x, y) => (x.inf.parts[0] || '').localeCompare(y.inf.parts[0] || '', 'zh-Hant') || (x.inf.parts[1] || '').localeCompare(y.inf.parts[1] || '', 'zh-Hant')));
-      const PORD = ['空耳', '猜主題曲', '歌詞填空', '猜歌手', '猜歌名', '素材'], pr = (n) => { const i = PORD.indexOf(n); return i < 0 ? PORD.length : i; };
-      const names = Object.keys(bs).sort((a, b) => pr(a) - pr(b) || a.localeCompare(b, 'zh-Hant'));
+      const rowsA = fo.map((k) => { const g = fm[k], inf = ED.audioInfo(g); return { g, inf, out: inf.segN >= 1 || g.some((x) => !!ED.stateOf(x).wholeMat) }; });
+      const cmp = (x, y) => (x.inf.parts[0] || '').localeCompare(y.inf.parts[0] || '', 'zh-Hant') || (x.inf.parts[1] || '').localeCompare(y.inf.parts[1] || '', 'zh-Hant');
       const arow = ({ g, inf }) => {
         const p = g[0], on = g.includes(ED.cur) || (!!p.done && !!ED.cur && p.done.includes(ED.cur.id)), ch = g.some((x) => ED.draft[x.uid]);
         return `<button type="button" class="item aud${on ? ' on' : ''}${ch ? ' changed' : ''}" data-uid="${esc(p.uid)}"><i></i>${p.src === 'inbox' && !p.done ? '<span class="nb">新</span>' : ''}${ED.undecided(p) ? `<span class="ab">AI ${ED.undecided(p)}</span>` : ''}${cfMarked(p) ? '<span class="pdtag">待確認</span>' : ''}<span class="lb">${esc(inf.parts[0] || '（未命名）')}／${esc(inf.parts[1] || p.label)}</span><em class="segn" title="${p.done ? `這首歌共 ${p.done.length} 題` : g.length > 1 ? `同一個音檔共 ${g.length} 題使用` : ''}">${inf.segN} 段${p.done ? `・${p.done.length} 題` : g.length > 1 ? `・${g.length} 題` : ''}</em></button>`;
       };
-      $('#list').innerHTML = cfSec() + repSec() + serSec() + (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => [...new Set(rc.map((x) => ED.audioPrimary(x)))].map((it) => row(it)).join(''), 'upd', true, false) : '') +
-        (nw.length ? sec(ED.tab + ':new', '新上傳', nw.length, () => nw.map((it) => row(it)).join(''), 'new', true, curIn(nw)) : '') +
-        `<p class="tip lsum">玩法：${names.length} 組・${fo.length} 行（一首歌一行）</p>` +
-        names.map((n) => sec(ED.tab + ':aud:' + n, n, bs[n].length, () => bs[n].map(arow).join(''), '', false, bs[n].some((x) => x.g.includes(ED.cur)), '個')).join('') +
+      const outA = rowsA.filter((r) => r.out).sort(cmp), unA = rowsA.filter((r) => !r.out).sort(cmp);
+      $('#list').innerHTML = cfSec() + repSec() + (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => [...new Set(rc.map((x) => ED.audioPrimary(x)))].map((it) => row(it)).join(''), 'upd', true, false) : '') +
+        `<p class="tip lsum">${fo.length} 首・出題 ${outA.length}・未出題 ${unA.length}</p>` +
+        [['出題', outA], ['未出題', unA]].map(([n, arr]) => sec(ED.tab + ':aud2:' + n, n, arr.length, () => arr.map(arow).join('') || '<p class="empty">沒有</p>', '', true, arr.some((x) => x.g.includes(ED.cur) || (!!x.g[0].done && !!ED.cur && x.g[0].done.includes(ED.cur.id))), '首')).join('') +
         (alist.length ? '' : '<p class="empty">目前沒有內容</p>');
       store.set(K.sec, secs); return;
     }
@@ -439,7 +426,7 @@
       const ORDER = by === '領域' ? DOMAINS.map((d) => [d, d]) : [['choice', '選擇（所有人一起答）'], ['open', '問答（搶答）']];
       const known = ORDER.map((x) => x[0]), others = Object.keys(grp).filter((k) => !known.includes(k));
       const otherName = (k) => (!k ? `⚠ 沒有${by}` : by === '作答方式' ? (k === 'truefalse' ? '是非（已停用）' : `其他（${k}）`) : `${k}（不在 9 類）`);
-      $('#list').innerHTML = cfSec() + repSec() + serSec() + `<p class="tip lsum">${by}：${pool.length} 項${by === '作答方式' ? '（填空算問答）' : ''}</p>` +
+      $('#list').innerHTML = cfSec() + repSec() + `<p class="tip lsum">${by}：${pool.length} 項${by === '作答方式' ? '（填空算問答）' : ''}</p>` +
         ORDER.filter(([k]) => grp[k]).map(([k, nm]) => sec(ED.tab + ':' + by + ':' + k, nm, grp[k].length, () => grp[k].map((it) => row(it)).join(''), '', false, curIn(grp[k]))).join('') +
         others.map((k) => sec(ED.tab + ':' + by + ':' + k, otherName(k), grp[k].length, () => grp[k].map((it) => row(it)).join(''), 'new', false, curIn(grp[k]))).join('') +
         (pool.length ? '' : '<p class="empty">這個分頁沒有題目</p>');
@@ -458,7 +445,7 @@
         return sec(id, name, arr.length, () => arr.map((it) => row(it, false, asksTag(it))).join('') || '<p class="empty">沒有圖片</p>', cls, true, curIn(arr), '張');
       };
       const none = pool.filter((it) => !IMG_TYPES.includes(ED.stateOf(it).imgType));
-      $('#list').innerHTML = cfSec() + repSec() + serSec() + `<p class="tip lsum">圖片類型：${pool.length} 張${other ? `（另有 ${other} 題舊格式圖片題不在這裡，請用「題庫檔」查看）` : ''}</p>` +
+      $('#list').innerHTML = cfSec() + repSec() + `<p class="tip lsum">圖片類型：${pool.length} 張${other ? `（另有 ${other} 題舊格式圖片題不在這裡，請用「題庫檔」查看）` : ''}</p>` +
         IMG_TYPES.map((t) => part(t, pool.filter((it) => ED.stateOf(it).imgType === t), '')).join('') +
         (none.length ? part('⚠ 沒有圖片類型', none, 'new') : '');
       store.set(K.sec, secs); return;
@@ -470,7 +457,7 @@
       const q = (ED.tagQ || '').replace(/^#/, '').trim();
       pool.forEach((it) => { const ts = (ED.stateOf(it).tags || []).filter(inCat); if (!ts.length) none.push(it); ts.forEach((t) => (byTag[t] = byTag[t] || []).push(it)); });
       const tags = Object.keys(byTag).filter((t) => !q || t.includes(q)).sort((a, b) => byTag[b].length - byTag[a].length || a.localeCompare(b, 'zh-Hant'));
-      $('#list').innerHTML = cfSec() + repSec() + serSec() + `<p class="tip lsum">${esc(by)}：${tags.length} 個標籤・${pool.length} 項${q ? `（搜尋「${esc(q)}」）` : ''}</p>` +
+      $('#list').innerHTML = cfSec() + repSec() + `<p class="tip lsum">${esc(by)}：${tags.length} 個標籤・${pool.length} 項${q ? `（搜尋「${esc(q)}」）` : ''}</p>` +
         tags.map((t) => sec(ED.tab + ':tag:' + t, t + (ED.tagGroupOf(t) ? '' : '（新）'), byTag[t].length, () => byTag[t].map((it) => row(it)).join(''), '', false, curIn(byTag[t]))).join('') +
         (q ? '' : sec(ED.tab + ':none:' + by, `⚠ 沒有「${by}」標籤`, none.length, () => none.map((it) => row(it)).join('') || '<p class="empty">全部都有標</p>', 'new', true, curIn(none))) +
         (tags.length || none.length ? '' : '<p class="empty">沒有符合的標籤</p>');
@@ -479,7 +466,7 @@
     // 題組：被歸到別的題組的素材卡（例如看圖說故事的猜人物→猜人物題組）在題組名稱旁註明
     const routed = (k) => ED.items.filter((x) => x.element && x.key !== k && x.tab === ED.tab && Object.keys(ROUTE).some((p) => ROUTE[p] === k) && (x.raw.people || []).length).length;
     const themeName = (k) => ((ED.themes[k] || {}).name || k) + (THEME_NOTE[k] ? `｜${THEME_NOTE[k]}` : '') + (routed(k) ? `（＋其他題組 ${routed(k)} 張）` : '');
-    $('#list').innerHTML = cfSec() + repSec() + serSec() + (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => rc.map((it) => row(it)).join(''), 'upd', true, false) : '') +
+    $('#list').innerHTML = cfSec() + repSec() + (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => rc.map((it) => row(it)).join(''), 'upd', true, false) : '') +
       (nw.length ? sec(ED.tab + ':new', '新上傳', nw.length, () => nw.map((it) => row(it)).join(''), 'new', true, curIn(nw)) : '') +
       (songs.length ? sec(ED.tab + ':songs', '歌曲（已出題）', songs.length, () => songs.map((it) => {
         const qs = it.done.map((id) => ED.items.find((x) => x.id === id)).filter(Boolean);
@@ -738,7 +725,7 @@
     EDIT_KEYS.forEach((k) => {
       if (!(k in st)) return;
       const v = st[k];
-      if (v == null || v === '' || (Array.isArray(v) && !v.length && !(k in it.orig))) return;
+      if (v == null || v === '' || (Array.isArray(v) && !v.length && !(k in it.orig)) || (k === 'wholeMat' && !v)) return; // wholeMat：沒勾＝不寫（原本有勾又取消才輸出 null）
       if (k === 'people' && Array.isArray(v)) { o[k] = v.map((p) => { const r = Object.assign({}, p, { name: String(p.name || '').trim() }); ['pos', 'note'].forEach((f) => { if (r[f] != null) r[f] = String(r[f]).trim(); if (!r[f]) delete r[f]; }); return r; }).filter((p) => p.name); return; }
       if (k === 'quote' && v && typeof v === 'object') { const r = {}; Object.keys(v).forEach((f) => { const x = typeof v[f] === 'string' ? v[f].trim() : v[f]; if (x != null && x !== '') r[f] = x; }); if (r.text) o[k] = r; return; }
       if (k === 'effects' && Array.isArray(v)) { o[k] = v.slice(); return; }

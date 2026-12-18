@@ -1,5 +1,5 @@
 /* 題庫編輯頁：最上層分頁「整關試播｜素材編輯」＋「整關試播」分頁
-   - 素材編輯：原本所有的編輯功能（文字／圖片／聲音／影片／系列關卡）照舊，一個字都沒動
+   - 素材編輯：原本所有的編輯功能（文字／圖片／聲音／影片）照舊；系列關卡編輯改放在整關試播左欄上方的「系列關卡」入口（2026-12-18）
    - 整關試播：左邊選關卡，中間用 iframe 載入 index.html?preview=round:<關卡 key>（整關試播：有聲音、過場卡→題目→公布→結算，操作跟正式活動一樣）；
      右邊列出這一關的每一題，每題有「意見框」與「素材編輯」連結
    - 目前播到第幾題：同源讀 iframe 的畫面（#stage 的 data-screen／is-revealed、.q-progress 的 .cur）；這一場實際出的題號（有 pick 的關卡會抽題）
@@ -21,11 +21,20 @@
 
   /* ---------- 分頁切換 ---------- */
   function markTabs() {
-    document.querySelectorAll('#mtabs [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === L.view));
+    // 系列關卡編輯放在「整關試播」底下：編輯畫面開著系列關卡時，上方亮的是「整關試播」
+    const v = L.view === 'edit' && ED.tab === 'series' ? 'live' : L.view;
+    document.querySelectorAll('#mtabs [data-view]').forEach((b) => b.classList.toggle('on', b.dataset.view === v));
+  }
+  ED.markTabs = markTabs;
+  // 整關試播左欄「系列關卡」入口：切到編輯畫面的系列關卡（草稿 round:<key>、匯出都沿用 js/editor-series.js）
+  function openSeries(key) {
+    if (!ED.seriesPane || !ED.series().length) return;
+    if (L.view !== 'edit') ED.setView('edit', { skipOpen: true });
+    L.last = null; ED.tab = 'series'; ED.renderTabs(); ED.renderList(); ED.seriesPane.open(key);
   }
   // 離開素材編輯：記下開著的題目／系列關卡，清掉中欄（停止影音、預覽），回來時再打開
   function leaveEdit() {
-    L.last = ED.cur ? { uid: ED.cur.uid } : ED.serKey ? { ser: ED.serKey } : null;
+    L.last = ED.cur ? { uid: ED.cur.uid } : null; // 系列關卡屬於整關試播，離開後不記（回素材編輯就開文字分頁）
     document.querySelectorAll('#edit-body audio, #edit-body video').forEach((m) => { try { m.pause(); } catch (e) { /* 略過 */ } });
     ED.close();
     ['#bar', '#ctl', '#stage', '#side'].forEach((s) => { $(s).innerHTML = ''; });
@@ -74,7 +83,11 @@
     ED.toast(`題庫裡找不到 ${qid}`);
     backEdit();
   };
-  $('#mtabs').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) ED.setView(b.dataset.view); });
+  $('#mtabs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-view]'); if (!b) return;
+    if (b.dataset.view === 'edit' && L.view === 'edit' && ED.tab === 'series') { const t = document.querySelector('#tabs [data-tab]'); if (t) t.click(); return; } // 從系列關卡回素材編輯
+    ED.setView(b.dataset.view);
+  });
 
   /* ---------- 檢視切換：素材｜關卡｜題組 ---------- */
   function enterMode() {
@@ -91,7 +104,10 @@
     L.mode = m;
     enterMode();
   }
-  $('#live-lbar').addEventListener('click', (e) => { const b = e.target.closest('[data-lmode]'); if (b) setMode(b.dataset.lmode); });
+  $('#live-lbar').addEventListener('click', (e) => {
+    if (e.target.closest('[data-lseries]')) { openSeries(); return; }
+    const b = e.target.closest('[data-lmode]'); if (b) setMode(b.dataset.lmode);
+  });
   document.addEventListener('mr-change', () => {
     if (L.view !== 'live' || L.mode === 'mat') return;
     renderList(); renderQs();
@@ -127,7 +143,7 @@
     return secs;
   }
   function renderList() {
-    $('#live-lbar').innerHTML = `<div class="lvmode" id="lv-mode" role="tablist" aria-label="檢視方式">${MODES.map(([k, n]) => `<button type="button" role="tab" data-lmode="${k}" class="${k === L.mode ? 'on' : ''}">${n}</button>`).join('')}</div>` +
+    $('#live-lbar').innerHTML = `<div class="lvmode" id="lv-mode" role="tablist" aria-label="檢視方式">${MODES.map(([k, n]) => `<button type="button" role="tab" data-lmode="${k}" class="${k === L.mode ? 'on' : ''}">${n}</button>`).join('')}${ED.seriesPane && ED.series().length ? `<button type="button" role="tab" data-lseries="1" title="系列關卡編輯（每組 10 題，順序鎖定）">系列關卡<small>${ED.series().length}</small></button>` : ''}</div>` +
       `<p class="tip" style="margin:0">${L.mode === 'mat' ? '依素材分組審查：同一種素材的題目放在一起，一次檢查畫面與效果是否一致。審過的按「✔ 已確認」，確認好的題目才能組成關卡。' : L.mode === 'round' ? '選一個關卡，從頭走一次正式流程（過場卡、題目、公布、結算）。🔒 是已綁定的關卡，題目不能改。' : '依題組列出關卡，選一個關卡從頭走一次正式流程。題組由老大通知後重組。'}</p>`;
     if (L.mode === 'mat' && ED.mr) { ED.mr.mat.renderList(); return; }
     const secs = sections();

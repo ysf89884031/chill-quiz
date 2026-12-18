@@ -37,22 +37,21 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   ok('左欄行數＝整首歌數＋不在 songs.json 的題庫音檔數＋inbox 新上傳音檔數', D.rows === D.songItems + D.nonSongFiles + D.inboxFiles, D);
   ok('分頁標籤聲音數字＝左欄行數', D.tabN === D.rows, D);
   ok('屬於歌的題目不再單獨列在左欄', D.bankInRows === 0, D);
-  // 左欄第一層＝玩法（名稱第三段）
+  // 左欄（2026-12-18 左欄改版）：只有【出題】【未出題】兩組，舊斷言「依玩法分組」已改掉
   const G = await p.evaluate(() => {
-    const heads = [...document.querySelectorAll('#list .sec-h')].filter((h) => (h.dataset.sec || '').startsWith('audio:aud:'));
+    const heads = [...document.querySelectorAll('#list .sec-h')].filter((h) => (h.dataset.sec || '').startsWith('audio:aud2:'));
     return { names: heads.map((h) => h.querySelector('.nm').textContent), cnts: heads.map((h) => +h.querySelector('.cnt').textContent.match(/\d+/)[0]), tip: (document.querySelector('#lbar .tip') || {}).textContent || '' };
   });
-  const ORD = ['空耳', '猜主題曲', '歌詞填空', '猜歌手', '猜歌名', '素材'], ix = (n) => (ORD.indexOf(n) < 0 ? 99 : ORD.indexOf(n));
-  ok('分組名稱都是玩法、順序為 空耳→猜主題曲→歌詞填空→猜歌手→猜歌名→素材→其他', G.names.length >= 2 && G.names.every((n, i) => i === 0 || ix(G.names[i - 1]) <= ix(n)) && G.names.some((n) => ORD.includes(n)), G.names);
+  ok('分組只有 出題、未出題', G.names.join() === '出題,未出題', G.names);
   ok('各組行數加總＝左欄行數', G.cnts.reduce((a, b) => a + b, 0) === D.rows, [G.cnts, D.rows]);
-  ok('左上說明字「依玩法（名稱第三段）分組，一首歌一行」', /依玩法（名稱第三段）分組，一首歌一行/.test(G.tip), G.tip);
+  ok('左上說明字符合新分法', /出題/.test(G.tip) && /一首歌一行/.test(G.tip), G.tip);
   const chg = await p.evaluate(() => { const r = document.querySelector('#list .item.aud'); const it = ED.items.find((x) => x.uid === r.dataset.uid); return { uid: it.uid, cur: ED.audioInfo([it]).parts[2] || '素材' }; });
   await p.evaluate((u) => ED.open(u), chg.uid); await sleep(700);
   const to = chg.cur === '素材' ? '歌詞填空' : '素材';
-  await p.fill('[data-nm="2"]', to); await sleep(600);
+  await p.selectOption('[data-nm="2"]', to); await sleep(600);
   await expandAll(); await sleep(400);
   const G2 = await p.evaluate((u) => { const r = document.querySelector(`#list .item.aud[data-uid="${u}"]`); let h = r; while (h && !(h.classList && h.classList.contains('sec-h'))) h = h.previousElementSibling; return h ? h.querySelector('.nm').textContent : null; }, chg.uid);
-  ok('改名稱第三段後該行立即換到新組', G2 === to, [chg.cur, to, G2]);
+  ok('改名稱第三段後仍只有一行（不再依玩法分組，不換組）', G2 !== null, [chg.cur, to, G2]);
   await p.evaluate(() => { ED.draft = {}; ED.saveDraft(true); }); await p.evaluate(() => ED.renderList());
   ok('行數比合併前少', D.rows < D.before, D);
 
@@ -74,7 +73,7 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   const c = await p.evaluate(() => ({ src: document.querySelector('#m-el').getAttribute('src'), head: document.querySelector('#stage .mhd').textContent, segs: ED.state.segments.map((s) => [s.start, s.end, s.part]), card: [...document.querySelectorAll('#segs .srow.aud .sl .t')].map((t) => t.textContent), nm: [...document.querySelectorAll('[data-nm]')].map((x) => x.value), qs: [...document.querySelectorAll('[data-sib]')].map((x) => x.dataset.sib), dur: document.querySelector('#m-time').textContent, rule: (document.querySelector('.sibs') || {}).textContent }));
   ok('中欄載入原始整首檔', c.src === TORN && /完整音軌/.test(c.head), c);
   ok('片段卡是整首時間位置（140–150 秒＝2:20–2:30）', JSON.stringify(c.segs) === JSON.stringify([[140, 150, '副歌']]) && /2:20/.test(c.card[0]) && /2:30/.test(c.card[0]), c);
-  ok('名稱三格初值：周杰倫／龍捲風／素材', c.nm.join('/') === '周杰倫/龍捲風/素材', c.nm);
+  ok('名稱三格初值：周杰倫／龍捲風／（下拉預設自動）', c.nm[0] === '周杰倫' && c.nm[1] === '龍捲風' && c.nm[2] === '', c.nm);
   ok('題號清單在片段卡下方：6 題', c.qs.join(',') === 'ksong-001,ksong-002,ksong-003,ksong-070,ksong-071,ksong-072' && /這首歌底下共有 6 題/.test(c.rule), c);
   ok('單段：段落副歌、性質素材（停用）', await p.evaluate(() => /素材/.test(document.querySelector('[data-nat]').textContent) && document.querySelector('[data-nat]').classList.contains('off') && document.querySelector('[data-part]').textContent.startsWith('副歌')));
   ok('題號清單在片段卡之後', await p.evaluate(() => { const a = document.querySelector('#segs .srow.aud'), s = document.querySelector('#segs .sibs'); return !!(a.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING); }));
@@ -89,7 +88,7 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   // 兩段 + 名稱 → 匯出
   await p.click('#m-add'); await sleep(500);
   await p.evaluate(() => { ED.state.segments[1].start = 30; ED.state.segments[1].end = 40; ED.changed(); ED.open(ED.cur.uid); }); await sleep(800);
-  await p.fill('[data-nm="2"]', '猜歌名'); await sleep(300);
+  await p.selectOption('[data-nm="2"]', '猜歌名'); await sleep(300);
   await shot('03_兩段加名稱');
   const exp = async () => { await p.click('#copy'); await sleep(500); const t = await p.evaluate(() => document.querySelector('#out').value); await p.click('#close'); return t; };
   const t = await exp();

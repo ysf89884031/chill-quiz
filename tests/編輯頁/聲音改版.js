@@ -29,7 +29,7 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
     const heads = [...document.querySelectorAll('#list .sec-h')].map((h) => h.textContent);
     return { files: files.size, heads: heads.length, cnts: [...document.querySelectorAll('#list .sec-h .cnt')].map((c) => c.textContent), sample: heads.slice(1, 4), classby: !!document.querySelector('#lbar [data-choice=classby]') };
   });
-  ok('左欄有分組標題（依玩法，組數比依歌手少）、數量、沒有舊分類按鈕', L.heads >= 4 && L.cnts.every((c) => /^\d+|個|組|張|題|首/.test(c)) && !L.classby, L);
+  ok('左欄只有【出題】【未出題】兩組（2026-12-18 左欄改版，舊斷言「依玩法分組」改掉）、數量、沒有舊分類按鈕', L.heads === 2 && L.cnts.every((c) => /^\d+|個|組|張|題|首/.test(c)) && !L.classby, L);
   // 展開全部組，檢查列數＝音檔數
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('chill-editor-sections') || '{}'); [...new Set(ED.items.filter((x) => x.tab === 'audio').map((x) => ED.audioInfo(ED.items.filter((y) => y.tab === 'audio' && y.file === x.file)).parts[2] || '素材'))].forEach((n) => { s['audio:aud:' + n] = true; }); localStorage.setItem('chill-editor-sections', JSON.stringify(s)); ED.renderList(); });
   const rows = await p.evaluate(() => ({ n: document.querySelectorAll('#list .item.aud').length, files: new Set(ED.items.filter((x) => x.tab === 'audio').map((x) => x.file)).size, items: ED.items.filter((x) => x.tab === 'audio').length, multi: [...document.querySelectorAll('#list .item.aud em.segn')].filter((e) => /題/.test(e.textContent)).length }));
@@ -105,21 +105,21 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   await setSegs(ua, [{ start: 0, end: 10, part: '前奏', nature: '題目', mondegreen: '空耳詞', pause: 5 }, { start: 20, end: 30, part: '副歌', nature: '答案' }]);
   ok('1 歌詞對照優先於作品標籤→空耳', (await info(fa)).auto === '空耳', await info(fa));
   await clean(); await openFile(fa);
-  const nm0 = await p.evaluate(() => [...document.querySelectorAll('[data-nm]')].map((x) => x.value));
-  ok('動畫題名稱初值：作品／歌名／猜主題曲', nm0[0] === '火影忍者' && /Hero/.test(nm0[1]) && nm0[2] === '猜主題曲', nm0);
+  const nm0 = await p.evaluate(() => [...document.querySelectorAll('[data-nm]')].map((x) => x.value).concat(document.querySelector('select[data-nm="2"]').selectedOptions[0].textContent));
+  ok('動畫題名稱初值：作品／歌名／出題類型下拉預設「自動（目前算出：猜主題曲）」', nm0[0] === '火影忍者' && /Hero/.test(nm0[1]) && nm0[2] === '' && /^自動（目前算出：猜主題曲）/.test(nm0[3]), nm0);
 
   // 6 名稱修改進匯出
-  await p.fill('[data-nm="0"]', '火影忍者'); await p.fill('[data-nm="1"]', 'OP1 hero'); await p.fill('[data-nm="2"]', '系列關'); await sleep(400);
+  await p.fill('[data-nm="0"]', '火影忍者'); await p.fill('[data-nm="1"]', 'OP1 hero'); await p.selectOption('[data-nm="2"]', '系列關'); await sleep(400);
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('chill-editor-sections') || '{}'); s['audio:aud:系列關'] = true; localStorage.setItem('chill-editor-sections', JSON.stringify(s)); ED.renderList(); }); await sleep(300); // 該行換到新組（系列關）後要展開
   const lbl = await p.evaluate(() => document.querySelector('#list .item.aud.on .lb').textContent);
   ok('改名稱後左欄列跟著變', lbl === '火影忍者／OP1 hero', lbl);
   const t2 = await exp();
   ok('【編輯結果】輸出 name 行', t2.split('\n').some((l) => l.includes('"name":"火影忍者/OP1 hero/系列關"')), t2);
   console.log('  name 行：' + t2.split('\n').find((l) => l.includes('"name"')));
-  await p.fill('[data-nm="2"]', '猜主題曲'); await sleep(300);
+  await p.selectOption('[data-nm="2"]', ''); await sleep(300);
   const t2b = await exp();
-  ok('第三格改回自動值→只存兩段', t2b.split('\n').some((l) => l.includes('"name":"火影忍者/OP1 hero"')), t2b);
-  await p.fill('[data-nm="2"]', '系列關'); await sleep(300);
+  ok('出題類型選回「自動」→只存兩段（選了類型一律照選的，就算和自動算的一樣）', t2b.split('\n').some((l) => l.includes('"name":"火影忍者/OP1 hero"')), t2b);
+  await p.selectOption('[data-nm="2"]', '系列關'); await sleep(300);
   await shot('03_動畫_名稱改過');
   // 重新整理畫面：名稱讀回
   await openFile(fa);
@@ -131,7 +131,7 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   const lyr = await p.evaluate(() => ({ lyr: !!document.querySelector('[data-lyr]'), pz: !!document.querySelector('[data-pz]'), plays: !!document.querySelector('[data-multi]') }));
   ok('歌詞填空：卡片下方有歌詞與暫停點、沒有玩法按鈕列', lyr.lyr && lyr.pz && !lyr.plays, lyr);
   // 空耳輸入欄
-  await p.fill('[data-nm="2"]', '空耳'); await sleep(300); await p.evaluate(() => document.querySelector('#segs .srow.aud').click()); 
+  await p.selectOption('[data-nm="2"]', '空耳'); await sleep(300); await p.evaluate(() => document.querySelector('#segs .srow.aud').click()); 
   await p.evaluate(() => ED.open(ED.cur.uid)); await sleep(700);
   ok('出題類型填空耳→卡片出現空耳歌詞欄', await p.evaluate(() => !!document.querySelector('[data-mond]') && !!document.querySelector('[data-orig]')));
   await shot('04_空耳欄位');

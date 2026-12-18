@@ -107,6 +107,7 @@
     return { it: x, s, p, label: named ? showName(p, x.label) : x.label, named, auto: x.element && !hasName(s), approved: x.element || x.src === 'bank' ? isApproved(x) : false,
       pend: marked(x, s), fix: repairOf(x) || (!x.element && ED.hasCoverRegion(s)), ser: x.src === 'bank' && seriesOf(x), neu: !!x.element && !isApproved(x) && unitIds(x).length === 0, off: s.status === 'off', mid, n, solo: !!ms.solo, illus: !!ms.illus, warn: n >= 2 };
   };
+  let curSec = null; // 目前開著的卡上次所在的第二層分區 id
   let fAp = '', fUse = ''; // 核准、使用篩選（畫面狀態，不存檔）
   const matchFilter = (r) => (filter === 'all' || (filter === 'pend' && r.pend) || (filter === 'fix' && r.fix) || (filter === 'new' && r.neu))
     && (!fAp || (fAp === 'wait' ? !r.approved : r.approved))
@@ -125,9 +126,12 @@
       + `<div class="i2f i2f2" id="i2fa"><b>核准</b>${AP_F.map(([k, n]) => btn('i2a', k, n, cAp[k], k === fAp)).join('')}</div>`
       + `<div class="i2f i2f2" id="i2fu"><b>使用</b>${USE_F.map(([k, n]) => btn('i2u', k, n, cUse[k], k === fUse, k === 'multi' ? 'hot' + (cUse.multi ? ' has' : '') : '')).join('')}</div>`;
     // 同名時名稱後面加小字素材編號（沒有素材編號就加「同名 n」）
+    // 列上名稱＝「作品｜名稱｜展示方式」（只改左欄顯示，不改存檔的 name）；沒有展示方式就只顯示前兩段
+    const showOf = (r) => { try { const x = r.it, A = ED.openAsks(x, r.s).filter((a) => BUILTIN.includes(a))[0]; return A ? ED.onShows(x, r.s, A).find((v) => SEL_SHOWS.includes(v)) || '' : ''; } catch (e) { return ''; } };
+    const dispName = (r) => (r.named ? [r.p[0] || '（未分組）', r.p[2] || r.label, showOf(r)].filter(Boolean).join('｜') : r.label);
     const seen = {}, total = {};
-    rows.forEach((r) => { total[r.label] = (total[r.label] || 0) + 1; });
-    const dup = (r) => { if (total[r.label] < 2) return ''; seen[r.label] = (seen[r.label] || 0) + 1; return `<small class="dup">${esc(r.it.raw && r.it.raw.mid ? r.it.raw.mid : '同名 ' + seen[r.label])}</small>`; };
+    rows.forEach((r) => { r.disp = dispName(r); total[r.disp] = (total[r.disp] || 0) + 1; });
+    const dup = (r) => { if (total[r.disp] < 2) return ''; seen[r.disp] = (seen[r.disp] || 0) + 1; return `<small class="dup">${esc(r.it.raw && r.it.raw.mid ? r.it.raw.mid : '同名 ' + seen[r.disp])}</small>`; };
     const secs = ED.store.get(SK, {});
     const active = filter !== 'all' || !!fAp || !!fUse; // 有篩選時，摺疊區預設展開（老大自己收合的照記憶）
     const sec = (id, name, n, body, cls, def, has) => {
@@ -141,7 +145,7 @@
       return `<button type="button" class="item i2row i2prod${cls}${viewing === x.uid && ED.cur === x ? ' on' : ''}${r.off ? ' paused' : ''}" data-prod="${esc(x.uid)}"><img class="i2th" src="${esc(x.raw.answerImage)}" alt=""><span class="lb" title="產品圖（公布答案時換上的去背圖），隨商標圖一起核准與停用">${esc(nm)}</span><em class="i2t">產品圖</em></button>`;
     };
     const row = (r, cls) => {
-      const x = r.it, nm = r.named ? showName([r.p[2]], x.label) : x.label;
+      const x = r.it, nm = r.disp;
       const useTag = !r.mid ? '' : r.warn ? `<em class="i2t multi" title="排進 ${r.n} 處，預設一素材一處；預設一素材只用一處（只警告，不能解除）">⚠多處使用 ${r.n}</em>` : r.n ? `<em class="i2t used" title="已使用 ${r.n} 處">已使用 ${r.n}</em>` : '<em class="i2t un" title="沒有排進任何關卡">未使用</em>';
       const apTag = r.approved ? (r.mid ? (r.solo ? '<em class="i2t ap" title="允許單獨出題">✔出題</em>' : '') + (r.illus ? '<em class="i2t ap" title="允許作為插圖被使用">✔插圖</em>' : '') : '<em class="i2t ap" title="已核准：允許命題員使用">✔核准</em>') : '<em class="i2t wait" title="未核准（待審）">待審</em>';
       const tags = apTag + useTag + (r.pend ? '<em class="i2t warn" title="待確認">⚠待確認</em>' : '') + (r.fix ? '<em class="i2t fix" title="需要修圖">🛠需修圖</em>' : '') + (r.ser ? '<em class="i2t" title="系列關卡使用中">🔒系列關卡</em>' : '')
@@ -150,17 +154,22 @@
     };
     const shown = rows.filter(matchFilter).sort((a, b) => (!a.it.element - !b.it.element));
     const curIn = (arr) => arr.some((r) => r.it === ED.cur);
-    const groups = {}; // 分組 → 種類 → 列
-    shown.forEach((r) => { const g = r.p[0] || '（未分組）', k = r.p[1] || ''; ((groups[g] = groups[g] || {})[k] = groups[g][k] || []).push(r); });
-    const gNames = Object.keys(groups).sort((a, b) => (RESERVED_GROUP.includes(a) - RESERVED_GROUP.includes(b)) || a.localeCompare(b, 'zh-Hant'));
-    const kOrder = (k) => (k === '' ? -1 : KINDS.includes(k) ? KINDS.indexOf(k) : 99);
-    const gCount = (g) => Object.values(groups[g]).reduce((n, a) => n + a.length, 0);
+    let nextCur = null;
+    const isOut = (r) => (r.mid ? r.approved && r.solo : r.approved); // 出題＝核准勾了「允許單獨出題」（和 ✔出題 標籤同判斷；沒有素材編號的卡看核准）
+    const K3 = [['人物', '人物'], ['場景', '場景'], ['商標', 'LOGO 商標']];
+    const kindName = (r) => (K3.find((k) => k[0] === r.p[1]) || [0, '其他'])[1];
+    const byName = (a, b) => (a.p[0] || '').localeCompare(b.p[0] || '', 'zh-Hant') || (a.p[2] || a.label).localeCompare(b.p[2] || b.label, 'zh-Hant');
+    const TOP = [['出題', shown.filter(isOut)], ['未出題', shown.filter((r) => !isOut(r))]];
+    const nOut = rows.filter(isOut).length;
     const fl = [filter !== 'all' ? FILTERS.find((f) => f[0] === filter)[1] : '', fAp ? AP_F.find((f) => f[0] === fAp)[1] : '', fUse ? USE_F.find((f) => f[0] === fUse)[1] : ''].filter(Boolean);
-    $('#list').innerHTML = `<p class="tip lsum">${rows.length} 張・${cAp.ok} 張已核准・${cUse.multi} 張多處使用・斜體名稱＝未確認${fl.length ? `・篩選「${fl.join('＋')}」${shown.length} 張` : ''}</p>`
-      + (gNames.map((g) => sec('img2:g:' + g, g, gCount(g), () => Object.keys(groups[g]).sort((a, b) => kOrder(a) - kOrder(b) || a.localeCompare(b, 'zh-Hant')).map((k) => (k === ''
-        ? groups[g][k].map((r) => row(r, '')).join('')
-        : sec('img2:k:' + g + '|' + k, k, groups[g][k].length, () => groups[g][k].map((r) => row(r, ' in2')).join(''), 'i2k', active, curIn(groups[g][k])))).join(''), 'i2g', active, curIn(shown.filter((r) => (r.p[0] || '（未分組）') === g)))).join('') || '<p class="empty">沒有符合的圖片</p>');
-    ED.store.set(SK, secs);
+    $('#list').innerHTML = `<p class="tip lsum">${rows.length} 張・出題 ${nOut}・未出題 ${rows.length - nOut}・${cAp.ok} 張已核准・${cUse.multi} 張多處使用${fl.length ? `・篩選「${fl.join('＋')}」${shown.length} 張` : ''}</p>`
+      + TOP.map(([tn, arr]) => sec('img2:t:' + tn, tn, arr.length, () => ['人物', '場景', 'LOGO 商標', '其他'].map((kn) => {
+        const sub = arr.filter((r) => kindName(r) === kn).sort(byName); if (!sub.length) return '';
+        const sid = 'img2:s:' + tn + '|' + kn, hasCur = curIn(sub);
+        if (hasCur) { if (curSec !== sid && curSec !== null) secs[sid] = true; nextCur = sid; } // 目前開著的卡換組（例如勾了允許單獨出題）時，它所在的第二層自動展開，不會從左欄消失
+        return sec(sid, kn, sub.length, () => sub.map((r) => row(r, ' in2')).join(''), 'i2k', active, hasCur);
+      }).join('') || '<p class="empty">沒有符合的圖片</p>', 'i2g', true, curIn(arr))).join('');
+    curSec = nextCur; ED.store.set(SK, secs);
   };
   // 點產品圖列：只是畫面狀態（viewing），開的還是同一張卡，不建立任何草稿
   let viewing = null, prodNext = null;

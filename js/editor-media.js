@@ -191,22 +191,24 @@
   const isPrim = () => ED.audioPrimary(it) === it;
   // 名稱三格（歌手或作品／歌名／出題類型）：第三格留空或等於自動算的＝自動；改了才寫 name（匯出 {"id":…,"name":"歌手或作品/歌名/出題類型"}）
   function nameHTML() {
-    const g = grp(), inf = ED.audioInfo(g), [a, b, c] = inf.parts;
+    const g = grp(), inf = ED.audioInfo(g), [a, b] = inf.parts, sn = ED.stateOf(g[0]).name, c = typeof sn === 'string' && sn ? splitNm(sn)[2] : ''; // c＝存過的第三段（空白＝自動）
     if (!isPrim()) { const song = it.src === 'bank' && ED.songOf()[it.id]; return `<div class="i2sec"><h3>名稱</h3><p class="hint">這是${song ? '整首歌底下的單一題目' : '同一個音檔的另一題'}（${esc(it.id)}），名稱寫在${song ? '整首歌' : '第一題'}。</p><button type="button" class="small" data-toprim>${song ? '回到整首歌' : '回到音檔的第一題'}</button></div><hr>`; }
     return `<div class="i2sec" id="audname"><h3>名稱${inf.stored ? '' : '<small class="tip">　自動推算（改了才存）</small>'}</h3>
       <label class="col"><span class="tip">歌手或作品</span><input data-nm="0" value="${esc(a)}" placeholder="例如：周杰倫、火影忍者"></label>
       <label class="col"><span class="tip">歌名（OP 順序）</span><input data-nm="1" value="${esc(b)}" placeholder="例如：龍捲風、OP1 hero"></label>
-      <label class="col"><span class="tip">出題類型（自動：${esc(inf.auto)}）</span><input data-nm="2" list="audtypes" value="${esc(c)}"><datalist id="audtypes">${TYPES.map((t) => `<option value="${esc(t)}">`).join('')}</datalist></label>
-      <p class="hint">專屬玩法自動算：有歌詞對照→空耳；有作品標籤→猜主題曲；有暫停點→歌詞填空；題目中間＋答案副歌→猜歌手；題目前奏＋答案副歌→猜歌名；其他或只有素材→素材。第三格改過就用你的。</p></div><hr>`;
+      <label class="col"><span class="tip">出題類型</span><select data-nm="2" id="audtype"><option value=""${c ? '' : ' selected'}>自動（目前算出：${esc(inf.auto)}）</option>${(TYPES.includes(c) || !c ? TYPES : TYPES.concat(c)).map((t) => `<option value="${esc(t)}"${t === c ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+      <p class="hint">專屬玩法自動算：有歌詞對照→空耳；有作品標籤→猜主題曲；有暫停點→歌詞填空；題目中間＋答案副歌→猜歌手；題目前奏＋答案副歌→猜歌名；其他或只有素材→素材。第三格改過就用你的。</p></div><hr>
+      <div class="i2sec" id="audwhole"><h3>整首是素材</h3><label class="whole"><input type="checkbox" data-whole${g.some((x) => ED.stateOf(x).wholeMat) ? ' checked' : ''}> 整首是素材（不剪片段，整首都當素材用）</label><p class="hint">勾了就算「出題」，左欄會移到【出題】；跟片段一樣隨【編輯結果】匯出（wholeMat），由偏執素材控寫進檔案。</p></div><hr>`;
   }
   function bindName() {
     const box = $('#audname'); if (!box) return;
     const upd = () => {
-      const v = [...box.querySelectorAll('[data-nm]')].map((n) => n.value.trim().replace(/\//g, '／')), auto = info().auto;
-      const name = v[0] || v[1] || (v[2] && v[2] !== auto) ? joinNm(v[0], v[1], v[2] === auto ? '' : v[2]) : '';
+      const v = [...box.querySelectorAll('[data-nm]')].map((n) => n.value.trim().replace(/\//g, '／'));
+      const name = v[0] || v[1] || v[2] ? joinNm(v[0], v[1], v[2]) : ''; // 第三格：老大選了類型就一律照選的（就算和自動算的一樣）；選「自動」＝留空
       st.name = name; ED.changed();
     };
-    box.querySelectorAll('[data-nm]').forEach((n) => n.addEventListener('input', upd));
+    box.querySelectorAll('[data-nm]').forEach((n) => { n.addEventListener('input', upd); n.addEventListener('change', upd); });
+    const w = $('[data-whole]', $('#side')); if (w) w.addEventListener('change', () => { st.wholeMat = w.checked; ED.changed(); });
   }
   function cardHTML(s, i, om, segs) {
     const ps = playsOf(s), nt = natOf(s, segs), part = partOf(s, it), lone = segs.length < 2, type = info().parts[2];
