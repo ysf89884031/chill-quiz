@@ -956,10 +956,10 @@ INBOX_TYPES = {'.jpg': 'image', '.jpeg': 'image', '.jfif': 'image', '.png': 'ima
 
 def build_inbox_index():
     """inbox/index.json：列出還沒做成題目的檔案，給範圍調整頁（editor.html）的「新上傳」使用"""
-    out = []
+    out = []   # 排除 /已採用/：已入庫素材的原檔（偏執素材控 2026-12-18 inbox 整理）
     for p in sorted(glob.glob('inbox/**/*', recursive=True)):
         kind = INBOX_TYPES.get(os.path.splitext(p)[1].lower())
-        if not kind or not os.path.isfile(p) or any(x in p.replace(os.sep, '/') for x in ('/原圖/', '/待修復/', '/封存/', '/產出/', '/未採用/')):
+        if not kind or not os.path.isfile(p) or any(x in p.replace(os.sep, '/') for x in ('/原圖/', '/待修復/', '/封存/', '/產出/', '/未採用/', '/已採用/')):
             continue
         item = {'file': p.replace(os.sep, '/'), 'type': kind, 'size': os.path.getsize(p)}
         # 檔名格式 主題_類型_名稱（見 docs/圖片修復prompt.md），整理時依主題與類型分類
