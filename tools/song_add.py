@@ -6,9 +6,13 @@
 - 玩法：猜歌名、猜歌手、猜主題曲（版型 G）、歌詞填空（版型 J，要有 lyrics 的［ ］和 pause）、
   空耳（答案播放）（版型 D，要有 mondegreen；original 是原歌詞，公布時播放片段）。
 - 片段不再有的玩法改成 status: off（題號不重用）；bank/songs.json 會更新（含 updated）。
+- 整首是素材（wholeMat，2026-12-18）：行裡有 "wholeMat":true 就在 songs.json 該首歌寫 "wholeMat": true，null 就移除。
+  只有標記、沒有片段（segments 沒寫或是空的）時只改標記，不剪片段、不動題目。
+  還在 inbox/素材/待處理/ 的新歌勾 true 時順便入庫：檔案移到 inbox/素材/已採用/音樂/（檔名不改），songs.json 新增一筆（沒有片段、沒有題目）。
+- 重建歌曲資料時保留 role、name、wholeMat 三個欄位（song_add 本身不產生它們）。
 做完一定要接著執行 tools/song_rules.py（拆標點、重算難度）和 build.py。
 """
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 edits=[json.loads(l) for l in open(sys.argv[1]) if l.strip()]
 p='bank/ksong.js'; src=open(p).read()
 head,rest=src.rsplit('/*BANK*/',1); body,tail=rest.split('/*END*/',1)
@@ -21,10 +25,44 @@ WORK={"當":"還珠格格"}
 n=max(int(q['id'].split('-')[1]) for q in qs)
 groups=sorted({v['group'] for v in sj['items'].values()})
 nextg=max(int(g[-2:]) for g in groups)+1
-report={'new':[],'off':[],'recut':0}
+report={'new':[],'off':[],'recut':0,'whole':[]}
 def norm(t): return re.sub(r'\[([^\]]+)\]', r'［\1］', t.strip().lstrip('「').rstrip('」'))
+KEEP=('role','name','wholeMat')
+# 先檢查全部的行，有問題就整批不做（避免檔案搬了一半、資料沒寫）
+errs=[]; dsts=set()
+for i,ed in enumerate(edits,1):
+    f=ed.get('file') or ''
+    if ed.get('segments') and not ed.get('answer') and f not in sj['items']: errs.append(f'第 {i} 行 {f}：有片段但沒有 answer（歌手〈歌名〉），新歌要先在編輯頁填答案')
+    if ed.get('segments') and not re.match(r'(.*?)〈(.*?)〉',ed.get('answer') or (sj['items'].get(f) or {}).get('answer') or ''): errs.append(f'第 {i} 行 {f}：answer 格式要是 歌手〈歌名〉')
+    if ed.get('wholeMat') is True and f not in sj['items']:
+        if not os.path.exists(f): errs.append(f'第 {i} 行：找不到檔案 {f}')
+        elif f.startswith('inbox/素材/待處理/'):
+            d='inbox/素材/已採用/音樂/'+f.rsplit('/',1)[1]
+            if os.path.exists(d) or d in dsts: errs.append(f'第 {i} 行：已採用/音樂 已有同名檔 {d}，請先處理')
+            dsts.add(d)
+if errs: sys.exit('沒有做任何修改，請先處理：\n'+'\n'.join(errs))
+qchanged=False
+def set_whole(f,v,ed):
+    """整首是素材：v 是 True 或 None；回傳（可能已移動的）檔案路徑"""
+    global nextg
+    if v is True and f not in sj['items'] and f.startswith('inbox/素材/待處理/'):
+        dst='inbox/素材/已採用/音樂/'+f.rsplit('/',1)[1]
+        os.rename(f,dst); report['whole'].append(f'入庫 {f} → {dst}'); f=dst
+    if f not in sj['items']:
+        if v is not True: return f
+        sj['items'][f]={"answer":ed.get('answer') or "","tags":ed.get('tags') or [],"group":f'ksong-s{nextg:02d}',"segments":[],"questions":[],"pop":ed.get('pop') or "熱門"}
+        nextg+=1
+    it=sj['items'][f]
+    if v is True: it['wholeMat']=True
+    else: it.pop('wholeMat',None)
+    it['updated']=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    report['whole'].append(f'{f}：整首是素材 {"勾" if v is True else "取消"}')
+    return f
 for ed in edits:
-    f=ed['file']; ans=ed['answer']
+    if 'wholeMat' in ed:
+        ed['file']=set_whole(ed['file'],ed['wholeMat'],ed)
+        if not ed.get('segments'): continue  # 只有標記：不剪片段、不動題目
+    f=ed['file']; ans=ed.get('answer') or sj['items'][f]['answer']; qchanged=True
     m=re.match(r'(.*?)〈(.*?)〉',ans); singer,title=m.group(1).strip(),m.group(2)
     mw=re.search(r'（《(.+?)》）',ans); work=WORK.get(title) or (mw.group(1) if mw else None)
     old=sj['items'].get(f)
@@ -91,10 +129,12 @@ for ed in edits:
         if q['id'] not in keep and q.get('status')!='off': q['status']='off'; report['off'].append(q['id'])
     for q in groupq: q['tags']=tags
     segs=[{k:v for k,v in s.items() if k!='_k'} for s in ed['segments']]
-    sj['items'][f]={"answer":ans if not singer else f"{singer}〈{title}〉"+(f"（《{work}》）" if work else ""),"tags":tags,"group":g,"segments":segs,"questions":[q['id'] for q in qs if q.get('group')==g],"pop":ed.get("pop") or (old or {}).get("pop") or "熱門","updated":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    kept={k:old[k] for k in KEEP if old and k in old}
+    if 'wholeMat' in ed: kept.pop('wholeMat',None); kept.update({'wholeMat':True} if ed['wholeMat'] is True else {})
+    sj['items'][f]={"answer":ans if not singer else f"{singer}〈{title}〉"+(f"（《{work}》）" if work else ""),"tags":tags,"group":g,"segments":segs,"questions":[q['id'] for q in qs if q.get('group')==g],"pop":ed.get("pop") or (old or {}).get("pop") or "熱門","updated":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),**kept}
 # 欄位順序整理
 order=["id","type","template","level","domain","play","group","status","part","tags","title","question","lyrics","pause","answer","note","tip"]
 qs=[{k:q[k] for k in order if k in q} for q in qs]
-open(p,'w').write(head+'/*BANK*/[\n'+",\n".join("  "+json.dumps(q,ensure_ascii=False) for q in qs)+'\n]/*END*/'+tail)
+if qchanged: open(p,'w').write(head+'/*BANK*/[\n'+",\n".join("  "+json.dumps(q,ensure_ascii=False) for q in qs)+'\n]/*END*/'+tail)  # 只有標記時不重寫題庫
 json.dump(sj,open('bank/songs.json','w'),ensure_ascii=False,indent=1)
 print(json.dumps(report,ensure_ascii=False), len(qs))
