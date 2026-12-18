@@ -251,7 +251,7 @@
   const answerSeg = (q) => { const a = Q.blk(q.answer), b = Q.blk(q.question); return a.video && a.video === b.video ? { start: a.start, end: a.end } : null; };
 
 
-  /* ---------- J：歌詞填空（播到空格前停下 → 顯示歌詞空格；公布時從頭播，播到空格直接填入答案） ---------- */
+  /* ---------- J：歌詞填空（播到空格前停下 → 顯示歌詞空格；公布時不重播，答案直接填入空格，按 L 才從頭播） ---------- */
   function lyricsHTML(text) {
     let d = 0;
     return esc(text || '').replace(/\[([^\]]+)\]/g, '［$1］').replace(/［([^］]+)］/g, (m, w) => {
@@ -281,13 +281,20 @@
     const au = el._audio, st = el.querySelector('.g-status');
     el.classList.add('playing'); el.classList.remove('ended');
     if (st) st.textContent = '播放中…';
-    // 公布（從頭播完整段）時答案直接補上空格，不等歌播到暫停點（主持人很快按下一步也看得到答案）
+    // 公布後按 L 從頭播完整段：答案維持填在空格裡（公布那一步本身不播放，見 stopJ）
     if (full) el.classList.add('j-show', 'j-filled');
     Q.playSeg(au, b.start, full ? b.end : pause, () => {
       el.classList.remove('playing'); el.classList.add('ended', 'j-show');
       if (full) el.classList.add('j-filled');
       const s = el.querySelector('.g-status'); if (s) s.textContent = full ? '播放結束｜按 L 重播' : '已停在空格前｜按 L 重播';
     });
+  }
+
+  function stopJ(el) {
+    if (el._jt) { el._jt(); el._jt = null; }
+    Q.stopMedia(el); if (el._audio) { Q.segOff(el._audio); try { el._audio.pause(); } catch (e) {} }
+    el.classList.remove('playing'); el.classList.add('ended', 'j-show');
+    const s = el.querySelector('.g-status'); if (s) s.textContent = '已公布答案｜按 L 從頭播放';
   }
 
   /* ---------- K：錯棚現場（句子裡的錯詞寫成［錯詞|正確詞|錯詞出處作品］，每一步由左到右揭開一個） ---------- */
@@ -554,7 +561,8 @@
       if (t === 'J') {
         if (revealed) el.classList.add('j-show');
         if (!first && n === 1 && prev === 0) playJ(el, q, false);
-        if (revealed && !first && prev < p.reveal) { Q.stopMedia(el); playJ(el, q, true); return 'reveal'; }
+        // 公布：不重播音樂（2026-12-18 老大），停掉還在播的聲音，答案直接填進空格；要聽再按 L
+        if (revealed && !first && prev < p.reveal) { stopJ(el); el.classList.add('j-filled'); return 'reveal'; }
         if (revealed && first) el.classList.add('j-filled');
         if (!revealed) el.classList.remove('j-filled');
         return null;
@@ -607,7 +615,7 @@
         return `${n ? `已揭開 ${n}／${N} 個錯詞` : `題目已顯示（共 ${N} 個錯詞）`}，下一步${k < N ? `揭開第 ${k} 個錯詞` : N > 1 ? '揭開最後一個錯詞並公布答案' : '揭開錯詞並公布答案'}`;
       }
       if (t === 'G') return n === 0 ? '下一步開始播放聲音（播放中按 L 可重播）' : '聲音播放中，下一步公布答案';
-      if (t === 'J') return n === 0 ? '下一步開始播放，播到空格前會停下並顯示歌詞' : '歌詞空格已顯示，下一步從頭播放並填入答案';
+      if (t === 'J') return n === 0 ? '下一步開始播放，播到空格前會停下並顯示歌詞' : '歌詞空格已顯示，下一步公布答案（不重播音樂）';
       if (t === 'H') return n === 0 ? '下一步開始播放影片' : '影片播放中／已暫停，下一步公布答案';
       if (t === 'E' && p.reveal > 1) return `提示 ${n + 1}／${p.reveal}，下一步${n + 1 < p.reveal ? '拉遠／更清楚一點' : '公布答案'}`;
       if (t === 'E' && effectOf(q, ctx) === 'pan') return '畫面在主題範圍內移動中，下一步拉遠並公布答案';
