@@ -29,8 +29,8 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   let i = await info();
   if (!i.box) { await p.evaluate(() => { const b = [...document.querySelectorAll('[data-show]')].find((x) => x.dataset.show === '放大拉遠' && !x.disabled); if (b) b.click(); }); await sleep(600); i = await info(); }
   ok('有放大起點框', !!i.box, i);
-  ok('「開場」外框不顯示', i.st.filter((s) => s.n === 0).every((s) => !s.shown), i.st);
-  ok('「縮小 1」「縮小 2」照常顯示', i.st.filter((s) => s.shown).map((s) => s.label).join('|') === '縮小 1|縮小 2', i.st);
+  ok('沒有「開場」外框', i.st.every((s) => s.n !== 0), i.st);
+  ok('只顯示「縮小 1」', i.st.filter((s) => s.shown).map((s) => s.label).join('|') === '縮小 1', i.st);
   ok('有「改成原圖比例」按鈕', i.btn === true, i.btn);
   await p.screenshot({ path: path.join(OUT, '01_按之前.png') });
   const before = i.box, cb = [before[0] + before[2] / 2, before[1] + before[3] / 2];
@@ -40,8 +40,7 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   ok(`按下後框和原圖同比例（寬%÷高%＝${(i.box[2] / i.box[3]).toFixed(3)}，應接近 1）`, Math.abs(i.box[2] / i.box[3] - 1) < 0.06, i.box);
   const ca = [i.box[0] + i.box[2] / 2, i.box[1] + i.box[3] / 2];
   ok('中心大致不變（2% 內，貼邊時例外）', Math.abs(ca[0] - cb[0]) <= 2 && Math.abs(ca[1] - cb[1]) <= 2 || i.box[0] <= 0.5 || i.box[1] <= 0.5 || i.box[0] + i.box[2] >= 99.5 || i.box[1] + i.box[3] >= 99.5, { before, after: i.box });
-  const s0 = (i.st.find((s) => s.n === 0) || {}).b;
-  ok('按下後開場範圍＝黃框（誤差 1.5%）', s0 && s0.every((v, k) => Math.abs(v - i.box[k]) <= 1.5), { s0, box: i.box });
+  ok('按下後仍只有「縮小 1」', i.st.length === 1 && i.st[0].label === '縮小 1', i.st);
   const ex = await p.evaluate(() => (ED.exportText ? ED.exportText() : document.body.innerText));
   const dr = await p.evaluate((id) => { const it = ED.items.find((x) => x.id === id); return ED.draft[it.uid] || null; }, id);
   ok('修改有進暫存（fxBoxes.zoom）', !!(dr && dr.fxBoxes && dr.fxBoxes.zoom), dr);

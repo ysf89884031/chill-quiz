@@ -303,7 +303,7 @@
   }
   function note() {
     const n = $('#ctl-note'); if (!n) return;
-    n.innerHTML = `<p class="tip">${zb ? '拖曳黃色虛線框移動、拉白色方塊改大小；選取後方向鍵微調、Shift＋方向鍵改大小、Delete 恢復預設。要蓋浮水印、字幕請標「需要修圖」。' : '這張圖不用範圍框（展示方式選「放大拉遠」才會出現放大起點）。要蓋浮水印、字幕請標「需要修圖」。'}</p>`;
+    n.innerHTML = `<p class="tip">${zb ? '拖曳黃色虛線框移動、拉白色方塊改大小（固定原圖比例）；選取後方向鍵微調、Shift＋方向鍵改大小、Delete 恢復預設。要蓋浮水印、字幕請標「需要修圖」。' : '這張圖不用範圍框（展示方式選「放大拉遠」才會出現放大起點）。要蓋浮水印、字幕請標「需要修圖」。'}</p>`;
   }
   // 放大起點框改成原圖比例（老大 12-18）：中心與面積不變（ED.zoom.ratioBox），寫進儲存
   function toRatio() {
@@ -342,6 +342,7 @@
     d.style.cssText = `--c:var(--c-focus);left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
     d.innerHTML = `<b>放大起點${zb.def ? `（預設：${esc(zb.dn)}）` : ''}${zb.t.person ? `：${esc(zb.t.person)}` : ''}</b>` + ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map((p) => `<span class="h ${p}" data-h="${p}"></span>`).join('');
     cv.appendChild(d);
+    ED.zoom.placeLabels(cv); // 外框標籤避開黃框「放大起點」標籤與圖邊
   }
   const clamp = (bx) => {
     bx[2] = Math.min(100, Math.max(2, bx[2])); bx[3] = Math.min(100, Math.max(2, bx[3]));
@@ -362,12 +363,7 @@
     if (!drag.moved && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 3) return; // 只是點一下，不算改
     drag.moved = true;
     let [x, y, w, h] = drag.box; const H = drag.h;
-    if (!H) { x += dx; y += dy; } else {
-      if (H.includes('w')) { const nx = Math.min(x + w - 2, Math.max(0, x + dx)); w += x - nx; x = nx; }
-      if (H.includes('e')) w = Math.min(100 - x, Math.max(2, w + dx));
-      if (H.includes('n')) { const ny = Math.min(y + h - 2, Math.max(0, y + dy)); h += y - ny; y = ny; }
-      if (H.includes('s')) h = Math.min(100 - y, Math.max(2, h + dy));
-    }
+    if (!H) { x += dx; y += dy; } else [x, y, w, h] = ED.zoom.resizeLocked(drag.box, H, dx, dy); // 改大小固定原圖比例（寬%＝高%），對角為錨點
     const bx = [x, y, w, h]; clamp(bx); zb.box = bx;
     const d = $('#cv .box'); if (d) Object.assign(d.style, { left: bx[0] + '%', top: bx[1] + '%', width: bx[2] + '%', height: bx[3] + '%' });
     const im = $('#cv img'); if (im && im.naturalWidth) ED.zoom.drawSteps($('#cv'), bx, im.naturalWidth / im.naturalHeight, ED.zoom.revealOf(it.raw)); // 拖拉時三個外框即時更新
@@ -381,7 +377,7 @@
   document.addEventListener('keydown', (e) => {
     if (!it || usingOld || !zb || !sel || preview || e.target.matches('input, select, textarea')) return;
     const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    if (mv) { e.preventDefault(); const b = zb.box.slice(); if (e.shiftKey) { b[2] += mv[0]; b[3] += mv[1]; } else { b[0] += mv[0]; b[1] += mv[1]; } clamp(b); zb.box = b; commitBox(); }
+    if (mv) { e.preventDefault(); const b = zb.box.slice(); if (e.shiftKey) { const g = ED.zoom.growLocked(b, mv[0] + mv[1]); b.splice(0, 4, ...g); } else { b[0] += mv[0]; b[1] += mv[1]; } clamp(b); zb.box = b; commitBox(); }
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); W(resetBox); zb = calcZb(); draw(); }
     else if (e.key === 'Escape') { sel = false; draw(); }
   });
@@ -566,7 +562,7 @@
     else if (S.length > 1) msg = explicit ? `舊資料有多種（${S.join('、')}），這裡顯示第一個可選的，未改動。` : `沒有指定展示方式，出題時用預設（${S.join('、')}），這裡顯示第一個，未改動。`;
     else if (!cur) msg = `舊資料用「${S[0]}」，沒有對應的按鈕，未改動。`;
     return `<h3>展示方式<small class="tip">　單選（${esc(A)}）</small></h3><div class="choice" id="i2-shows">${SEL_SHOWS.map((s) => `<button type="button" data-show="${s}" class="${cur === s ? 'on' : ''}"${okShow(A, s) ? '' : ' disabled'} title="${esc(SHOW_TIP[s])}">${s}</button>`).join('')}</div>`
-      + (msg ? `<p class="hint">${esc(msg)}${S.length > 1 && cur ? `<button type="button" class="small" data-consol="show" title="明確寫成單一值，寫進儲存">整理成只用「${esc(cur)}」</button>` : ''}</p>` : '') + (cur === '放大拉遠' && zb ? `<p class="hint">放大起點：在中間圖片拖曳黃色虛線框${zb.t.many > 1 ? `（這張圖有 ${zb.t.many} 位人物，這裡編輯「${esc(zb.t.person)}」，其他原樣）` : ''}。淡色外框＝活動時縮小 1、縮小 2 實際看到的範圍（開場＝黃框換成原圖比例，不另畫）。</p>` : '');
+      + (msg ? `<p class="hint">${esc(msg)}${S.length > 1 && cur ? `<button type="button" class="small" data-consol="show" title="明確寫成單一值，寫進儲存">整理成只用「${esc(cur)}」</button>` : ''}</p>` : '') + (cur === '放大拉遠' && zb ? `<p class="hint">放大起點：在中間圖片拖曳黃色虛線框${zb.t.many > 1 ? `（這張圖有 ${zb.t.many} 位人物，這裡編輯「${esc(zb.t.person)}」，其他原樣）` : ''}。淡色外框＝活動時縮小 1 實際看到的範圍（開場不另畫）。</p>` : '');
   };
   BIND.show = (box) => {
     const cs = box.querySelector('[data-consol="show"]');

@@ -271,7 +271,7 @@
   }
   function legend() {
     const L = [], hasHide = (st.regions || []).some((r) => HIDE.includes(r.kind));
-    if (!fxMode()) return zoomOn() ? '<span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span><span class="dash" style="--c:var(--muted)">淡色外框＝活動時縮小 1、縮小 2 實際看到的範圍（開場＝黃框換成原圖比例，不另畫）</span>' : '';
+    if (!fxMode()) return zoomOn() ? '<span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span><span class="dash" style="--c:var(--muted)">淡色外框＝活動時縮小 1 實際看到的範圍（開場不另畫）</span>' : '';
     if (tab === 'cover') {
       L.push('<span style="--c:var(--c-hide)">一直蓋住：字幕、作品名、浮水印、台標、商標</span>');
       if ((st.people || []).length || boxes.some((b) => b.kind === '人物')) L.push('<span style="--c:var(--c-person)">人物框：猜人物的預設範圍</span>');
@@ -373,7 +373,7 @@
     if (fxMode()) { if (tab === 'cover') newBox({ name: '', kind: '字幕', box: [20, 78, 60, 14], hide: '' }); return; }
     if (!zoomOn() || boxes.some((b) => b.kind === FOCUS)) return;
     const im = $('#cv img'), r = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 0;
-    boxes.push({ name: '', kind: FOCUS, box: r ? ED.zoom.ratioBox([25, 25, 50, 50], r) : [25, 25, 50, 50], hide: '' }); // 預設框和原圖同長寬比例（拖拉可自由改）
+    boxes.push({ name: '', kind: FOCUS, box: r ? ED.zoom.ratioBox([25, 25, 50, 50], r) : [25, 25, 50, 50], hide: '' }); // 預設框和原圖同長寬比例（拖拉改大小也固定原圖比例）
     sel = boxes.length - 1; commit(); side(); toolsUI();
   }
   function togglePv() {
@@ -397,7 +397,8 @@
     if (!drag.moved && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 3) return; // 只是點一下，不算改
     drag.moved = true;
     let [x, y, w, h] = drag.box; const H = drag.h;
-    if (!H) { x += dx; y += dy; } else {
+    const lock = boxes[drag.i].kind === FOCUS || (boxes[drag.i].kind === 'fx' && tab === 'zoom'); // 放大起點改大小固定原圖比例
+    if (!H) { x += dx; y += dy; } else if (lock) [x, y, w, h] = ED.zoom.resizeLocked(drag.box, H, dx, dy); else {
       if (H.includes('w')) { const nx = Math.min(x + w - 2, Math.max(0, x + dx)); w += x - nx; x = nx; }
       if (H.includes('e')) w = Math.min(100 - x, Math.max(2, w + dx));
       if (H.includes('n')) { const ny = Math.min(y + h - 2, Math.max(0, y + dy)); h += y - ny; y = ny; }
@@ -420,7 +421,7 @@
     if (!it || sel < 0 || !boxes[sel] || e.target.matches('input, select, textarea')) return;
     const bb = boxes[sel], b = bb.box;
     const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    if (mv) { e.preventDefault(); if (e.shiftKey) { b[2] += mv[0]; b[3] += mv[1]; } else { b[0] += mv[0]; b[1] += mv[1]; } clamp(b); const wasDef = bb.def; bb.def = false; commit(); if (wasDef) side(); }
+    if (mv) { e.preventDefault(); if (e.shiftKey) { if (bb.kind === FOCUS || (bb.kind === 'fx' && tab === 'zoom')) b.splice(0, 4, ...ED.zoom.growLocked(b, mv[0] + mv[1])); else { b[2] += mv[0]; b[3] += mv[1]; } } else { b[0] += mv[0]; b[1] += mv[1]; } clamp(b); const wasDef = bb.def; bb.def = false; commit(); if (wasDef) side(); }
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); del(); }
     else if (e.key === 'Escape') { sel = -1; draw(); side(); }
   });
