@@ -156,10 +156,10 @@
   .fxtabs button.off { opacity: .35; cursor: not-allowed; }
   .fxtabs small { margin-left: 5px; font-size: 11px; padding: 0 5px; border-radius: 8px; background: rgba(31,42,55,.12); }
   .box.def { border-style: dashed; }
-  /* 放大起點每一步實際看到的範圍（js/editor-zoom.js）：開場最淡、縮小 2 最深；不能點、不擋拖曳 */
+  /* 放大起點每一步實際看到的範圍（js/editor-zoom.js）：只顯示縮小 1、縮小 2（開場不顯示）；不能點、不擋拖曳 */
   .zstep { position: absolute; box-sizing: border-box; pointer-events: none; border: 2px solid; z-index: 1; }
-  .zstep i { position: absolute; left: 0; top: 0; font: 700 12px/1 system-ui, sans-serif; font-style: normal; padding: 3px 6px; color: #fff; }
-  .zstep.z0 { border-color: rgba(120,180,235,.75); } .zstep.z0 i { background: rgba(120,180,235,.9); color: #1F2A37; }
+  .zstep i { position: absolute; right: 0; bottom: 0; /* 標籤放外框右下角（框內），避開黃框上方或下方左側的「放大起點」標籤 */ font: 700 12px/1 system-ui, sans-serif; font-style: normal; padding: 3px 6px; color: #fff; }
+  .zstep.z0 { display: none; } /* 開場＝放大起點換成原圖比例後的範圍，老大 12-18：「開場不需要」，不顯示 */
   .zstep.z1 { border-color: rgba(50,130,215,.85); } .zstep.z1 i { background: rgba(50,130,215,.9); }
   .zstep.z2 { border-color: rgba(20,70,160,.95); } .zstep.z2 i { background: rgba(20,70,160,.95); }
   .zstep.z3, .zstep.z4 { border-color: rgba(10,40,100,.95); } .zstep.z3 i, .zstep.z4 i { background: rgba(10,40,100,.95); }

@@ -268,8 +268,9 @@
       document.body.classList.toggle('img2-prod', viewing === item.uid);
       if (viewing === item.uid) { zb = null; return openProduct(); }
       const h2 = $('#bar h2'); if (h2) { h2.textContent = showName(partsOf(st), it.label); h2.title = it.id; }
-      $('#tools').innerHTML = `<button type="button" id="pv">${preview ? '回到調整模式' : '▶ 預覽出題畫面'}</button>`;
+      $('#tools').innerHTML = `<button type="button" id="pv">${preview ? '回到調整模式' : '▶ 預覽出題畫面'}</button><button type="button" id="zratio" hidden title="放大起點框改成和原圖一樣的長寬比例（中心與面積不變），開場看到的範圍就和框一樣">改成原圖比例</button>`;
       $('#pv').onclick = togglePv;
+      $('#zratio').onclick = toRatio;
       const stg = $('#stage'); stg.className = 'stage';
       stg.innerHTML = `<div class="imgwrap"><div class="canvas${preview ? ' pv' : ''}" id="cv"><img src="${esc(it.file)}" alt="" draggable="false"></div></div>`;
       zb = calcZb(); note();
@@ -304,6 +305,11 @@
     const n = $('#ctl-note'); if (!n) return;
     n.innerHTML = `<p class="tip">${zb ? '拖曳黃色虛線框移動、拉白色方塊改大小；選取後方向鍵微調、Shift＋方向鍵改大小、Delete 恢復預設。要蓋浮水印、字幕請標「需要修圖」。' : '這張圖不用範圍框（展示方式選「放大拉遠」才會出現放大起點）。要蓋浮水印、字幕請標「需要修圖」。'}</p>`;
   }
+  // 放大起點框改成原圖比例（老大 12-18）：中心與面積不變（ED.zoom.ratioBox），寫進儲存
+  function toRatio() {
+    const im = $('#cv img'); if (!zb || preview || !im || !im.naturalWidth) return;
+    zb.box = ED.zoom.ratioBox(zb.box, im.naturalWidth / im.naturalHeight); commitBox();
+  }
   function togglePv() {
     preview = !preview; sel = false;
     $('#pv').textContent = preview ? '回到調整模式' : '▶ 預覽出題畫面';
@@ -327,6 +333,7 @@
   function draw() {
     const cv = $('#cv'); if (!cv) return;
     cv.querySelectorAll('.box, .zstep').forEach((n) => n.remove());
+    const zr = $('#zratio'); if (zr) zr.hidden = !zb || preview;
     if (!zb) return;
     const img = $('#cv img'); // 每一步實際看到的範圍（淡→深），拖拉時跟著更新
     if (img && img.naturalWidth && !preview) ED.zoom.drawSteps(cv, drag && drag.moved ? zb.box : zb.proj, img.naturalWidth / img.naturalHeight, ED.zoom.revealOf(it.raw));
@@ -559,7 +566,7 @@
     else if (S.length > 1) msg = explicit ? `舊資料有多種（${S.join('、')}），這裡顯示第一個可選的，未改動。` : `沒有指定展示方式，出題時用預設（${S.join('、')}），這裡顯示第一個，未改動。`;
     else if (!cur) msg = `舊資料用「${S[0]}」，沒有對應的按鈕，未改動。`;
     return `<h3>展示方式<small class="tip">　單選（${esc(A)}）</small></h3><div class="choice" id="i2-shows">${SEL_SHOWS.map((s) => `<button type="button" data-show="${s}" class="${cur === s ? 'on' : ''}"${okShow(A, s) ? '' : ' disabled'} title="${esc(SHOW_TIP[s])}">${s}</button>`).join('')}</div>`
-      + (msg ? `<p class="hint">${esc(msg)}${S.length > 1 && cur ? `<button type="button" class="small" data-consol="show" title="明確寫成單一值，寫進儲存">整理成只用「${esc(cur)}」</button>` : ''}</p>` : '') + (cur === '放大拉遠' && zb ? `<p class="hint">放大起點：在中間圖片拖曳黃色虛線框${zb.t.many > 1 ? `（這張圖有 ${zb.t.many} 位人物，這裡編輯「${esc(zb.t.person)}」，其他原樣）` : ''}。淡色外框＝活動時開場、縮小 1、縮小 2 實際看到的範圍。</p>` : '');
+      + (msg ? `<p class="hint">${esc(msg)}${S.length > 1 && cur ? `<button type="button" class="small" data-consol="show" title="明確寫成單一值，寫進儲存">整理成只用「${esc(cur)}」</button>` : ''}</p>` : '') + (cur === '放大拉遠' && zb ? `<p class="hint">放大起點：在中間圖片拖曳黃色虛線框${zb.t.many > 1 ? `（這張圖有 ${zb.t.many} 位人物，這裡編輯「${esc(zb.t.person)}」，其他原樣）` : ''}。淡色外框＝活動時縮小 1、縮小 2 實際看到的範圍（開場＝黃框換成原圖比例，不另畫）。</p>` : '');
   };
   BIND.show = (box) => {
     const cs = box.querySelector('[data-consol="show"]');
