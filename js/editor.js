@@ -245,7 +245,12 @@
       const orig = Object.assign({ answer: '', note: '', tags: [] }, f.type === 'image' ? { regions: [], focusBox: null } : { segments: [] }, f.type === 'video' ? { cover: null } : {});
       // 新上傳的圖片：依檔名類型預設圖片類型（標誌→標誌、人物→真人、劇照→動畫場景），可以在右欄改
       if (f.type === 'image' && KIND_TYPE[f.kind]) orig.imgType = KIND_TYPE[f.kind];
-      if (done) Object.assign(orig, { answer: done.answer || '', tags: (done.tags || []).slice(), segments: JSON.parse(JSON.stringify(done.segments || [])), pop: done.pop || '熱門' }, done.wholeMat ? { wholeMat: true } : {});
+      if (done) Object.assign(orig, { answer: done.answer || '', tags: (done.tags || []).slice(), segments: JSON.parse(JSON.stringify(done.segments || [])), pop: done.pop || '熱門' });
+      // 聲音名稱與整首是素材（偏執素材控寫在 songs.json 該首歌或 inbox/index.json 該檔）：讀回來，老大選過的歌名、出題類型重開後才會保留（2026-12-18）
+      if (f.type === 'audio') {
+        ['name', 'nameTitle', 'nameType'].forEach((k) => { const v = (done && done[k]) || f[k]; if (typeof v === 'string' && v) orig[k] = v; });
+        if ((done && done.wholeMat) || f.wholeMat) orig.wholeMat = true;
+      }
       ED.items.unshift({ uid: 'inbox:' + f.file, src: 'inbox', tab: f.type, key: '', id: '', file: f.file, info: f, done: done ? done.questions || [] : null, doneAt: done && done.updated ? Date.parse(done.updated) : 0, label: name.replace(/\.[^.]+$/, ''), people: [], orig });
     });
     // AI 補齊的建議（bank/suggest.json），等使用者審核
@@ -1556,6 +1561,8 @@
       if (it.src === 'inbox') {
         const o = Object.assign({ file: it.file, type: it.tab }, norm(it, Object.assign(clone(it.orig), d)));
         if (o.review) { const rj = Object.keys(o.review).filter((p) => !o.review[p].ok); delete o.review; if (rj.length) o.reject = rj; }
+        // 聲音名稱與整首是素材：資料裡原本有值、現在清掉了，要匯出 null 才能刪掉（2026-12-18）
+        if (it.tab === 'audio') ['name', 'nameTitle', 'nameType', 'wholeMat'].forEach((k) => { if (it.orig[k] && !o[k]) o[k] = null; });
         return JSON.stringify(o);
       }
       const o = Object.assign({ id: it.id }, d);
