@@ -238,7 +238,9 @@
     const inbox = (await jp['inbox/index.json']) || [];
     // 已經做成題目的歌曲（bank/songs.json）：預先填好答案、標籤、片段，標成「已出題」
     const songs = ((await jp['bank/songs.json']) || {}).items || {};
-    inbox.forEach((f) => {
+    // 2026-12-18：songs.json 的每首歌都建一個「整首歌」項目（就算 inbox/index.json 沒列）；它的題目收在歌底下（done），聲音分頁左欄一首歌一行
+    const inboxFiles = inbox.concat(Object.keys(songs).filter((k) => !inbox.some((f) => f.file === k)).map((k) => ({ file: k, type: 'audio' })));
+    inboxFiles.forEach((f) => {
       const name = f.file.split('/').pop(), done = songs[f.file];
       const orig = Object.assign({ answer: '', note: '', tags: [] }, f.type === 'image' ? { regions: [], focusBox: null } : { segments: [] }, f.type === 'video' ? { cover: null } : {});
       // 新上傳的圖片：依檔名類型預設圖片類型（標誌→標誌、人物→真人、劇照→動畫場景），可以在右欄改
@@ -298,9 +300,9 @@
   /* ---------- 分頁與清單 ---------- */
   function renderTabs() {
     $('#tabs').innerHTML = TABS.map(([t, n]) => {
-      const so = ED.songOf(), all = ED.items.filter((x) => x.tab === t && !(x.src === 'bank' && so[x.id]) && !(t === 'image' && (x.src === 'inbox' || !x.element))), nw = all.filter((x) => x.src === 'inbox' && !x.done).length, rc = ED.recent.filter((x) => x.tab === t).length;
+      const so = ED.songOf(), all = ED.items.filter((x) => x.tab === t && !(x.src === 'bank' && so[x.id]) && !(t === 'image' && (x.src === 'inbox' || !x.element))), cnt = t === 'audio' ? new Set(all.map((x) => x.file || x.uid)).size : all.length, nw = all.filter((x) => x.src === 'inbox' && !x.done).length, rc = ED.recent.filter((x) => x.tab === t).length;
       const rv = all.filter((x) => ED.undecided(x) > 0).length, cf = t === 'image' && ED.imgPendCount ? ED.imgPendCount() : cfEntries(t).filter((e) => !e.chosen).length;
-      return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${all.length}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}${rv ? `・待決定 ${rv}` : ''}${cf ? `・<b class="tcf">待確認 ${cf}</b>` : ''}</em></button>`;
+      return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${cnt}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}${rv ? `・待決定 ${rv}` : ''}${cf ? `・<b class="tcf">待確認 ${cf}</b>` : ''}</em></button>`;
     }).join('') + (ED.seriesPane && ED.series().length ? ED.seriesPane.tabHTML() : '');
   }
   $('#tabs').addEventListener('click', (e) => {
@@ -320,7 +322,7 @@
     const bar = $('#lbar'), cfN = cfEntries(ED.tab).filter((e) => !e.chosen).length, had = bar.dataset.tab === ED.tab && bar.dataset.by === by && bar.dataset.cf === (ED.cfOnly ? '1' : '0') + cfN;
     if (had) return;
     bar.dataset.tab = ED.tab; bar.dataset.by = by; bar.dataset.cf = (ED.cfOnly ? '1' : '0') + cfN;
-    bar.innerHTML = `${ED.tab === 'audio' && ED.audioList ? '<p class="tip" style="margin:0 0 6px">依「歌手或作品」（名稱第一段）分組，一個音檔一行</p>' : `<div class="choice" data-choice="classby">${opts.map((o) => `<button type="button" class="${o === by ? 'on' : ''}" data-v="${esc(o)}">${esc(o === '題組' ? '題庫檔' : o)}</button>`).join('')}</div>`}
+    bar.innerHTML = `${ED.tab === 'audio' && ED.audioList ? '<p class="tip" style="margin:0 0 6px">依「歌手或作品」（名稱第一段）分組，一首歌一行（其他音檔一個檔一行）</p>' : `<div class="choice" data-choice="classby">${opts.map((o) => `<button type="button" class="${o === by ? 'on' : ''}" data-v="${esc(o)}">${esc(o === '題組' ? '題庫檔' : o)}</button>`).join('')}</div>`}
       <div class="cfbar"><button type="button" id="cf-only" class="${ED.cfOnly ? 'on' : ''}">${ED.cfOnly ? '✓ ' : ''}只看待確認（${cfN}）</button></div>
       ${ED.cfOnly || (ED.tab === 'audio' && ED.audioList) || by === '題組' || by === '作答方式' || by === '領域' || by === '圖片類型' ? '' : `<input id="tagq" placeholder="搜尋標籤，例如 #周" value="${esc(ED.tagQ || '')}">`}`;
     $('#cf-only', bar).onclick = () => { ED.cfOnly = !ED.cfOnly; renderList(); };
@@ -399,20 +401,20 @@
     if (ED.cfOnly) { secs.confirm = true; $('#list').innerHTML = cfSec(); store.set(K.sec, secs); return; }
     // 聲音分頁（2026-12-18）：依名稱第 1 段「歌手或作品」分組收合，同一個音檔的多題合成一行（名稱規則見 js/editor-media.js 的 ED.audioInfo）
     if (ED.tab === 'audio' && ED.audioList) {
-      const fm = {}, fo = [];
-      list.forEach((x) => { const k = x.file || x.uid; if (!fm[k]) { fm[k] = []; fo.push(k); } fm[k].push(x); });
+      const fm = {}, fo = [], so = ED.songOf(), alist = list.filter((x) => !(x.src === 'bank' && so[x.id])); // 屬於某首歌的題目不單獨列出
+      alist.forEach((x) => { const k = x.file || x.uid; if (!fm[k]) { fm[k] = []; fo.push(k); } fm[k].push(x); });
       const bs = {};
       fo.forEach((k) => { const g = fm[k], inf = ED.audioInfo(g), a = inf.parts[0] || '（未命名）'; (bs[a] = bs[a] || []).push({ g, inf }); });
       const names = Object.keys(bs).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
       const arow = ({ g, inf }) => {
-        const p = g[0], on = g.includes(ED.cur), ch = g.some((x) => ED.draft[x.uid]);
-        return `<button type="button" class="item aud${on ? ' on' : ''}${ch ? ' changed' : ''}" data-uid="${esc(p.uid)}"><i></i>${p.src === 'inbox' && !p.done ? '<span class="nb">新</span>' : ''}${ED.undecided(p) ? `<span class="ab">AI ${ED.undecided(p)}</span>` : ''}${cfMarked(p) ? '<span class="pdtag">待確認</span>' : ''}<span class="lb">${esc(inf.parts[1] || p.label)}／${esc(inf.parts[2])}</span><em class="segn" title="${g.length > 1 ? `同一個音檔共 ${g.length} 題使用` : ''}">${inf.segN} 段${g.length > 1 ? `・${g.length} 題` : ''}</em></button>`;
+        const p = g[0], on = g.includes(ED.cur) || (!!p.done && !!ED.cur && p.done.includes(ED.cur.id)), ch = g.some((x) => ED.draft[x.uid]);
+        return `<button type="button" class="item aud${on ? ' on' : ''}${ch ? ' changed' : ''}" data-uid="${esc(p.uid)}"><i></i>${p.src === 'inbox' && !p.done ? '<span class="nb">新</span>' : ''}${ED.undecided(p) ? `<span class="ab">AI ${ED.undecided(p)}</span>` : ''}${cfMarked(p) ? '<span class="pdtag">待確認</span>' : ''}<span class="lb">${esc(inf.parts[1] || p.label)}／${esc(inf.parts[2])}</span><em class="segn" title="${p.done ? `這首歌共 ${p.done.length} 題` : g.length > 1 ? `同一個音檔共 ${g.length} 題使用` : ''}">${inf.segN} 段${p.done ? `・${p.done.length} 題` : g.length > 1 ? `・${g.length} 題` : ''}</em></button>`;
       };
-      $('#list').innerHTML = cfSec() + repSec() + serSec() + (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => rc.map((it) => row(it)).join(''), 'upd', true, false) : '') +
+      $('#list').innerHTML = cfSec() + repSec() + serSec() + (rc.length ? sec(ED.tab + ':recent', '本次更新', rc.length, () => [...new Set(rc.map((x) => ED.audioPrimary(x)))].map((it) => row(it)).join(''), 'upd', true, false) : '') +
         (nw.length ? sec(ED.tab + ':new', '新上傳', nw.length, () => nw.map((it) => row(it)).join(''), 'new', true, curIn(nw)) : '') +
-        `<p class="tip lsum">歌手或作品：${names.length} 組・${fo.length} 個音檔</p>` +
+        `<p class="tip lsum">歌手或作品：${names.length} 組・${fo.length} 行（一首歌一行）</p>` +
         names.map((n) => sec(ED.tab + ':aud:' + n, n, bs[n].length, () => bs[n].map(arow).join(''), '', false, bs[n].some((x) => x.g.includes(ED.cur)), '個')).join('') +
-        (list.length ? '' : '<p class="empty">目前沒有內容</p>');
+        (alist.length ? '' : '<p class="empty">目前沒有內容</p>');
       store.set(K.sec, secs); return;
     }
     // 作答方式（名詞定義 2026-12-02）：只有兩種——選擇＝所有人一起答；問答＝搶答（填空也算問答）。圖卡依開啟的提問方式，歌曲依它的題目
