@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.12.18-5c1627';
+const VERSION = '2026.12.18-3e1e37';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -308,6 +308,21 @@ const ASSETS = [
   "assets/img/brand/tsmc-logo.webp",
   "assets/img/brand/zwilling-cut.webp",
   "assets/img/brand/zwilling-logo.webp",
+  "assets/img/movie/chow-01.jpg",
+  "assets/img/movie/chow-02.jpg",
+  "assets/img/movie/chow-03.jpg",
+  "assets/img/movie/chow-04.jpg",
+  "assets/img/movie/chow-05.jpg",
+  "assets/img/movie/chow-06.jpg",
+  "assets/img/movie/chow-07.jpg",
+  "assets/img/movie/chow-08.jpg",
+  "assets/img/movie/chow-09.jpg",
+  "assets/img/movie/chow-10.jpg",
+  "assets/img/movie/chow-11.jpg",
+  "assets/img/movie/chow-12.jpg",
+  "assets/img/movie/chow-13.jpg",
+  "assets/img/movie/chow-14.jpg",
+  "assets/img/movie/chow-15.jpg",
   "assets/img/pic/pic-001.jpg",
   "assets/img/pic/pic-002.jpg",
   "assets/img/pic/pic-003.jpg",
@@ -371,6 +386,7 @@ const ASSETS = [
   "assets/img/pic/pic-062.jpg",
   "assets/img/pic/pic-063.jpg",
   "assets/img/pic/pic-064.jpg",
+  "assets/img/pic/zhenhuan_guojunwang.jpg",
   "assets/img/series/NA-07_madara_chest.jpg",
   "assets/img/series/NA_jiraiya_sage.jpg",
   "assets/img/series/OP-07_buster_call.jpg",
