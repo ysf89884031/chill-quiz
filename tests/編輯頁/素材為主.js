@@ -22,16 +22,16 @@ async function shot2(pg, n) { await sleep(500); await pg.screenshot({ path: path
   await p.evaluate((u) => ED.open(u), pick.uid); await sleep(600);
   const side = () => p.evaluate(() => ({ t: document.querySelector('#i2-approve').textContent, solo: document.querySelector('[data-mat=solo]').checked, illus: document.querySelector('[data-mat=illus]').checked, row: (document.querySelector('.i2row.on .i2tgs') || {}).textContent || '' }));
   let s = await side();
-  ok('初始：待審、兩框未勾', /還沒核准（待審）/.test(s.t) && !s.solo && !s.illus && /單獨出題/.test(s.t) && /猜人物/.test(s.t) && /作為插圖被使用/.test(s.t) && /答案頁插圖/.test(s.t), s);
+  ok('初始：待審（還沒勾）、兩框未勾、說明「兩個都沒勾＝停用」', /待審（還沒勾）/.test(s.t) && /兩個都沒勾＝停用（不會出題）。/.test(s.t) && !s.solo && !s.illus && /單獨出題/.test(s.t) && /猜人物/.test(s.t) && /作為插圖被使用/.test(s.t) && /答案頁插圖/.test(s.t), s);
   ok('沒有「允許用在多題」', !(await p.evaluate(() => /允許用在多題/.test(document.body.textContent) || !!document.querySelector('[data-multi]'))));
   await shot('01_待審_兩框未勾');
   const top = await p.evaluate(() => ({ first: (document.querySelector('#side .i2sec:not(:empty) h3') || {}).textContent, order: [...document.querySelectorAll('#side .i2sec h3')].map((h) => h.textContent.replace(/　.*/, '')), stBtn: document.querySelectorAll('#side [data-status]').length, txt: /使用中|重新啟用|啟用狀態/.test(document.querySelector('#side').textContent) }));
   ok('右欄第一塊是名稱、順序 名稱→核准→使用狀態→提問方式→展示方式、沒有使用中／停用按鈕', /^名稱/.test(top.first) && top.stBtn === 0 && !top.txt && top.order.slice(0, 5).join('|').startsWith('名稱|核准這張素材|使用狀態|提問方式|展示方式'), top);
-  // 題庫已停用的卡：只顯示唯讀提示、不能切換、不輸出 status
-  const off = await p.evaluate(() => { const c = ED.items.find((x) => x.tab === 'image' && x.element && x.orig.status === 'off'); if (!c) return null; ED.open(c.uid); const side = document.querySelector('#side'); const ro = side.querySelector('.offbar.ro');
-    const before = ED.pendingKeys().length; ED.toggleStatus(c); ED.patchItem(c, (st) => { st.status = 'on'; });
-    return { id: c.id, txt: ro && ro.textContent, btn: side.querySelectorAll('[data-status], .offbar button').length, still: ED.stateOf(c).status, keys: ED.pendingKeys().length - before, hasDraft: !!ED.draft[c.uid] }; });
-  ok('停用卡：右欄最上方唯讀提示、無按鈕、無法切換、不輸出 status', off && /已停用（題庫設定，等新圖或命題員處理）/.test(off.txt) && off.btn === 0 && off.keys === 0 && !off.hasDraft, off);
+  // 題庫已停用的卡（2026-12-18 v2）：右欄沒有使用中／停用按鈕、顯示「⛔ 已停用」、toggleStatus 無作用、沒動勾選就不輸出 status
+  const off = await p.evaluate(() => { const c = ED.items.find((x) => x.tab === 'image' && x.element && x.orig.status === 'off'); if (!c) return null; ED.open(c.uid); const side = document.querySelector('#side'); const ap = side.querySelector('#i2-approve .i2ap');
+    const before = ED.pendingKeys().length; ED.toggleStatus(c);
+    return { id: c.id, txt: ap && ap.textContent, btn: side.querySelectorAll('[data-status], .offbar, .onbar').length, still: ED.stateOf(c).status, keys: ED.pendingKeys().length - before, hasDraft: !!ED.draft[c.uid] }; });
+  ok('停用卡：右欄顯示「已停用」、無按鈕、toggleStatus 無作用、不輸出 status', off && /已停用/.test(off.txt) && off.btn === 0 && off.still === 'off' && off.keys === 0 && !off.hasDraft, off);
   await p.screenshot({ path: path.join(OUT, '07_停用卡唯讀提示.png') });
   await p.evaluate((u) => ED.open(u), pick.uid); await sleep(500);
   await p.click('[data-mat=solo]'); await sleep(400); s = await side();
@@ -45,7 +45,8 @@ async function shot2(pg, n) { await sleep(500); await pg.screenshot({ path: path
   await p.click('[data-mat=solo]'); await sleep(400);
   ok('取消單獨出題只剩插圖', (await lines())[0] === JSON.stringify({ approveMat: { mid: pick.mid, solo: false, illus: true } }) && /✔插圖/.test((await side()).row), await lines());
   await p.click('[data-mat=illus]'); await sleep(400); s = await side();
-  ok('兩個都取消：待審、輸出為空（回到原狀）', /還沒核准（待審）/.test(s.t) && (await lines()).length === 0, [s, await lines()]);
+  const drf = await p.evaluate((u) => ({ orig: ED.items.find((x) => x.uid === u).orig.status, draft: (ED.draft[u] || {}).status }), pick.uid);
+  ok('兩個都取消：顯示已停用、核准行消失、status off 依原 status 決定（原本使用中才輸出）', /已停用/.test(s.t) && (await lines()).length === 0 && (drf.orig === "off" ? drf.draft === undefined : drf.draft === "off"), [s, await lines(), drf]);
   const c0 = await cnt();
   ok('篩選數字：核准後已核准+1、待審-1', c1[1] !== c0[1] && c1[0] !== c0[0], [c0, c1]);
   // 篩選：已核准／待審
