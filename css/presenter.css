@@ -327,3 +327,16 @@ body[data-screen="q"] .view { flex: none; overflow: visible; }
 .card.sm.qk { display: grid; gap: 2px; padding: 8px 6px; text-align: center; }
 .card.sm.qk b { font-size: 15px; line-height: 1.25; }
 .card.sm.qk small { font-size: 12px; color: var(--muted); }
+
+/* ---------- 第 6 關追分（F-20）：確認卡、結算卡、組別卡改記題數、觀戰組變灰 ---------- */
+.chase-note { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.chase-note b { color: var(--warn); font-size: 20px; }
+.chase-note.big b { font-size: 24px; }
+.chase-list li small { font-size: 14px; color: var(--text); opacity: .85; }
+.chase-list em { font-size: 24px; }
+.tcard.chase .tc-dock .score { font-size: 28px; }
+.tcard.chase .tc-plus { font-size: 16px; }
+.tcard.chase .tc-minus { min-width: 52px; font-size: 14px; }
+.tcard.watch .tc-main { opacity: .38; filter: grayscale(1); border-style: dashed; }
+.tcard.watch .tc-dock { opacity: .3; }
+.wtag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; background: var(--line); color: var(--muted); font-size: 12px; font-weight: 900; vertical-align: middle; }

@@ -12,7 +12,7 @@
   const $ = (s) => document.querySelector(s);
   const esc = Q.esc, pad = Q.pad;
   let S = null, got = false;
-  const SCREEN = { title: '標題畫面', pick: '選擇題組', gap: '過場卡', teams: '分組', loading: '素材預載', menu: '關卡選單', intro: '關卡片頭', material: '素材', setend: '素材小結', q: '答題中', result: '本關結算', rest: '休息卡', ranking: '最終排名', gallery: '版型展示' };
+  const SCREEN = { title: '標題畫面', pick: '選擇題組', gap: '過場卡', teams: '分組', loading: '素材預載', menu: '關卡選單', intro: '關卡片頭', material: '素材', setend: '素材小結', chaseend: '追分結算', q: '答題中', result: '本關結算', rest: '休息卡', ranking: '最終排名', gallery: '版型展示' };
 
   let net = 'local';
   const netText = { online: '●', offline: '● 重新連線中…', local: '' };
@@ -92,6 +92,7 @@
     $('#btn-trs').hidden = !tOn; $('#btn-tps').hidden = !tOn;
     $('#btn-tps').textContent = tm.running ? `⏸ 暫停倒數` : tm.done ? '▶ 再倒數一次' : '▶ 開始／繼續倒數';
     // ⏹ 結束倒數（同 Shift+T）：倒數進行中（含暫停）才能按；已結束就淡化
+    $('#btn-chase').hidden = !(S.screen === 'intro' && S.chase && S.chase.kind === 'on' && !S.chase.settled);   // 第 6 關追分：⚙ 裡的「不追分，照一般玩」
     const te = $('#btn-tend'); te.hidden = !tOn; te.disabled = !tm.running && (tm.done || !tm.left);
     // 剛公布的 0.8 秒內，答案卡（同一個位置變成「下一題」）不接受點擊，避免連點直接跳題
     const rv = !!(q && q.revealed);
@@ -127,8 +128,8 @@
   // 上方列的「↶ 復原」：有可復原的加分時顯示「+1」等（顏色＝那一組）
   function renderUndo() {
     const b = $('#btn-undo'), l = S.last && S.teams[S.last.team], can = !!(S.canUndo && l);
-    const d = l ? `${S.last.delta > 0 ? '+' : ''}${S.last.delta}` : '';
-    const tip = can ? `復原：${l.name} ${d}` : '沒有可以復原的加分';
+    const d = l ? (S.last.chase ? '追分' : S.last.cq ? `${S.last.delta > 0 ? '+' : '−'}1題` : `${S.last.delta > 0 ? '+' : ''}${S.last.delta}`) : '';
+    const tip = can ? (S.last.chase ? '復原：整關追分加分（回到結算前）' : `復原：${l.name} ${d}`) : '沒有可以復原的加分';
     b.disabled = !S.canUndo; b.title = tip; b.setAttribute('aria-label', tip);
     if (can) b.style.setProperty('--c', l.color); else b.style.removeProperty('--c');
     setHTML($('#undo-t'), can ? `<em>${d}</em>` : '復原');
@@ -182,11 +183,11 @@
     let ans = q.answer, full = '';
     const fm = /^(.*?)（完整：(.+)）$/.exec(ans); if (fm) { ans = fm[1]; full = fm[2]; }
     const st = q.set;
-    const nextTxt = st && st.last ? (st.bgm ? '系列小結 →' : '素材小結 →') : q.no >= q.total ? '本關結算 →' : '下一題 →';
+    const nextTxt = st && st.last ? (st.bgm ? '系列小結 →' : '素材小結 →') : q.no >= q.total ? (q.chase ? '追分結算 →' : '本關結算 →') : '下一題 →';
     if (!q.revealed) {
       const nx = stepLeft();   // 有中間步驟：點答案卡＝做下一步（跟投影 → 鍵一樣）；步驟用完才公布
       return `<button type="button" class="card ans" data-cmd="${nx != null ? 'next' : 'reveal'}">
-        <small class="cap">正確答案｜答對 +${q.points}</small>
+        <small class="cap">正確答案｜${q.chase ? '答對 記 1 題' : `答對 +${q.points}`}</small>
         <b class="a-text${sizeCls(ans)}">${esc(ans)}</b>
         ${acc ? `<span class="acc">也接受：${esc(acc)}</span>` : ''}${full ? `<span class="acc full${full.startsWith('✓') ? ' pairs' : ''}">${full.startsWith('✓') ? `正確詞（錯詞來自）：<br>${full.split('／').map((x) => esc(x.slice(1))).join('<br>')}` : `整句：${esc(full)}`}</span>` : ''}
         <em class="act">按一下 → ${nx != null ? esc(nx) : '投影公布答案'}</em></button>`;
@@ -250,6 +251,24 @@
       <div class="row2"><button type="button" class="card sm end-btn${rest ? ' on' : ''}" data-cmd="rest"><b>${rest ? '↩ 回到結算' : '☕ 休息一下'}</b><small>${rest ? '投影回到本關結算' : '投影顯示休息＋預告'}</small></button><button type="button" class="card sm end-btn" data-cmd="menu"><b>☰ 回關卡選單</b><small>改玩別關</small></button></div>`;
   }
 
+  /* 第 6 關追分（F-20）：確認卡（公布前後都在）、結算卡 */
+  const chaseOnS = () => !!(S.chase && S.chase.kind === 'on' && !S.chase.settled);
+  const chaseWatch = (c) => (c.watch.length ? `<p class="hint">觀戰：${c.watch.map((u) => `<b style="color:${u.color}">${esc(u.name)}</b>（${u.score} 分）`).join('、')}</p>` : '');
+  function viewChase() {
+    const c = S.chase;
+    if (c.kind === 'near') return '<div class="note-card chase-note"><b>分數接近，照一般系列關卡玩</b><span>沒有組別跟第一名差超過 5 分，這關不追分</span></div>';
+    if (c.kind === 'off') return '<div class="note-card chase-note"><b>已選擇不追分</b><span>這關照一般系列關卡玩</span></div>';
+    const per = c.solo ? `追到 ${c.target} 分（差 ${c.full} 分）` : `獎池 ${c.pool} 分｜每答對 1 題約 ${c.per} 分`;
+    const rows = c.up.map((u) => `<li class="in" style="--c:${u.color}"><span class="pl">${u.i + 1}</span><b>${esc(u.name)}</b><em>${u.score} 分</em><small>${c.solo ? `答對 5 題 +${c.half}｜8 題 +${c.full}｜全對 +${c.full} 並從第一名搶 ${c.steal} 分` : `答對 1 題約 +${c.per} 分`}</small></li>`).join('');
+    return `<div class="note-card chase-note"><b>第 6 關追分｜${c.pub ? '已公布，按下面開始第 1 題' : '上場組如下，確認後按「公布」'}</b><span>${per}</span></div><ol class="rank-list end-list chase-list">${rows}</ol>${chaseWatch(c)}`;
+  }
+  function viewChaseEnd() {
+    const c = S.chase, d = c.deltas || [];
+    const rows = S.teams.map((t, i) => ({ t, i, u: c.up.find((x) => x.i === i), d: d[i] || 0 })).filter((x) => x.u || x.d).sort((a, b) => (b.u ? 1 : 0) - (a.u ? 1 : 0) || a.i - b.i);
+    const steal = c.solo && c.up[0].c >= c.n;
+    return `<div class="note-card chase-note${steal ? ' big' : ''}"><b>${steal ? '🔥 全部答對！從第一名搶 ' + c.steal + ' 分' : '追分結算'}</b><span>按「確認加分」才會寫進總分；↶ 可以一次復原整關追分</span></div>
+      <ol class="rank-list end-list chase-list">${rows.map((x) => `<li class="in" style="--c:${x.t.color}"><span class="pl">${x.i + 1}</span><b>${esc(x.t.name)}</b><em>${x.d > 0 ? '+' : ''}${x.d}</em><small>${x.u ? `答對 ${x.u.c} 題｜` : '被搶分｜'}總分 ${x.t.score} → ${x.t.score + x.d}</small></li>`).join('')}</ol>`;
+  }
   function renderView() {
     const v = $('#view');
     let h = '';
@@ -263,6 +282,8 @@
         <button type="button" class="card sm wide" data-cmd="teamRandAll">🎲 全部隨機取名</button>${preloadLine()}`;
     } else if (S.screen === 'loading') h = `${preloadLine()}<p class="hint">載入完成會自動進入下一步</p>`;
     else if (S.screen === 'menu') h = viewMenu();
+    else if (S.screen === 'intro' && S.chase && ['near', 'off', 'on'].includes(S.chase.kind) && !S.chase.settled) h = viewChase();
+    else if (S.screen === 'chaseend' && chaseOnS()) h = viewChaseEnd();
     else if (S.screen === 'intro') h = S.round && S.round.demo && S.demoSteps ? `<p class="demo-note">示範關・不計分</p><p class="hint">示範 ${S.demoSteps.length} 題，熟悉作答方式；「不計分」是口頭說明，示範時加的分數會算進累計</p>` : `<p class="hint center">投影在關卡片頭${S.round ? `<br>作答方式：${esc(S.round.mode)}` : ''}</p>`;
     else if (S.screen === 'gap') h = '<p class="hint center">投影在過場卡（說明答題方式）</p>';
     else if (S.screen === 'material' && S.mat) {
@@ -295,12 +316,14 @@
     }
     else if (s === 'teams') h = big('data-cmd="next"', '確定分組 →', `${S.teams.length} 組`);
     else if (s === 'loading') h = big('data-cmd="next"', '直接開始 →', '');
+    else if (s === 'intro' && chaseOnS()) h = big('data-cmd="next"', S.chase.pub ? '開始第 1 題 →' : '公布追分 →', S.chase.pub ? '追分關卡｜投影已公布上場組' : '投影公布上場組與可拿分數');
+    else if (s === 'chaseend' && chaseOnS()) h = big('data-cmd="next"', '確認加分 →', '才會寫進總分｜↶ 可復原整關追分');
     else if (s === 'intro') {
       const r = S.round;
       h = r && r.demo ? big('data-cmd="next"', '開始示範題 →', '不計分') : big('data-cmd="next"', '開始第一題 →', `${esc(S.theme)}｜${S.setN} 題${r ? `｜${esc(r.mode)}｜${esc(r.scoring)}` : ''}`);
     } else if (s === 'gap' && S.gap) { const g = S.gap; h = big('data-cmd="next"', `開始這 ${g.n} 題 →`, `${esc(g.name)}${g.how ? `｜${esc(g.how)}` : ''}`); }
     else if (s === 'material' && S.mat) h = big('data-cmd="next"', '進入第 1 題 →', `${esc(S.mat.label)}｜共 ${S.mat.n} 題`);
-    else if (s === 'setend' && S.mat) h = big('data-cmd="next"', S.mat.last ? '本關結算 →' : '下一題 →', '');
+    else if (s === 'setend' && S.mat) h = big('data-cmd="next"', S.mat.last ? (S.chase && S.chase.kind === 'on' && S.chase.live && !S.chase.settled ? '追分結算 →' : '本關結算 →') : '下一題 →', '');
     else if ((s === 'result' || s === 'rest') && S.end) { const e = S.end, nx = e.next; h = nx ? big('data-cmd="next"', `開始第 ${nx.no} 關 →`, `${esc(nx.name)}｜${esc(nx.mode)}`) : big('data-cmd="next"', '🏆 揭曉最終排名 →', `${e.total} 關全部完成`); }
     else if (s === 'result' && S.quick) h = big('data-cmd="quickHome"', '回到開始畫面 →', '選題組或其他類型');
     else if (s === 'result') h = big('data-cmd="next"', '回到選單 →', '接著玩下一關');
@@ -323,17 +346,24 @@
     document.body.classList.toggle('has-score', on);
     box.dataset.n = S.teams.length;
     const P = S.pts || { plus: 1, minus: 1 };
+    // 第 6 關追分進行中：組別卡改記答對題數（顯示「N 題」），觀戰組變灰、按了不記
+    const ch = S.q && S.q.chase && S.chase && S.chase.kind === 'on' ? S.chase : null;
+    const cnt = (i) => { const u = ch && ch.up.find((x) => x.i === i); return u ? u.c : 0; };
+    const watch = (i) => !!(ch && ch.watch.some((x) => x.i === i));
     setHTML(box, S.teams.map((t, i) => `
-      <div class="tcard" style="--c:${t.color}">
-        <button type="button" class="tc-main" data-score="${i}" data-sign="1" aria-label="${esc(t.name)} 加 ${P.plus} 分"><span class="name">${esc(t.name)}</span></button>
+      <div class="tcard${watch(i) ? ' watch' : ''}${ch ? ' chase' : ''}" style="--c:${t.color}">
+        <button type="button" class="tc-main" data-score="${i}" data-sign="1" aria-label="${ch ? (watch(i) ? `${esc(t.name)} 本關觀戰` : `${esc(t.name)} 記答對 1 題`) : `${esc(t.name)} 加 ${P.plus} 分`}"><span class="name">${esc(t.name)}${watch(i) ? '<small class="wtag">觀戰</small>' : ''}</span></button>
         <div class="tc-dock">
-          <button type="button" class="tc-minus" data-score="${i}" data-sign="-1" aria-label="${esc(t.name)} 扣 ${P.minus} 分">${P.minus > 1 ? '−' + P.minus : '−'}</button>
-          <b class="score" aria-hidden="true"></b><span class="tc-plus" aria-hidden="true">${P.plus > 1 ? '+' + P.plus : '＋'}</span>
+          <button type="button" class="tc-minus" data-score="${i}" data-sign="-1" aria-label="${ch ? `${esc(t.name)} 取消這題答對` : `${esc(t.name)} 扣 ${P.minus} 分`}">${ch ? '取消' : P.minus > 1 ? '−' + P.minus : '−'}</button>
+          <b class="score" aria-hidden="true"></b><span class="tc-plus" aria-hidden="true">${ch ? '＋1題' : P.plus > 1 ? '+' + P.plus : '＋'}</span>
         </div>
       </div>`).join(''));
     box.querySelectorAll('.tcard').forEach((c, i) => {
       const t = S.teams[i];
-      c.querySelector('.score').textContent = t.score;
+      const shown = ch ? (watch(i) ? '' : `${cnt(i)}題`) : t.score;
+      c.querySelector('.score').textContent = shown;
+      if (ch) { const k = ch.up.find((x) => x.i === i); prevScore[i] = k ? k.c : prevScore[i]; if (k && c._cnt != null && c._cnt !== k.c) { c.classList.remove('up', 'down'); void c.offsetWidth; c.classList.add(k.c > c._cnt ? 'up' : 'down'); } c._cnt = k ? k.c : null; return; }
+      c._cnt = null;
       if (prevScore[i] != null && prevScore[i] !== t.score) { c.classList.remove('up', 'down'); void c.offsetWidth; c.classList.add(t.score > prevScore[i] ? 'up' : 'down'); }
       prevScore[i] = t.score;
     });
@@ -460,6 +490,7 @@
     if (map[e.key]) { e.preventDefault(); return send(map[e.key]); }
     const key = e.key.toLowerCase();
     if (key === 'q') return ask('menu');
+    if (key === 'n') return send('chaseSkip');   // 第 6 關追分：不追分，照一般玩
     const matR = S && (S.screen === 'material' || (S.q && S.q.set && !S.q.set.bgm));
     if (key === 't' && e.shiftKey) return send('timerEnd');   // Shift+T＝結束倒數
     const k = { z: 'undo', s: 'scores', c: 'scorebar', m: 'sound', t: 'timerPause', r: matR ? 'matReplay' : 'timerRestart', b: 'blackout', '.': 'blackout', w: 'rest', i: 'tip', l: 'replay', g: 'bgmToggle', k: 'bgmLevel' }[key];

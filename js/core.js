@@ -401,9 +401,55 @@
     set: { count: 10, optionCount: 4, mix: { 1: 50, 2: 30, 3: 20 }, excludeUsed: true, sortByLevel: true },
     sound: { enabled: true, volume: 0.7 },
     dual: { enabled: false },
-    display: { hints: true, scorebar: 'hide' }
+    display: { hints: true, scorebar: 'hide' },
+    chase: { enabled: true }                    // 第 6 關追分（F-20）：關掉＝完全照一般系列關卡玩
   };
   Q.THEME_SECTIONS = ['countdown', 'reveal', 'scoring', 'set'];   // 可依主題自訂的區塊
+
+  /* ---------- 第 6 關追分（F-20，規則見 inbox/產出/2026-12-17_甩鍋總監_最後一名加分關/需求稿.md）：純計算，不碰畫面 ----------
+     Q.chasePlan(各組總分)：跟第一名差「超過」5 分的組上場；沒有人上場回傳 null。
+       一組上場：目標＝第三名分數（只有 2～3 組時追「自己的上一名」）；要追的分數 full＝目標−自己；答對 <5 題 0 分、5～7 題拿一半（四捨五入、0.5 進位）、8～9 題拿 full、
+                 10 題拿 full，再從當下第一名（同分都扣）搶 2 分。
+       兩組以上：目標＝第二、三名中間（上場組含第二名時改第一名與最後一名中間）；要追的分數＝目標−上場組最低分；獎池＝要追的分數×1.5（poolQ＝獎池×4，整數，避免小數誤差）；
+                 結束時每組拿 round(獎池×答對題數÷10)（0.5 進位）。
+     Q.chaseGain(plan, 答對題數)：這組拿到的分數（不含搶 2 分）；Q.chaseSettle(plan, 目前總分, 各組答對題數)：每組要加減的分數。 */
+  Q.CHASE_GAP = 5;
+  Q.CHASE_STEAL = 2;
+  Q.chasePlan = (scores) => {
+    const n = (scores || []).length;
+    if (n < 2) return null;
+    const S = scores.slice().sort((a, b) => b - a), top = S[0], up = [], watch = [];
+    scores.forEach((s, i) => (top - s > Q.CHASE_GAP ? up : watch).push(i));
+    if (!up.length) return null;
+    if (up.length === 1) {
+      const own = scores[up[0]], above = S.filter((v) => v > own);
+      let target = n >= 4 ? S[2] : above[above.length - 1];   // 只有 2～3 組：追自己的上一名
+      if (!(target > own)) target = above[above.length - 1];
+      const full = target - own;
+      return { solo: true, up, watch, target, need: full, full, half: Math.floor((full + 1) / 2), steal: Q.CHASE_STEAL, pool: 0, poolQ: 0 };
+    }
+    const incl2 = up.some((i) => scores[i] === S[1]);
+    const target = incl2 ? (S[0] + S[n - 1]) / 2 : (S[1] + S[2]) / 2;
+    const need = target - Math.min.apply(null, up.map((i) => scores[i])), poolQ = Math.round(need * 6);
+    return { solo: false, up, watch, target, need, full: 0, half: 0, steal: 0, pool: poolQ / 4, poolQ };
+  };
+  Q.chaseGain = (p, c) => {
+    c = Math.max(0, Math.min(10, +c || 0));
+    if (!p) return 0;
+    if (p.solo) return c >= 8 ? p.full : c >= 5 ? p.half : 0;
+    return Math.floor((p.poolQ * c + 20) / 40);   // round(獎池×c÷10)，0.5 進位
+  };
+  Q.chaseSettle = (p, scores, counts) => {
+    const d = scores.map(() => 0);
+    if (!p) return d;
+    p.up.forEach((i) => { d[i] = Q.chaseGain(p, counts[i] || 0); });
+    if (p.solo && (counts[p.up[0]] || 0) >= (p.n || 10)) {   // 全對（p.n＝這關題數，沒寫就當 10）
+      const own = p.up[0], top = Math.max.apply(null, scores);
+      d[own] += p.steal;
+      scores.forEach((s, i) => { if (i !== own && s === top) d[i] -= p.steal; });
+    }
+    return d;
+  };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const merge = (base, over) => {

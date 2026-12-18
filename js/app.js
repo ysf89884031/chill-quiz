@@ -11,7 +11,7 @@
   const GENERIC_NAMES = ['答題特攻隊', '一題都不能錯', '搶答快手', '腦力全開', '分數收割機', '佛系答題', '神隊友', '冠軍預定', '靈感大爆發', '亂猜也會中'];
 
   /* ---------- 狀態 ---------- */
-  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, roundRank: null, endKey: '', endLines: null, rankStep: 0, history: [], pending: {}, roundsDone: {}, roundPicks: {}, picked: [], demoDone: false, pickFrom: '', group: '', groupName: '', groupDesc: '', groupRounds: [], auto: null, pickView: 'cards', pickSel: 0, pickPrev: null, withDemo: false, quick: '', sid: Date.now().toString(36) });   // withDemo＝開場選了「播放示範關」；quick＝快速玩（各類型關卡）的類型
+  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, roundRank: null, endKey: '', endLines: null, rankStep: 0, history: [], chase: null, chaseDone: false, pending: {}, roundsDone: {}, roundPicks: {}, picked: [], demoDone: false, pickFrom: '', group: '', groupName: '', groupDesc: '', groupRounds: [], auto: null, pickView: 'cards', pickSel: 0, pickPrev: null, withDemo: false, quick: '', sid: Date.now().toString(36) });   // withDemo＝開場選了「播放示範關」；quick＝快速玩（各類型關卡）的類型
   let G = fresh();
   const saved = Q.load('game', null);
   let settings = Q.getSettings();
@@ -84,8 +84,9 @@
       const mi = modeInfo(sq(ids[i]), round());
       return Object.assign(mi, { how: mi.how === mi.name ? '' : mi.how, n, from: i + 1 });   // 說明和名稱一樣（搶答／搶答）就不重複
     }
-    if (sb && sb.bgm && !bgmLate(sb)) return { key: 'set', set: true, bgm: true, name: '系列關卡', how: `先聽主題曲猜作品，接下來 ${sb.n} 題都跟這部作品有關；選擇題所有人一起回答、問答題搶答`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 曲名不先公布（第 1 題要猜）
-    if (sb && sb.ser) return { key: 'set', set: true, name: '系列關卡', how: `接下來 ${sb.n} 題是同一個系列；選擇題所有人一起回答、問答題搶答`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 沒有背景音樂、或第 1 題自己有影音（主題曲第 2 題起才播）的系列
+    const rush = chaseOn() && !G.chase.solo;   // 第 6 關追分、兩組以上上場：選擇題也改搶答，每題只有一組拿分
+    if (sb && sb.bgm && !bgmLate(sb)) return { key: 'set', set: true, bgm: true, name: '系列關卡', how: `先聽主題曲猜作品，接下來 ${sb.n} 題都跟這部作品有關；${rush ? '追分關卡：選擇題也改成搶答，每題只有一組拿分' : '選擇題所有人一起回答、問答題搶答'}`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 曲名不先公布（第 1 題要猜）
+    if (sb && sb.ser) return { key: 'set', set: true, name: '系列關卡', how: `接下來 ${sb.n} 題是同一個系列；${rush ? '追分關卡：選擇題也改成搶答，每題只有一組拿分' : '選擇題所有人一起回答、問答題搶答'}`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 沒有背景音樂、或第 1 題自己有影音（主題曲第 2 題起才播）的系列
     if (sb) return { key: 'set', set: true, name: '素材題組', how: `先看素材，${sb.n} 題都跟它有關，每題依難度給分`, n: sb.n, from: i + 1, label: sb.label, caption: sb.mat.caption || '' };
     const k = modeKey(sq(ids[i]));
     let n = 0; while (i + n < ids.length && !setKey(sq(ids[i + n])) && modeKey(sq(ids[i + n])) === k) n++;
@@ -458,6 +459,7 @@
      不再有「這組的 10 關」清單頁。從選單按「換題組」來的：點題組就直接換、回選單（不問示範關）。 */
   function setGroup(i) {
     const g = groupList()[i]; if (!g) return null;
+    if (!(G.chase && G.chase.settled)) chaseClear();   // 換題組：還沒結算確認的追分紀錄當下清掉（已結算的留著，Z 仍可撤回整關；本場已追分，不會再追）
     G.pickSel = i; G.pickView = 'cards';
     G.group = g.key; G.groupName = g.name || ''; G.groupDesc = g.desc || '';
     G.groupRounds = Q.groupRounds(g).filter((r) => !r.demo).map((r) => r.key);
@@ -724,7 +726,7 @@
     }
     RENDER[screen]();
     bgmSync();
-    renderExit(); setSync(); renderScorebar(); renderHints(); persist(); broadcast();
+    renderExit(); setSync(); renderScorebar(); chaseRender(); renderHints(); persist(); broadcast();
     if (updInit) { renderUpd(); pollUpd(); }   // 新版本下載小標籤（定義在「控制方式小標籤」後面）
   }
 
@@ -914,6 +916,7 @@
         Q.sound.play('whoosh');
         return;
       }
+      if (r && chaseOn()) { screenEl.innerHTML = chaseIntroHTML(chaseView(), r); Q.sound.play(G.chase.pub ? 'reveal' : 'whoosh'); return; }
       if (r) {
         const cd = e.countdown.enabled ? `倒數 ${e.countdown.seconds[1]}／${e.countdown.seconds[2]}／${e.countdown.seconds[3]} 秒` : '不倒數';
         const no = groupRoundObjs().findIndex((x) => x.key === r.key) + 1, fr = roundFull(), ans = Q.roundAnswer(fr), tot = groupRoundObjs().length;
@@ -1002,6 +1005,7 @@
             ${sp ? '' : `<span class="q-pill">${esc(r ? rTitle(r) : t.name)}</span>`}
             ${!sp && mi && mi.name ? `<span class="q-mode">${esc(mi.name)}</span>` : ''}
             ${!sp && q.playName ? `<span class="q-mode">${esc(q.playName)}</span>` : ''}
+            ${chaseLive() && !G.chase.solo && q.type === 'choice' ? '<span class="q-mode">搶答</span>' : ''}
             ${r && r.demo && mi.how ? `<span class="q-how">${esc(mi.how)}</span><span class="q-free">不計分</span>` : ''}
             <span class="q-no">${sp ? `第 ${G.qi + 1}<small>／${n} 題</small>` : `Q${pad(G.qi + 1)}<small> / ${pad(n)}</small>`}</span>
             ${sp && (q.playName || q.play) ? `<span class="q-mode">${esc(q.playName || q.play)}</span>` : ''}
@@ -1093,6 +1097,16 @@
           <p class="ps-foot">${PREVIEW_ROUND ? '整關試播結束' : '按下一步回到關卡選單'}</p>
         </div>`;
       Q.sound.play('fanfare');
+    },
+
+    // 追分結算畫面（第 10 題公布後按 →）：答對 N 題 → +M 分；一組全對時演出搶 2 分的大逆轉；主持人確認後才寫進總分
+    chaseend() {
+      applyTheme(theme());
+      timerReset(null, false); stage.classList.remove('is-revealed');
+      screenEl.innerHTML = chaseEndHTML(chaseView(), chaseDeltas());
+      const big = !!$('.ce-steal');
+      Q.sound.play(big ? 'fanfare' : 'reveal');
+      if (big) setTimeout(() => { if (G.screen === 'chaseend') Q.sound.play('drum'); }, 700);
     },
 
     // ☕ 休息卡（結算頁按 W／手機「☕ 休息一下」才出現）：大大的下一關預告＋一排小分數；不倒數
@@ -1235,6 +1249,7 @@
     G.roundStart = G.teams.map((t) => t.score);
     G.roundRank = placesOf(G.roundStart);   // 開始這一關時的名次（結算頁算名次變化；存在狀態，續玩也對得上）
     G.endKey = ''; G.endLines = null;   // 重玩同一關：亮點台詞重抽
+    chaseSetup(set.round);   // 第 6 關追分（沒有 chase 的題組、獨立關卡、示範關不啟動）
     show('intro');
   }
 
@@ -1376,13 +1391,16 @@
       case 'teams': return teamsDone();
       case 'loading': return afterTeams();
       case 'menu': { if (!groupRoundObjs().length) return; const nx = nextRoundObj(); if (nx) return startRound('round:' + nx.key); G.rankStep = 0; return show('ranking'); }
-      case 'intro': G.qi = 0; G.step = 0; return enterQ();
+      case 'intro':
+        if (chaseOn() && !G.chase.pub) return chasePublish();   // 追分：第一下 → 先公布上場組，第二下才開始第 1 題
+        G.qi = 0; G.step = 0; return enterQ();
+      case 'chaseend': return chaseSettle();
       case 'gap': G.step = 0; return show(matFirst(G.qi) ? 'material' : 'q');
       case 'material': G.step = 0; return show('q');
       case 'setend':
         if (G.qi < G.set.ids.length - 1) { G.qi++; G.step = 0; if (!needsGap(G.qi)) Q.sound.play('whoosh'); return enterQ(); }
         if (isDemo()) return demoEnd();
-        return show(GALLERY ? 'gallery' : 'result');
+        return toResult();
       case 'q': {
         const q = curQ(), p = planFor(q), e = eff().countdown;
         if (G.step < p.reveal) {
@@ -1399,7 +1417,7 @@
           return nextQ();
         }
         if (isDemo()) return demoEnd();
-        return show(GALLERY ? 'gallery' : 'result');
+        return toResult();
       }
       case 'result': if (PREVIEW_ROUND) return;   // 整關試播：結算後停住，不接其他關卡
         if (G.quick) return quickHome();   // 快速玩：回到開始畫面
@@ -1422,6 +1440,11 @@
     if (G.screen === 'pick') return pickBack();
     if (G.screen === 'teams' && !G.demoDone && !G.pickFrom) return show('pick');
     if (G.screen === 'rest') { resultQuiet = true; return show('result'); }
+    if (G.screen === 'chaseend' && G.set && G.set.ids.length) {   // 追分結算：← 回本關最後一題（已公布）
+      G.qi = G.set.ids.length - 1;
+      if (matLast(G.qi)) return show('setend');
+      G.step = planFor(curQ()).reveal; return show('q');
+    }
     if (G.screen === 'result' && (G.endKey || PREVIEW_ROUND || G.quick) && G.set && G.set.ids.length) {   // 題組結算：← 回本關最後一題（已公布）
       G.qi = G.set.ids.length - 1;
       if (matLast(G.qi)) return show('setend');
@@ -1476,6 +1499,7 @@
   const SCORE_SCREENS = ['q', 'intro', 'gap', 'material', 'result', 'menu'];   // 素材小結（setend）只是過場，不計分
   function score(team, sign) {
     if (!G.teams[team]) return;
+    if (chaseMark(team, sign)) return;   // 第 6 關追分進行中：不直接加總分，改記答對題數
     if (G.screen === 'setend') { flash('小結畫面不加分（要補分請按 ← 回到上一題）'); return; }
     if (!SCORE_SCREENS.includes(G.screen)) return;
     const s = eff().scoring, q = G.screen === 'q' ? curQ() : null;
@@ -1489,10 +1513,183 @@
   function undo() {
     const h = G.history.pop();
     if (!h) { flash('沒有可以復原的計分'); return; }
+    if (h.cq || h.chase) return chaseUndo(h);   // 追分：一次復原一題的答對，或復原整關追分結算
     G.teams[h.team].score -= h.delta;
     Q.sound.play('minus');
     endRefresh(); renderScorebar(h.team, -h.delta); flash(`已復原：${G.teams[h.team].name} ${h.delta > 0 ? '-' : '+'}${Math.abs(h.delta)}`);
     persist(); broadcast();
+  }
+
+  /* ---------- 第 6 關追分（F-20）：規則與公式在 js/core.js Q.chasePlan；這裡管狀態、畫面、計分按鍵 ----------
+     G.chase（跟著 persist 存，重新整理、重新連線都會恢復）：
+       { kind: 'on'（追分）｜'near'（分數接近，照一般系列關卡玩）｜'off'（主持人按了「不追分」）, key: 關卡 key, pub: 已公布, settled: 已結算,
+         s0: 開始時各組總分, res: 每題答對的組（-1＝沒人）, up／watch／target／need／full／half／pool／poolQ／solo／steal／n }
+     進行中總分不變；答對只記在 res；第 10 題之後按 → 先到「追分結算」畫面，主持人確認才一次寫進總分（G.history 一筆合併紀錄，復原一次撤回整關）。 */
+  const chaseOn = () => !!(G.chase && G.chase.kind === 'on' && !G.chase.settled && !PREVIEW && !GALLERY && G.set && G.set.round && G.set.round.key === G.chase.key);
+  const chaseLive = () => chaseOn() && !!G.chase.pub;
+  // 清掉追分狀態，同時移除屬於這次追分的 G.history 紀錄（Z 不能再作用到已不存在的追分）
+  function chaseClear() {
+    const id = G.chase && G.chase.id;
+    if (id) G.history = G.history.filter((h) => h.cid !== id);
+    G.chase = null;
+  }
+  function chaseSetup(r) {
+    /* 追分紀錄屬於「這場比賽＋這個題組」：進出任何關卡都不清（已結算的一直留到比賽結束）；
+       只在 開新比賽、換題組（setGroup）、N 不追分、⚙ 關閉（chaseOff）時清。這裡只決定「這關要不要新建」。 */
+    if (G.chaseDone) return;   // 一場只追一次（老大 12-18）：本場已結算確認過，不論哪個題組、哪一關都照一般系列關卡玩
+    const old = G.chase;
+    if (old && old.grp !== G.group) chaseClear();   // 保險：不同題組的殘留
+    else if (old && old.kind !== 'near') return;   // 有紀錄：不管進哪一關都原樣保留（同一關沿用續玩、off、已結算都不重算）
+    else if (old) G.chase = null;   // near（沒有任何紀錄）：下次重新判斷
+    if (G.chase || !r || r.demo || PREVIEW || GALLERY || G.quick || !endMode() || !Q.isSeries(r)) return;
+    if (Q.getSettings().global.chase.enabled === false) return;
+    const g = groupList().find((x) => x.key === G.group), ci = g ? +g.chase : 0;
+    if (!(ci >= 1) || String((g.rounds || [])[ci] || '') !== r.key) return;   // rounds[0] 是示範關，chase:6 指 rounds[6]
+    const s0 = G.teams.map((t) => t.score), plan = Q.chasePlan(s0);
+    if (!plan) { G.chase = { kind: 'near', key: r.key, grp: G.group, id: 'c' + Date.now(), pub: false, settled: false, s0 }; return; }
+    const n = G.set.ids.length;
+    G.chase = Object.assign({ kind: 'on', key: r.key, grp: G.group, id: 'c' + Date.now(), pub: false, settled: false, s0, n, res: Array.from({ length: n }, () => -1) }, plan);
+  }
+  const chaseCounts = () => G.teams.map((_, i) => (G.chase && G.chase.res ? G.chase.res.filter((x) => x === i).length : 0));
+  const fmtN = (x) => String(Math.round(x * 100) / 100);
+  const fmt1 = (x) => String(Math.round(x * 10) / 10);
+  // 投影與手機畫面用的資料（沒有追分回傳 null）
+  function chaseView() {
+    const c = G.chase; if (!c) return null;
+    const base = { kind: c.kind, key: c.key, pub: !!c.pub, settled: !!c.settled };
+    if (c.kind !== 'on') return base;
+    // est：一組上場全對時含搶來的 2 分
+    const cnt = chaseCounts(), P = { solo: c.solo, poolQ: c.poolQ, full: c.full, half: c.half };
+    const row = (i) => { const t = G.teams[i] || { name: '', color: '#888' }; return { i, name: t.name, color: t.color, score: c.s0[i], c: cnt[i], gain: Q.chaseGain(P, cnt[i]), est: c.solo ? Q.chaseGain(P, cnt[i]) + (cnt[i] >= c.n ? c.steal : 0) : fmt1(c.poolQ * cnt[i] / 40) }; };
+    const live = chaseLive();
+    return Object.assign(base, { live, solo: c.solo, n: c.n, target: c.target, need: c.need, full: c.full, half: c.half, pool: c.pool, per: fmtN(c.pool / 10), steal: c.steal, up: c.up.map(row), watch: c.watch.map(row), done: cnt.reduce((a, b) => a + b, 0), deltas: G.screen === 'chaseend' ? chaseDeltas() : null, canSkip: G.screen === 'intro' });
+  }
+  function chasePublish() {
+    G.chase.pub = true; Q.sound.play('fanfare'); show('intro');
+  }
+  // ⚙「第 6 關追分」切到關：追分進行中的紀錄當下清掉（已結算確認的不清：分數已寫進總分，Z 仍要能撤回）
+  function chaseOff() {
+    if (!G.chase || G.chase.settled) return;
+    chaseClear(); chaseRender(); renderHints(); persist(); broadcast();
+    if (G.screen === 'intro') show('intro');
+    flash('第 6 關追分已關閉，這關照一般玩');
+  }
+  function chaseSkip() {   // N 鍵、手機「不追分，照一般玩」：這關完全照一般系列關卡玩
+    if (!G.chase || G.chase.kind !== 'on' || G.chase.settled || G.screen !== 'intro') { flash('不追分只能在第 6 關開始前選'); return; }
+    G.history = G.history.filter((h) => h.cid !== G.chase.id);   // 不追分：已記的逐題紀錄一起移除
+    G.chase.res = G.chase.res.map(() => -1);
+    G.chase.kind = 'off';
+    Q.sound.play('whoosh'); flash('不追分，照一般系列關卡玩');
+    show('intro');
+  }
+  // 計分鍵（數字鍵、Shift+數字、手機加分／扣分）在追分進行中：回傳 true＝已由追分接手
+  function chaseMark(team, sign) {
+    if (!chaseOn() || !['q', 'intro', 'gap', 'material', 'setend', 'chaseend'].includes(G.screen)) return false;
+    const c = G.chase, t = G.teams[team], err = (m) => { flash(m); Q.sound.play('error'); return true; };
+    if (G.screen !== 'q') return err(G.screen === 'chaseend' ? '追分結算中，請先按「確認加分」' : '追分關卡：請在題目畫面記答對題數');
+    if (!c.pub) return err('追分還沒公布');
+    if (!c.up.includes(team)) return err('這組本關觀戰');
+    const qi = G.qi, cur = c.res[qi];
+    if (sign > 0) {
+      if (cur !== -1) return err(cur === team ? '這題已記答對（Shift+數字可取消）' : '這題已有組答對');
+      c.res[qi] = team; G.history.push({ cq: true, cid: c.id, team, qi, on: true });
+      Q.sound.play('plus'); flash(`${t.name} 答對 +1 題（第 ${qi + 1} 題）`);
+    } else {
+      if (cur !== team) return err(cur === -1 ? '這題還沒有記答對，不用取消' : `這題是「${G.teams[cur].name}」答對的`);
+      c.res[qi] = -1; G.history.push({ cq: true, cid: c.id, team, qi, on: false });
+      Q.sound.play('minus'); flash(`${t.name} 取消第 ${qi + 1} 題答對`);
+    }
+    chaseRender(team); persist(); broadcast();
+    return true;
+  }
+  function chaseUndo(h) {
+    if (h.cq) {
+      if (G.chase && G.chase.res) G.chase.res[h.qi] = h.on ? -1 : h.team;
+      Q.sound.play('minus'); flash(`已復原：${G.teams[h.team] ? G.teams[h.team].name : ''} 第 ${h.qi + 1} 題答對${h.on ? '（取消）' : '（恢復）'}`);
+      chaseRender(); persist(); broadcast(); return;
+    }
+    (h.deltas || []).forEach((d, i) => { if (G.teams[i]) G.teams[i].score -= d; });
+    const same = G.chase && G.chase.key === h.key;
+    if (same) G.chase.settled = false;
+    G.chaseDone = false;   // 撤回整關：本場回到「還沒追分」，可再確認一次（確認時才重新設定）
+    Q.sound.play('minus');
+    if (same && ['result', 'rest'].includes(G.screen) && G.set && G.set.round && G.set.round.key === h.key) { flash('已復原：整關追分加分（回到結算前）'); return show('chaseend'); }
+    flash('已復原第 6 關追分加分');   // 不在第 6 關：只撤回分數、本場回到可追分，不強制跳畫面
+    renderScorebar(); endRefresh(); persist(); broadcast();
+  }
+  const toResult = () => {
+    if (G.chase && G.chase.kind === 'on' && G.chase.settled && G.set && G.set.round && G.set.round.key === G.chase.key) flash('這關追分已加分，不會再加一次');
+    return chaseLive() ? show('chaseend') : show(GALLERY ? 'gallery' : 'result');
+  };
+  // 追分結算：各組要加減的分數（搶 2 分用目前總分）
+  const chaseDeltas = () => (G.chase && G.chase.kind === 'on' ? Q.chaseSettle(G.chase, G.teams.map((t) => t.score), chaseCounts()) : []);
+  function chaseSettle() {
+    if (!chaseLive()) return show('result');
+    const d = chaseDeltas();
+    d.forEach((v, i) => { G.teams[i].score += v; });
+    G.chase.settled = true; G.chaseDone = true;   // 本場已追分：跟著 persist 存，只有開新比賽（fresh）重置
+    let k = 0; d.forEach((v, i) => { if (Math.abs(v) > Math.abs(d[k])) k = i; });
+    G.history.push({ chase: true, cid: G.chase.id, key: G.chase.key, deltas: d, team: k, delta: d[k] || 0 });
+    Q.sound.play('plus');
+    show('result');
+  }
+  // 追分公布畫面：取代系列片頭（不露出作品名，只寫「系列關卡」）
+  function chaseIntroHTML(v, r) {
+    const no = groupRoundObjs().findIndex((x) => x.key === r.key) + 1, tot = groupRoundObjs().length;
+    const head = `<p class="intro-kicker">第 ${no}／${tot} 關｜${esc(rTitle(r))}${r.music ? '｜🎵 音樂' : ''}</p><h1 class="ch-title"><small>第 ${no} 關</small>追分關卡</h1>`;
+    if (!v.pub) return `<div class="intro round-intro chase-intro is-wait">${head}<p class="ch-sub">分數落後的組別，這一關有機會追上來！</p><p class="ch-wait">準備公布上場組…</p></div>`;
+    const card = (u, solo) => `<div class="ch-team" style="--c:${u.color}"><span class="ch-no">${u.i + 1}</span><b class="ch-name${nameCls(u.name, 6, 9)}">${esc(u.name)}</b><span class="ch-now">目前 <em>${u.score}</em> 分</span>${solo ? '' : `<span class="ch-got">答對 1 題約 +${fmtN(v.pool / 10)}</span>`}</div>`;
+    const body = v.solo
+      ? `<div class="ch-ups one">${card(v.up[0], true)}</div>
+         <div class="ch-tiers">
+           <div class="ch-tier"><small>答對 5 題</small><b>+${v.half}</b></div>
+           <div class="ch-tier"><small>答對 8 題</small><b>+${v.full}</b></div>
+           <div class="ch-tier is-top"><small>全部答對</small><b>+${v.full}</b><span>再從第一名搶 ${v.steal} 分</span></div>
+         </div>
+         <p class="ch-rule">要追到 <b>${fmtN(v.target)}</b> 分（差 ${v.full} 分）｜答對不到 5 題不加分</p>`
+      : `<div class="ch-ups n${v.up.length}">${v.up.map((u) => card(u, false)).join('')}</div>
+         <div class="ch-pool"><small>獎池</small><b>${fmtN(v.pool)}</b><small>分　每答對 1 題約 <em>${fmtN(v.pool / 10)}</em> 分</small></div>
+         <p class="ch-rule">搶答！每題只有一組拿分，答錯不加分、直接下一題｜結束時每組依答對題數分獎池</p>`;
+    const watch = v.watch.length ? `<p class="ch-watch">觀戰：${v.watch.map((u) => `<span style="--c:${u.color}"><i></i>${esc(u.name)} <em>${u.score}</em></span>`).join('')}</p>` : '';
+    return `<div class="intro round-intro chase-intro">${head}${body}${watch}<p class="ps-foot">按 → 開始第 1 題</p></div>`;
+  }
+  // 追分結算畫面
+  function chaseEndHTML(v, d) {
+    const steal = v.solo && v.up[0].c >= v.n;
+    const row = (i) => { const t = G.teams[i], u = v.up.find((x) => x.i === i), c = u ? u.c : 0; return { i, t, u, c, d: d[i] || 0 }; };
+    const rows = G.teams.map((_, i) => row(i)).filter((x) => x.u || x.d);
+    const sorted = rows.sort((a, b) => (b.u ? 1 : 0) - (a.u ? 1 : 0) || a.i - b.i);
+    const line = (x) => x.u
+      ? `<span class="ce-c">答對 <em>${x.c}</em> 題</span><span class="ce-arrow">→</span><span class="ce-gain ${x.d > 0 ? 'up' : ''}">${x.d > 0 ? '+' : ''}${x.d} 分</span>`
+      : `<span class="ce-c">搶走 ${v.steal} 分</span><span class="ce-arrow">→</span><span class="ce-gain down">${x.d} 分</span>`;
+    return `<div class="ce${steal ? ' is-steal' : ''}">
+      <header class="ce-top"><p class="intro-kicker">第 ${groupRoundObjs().findIndex((x) => G.set.round && x.key === G.set.round.key) + 1} 關｜追分結算</p><h1>${steal ? '全部答對！' : '追分結算'}</h1></header>
+      ${steal ? `<div class="ce-steal"><b>🔥 大逆轉！</b><span>從第一名搶 ${v.steal} 分</span></div>` : ''}
+      <div class="ce-rows">${sorted.map((x, k) => `<div class="ce-row${x.u ? '' : ' victim'}" style="--c:${x.t.color};--d:${k * 150}ms"><span class="ce-no">${x.i + 1}</span><b class="ce-name">${esc(x.t.name)}</b>${line(x)}<span class="ce-tot"><s>${x.t.score}</s>→<em>${x.t.score + x.d}</em></span></div>`).join('')}</div>
+      <p class="ce-note">${v.solo ? `要追到 ${fmtN(v.target)} 分｜5 題拿一半、8 題拿全部、全對再搶 ${v.steal} 分` : `獎池 ${fmtN(v.pool)} 分 × 答對題數 ÷ ${v.n}，四捨五入`}｜按確認才會加進總分</p>
+      <div class="ce-act"><button type="button" class="btn small ghost" data-act="endprev">← 回最後一題</button><button type="button" class="btn primary ce-ok" data-act="chaseok">確認加分 →（Enter）</button></div>
+    </div>`;
+  }
+  // 追分進度列（投影上方）：每個上場組答對題數與預估分數；一組上場畫成刻度條（5／8／10 題）
+  function chaseBarHTML(v) {
+    const lit = (c, k) => (c >= k ? ' on' : '');
+    if (v.solo) {
+      const u = v.up[0], pct = Math.min(100, u.c / v.n * 100);
+      const tick = (k, txt) => `<i class="cb-tick${lit(u.c, k)}" style="left:${k / v.n * 100}%"><em>${k} 題</em><small>${txt}</small></i>`;
+      return `<div class="cb-solo" style="--c:${u.color}"><span class="cb-who"><b>${esc(u.name)}</b><small>答對 <em>${u.c}</em> 題　<strong>${u.est ? `+${u.est}` : ''}</strong></small></span>
+        <div class="cb-scale"><span class="cb-fill" style="width:${pct}%"></span>${tick(5, `+${v.half}`)}${tick(8, `+${v.full}`)}${tick(v.n, `+${v.full + v.steal}`)}</div></div>`;
+    }
+    return `<div class="cb-multi">${v.up.map((u) => `<span class="cb-chip" data-i="${u.i}" style="--c:${u.color}"><b>${esc(u.name)}</b><small>答對 <em>${u.c}</em> 題</small><strong>約 +${u.est}</strong></span>`).join('')}<span class="cb-pool">獎池 ${fmtN(v.pool)}</span></div>`;
+  }
+  let chaseBarKey = '';
+  function chaseRender(bumpTeam) {
+    const el = $('#chasebar'); if (!el) return;
+    const v = chaseView(), vis = !!(v && v.kind === 'on' && v.live && ['q', 'gap', 'material', 'setend'].includes(G.screen));
+    el.hidden = !vis; stage.dataset.chase = vis ? 'on' : 'off';
+    if (!vis) { chaseBarKey = ''; return; }
+    const html = chaseBarHTML(v);
+    if (html !== chaseBarKey) { chaseBarKey = html; el.innerHTML = html; }
+    if (bumpTeam != null) { const chip = el.querySelector(`.cb-chip[data-i="${bumpTeam}"]`) || el.querySelector('.cb-solo'); if (chip) { chip.classList.remove('bump'); void chip.offsetWidth; chip.classList.add('bump'); } }
   }
   // 主畫面計分板：設定「一律隱藏／有第二畫面時隱藏／一律顯示」，主持人畫面可以暫時叫出（C 鍵）
   const sbVisible = () => {
@@ -1723,7 +1920,7 @@
   /* ---------- 提示 / 訊息 ---------- */
   function renderHints() {
     const el = $('#hints');
-    const on = hintsOn && settings.global.display.hints && !dual() && ['q', 'intro', 'gap', 'material', 'setend', 'result', 'rest', 'ranking'].includes(G.screen);
+    const on = hintsOn && settings.global.display.hints && !dual() && ['q', 'intro', 'gap', 'material', 'setend', 'chaseend', 'result', 'rest', 'ranking'].includes(G.screen);
     el.hidden = !on;
     renderTip();
     if (!on) return;
@@ -1731,6 +1928,12 @@
     if (G.screen === 'q') t += matReplayable() ? '　T 暫停／繼續倒數　Shift+T 結束倒數　R 重播素材　L 重播影音　I 提示' : '　T 暫停／繼續倒數　Shift+T 結束倒數　R 重新倒數　L 重播影音　I 提示';
     if (G.screen === 'material') t += '　L／R 重播素材';
     if (G.screen === 'setend') t = '→ 下一步　← 回上一題　Z 復原　C 計分板　S 排名';
+    if (chaseOn()) {   // 第 6 關追分：數字鍵改記答對題數
+      const k = G.chase.up.map((i) => i + 1).join('、');
+      if (G.screen === 'intro') t = G.chase.pub ? `→ 開始第 1 題　N 不追分，照一般玩　B 黑畫面` : `→ 公布追分上場組　N 不追分，照一般玩　B 黑畫面`;
+      else if (G.screen === 'chaseend') t = '→／Enter 確認加分（才會寫進總分）　← 回最後一題　Z 復原上一題答對';
+      else t = `追分關卡：${k} 記答對 1 題　Shift+${k} 取消這題　Z 復原　→ 下一步　← 上一題　T 倒數`;
+    }
     if (G.screen === 'result' && G.endKey) { const nx = nextRoundObj(); t = `→ ${nx ? `開始第 ${groupRoundObjs().indexOf(nx) + 1} 關` : '最終排名'}　← 回本關最後一題　1～${G.teams.length} 補分　Shift+數字 扣分　Z 復原　W 休息一下　B 黑畫面`; }
     if (G.screen === 'rest') { const nx = nextRoundObj(); t = `→ ${nx ? `開始第 ${groupRoundObjs().indexOf(nx) + 1} 關` : '最終排名'}　← 或 W 回本關結算　B 黑畫面`; }
     if (BGM.el) t += '　G 背景音樂開／關　K 大／小聲';
@@ -1831,7 +2034,8 @@
       ['excludeUsed', 'bool', '優先排除用過的題目'], ['sortByLevel', 'bool', '由簡單到困難排列'], ['optionCount', 'num', '選擇題顯示幾個選項（錯誤選項不夠時全部顯示）', 2, 6]] },
     { sec: 'sound', title: '音效', global: true, fields: [['enabled', 'bool', '開啟音效'], ['volume', 'range', '音量', 0, 1]] },
     { sec: 'dual', title: '雙螢幕', global: true, fields: [['enabled', 'bool', '使用主持人視窗（按 P 開啟）']] },
-    { sec: 'display', title: '畫面', global: true, fields: [['hints', 'bool', '投影畫面顯示按鍵提示（雙螢幕時自動隱藏）'], ['scorebar', 'select', '主畫面計分板（主持人畫面可以隨時叫出）', [['hide', '一律隱藏'], ['auto', '有第二畫面時隱藏'], ['show', '一律顯示']]]] }
+    { sec: 'display', title: '畫面', global: true, fields: [['hints', 'bool', '投影畫面顯示按鍵提示（雙螢幕時自動隱藏）'], ['scorebar', 'select', '主畫面計分板（主持人畫面可以隨時叫出）', [['hide', '一律隱藏'], ['auto', '有第二畫面時隱藏'], ['show', '一律顯示']]]] },
+    { sec: 'chase', title: '第 6 關追分', global: true, fields: [['enabled', 'bool', '第 6 關追分（分數差距大時，系列關卡改成讓落後組追分；關掉＝完全照一般系列關卡玩）']] }
   ];
   const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
   const setPath = (o, p, v) => { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach((k) => { a[k] = a[k] || {}; a = a[k]; }); a[ks[ks.length - 1]] = v; };
@@ -1845,12 +2049,13 @@
     const scope = overlay.scope, isG = scope === 'global';
     const usedN = Object.keys(Q.getUsed()).length;
     const el = $('#overlay'); el.hidden = false;
-    const secs = SCHEMA.filter((s) => isG || !s.global).map((s) => {
-      const custom = !isG && !!(settings.themes[scope] || {})[s.sec];
-      const src = isG ? settings.global[s.sec] : Q.effective(scope)[s.sec];
-      const dis = !isG && !custom;
+    const secs = SCHEMA.filter((s) => isG || !s.global || s.sec === 'chase').map((s) => {
+      const cg = s.sec === 'chase';   // 第 6 關追分是全域設定：任何範圍都看得到、改的都是全域
+      const custom = !isG && !cg && !!(settings.themes[scope] || {})[s.sec];
+      const src = isG || cg ? settings.global[s.sec] : Q.effective(scope)[s.sec];
+      const dis = !isG && !cg && !custom;
       return `<fieldset class="set-sec"><legend>${s.title}</legend>
-        ${isG ? '' : `<label class="set-row custom"><input type="checkbox" id="cus-${s.sec}" data-custom="${s.sec}" ${custom ? 'checked' : ''}> 此主題使用自訂值（不勾選＝沿用全域）</label>`}
+        ${isG || cg ? '' : `<label class="set-row custom"><input type="checkbox" id="cus-${s.sec}" data-custom="${s.sec}" ${custom ? 'checked' : ''}> 此主題使用自訂值（不勾選＝沿用全域）</label>`}
         ${s.fields.map(([k, type, label, a, b]) => {
           const id = `f-${s.sec}-${k.replace('.', '-')}`, v = getPath(src, k), d = dis ? 'disabled' : '';
           if (type === 'bool') return `<label class="set-row"><input type="checkbox" id="${id}" data-f="${s.sec}|${k}|bool" ${v ? 'checked' : ''} ${d}> ${label}</label>`;
@@ -1887,13 +2092,15 @@
     const [sec, key, type] = target.dataset.f.split('|');
     let v = type === 'bool' ? target.checked : type === 'num' ? Number(target.value) : target.value;
     if (type === 'num' && !Number.isFinite(v)) return;
-    const obj = scope === 'global' ? settings.global : (settings.themes[scope] = settings.themes[scope] || {});
-    if (scope !== 'global') obj[sec] = obj[sec] || Q.clone(settings.global[sec]);
-    setPath(scope === 'global' ? settings.global[sec] : obj[sec], key, v);
+    const gl = scope === 'global' || sec === 'chase';
+    const obj = gl ? settings.global : (settings.themes[scope] = settings.themes[scope] || {});
+    if (!gl) obj[sec] = obj[sec] || Q.clone(settings.global[sec]);
+    setPath(gl ? settings.global[sec] : obj[sec], key, v);
     Q.setSettings(settings);
     Q.sound.config(settings.global.sound);
     Q.mediaVolume(settings.global.sound.enabled ? settings.global.sound.volume : 0);
     if (sec === 'sound' && key === 'volume') Q.sound.play('plus');
+    if (sec === 'chase' && key === 'enabled' && !v) chaseOff();
     renderHints(); renderScorebar(); broadcast();
   }
   function closeOverlay() {
@@ -2115,7 +2322,7 @@
     if (q) {
       const ty = Q.types[q.type], ctx = ctxFor(q), p = ty.plan(q, ctx);
       const mi = round() ? modeInfo(q, round()) : null;
-      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(seriesSecret() && G.step < p.reveal ? [] : q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.playName || q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q) };
+      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(seriesSecret() && G.step < p.reveal ? [] : q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.playName || q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q), chase: chaseLive() };
       const ts = tipState(); qInfo.tipLeft = ts ? ts.left : 0; qInfo.tipUsed = tipN;
       if (ts) {
         const nx = ts.steps[tipN], shown = ts.steps.slice(0, tipN).filter((x) => x.text);
@@ -2171,7 +2378,8 @@
       // 手機主持人用：計分按鈕顯示的分數、可不可以計分、最後一次計分、本關得分、題組題數、能不能繼續上次的比賽
       pts: { plus: points(q), minus: (() => { const r = round(), s = eff().scoring, pen = r ? +(r.scoring || {}).penalty || 0 : (s.penalty ? +s.penaltyPoints || 1 : 0); return pen || points(q); })() },
       canScore: G.teams.length > 0 && SCORE_SCREENS.includes(G.screen),
-      last: G.history.length ? G.history[G.history.length - 1] : null,
+      last: G.history.length ? (() => { const h = G.history[G.history.length - 1]; return h.chase ? { team: h.team, delta: h.delta, chase: true } : h.cq ? { team: h.team, delta: h.on ? 1 : -1, cq: true } : h; })() : null,
+      chase: chaseView(),
       gain: G.screen === 'result' && G.roundStart ? G.teams.map((tm, i) => tm.score - (G.roundStart[i] || 0)) : null,
       // 題組結算＋休息卡（手機：開始下一關大按鈕、亮點、排名與名次變化；最後一關手機照樣顯示累計）
       end: (G.screen === 'result' || G.screen === 'rest') && G.endKey ? endData() : null,
@@ -2188,6 +2396,7 @@
     if (cmd === 'prev') return prev();
     if (cmd === 'score') return score(arg.team, arg.sign);
     if (cmd === 'undo') return undo();
+    if (cmd === 'chaseSkip') return chaseSkip();
     if (cmd === 'timer') return timerToggle();
     if (cmd === 'timerRestart') return timerRestart();
     if (cmd === 'blackout') { blackout = !blackout; $('#blackout').hidden = !blackout; if (blackout) chorusStop($('#qbody')); bgmApply(); return broadcast(); }
@@ -2291,6 +2500,7 @@
     if (PREVIEW_ROUND && ['q', 'escape', 'w', 'p', 'o'].includes(k.toLowerCase())) return;   // 整關試播：不回選單、不叫休息卡、不連手機、不改設定
     switch (k.toLowerCase()) {
       case 'z': return undo();
+      case 'n': if (G.screen === 'intro' && G.chase && G.chase.kind === 'on') return chaseSkip(); return;   // 第 6 關追分：不追分，照一般系列關卡玩
       case 's': return handle('scores');
       case 'c': return handle('scorebar');
       case 't': return e.shiftKey ? timerEnd() : timerToggle();
@@ -2355,7 +2565,8 @@
       case 'demono': return overlay && overlay.kind === 'demoask' ? groupStart(overlay.i, false) : null;
       case 'quickhome': return quickHome();
       case 'endnext': return ['result', 'rest'].includes(G.screen) ? next() : null;   // 結算頁、休息卡的下一關卡片（滑鼠點）
-      case 'endprev': return G.screen === 'result' ? prev() : null;
+      case 'endprev': return G.screen === 'result' || G.screen === 'chaseend' ? prev() : null;
+      case 'chaseok': return G.screen === 'chaseend' ? chaseSettle() : null;
       case 'tomenu': menuArmed = Date.now(); return toMenu();
       case 'rest': return toggleRest();
       case 'pickback': return pickBack();
