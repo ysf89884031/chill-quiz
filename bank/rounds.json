@@ -490,13 +490,13 @@
    "topic": "冷知識",
    "slot": "warmup",
    "ids": [
-    "cold-004",
+    "cold-032",
     "cold-009",
     "cold-069",
     "cold-079",
     "cold-014",
     "cold-078",
-    "cold-011",
+    "cold-024",
     "cold-016",
     "cold-022",
     "cold-018"
@@ -878,7 +878,7 @@
     "anime-256",
     "anime-274",
     "anime-279",
-    "anime-329",
+    "anime-043",
     "anime-135",
     "anime-008",
     "anime-224"
@@ -1389,7 +1389,7 @@
     "anime-022",
     "anime-033",
     "anime-021",
-    "anime-112"
+    "anime-045"
    ]
   },
   {
@@ -2951,7 +2951,7 @@
    "free": true,
    "ids": [
     "cold-009",
-    "cold-004",
+    "cold-033",
     "cold-013",
     "cold-078",
     "cold-014",
@@ -3421,7 +3421,7 @@
     "anime-151",
     "anime-194",
     "anime-145",
-    "anime-329",
+    "anime-135",
     "anime-242",
     "anime-228",
     "anime-239",
@@ -3547,7 +3547,7 @@
     "anime-031",
     "anime-029",
     "anime-116",
-    "anime-112",
+    "anime-032",
     "anime-045",
     "anime-048",
     "anime-033",
