@@ -54,6 +54,23 @@ run([{"file": song, "type": "audio", "wholeMat": True}])
 old = sj0['items'][song]
 it, ks = run([{"file": song, "type": "audio", "answer": old['answer'], "tags": [], "segments": old['segments']}])
 check('重建歌曲資料時保留 role、wholeMat', it[song].get('role') == old.get('role') and it[song].get('wholeMat') is True)
+# 4b 名稱欄位（name、nameTitle、nameType）
+open(os.path.join(tmp, 'inbox/素材/待處理/第二批_1218/996_我問天.mp3'), 'wb').write(b'x')
+raw1 = KS()
+it, _ = run([{"file": 'inbox/素材/待處理/第二批_1218/996_我問天.mp3', "type": "audio", "tags": [], "segments": [], "nameType": "猜歌名", "nameTitle": "我問天"}])
+d4 = 'inbox/素材/已採用/音樂/996_我問天.mp3'
+check('新上傳只有 nameTitle／nameType → 入庫並寫入，題庫檔不動', d4 in it and it[d4].get('nameTitle') == '我問天' and it[d4].get('nameType') == '猜歌名' and KS() == raw1)
+it, _ = run([{"file": song, "type": "audio", "name": "/舊名稱/猜歌名"}])
+it, _ = run([{"file": song, "type": "audio", "nameType": "猜歌手"}])
+check('有 nameType 時丟掉開頭斜線的舊 name', 'name' not in it[song] and it[song].get('nameType') == '猜歌手' and KS() == raw1)
+it, _ = run([{"file": song, "type": "audio", "name": "歌手/歌名/猜歌手"}])
+it2, _ = run([{"file": song, "type": "audio", "name": None}])
+check('name 寫入與 null 移除', it[song].get('name') == '歌手/歌名/猜歌手' and 'name' not in it2[song])
+open(os.path.join(tmp, 'inbox/素材/待處理/第二批_1218/995_空.mp3'), 'wb').write(b'x')
+it, _ = run([{"file": 'inbox/素材/待處理/第二批_1218/995_空.mp3', "type": "audio", "nameTitle": "", "wholeMat": False}])
+check('空字串或 wholeMat:false 不入庫、不新增資料', os.path.exists(os.path.join(tmp, 'inbox/素材/待處理/第二批_1218/995_空.mp3')) and not any('995_空' in k for k in it))
+r = run([{"file": 'inbox/素材/待處理/第二批_1218/995_空.mp3', "type": "audio", "nameType": "猜歌名"}, {"file": 'inbox/素材/待處理/第二批_1218/995_空.mp3', "type": "audio", "nameTitle": "空"}], fail=True)
+check('同一首待處理的歌寫兩行 → 整批不做並說明', r.returncode != 0 and '寫了兩行' in r.stderr)
 # 5 新規則：素材片段不出題；題目＋答案成對時答案音檔放進 answer
 def active(it, ks_raw):
     Q = {q['id']: q for q in json.loads(ks_raw.rsplit('/*BANK*/', 1)[1].split('/*END*/', 1)[0])}
