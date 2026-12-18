@@ -210,7 +210,7 @@ def make_groups(n=5):
         for r in best[1:]: use[r['key']] += 1
         names = [r['name'] for r in best[2:9]]
         groups.append({'key': f'g{len(groups) + 1:02d}', 'name': f'題組 {len(groups) + 1}', 'desc': '、'.join(x.split(' ')[0] for x in names[:4]) + '…',
-                       'rounds': [r['key'] for r in best]})
+                       'rounds': [r['key'] for r in best], 'chase': 6})   # F-20：第 6 關（示範關不算）啟動追分，老大 12-18
     return groups
 GROUPS = make_groups()
 out = {'說明': '關卡與題組（docs/名詞定義.md）。每個 round 是一個關卡（10 題，type：choice＝所有人答、open＝搶答、mixed＝系列關卡依題目）；slot 決定能排在題組的哪一段；groups 是預先排好的題組（一場活動＝示範關＋10 個正式關卡，開場選一個）；program 是題組的固定排法（沒有 groups 時當自動排的備援），相鄰兩關 topic、type 不同。同一張圖、同一首歌在所有關卡之間只出現一次。由 tools/make_rounds.py 產生，命題員維護，tools/build.py 檢查。',
