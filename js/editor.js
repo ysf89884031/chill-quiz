@@ -276,7 +276,6 @@
       // 已出題的歌：Claude 更新題庫之後，比它舊的暫存就清掉（避免舊內容一直被重複貼回）
       if (it.doneAt && !((dtime[k] || 0) > it.doneAt)) continue;
       const d = saved[k];
-      if (it.tab === 'image' && d && 'status' in d) delete d.status; // 舊草稿的圖片 status 改動忽略、不匯出
       if (sameAsBank(it, d)) continue; // 和題庫內容一樣（例如歌詞填空的歌詞、暫停點）就不算修改
       if (d.review) { const keep = new Set(ED.reviewPaths(it)); Object.keys(d.review).forEach((p) => { if (!keep.has(p)) delete d.review[p]; }); }
       if (Object.keys(diffOf(it, Object.assign(clone(it.orig), d))).length) ED.draft[k] = d;
@@ -682,7 +681,6 @@
     const o = {};
     EDIT_KEYS.forEach((k) => {
       if (!(k in st)) return;
-      if (k === 'status' && it.tab === 'image') return; // 2026-12-17：圖片分頁不能改啟用狀態，也不輸出 status 行（題庫已停用的卡只顯示提示）
       const v = st[k];
       if (v == null || v === '' || (Array.isArray(v) && !v.length && !(k in it.orig))) return;
       if (k === 'people' && Array.isArray(v)) { o[k] = v.map((p) => { const r = Object.assign({}, p, { name: String(p.name || '').trim() }); ['pos', 'note'].forEach((f) => { if (r[f] != null) r[f] = String(r[f]).trim(); if (!r[f]) delete r[f]; }); return r; }).filter((p) => p.name); return; }
@@ -744,22 +742,32 @@
   ED.statusHTML = (it, st) => {
     if (!it) return '';
     if (it.src !== 'bank') return ED.pendHTML(it, st);
-    if (it.tab === 'image') return ED.pendHTML(it, st) + (ED.matBlock ? ED.matBlock(it) : '') + (st.status === 'off' ? '<div class="offbar side-off ro"><b>⛔ 已停用（題庫設定，等新圖或命題員處理）</b></div>' : ''); // 圖片分頁：不能切換，只顯示唯讀提示
+    return ED.pendHTML(it, st) + (ED.matBlock ? ED.matBlock(it) : '') + ED.statusBar(it, st);
+  };
+  // 啟用／停用列（所有分頁共用；圖片分頁右欄最上方也用這個，2026-12-18 老大決定啟用停用由老大決定）
+  ED.statusBar = (it, st) => {
     const what = it.element ? '這張圖' : '這題';
-    return ED.pendHTML(it, st) + (ED.matBlock ? ED.matBlock(it) : '') + (st.status === 'off'
+    return st.status === 'off'
       ? `<div class="offbar side-off"><b>⛔ ${what}已停用（不會出題）</b><button type="button" class="big-on" data-status="on">重新啟用</button></div>`
-      : `<div class="onbar"><span>✅ ${what}使用中${it.element ? '（展開的題目都會出）' : '（會出題）'}</span><button type="button" class="big-off" data-status="off">停用${what}</button></div>`);
+      : `<div class="onbar"><span>✅ ${what}使用中${it.element ? '（展開的題目都會出）' : '（會出題）'}</span><button type="button" class="big-off" data-status="off">停用${what}</button></div>`;
+  };
+  // 停用已綁定關卡內的素材：不擋，只跳提示（老大 12-15 決定）
+  ED.lockHint = (it, st) => {
+    if (it.src !== 'bank' || st.status !== 'off' || !ED.mr) return;
+    const mid = it.element && it.raw && it.raw.mid;
+    let lk = mid ? ED.mr.matLock(mid) : null;
+    if (!lk) { let ids = [it.id]; if (it.element) { try { ids = window.ED_Q.expandElement(Object.assign({}, it.raw, { shows: st.shows || it.raw.shows })).map((q) => q.id); } catch (e) { ids = []; } } lk = ids.map((id) => ED.mr.lockedKeys().find((k) => !ED.mr.workIds(k) && (ED.mr.lockIds(k) || []).includes(id))).find(Boolean) || null; }
+    if (lk) ED.toast(`注意：這${it.element ? '張素材' : '題'}在已綁定的關卡 ${lk} 內，停用後該關卡會少一題，請確認是否要解鎖該關卡`);
   };
   ED.bindStatus = (root) => {
     (root || document).querySelectorAll('[data-status]').forEach((b) => (b.onclick = () => {
       const it = ED.cur; if (!it) return;
-      ED.state.status = b.dataset.status; commit(it, ED.state); ED.open(it.uid);
+      ED.state.status = b.dataset.status; commit(it, ED.state); ED.lockHint(it, ED.state); ED.open(it.uid);
     }));
     if (root && root !== document) bindPend(root);
   };
   ED.toggleStatus = (it) => {
-    if (it.tab === 'image') return; // 圖片分頁不能切換啟用狀態
-    const st = ED.stateOf(it); st.status = st.status === 'off' ? 'on' : 'off'; commit(it, st);
+    const st = ED.stateOf(it); st.status = st.status === 'off' ? 'on' : 'off'; commit(it, st); ED.lockHint(it, st);
     if (it === ED.cur) ED.open(it.uid);
   };
   /* ---------- 格式檢查：輸入不對時跳出提醒膠囊 ---------- */

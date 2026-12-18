@@ -391,8 +391,8 @@
   function paint(k) { const box = $('#i2-' + k); if (!box) return; box.innerHTML = HTML[k](); BIND[k](box); }
   const HTML = {}, BIND = {};
 
-  // 1. 啟用狀態：不能切換（2026-12-17）；題庫已停用的卡只在最上方顯示唯讀提示，使用中不顯示任何東西
-  HTML.status = () => (st.status === 'off' ? '<div class="offbar side-off ro"><b>⛔ 已停用（題庫設定，等新圖或命題員處理）</b></div>' : '');
+  // 1. 啟用狀態：使用中＋停用按鈕／已停用＋重新啟用按鈕（2026-12-18 老大決定啟用停用由老大決定，圖片分頁加回；匯出一般 status 行）
+  HTML.status = () => ED.statusBar(it, st); // 啟用／停用按鈕（bindStatus 在 side() 綁）
   BIND.status = () => {};
 
   // 2. 核准這張素材（bank/review.json 的 materials；沒有 mid 的卡維持舊的題號核准）
