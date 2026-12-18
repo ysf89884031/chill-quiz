@@ -148,7 +148,7 @@
   {
    "key": "OP",
    "family": "OP",
-   "name": "系列關卡：航海王",
+   "name": "系列關卡：航海王 司法島篇",
    "desc": "聽主題曲猜作品，接著 9 題環環相扣",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -196,6 +196,46 @@
     }
    }
   },
+ {
+  "key": "OPID",
+  "family": "OP",
+  "name": "系列關卡：航海王 推進城篇",
+  "desc": "聽主題曲猜作品，接著 9 題環環相扣",
+  "mode": "搶答",
+  "modeText": "選擇題所有人一起答；問答題搶答",
+  "scoring": {
+   "level": {
+    "1": 1,
+    "2": 1,
+    "3": 2
+   },
+   "penalty": 0
+  },
+  "music": true,
+  "type": "mixed",
+  "topic": "航海王",
+  "slot": "main",
+  "series": true,
+  "song": {
+   "audio": "assets/audio/series/OP_kaze_wo_sagashite.mp3",
+   "caption": "〈風をさがして〉",
+   "loop": true,
+   "bgm": true
+  },
+  "ids": [
+   "anime-333",
+   "anime-334",
+   "anime-335",
+   "anime-336",
+   "anime-337",
+   "anime-338",
+   "anime-339",
+   "anime-340",
+   "anime-341",
+   "anime-342"
+  ],
+  "override": {}
+ },
   {
    "key": "ZH",
    "family": "ZH",

@@ -1,7 +1,11 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
+<<<<<<< HEAD
 const VERSION = '2026.12.18-ad3a82';
+=======
+const VERSION = '2026.12.18-7d91e1';
+>>>>>>> d03f549 (浮誇舞台師：2026-12-18 新增系列關卡「航海王 推進城篇」（OPID），司法島篇改名)
 const ASSETS = [
   "./",
   "js/version.js",
