@@ -64,7 +64,7 @@ for ed in edits:
         if not ed.get('segments'): continue  # 只有標記：不剪片段、不動題目
     f=ed['file']; ans=ed.get('answer') or sj['items'][f]['answer']; qchanged=True
     m=re.match(r'(.*?)〈(.*?)〉',ans); singer,title=m.group(1).strip(),m.group(2)
-    mw=re.search(r'（《(.+?)》）',ans); work=WORK.get(title) or (mw.group(1) if mw else None)
+    mw=re.search(r'（《(.+?)》',ans); work=WORK.get(title) or (mw.group(1) if mw else None)
     old=sj['items'].get(f)
     if old: g=old['group']; oldsegs=old['segments']
     else: g=f'ksong-s{nextg:02d}'; nextg+=1; oldsegs=[]
@@ -79,9 +79,11 @@ for ed in edits:
     groupq=[q for q in qs if q.get('group')==g]
     keep=set()
     duet=bool(re.search(r'、|&|＆|／| x | X |feat\.?',singer))
+    # 1. 剪片段（每段都剪；素材片段剪了但不出題）
     for s in ed['segments']:
         s.setdefault('part','副歌'); s.setdefault('level',1 if s['part']=='副歌' else 2)
-        if duet and '猜歌手' in s.get('plays',[]):
+        s.setdefault('plays',[])
+        if duet and '猜歌手' in s['plays']:
             # 合唱（多位歌手）不出猜歌手；這段只剩猜歌手時改成猜歌名
             s['plays']=[x for x in s['plays'] if x!='猜歌手']
             if not [x for x in s['plays'] if x in ('猜歌名','猜主題曲','倒放猜歌','空耳（答案播放）','歌詞填空')]: s['plays']=['猜歌名']+s['plays']
@@ -91,47 +93,84 @@ for ed in edits:
         s['_k']=k
         out=f'assets/audio/ksong/s{si}-{k}.mp3'
         r=subprocess.run(['python3','-I','tools/cut.py',f,str(s['start']),str(s['end']),out],capture_output=True,text=True,check=True)
-        se=json.loads(r.stdout.strip().splitlines()[-1]); report['recut']+=1
-        extra=f"・《{work}》主題曲" if work else ""
-        for pl in s['plays']:
-            if pl in ASK:
-                a={"猜歌名":f"{singer}〈{title}〉","猜歌手":singer,"猜主題曲":f"《{work}》"}[pl]
-                note={"猜歌名":PN[s['part']]+extra,"猜歌手":f"〈{title}〉{PN[s['part']]}{extra}","猜主題曲":f"{singer}〈{title}〉{PN[s['part']]}"}[pl]
-                fields={"question":{"audio":out,"start":se['start'],"end":se['end'],"text":ASK[pl]},"answer":a,"note":note}
-            elif pl=='倒放猜歌':
-                rev=out.replace('.mp3','-rev.mp3')
-                subprocess.run(['ffmpeg','-v','error','-y','-i',out,'-af','areverse','-c:a','libmp3lame','-b:a','160k',rev],check=True)
-                dur=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',rev],capture_output=True,text=True).stdout.strip())
-                fields={"question":{"audio":rev,"start":round(max(0,dur-se['end']),2),"end":round(dur-se['start'],2),"text":"倒著播放，這是哪一首歌？"},
-                        "answer":{"audio":out,"start":se['start'],"end":se['end'],"text":f"{singer}〈{title}〉"},"note":"倒放・"+PN[s['part']]+extra}
-            elif pl=='空耳（答案播放）' and (s.get('mondegreen') or '').strip():
-                fields={"template":"D","title":"這是哪一首歌的空耳？","question":s['mondegreen'].strip(),
-                        "answer":{"audio":out,"start":se['start'],"end":se['end'],"text":f"{singer}〈{title}〉"},
-                        "note":("原詞："+s['original'].strip()) if (s.get('original') or '').strip() else "","part":s['part']}
-            elif pl=='歌詞填空' and s.get('lyrics') and re.search(r'\[|［',s['lyrics']) and s.get('pause') is not None:
-                ly=norm(s['lyrics']); blanks=[b.strip('。，、 ') for b in re.findall(r'［([^］]+)］',ly)]
-                pz=round(se['start']+s['pause']-s['start'],2)
-                fields={"template":"J","question":{"audio":out,"start":se['start'],"end":se['end'],"text":"空格裡唱的是什麼？"},"lyrics":ly,"pause":pz,"answer":"、".join(blanks),"note":f"{singer}〈{title}〉{PN[s['part']]}"}
-            else: continue
-            aud=lambda q: (q['question'] if isinstance(q['question'],dict) else {}).get('audio') or (q['answer'] if isinstance(q['answer'],dict) else {}).get('audio')
-            key=aud(fields)
-            qpl={'空耳（答案播放）':'空耳猜歌'}.get(pl,pl)  # 題庫裡的玩法名稱
-            ex=[q for q in groupq if q['play']==qpl and aud(q)==key]
-            if ex:
-                q=ex[0]; q.update(fields); q['level']=s['level']; q['tags']=tags; q.pop('status',None)
-            else:
-                n+=1; q={"id":f"ksong-{n:03d}","type":"open"}
-                if 'template' in fields: q['template']='J'
-                q.update({"level":s['level'],"domain":"音樂","play":qpl,"group":g,"tags":tags}); q.update(fields)
-                qs.append(q); groupq.append(q); report['new'].append(q['id'])
-            keep.add(q['id'])
+        s['_se']=json.loads(r.stdout.strip().splitlines()[-1]); s['_out']=out; report['recut']+=1
+    # 2. 決定要出的題（2026-12-18 新規則：題目／答案成對）
+    #    猜歌名、猜歌手、猜主題曲：題目片段＝性質「題目」那段（沒有標性質時＝寫了這個玩法的那段），
+    #    答案片段＝性質「答案」那段或寫了「X（答案播放）」的那段，公布答案時播；只有答案片段、沒有題目片段的不出題。
+    #    空耳、歌詞填空、倒放猜歌：照舊，每段各一題。
+    segs_=[s_ for s_ in ed['segments'] if s_.get('nature')!='素材']  # 素材片段：剪了但不出題、也不當答案
+    def blk(s): return {"audio":s['_out'],"start":s['_se']['start'],"end":s['_se']['end']}
+    jobs=[]  # (玩法, 題目片段, 答案片段)
+    # 片段都沒寫玩法、只標了題目＋答案時，照自動分配表：題目是中間＋答案是副歌＝猜歌手，題目是前奏＋答案是副歌＝猜歌名
+    auto={}  # 自動分配的玩法只用來出題，不寫回片段資料
+    if not any(x for s_ in segs_ for x in s_['plays']):
+        t0=next((s_ for s_ in segs_ if s_.get('nature')=='題目'),None); a0=next((s_ for s_ in segs_ if s_.get('nature')=='答案'),None)
+        if t0 and a0 and a0['part']=='副歌':
+            X0={'中間':'猜歌手','前奏':'猜歌名'}.get(t0['part'])
+            if X0: auto={id(t0):['猜歌名' if (X0=='猜歌手' and duet) else X0]}
+    P=lambda s_: auto.get(id(s_),s_['plays'])
+    for X in ('猜歌名','猜歌手','猜主題曲'):
+        inv=[s for s in segs_ if X in P(s) or X+'（答案播放）' in P(s)]
+        if not inv: continue
+        aseg=[s for s in segs_ if s.get('nature')=='答案' or X+'（答案播放）' in P(s)]
+        tseg=[s for s in segs_ if s.get('nature')=='題目']
+        q_=tseg[0] if tseg else next((s for s in inv if X in P(s) and s not in aseg),None)
+        if q_ is None: continue
+        a_=next((s for s in aseg if s is not q_),None)
+        jobs.append((X,q_,a_))
+    for s in segs_:
+        for pl in ('空耳（答案播放）','歌詞填空','倒放猜歌'):
+            if pl in P(s): jobs.append((pl,s,None))
+    extra=f"・《{work}》主題曲" if work else ""
+    aud=lambda q: (q['question'] if isinstance(q['question'],dict) else {}).get('audio') or (q['answer'] if isinstance(q['answer'],dict) else {}).get('audio')
+    for pl,s,a_ in jobs:
+        out=s['_out']; se=s['_se']
+        if pl in ASK:
+            if pl=='猜主題曲' and not work: continue
+            atext={"猜歌名":f"{singer}〈{title}〉","猜歌手":singer,"猜主題曲":f"《{work}》"}[pl]
+            note={"猜歌名":PN[s['part']]+extra,"猜歌手":f"〈{title}〉{PN[s['part']]}{extra}","猜主題曲":f"{singer}〈{title}〉{PN[s['part']]}"}[pl]
+            if a_: note+=f"；公布播{PN[a_['part']]}"
+            fields={"question":dict(blk(s),text=ASK[pl]),"answer":dict(blk(a_),text=atext) if a_ else atext,"note":note}
+        elif pl=='倒放猜歌':
+            rev=out.replace('.mp3','-rev.mp3')
+            subprocess.run(['ffmpeg','-v','error','-y','-i',out,'-af','areverse','-c:a','libmp3lame','-b:a','160k',rev],check=True)
+            dur=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',rev],capture_output=True,text=True).stdout.strip())
+            fields={"question":{"audio":rev,"start":round(max(0,dur-se['end']),2),"end":round(dur-se['start'],2),"text":"倒著播放，這是哪一首歌？"},
+                    "answer":{"audio":out,"start":se['start'],"end":se['end'],"text":f"{singer}〈{title}〉"},"note":"倒放・"+PN[s['part']]+extra}
+        elif pl=='空耳（答案播放）' and (s.get('mondegreen') or '').strip():
+            fields={"template":"D","title":"這是哪一首歌的空耳？","question":s['mondegreen'].strip(),
+                    "answer":{"audio":out,"start":se['start'],"end":se['end'],"text":f"{singer}〈{title}〉"},
+                    "note":("原詞："+s['original'].strip()) if (s.get('original') or '').strip() else "","part":s['part']}
+        elif pl=='歌詞填空' and s.get('lyrics') and re.search(r'\[|［',s['lyrics']) and s.get('pause') is not None:
+            ly=norm(s['lyrics']); blanks=[b.strip('。，、 ') for b in re.findall(r'［([^］]+)］',ly)]
+            pz=round(se['start']+s['pause']-s['start'],2)
+            fields={"template":"J","question":{"audio":out,"start":se['start'],"end":se['end'],"text":"空格裡唱的是什麼？"},"lyrics":ly,"pause":pz,"answer":"、".join(blanks),"note":f"{singer}〈{title}〉{PN[s['part']]}"}
+        else: continue
+        key=aud(fields)
+        qpl={'空耳（答案播放）':'空耳猜歌'}.get(pl,pl)  # 題庫裡的玩法名稱
+        # 沿用同一首歌、同玩法的舊題號（先找同音檔，再找還在用的，最後找停用的），避免關卡引用的題號失效
+        cand=[q for q in groupq if q['play']==qpl and q['id'] not in keep]
+        ex=[q for q in cand if aud(q)==key] or [q for q in cand if q.get('status')!='off'] or cand
+        if ex:
+            q=ex[0]
+            for dk in ('question','answer','note','lyrics','pause','title','template','part'):
+                if dk not in fields: q.pop(dk,None)
+            q.update(fields); q['level']=s['level']; q['tags']=tags; q.pop('status',None)
+        else:
+            n+=1; q={"id":f"ksong-{n:03d}","type":"open"}
+            if 'template' in fields: q['template']='J'
+            q.update({"level":s['level'],"domain":"音樂","play":qpl,"group":g,"tags":tags}); q.update(fields)
+            qs.append(q); groupq.append(q); report['new'].append(q['id'])
+        keep.add(q['id'])
     for q in groupq:
         if q['id'] not in keep and q.get('status')!='off': q['status']='off'; report['off'].append(q['id'])
     for q in groupq: q['tags']=tags
-    segs=[{k:v for k,v in s.items() if k!='_k'} for s in ed['segments']]
+    segs=[{k:v for k,v in s.items() if k not in ('_k','_se','_out')} for s in ed['segments']]
     kept={k:old[k] for k in KEEP if old and k in old}
+    ROLE={'空耳（答案播放）':'空耳','猜主題曲':'猜作品','歌詞填空':'歌詞填空','猜歌手':'猜歌手','猜歌名':'猜歌名'}
+    if jobs and jobs[0][0] in ROLE: kept['role']=ROLE[jobs[0][0]]  # 分類跟著這次出的玩法
     if 'wholeMat' in ed: kept.pop('wholeMat',None); kept.update({'wholeMat':True} if ed['wholeMat'] is True else {})
-    sj['items'][f]={"answer":ans if not singer else f"{singer}〈{title}〉"+(f"（《{work}》）" if work else ""),"tags":tags,"group":g,"segments":segs,"questions":[q['id'] for q in qs if q.get('group')==g],"pop":ed.get("pop") or (old or {}).get("pop") or "熱門","updated":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),**kept}
+    sj['items'][f]={"answer":ans.strip(),"tags":tags,"group":g,"segments":segs,"questions":[q['id'] for q in qs if q.get('group')==g],"pop":ed.get("pop") or (old or {}).get("pop") or "熱門","updated":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),**kept}
 # 欄位順序整理
 order=["id","type","template","level","domain","play","group","status","part","tags","title","question","lyrics","pause","answer","note","tip"]
 qs=[{k:q[k] for k in order if k in q} for q in qs]

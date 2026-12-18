@@ -54,5 +54,17 @@ run([{"file": song, "type": "audio", "wholeMat": True}])
 old = sj0['items'][song]
 it, ks = run([{"file": song, "type": "audio", "answer": old['answer'], "tags": [], "segments": old['segments']}])
 check('重建歌曲資料時保留 role、wholeMat', it[song].get('role') == old.get('role') and it[song].get('wholeMat') is True)
+# 5 新規則：素材片段不出題；題目＋答案成對時答案音檔放進 answer
+def active(it, ks_raw):
+    Q = {q['id']: q for q in json.loads(ks_raw.rsplit('/*BANK*/', 1)[1].split('/*END*/', 1)[0])}
+    return [Q[i] for i in it[song]['questions'] if Q[i].get('status') != 'off']
+seg = old['segments'][0]
+it, _ = run([{"file": song, "type": "audio", "answer": old['answer'], "tags": [], "segments": [dict(seg, nature="素材", plays=["猜歌手"])]}])
+check('素材片段（就算還留著玩法）不出題', active(it, KS()) == [])
+s1 = dict(seg, start=seg['start'], end=seg['start'] + 5, part="前奏", plays=[], nature="題目")
+s2 = dict(seg, part="副歌", plays=[], nature="答案")
+it, _ = run([{"file": song, "type": "audio", "answer": old['answer'], "tags": [], "segments": [s1, s2]}])
+a = active(it, KS())
+check('只標題目（前奏）＋答案（副歌）→ 自動出猜歌名，答案音檔放進 answer、不寫回片段玩法', len(a) == 1 and a[0]['play'] == '猜歌名' and isinstance(a[0]['answer'], dict) and a[0]['answer']['audio'] != a[0]['question']['audio'] and all(x['plays'] == [] for x in it[song]['segments']) and it[song].get('role') == '猜歌名')
 shutil.rmtree(tmp)
 print('全部通過' if ok else '有失敗'); sys.exit(0 if ok else 1)
