@@ -36,25 +36,27 @@
     "animeChoice1",
     "lyrics2",
     "songName2"
-   ]
+   ],
+   "chase": 6
   },
   {
    "key": "g02",
    "name": "題組 2",
-   "desc": "硬知識選擇題、猜、系列關卡：航海王、我是誰…",
+   "desc": "硬知識選擇題、猜、影視作品選擇題、我是誰…",
    "rounds": [
     "demo",
     "coldChoice1",
     "hardChoice1",
     "logo1",
-    "OP",
-    "who2",
     "filmChoice1",
+    "who2",
+    "OP",
     "work4_1",
     "animeChoice3",
     "theme1",
     "songName1"
-   ]
+   ],
+   "chase": 6
   },
   {
    "key": "g03",
@@ -72,7 +74,8 @@
     "filmChoice1",
     "lyrics3",
     "mondegreen1"
-   ]
+   ],
+   "chase": 6
   },
   {
    "key": "g04",
@@ -90,25 +93,27 @@
     "filmChoice1",
     "lyrics1",
     "songName1"
-   ]
+   ],
+   "chase": 6
   },
   {
    "key": "g05",
    "name": "題組 5",
-   "desc": "硬知識選擇題、我是誰、系列關卡：後宮甄嬛傳、影視作品問答…",
+   "desc": "硬知識選擇題、我是誰、動漫選擇題、影視作品問答…",
    "rounds": [
     "demo",
     "coldChoice2",
     "hardChoice1",
     "who3",
-    "ZH",
-    "filmOpen1",
     "animeChoice5",
+    "filmOpen1",
+    "ZH",
     "logo1",
     "filmChoice1",
     "lyrics2",
     "theme1"
-   ]
+   ],
+   "chase": 6
   }
  ],
  "demo": {
