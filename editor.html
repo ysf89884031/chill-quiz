@@ -156,6 +156,14 @@
   .fxtabs button.off { opacity: .35; cursor: not-allowed; }
   .fxtabs small { margin-left: 5px; font-size: 11px; padding: 0 5px; border-radius: 8px; background: rgba(31,42,55,.12); }
   .box.def { border-style: dashed; }
+  /* 放大起點每一步實際看到的範圍（js/editor-zoom.js）：開場最淡、縮小 2 最深；不能點、不擋拖曳 */
+  .zstep { position: absolute; box-sizing: border-box; pointer-events: none; border: 2px solid; z-index: 1; }
+  .zstep i { position: absolute; left: 0; top: 0; font: 700 12px/1 system-ui, sans-serif; font-style: normal; padding: 3px 6px; color: #fff; }
+  .zstep.z0 { border-color: rgba(120,180,235,.75); } .zstep.z0 i { background: rgba(120,180,235,.9); color: #1F2A37; }
+  .zstep.z1 { border-color: rgba(50,130,215,.85); } .zstep.z1 i { background: rgba(50,130,215,.9); }
+  .zstep.z2 { border-color: rgba(20,70,160,.95); } .zstep.z2 i { background: rgba(20,70,160,.95); }
+  .zstep.z3, .zstep.z4 { border-color: rgba(10,40,100,.95); } .zstep.z3 i, .zstep.z4 i { background: rgba(10,40,100,.95); }
+  .pv .zstep { display: none; }
   .box.ghost { pointer-events: none; border: 2px dashed var(--c); background: rgba(224,64,90,.14); }
   .pv .box.ghost { border-color: transparent; background: none; }
   .pv .box.hide.sil canvas { display: block; width: 100%; height: 100%; }
@@ -734,7 +742,7 @@
 /* 編輯頁的程式每次都讀最新版：網址加上時間，避開網站與瀏覽器的舊存檔（推送後幾乎馬上生效）
    讀取失敗會換新的時間再試一次；還是失敗就記在 ED_FAILS，由編輯頁在中欄上方列出（編輯頁程式本身失敗就直接顯示提示） */
 (function () {
-  var t = Date.now(), list = ['js/core.js', 'js/editor.js', 'js/editor-image.js', 'js/editor-media.js', 'js/editor-series.js', 'js/editor-labels.js', 'js/editor-review.js', 'js/editor-live.js'], i = 0, fails = [];
+  var t = Date.now(), list = ['js/core.js', 'js/editor.js', 'js/editor-zoom.js', 'js/editor-image.js', 'js/editor-media.js', 'js/editor-series.js', 'js/editor-labels.js', 'js/editor-review.js', 'js/editor-live.js'], i = 0, fails = [];
   // 圖片分頁新版畫面（js/editor-image2.js）已是預設；網址加 ?img=1 可暫時退回舊畫面 js/editor-image.js
   if (!/[?&]img=1(&|$)/.test(location.search)) list.push('js/editor-image2.js');
   window.ED_T = t; window.ED_FAILS = fails;

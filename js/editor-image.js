@@ -180,7 +180,7 @@
 
   function draw() {
     const cv = $('#cv'); if (!cv) return;
-    cv.querySelectorAll('.box').forEach((n) => n.remove());
+    cv.querySelectorAll('.box, .zstep').forEach((n) => n.remove());
     // 特效分頁：一直蓋住的範圍淡淡畫出來當參考（不能拖）
     if (fxMode() && tab !== 'cover') (st.regions || []).filter((r) => HIDE.includes(r.kind)).forEach((r) => {
       const [x, y, w, h] = r.box, d = document.createElement('div'), mz = r.hide === 'mosaic' || r.hide === 'blur';
@@ -206,7 +206,16 @@
         ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map((p) => `<span class="h ${p}" data-h="${p}"></span>`).join('');
       cv.appendChild(d);
     });
+    stepsDraw();
     if (preview) mosaic();
+  }
+  // 放大起點每一步實際看到的範圍（淡→深外框，js/editor-zoom.js）：舊畫面的放大起點框（舊格式題）或特效分頁「放大拉遠」選取（沒選用第一個）的框
+  function stepsDraw() {
+    const cv = $('#cv'), im = $('#cv img'); if (!cv || !im || !im.naturalWidth) return;
+    cv.querySelectorAll('.zstep').forEach((n) => n.remove());
+    if (preview) return;
+    const b = fxMode() ? (tab === 'zoom' ? boxes[Math.max(0, sel)] : null) : boxes.find((x) => x.kind === FOCUS);
+    if (b) ED.zoom.drawSteps(cv, b.box, im.naturalWidth / im.naturalHeight, ED.zoom.revealOf(it.raw));
   }
   // 預覽：馬賽克（一直模糊也用馬賽克表示）、剪影（範圍內變黑）
   function mosaic() {
@@ -262,7 +271,7 @@
   }
   function legend() {
     const L = [], hasHide = (st.regions || []).some((r) => HIDE.includes(r.kind));
-    if (!fxMode()) return zoomOn() ? '<span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span>' : '';
+    if (!fxMode()) return zoomOn() ? '<span style="--c:var(--c-focus)">放大起點：放大時一開始看的地方</span><span class="dash" style="--c:var(--muted)">淡色外框＝活動時開場、縮小 1、縮小 2 實際看到的範圍</span>' : '';
     if (tab === 'cover') {
       L.push('<span style="--c:var(--c-hide)">一直蓋住：字幕、作品名、浮水印、台標、商標</span>');
       if ((st.people || []).length || boxes.some((b) => b.kind === '人物')) L.push('<span style="--c:var(--c-person)">人物框：猜人物的預設範圍</span>');
@@ -363,7 +372,8 @@
   function add() {
     if (fxMode()) { if (tab === 'cover') newBox({ name: '', kind: '字幕', box: [20, 78, 60, 14], hide: '' }); return; }
     if (!zoomOn() || boxes.some((b) => b.kind === FOCUS)) return;
-    boxes.push({ name: '', kind: FOCUS, box: [25, 25, 50, 50], hide: '' });
+    const im = $('#cv img'), r = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 0;
+    boxes.push({ name: '', kind: FOCUS, box: r ? ED.zoom.ratioBox([25, 25, 50, 50], r) : [25, 25, 50, 50], hide: '' }); // 預設框和原圖同長寬比例（拖拉可自由改）
     sel = boxes.length - 1; commit(); side(); toolsUI();
   }
   function togglePv() {
@@ -396,7 +406,7 @@
     const bx = [x, y, w, h]; clamp(bx); boxes[drag.i].box = bx;
     const d = $(`#cv .box[data-i="${drag.i}"]`);
     if (d) Object.assign(d.style, { left: bx[0] + '%', top: bx[1] + '%', width: bx[2] + '%', height: bx[3] + '%' });
-    syncNums();
+    syncNums(); stepsDraw();
   });
   document.addEventListener('pointerup', () => {
     if (!drag) return;

@@ -31,7 +31,7 @@ async function run(browser, qs, tag) {
 
   // ---- 三張未分組的卡 ----
   const three = await p.evaluate(() => ED.items.filter((x) => x.tab === 'image' && !x.element && /斑胸口|爆炸|移植了柱|anime-059/.test(x.label + x.id + x.file)).map((x) => ({ uid: x.uid, label: x.label, id: x.id })));
-  ok(`${tag}：找到 2 張舊格式未分組卡（inbox 新上傳已改成素材卡、不再列）`, three.length >= 2, three.map((x) => x.id || x.label).join('、'));
+  ok(`${tag}：找到舊格式未分組卡（inbox 新上傳已改成素材卡、不再列；anime-309 已改指向素材卡）`, three.length >= 1, three.map((x) => x.id || x.label).join('、'));
   for (const c of three) {
     await p.evaluate((u) => ED.open(u), c.uid); await sleep(700);
     const s = await panel();

@@ -216,6 +216,8 @@
     const rs = st.regions || [], m = rs.find((r) => r.kind === '主體'); if (m) return m.box;
     const ps = rs.filter((r) => r.kind === '人物').map((r) => r.box); return ps.length ? union(ps) : null;
   };
+  // 預設框：沒存過放大起點的卡，畫投影實際用的框（人物框／主體框，照投影 camBoxOf 的取法），和「開場」外框對齊（老大 12-18：投影不動，編輯頁配合）。
+  // 同比例預設只用在「新增」放大起點的時候（舊畫面「＋ 新增範圍」，js/editor-image.js）
   const defBox = (t) => {
     if (t.person) { const r = (st.regions || []).find((x) => x.kind === '人物' && x.name === t.person); if (r) return [r.box.slice(), '人物框']; }
     const s = subjectBox(); return s ? [s.slice(), '主體框'] : [[0, 0, 100, 100], '整張圖'];
@@ -235,7 +237,8 @@
     if (selShow(a) !== '放大拉遠') return null;
     const t = zoomTarget(); if (!t) return null;
     const b = (((st.fxBoxes || {}).zoom) || {})[t.key], [d, dn] = defBox(t);
-    return { t, box: (isBox(b) ? b : d).slice(), def: !isBox(b), dn };
+    // proj＝投影實際用的框＝畫面上的框（沒存時就是人物框／主體框）
+    return { t, box: (isBox(b) ? b : d).slice(), def: !isBox(b), dn, proj: (isBox(b) ? b : d).slice() };
   }
   // 只寫 zoom 的這個 key，其他特效與其他 key 原樣
   function writeBox(box) {
@@ -270,7 +273,7 @@
       zb = calcZb(); note();
       side();
       const img = $('#cv img');
-      const go = () => { fit(); draw(); requestAnimationFrame(refit); const c = $('#cv'); if (c) c.dataset.ready = '1'; };
+      const go = () => { ED.zoom.seed(it.file, img.naturalWidth / img.naturalHeight); zb = calcZb(); fit(); draw(); requestAnimationFrame(refit); const c = $('#cv'); if (c) c.dataset.ready = '1'; };
       if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
       img.addEventListener('error', () => { stg.innerHTML = '<p class="tip">圖片讀取失敗</p>'; }, { once: true });
     },
@@ -321,8 +324,10 @@
 
   function draw() {
     const cv = $('#cv'); if (!cv) return;
-    cv.querySelectorAll('.box').forEach((n) => n.remove());
+    cv.querySelectorAll('.box, .zstep').forEach((n) => n.remove());
     if (!zb) return;
+    const img = $('#cv img'); // 每一步實際看到的範圍（淡→深），拖拉時跟著更新
+    if (img && img.naturalWidth && !preview) ED.zoom.drawSteps(cv, drag && drag.moved ? zb.box : zb.proj, img.naturalWidth / img.naturalHeight, ED.zoom.revealOf(it.raw));
     const [x, y, w, h] = zb.box, d = document.createElement('div');
     d.className = `box focus zoomb${sel ? ' sel' : ''}${y < 8 ? ' low' : ''}${zb.def ? ' def' : ''}`; d.dataset.i = '0';
     d.style.cssText = `--c:var(--c-focus);left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
@@ -356,6 +361,7 @@
     }
     const bx = [x, y, w, h]; clamp(bx); zb.box = bx;
     const d = $('#cv .box'); if (d) Object.assign(d.style, { left: bx[0] + '%', top: bx[1] + '%', width: bx[2] + '%', height: bx[3] + '%' });
+    const im = $('#cv img'); if (im && im.naturalWidth) ED.zoom.drawSteps($('#cv'), bx, im.naturalWidth / im.naturalHeight, ED.zoom.revealOf(it.raw)); // 拖拉時三個外框即時更新
   });
   document.addEventListener('pointerup', () => {
     if (!drag) return;
@@ -552,7 +558,7 @@
     else if (S.length > 1) msg = explicit ? `舊資料有多種（${S.join('、')}），這裡顯示第一個可選的，未改動。` : `沒有指定展示方式，出題時用預設（${S.join('、')}），這裡顯示第一個，未改動。`;
     else if (!cur) msg = `舊資料用「${S[0]}」，沒有對應的按鈕，未改動。`;
     return `<h3>展示方式<small class="tip">　單選（${esc(A)}）</small></h3><div class="choice" id="i2-shows">${SEL_SHOWS.map((s) => `<button type="button" data-show="${s}" class="${cur === s ? 'on' : ''}"${okShow(A, s) ? '' : ' disabled'} title="${esc(SHOW_TIP[s])}">${s}</button>`).join('')}</div>`
-      + (msg ? `<p class="hint">${esc(msg)}${S.length > 1 && cur ? `<button type="button" class="small" data-consol="show" title="明確寫成單一值，寫進儲存">整理成只用「${esc(cur)}」</button>` : ''}</p>` : '') + (cur === '放大拉遠' && zb ? `<p class="hint">放大起點：在中間圖片拖曳黃色虛線框${zb.t.many > 1 ? `（這張圖有 ${zb.t.many} 位人物，這裡編輯「${esc(zb.t.person)}」，其他原樣）` : ''}。</p>` : '');
+      + (msg ? `<p class="hint">${esc(msg)}${S.length > 1 && cur ? `<button type="button" class="small" data-consol="show" title="明確寫成單一值，寫進儲存">整理成只用「${esc(cur)}」</button>` : ''}</p>` : '') + (cur === '放大拉遠' && zb ? `<p class="hint">放大起點：在中間圖片拖曳黃色虛線框${zb.t.many > 1 ? `（這張圖有 ${zb.t.many} 位人物，這裡編輯「${esc(zb.t.person)}」，其他原樣）` : ''}。淡色外框＝活動時開場、縮小 1、縮小 2 實際看到的範圍。</p>` : '');
   };
   BIND.show = (box) => {
     const cs = box.querySelector('[data-consol="show"]');
