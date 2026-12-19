@@ -343,6 +343,87 @@ def load_materials():
             errors.append(f'{w}：note 要是文字')
 
 
+MUSIC_PATH = 'bank/music.json'
+MUSIC_KEYS = {'mid', 'audio', 'year', 'singer', 'title', 'work', 'play', 'state', 'date', 'segments', 'note'}
+MUSIC_PLAYS = ['空耳', '猜作品', '猜歌手', '猜歌名', '歌詞填空', '系列背景']
+SEG_KEYS = {'sid', 'start', 'end', 'part', 'lyrics', 'pause', 'original', 'mondegreen'}
+SEG_PARTS = ['前奏', '主歌', '副歌', '中間']
+
+
+def load_music():
+    """bank/music.json：音樂素材卡（偏執素材控 2026-12-19，格式見 inbox/產出/2026-12-19_偏執素材控_素材卡格式/音樂格式.md）；
+    mid 跟圖片素材卡共用一組號碼，不可重複。檔案可以不存在。"""
+    if not os.path.isfile(MUSIC_PATH):
+        return
+    try:
+        data = json.loads(read(MUSIC_PATH))
+    except Exception as e:
+        errors.append(f'{MUSIC_PATH}：JSON 格式錯誤（{e}）')
+        return
+    if not isinstance(data, list):
+        errors.append(f'{MUSIC_PATH}：最外層要是陣列（一首歌一筆）')
+        return
+    for i, m in enumerate(data):
+        w = f'{MUSIC_PATH} 第 {i + 1} 筆'
+        if not isinstance(m, dict):
+            errors.append(f'{w}：要是物件'); continue
+        mid = m.get('mid')
+        if not (isinstance(mid, str) and re.fullmatch(r'M-[0-9]{4}', mid)):
+            errors.append(f'{w}：mid 要是 M-四位數字（例：M-0119），目前是 {mid!r}'); continue
+        w = f'{MUSIC_PATH} {mid}'
+        if mid in SEEN_MID:
+            errors.append(f'{w}：mid 重複（已在 {SEEN_MID[mid]} 出現；圖片與音樂共用一組號碼）'); continue
+        SEEN_MID[mid] = w
+        unknown = set(m) - MUSIC_KEYS
+        if unknown:
+            errors.append(f'{w}：不認得的欄位 {", ".join(sorted(unknown))}')
+        if not (isinstance(m.get('audio'), str) and m['audio']):
+            errors.append(f'{w}：要有 audio（音檔完整路徑）')
+        else:
+            check_media(w, m['audio'])
+        if not (isinstance(m.get('title'), str) and m['title'].strip()):
+            errors.append(f'{w}：要有 title（歌名）')
+        for k in ('year', 'singer', 'work', 'note'):
+            if k in m and not isinstance(m[k], str):
+                errors.append(f'{w}：{k} 要是文字')
+        if m.get('play') not in (None, '') and m.get('play') not in MUSIC_PLAYS:
+            errors.append(f'{w}：play 只能是 {"、".join(MUSIC_PLAYS)}（新歌可以不寫），目前是 {m.get("play")!r}')
+        st = m.get('state')
+        if st not in MAT_STATES:
+            errors.append(f'{w}：state 只能是 {"、".join(MAT_STATES)}，目前是 {st!r}')
+        elif st != '未審查' and not (isinstance(m.get('date'), str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', m['date'])):
+            errors.append(f'{w}：state 是「{st}」時要有 date（YYYY-MM-DD）')
+        segs = m.get('segments', [])
+        if not isinstance(segs, list):
+            errors.append(f'{w}：segments 要是清單'); continue
+        sids = set()
+        for g in segs:
+            if not isinstance(g, dict):
+                errors.append(f'{w}：segments 每一段要是物件'); continue
+            sid = g.get('sid')
+            gw = f'{w} 片段 {sid}'
+            if not (isinstance(sid, str) and re.fullmatch(re.escape(mid) + r'-[0-9]{2}', sid)):
+                errors.append(f'{w}：片段編號 sid 要是 {mid}-01 這種（目前是 {sid!r}）')
+            elif sid in sids:
+                errors.append(f'{gw}：sid 重複')
+            else:
+                sids.add(sid)
+            extra = set(g) - SEG_KEYS
+            if extra:
+                errors.append(f'{gw}：不認得的欄位 {", ".join(sorted(extra))}')
+            st_, en = g.get('start'), g.get('end')
+            num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+            if not (num(st_) and num(en) and 0 <= st_ < en):
+                errors.append(f'{gw}：start、end 要是秒數，而且 end 大於 start')
+            if g.get('part') not in SEG_PARTS:
+                errors.append(f'{gw}：part 只能是 {"、".join(SEG_PARTS)}，目前是 {g.get("part")!r}')
+            if 'pause' in g and not (num(g['pause']) and num(st_) and num(en) and st_ < g['pause'] < en):
+                errors.append(f'{gw}：pause（暫停秒數）要在 start 和 end 之間')
+            for k in ('lyrics', 'original', 'mondegreen'):
+                if k in g and not isinstance(g[k], str):
+                    errors.append(f'{gw}：{k} 要是文字')
+
+
 def mat_usable(mid, use):
     """素材能不能用：use＝'solo'（出題卡單獨出題）或 'illus'（當插圖）"""
     m = MATERIALS.get(mid)
@@ -562,6 +643,7 @@ def load_all():
         check_media(p, t.get('cover'))
         themes[key] = t
     load_materials()
+    load_music()
     ids = {}
     tagdict = json.loads(read('bank/tags.json')) if os.path.isfile('bank/tags.json') else {'tags': [], 'aliases': {}}
     known = set(tagdict.get('tags', [])) | {t for v in tagdict.get('groups', {}).values() for t in v}

@@ -14,11 +14,14 @@ MAT = [
 CARD = {"id": "pic-001", "mid": "M-0001", "domain": "影視動漫", "tags": [], "work": "咒術迴戰", "people": [{"name": "五條悟"}],
         "shows": {"猜人物": ["放大縮小", "馬賽克"], "猜作品": ["全圖"]}}
 CARD2 = {"id": "pic-002", "mid": "M-0002", "domain": "品牌", "tags": [], "brand": "某品牌"}
+SEG = {"sid": "M-0010-01", "start": 10, "end": 20, "part": "副歌", "lyrics": "x[y]", "pause": 15}
+SONG = {"mid": "M-0010", "audio": "inbox/音樂/a.mp3", "year": "2000年代", "singer": "周杰倫", "title": "龍捲風", "work": "",
+        "play": "猜歌手", "state": "未審查", "segments": [SEG]}
 QS = [{"id": "anime-001", "type": "choice", "level": 1, "domain": "影視動漫", "play": "知識問答", "tags": [],
        "question": {"mid": "M-0001", "text": "這是誰？"}, "answer": "五條悟", "wrong": ["虎杖悠仁"]}]
 
 
-def run(mat=MAT, cards=(CARD, CARD2), qs=QS, review=None, rounds=None, strict=False, paused=False):
+def run(mat=MAT, cards=(CARD, CARD2), qs=QS, review=None, rounds=None, strict=False, paused=False, music=None):
     d = tempfile.mkdtemp(prefix='素材卡改版_')
     try:
         os.makedirs(f'{d}/tools'); os.makedirs(f'{d}/bank'); os.makedirs(f'{d}/themes'); os.makedirs(f'{d}/assets/img/素材')
@@ -35,6 +38,10 @@ def run(mat=MAT, cards=(CARD, CARD2), qs=QS, review=None, rounds=None, strict=Fa
             open(f'{d}/bank/materials.json', 'w', encoding='utf-8').write(mat if isinstance(mat, str) else json.dumps(mat, ensure_ascii=False))
         open(f'{d}/bank/pic.js', 'w', encoding='utf-8').write('QUIZ.addElements("pic", /*BANK*/' + json.dumps(list(cards), ensure_ascii=False) + '/*END*/);\n')
         open(f'{d}/bank/anime.js', 'w', encoding='utf-8').write('QUIZ.addQuestions("anime", /*BANK*/' + json.dumps(qs, ensure_ascii=False) + '/*END*/);\n')
+        if music is not None:
+            os.makedirs(f'{d}/inbox/音樂', exist_ok=True)
+            open(f'{d}/inbox/音樂/a.mp3', 'wb').write(b'x')
+            open(f'{d}/bank/music.json', 'w', encoding='utf-8').write(music if isinstance(music, str) else json.dumps(music, ensure_ascii=False))
         if review is not None:
             open(f'{d}/bank/review.json', 'w', encoding='utf-8').write(review if isinstance(review, str) else json.dumps(review, ensure_ascii=False))
         if rounds is not None:
@@ -127,6 +134,24 @@ cases = [
     ('重整期間：review.json 多餘欄位仍然要擋', dict(paused=True, review={'foo': 1}), False, '不能有「foo」欄位'),
     ('重整期間：review.json 是陣列仍然要擋', dict(paused=True, review=[]), False, '最外層要是 JSON 物件'),
     ('重整期間：review.json 還有 materials 只提醒', dict(paused=True, review={'materials': {}}), True, '這裡的資料不再使用'),
+    # 音樂素材卡 bank/music.json
+    ('音樂正常', dict(music=[SONG]), True, None),
+    ('音樂 mid 和圖片重複', dict(music=[dict(SONG, mid='M-0001')]), False, '圖片與音樂共用一組號碼'),
+    ('音樂不是陣列', dict(music='{}'), False, '最外層要是陣列'),
+    ('音樂沒有 title', dict(music=[dict(SONG, title='')]), False, '要有 title'),
+    ('音樂檔不存在', dict(music=[dict(SONG, audio='inbox/音樂/b.mp3')]), False, '找不到檔案'),
+    ('音樂 play 錯', dict(music=[dict(SONG, play='猜年代')]), False, 'play 只能是'),
+    ('音樂 play 空白可以', dict(music=[dict(SONG, play='')]), True, None),
+    ('音樂已核准沒有 date', dict(music=[dict(SONG, state='已核准')]), False, '要有 date'),
+    ('音樂多餘欄位 tags', dict(music=[dict(SONG, tags=[])]), False, '不認得的欄位 tags'),
+    ('片段 sid 不對', dict(music=[dict(SONG, segments=[dict(SEG, sid='M-0010-1')])]), False, '片段編號 sid'),
+    ('片段 sid 是清單不當掉', dict(music=[dict(SONG, segments=[dict(SEG, sid=['x'])])]), False, '片段編號 sid'),
+    ('片段 sid 是物件不當掉', dict(music=[dict(SONG, segments=[dict(SEG, sid={})])]), False, '片段編號 sid'),
+    ('片段 sid 重複', dict(music=[dict(SONG, segments=[SEG, SEG])]), False, 'sid 重複'),
+    ('片段 end 小於 start', dict(music=[dict(SONG, segments=[dict(SEG, end=1)])]), False, 'end 大於 start'),
+    ('片段 part 錯', dict(music=[dict(SONG, segments=[dict(SEG, part='尾奏')])]), False, 'part 只能是'),
+    ('片段 pause 超出', dict(music=[dict(SONG, segments=[dict(SEG, pause=99)])]), False, 'pause'),
+    ('片段多餘欄位 level', dict(music=[dict(SONG, segments=[dict(SEG, level=2)])]), False, '不認得的欄位 level'),
 ]
 bad = 0
 for name, kw, ok, text in cases:
