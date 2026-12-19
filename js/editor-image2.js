@@ -171,8 +171,9 @@
     if (k === 'full') f.innerHTML = pic({ x: 0, y: 0, w: 100 });
     else if (k === 'zoom0') { const v = ED.zoom.view(boxOf(), r); f.innerHTML = pic({ x: (-v.tx / v.s) / v.w * 100, y: (-v.ty / v.s) / v.h * 100, w: 100 / v.s }); }
     else if (k === 'zoom1') { const s1 = ED.zoom.steps(boxOf(), r, 2)[0]; f.innerHTML = pic(s1 || { x: 0, y: 0, w: 100 }); }
-    else { // 馬賽克：整張，第 1 張最模糊、第 2 張清楚一點
-      const cols = k === 'mos0' ? 12 : 36, rows = Math.max(1, Math.round(cols / r)), c = document.createElement('canvas'), c2 = document.createElement('canvas');
+    else { // 馬賽克：整張，第 1 張最模糊、第 2 張清楚一點（色塊 44、22 像素，同投影）
+      const blk = Math.min(k === 'mos0' ? 44 : 22, Math.max(4, Math.min(W0, H0) / 4)), cols = Math.max(1, Math.round(W0 / blk)), rows = Math.max(1, Math.round(H0 / blk)), // 跟投影 js/figure.js Q.figMosaic 第 0、1 級同樣色塊大小
+        c = document.createElement('canvas'), c2 = document.createElement('canvas');
       c.width = cols; c.height = rows; c.getContext('2d').drawImage(im, 0, 0, cols, rows);
       c2.width = W0; c2.height = H0; c2.style.cssText = 'width:100%;height:100%;display:block';
       const g = c2.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, W0, H0);
