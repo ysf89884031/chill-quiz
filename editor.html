@@ -710,6 +710,18 @@
   /* 圖片往上靠：緊接工具列，不再貼在底部 */
   body.img2-on main.pin .ctl { flex: none; max-height: 45vh; overflow: auto; }
   body.img2-on main.pin .stage { flex: 1; align-items: flex-start; overflow: auto; }
+  /* 圖片分頁 2026-12-19 新版（js/editor-image2.js） */
+  #lbar:empty { display: none; }
+  .i3row { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .i3l { font-size: 13px; color: var(--muted); padding-top: 6px; }
+  .i3b { display: grid; gap: 4px; min-width: 0; } .i3b input, .i3b textarea { width: 100%; font-size: 15px; box-sizing: border-box; }
+  .i3mid { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .item.i2row em.i2t.sent { margin-left: 6px; font-style: normal; font-size: 11px; padding: 0 6px; border-radius: 999px; border: 1px solid #23894B; color: #23894B; }
+  .i3done { font-size: 18px; font-weight: 700; }
+  #i3pv { position: fixed; inset: 0; z-index: 9999; background: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #i3pv .frame { position: relative; overflow: hidden; background: #000; }
+  #i3pv .x { position: absolute; top: 12px; right: 14px; z-index: 2; background: rgba(0,0,0,.65); color: #fff; border: 1px solid #fff; padding: 6px 12px; border-radius: 8px; } #i3pv .hint { position: absolute; left: 20px; bottom: 12px; color: #ddd; font-size: 14px; z-index: 2; }
+  #i3pv .n { position: absolute; right: 20px; bottom: 12px; color: #fff; font: 700 22px/1 system-ui, sans-serif; z-index: 2; text-shadow: 0 0 6px #000; }
 </style>
 </head>
 <body>
@@ -776,8 +788,7 @@
    讀取失敗會換新的時間再試一次；還是失敗就記在 ED_FAILS，由編輯頁在中欄上方列出（編輯頁程式本身失敗就直接顯示提示） */
 (function () {
   var t = Date.now(), list = ['js/core.js', 'js/editor.js', 'js/editor-zoom.js', 'js/editor-image.js', 'js/editor-media.js', 'js/editor-series.js', 'js/editor-labels.js', 'js/editor-review.js', 'js/editor-live.js'], i = 0, fails = [];
-  // 圖片分頁新版畫面（js/editor-image2.js）已是預設；網址加 ?img=1 可暫時退回舊畫面 js/editor-image.js
-  if (!/[?&]img=1(&|$)/.test(location.search)) list.push('js/editor-image2.js');
+  list.push('js/editor-image2.js'); // 圖片分頁（2026-12-19 新版，只有這一種畫面）
   window.ED_T = t; window.ED_FAILS = fails;
   // 載入畫面：ED.boot(文字, 進度 0～1)；ED.start 接手後續步驟
   window.ED_BOOT = function (msg, frac) {

@@ -1,0 +1,75 @@
+// 圖片分頁新版（2026-12-19）：載入、左欄三組、送審查跳下一筆、預覽三張循環、匯出格式；順便截圖
+// 執行：背景 python3 -m http.server <埠>，PORT=<埠> BASE=http://localhost:<埠>/ NODE_PATH=$(npm root -g) node tests/編輯頁/圖片新版.js
+const { chromium } = require('playwright');
+const BASE = process.env.BASE || `http://localhost:${process.env.PORT || 8765}/`;
+const OUT = process.env.OUT || '';
+let pass = 0, fail = 0;
+const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail++; console.log('FAIL', m, x === undefined ? '' : JSON.stringify(x)); } };
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
+  const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error' && !/api\/info|404|Failed to load resource/.test(m.text())) errs.push(m.text()); });
+  await p.goto(BASE + 'editor.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(3000);
+  const shot = async (n) => { if (OUT) await p.screenshot({ path: `${OUT}/${n}.png` }); };
+  await p.click('[data-tab="image"]'); await p.waitForTimeout(1200);
+  const tab = await p.$eval('[data-tab="image"]', (e) => e.innerText.replace(/\s+/g, ''));
+  ok(/圖片.*119.*未審查\d+/.test(tab) || /圖片.*11\d.*未審查/.test(tab), '分頁文字', tab);
+  const heads = await p.$$eval('#list .sec-h:not(.i2k) .nm', (a) => a.map((x) => x.textContent));
+  ok(heads.slice(0, 3).join() === '未審查,已核准,不採用', '左欄三組', heads);
+  ok(!(await p.$eval('#lbar', (e) => e.innerText.trim())), '左欄上方沒有雜項');
+  const un0 = await p.evaluate(() => ED.items.filter((x) => x.mat && ED.stateOf(x).state === '未審查').length);
+  await shot('1_整頁_未審查展開');
+  if (!(await p.$('#list .sec-h.i2k'))) { await p.click('#list .sec-h[data-sec="img3:已核准"]'); await p.waitForTimeout(300); }
+  const sub = await p.$$eval('#list .sec-h.i2k .nm', (a) => a.map((x) => x.textContent)); ok(sub.length > 0, '已核准分第二層', sub);
+  await p.click('#list .sec-h.i2k'); await p.waitForTimeout(300);
+  await p.evaluate(() => { const r = document.querySelector('#list .item.in2'); if (r) r.click(); }); await p.waitForTimeout(800);
+  await p.evaluate(() => document.querySelector('#list .sec-h[data-sec="img3:未審查"]').click());
+  await p.waitForTimeout(300); await shot('2_已核准展開');
+  // 右欄
+  const labels = await p.$$eval('#side .i3l', (a) => a.map((x) => x.textContent));
+  ok(labels.join() === '狀態,領域,圖片類型,種類,作品,主體,特效框,單獨出題,作為插圖,補充說明', '右欄順序', labels);
+  // 送審查跳下一筆
+  const first = await p.evaluate(() => { const x = ED.items.find((x) => x.mat && ED.stateOf(x).state === '未審查'); ED.open(x.uid); return x.uid; });
+  await p.waitForTimeout(800);
+  const btns = await p.$$eval('#side .i3st button', (a) => a.map((x) => x.textContent)); ok(btns.join() === '送審查,不採用', '未審查兩鈕', btns);
+  await p.click('#side [data-act="submit"]'); await p.waitForTimeout(800);
+  const now = await p.evaluate(() => ED.cur && ED.cur.uid); ok(now && now !== first, '送審查後跳下一筆', [first, now]);
+  const sentTag = await p.$$eval('#list .i2t.sent', (a) => a.length); ok(sentTag === 1, '已送審膠囊', sentTag);
+  await shot('3_送審查後跳下一筆');
+  await p.click('#side [data-act="reject"]'); await p.waitForTimeout(600);
+  const un1 = await p.evaluate(() => ED.items.filter((x) => x.mat && ED.stateOf(x).state === '未審查').length); ok(un1 === un0 - 1, '未審查數減少', [un0, un1]);
+  // 預覽三張循環
+  const zuid = await p.evaluate(() => ED.items.find((x) => x.mat && x.orig.effect === '放大縮小').uid);
+  const muid = await p.evaluate(() => { const x = ED.items.find((x) => x.mat && x.orig.effect !== '放大縮小'); return x.uid; });
+  for (const [uid, nm, want] of [[zuid, '預覽_放大縮小', 3]]) {
+    await p.evaluate((u) => ED.open(u), uid); await p.waitForTimeout(900);
+    await p.click('#pv'); await p.waitForTimeout(500);
+    for (let i = 1; i <= want + 1; i++) {
+      const st = await p.$eval('#i3pv', (e) => e.dataset.step); const w = ((i - 1) % want) + 1;
+      ok(+st === w, `${nm} 第 ${i} 次點是第 ${w} 張`, st); await shot(`${nm}_${w}`);
+      await p.mouse.click(300, 300); await p.waitForTimeout(250);
+    }
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  }
+  await p.evaluate((u) => ED.open(u), muid); await p.waitForTimeout(800);
+  await p.click('#side [data-fld="effect"] [data-v="馬賽克"]'); await p.waitForTimeout(400);
+  await p.click('#pv'); await p.waitForTimeout(400);
+  for (let i = 1; i <= 3; i++) { ok(+(await p.$eval('#i3pv', (e) => e.dataset.step)) === i, `馬賽克第 ${i} 張`); await shot(`預覽_馬賽克_${i}`); await p.mouse.click(300, 300); await p.waitForTimeout(250); }
+  await p.keyboard.press('Escape');
+  await p.click('#side [data-fld="effect"] [data-v="無特效"]'); await p.click('#pv'); await p.waitForTimeout(300);
+  ok((await p.$eval('#i3n', (e) => e.textContent)) === '1/1', '無特效只有全圖');
+  await p.keyboard.press('Escape');
+  // 匯出
+  await p.click('#copy'); await p.waitForTimeout(500);
+  const out = await p.$eval('#out', (e) => e.value); console.log(out);
+  ok(/【編輯結果】/.test(out) && /"mid":"M-/.test(out) && /"action":"送審查"/.test(out) && /"action":"不採用"/.test(out), '匯出格式');
+  await p.click('#close').catch(() => {});
+  // 全部看完
+  await p.evaluate(() => { ED.items.filter((x) => x.mat).forEach((x) => { const s = ED.stateOf(x); if (s.state === '未審查') ED.patchItem(x, (q) => { q.submit = true; }); }); const x = ED.items.find((x) => x.mat); ED.open(x.uid); });
+  await p.evaluate(() => { const x = ED.items.find((x) => x.mat && ED.stateOf(x).state === '未審查'); if (x) ED.open(x.uid); });
+  await p.waitForTimeout(500);
+  if (await p.$('#side [data-act="submit"]')) { await p.click('#side [data-act="submit"]'); await p.waitForTimeout(500); ok(/全部看完/.test(await p.$eval('#bar', (e) => e.innerText)), '全部看完訊息'); }
+  await p.evaluate(() => { ED.draft = {}; ED.saveDraft && ED.saveDraft(true); });
+  ok(!errs.length, 'console 沒有錯誤', errs);
+  await b.close(); console.log(`結果：${pass} 通過、${fail} 失敗`); process.exit(fail ? 1 : 0);
+})();
