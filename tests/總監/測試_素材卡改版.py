@@ -1,0 +1,136 @@
+"""素材卡改版（2026-12-19）build.py 檢查：bank/materials.json、出題卡 mid、展示方式三種、一般題目 mid、review.json 拿掉 materials。
+用法：python3 -I tests/總監/測試_素材卡改版.py（在暫存資料夾組一份小題庫來跑，不動專案檔案）"""
+import json, os, shutil, subprocess, sys, tempfile, copy, glob
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+JPG = sorted(glob.glob(os.path.join(ROOT, 'assets', '**', '*.jpg'), recursive=True))[0]
+
+MAT = [
+    {"mid": "M-0001", "image": "assets/img/素材/M-0001.jpg", "domain": "影視動漫", "imgType": "動畫", "kind": "人物", "subject": "五條悟",
+     "fx": {"zoom": [10, 10, 20, 20]}, "solo": True, "illus": True, "state": "已核准", "date": "2026-12-18"},
+    {"mid": "M-0002", "image": "assets/img/素材/M-0002-1.jpg", "image2": "assets/img/素材/M-0002-2.jpg", "imgType": "logo", "kind": "商標",
+     "subject": "某品牌", "solo": True, "illus": False, "state": "已核准", "date": "2026-12-18"},
+    {"mid": "M-0003", "image": "assets/img/素材/M-0003.jpg", "subject": "魯夫", "solo": False, "illus": False, "state": "未審查"},
+]
+CARD = {"id": "pic-001", "mid": "M-0001", "domain": "影視動漫", "tags": [], "work": "咒術迴戰", "people": [{"name": "五條悟"}],
+        "shows": {"猜人物": ["放大縮小", "馬賽克"], "猜作品": ["全圖"]}}
+CARD2 = {"id": "pic-002", "mid": "M-0002", "domain": "品牌", "tags": [], "brand": "某品牌"}
+QS = [{"id": "anime-001", "type": "choice", "level": 1, "domain": "影視動漫", "play": "知識問答", "tags": [],
+       "question": {"mid": "M-0001", "text": "這是誰？"}, "answer": "五條悟", "wrong": ["虎杖悠仁"]}]
+
+
+def run(mat=MAT, cards=(CARD, CARD2), qs=QS, review=None, rounds=None, strict=False, paused=False):
+    d = tempfile.mkdtemp(prefix='素材卡改版_')
+    try:
+        os.makedirs(f'{d}/tools'); os.makedirs(f'{d}/bank'); os.makedirs(f'{d}/themes'); os.makedirs(f'{d}/assets/img/素材')
+        src = open(f'{ROOT}/tools/build.py', encoding='utf-8').read()
+        src = src.replace('STRICT_ROUNDS = False', f'STRICT_ROUNDS = {strict}').replace('ROUNDS_PAUSED = True', f'ROUNDS_PAUSED = {paused}')
+        open(f'{d}/tools/build.py', 'w', encoding='utf-8').write(src)
+        shutil.copytree(f'{ROOT}/js/types', f'{d}/js/types')
+        shutil.copy(f'{ROOT}/bank/tags.json', f'{d}/bank/')
+        for k in ('pic', 'anime', 'who'):
+            shutil.copy(f'{ROOT}/themes/{k}.js', f'{d}/themes/')
+        for n in ('M-0001', 'M-0002-1', 'M-0002-2', 'M-0003'):
+            shutil.copy(JPG, f'{d}/assets/img/素材/{n}.jpg')
+        if mat is not None:
+            open(f'{d}/bank/materials.json', 'w', encoding='utf-8').write(mat if isinstance(mat, str) else json.dumps(mat, ensure_ascii=False))
+        open(f'{d}/bank/pic.js', 'w', encoding='utf-8').write('QUIZ.addElements("pic", /*BANK*/' + json.dumps(list(cards), ensure_ascii=False) + '/*END*/);\n')
+        open(f'{d}/bank/anime.js', 'w', encoding='utf-8').write('QUIZ.addQuestions("anime", /*BANK*/' + json.dumps(qs, ensure_ascii=False) + '/*END*/);\n')
+        if review is not None:
+            open(f'{d}/bank/review.json', 'w', encoding='utf-8').write(review if isinstance(review, str) else json.dumps(review, ensure_ascii=False))
+        if rounds is not None:
+            json.dump(rounds, open(f'{d}/bank/rounds.json', 'w', encoding='utf-8'), ensure_ascii=False)
+        r = subprocess.run([sys.executable, '-I', 'tools/build.py', '--check'], cwd=d, capture_output=True, text=True)
+        return r.returncode == 0, r.stdout + r.stderr
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def m(i, **kw):
+    x = copy.deepcopy(MAT); x[i].update(kw); [x[i].pop(k) for k, v in kw.items() if v is None]; return x
+
+
+def c(**kw):
+    x = copy.deepcopy(CARD); x.update(kw); [x.pop(k) for k, v in kw.items() if v is None]; return (x, CARD2)
+
+
+def q(**kw):
+    x = copy.deepcopy(QS); x[0]['question'] = kw; return x
+
+
+cases = [
+    ('正常資料', {}, True, None),
+    # 素材卡
+    ('沒有 materials.json', dict(mat=None), False, '找不到素材卡檔'),
+    ('materials.json 不是陣列', dict(mat='{}'), False, '最外層要是陣列'),
+    ('JSON 壞掉', dict(mat='[{'), False, 'JSON 格式錯誤'),
+    ('mid 格式錯', dict(mat=m(0, mid='M-1')), False, 'mid 要是 M-四位數字'),
+    ('mid 重複', dict(mat=MAT + [dict(MAT[2])]), False, 'mid 重複'),
+    ('不認得的欄位 name', dict(mat=m(0, name='x')), False, '不認得的欄位 name'),
+    ('image 路徑不是素材編號', dict(mat=m(0, image='assets/img/素材/abc.jpg')), False, 'image 要是 assets/img/素材/M-0001'),
+    ('image 檔案不存在', dict(mat=m(2, image='assets/img/素材/M-0003.png')), False, '找不到檔案'),
+    ('有 image2 時 image 要是 -1', dict(mat=m(1, image='assets/img/素材/M-0002.jpg')), False, 'M-0002-1'),
+    ('image2 檔名錯', dict(mat=m(1, image2='assets/img/素材/M-0002-3.jpg')), False, 'image2 要是'),
+    ('imgType 舊寫法 真人', dict(mat=m(0, imgType='真人')), False, 'imgType 只能是'),
+    ('kind 錯', dict(mat=m(0, kind='物品')), False, 'kind 只能是'),
+    ('domain 錯', dict(mat=m(0, domain='動漫')), False, 'domain 只能是'),
+    ('沒有 subject', dict(mat=m(0, subject=None)), False, 'subject'),
+    ('fx 有舊的 pan', dict(mat=m(0, fx={'pan': [1, 1, 5, 5]})), False, 'fx 要是'),
+    ('fx 框超出畫面', dict(mat=m(0, fx={'zoom': [90, 10, 20, 20]})), False, 'fx.zoom'),
+    ('solo 不是布林', dict(mat=m(0, solo='yes')), False, 'solo 要是 true 或 false'),
+    ('state 錯', dict(mat=m(0, state='待審')), False, 'state 只能是'),
+    ('已核准沒有 date', dict(mat=m(0, date=None)), False, '要有 date'),
+    ('不採用 date 格式錯', dict(mat=m(2, state='不採用', date='12/18')), False, '要有 date'),
+    ('已核准兩個都 false', dict(mat=m(0, solo=False, illus=False)), False, '至少一個要是 true'),
+    ('新收圖最少欄位可以', dict(mat=MAT[:2] + [{"mid": "M-0003", "image": "assets/img/素材/M-0003.jpg", "subject": "魯夫", "solo": False, "illus": False, "state": "未審查"}]), True, None),
+    # 出題卡
+    ('出題卡沒有 mid', dict(cards=c(mid=None)), False, '出題卡要有 mid'),
+    ('出題卡 mid 不存在', dict(cards=c(mid='M-0099')), False, '不在 bank/materials.json'),
+    ('出題卡還有 image', dict(cards=c(image='x.jpg')), False, '出題卡不能再有 image'),
+    ('出題卡還有 regions', dict(cards=c(regions=[])), False, '出題卡不能再有 regions'),
+    ('出題卡還有 fxBoxes、name、imgType', dict(cards=c(fxBoxes={}, name='x', imgType='真人')), False, 'fxBoxes, imgType, name'),
+    ('出題卡還有 answerImage、answerTextBox、hideWork、repair', dict(cards=c(answerImage='a', answerTextBox=[1, 1, 1, 1], hideWork=True, repair='x')), False, 'answerImage, answerTextBox, hideWork, repair'),
+    ('people 還有 region', dict(cards=c(people=[{"name": "五條悟", "region": "五條悟"}])), False, 'region、pos 已拿掉'),
+    ('shows 舊展示方式 放大拉遠', dict(cards=c(shows={"猜人物": ["放大拉遠"]})), False, '只能是 全圖、馬賽克、放大縮小'),
+    ('shows 舊展示方式 遮罩', dict(cards=c(shows={"猜人物": ["遮罩"]})), False, '只能是 全圖、馬賽克、放大縮小'),
+    ('shows 提問方式錯', dict(cards=c(shows={"猜老師": ["全圖"]})), False, 'shows 的提問方式只能是'),
+    ('沒有 fx.zoom 的素材用放大縮小只警告', dict(cards=(dict(CARD, mid='M-0003'), CARD2)), True, '沒有特效框 fx.zoom'),
+    ('素材未審查，出題卡只警告', dict(cards=(dict(CARD, mid='M-0003'), CARD2)), True, '還不能允許單獨出題'),
+    ('只允許插圖的素材，出題卡只警告', dict(mat=m(0, solo=False)), True, '還不能允許單獨出題'),
+    # 一般題目
+    ('一般題目 mid 不存在', dict(qs=q(mid='M-0099', text='x')), False, 'mid M-0099 不在'),
+    ('一般題目 mid 格式錯', dict(qs=q(mid='0001', text='x')), False, 'mid 格式要是'),
+    ('一般題目 imageMid 舊寫法', dict(qs=q(image=os.path.relpath(JPG, ROOT), imageMid='M-0001', text='x')), False, 'imageMid 已在 2026-12-19 拿掉'),
+    ('一般題目 mid 和 image 同時寫', dict(qs=q(image=os.path.relpath(JPG, ROOT), mid='M-0001', text='x')), False, '一個區塊只能放一種媒體'),
+    ('一般題目 mids 多圖', dict(qs=q(mids=['M-0001', 'M-0001'], text='x')), True, None),
+    ('一般題目 mids 空清單', dict(qs=q(mids=[], text='x')), False, 'mids 要是素材編號清單'),
+    ('插圖用不允許插圖的素材只警告', dict(qs=q(mid='M-0002', text='x')), True, '還不能允許作為插圖'),
+    ('答案用 mid', dict(qs=[dict(QS[0], answer={'mid': 'M-0001', 'text': '五條悟'})]), True, None),
+    # review.json
+    ('review.json 還有 materials 只提醒（過渡期）', dict(review={'materials': {}}), True, '這裡的資料不再使用'),
+    ('review.json locked 靠素材已核准通過', dict(review={'locked': {'r1': {'ids': ['pic-001-person1']}}},
+                                         rounds={'rounds': [{'key': 'r1', 'name': 'r1', 'mode': '搶答', 'ids': ['pic-001-person1']}]}), True, None),
+    ('review.json locked 素材未審查要退回', dict(cards=(dict(CARD, mid='M-0003'), CARD2), review={'locked': {'r1': {'ids': ['pic-001-person1']}}},
+                                          rounds={'rounds': [{'key': 'r1', 'name': 'r1', 'mode': '搶答', 'ids': ['pic-001-person1']}]}), False, '還沒確認'),
+    ('關卡引用未審查素材，重審期間只警告', dict(cards=(dict(CARD, mid='M-0003'), CARD2), rounds={'rounds': [{'key': 'r1', 'name': 'r1', 'mode': '搶答', 'ids': ['pic-001-person1']}]}), True, '素材重審期間先不擋'),
+    ('沒寫 shows、預設含放大縮小但素材沒有 fx.zoom 要警告', dict(mat=m(0, fx=None), cards=(dict(CARD, shows=None), CARD2)), True, '猜人物 會用到放大縮小'),
+    ('只有猜物品、預設含放大縮小但沒有 fx.zoom 要警告', dict(mat=m(0, fx=None), cards=({"id": "pic-001", "mid": "M-0001", "domain": "生活", "tags": [], "item": "杯子"}, CARD2)), True, '猜物品 會用到放大縮小'),
+    ('有 fx.zoom 就不警告放大縮小', dict(), True, None),
+    # STRICT_ROUNDS 打開後（老大說素材確定後）
+    ('開關打開：排進關卡的出題卡素材未審查要擋', dict(strict=True, cards=(dict(CARD, mid='M-0003'), CARD2), rounds={'rounds': [{'key': 'r1', 'name': 'r1', 'mode': '搶答', 'ids': ['pic-001-person1']}]}), False, '排進關卡的有 pic-001-person1'),
+    ('開關打開：沒排進關卡的只警告', dict(strict=True, cards=(dict(CARD, mid='M-0003'), CARD2)), True, '還不能允許單獨出題'),
+    ('開關打開：排進關卡的一般題目插圖不允許要擋', dict(strict=True, qs=q(mid='M-0002', text='x'), rounds={'rounds': [{'key': 'r1', 'name': 'r1', 'mode': '所有人答', 'ids': ['anime-001']}]}), False, '排進關卡的有 anime-001'),
+    # 題組重整期間（F-24）
+    ('重整期間：關卡題號找不到只彙總提醒', dict(paused=True, rounds={'rounds': [{'key': 'r1', 'name': 'r1', 'mode': '搶答', 'ids': ['pic-099-person1']}]}), True, '題組與關卡重整中'),
+    ('重整期間：review.json 壞掉仍然要擋', dict(paused=True, review='{'), False, 'JSON 格式錯誤'),
+    ('重整期間：review.json 多餘欄位仍然要擋', dict(paused=True, review={'foo': 1}), False, '不能有「foo」欄位'),
+    ('重整期間：review.json 是陣列仍然要擋', dict(paused=True, review=[]), False, '最外層要是 JSON 物件'),
+    ('重整期間：review.json 還有 materials 只提醒', dict(paused=True, review={'materials': {}}), True, '這裡的資料不再使用'),
+]
+bad = 0
+for name, kw, ok, text in cases:
+    good_rc, out = run(**kw)
+    good = good_rc == ok and (text is None or text in out)
+    bad += not good
+    print(('通過 ' if good else '失敗 ') + name, '' if good else '\n' + out[-800:])
+print(f'\n共 {len(cases)} 項，失敗 {bad} 項')
+sys.exit(1 if bad else 0)

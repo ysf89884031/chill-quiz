@@ -80,30 +80,30 @@ def check_block(where, b, label):
     if not isinstance(b, dict):
         errors.append(f'{where}：{label} 要是文字或 {{"image": …}} 這類區塊')
         return
-    kinds = [k for k in MEDIA_KEYS if k in b]
+    kinds = [k for k in MEDIA_KEYS + ('mid', 'mids') if k in b]
     if not kinds and not str(b.get('text', '')).strip():
-        errors.append(f'{where}：{label} 沒有內容（需要 text 或 image／video／audio／anim）')
+        errors.append(f'{where}：{label} 沒有內容（需要 text 或 image／video／audio／anim／mid）')
     if len(kinds) > 1:
         errors.append(f'{where}：{label} 一個區塊只能放一種媒體（目前有 {"、".join(kinds)}）')
     for k in kinds:
-        check_media(where, b[k])
+        if k == 'mid':      # 素材卡改版（2026-12-19）：插圖用素材編號，圖檔由 bank/materials.json 決定，一律全圖顯示
+            want_mid(where, b['mid'], label)
+        elif k == 'mids':   # 一題多圖
+            if not (isinstance(b['mids'], list) and b['mids']):
+                errors.append(f'{where}：{label} 的 mids 要是素材編號清單 ["M-0001", …]')
+            else:
+                for m in b['mids']:
+                    want_mid(where, m, label)
+        else:
+            check_media(where, b[k])
     for k in ('start', 'end'):
         if k in b and not isinstance(b[k], (int, float)):
             errors.append(f'{where}：{label} 的 {k} 要是秒數')
     if 'muted' in b and not isinstance(b['muted'], bool):
         errors.append(f'{where}：{label} 的 muted 只能是 true 或 false')
-    extra = set()
-    if label == 'question' and 'imageMid' in b:
-        # 過渡寫法（2026-12-17）：題目插圖來自哪張素材卡；F-15 長期寫法是 question.images:[{mid,…}]
-        extra.add('imageMid')
-        m = b['imageMid']
-        if 'image' not in b:
-            errors.append(f'{where}：question 有 imageMid 時要同時有 image')
-        if not (isinstance(m, str) and re.fullmatch(r'M-[0-9]{4}', m)):
-            errors.append(f'{where}：question 的 imageMid 格式要是 M-0001 這種（四位半形數字）')
-        else:
-            PENDING_MID.append((where, m))   # 素材卡可能還沒載入，全部載完再確認存在
-    unknown = set(b) - set(MEDIA_KEYS) - {'text', 'start', 'end', 'muted'} - extra
+    if 'imageMid' in b:
+        errors.append(f'{where}：{label} 的 imageMid 已在 2026-12-19 拿掉，改寫 "mid": "M-0001"（不用再寫 image）')
+    unknown = set(b) - set(MEDIA_KEYS) - {'text', 'start', 'end', 'muted', 'mid', 'mids', 'imageMid'}
     if unknown:
         errors.append(f'{where}：{label} 有不認得的欄位 {", ".join(sorted(unknown))}')
 
@@ -228,15 +228,30 @@ TEMPLATES = {'choice': 'ABC', 'open': 'DEGHJ', 'fill': 'F', 'truefalse': 'I'}
 
 
 # 圖片題規格：提問方式 × 展示方式（和 js/core.js 的 Q.ASKS、Q.SHOWS 相同）
-SHOWS = {'馬賽克': 'mosaic', '滑動': 'pan', '遮罩': 'tiles', '放大拉遠': 'zoom', '轉向': 'rotate'}
-ASKS = {'猜人物': (2, ['放大拉遠', '馬賽克', '遮罩'], None), '猜作品': (1, ['滑動', '馬賽克'], None),
-        '猜台詞': (2, ['遮罩'], ['遮罩', '馬賽克', '滑動']), '猜招式': (2, ['放大拉遠', '馬賽克'], None),
-        '猜品牌': (1, ['馬賽克', '轉向'], None), '猜物品': (2, ['放大拉遠'], None), '猜地點': (2, ['滑動', '馬賽克'], None)}
-ELEMENT_KEYS = {'bleed', 'cutout', 'tips', 'id', 'domain', 'tags', 'image', 'regions', 'work', 'workNote', 'people', 'quote', 'move', 'hideWork', 'levels', 'status', 'note',
-                'shows', 'brand', 'brandAsk', 'brandNote', 'logo', 'answerImage', 'answerTextBox', 'item', 'itemAsk', 'itemNote', 'place', 'placeAsk', 'placeNote', 'imgType', 'fxBoxes', 'asksCustom', 'repair', 'mid', 'name'}
-IMG_TYPES = ['標誌', '真人', '動畫人物', '動畫場景']  # 前三種是照片類（單一提問方式），動畫場景可以多種
-REGION_KINDS = ['人物', '主體', '字幕', '作品名', '浮水印', '台標', '標誌', '文字區']
-HIDE_KINDS = ['字幕', '作品名', '浮水印', '台標', '標誌']
+# 素材卡改版（老大 2026-12-19）：展示方式只留三種；全圖＝沒有效果（插圖、猜台詞），馬賽克＝全圖＋馬賽克，放大縮小＝從特效框放大再拉遠
+SHOWS = {'全圖': 'swap', '馬賽克': 'mosaic', '放大縮小': 'zoom'}   # 效果代號和 js/core.js（浮誇舞台師 main 8a1f46b）相同
+ASKS = {'猜人物': (2, ['放大縮小', '馬賽克'], None), '猜作品': (1, ['馬賽克'], None),
+        '猜台詞': (2, ['全圖'], ['全圖', '馬賽克']), '猜招式': (2, ['放大縮小', '馬賽克'], None),
+        '猜品牌': (1, ['馬賽克'], None), '猜物品': (2, ['放大縮小', '馬賽克'], None), '猜地點': (2, ['馬賽克'], None)}
+# 出題卡（bank/pic.js、brand.js、who.js 的 QUIZ.addElements）：圖與特效框都在素材卡，出題卡用 mid 指過去
+ELEMENT_KEYS = {'bleed', 'cutout', 'tips', 'id', 'mid', 'domain', 'tags', 'work', 'workNote', 'people', 'quote', 'move', 'levels', 'status', 'note',
+                'shows', 'brand', 'brandAsk', 'brandNote', 'logo', 'item', 'itemAsk', 'itemNote', 'place', 'placeAsk', 'placeNote', 'asksCustom'}
+REMOVED_KEYS = {'image', 'answerImage', 'imgType', 'regions', 'fxBoxes', 'repair', 'name', 'hideWork', 'answerTextBox'}
+PEOPLE_KEYS = {'name', 'note', 'ask'}
+# 素材卡（bank/materials.json，偏執素材控 2026-12-19 格式）
+MATERIALS_PATH = 'bank/materials.json'
+MAT_KEYS = {'mid', 'image', 'image2', 'domain', 'imgType', 'kind', 'subject', 'fx', 'solo', 'illus', 'state', 'date', 'note'}
+MAT_IMG_TYPES = ['實拍', '影視', '動畫', 'logo']
+MAT_KINDS = ['人物', '場景', '商標', '招式']
+MAT_STATES = ['未審查', '已核准', '不採用']
+MAT_DIR = 'assets/img/素材/'
+MATERIALS = {}     # mid → 素材卡
+# 素材全面重審期間（待辦 F-19，老大 2026-12-17）素材與題目的衝突先忽略：關卡引用未核准素材只警告。
+# 老大說「素材確定」後改成 True，排進關卡的才擋（中二命題員方案第五節）。
+STRICT_ROUNDS = False
+# 素材重整期間（待辦 F-24，老大 2026-12-19）：之前排的題組與關卡全部先忽略，素材確定後重排。
+# 這段期間 bank/rounds.json 與 review.json locked 的問題只彙總成一則提醒、不擋推送；重排完改成 False。
+ROUNDS_PAUSED = True
 PUNCT = r'[，。！？、；：…—\s,.!?「」『』（）()]'
 
 
@@ -248,26 +263,104 @@ def quote_len(t):
     return len(re.sub(PUNCT, '', t or ''))
 
 
-def union_box(boxes):
-    if not boxes:
-        return None
-    x1, y1 = min(b[0] for b in boxes), min(b[1] for b in boxes)
-    x2, y2 = max(b[0] + b[2] for b in boxes), max(b[1] + b[3] for b in boxes)
-    return [x1, y1, x2 - x1, y2 - y1]
+def is_box(b):
+    return isinstance(b, list) and len(b) == 4 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in b) \
+        and b[0] >= 0 and b[1] >= 0 and b[2] > 0 and b[3] > 0 and b[0] + b[2] <= 100.5 and b[1] + b[3] <= 100.5
 
 
-def subject_box(regions):
-    main = [r for r in regions if r.get('kind') == '主體']
-    return main[0]['box'] if main else union_box([r['box'] for r in regions if r.get('kind') == '人物'])
+def load_materials():
+    """bank/materials.json：一個陣列，一張素材卡一筆（格式見 inbox/產出/2026-12-19_偏執素材控_素材卡格式/格式.md）"""
+    if not os.path.isfile(MATERIALS_PATH):
+        errors.append(f'{MATERIALS_PATH}：找不到素材卡檔')
+        return
+    try:
+        data = json.loads(read(MATERIALS_PATH))
+    except Exception as e:
+        errors.append(f'{MATERIALS_PATH}：JSON 格式錯誤（{e}）')
+        return
+    if not isinstance(data, list):
+        errors.append(f'{MATERIALS_PATH}：最外層要是陣列（一張素材卡一筆）')
+        return
+    for i, m in enumerate(data):
+        w = f'{MATERIALS_PATH} 第 {i + 1} 筆'
+        if not isinstance(m, dict):
+            errors.append(f'{w}：要是物件'); continue
+        mid = m.get('mid')
+        if not (isinstance(mid, str) and re.fullmatch(r'M-[0-9]{4}', mid)):
+            errors.append(f'{w}：mid 要是 M-四位數字（例：M-0001），目前是 {mid!r}'); continue
+        w = f'{MATERIALS_PATH} {mid}'
+        if mid in MATERIALS:
+            errors.append(f'{w}：mid 重複'); continue
+        MATERIALS[mid] = m
+        SEEN_MID[mid] = w
+        unknown = set(m) - MAT_KEYS
+        if unknown:
+            errors.append(f'{w}：不認得的欄位 {", ".join(sorted(unknown))}')
+        img, img2 = m.get('image'), m.get('image2')
+        if not (isinstance(img, str) and img):
+            errors.append(f'{w}：要有 image（圖檔完整路徑）')
+        else:
+            stem = os.path.splitext(img)[0]
+            want = MAT_DIR + mid + ('-1' if img2 is not None else '')
+            if stem != want:
+                errors.append(f'{w}：image 要是 {want}.<副檔名>（目前是 {img}）')
+            check_media(w, img)
+        if img2 is not None:
+            if not (isinstance(img2, str) and os.path.splitext(img2)[0] == MAT_DIR + mid + '-2'):
+                errors.append(f'{w}：image2 要是 {MAT_DIR}{mid}-2.<副檔名>（目前是 {img2!r}）')
+            else:
+                check_media(w, img2)
+            if m.get('imgType') not in (None, '', 'logo'):
+                warnings.append(f'{w}：有 image2（答案產品圖）的通常是 logo，目前 imgType 是 {m.get("imgType")}')
+        for k, allow in (('domain', DOMAINS), ('imgType', MAT_IMG_TYPES), ('kind', MAT_KINDS)):
+            if m.get(k) not in (None, '') and m.get(k) not in allow:
+                errors.append(f'{w}：{k} 只能是 {"、".join(allow)}（新收圖可以不寫），目前是 {m.get(k)!r}')
+        if not (isinstance(m.get('subject'), str) and m['subject'].strip()):
+            errors.append(f'{w}：要有 subject（主體，新收圖先填檔名）')
+        fx = m.get('fx')
+        if fx is not None:
+            if not isinstance(fx, dict) or set(fx) - {'zoom', 'mosaic'}:
+                errors.append(f'{w}：fx 要是 {{"zoom": [左, 上, 寬, 高], "mosaic": [左, 上, 寬, 高]}}（兩個都可以不寫）')
+            else:
+                for k, b in fx.items():
+                    if not is_box(b):
+                        errors.append(f'{w}：fx.{k} 要是 [左, 上, 寬, 高]，都是 0～100 的百分比且不能超出畫面（{b}）')
+        for k in ('solo', 'illus'):
+            if not isinstance(m.get(k), bool):
+                errors.append(f'{w}：{k} 要是 true 或 false（新收圖寫 false）')
+        st = m.get('state')
+        if st not in MAT_STATES:
+            errors.append(f'{w}：state 只能是 {"、".join(MAT_STATES)}，目前是 {st!r}')
+        elif st != '未審查':
+            d = m.get('date')
+            if not (isinstance(d, str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', d)):
+                errors.append(f'{w}：state 是「{st}」時要有 date（YYYY-MM-DD）')
+        if st == '已核准' and m.get('solo') is not True and m.get('illus') is not True:
+            errors.append(f'{w}：已核准時 solo（允許單獨出題）、illus（允許作為插圖）至少一個要是 true；兩個都不允許請標「不採用」')
+        if 'note' in m and not isinstance(m['note'], str):
+            errors.append(f'{w}：note 要是文字')
+
+
+def mat_usable(mid, use):
+    """素材能不能用：use＝'solo'（出題卡單獨出題）或 'illus'（當插圖）"""
+    m = MATERIALS.get(mid)
+    return bool(m) and m.get('state') == '已核准' and m.get(use) is True
+
+
+def want_mid(where, m, label):
+    if not (isinstance(m, str) and re.fullmatch(r'M-[0-9]{4}', m)):
+        errors.append(f'{where}：{label} 的 mid 格式要是 M-0001 這種（四位半形數字），目前是 {m!r}')
+    else:
+        PENDING_MID.append((where, m, label))   # 素材卡全部載完再確認存在、能不能當插圖
 
 
 def asks_of(el):
-    has = {'猜人物': bool(el.get('people')), '猜作品': bool(el.get('work')) and not el.get('hideWork'), '猜台詞': bool(el.get('quote')),
+    has = {'猜人物': bool(el.get('people')), '猜作品': bool(el.get('work')), '猜台詞': bool(el.get('quote')),
            '猜招式': bool(el.get('move')), '猜品牌': bool(el.get('brand')), '猜物品': bool(el.get('item')), '猜地點': bool(el.get('place'))}
     return [a for a in ASKS if has[a]]
 
 
-CUSTOM_SHOWS = ['馬賽克', '遮罩']  # 自訂提問預設展示方式（js/core.js 同步）
+CUSTOM_SHOWS = ['馬賽克']  # 自訂提問預設展示方式（js/core.js 同步）
 
 
 def shows_of(el, ask):
@@ -280,42 +373,44 @@ def shows_of(el, ask):
 
 
 def expand_element(el):
-    """和 js/core.js 的 Q.expandElement 相同：素材卡依「提問方式 × 展示方式」展開成題目"""
+    """和 js/core.js 的 Q.expandElement 相同：出題卡依「提問方式 × 展示方式」展開成題目；圖與特效框來自素材卡。
+    素材未核准或不允許單獨出題時照樣展開（題號要給關卡檢查用），投影不出這些題，由 main() 統一警告。"""
     out = []
-    regions = el.get('regions', [])
-    box_of = lambda name: next((r['box'] for r in regions if r.get('name') == name), None)
-    subject = subject_box(regions)
+    mat = MATERIALS.get(el.get('mid')) or {}
+    fxb = mat.get('fx') if isinstance(mat.get('fx'), dict) else {}
+    focus = fxb.get('zoom')
     work = f"《{el['work']}》" if el.get('work') else ''
     join = lambda *a: '　'.join(x for x in a if x)
-    img = lambda text: {'image': el['image'], 'text': text}
-    fx = lambda ask: [SHOWS[x] for x in shows_of(el, ask)]
+    img = lambda text: {'image': mat.get('image', ''), 'text': text} if mat.get('image') else text
+
+    def fx(ask):
+        names = shows_of(el, ask)
+        return [SHOWS[x] for x in names if x != '放大縮小' or focus]
 
     def base(suffix, play, ask=None):
-        return {'id': f"{el['id']}-{suffix}", 'group': el['id'], 'generated': True, 'play': play,
+        return {'id': f"{el['id']}-{suffix}", 'group': el['id'], 'generated': True, 'play': play, 'mid': el.get('mid'),
                 'level': (el.get('levels') or {}).get(play) or ASKS[ask or play][0], 'domain': el.get('domain'),
-                'tags': el.get('tags', []), 'status': el.get('status', 'on'), 'regions': regions}
+                'tags': el.get('tags', []), 'status': el.get('status', 'on')}
 
     def opn(suffix, ask, text, answer, **extra):
         effects = fx(ask)
         if effects:
-            out.append(dict(base(suffix, ask), type='open', question=img(text), answer=answer, effects=effects, **extra))
+            out.append(dict(base(suffix, ask), type='open', question=img(text), answer=answer, effects=effects, focusBox=focus, **extra))
     asks = asks_of(el)
     if '猜作品' in asks:
-        opn('work', '猜作品', '這是哪部作品？', el['work'], note=el.get('workNote', ''), focusBox=subject)
+        opn('work', '猜作品', '這是哪部作品？', el['work'], note=el.get('workNote', ''))
     if '猜人物' in asks:
         for i, pp in enumerate(el.get('people', [])):
-            ask = pp.get('ask') or (f"畫面{pp['pos']}的角色是誰？" if pp.get('pos') else '這個角色是誰？')
-            opn(f'person{i + 1}', '猜人物', ask, pp.get('name', ''), note=join(work, pp.get('note')), focusBox=box_of(pp.get('region') or pp.get('name')) or subject,
-                **({'fxAsk': {'zoom': '這個角色是誰？', 'pan': '這個角色是誰？', 'rotate': f"畫面轉正後，{pp['pos']}的角色是誰？"}} if pp.get('pos') and not pp.get('ask') else {}))
+            opn(f'person{i + 1}', '猜人物', pp.get('ask') or '這個角色是誰？', pp.get('name', ''), note=join(work, pp.get('note')))
     if '猜台詞' in asks:
         qt = el['quote']
-        effects = ['mask' if e == 'tiles' else e for e in fx('猜台詞')]
+        effects = fx('猜台詞')
         if effects:
-            common = dict(type='fill', image=el['image'], quote=qt['text'], segments=split_quote(qt['text']), before=qt.get('before', ''), after=qt.get('after', ''), effects=effects, focusBox=subject)
+            common = dict(type='fill', image=mat.get('image', ''), quote=qt['text'], segments=split_quote(qt['text']), before=qt.get('before', ''), after=qt.get('after', ''), effects=effects, focusBox=focus)
             long = quote_len(qt['text']) > 10
             bl = qt.get('blanks') if isinstance(qt.get('blanks'), str) else ''
             if 'blanks' in qt and qt['blanks'] is not None:
-                where = f"素材卡 {el.get('id')} quote.blanks"
+                where = f"出題卡 {el.get('id')} quote.blanks"
                 if not isinstance(qt['blanks'], str) or not re.search(r'［[^［］]+］', qt['blanks']):
                     errors.append(f'{where}：至少要有一組［ ］框起來的空格'); bl = ''
                 else:
@@ -337,103 +432,43 @@ def expand_element(el):
                 out.append(dict(base('quote', '猜台詞'), **common, mode='all', hints=2 if long else 0,
                                 ask=qt.get('ask') or ('全文背誦：這一幕的經典台詞是？' if long else '這一幕的經典台詞是？'), note=join(work, qt.get('original'), qt.get('note'))))
     if '猜招式' in asks:
-        opn('move', '猜招式', '這是什麼招式？', el['move'], note=work, focusBox=subject)
+        opn('move', '猜招式', '這是什麼招式？', el['move'], note=work)
     if '猜品牌' in asks:
-        ans = {'image': el['answerImage'], 'text': el['brand']} if el.get('answerImage') else el['brand']
-        opn('brand', '猜品牌', el.get('brandAsk') or '這是哪個品牌？', ans, note=el.get('brandNote', ''), focusBox=subject, answerTextBox=el.get('answerTextBox'))
+        ans = {'image': mat['image2'], 'text': el['brand']} if mat.get('image2') else el['brand']
+        opn('brand', '猜品牌', el.get('brandAsk') or '這是哪個品牌？', ans, note=el.get('brandNote', ''))
     if '猜物品' in asks:
-        opn('item', '猜物品', el.get('itemAsk') or '放大的是什麼東西？', el['item'], note=el.get('itemNote', ''), focusBox=subject)
-    for i, c in enumerate(el.get('asksCustom') or []):  # 自訂提問：id「素材卡-c1」、play「自訂提問」、問答題（js/core.js 同步）
+        opn('item', '猜物品', el.get('itemAsk') or '放大的是什麼東西？', el['item'], note=el.get('itemNote', ''))
+    for i, c in enumerate(el.get('asksCustom') or []):  # 自訂提問：id「出題卡-c1」、play「自訂提問」、問答題（js/core.js 同步）
         effects = fx(c.get('name'))
         if effects and c.get('ask') and c.get('answer'):
             out.append(dict(base(f'c{i + 1}', '自訂提問', '猜人物'), level=(el.get('levels') or {}).get(c['name']) or 2, type='open', question=img(c['ask']),
-                            answer=c['answer'], note=join(work, c.get('note')), effects=effects, focusBox=box_of(c['name']) or subject))
+                            answer=c['answer'], note=join(work, c.get('note')), effects=effects, focusBox=focus))
     if '猜地點' in asks:
-        opn('place', '猜地點', el.get('placeAsk') or '這是哪裡？', el['place'], note=el.get('placeNote', ''), focusBox=subject)
+        opn('place', '猜地點', el.get('placeAsk') or '這是哪裡？', el['place'], note=el.get('placeNote', ''))
     for q in out:
         for k in [k for k, v in q.items() if v is None]:
             q.pop(k)
     return out
 
 
-def overlap(a, b):
-    w = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
-    h = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
-    return max(0, w) * max(0, h)
-
-
-def element_advice(el):
-    """效果可能不好的地方（提醒使用者換圖）"""
-    tips = []
-    regions = el.get('regions', [])
-    hide = [r['box'] for r in regions if r.get('kind') in HIDE_KINDS]
-    area = sum(b[2] * b[3] for b in hide) / 100
-    if area > 33:
-        tips.append(f'需要遮蓋的範圍約占畫面 {area:.0f}%，超過三分之一，建議換圖')
-    for r in regions:
-        if r.get('kind') in ('人物', '主體'):
-            pa = r['box'][2] * r['box'][3]
-            cov = sum(overlap(r['box'], h) for h in hide)
-            if pa and cov / pa > 0.25:
-                tips.append(f"「{r.get('name', r['kind'])}」有 {cov / pa * 100:.0f}% 被字幕或標誌遮住，建議換圖")
-    if el.get('quote') and any(r.get('kind') == '字幕' for r in regions) is False and el.get('quote', {}).get('text'):
-        pass
-    if el.get('quote') and not (el['quote'].get('before') or el['quote'].get('after')):
-        tips.append('猜台詞需要前後文：請提供這句台詞的前一句或後一句')
-    try:
-        w = Image.open(el['image']).size[0] if Image else None
-    except Exception:
-        w = None
-    if w and w < 480:
-        tips.append(f'原圖只有 {w}px 寬，投影會模糊，建議換清楚的版本')
-    return tips
-
-
 SEEN_MID = {}
-PENDING_MID = []   # 題目 question.imageMid 引用的素材編號，載完全部素材卡後檢查
-CARD_MID = {}      # 素材卡 id → mid（給 check_review 判斷展開題的素材是否已核准）
+PENDING_MID = []   # 一般題目 question／answer／wrong 的 mid（插圖），載完全部素材卡後檢查
+CARD_MID = {}      # 出題卡 id → mid（給 check_review、關卡檢查判斷素材是否已核准）
 
 
 def check_element(where, el):
-    unknown = set(el) - ELEMENT_KEYS
+    old = set(el) & REMOVED_KEYS
+    if old:
+        errors.append(f'{where}：出題卡不能再有 {", ".join(sorted(old))}（2026-12-19 素材卡改版：圖、範圍與特效框、圖片類型、待修都搬到 bank/materials.json）')
+    unknown = set(el) - ELEMENT_KEYS - REMOVED_KEYS
     if unknown:
-        errors.append(f'{where}：素材卡有不認得的欄位 {", ".join(sorted(unknown))}')
-    # mid（素材編號 M-0001）與 name（名稱）：還沒回填時沒有這兩欄不算失敗
-    if 'mid' in el:
-        m = el['mid']
-        if not isinstance(m, str) or not re.fullmatch(r'M-[0-9]{4}', m):
-            errors.append(f'{where}：mid 要是 M-四位數字（例：M-0001），目前是 {m!r}')
-        elif m in SEEN_MID and SEEN_MID[m] != where:
-            errors.append(f'{where}：mid {m} 重複（已在 {SEEN_MID[m]} 出現）')
-        else:
-            SEEN_MID[m] = where
-    if 'name' in el and (not isinstance(el['name'], str) or not el['name'].strip()):
-        errors.append(f'{where}：name 要是不空白的文字，目前是 {el["name"]!r}')
-    fb = el.get('fxBoxes')
-    if fb is not None:
-        if not isinstance(fb, dict):
-            errors.append(f'{where}：fxBoxes 要是 {{特效: {{對象: [左, 上, 寬, 高]}}}}')
-        else:
-            for fxn, tg in fb.items():
-                if not isinstance(tg, dict):
-                    errors.append(f'{where}：fxBoxes.{fxn} 要是 {{對象: [左, 上, 寬, 高]}}'); continue
-                for who, bx in tg.items():
-                    if not (isinstance(bx, list) and len(bx) == 4 and all(isinstance(v, (int, float)) and 0 <= v <= 100 for v in bx)):
-                        errors.append(f'{where}：fxBoxes.{fxn}.{who} 要是 [左, 上, 寬, 高]，數字 0～100')
-    if not el.get('image'):
-        errors.append(f'{where}：素材卡需要 image')
-    check_media(where, el.get('image'))
-    if el.get('imgType') not in IMG_TYPES:
-        errors.append(f"{where}：imgType（圖片類型）要是 {'、'.join(IMG_TYPES)}")
-    for r in el.get('regions', []):
-        b = r.get('box')
-        if r.get('kind') not in REGION_KINDS:
-            errors.append(f"{where}：區域 kind 只能是 {'、'.join(REGION_KINDS)}")
-        if not (isinstance(b, list) and len(b) == 4 and all(isinstance(v, (int, float)) for v in b) and b[0] >= 0 and b[1] >= 0 and b[2] > 0 and b[3] > 0 and b[0] + b[2] <= 100.5 and b[1] + b[3] <= 100.5):
-            errors.append(f'{where}：區域 box 要是 [左, 上, 寬, 高]，都是 0～100 的百分比且不能超出畫面（{b}）')
-        if r.get('hide') not in (None, 'mask', 'mosaic', 'blur'):
-            errors.append(f'{where}：區域 hide 只能是 mask、mosaic 或 blur')
-    names = {r.get('name') for r in el.get('regions', [])}
+        errors.append(f'{where}：出題卡有不認得的欄位 {", ".join(sorted(unknown))}')
+    m = el.get('mid')
+    if not (isinstance(m, str) and re.fullmatch(r'M-[0-9]{4}', m)):
+        errors.append(f'{where}：出題卡要有 mid（素材編號，例：M-0001），目前是 {m!r}')
+    elif m not in MATERIALS:
+        errors.append(f'{where}：mid {m} 不在 {MATERIALS_PATH}')
+    names = set()
     customs = el.get('asksCustom')
     cnames = set()
     if customs is not None:
@@ -446,25 +481,59 @@ def check_element(where, el):
                 errors.append(f'{where}：asksCustom 的 name「{c["name"]}」和內建提問方式或其他自訂提問重複')
             cnames.add(c['name'])
     for ask, lst in (el.get('shows') or {}).items():
-        if ask in cnames:
-            if not isinstance(lst, list) or any(x not in SHOWS for x in lst):
-                errors.append(f'{where}：shows「{ask}」的展示方式只能是 {"、".join(SHOWS)}')
-        elif ask not in ASKS:
-            errors.append(f'{where}：shows 的提問方式只能是 {"、".join(ASKS)}')
+        if ask not in ASKS and ask not in cnames:
+            errors.append(f'{where}：shows 的提問方式只能是 {"、".join(ASKS)} 或 asksCustom 的 name')
         elif not isinstance(lst, list) or any(x not in SHOWS for x in lst):
-            errors.append(f'{where}：shows「{ask}」的展示方式只能是 {"、".join(SHOWS)}')
-    check_media(where, el.get('answerImage'))
+            errors.append(f'{where}：shows「{ask}」的展示方式只能是 {"、".join(SHOWS)}（2026-12-19 只留三種）')
+    if m in MATERIALS and not (MATERIALS[m].get('fx') or {}).get('zoom'):
+        nozoom = [a for a in asks_of(el) + sorted(cnames) if '放大縮小' in shows_of(el, a)]   # 明寫的和預設的都算
+        if nozoom:
+            warnings.append(f'{where}：{"、".join(nozoom)} 會用到放大縮小，但素材 {m} 沒有特效框 fx.zoom，這種展示方式不會出（請老大在編輯頁拉框）')
     for pp in el.get('people', []):
-        if not str(pp.get('name', '')).strip():
-            errors.append(f'{where}：people 每個人物都要有 name')
-        elif (pp.get('region') or pp['name']) not in names:
-            warnings.append(f"{where}：人物「{pp['name']}」沒有對應的區域，猜人物不會從人物範圍開始放大")
+        if not isinstance(pp, dict) or not str(pp.get('name', '')).strip():
+            errors.append(f'{where}：people 每個人物都要有 name'); continue
+        extra = set(pp) - PEOPLE_KEYS
+        if extra:
+            errors.append(f'{where}：people「{pp["name"]}」不能有 {", ".join(sorted(extra))}（region、pos 已拿掉，範圍改用素材卡特效框）')
     if el.get('quote') and not str(el['quote'].get('text', '')).strip():
         errors.append(f'{where}：quote 需要 text')
     qs = expand_element(el)
     if not qs:
-        warnings.append(f'{where}：素材卡所有組合都關閉了，不會出題')
+        warnings.append(f'{where}：出題卡所有組合都關閉了，不會出題')
     return qs
+
+
+def check_mid_use(banks):
+    """一般題目的插圖 mid 要存在；素材能不能用（出題卡要允許單獨出題、插圖要允許作為插圖），
+    不能用的題目投影不出：只警告；排進關卡的，STRICT_ROUNDS 打開後才擋（中二命題員方案第五節）"""
+    in_round = set()
+    if os.path.isfile('bank/rounds.json'):
+        try:
+            rd = json.loads(read('bank/rounds.json'))
+            for r in rd.get('rounds', []) + rd.get('freeRounds', []) + ([rd['demo']] if rd.get('demo') else []):
+                in_round.update(i for i in r.get('ids', []) if isinstance(i, str))
+        except Exception:
+            pass        # rounds.json 的格式問題由 check_rounds 回報
+    bad = {'solo': {}, 'illus': {}}
+    for where, m, label in PENDING_MID:
+        if m not in MATERIALS:
+            errors.append(f'{where}：{label} 的 mid {m} 不在 {MATERIALS_PATH}')
+        elif not mat_usable(m, 'illus'):
+            bad['illus'].setdefault(m, []).append(where.split(' ')[-1])
+    for qs in banks.values():
+        for q in qs:
+            if q.get('generated') and q.get('mid') in MATERIALS and not mat_usable(q['mid'], 'solo'):
+                bad['solo'].setdefault(q['mid'], []).append(q['id'])
+    why = {'solo': '允許單獨出題', 'illus': '允許作為插圖'}
+    for use, mids in bad.items():
+        for m, ids in sorted(mids.items()):
+            st = MATERIALS[m].get('state')
+            msg = f'素材 {m}（{st}）還不能{why[use]}，引用它的題目投影不會出：{"、".join(ids[:6])}{"…" if len(ids) > 6 else ""}'
+            hit = [i for i in ids if i in in_round]
+            if hit and STRICT_ROUNDS:
+                errors.append(msg + f'；排進關卡的有 {"、".join(hit[:6])}')
+            else:
+                warnings.append(msg + (f'；其中排進關卡的有 {len(hit)} 題（素材重審期間先不擋）' if hit else ''))
 
 
 def load_all():
@@ -490,6 +559,7 @@ def load_all():
             warnings.append(f'{p}：沒有 light（淺色配色），淺色模式會改用共用配色')
         check_media(p, t.get('cover'))
         themes[key] = t
+    load_materials()
     ids = {}
     tagdict = json.loads(read('bank/tags.json')) if os.path.isfile('bank/tags.json') else {'tags': [], 'aliases': {}}
     known = set(tagdict.get('tags', [])) | {t for v in tagdict.get('groups', {}).values() for t in v}
@@ -512,7 +582,7 @@ def load_all():
                 if isinstance(e.get('mid'), str):
                     CARD_MID[str(e.get('id'))] = e['mid']
                 if not re.fullmatch(re.escape(key) + r'-\d{3,}', str(e.get('id', ''))):
-                    errors.append(f'{ew}：素材卡 id 格式要是 {key}-001 這種形式')
+                    errors.append(f'{ew}：出題卡 id 格式要是 {key}-001 這種形式')
                 qs.extend(check_element(ew, e))
         if not sample and key not in themes:
             errors.append(f'{p}：沒有對應的主題設定 themes/{key}.js')
@@ -646,7 +716,7 @@ def build_fonts():
 
 # ---------------------------------------------------------------- 版本與離線清單
 def asset_list():
-    files = ['index.html', 'presenter.html', 'templates.html', 'manifest.webmanifest', 'bank/tags.json', 'bank/rounds.json']
+    files = ['index.html', 'presenter.html', 'templates.html', 'manifest.webmanifest', 'bank/tags.json', 'bank/rounds.json'] + ([MATERIALS_PATH] if os.path.isfile(MATERIALS_PATH) else [])
     for pat in ['css/*.css', 'js/**/*.js', 'themes/*.js', 'bank/*.js', 'samples/**/*', 'assets/**/*']:
         files += [p for p in glob.glob(pat, recursive=True) if os.path.isfile(p)]
     files = [f for f in files if not f.endswith('fonts.json') and f != 'js/version.js']
@@ -993,10 +1063,8 @@ def build_reminders():
     return len(items)
 
 
-def check_review(banks):
-    """bank/review.json（老大的審定紀錄，F-13）：檔案可以不存在；存在時
-    只能有 approved、locked 兩個欄位。approved 的 key 要是題庫存在的題號；
-    locked 的 key 要是 bank/rounds.json 存在的關卡 key，其 ids 都要在 approved 內。"""
+def check_review_format():
+    """review.json 檔案本身的格式問題（跟題組無關，題組重整期間也要擋）：JSON 壞掉、最外層不是物件、多餘欄位、還有 materials"""
     path = 'bank/review.json'
     if not os.path.isfile(path):
         return
@@ -1009,30 +1077,28 @@ def check_review(banks):
         errors.append(f'{path}：最外層要是 JSON 物件')
         return
     for k in data:
-        if k not in ('approved', 'locked', 'materials'):
-            errors.append(f'{path}：不能有「{k}」欄位（只允許 approved、locked、materials）')
+        if k == 'materials':
+            # 過渡期（編輯頁改版前編輯頁還會寫這欄）：只提醒，核准以 bank/materials.json 為準；編輯頁狂人改版時拿掉
+            warnings.append(f'{path}：materials 已在 2026-12-19 搬進 {MATERIALS_PATH}，這裡的資料不再使用（以素材卡的 state、solo、illus 為準），編輯頁改版時拿掉')
+        elif k not in ('approved', 'locked'):
+            errors.append(f'{path}：不能有「{k}」欄位（只允許 approved、locked）')
+
+
+def check_review(banks):
+    """bank/review.json（老大的審定紀錄，F-13）：檔案可以不存在；存在時
+    只能有 approved、locked 兩個欄位（素材核准 2026-12-19 搬進 bank/materials.json）。approved 的 key 要是題庫存在的題號；
+    locked 的 key 要是 bank/rounds.json 存在的關卡 key，其 ids 都要在 approved 內，或所屬素材已核准且允許單獨出題。"""
+    path = 'bank/review.json'
+    if not os.path.isfile(path):
+        return
+    try:
+        data = json.loads(read(path))
+    except Exception:
+        return          # 檔案格式問題由 check_review_format 回報
+    if not isinstance(data, dict):
+        return
     approved = data.get('approved', {})
     locked = data.get('locked', {})
-    materials = data.get('materials', {})
-    if not isinstance(materials, dict):
-        errors.append(f'{path} materials：要是物件')
-        materials = {}
-    for m, v in materials.items():
-        if m not in SEEN_MID:
-            errors.append(f'{path} materials：素材編號 {m} 不在任何素材卡')
-        if not isinstance(v, dict):
-            errors.append(f'{path} materials「{m}」：要是物件（date、solo、illus）')
-            continue
-        for kk in v:
-            if kk not in ('date', 'solo', 'illus'):
-                errors.append(f'{path} materials「{m}」：不能有「{kk}」欄位（只允許 date、solo、illus；multi 已在 2026-12-17 拿掉）')
-        if not (isinstance(v.get('date'), str) and v['date'].strip()):
-            errors.append(f'{path} materials「{m}」：要有 date（核准日期，不空白的文字）')
-        for kk in ('solo', 'illus'):
-            if kk in v and not isinstance(v[kk], bool):
-                errors.append(f'{path} materials「{m}」：{kk} 要是 true 或 false')
-        if v.get('solo') is not True and v.get('illus') is not True:
-            errors.append(f'{path} materials「{m}」：solo（允許單獨出題）與 illus（允許作為插圖）至少一個要是 true；都不允許就把這筆刪掉')
     if not isinstance(approved, dict):
         errors.append(f'{path} approved：要是物件')
         approved = {}
@@ -1055,8 +1121,7 @@ def check_review(banks):
             return False
         m = re.match(r'^([a-z]+-\d{3,})-', qid)
         mid = CARD_MID.get(m.group(1)) if m else None
-        info = materials.get(mid) if mid else None
-        return isinstance(info, dict) and (info.get('solo') is True or info.get('illus') is True)
+        return bool(mid) and mat_usable(mid, 'solo')
     for k, v in locked.items():
         if k not in rkeys:
             errors.append(f'{path} locked：關卡 {k} 不在 bank/rounds.json')
@@ -1074,11 +1139,15 @@ def check_review(banks):
 def main():
     args = sys.argv[1:]
     themes, banks = load_all()
-    for where, m in PENDING_MID:
-        if m not in SEEN_MID:
-            errors.append(f'{where}：question 的 imageMid {m} 不在任何素材卡')
+    check_mid_use(banks)
+    check_review_format()
+    n0 = len(errors)
     check_rounds(banks)
     check_review(banks)
+    if ROUNDS_PAUSED and len(errors) > n0:
+        held = errors[n0:]
+        del errors[n0:]
+        warnings.append(f'題組與關卡重整中（待辦 F-24），bank/rounds.json 與 review.json 有 {len(held)} 個問題先不擋，例如：' + '；'.join(held[:3]))
     check_sets(banks)
     for w in warnings:
         print('注意：' + w)
