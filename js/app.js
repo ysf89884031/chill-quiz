@@ -2721,6 +2721,7 @@
   }
   function startPreview() {
     if (PREVIEW_ROUND) return startRoundPreview();
+    if (!Q._matReady) return Q.loadMaterials().then(() => { Q._matReady = true; startPreview(); });   // 素材卡改版：新出題卡要等素材卡讀完才有題目
     applyEditorDraft();
     Q.sound.config(Object.assign({}, settings.global.sound, { enabled: false }));
     const id = PREVIEW.split(',')[0];

@@ -60,10 +60,34 @@
   Q.units = (t) => String(t || '').match(/[A-Za-z0-9]+|[\s\S]/gu) || [];
   Q.quoteLen = (t) => Q.units(String(t || '').replace(PUNCT, '')).length;
   Q.isBox = (b) => Array.isArray(b) && b.length === 4 && b.every((v) => typeof v === 'number' && v >= 0 && v <= 100) && b[2] > 0 && b[3] > 0;
+  /* ---------- 素材卡改版（2026-12-19；格式 inbox/產出/2026-12-19_偏執素材控_素材卡格式/格式.md、inbox/產出/2026-12-19_中二命題員_出題資料格式/方案.md） ----------
+     素材卡放 bank/materials.json（mid → 圖檔、特效框 fx、能不能用）；出題卡（bank/pic.js 等）用 mid 指向素材卡、不再寫 image。
+     出題卡沒有 image 時才走新做法（舊卡照舊，搬家前後都能播）：圖、答案產品圖（image2）、特效框都讀素材卡；
+     素材卡要「已核准＋允許單獨出題」才展開；沒有 fx.zoom 的素材不能放大縮小（只能全圖或整張馬賽克）。
+     一般題目的 {"mid": "M-…"} 區塊在 Q.blk 讀取時換成素材卡的圖（一律全圖），見 js/media.js。 */
+  Q.materials = {};
+  Q.matOf = (mid) => (mid && Q.materials[mid]) || null;
+  const matCard = (el) => !el.image && !!el.mid;
+  const matUse = (el) => {
+    const m = Q.matOf(el.mid);
+    if (!m || m.state !== '已核准' || !m.solo || !m.image) return null;
+    const fx = m.fx && typeof m.fx === 'object' ? m.fx : {}, box = {};
+    ['zoom', 'mosaic'].forEach((k) => { if (Q.isBox(fx[k])) box[k] = fx[k]; });
+    return { m, box };
+  };
   Q.expandElement = (el) => {
+    let mu = null;
+    if (matCard(el)) {
+      mu = matUse(el); if (!mu) return [];
+      const shows = {};   // 沒有放大縮小的起點框：拿掉放大縮小
+      Object.keys(Q.ASKS).concat((el.asksCustom || []).map((c) => c && c.name).filter(Boolean)).forEach((a) => {
+        const s = Q.showsOf(el, a); shows[a] = mu.box.zoom ? s : s.filter((x) => x !== '放大縮小');
+      });
+      el = Object.assign({}, el, { image: mu.m.image, answerImage: mu.m.image2 || el.answerImage, regions: [], fxBoxes: null, shows });
+    }
     const out = [], regions = el.regions || [];
     const boxOf = (name) => { const r = regions.find((x) => x.name === name); return r ? r.box : null; };
-    const subject = Q.subjectBox ? Q.subjectBox(regions) : null;
+    const subject = mu ? mu.box.zoom || null : Q.subjectBox ? Q.subjectBox(regions) : null;
     const work = el.work ? `《${el.work}》` : '';
     const join = (...a) => a.filter(Boolean).join('　');
     const img = (text) => ({ image: el.image, text });
@@ -118,16 +142,43 @@
       Object.keys(fxb).forEach((f) => { const b = fxb[f] && fxb[f][who]; if (Q.isBox(b)) box[f] = b; });
       if (Object.keys(box).length) q.fxBox = box;
     });
+    if (mu && Object.keys(mu.box).length) out.forEach((q) => { q.fxBox = Object.assign({}, mu.box); });   // 新素材卡：每題都用素材卡的特效框
     out.forEach((q) => { const t = (el.tips || {})[q.playName || q.play]; if (t) q.tip = t; Object.keys(q).forEach((k) => { if (q[k] == null) delete q[k]; }); });
     return out;
   };
   // 題組依標籤歸類：素材卡的猜人物題一律歸到「猜人物」題組（key: who）（tools/build.py 的 ROUTE 要同步）
   Q.ROUTE = { 猜人物: 'who' };
-  Q.addElements = (key, list) => {
-    (Q.elements[key] = Q.elements[key] || []).push(...list);
+  const addExpanded = (key, list) => {
     const qs = list.flatMap(Q.expandElement), dest = (q) => (Q.ROUTE[q.play] && Q.ROUTE[q.play] !== key ? Q.ROUTE[q.play] : key), by = {};
     qs.forEach((q) => (by[dest(q)] = by[dest(q)] || []).push(dest(q) === key ? q : Object.assign({ from: key }, q)));
     Object.keys(by).forEach((k) => Q.addQuestions(k, by[k]));
+  };
+  Q.addElements = (key, list) => {
+    (Q.elements[key] = Q.elements[key] || []).push(...list);
+    addExpanded(key, list);   // 新素材卡此時素材還沒讀進來，先不展開；Q.loadMaterials 讀完再展開
+  };
+  // 讀 bank/materials.json（沒有這個檔＝還沒搬家，照舊）；讀完把新做法的出題卡重新展開。Q.loadRounds 會先等它
+  Q.loadMaterials = () => {
+    if (Q._matP) return Q._matP;
+    const get = Q.MATERIALS ? Promise.resolve(Q.MATERIALS) : fetch('bank/materials.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    Q._matP = get.then((list) => {
+      (Array.isArray(list) ? list : []).forEach((m) => { if (m && m.mid) Q.materials[m.mid] = m; });
+      Object.keys(Q.elements).forEach((key) => {
+        const cards = Q.elements[key].filter(matCard); if (!cards.length) return;
+        const ids = new Set(cards.map((e) => e.id));
+        Object.keys(Q.bank).forEach((k) => { Q.bank[k] = Q.bank[k].filter((q) => !ids.has(q.element)); });
+        addExpanded(key, cards);
+      });
+      // 一般題目的插圖 {"mid"}／{"mids"}：素材卡要「已核准＋允許作為插圖」，否則整題不出（方案第五節；build.py 同樣警告）
+      if (Object.keys(Q.materials).length) {
+        const okIllus = (mid) => { const m = Q.matOf(mid); return !!(m && m.state === '已核准' && m.illus && m.image); };
+        const midsOf = (b) => (b && typeof b === 'object' ? [].concat(b.mid ? [b.mid] : [], Array.isArray(b.mids) ? b.mids : []) : []);
+        const bad = (q) => !q.element && [q.question, q.answer, q.reveal, q.material].concat(Array.isArray(q.wrong) ? q.wrong : []).some((b) => midsOf(b).some((x) => !okIllus(x)));
+        Object.keys(Q.bank).forEach((k) => { Q.bank[k] = Q.bank[k].filter((q) => !bad(q)); });
+      }
+      return Q.materials;
+    });
+    return Q._matP;
   };
 
   Q.themeList = () => Object.values(Q.themes).filter((t) => !t.virtual && !t.topic).sort((a, b) => (a.order || 99) - (b.order || 99));
@@ -171,7 +222,7 @@
       const g = t && t.groups && t.groups['作品'];
       Q.workTags = new Set(Array.isArray(g) ? g.map((x) => String(x).replace(/^#/, '')) : []);
     }).catch(() => {});
-    Q._roundsP = tagsP.then(() => (Q.ROUNDS ? use(Q.ROUNDS)
+    Q._roundsP = Promise.all([tagsP, Q.loadMaterials()]).then(() => (Q.ROUNDS ? use(Q.ROUNDS)
       : fetch('bank/rounds.json').then((r) => (r.ok ? r.json() : null)).then(use).catch(() => use(null))));
     return Q._roundsP;
   };

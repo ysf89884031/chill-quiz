@@ -9,10 +9,10 @@ QUIZ.addQuestions("sample", /*BANK*/[
   {"id": "sample-006", "type": "open", "level": 1, "domain": "科學自然", "play": "知識問答", "tags": ["#物理"], "question": "「慣性定律」是由哪位科學家提出的？", "answer": "牛頓", "note": "也就是牛頓第一運動定律"},
   {"id": "sample-007", "type": "open", "level": 2, "domain": "音樂", "play": "空耳猜歌", "tags": ["#五月天", "#華語流行"], "title": "空耳猜歌", "question": "為什麼死去了\n還要背乘法呢", "answer": "五月天〈你不是真正的快樂〉", "note": "原詞：為什麼失去了 還要被懲罰呢"},
   {"id": "sample-008", "type": "open", "level": 3, "domain": "科學自然", "play": "知識問答", "tags": ["#數學"], "question": "這種會自己演變的格子圖案，是哪一種數學遊戲？", "answer": {"anim": "samples/media/anim-life.webm", "text": "康威生命遊戲"}},
-  {"id": "sample-009", "type": "open", "level": 2, "domain": "影視動漫", "play": "猜人物", "tags": ["#鬼滅之刃"], "question": {"image": "samples/media/p03a.jpg", "text": "他是誰？"}, "answer": "嘴平伊之助", "note": "鬼滅之刃", "effect": "zoom", "focus": [74, 42], "hints": 2},
-  {"id": "sample-010", "type": "open", "level": 2, "domain": "品牌", "play": "猜LOGO", "tags": ["#精品"], "question": {"image": "samples/media/logo-hermes.jpg", "text": "這是哪個品牌的標誌？"}, "answer": {"image": "samples/media/b09a.jpg", "text": "愛馬仕 Hermès"}, "effect": "mosaic", "hints": 3},
+  {"id": "sample-009", "type": "open", "level": 2, "domain": "影視動漫", "play": "猜人物", "tags": ["#名偵探柯南"], "question": {"image": "samples/media/el-conan.jpg", "text": "這個角色是誰？"}, "answer": "江戶川柯南", "note": "名偵探柯南", "effect": "zoom", "focusBox": [36, 18, 30, 42]},
+  {"id": "sample-010", "type": "open", "level": 2, "domain": "影視動漫", "play": "猜人物", "tags": ["#名偵探柯南"], "question": {"image": "samples/media/el-conan.jpg", "text": "這個角色是誰？"}, "answer": "江戶川柯南", "note": "名偵探柯南", "effect": "mosaic"},
   {"id": "sample-011", "type": "open", "level": 1, "domain": "品牌", "play": "猜LOGO", "tags": ["#汽車"], "question": {"image": "samples/media/logo-ferrari.png", "text": "看剪影，猜品牌"}, "answer": {"image": "samples/media/b13a.jpg", "text": "法拉利 Ferrari"}, "effect": "silhouette"},
-  {"id": "sample-012", "type": "open", "level": 1, "domain": "品牌", "play": "猜LOGO", "tags": ["#台灣", "#飲料"], "question": {"image": "samples/media/b04q.jpg", "text": "這是哪個品牌？"}, "answer": {"image": "samples/media/b04a.jpg", "text": "得正"}, "effect": "swap"},
+  {"id": "sample-012", "type": "open", "level": 2, "domain": "影視動漫", "play": "猜人物", "tags": ["#名偵探柯南"], "question": {"image": "samples/media/el-conan.jpg", "text": "這個角色是誰？"}, "answer": "江戶川柯南", "note": "名偵探柯南", "effect": "swap"},
   {"id": "sample-013", "type": "fill", "level": 1, "domain": "音樂", "play": "歌詞填空", "tags": ["#周杰倫", "#華語流行"], "title": "周杰倫〈稻香〉", "question": "所謂的那快樂\n{赤腳在田裡追蜻蜓追到}累了"},
   {"id": "sample-014", "type": "fill", "level": 1, "domain": "音樂", "play": "歌詞填空", "tags": ["#王心凌", "#華語流行"], "title": "王心凌〈心電心〉", "question": "手心貼手心 一起心電心\n高矮不在意 {也不管你幾公斤}"},
   {"id": "sample-015", "type": "open", "level": 1, "domain": "音樂", "play": "猜歌名", "tags": ["#童謠"], "question": {"audio": "samples/media/g-twinkle.mp3", "text": "聽旋律，猜歌名"}, "answer": "小星星", "note": "旋律來自法國民謠，莫札特曾為它寫過變奏曲"},
@@ -35,10 +35,11 @@ QUIZ.addQuestions("sample", /*BANK*/[
   {"id": "sample-032", "set": "sample-series", "setIndex": 8, "type": "choice", "level": 2, "domain": "音樂", "play": "知識問答", "question": "下列哪一種樂器屬於打擊樂器？", "answer": "木琴", "wrong": ["長笛", "小提琴", "小號"]},
   {"id": "sample-033", "set": "sample-series", "setIndex": 9, "type": "truefalse", "level": 2, "domain": "音樂", "play": "是非快問", "question": "一般的古典吉他有 6 條弦。", "answer": true},
   {"id": "sample-034", "set": "sample-series", "setIndex": 10, "type": "open", "level": 3, "domain": "音樂", "play": "知識問答", "question": "表示「每分鐘幾拍」的英文縮寫是什麼？", "answer": "BPM", "note": "Beats Per Minute"},
-  {"id": "sample-035", "type": "open", "level": 1, "domain": "影視動漫", "play": "錯棚現場", "tags": ["#鬼滅之刃"], "question": {"image": "assets/img/pic/pic-023.jpg", "text": "伊之助戴著［草帽|野豬頭套|航海王］衝進森林，揮舞雙刀使出［螺旋丸|獸之呼吸|火影忍者］！"}, "note": "伊之助自創的劍技是獸之呼吸"},
-  {"id": "sample-036", "type": "open", "level": 3, "domain": "影視動漫", "play": "錯棚現場", "tags": ["#火影忍者"], "question": {"image": "assets/img/pic/pic-030.jpg", "text": "鳴人在［霍格華茲|木葉村|哈利波特］吃完［銅鑼燒|一樂拉麵|哆啦A夢］，結印變出一堆［替身|影分身|JOJO的奇妙冒險］。他召喚［皮卡丘|蛤蟆文太|精靈寶可夢］，再用［龜派氣功|螺旋丸|七龍珠］打倒敵人！"}},
-  {"id": "sample-037", "type": "open", "level": 1, "domain": "影視動漫", "play": "猜作品", "tags": ["#火影忍者"], "question": {"image": "assets/img/pic/pic-030.jpg", "text": "這是哪一部動畫？"}, "answer": "火影忍者", "reveal": {"video": "samples/media/h-naruto.mp4", "start": 0, "end": 7, "text": "火影忍者 片頭"}, "note": "看片猜作品：公布後約 1 秒放大播放答案頁片段（正式題目放 OP 10～15 秒）"},
-  {"id": "sample-038", "type": "open", "level": 1, "domain": "影視動漫", "play": "看片猜作品", "tags": ["#火影忍者"], "question": {"video": "samples/media/h-naruto.mp4", "start": 0, "end": 4, "text": "這是哪一部動畫？"}, "regions": [{"name": "片名", "kind": "作品名", "box": [64, 6, 32, 14]}], "answer": "火影忍者", "reveal": {"video": "samples/media/h-naruto.mp4", "start": 0, "end": 7, "text": "火影忍者 片頭"}, "note": "影片上的作品名用遮罩蓋住，公布時露出"}
+  {"id": "sample-035", "type": "open", "level": 1, "domain": "影視動漫", "play": "錯棚現場", "tags": ["#鬼滅之刃"], "question": {"image": "samples/media/el-inosuke.jpg", "text": "伊之助戴著［草帽|野豬頭套|航海王］衝進森林，揮舞雙刀使出［螺旋丸|獸之呼吸|火影忍者］！"}, "note": "伊之助自創的劍技是獸之呼吸"},
+  {"id": "sample-036", "type": "open", "level": 3, "domain": "影視動漫", "play": "錯棚現場", "tags": ["#火影忍者"], "question": {"image": "samples/media/el-naruto.jpg", "text": "鳴人在［霍格華茲|木葉村|哈利波特］吃完［銅鑼燒|一樂拉麵|哆啦A夢］，結印變出一堆［替身|影分身|JOJO的奇妙冒險］。他召喚［皮卡丘|蛤蟆文太|精靈寶可夢］，再用［龜派氣功|螺旋丸|七龍珠］打倒敵人！"}},
+  {"id": "sample-037", "type": "open", "level": 1, "domain": "影視動漫", "play": "猜作品", "tags": ["#火影忍者"], "question": {"image": "samples/media/el-naruto.jpg", "text": "這是哪一部動畫？"}, "answer": "火影忍者", "reveal": {"video": "samples/media/h-naruto.mp4", "start": 0, "end": 7, "text": "火影忍者 片頭"}, "note": "看片猜作品：公布後約 1 秒放大播放答案頁片段（正式題目放 OP 10～15 秒）"},
+  {"id": "sample-038", "type": "open", "level": 1, "domain": "影視動漫", "play": "看片猜作品", "tags": ["#火影忍者"], "question": {"video": "samples/media/h-naruto.mp4", "start": 0, "end": 4, "text": "這是哪一部動畫？"}, "regions": [{"name": "片名", "kind": "作品名", "box": [64, 6, 32, 14]}], "answer": "火影忍者", "reveal": {"video": "samples/media/h-naruto.mp4", "start": 0, "end": 7, "text": "火影忍者 片頭"}, "note": "影片上的作品名用遮罩蓋住，公布時露出"},
+  {"id": "sample-039", "type": "open", "level": 1, "domain": "音樂", "play": "猜歌名", "tags": ["#童謠"], "question": {"audio": "samples/media/g-twinkle.mp3", "start": 0, "end": 3.3, "text": "聽前半段，猜歌名"}, "answer": {"audio": "samples/media/g-twinkle.mp3", "start": 3.3, "end": 6.7, "text": "小星星"}, "note": "題目／答案成對：公布時播答案片段"}
 ]/*END*/);
 
 QUIZ.GALLERY_LIST = [
@@ -46,9 +47,11 @@ QUIZ.GALLERY_LIST = [
   { tpl: 'B', name: '圖片／影片題目＋文字選項', desc: '左邊圖片或影片，右邊選項', ids: ['sample-003', 'sample-004'] },
   { tpl: 'C', name: '圖片選項', desc: '選項是圖片，例如「哪一個才是正確的 LOGO」', ids: ['sample-005'] },
   { tpl: 'D', name: '問答揭曉', desc: '答案卡片翻轉，可放文字、圖片或動畫（金頭腦、空耳）', ids: ['sample-006', 'sample-007', 'sample-008'] },
-  { tpl: 'E', name: '看圖揭曉', desc: '局部放大、馬賽克、剪影、換圖四種揭曉效果', ids: ['sample-009', 'sample-010', 'sample-011', 'sample-012'] },
+  { tpl: 'E', name: '看圖揭曉', desc: '一般題目的圖（同一題、同一張圖）：全圖、馬賽克、放大縮小三種展示方式', ids: ['sample-012', 'sample-010', 'sample-009'] },
+  { tpl: 'P', name: '圖片題（素材卡）', desc: '同一種提問的畫面都一樣，只換素材：猜人物×全圖／馬賽克／放大縮小、猜台詞×全圖／馬賽克、猜品牌（展示台）', ids: ['sample-e01-person1', 'sample-e02-person1', 'sample-e03-person1', 'sample-e04-quote', 'sample-e05-quote', 'sample-e06-brand'] },
   { tpl: 'F', name: '歌詞填空', desc: '公布時空格逐字補上（K哥之王）', ids: ['sample-013', 'sample-014'] },
-  { tpl: 'G', name: '聽音猜題', desc: '播放聲音片段，公布歌名或答案', ids: ['sample-015'] },
+  { tpl: 'G', name: '聽音猜題', desc: '播放聲音片段，公布歌名或答案；題目／答案成對時公布播答案片段', ids: ['sample-015', 'sample-039'] },
+  { tpl: 'J', name: '聽歌填空', desc: '播到空格前停下顯示歌詞；公布不重播，答案直接填入（按 L 從頭播）', ids: ['sample-019'] },
   { tpl: 'H', name: '影片題', desc: '播放片段後暫停出題，公布時接著播答案片段', ids: ['sample-016'] },
   { tpl: 'I', name: '是非題', desc: '大型 ○／✕，快問快答', ids: ['sample-017', 'sample-018'] },
   { tpl: 'S', name: '素材題組', desc: '先播素材，同一個素材出 5 題（角落可重播），最後是小結過場', ids: ['sample-020', 'sample-021', 'sample-022', 'sample-023', 'sample-024'] },
@@ -56,3 +59,27 @@ QUIZ.GALLERY_LIST = [
   { tpl: 'V', name: '看片猜作品', desc: '截圖／音檔／靜音影片出題，搶答作品名稱；公布後播片頭片段', ids: ['sample-037', 'sample-038'] },
   { tpl: 'T', name: '系列專題', desc: '第 1 題聽主題曲猜作品，公布後主題曲轉小聲當背景音樂、換題不中斷，共 10 題，小結循環播放', ids: ['sample-025', 'sample-026', 'sample-027', 'sample-028', 'sample-029', 'sample-030', 'sample-031', 'sample-032', 'sample-033', 'sample-034'] }
 ];
+
+// 圖片題（素材卡）樣本：同一種提問方式的畫面一模一樣，只換素材（老大 2026-12-19）。
+// 每張卡只開一種提問 × 一種展示方式；圖片放 samples/media/（複製自題庫，題庫素材搬家也不影響這頁）。展示方式名稱照 js/core.js Q.SHOWS。
+(function () {
+  const Q = window.QUIZ;
+  const naruto = { domain: '影視動漫', tags: ['#火影忍者'], image: 'samples/media/el-naruto.jpg', work: '火影忍者', hideWork: true,
+    regions: [{ name: '漩渦鳴人', kind: '人物', box: [40, 4, 18, 36] }], people: [{ name: '漩渦鳴人', note: '立志成為火影的木葉忍者' }] };
+  const conan = { domain: '影視動漫', tags: ['#名偵探柯南'], image: 'samples/media/el-conan.jpg', work: '名偵探柯南', hideWork: true,
+    regions: [{ name: '江戶川柯南', kind: '人物', box: [22, 0, 56, 100] }], quote: { text: '真相永遠只有一個！', original: '真実はいつもひとつ！' } };
+  const ELS = [
+    Object.assign({ id: 'sample-e01', shows: { 猜人物: ['全圖'] } }, naruto),
+    Object.assign({ id: 'sample-e02', shows: { 猜人物: ['馬賽克'] } }, naruto),
+    Object.assign({ id: 'sample-e03', shows: { 猜人物: ['放大縮小'] } }, naruto),
+    Object.assign({ id: 'sample-e04', shows: { 猜台詞: ['全圖'] } }, conan),
+    Object.assign({ id: 'sample-e05', shows: { 猜台詞: ['馬賽克'] } }, conan),
+    { id: 'sample-e06', domain: '品牌', tags: ['#PUMA'], image: 'samples/media/el-puma-logo.webp', logo: true, brand: 'PUMA', brandAsk: '這是哪個品牌的標誌？',
+      answerImage: 'samples/media/el-puma-cut.webp', cutout: true, shows: { 猜品牌: ['馬賽克'] } }
+  ];
+  // 只留這頁要的提問（其他提問關掉），避免一張卡展開成好幾題
+  const off = {}; Object.keys(Q.ASKS).forEach((a) => (off[a] = []));
+  ELS.forEach((e) => (e.shows = Object.assign({}, off, e.shows)));
+  Q.elements.sample = ELS;
+  Q.addQuestions('sample', ELS.flatMap(Q.expandElement));
+})();

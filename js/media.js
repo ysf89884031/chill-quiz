@@ -12,7 +12,13 @@
   const blobs = {};
   const dims = {};   // 圖片原始尺寸（預載或探測時記下），直式照片版型靠它判斷
 
-  Q.blk = (b) => (b == null ? { text: '' } : typeof b === 'string' ? { text: b } : b);
+  // 一般題目的圖用素材編號 {"mid": "M-…"}（素材卡改版）：讀取時補上素材卡的圖（一律全圖）；素材卡還沒讀進來就先照原樣
+  Q.blk = (b) => {
+    if (b == null) return { text: '' };
+    if (typeof b === 'string') return { text: b };
+    if (b.mid && !b.image && Q.matOf) { const m = Q.matOf(b.mid); if (m && m.image) b.image = m.image; }
+    return b;
+  };
   Q.blkText = (b) => {
     b = Q.blk(b);
     if (b.text) return b.text;
