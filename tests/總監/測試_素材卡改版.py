@@ -14,7 +14,7 @@ MAT = [
 CARD = {"id": "pic-001", "mid": "M-0001", "domain": "影視動漫", "tags": [], "work": "咒術迴戰", "people": [{"name": "五條悟"}],
         "shows": {"猜人物": ["放大縮小", "馬賽克"], "猜作品": ["全圖"]}}
 CARD2 = {"id": "pic-002", "mid": "M-0002", "domain": "品牌", "tags": [], "brand": "某品牌"}
-SEG = {"sid": "M-0010-01", "start": 10, "end": 20, "part": "副歌", "role": "題目", "lyrics": "x[y]", "pause": 15}
+SEG = {"sid": "M-0010-01", "start": 10, "end": 20, "part": "副歌", "role": "題目", "mode": "歌詞填空", "lyrics": "x[y]", "pause": 15}
 SONG = {"mid": "M-0010", "audio": "inbox/音樂/a.mp3", "year": "2000年代", "singer": "周杰倫", "title": "龍捲風", "work": "",
         "play": "猜歌手", "state": "未審查", "segments": [SEG]}
 QS = [{"id": "anime-001", "type": "choice", "level": 1, "domain": "影視動漫", "play": "知識問答", "tags": [],
@@ -150,6 +150,13 @@ cases = [
     ('片段 role 錯', dict(music=[dict(SONG, segments=[dict(SEG, role='副歌')])]), False, 'role（片段性質）要寫'),
     ('片段 part 整首可以', dict(music=[dict(SONG, segments=[{'sid': 'M-0010-01', 'start': 0, 'end': 200, 'part': '整首', 'role': '素材'}])]), True, None),
     ('歌的 whole 欄位不收', dict(music=[dict(SONG, whole=True)]), False, '不認得的欄位 whole'),
+    ('片段玩法 倒放可以', dict(music=[dict(SONG, segments=[{'sid': 'M-0010-01', 'start': 1, 'end': 5, 'part': '副歌', 'role': '題目', 'mode': '倒放'}])]), True, None),
+    ('一般片段不寫 mode 可以', dict(music=[dict(SONG, segments=[{'sid': 'M-0010-01', 'start': 1, 'end': 5, 'part': '前奏', 'role': '題目'}])]), True, None),
+    ('mode 錯', dict(music=[dict(SONG, segments=[dict(SEG, mode='猜歌名')])]), False, 'mode（片段玩法）只能是'),
+    ('沒有 mode 卻有 lyrics', dict(music=[dict(SONG, segments=[{k: v for k, v in SEG.items() if k != 'mode'}])]), False, '只有 mode 是空耳或歌詞填空的片段才寫'),
+    ('倒放片段有 pause', dict(music=[dict(SONG, segments=[dict(SEG, mode='倒放')])]), False, '只有 mode 是空耳或歌詞填空的片段才寫'),
+    ('空耳缺 mondegreen', dict(music=[dict(SONG, segments=[dict(SEG, mode='空耳', original='原')])]), False, '空耳片段要有 original'),
+    ('空耳完整可以', dict(music=[dict(SONG, segments=[dict(SEG, mode='空耳', original='原', mondegreen='空')])]), True, None),
     ('片段 sid 是清單不當掉', dict(music=[dict(SONG, segments=[dict(SEG, sid=['x'])])]), False, '片段編號 sid'),
     ('片段 sid 是物件不當掉', dict(music=[dict(SONG, segments=[dict(SEG, sid={})])]), False, '片段編號 sid'),
     ('片段 sid 重複', dict(music=[dict(SONG, segments=[SEG, SEG])]), False, 'sid 重複'),

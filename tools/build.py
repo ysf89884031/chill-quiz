@@ -346,7 +346,8 @@ def load_materials():
 MUSIC_PATH = 'bank/music.json'
 MUSIC_KEYS = {'mid', 'audio', 'year', 'singer', 'title', 'work', 'play', 'state', 'date', 'segments', 'note'}
 MUSIC_PLAYS = ['空耳', '猜作品', '猜歌手', '猜歌名', '歌詞填空', '系列背景']
-SEG_KEYS = {'sid', 'start', 'end', 'part', 'role', 'lyrics', 'pause', 'original', 'mondegreen'}
+SEG_KEYS = {'sid', 'start', 'end', 'part', 'role', 'mode', 'lyrics', 'pause', 'original', 'mondegreen'}
+SEG_MODES = ['空耳', '歌詞填空', '倒放']   # 片段玩法膠囊（老大 2026-12-19），一般片段不寫
 SEG_ROLES = ['題目', '答案', '素材']   # 片段性質（老大 2026-12-19：「題目、答案、素材三個就好」）
 SEG_PARTS = ['前奏', '主歌', '副歌', '中間', '整首']   # 整首：老大 2026-12-19 加的第五種
 
@@ -418,6 +419,14 @@ def load_music():
                 errors.append(f'{gw}：start、end 要是秒數，而且 end 大於 start')
             if g.get('role') not in SEG_ROLES:
                 errors.append(f'{gw}：role（片段性質）要寫，只能是 {"、".join(SEG_ROLES)}，目前是 {g.get("role")!r}')
+            mode = g.get('mode')
+            if 'mode' in g and mode not in SEG_MODES:
+                errors.append(f'{gw}：mode（片段玩法）只能是 {"、".join(SEG_MODES)}，一般片段不寫；目前是 {mode!r}')
+            text_keys = [k for k in ('lyrics', 'pause', 'original', 'mondegreen') if k in g]
+            if text_keys and mode not in ('空耳', '歌詞填空'):
+                errors.append(f'{gw}：{"、".join(text_keys)} 只有 mode 是空耳或歌詞填空的片段才寫')
+            if mode == '空耳' and not all(isinstance(g.get(k), str) and g[k].strip() for k in ('original', 'mondegreen')):
+                errors.append(f'{gw}：空耳片段要有 original（原歌詞）和 mondegreen（空耳歌詞）')
             if g.get('part') not in SEG_PARTS:
                 errors.append(f'{gw}：part 只能是 {"、".join(SEG_PARTS)}，目前是 {g.get("part")!r}')
             if 'pause' in g and not (num(g['pause']) and num(st_) and num(en) and st_ < g['pause'] < en):
