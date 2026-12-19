@@ -346,8 +346,9 @@ def load_materials():
 MUSIC_PATH = 'bank/music.json'
 MUSIC_KEYS = {'mid', 'audio', 'year', 'singer', 'title', 'work', 'play', 'state', 'date', 'segments', 'note'}
 MUSIC_PLAYS = ['空耳', '猜作品', '猜歌手', '猜歌名', '歌詞填空', '系列背景']
-SEG_KEYS = {'sid', 'start', 'end', 'part', 'lyrics', 'pause', 'original', 'mondegreen'}
-SEG_PARTS = ['前奏', '主歌', '副歌', '中間']
+SEG_KEYS = {'sid', 'start', 'end', 'part', 'role', 'lyrics', 'pause', 'original', 'mondegreen'}
+SEG_ROLES = ['題目', '答案', '素材']   # 片段性質（老大 2026-12-19：「題目、答案、素材三個就好」）
+SEG_PARTS = ['前奏', '主歌', '副歌', '中間', '整首']   # 整首：老大 2026-12-19 加的第五種
 
 
 def load_music():
@@ -415,6 +416,8 @@ def load_music():
             num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
             if not (num(st_) and num(en) and 0 <= st_ < en):
                 errors.append(f'{gw}：start、end 要是秒數，而且 end 大於 start')
+            if g.get('role') not in SEG_ROLES:
+                errors.append(f'{gw}：role（片段性質）要寫，只能是 {"、".join(SEG_ROLES)}，目前是 {g.get("role")!r}')
             if g.get('part') not in SEG_PARTS:
                 errors.append(f'{gw}：part 只能是 {"、".join(SEG_PARTS)}，目前是 {g.get("part")!r}')
             if 'pause' in g and not (num(g['pause']) and num(st_) and num(en) and st_ < g['pause'] < en):

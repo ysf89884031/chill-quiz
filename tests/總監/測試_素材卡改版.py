@@ -14,7 +14,7 @@ MAT = [
 CARD = {"id": "pic-001", "mid": "M-0001", "domain": "影視動漫", "tags": [], "work": "咒術迴戰", "people": [{"name": "五條悟"}],
         "shows": {"猜人物": ["放大縮小", "馬賽克"], "猜作品": ["全圖"]}}
 CARD2 = {"id": "pic-002", "mid": "M-0002", "domain": "品牌", "tags": [], "brand": "某品牌"}
-SEG = {"sid": "M-0010-01", "start": 10, "end": 20, "part": "副歌", "lyrics": "x[y]", "pause": 15}
+SEG = {"sid": "M-0010-01", "start": 10, "end": 20, "part": "副歌", "role": "題目", "lyrics": "x[y]", "pause": 15}
 SONG = {"mid": "M-0010", "audio": "inbox/音樂/a.mp3", "year": "2000年代", "singer": "周杰倫", "title": "龍捲風", "work": "",
         "play": "猜歌手", "state": "未審查", "segments": [SEG]}
 QS = [{"id": "anime-001", "type": "choice", "level": 1, "domain": "影視動漫", "play": "知識問答", "tags": [],
@@ -145,6 +145,11 @@ cases = [
     ('音樂已核准沒有 date', dict(music=[dict(SONG, state='已核准')]), False, '要有 date'),
     ('音樂多餘欄位 tags', dict(music=[dict(SONG, tags=[])]), False, '不認得的欄位 tags'),
     ('片段 sid 不對', dict(music=[dict(SONG, segments=[dict(SEG, sid='M-0010-1')])]), False, '片段編號 sid'),
+    ('片段 role 答案、素材可以', dict(music=[dict(SONG, segments=[dict(SEG, role='答案'), dict(SEG, sid='M-0010-02', role='素材')])]), True, None),
+    ('片段沒有 role', dict(music=[dict(SONG, segments=[{k: v for k, v in SEG.items() if k != 'role'}])]), False, 'role（片段性質）要寫'),
+    ('片段 role 錯', dict(music=[dict(SONG, segments=[dict(SEG, role='副歌')])]), False, 'role（片段性質）要寫'),
+    ('片段 part 整首可以', dict(music=[dict(SONG, segments=[{'sid': 'M-0010-01', 'start': 0, 'end': 200, 'part': '整首', 'role': '素材'}])]), True, None),
+    ('歌的 whole 欄位不收', dict(music=[dict(SONG, whole=True)]), False, '不認得的欄位 whole'),
     ('片段 sid 是清單不當掉', dict(music=[dict(SONG, segments=[dict(SEG, sid=['x'])])]), False, '片段編號 sid'),
     ('片段 sid 是物件不當掉', dict(music=[dict(SONG, segments=[dict(SEG, sid={})])]), False, '片段編號 sid'),
     ('片段 sid 重複', dict(music=[dict(SONG, segments=[SEG, SEG])]), False, 'sid 重複'),
