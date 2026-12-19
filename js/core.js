@@ -17,15 +17,19 @@
   /* 圖片題規格：提問方式 × 展示方式。素材卡的 shows = { 提問: [展示, …] } 指定開啟的組合（沒寫就用 def；空陣列＝不出這種提問）。
      出題時一張素材卡只出一題：從開啟的提問中挑一種，再從它開啟的展示方式隨機挑一種。 */
   // 剪影已取消（老大 2026-12-02）：素材卡 shows 寫了「剪影」也會略過（tools/build.py、js/editor.js 的 SHOWS 同步）
-  Q.SHOWS = { 馬賽克: 'mosaic', 滑動: 'pan', 遮罩: 'tiles', 放大拉遠: 'zoom', 轉向: 'rotate' };
+  // 只留三種（老大 2026-12-19）：全圖（沒有效果，通常用在出題的插圖）、馬賽克（全圖＋馬賽克）、放大縮小；滑動、遮罩、轉向取消。
+  // 名稱照中二命題員出題資料格式（inbox/產出/2026-12-19_中二命題員_出題資料格式/方案.md 第三節）。
+  Q.SHOWS = { 全圖: 'swap', 馬賽克: 'mosaic', 放大縮小: 'zoom' };
+  // 舊名稱自動換算（題庫改版前的素材卡照樣能出題，換算同方案第三節）：放大拉遠、滑動→放大縮小；遮罩、轉向→馬賽克（猜台詞的遮罩→全圖）
+  Q.SHOW_OLD = { 放大拉遠: '放大縮小', 滑動: '放大縮小', 遮罩: '馬賽克', 轉向: '馬賽克' };
   Q.ASKS = {
-    猜人物: { level: 2, def: ['放大拉遠', '馬賽克', '遮罩'] },
-    猜作品: { level: 1, def: ['滑動', '馬賽克'] },
-    猜台詞: { level: 2, def: ['遮罩'], only: ['遮罩', '馬賽克', '滑動'] },
-    猜招式: { level: 2, def: ['放大拉遠', '馬賽克'] },
-    猜品牌: { level: 1, def: ['馬賽克', '轉向'] },
-    猜物品: { level: 2, def: ['放大拉遠'] },
-    猜地點: { level: 2, def: ['滑動', '馬賽克'] },
+    猜人物: { level: 2, def: ['放大縮小', '馬賽克'] },
+    猜作品: { level: 1, def: ['馬賽克'] },
+    猜台詞: { level: 2, def: ['全圖'], only: ['全圖', '馬賽克'] },   // 全圖＝不加效果（題庫改版前字幕照樣用 regions 蓋住，公布時露出）
+    猜招式: { level: 2, def: ['放大縮小', '馬賽克'] },
+    猜品牌: { level: 1, def: ['馬賽克'] },
+    猜物品: { level: 2, def: ['放大縮小', '馬賽克'] },
+    猜地點: { level: 2, def: ['馬賽克'] },
   };
   // 這張素材卡可以用哪些提問（依資料）
   Q.asksOf = (el) => Object.keys(Q.ASKS).filter((a) => ({
@@ -35,12 +39,16 @@
   // 系列關卡主題曲每一題的預設狀態（投影 js/app.js 的 bgmWant 與編輯頁 js/editor-series.js 共用，要改預設只改這裡）：
   // 第 1 題題目與公布都播放（題目自己有聲音／影片則 mute＝整題不播），第 2 題起小聲；回傳 {q: 題目畫面, a: 答案畫面}，值 play｜low｜mute
   Q.musicDefault = (isFirst, hasOwnAV) => (isFirst ? (hasOwnAV ? { q: 'mute', a: 'mute' } : { q: 'play', a: 'play' }) : { q: 'low', a: 'low' });
-  Q.CUSTOM_SHOWS = ['馬賽克', '遮罩'];  // 自訂提問（asksCustom）預設展示方式（tools/build.py 的 CUSTOM_SHOWS 同步）
+  Q.CUSTOM_SHOWS = ['馬賽克'];  // 自訂提問（asksCustom）預設展示方式（tools/build.py 的 CUSTOM_SHOWS 同步）
+  // 素材卡 shows 的舊名稱先換算、去掉重複，再只留這種提問允許的；空陣列（不出這種提問）照舊
   Q.showsOf = (el, ask) => {
-    if (!Q.ASKS[ask]) return (el.shows && Array.isArray(el.shows[ask]) ? el.shows[ask] : Q.CUSTOM_SHOWS).filter((x) => x in Q.SHOWS);
-    const s = el.shows && Array.isArray(el.shows[ask]) ? el.shows[ask] : Q.ASKS[ask].def;
-    const only = Q.ASKS[ask].only || Object.keys(Q.SHOWS);
-    return s.filter((x) => only.includes(x));
+    const own = el.shows && Array.isArray(el.shows[ask]) ? el.shows[ask] : null;
+    const def = Q.ASKS[ask] ? Q.ASKS[ask].def : Q.CUSTOM_SHOWS;
+    const only = (Q.ASKS[ask] && Q.ASKS[ask].only) || Object.keys(Q.SHOWS);
+    const conv = (x) => (ask === '猜台詞' && x === '遮罩' ? '全圖' : Q.SHOW_OLD[x] || x);
+    const pick = (s) => s.map(conv).filter((x, i, a) => x in Q.SHOWS && only.includes(x) && a.indexOf(x) === i);
+    const s = pick(own || def);
+    return s.length || (own && !own.length) ? s : pick(def);   // 換算後沒有可用的（例：猜台詞只勾滑動）→ 用預設，題目不消失
   };
   Q.splitQuote = (text) => {
     const segs = []; const re = /([^，。！？、；：…—\s,.!?]+)([，。！？、；：…—\s,.!?]*)/g; let m;
@@ -74,7 +82,7 @@
       open('person' + (i + 1), '猜人物', p.ask || (p.pos ? `畫面${p.pos}的角色是誰？` : '這個角色是誰？'), p.name, Object.assign({ note: join(work, p.note), focusBox: boxOf(p.region || p.name) || subject }, posAsk(p)));
     });
     if (asks.includes('猜台詞')) {
-      const qt = el.quote, effects = fx('猜台詞').map((e) => (e === 'tiles' ? 'mask' : e));
+      const qt = el.quote, effects = fx('猜台詞').map((e) => (e === 'tiles' || e === 'swap' ? 'mask' : e));   // 全圖＝mask（不加效果，只蓋 regions 的字幕）
       if (effects.length) {
         const common = { type: 'fill', image: el.image, quote: qt.text, segments: Q.splitQuote(qt.text), before: qt.before || '', after: qt.after || '', effects, focusBox: subject };
         // quote.blanks：老大指定的空格（全形［ ］框起來），照這些空格出題，不隨機挖空、不額外露字
