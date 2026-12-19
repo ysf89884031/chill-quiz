@@ -240,7 +240,10 @@ REMOVED_KEYS = {'image', 'answerImage', 'imgType', 'regions', 'fxBoxes', 'repair
 PEOPLE_KEYS = {'name', 'note', 'ask'}
 # 素材卡（bank/materials.json，偏執素材控 2026-12-19 格式）
 MATERIALS_PATH = 'bank/materials.json'
-MAT_KEYS = {'mid', 'image', 'image2', 'domain', 'imgType', 'kind', 'work', 'subject', 'fx', 'solo', 'illus', 'state', 'date', 'note'}
+MAT_KEYS = {'mid', 'image', 'image2', 'domain', 'imgType', 'kind', 'work', 'subject', 'effect', 'zoom', 'solo', 'illus', 'state', 'date', 'note', 'sent'}
+# 一張圖只有一種特效（老大 2026-12-19 定案，取代出題卡 shows 的展示方式）；放大縮小時 zoom＝起點框
+MAT_EFFECTS = {'無特效': 'swap', '馬賽克': 'mosaic', '放大縮小': 'zoom'}
+MAT_EFFECT_NAMES = {'無特效': '全圖', '馬賽克': '馬賽克', '放大縮小': '放大縮小'}   # 素材卡 effect → SHOWS 名稱
 MAT_IMG_TYPES = ['實拍', '影視', '動畫', 'logo']
 MAT_KINDS = ['人物', '場景', '商標', '招式']
 MAT_STATES = ['未審查', '已核准', '不採用']
@@ -319,14 +322,18 @@ def load_materials():
             errors.append(f'{w}：work（作品）要是文字，沒有作品就不寫')   # 老大 2026-12-19：新照片先判斷作品與主體
         if not (isinstance(m.get('subject'), str) and m['subject'].strip()):
             errors.append(f'{w}：要有 subject（主體，新收圖由偏執素材控先判斷）')
-        fx = m.get('fx')
-        if fx is not None:
-            if not isinstance(fx, dict) or set(fx) - {'zoom', 'mosaic'}:
-                errors.append(f'{w}：fx 要是 {{"zoom": [左, 上, 寬, 高], "mosaic": [左, 上, 寬, 高]}}（兩個都可以不寫）')
-            else:
-                for k, b in fx.items():
-                    if not is_box(b):
-                        errors.append(f'{w}：fx.{k} 要是 [左, 上, 寬, 高]，都是 0～100 的百分比且不能超出畫面（{b}）')
+        if 'fx' in m:
+            errors.append(f'{w}：fx 已在 2026-12-19 拿掉，改寫 effect（無特效／馬賽克／放大縮小）與 zoom（放大縮小的起點框）')
+        ef = m.get('effect')
+        if ef not in MAT_EFFECTS:
+            errors.append(f'{w}：effect（特效）要寫，只能是 {"、".join(MAT_EFFECTS)}，目前是 {ef!r}')
+        if ef == '放大縮小':
+            if not is_box(m.get('zoom')):
+                errors.append(f'{w}：effect 是放大縮小時要有 zoom（起點框 [左, 上, 寬, 高]，0～100 的百分比且不能超出畫面），目前是 {m.get("zoom")!r}')
+        elif 'zoom' in m:
+            errors.append(f'{w}：只有 effect 是放大縮小時才寫 zoom')
+        if 'sent' in m and m['sent'] is not True:
+            errors.append(f'{w}：sent（已送審查）只能寫 true，沒送就不寫')
         for k in ('solo', 'illus'):
             if not isinstance(m.get(k), bool):
                 errors.append(f'{w}：{k} 要是 true 或 false（新收圖寫 false）')
@@ -344,7 +351,7 @@ def load_materials():
 
 
 MUSIC_PATH = 'bank/music.json'
-MUSIC_KEYS = {'mid', 'audio', 'year', 'singer', 'title', 'work', 'play', 'state', 'date', 'segments', 'note'}
+MUSIC_KEYS = {'mid', 'audio', 'year', 'singer', 'title', 'work', 'play', 'state', 'date', 'segments', 'note', 'sent'}
 MUSIC_PLAYS = ['空耳', '猜作品', '猜歌手', '猜歌名', '歌詞填空', '系列背景']
 SEG_KEYS = {'sid', 'start', 'end', 'part', 'role', 'mode', 'lyrics', 'pause', 'original', 'mondegreen'}
 SEG_MODES = ['空耳', '歌詞填空', '倒放']   # 片段玩法膠囊（老大 2026-12-19），一般片段不寫
@@ -388,6 +395,8 @@ def load_music():
         for k in ('year', 'singer', 'work', 'note'):
             if k in m and not isinstance(m[k], str):
                 errors.append(f'{w}：{k} 要是文字')
+        if 'sent' in m and m['sent'] is not True:
+            errors.append(f'{w}：sent（已送審查）只能寫 true，沒送就不寫')
         if m.get('play') not in (None, '') and m.get('play') not in MUSIC_PLAYS:
             errors.append(f'{w}：play 只能是 {"、".join(MUSIC_PLAYS)}（新歌可以不寫），目前是 {m.get("play")!r}')
         st = m.get('state')
@@ -468,19 +477,27 @@ def shows_of(el, ask):
 
 
 def expand_element(el):
-    """和 js/core.js 的 Q.expandElement 相同：出題卡依「提問方式 × 展示方式」展開成題目；圖與特效框來自素材卡。
+    """出題卡依提問方式展開成題目；圖、特效、放大縮小起點都來自素材卡（2026-12-19 一張圖一種特效）。
+    過渡期：投影 js/core.js 的 Q.expandElement 由浮誇舞台師改成同樣讀素材卡 effect／zoom，改好前兩邊效果可能不同。
     素材未核准或不允許單獨出題時照樣展開（題號要給關卡檢查用），投影不出這些題，由 main() 統一警告。"""
     out = []
     mat = MATERIALS.get(el.get('mid')) or {}
-    fxb = mat.get('fx') if isinstance(mat.get('fx'), dict) else {}
-    focus = fxb.get('zoom')
+    focus = mat.get('zoom') if mat.get('effect') == '放大縮小' else None
     work = f"《{el['work']}》" if el.get('work') else ''
     join = lambda *a: '　'.join(x for x in a if x)
     img = lambda text: {'image': mat.get('image', ''), 'text': text} if mat.get('image') else text
 
     def fx(ask):
-        names = shows_of(el, ask)
-        return [SHOWS[x] for x in names if x != '放大縮小' or focus]
+        # 特效由素材卡決定（一張圖一種）；出題卡 shows 寫空清單＝這種提問關閉（過渡期，命題員之後改成 asks）
+        if not shows_of(el, ask) and isinstance((el.get('shows') or {}).get(ask), list):
+            return []
+        name = MAT_EFFECT_NAMES.get(mat.get('effect'))
+        if not name:
+            return []
+        only = ASKS[ask][2] if ask in ASKS else None
+        if only and name not in only:      # 這種提問不允許的特效（例：猜台詞不能放大縮小）改用該提問的預設
+            name = ASKS[ask][1][0]
+        return [SHOWS[name]] if name != '放大縮小' or focus else []
 
     def base(suffix, play, ask=None):
         return {'id': f"{el['id']}-{suffix}", 'group': el['id'], 'generated': True, 'play': play, 'mid': el.get('mid'),
@@ -580,10 +597,6 @@ def check_element(where, el):
             errors.append(f'{where}：shows 的提問方式只能是 {"、".join(ASKS)} 或 asksCustom 的 name')
         elif not isinstance(lst, list) or any(x not in SHOWS for x in lst):
             errors.append(f'{where}：shows「{ask}」的展示方式只能是 {"、".join(SHOWS)}（2026-12-19 只留三種）')
-    if m in MATERIALS and not (MATERIALS[m].get('fx') or {}).get('zoom'):
-        nozoom = [a for a in asks_of(el) + sorted(cnames) if '放大縮小' in shows_of(el, a)]   # 明寫的和預設的都算
-        if nozoom:
-            warnings.append(f'{where}：{"、".join(nozoom)} 會用到放大縮小，但素材 {m} 沒有特效框 fx.zoom，這種展示方式不會出（請老大在編輯頁拉框）')
     for pp in el.get('people', []):
         if not isinstance(pp, dict) or not str(pp.get('name', '')).strip():
             errors.append(f'{where}：people 每個人物都要有 name'); continue

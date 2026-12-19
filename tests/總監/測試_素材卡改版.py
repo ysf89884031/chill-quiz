@@ -6,10 +6,10 @@ JPG = sorted(glob.glob(os.path.join(ROOT, 'assets', '**', '*.jpg'), recursive=Tr
 
 MAT = [
     {"mid": "M-0001", "image": "assets/img/素材/M-0001.jpg", "domain": "影視動漫", "imgType": "動畫", "kind": "人物", "subject": "五條悟",
-     "fx": {"zoom": [10, 10, 20, 20]}, "solo": True, "illus": True, "state": "已核准", "date": "2026-12-18"},
+     "effect": "放大縮小", "zoom": [10, 10, 20, 20], "solo": True, "illus": True, "state": "已核准", "date": "2026-12-18"},
     {"mid": "M-0002", "image": "assets/img/素材/M-0002-1.jpg", "image2": "assets/img/素材/M-0002-2.jpg", "imgType": "logo", "kind": "商標",
-     "subject": "某品牌", "solo": True, "illus": False, "state": "已核准", "date": "2026-12-18"},
-    {"mid": "M-0003", "image": "assets/img/素材/M-0003.jpg", "subject": "魯夫", "solo": False, "illus": False, "state": "未審查"},
+     "subject": "某品牌", "effect": "馬賽克", "solo": True, "illus": False, "state": "已核准", "date": "2026-12-18"},
+    {"mid": "M-0003", "image": "assets/img/素材/M-0003.jpg", "subject": "魯夫", "effect": "無特效", "solo": False, "illus": False, "state": "未審查"},
 ]
 CARD = {"id": "pic-001", "mid": "M-0001", "domain": "影視動漫", "tags": [], "work": "咒術迴戰", "people": [{"name": "五條悟"}],
         "shows": {"猜人物": ["放大縮小", "馬賽克"], "猜作品": ["全圖"]}}
@@ -52,6 +52,35 @@ def run(mat=MAT, cards=(CARD, CARD2), qs=QS, review=None, rounds=None, strict=Fa
         shutil.rmtree(d, ignore_errors=True)
 
 
+EXPAND = r'''
+import sys, json
+sys.path.insert(0, 'tools')
+import build
+build.load_materials()
+out = {}
+for e in json.loads(open('cards.json', encoding='utf-8').read()):
+    for q in build.expand_element(e):
+        out[q['id']] = {'effects': q.get('effects'), 'focus': q.get('focusBox')}
+print(json.dumps(out, ensure_ascii=False))
+'''
+
+
+def expand(mat, cards):
+    """在暫存資料夾直接呼叫 build.expand_element，回傳 {題號: {effects, focus}}"""
+    d = tempfile.mkdtemp(prefix='素材卡展開_')
+    try:
+        os.makedirs(f'{d}/tools'); os.makedirs(f'{d}/bank'); os.makedirs(f'{d}/assets/img/素材')
+        shutil.copy(f'{ROOT}/tools/build.py', f'{d}/tools/')
+        for n in ('M-0001', 'M-0002-1', 'M-0002-2', 'M-0003'):
+            shutil.copy(JPG, f'{d}/assets/img/素材/{n}.jpg')
+        open(f'{d}/bank/materials.json', 'w', encoding='utf-8').write(json.dumps(mat, ensure_ascii=False))
+        open(f'{d}/cards.json', 'w', encoding='utf-8').write(json.dumps(cards, ensure_ascii=False))
+        r = subprocess.run([sys.executable, '-I', '-c', EXPAND], cwd=d, capture_output=True, text=True)
+        return json.loads(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else {'錯誤': r.stderr[-500:]}
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 def m(i, **kw):
     x = copy.deepcopy(MAT); x[i].update(kw); [x[i].pop(k) for k, v in kw.items() if v is None]; return x
 
@@ -83,14 +112,22 @@ cases = [
     ('有 work（作品）可以', dict(mat=m(0, work='咒術迴戰')), True, None),
     ('work 不是文字', dict(mat=m(0, work=['咒術迴戰'])), False, 'work（作品）要是文字'),
     ('沒有 subject', dict(mat=m(0, subject=None)), False, 'subject'),
-    ('fx 有舊的 pan', dict(mat=m(0, fx={'pan': [1, 1, 5, 5]})), False, 'fx 要是'),
-    ('fx 框超出畫面', dict(mat=m(0, fx={'zoom': [90, 10, 20, 20]})), False, 'fx.zoom'),
+    ('還有舊的 fx 要擋', dict(mat=m(0, fx={'zoom': [1, 1, 5, 5]})), False, 'fx 已在 2026-12-19 拿掉'),
+    ('沒有 effect', dict(mat=m(0, effect=None, zoom=None)), False, 'effect（特效）要寫'),
+    ('effect 寫舊名稱 遮罩', dict(mat=m(1, effect='遮罩')), False, 'effect（特效）要寫'),
+    ('放大縮小沒有 zoom', dict(mat=m(0, zoom=None)), False, '要有 zoom'),
+    ('zoom 框超出畫面', dict(mat=m(0, zoom=[90, 10, 20, 20])), False, '要有 zoom'),
+    ('馬賽克卻有 zoom', dict(mat=m(1, zoom=[1, 1, 5, 5])), False, '只有 effect 是放大縮小時才寫 zoom'),
+    ('sent true 可以', dict(mat=m(0, sent=True)), True, None),
+    ('sent false 要擋', dict(mat=m(0, sent=False)), False, 'sent（已送審查）只能寫 true'),
+    ('音樂 sent true 可以', dict(music=[dict(SONG, sent=True)]), True, None),
+    ('音樂 sent 寫文字要擋', dict(music=[dict(SONG, sent='yes')]), False, 'sent（已送審查）只能寫 true'),
     ('solo 不是布林', dict(mat=m(0, solo='yes')), False, 'solo 要是 true 或 false'),
     ('state 錯', dict(mat=m(0, state='待審')), False, 'state 只能是'),
     ('已核准沒有 date', dict(mat=m(0, date=None)), False, '要有 date'),
     ('不採用 date 格式錯', dict(mat=m(2, state='不採用', date='12/18')), False, '要有 date'),
     ('已核准兩個都 false', dict(mat=m(0, solo=False, illus=False)), False, '至少一個要是 true'),
-    ('新收圖最少欄位可以', dict(mat=MAT[:2] + [{"mid": "M-0003", "image": "assets/img/素材/M-0003.jpg", "subject": "魯夫", "solo": False, "illus": False, "state": "未審查"}]), True, None),
+    ('新收圖最少欄位可以', dict(mat=MAT[:2] + [{"mid": "M-0003", "image": "assets/img/素材/M-0003.jpg", "subject": "魯夫", "effect": "無特效", "solo": False, "illus": False, "state": "未審查"}]), True, None),
     # 出題卡
     ('出題卡沒有 mid', dict(cards=c(mid=None)), False, '出題卡要有 mid'),
     ('出題卡 mid 不存在', dict(cards=c(mid='M-0099')), False, '不在 bank/materials.json'),
@@ -102,7 +139,6 @@ cases = [
     ('shows 舊展示方式 放大拉遠', dict(cards=c(shows={"猜人物": ["放大拉遠"]})), False, '只能是 全圖、馬賽克、放大縮小'),
     ('shows 舊展示方式 遮罩', dict(cards=c(shows={"猜人物": ["遮罩"]})), False, '只能是 全圖、馬賽克、放大縮小'),
     ('shows 提問方式錯', dict(cards=c(shows={"猜老師": ["全圖"]})), False, 'shows 的提問方式只能是'),
-    ('沒有 fx.zoom 的素材用放大縮小只警告', dict(cards=(dict(CARD, mid='M-0003'), CARD2)), True, '沒有特效框 fx.zoom'),
     ('素材未審查，出題卡只警告', dict(cards=(dict(CARD, mid='M-0003'), CARD2)), True, '還不能允許單獨出題'),
     ('只允許插圖的素材，出題卡只警告', dict(mat=m(0, solo=False)), True, '還不能允許單獨出題'),
     # 一般題目
@@ -121,9 +157,7 @@ cases = [
     ('review.json locked 素材未審查要退回', dict(cards=(dict(CARD, mid='M-0003'), CARD2), review={'locked': {'r1': {'ids': ['pic-001-person1']}}},
                                           rounds={'rounds': [{'key': 'r1', 'name': 'r1', 'mode': '搶答', 'ids': ['pic-001-person1']}]}), False, '還沒確認'),
     ('關卡引用未審查素材，重審期間只警告', dict(cards=(dict(CARD, mid='M-0003'), CARD2), rounds={'rounds': [{'key': 'r1', 'name': 'r1', 'mode': '搶答', 'ids': ['pic-001-person1']}]}), True, '素材重審期間先不擋'),
-    ('沒寫 shows、預設含放大縮小但素材沒有 fx.zoom 要警告', dict(mat=m(0, fx=None), cards=(dict(CARD, shows=None), CARD2)), True, '猜人物 會用到放大縮小'),
-    ('只有猜物品、預設含放大縮小但沒有 fx.zoom 要警告', dict(mat=m(0, fx=None), cards=({"id": "pic-001", "mid": "M-0001", "domain": "生活", "tags": [], "item": "杯子"}, CARD2)), True, '猜物品 會用到放大縮小'),
-    ('有 fx.zoom 就不警告放大縮小', dict(), True, None),
+    ('出題卡 shows 空清單＝提問關閉、全關會提醒', dict(cards=(dict(CARD, shows={"猜人物": [], "猜作品": []}), CARD2)), True, '所有組合都關閉了'),
     # STRICT_ROUNDS 打開後（老大說素材確定後）
     ('開關打開：排進關卡的出題卡素材未審查要擋', dict(strict=True, cards=(dict(CARD, mid='M-0003'), CARD2), rounds={'rounds': [{'key': 'r1', 'name': 'r1', 'mode': '搶答', 'ids': ['pic-001-person1']}]}), False, '排進關卡的有 pic-001-person1'),
     ('開關打開：沒排進關卡的只警告', dict(strict=True, cards=(dict(CARD, mid='M-0003'), CARD2)), True, '還不能允許單獨出題'),
@@ -165,11 +199,29 @@ cases = [
     ('片段 pause 超出', dict(music=[dict(SONG, segments=[dict(SEG, pause=99)])]), False, 'pause'),
     ('片段多餘欄位 level', dict(music=[dict(SONG, segments=[dict(SEG, level=2)])]), False, '不認得的欄位 level'),
 ]
+QUOTE = {"id": "pic-001", "mid": "M-0001", "domain": "影視動漫", "tags": [], "work": "咒術迴戰", "people": [{"name": "五條悟"}],
+         "quote": {"text": "沒問題", "before": "前", "after": "後"}}
+exp_cases = [
+    ('放大縮小素材：效果 zoom、起點是素材卡 zoom', MAT, [CARD], lambda r: r['pic-001-person1'] == {'effects': ['zoom'], 'focus': [10, 10, 20, 20]}),
+    ('馬賽克素材不產生 zoom', m(0, effect='馬賽克', zoom=None), [CARD], lambda r: r['pic-001-person1']['effects'] == ['mosaic'] and r['pic-001-person1']['focus'] is None),
+    ('無特效素材產生 swap', m(0, effect='無特效', zoom=None), [CARD], lambda r: r['pic-001-person1']['effects'] == ['swap']),
+    ('shows 只關猜作品，猜人物照出', MAT, [dict(CARD, shows={"猜作品": []})], lambda r: 'pic-001-work' not in r and 'pic-001-person1' in r),
+    ('猜台詞遇到放大縮小素材改用全圖', MAT, [QUOTE], lambda r: r['pic-001-quote']['effects'] == ['swap'] and r['pic-001-person1']['effects'] == ['zoom']),
+    ('猜台詞遇到馬賽克素材用馬賽克', m(0, effect='馬賽克', zoom=None), [QUOTE], lambda r: r['pic-001-quote']['effects'] == ['mosaic']),
+]
 bad = 0
+for name, mat, cards, chk in exp_cases:
+    r = expand(mat, cards)
+    try:
+        good = chk(r)
+    except Exception:
+        good = False
+    bad += not good
+    print(('通過 ' if good else '失敗 ') + name, '' if good else r)
 for name, kw, ok, text in cases:
     good_rc, out = run(**kw)
     good = good_rc == ok and (text is None or text in out)
     bad += not good
     print(('通過 ' if good else '失敗 ') + name, '' if good else '\n' + out[-800:])
-print(f'\n共 {len(cases)} 項，失敗 {bad} 項')
+print(f'\n共 {len(cases) + len(exp_cases)} 項，失敗 {bad} 項')
 sys.exit(1 if bad else 0)
