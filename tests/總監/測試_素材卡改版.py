@@ -141,6 +141,14 @@ cases = [
     ('shows 提問方式錯', dict(cards=c(shows={"猜老師": ["全圖"]})), False, 'shows 的提問方式只能是'),
     ('素材未審查，出題卡只警告', dict(cards=(dict(CARD, mid='M-0003'), CARD2)), True, '還不能允許單獨出題'),
     ('只允許插圖的素材，出題卡只警告', dict(mat=m(0, solo=False)), True, '還不能允許單獨出題'),
+    # 出題卡 asks（2026-12-19 方案第八節）
+    ('asks 正常', dict(cards=c(shows=None, asks=['猜人物', '猜作品'])), True, None),
+    ('asks 和 shows 同時寫', dict(cards=c(asks=['猜人物'])), False, 'asks 和 shows 不能同時寫'),
+    ('asks 不是清單', dict(cards=c(shows=None, asks='猜人物')), False, 'asks 要是提問清單'),
+    ('asks 提問沒有資料', dict(cards=c(shows=None, asks=['猜招式'])), False, '沒有對應的資料欄位'),
+    ('asks 提問名稱錯', dict(cards=c(shows=None, asks=['猜老師'])), False, '也不是 asksCustom 的 name'),
+    ('asks 重複', dict(cards=c(shows=None, asks=['猜人物', '猜人物'])), False, 'asks 有重複的提問'),
+    ('asks 空清單只提醒不出題', dict(cards=c(shows=None, asks=[])), True, '所有組合都關閉了'),
     # 一般題目
     ('一般題目 mid 不存在', dict(qs=q(mid='M-0099', text='x')), False, 'mid M-0099 不在'),
     ('一般題目 mid 格式錯', dict(qs=q(mid='0001', text='x')), False, 'mid 格式要是'),
@@ -207,6 +215,10 @@ exp_cases = [
     ('無特效素材產生 swap', m(0, effect='無特效', zoom=None), [CARD], lambda r: r['pic-001-person1']['effects'] == ['swap']),
     ('shows 只關猜作品，猜人物照出', MAT, [dict(CARD, shows={"猜作品": []})], lambda r: 'pic-001-work' not in r and 'pic-001-person1' in r),
     ('猜台詞遇到放大縮小素材改用全圖', MAT, [QUOTE], lambda r: r['pic-001-quote']['effects'] == ['swap'] and r['pic-001-person1']['effects'] == ['zoom']),
+    ('asks 只列猜人物，猜作品不出', MAT, [dict({k: v for k, v in CARD.items() if k != 'shows'}, asks=['猜人物'])], lambda r: list(r) == ['pic-001-person1']),
+    ('asks 空清單不出題', MAT, [dict({k: v for k, v in CARD.items() if k != 'shows'}, asks=[])], lambda r: r == {}),
+    ('asks 自訂提問要列才出', MAT, [dict({k: v for k, v in CARD.items() if k != 'shows'}, asks=['猜武器'], asksCustom=[{'name': '猜武器', 'ask': '這是？', 'answer': '刀'}])], lambda r: list(r) == ['pic-001-c1']),
+    ('asks 沒列自訂提問就不出', MAT, [dict({k: v for k, v in CARD.items() if k != 'shows'}, asks=['猜人物'], asksCustom=[{'name': '猜武器', 'ask': '這是？', 'answer': '刀'}])], lambda r: list(r) == ['pic-001-person1']),
     ('猜台詞遇到馬賽克素材用馬賽克', m(0, effect='馬賽克', zoom=None), [QUOTE], lambda r: r['pic-001-quote']['effects'] == ['mosaic']),
 ]
 bad = 0
