@@ -74,16 +74,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // 左欄沒有舊格式題
   const leftIds = await p.evaluate(() => [...document.querySelectorAll('#list [data-uid]')].map((e) => e.dataset.uid));
   ok('左欄沒有 anime-059、anime-309', !leftIds.includes('anime-059') && !leftIds.includes('anime-309'), leftIds.length);
-  const cnt = await p.evaluate(() => { const b = document.querySelector('#i2f [data-i2f="all"] small'); return b ? +b.textContent : null; });
+  const cnt = await p.evaluate(() => +((document.querySelector('#list .lsum') || {}).textContent || '').match(/^(\d+) 張/)[1]);
   const nEl = await p.evaluate(() => ED.items.filter((x) => x.tab === 'image' && x.src !== 'inbox' && x.element).length);
-  ok('篩選「全部」數字不含舊題', cnt === nEl, [cnt, nEl]);
+  ok('左欄上方沒有分類標籤（12-19 移除）', !(await p.$('#i2f')) && !(await p.$('#i2fa')) && !(await p.$('#i2fu')));
+  ok('左欄摘要張數不含舊題', cnt === nEl, [cnt, nEl]);
   await shot('04_左欄');
   const tabN = await p.evaluate(() => { const m = (document.querySelector('#tabs [data-tab="image"] em') || {}).textContent || ''; return +(m.match(/^\d+/) || [NaN])[0]; });
   ok('分頁標籤圖片數＝左欄全部數', tabN === cnt, [tabN, cnt]);
   const tabTxt = await p.evaluate(() => (document.querySelector('#tabs [data-tab="image"] em') || {}).textContent || '');
   const tabCf = +((tabTxt.match(/待確認 (\d+)/) || [])[1] || 0);
-  const leftCf = await p.evaluate(() => { const b = document.querySelector('#i2f [data-i2f="pend"] small'); return b ? +b.textContent : null; });
-  ok('分頁標籤待確認數＝左欄待確認篩選數', tabCf === leftCf && leftCf > 0, [tabCf, leftCf, tabTxt]);
+  const leftCf = await p.evaluate(() => ED.imgPendCount());
+  ok('分頁標籤待確認數＝左欄待確認卡數', tabCf === leftCf && leftCf > 0, [tabCf, leftCf, tabTxt]);
   ok('分頁標籤沒有「待審」字樣', !/待審/.test(tabTxt), tabTxt);
 
   // 其他分頁（文字）仍有按鈕

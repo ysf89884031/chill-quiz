@@ -37,10 +37,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // 圖片：全部標記
   await tab('image');
-  const nImg = await p.evaluate(() => +document.querySelector('#i2f [data-i2f="all"] small').textContent);
+  const nImg = await p.evaluate(() => +((document.querySelector('#list .lsum') || {}).textContent || '').match(/^(\d+) 張/)[1]);
   await p.click('#lbar [data-rcall="image"]'); await sleep(900);
   ok('圖片：沒按過不跳詢問', dialogs.length === 0);
-  const imgPend = await p.evaluate(() => +document.querySelector('#i2f [data-i2f="pend"] small').textContent);
+  const imgPend = await p.evaluate(() => ED.imgPendCount());
   ok('圖片：左欄待確認數＝全部數', imgPend === nImg && nImg >= 80, [imgPend, nImg]);
   ok('圖片：分頁標籤待確認數＝全部數', (await tabCf('image')) === nImg, await tabCf('image'));
   ok('圖片：localStorage 有清單', await p.evaluate(() => (JSON.parse(localStorage.getItem('chill-editor-recheck') || '{}').ids || []).length) === nImg);
@@ -58,7 +58,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await p.evaluate((u) => ED.open(u), uids[3]); await sleep(500);
   await p.click('#side [data-rcoff]'); await sleep(700);
   ok('取消後右欄橫幅消失', !(await p.$('#side .pdrc')));
-  const imgPend2 = await p.evaluate(() => +document.querySelector('#i2f [data-i2f="pend"] small').textContent);
+  const imgPend2 = await p.evaluate(() => ED.imgPendCount());
   ok('取消後左欄待確認數減 1', imgPend2 === nImg - 1, imgPend2);
   ok('取消後分頁標籤待確認數減 1', (await tabCf('image')) === nImg - 1);
   await shot('02_圖片_取消一項後');

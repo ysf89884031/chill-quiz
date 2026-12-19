@@ -44,9 +44,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await shot('02_圖片分頁_左欄摺疊');
   await expandAll(); await sleep(400);
   await shot('03_圖片分頁_左欄全展開');
-  await open(); await p.click('#i2f button[data-i2f="pend"]'); await sleep(700); await shot('04_圖片分頁_待確認篩選');
-  await open(); await p.click('#i2fu button[data-i2u="multi"]'); await sleep(700); await expandAll(); await sleep(300);
-  await shot('05_圖片分頁_多處使用篩選');
+  // 左欄上方分類標籤與篩選列已移除（2026-12-19），原 04、05（篩選截圖）不再產生
   await open(); await expandAll(); await sleep(300);
   // 06：點多處使用的素材卡，直到右欄真的出現 .i2warn「多處使用」警告框才截圖
   const multiN = (await p.$$('#list .item:has(em.i2t.multi)')).length;
@@ -63,7 +61,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await shot('08_圖片分頁_核准後');
   await open(); await expandAll(); await sleep(300);
   await pickItem('#list .item.i2row.paused'); await shot('09_圖片分頁_待確認與核准');
-  await open('?img=1'); await tab('image'); await p.click('#i2f button[data-i2f="all"]').catch(() => {}); await sleep(500); await expandAll(); await sleep(300);
+  await open('?img=1'); await tab('image'); await sleep(500); await expandAll(); await sleep(300);
   // 逐題點選，直到中央圖上的範圍框有 2 種以上顏色（或試完全部）
   const uids10 = await p.evaluate(() => [...document.querySelectorAll('#list .item[data-uid]')].map((e) => e.dataset.uid));
   for (const uid of uids10) {
@@ -87,7 +85,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await shot(`16${String.fromCharCode(96 + nShot)}_圖片分頁_範圍框六色_${(fresh[0].label || '框').replace(/[\\/:*?"<>|\s]/g, '')}`);
   };
   const sweep = async (qs) => {
-    await open(qs); await tab('image'); await p.click('#i2f button[data-i2f="all"]').catch(() => {}); await sleep(500); // 先清掉前面的待確認／多處使用篩選
+    await open(qs); await tab('image'); await sleep(500);
     await expandAll(); await sleep(300);
     const uids = await p.evaluate(() => [...document.querySelectorAll('#list .item[data-uid]')].map((e) => e.dataset.uid));
     for (const uid of uids) {
@@ -117,7 +115,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await tab('audio'); await expandAll(); await pickTab('audio'); await shot('11_聲音分頁');
   await tab('video'); await expandAll(); await pickTab('video'); await sleep(1500);
   await p.evaluate(() => { const t = document.getElementById('tl'); if (t) t.scrollIntoView({ block: 'center' }); }); await sleep(800); await shot('12_影片分頁');
-  await tab('series'); await expandAll(); await pickItem('#list .item'); await shot('13_系列關卡分頁');
+  if (await p.$('#tabs [data-tab=series]')) { await tab('series'); await expandAll(); await pickItem('#list .item'); await shot('13_系列關卡分頁'); } // 系列關卡分頁入口已移到整關試播，沒有就略過
   /* 整關試播＋意見框 */
   await p.click('#mtabs [data-view=live]'); await sleep(800);
   await p.click('#lv-mode [data-lmode=group]').catch(() => {}); await sleep(900);

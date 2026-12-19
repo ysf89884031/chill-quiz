@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const BASE = 'http://localhost:8765/';
+const BASE = process.env.BASE || `http://localhost:${process.env.PORT || 8765}/`;
 const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', process.env.OUT_DIR || '2026-12-15_編輯頁狂人_舊畫面移除');
 fs.mkdirSync(OUT, { recursive: true });
 let fails = 0;
@@ -83,14 +83,12 @@ async function run(browser, qs, tag) {
   await p.click('#add'); await sleep(200);
   s = await panel();
   ok(`${tag}：新增後有一個放大起點、按鈕隱藏`, s.boxes.length === 1 && s.add === '');
-  // 需要修圖篩選
+  // 左欄「需要修圖」篩選已移除（2026-12-19）：只檢查舊格式題不列在左欄
   if (!qs) {
-    await p.click('[data-i2f="fix"]'); await sleep(400);
     const lst = await p.evaluate(() => document.querySelector('#list').innerText);
-    ok(`${tag}：舊格式題不列在左欄，「需要修圖」篩選也沒有 anime-059`, await p.evaluate(() => !document.querySelector('#list [data-uid="anime-059"]')), lst.slice(0, 160));
-    await p.screenshot({ path: path.join(OUT, `舊畫面_${tag}_需要修圖.png`) });
+    ok(`${tag}：舊格式題不列在左欄（沒有 anime-059）`, await p.evaluate(() => !document.querySelector('#list [data-uid="anime-059"]')), lst.slice(0, 160));
+    await p.screenshot({ path: path.join(OUT, `舊畫面_${tag}_左欄.png`) });
   }
-  if (!qs) await p.click('[data-i2f="all"]');
   // 名稱清空 → 回到沒名稱（原本沒有 name 欄，不該留下）
   await p.evaluate((u) => ED.open(u), bank059.uid); await sleep(500);
   const ins2 = await p.$$('#side [data-nm]');

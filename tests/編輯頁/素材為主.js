@@ -40,41 +40,33 @@ async function shot2(pg, n) { await sleep(500); await pg.screenshot({ path: path
   await shot('02_勾單獨出題');
   await p.click('[data-mat=illus]'); await sleep(400); s = await side();
   ok('再勾插圖：兩個標籤、匯出 solo+illus', /✔出題/.test(s.row) && /✔插圖/.test(s.row) && (await lines())[0] === JSON.stringify({ approveMat: { mid: pick.mid, solo: true, illus: true } }), [s, await lines()]);
-  const cnt = () => p.evaluate(() => [...document.querySelectorAll('#i2fa button')].map((x) => x.textContent));
-  const c1 = await cnt();
+  const apN = () => p.evaluate(() => { const m = /(\d+) 張已核准/.exec((document.querySelector('#list .lsum') || {}).textContent || ''); return m ? +m[1] : -1; }); // 左欄摘要行的「N 張已核准」
+  const c1 = await apN();
   await p.click('[data-mat=solo]'); await sleep(400);
   ok('取消單獨出題只剩插圖', (await lines())[0] === JSON.stringify({ approveMat: { mid: pick.mid, solo: false, illus: true } }) && /✔插圖/.test((await side()).row), await lines());
   await p.click('[data-mat=illus]'); await sleep(400); s = await side();
   const drf = await p.evaluate((u) => ({ orig: ED.items.find((x) => x.uid === u).orig.status, draft: (ED.draft[u] || {}).status }), pick.uid);
   ok('兩個都取消：顯示已停用、核准行消失、status off 依原 status 決定（原本使用中才輸出）', /已停用/.test(s.t) && (await lines()).length === 0 && (drf.orig === "off" ? drf.draft === undefined : drf.draft === "off"), [s, await lines(), drf]);
-  const c0 = await cnt();
-  ok('篩選數字：核准後已核准+1、待審-1', c1[1] !== c0[1] && c1[0] !== c0[0], [c0, c1]);
-  // 篩選：已核准／待審
-  await p.evaluate(() => document.querySelector('#i2fa [data-i2a=ok]').click()); await sleep(500);
-  ok('已核准篩選只列已核准卡', await p.evaluate(() => [...document.querySelectorAll('#list .i2row')].every((r) => /✔/.test(r.textContent))));
-  await p.evaluate(() => document.querySelector('#i2f [data-i2f=all]').click()); await sleep(400);
+  const c0 = await apN();
+  ok('摘要行「N 張已核准」：核准後比取消後多 1', c1 >= 1 && c1 === c0 + 1, [c0, c1]);
+  ok('左欄上方沒有分類標籤（12-19 移除）', !(await p.$('#i2f')) && !(await p.$('#i2fa')) && !(await p.$('#i2fu')));
   // 左欄沒有 inbox 圖
   const inb = await p.evaluate(() => ({ items: ED.items.filter((x) => x.tab === 'image' && x.src === 'inbox').length, rows: [...document.querySelectorAll('#list [data-uid]')].filter((r) => /^inbox:/.test(r.dataset.uid)).length }));
   ok('左欄沒有 inbox 圖片檔', inb.rows === 0, inb);
-  // 新上傳篩選：素材卡中「還沒核准且提問全關」
-  const newCnt = () => p.evaluate(() => +document.querySelector('#i2f [data-i2f=new] small').textContent);
-  const nw0 = await newCnt();
+  // 新上傳小標：素材卡「還沒核准且提問全關」，左欄該卡列有「新」（.i2t.new）；先展開所在分區（開著的卡所在分區會自動展開，其餘逐層點開）
+  const hasNew = async (uid) => { for (let k = 0; k < 4; k++) { await p.evaluate(() => document.querySelectorAll('#list .sec-h').forEach((h) => { if (/▸/.test(h.textContent)) h.click(); })); await sleep(250); }
+    return p.evaluate((u) => { const r = document.querySelector(`#list [data-uid="${u}"]`); return r ? !!r.querySelector('.i2t.new') : null; }, uid); };
   await p.evaluate((u) => { ED.open(u); }, pick.uid); await sleep(500);
   const hasAsk = await p.evaluate(() => { const had = !!document.querySelector('#i2-asks button.on'); const sh = {}; ['猜人物', '猜作品', '猜台詞', '猜招式', '猜品牌', '猜物品', '猜地點'].forEach((k) => { sh[k] = []; }); ED.state.shows = sh; document.dispatchEvent(new Event('mr-change')); return had; });
   await sleep(600);
-  const nw1 = await newCnt();
-  ok('提問全關且未核准 → 新上傳 +1', nw1 === nw0 + (hasAsk ? 1 : 0), [nw0, nw1, hasAsk]);
+  ok('提問全關且未核准 → 該卡列出現「新」小標', (await hasNew(pick.uid)) === true, hasAsk);
+  await shot('03_新上傳小標');
   await p.click('[data-mat=solo]'); await sleep(500);
-  ok('核准後又離開新上傳', (await newCnt()) === nw0, [await newCnt(), nw0]);
+  ok('核准後又離開新上傳（「新」小標消失）', (await hasNew(pick.uid)) === false);
   await p.click('[data-mat=solo]'); await sleep(500);
-  await p.evaluate(() => document.querySelector('#i2f [data-i2f=new]').click()); await sleep(500);
-  const nl = await p.evaluate(() => [...document.querySelectorAll('#list .i2row:not(.i2prod)')].map((r) => r.dataset.uid));
-  ok('新上傳篩選列數＝數字、含這張卡', nl.length === (await newCnt()) && nl.includes(pick.uid), [nl.length, await newCnt()]);
-  await shot('03_新上傳篩選');
   // 舊格式題仍可開
   const old = await p.evaluate(() => { const o = ED.items.find((x) => x.tab === 'image' && x.src === 'bank' && !x.element); if (!o) return null; ED.open(o.uid); return { uid: o.uid, cur: ED.cur === o }; });
   console.log('舊格式題', old);
-  await p.evaluate(() => document.querySelector('#i2f [data-i2f=all]').click()); await sleep(400);
   await shot('04_全部');
   // 插圖使用處：在記憶體替 anime-309 加 question.imageMid，該素材使用狀態多一處「（插圖）」
   const ill = await p.evaluate(() => { const mid = ((ED.items.find((x) => x.id === 'anime-309') || {}).raw || {}).question && ED.items.find((x) => x.id === 'anime-309').raw.question.imageMid || 'M-0088'; return mid; }).then((mid) => p.evaluate((mid) => { const q = ED.items.find((x) => x.id === 'anime-309'); if (!q) return null; const inRound = ED.rounds.concat(ED.freeRounds).some((r) => r.ids.includes('anime-309'));

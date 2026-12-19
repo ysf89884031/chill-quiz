@@ -108,19 +108,18 @@ function expectedUsage(cards, ill) {
     ok('logo1 的卡：題組 2～5 各算 1 處（4 處）', lc.length > 0 && lc.every((c) => exp[c.id].filter((x) => /題組/.test(x) && /猜 LOGO 1/.test(x)).length === gOf('logo1').length && dom[c.id].places.filter((x) => /題組/.test(x) && /猜 LOGO 1/.test(x)).length === gOf('logo1').length), `logo1 的卡 ${lc.length} 張；關聯題組數 ${gOf('logo1').length}`);
     if (lcStand.length) { const c = lcStand[0]; ok(`logo1 且在獨立關卡的卡 ${c.id}：題組處 ${gOf('logo1').length} ＋ 獨立關卡 1 = ${gOf('logo1').length + 1} 處`, dom[c.id].head === `已使用：${gOf('logo1').length + 1} 處` && dom[c.id].places.some((x) => /^獨立關卡・/.test(x)), dom[c.id].head); }
     else say('（沒有同時在 logo1 與獨立關卡的卡）');
-    // 左欄標籤：用「待審」篩選讓全部展開，逐列讀
-    await A.p.evaluate(() => document.querySelector('[data-i2a="wait"]').click()); await sleep(300);
+    // 左欄標籤：左欄上方篩選列已移除（12-19），改成逐層點開所有摺疊分區再逐列讀
+    for (let k = 0; k < 4; k++) { await A.p.evaluate(() => document.querySelectorAll('#list .sec-h').forEach((h) => { if (/▸/.test(h.textContent)) h.click(); })); await sleep(250); }
     const left = await A.p.evaluate(() => { const o = {}; document.querySelectorAll('#list [data-uid]').forEach((b) => { if (!b.querySelector('.i2tgs')) return; const t = [...b.querySelectorAll('.i2tgs em')].map((e) => e.textContent); o[b.dataset.uid] = t; }); return { o, n: document.querySelectorAll('#list [data-uid]').length }; });
     let badL = 0;
     cards.forEach((c) => {
       const n = exp[c.id].length, t = (left.o[c.uid] || []).join('|');
       const want = n === 0 ? '未使用' : n >= 2 ? `多處使用 ${n}` : '已使用 1';
-      if (!t.includes(want) || !t.includes('待審')) { badL++; say(`  FAIL 左欄 ${c.id}: ${t} 要有 ${want}`); }
+      if (!t.includes(want) || !(t.includes('待審') || /✔/.test(t))) { badL++; say(`  FAIL 左欄 ${c.id}: ${t} 要有 ${want}`); }
     });
-    ok('左欄 88 列：待審標記＋未使用／已使用 N／多處使用 N 與資料一致', badL === 0 && left.n === 90, `列數（含 4 張沒有 mid 的舊格式卡與待轉素材卡） ${left.n}、不一致 ${badL}`);
+    ok('左欄每張素材卡一列：核准（待審或✔）標記＋未使用／已使用 N／多處使用 N 與資料一致', badL === 0 && cards.every((c) => left.o[c.uid]), `列數 ${left.n}、不一致 ${badL}`);
     ok('console 沒有錯誤（使用處檢查）', A.errs.length === 0, A.errs.slice(0, 3));
     allErrs.push(...A.errs);
-    await A.p.evaluate(() => document.querySelector('[data-i2f="all"]').click()); await sleep(200);
 
     // ================= 2. 全卡掃描：核准兩個勾選框 =================
     const scan = await A.p.evaluate(() => {
@@ -300,33 +299,19 @@ function expectedUsage(cards, ill) {
     const memAfter = await S.p.evaluate(() => [...document.querySelectorAll('#list .sec-h')].map((h) => h.textContent).join('|') + JSON.stringify(ED.store.get('chill-editor-sections', {})));
     ok('摺疊記憶（沿用 chill-editor-sections）：重整後展開狀態相同', norm(memBefore) === norm(memAfter) && memAfter.length > 0, [memBefore, memAfter]);
     const _x = 0;
-    // 篩選
-    const baseUids = await listUids();
-    await click('[data-i2u="multi"]');
-    const multiWarn = uidsOf((c) => exp[c.id].length >= 2);
-    let got = await listUids();
-    ok(`篩選「多處使用」＝使用處≥2 且（現況全部 ${multiWarn.length} 張）`, same(got, multiWarn), [got.length, multiWarn.length]);
-    const btnTxt = await S.p.evaluate(() => document.querySelector('[data-i2u="multi"]').textContent);
-    ok('「多處使用」按鈕帶張數並有橘色醒目樣式', btnTxt === `多處使用${multiWarn.length}` && (await S.p.evaluate(() => getComputedStyle(document.querySelector('[data-i2u="multi"]')).borderColor)) !== '', btnTxt);
-    await S.p.screenshot({ path: path.join(OUT, '4_篩選多處使用.png') });
-    await click('[data-i2u="multi"]'); got = await listUids(); ok('再點一次取消篩選（清單回到篩選前、不再是篩選結果）', same(got, baseUids) && !same(got, multiWarn), [got.length, baseUids.length, multiWarn.length]);
-    await click('[data-i2u="none"]'); got = await listUids(); ok('篩選「未使用」', same(got, uidsOf((c) => exp[c.id].length === 0)), [got.length, cnt.none]);
-    await click('[data-i2u="used"]'); got = await listUids(); ok('篩選「已使用」（切換使用篩選，不疊加）', same(got, uidsOf((c) => exp[c.id].length >= 1)), [got.length, cnt.one + cnt.multi]);
-    await click('[data-i2a="ok"]'); got = await listUids(); ok('組合：已使用 ＋ 已核准', same(got, uidsOf((c) => exp[c.id].length >= 1 && apd.has(c.uid))), got.length);
-    await click('[data-i2u="used"]'); got = await listUids(); ok('組合：只剩「已核准」', same(got, [...apd]) && got.length === 30, got.length);
-    await click('[data-i2a="ok"]'); await click('[data-i2a="wait"]'); got = await listUids(); const cu = new Set(cards.map((c) => c.uid)); ok('核准篩選「待審」（另有 4 張沒 mid 的卡也算待審）', same(got.filter((u) => cu.has(u)), uidsOf((c) => !apd.has(c.uid))) && got.length === 60, got.length);
-    await click('[data-i2u="multi"]'); got = await listUids(); ok('組合：待審 ＋ 多處使用', same(got, uidsOf((c) => !apd.has(c.uid) && exp[c.id].length >= 2)), got.length);
-    await click('[data-i2f="all"]'); got = await S.p.evaluate(() => ({ on: [...document.querySelectorAll('#lbar .on')].map((b) => b.textContent), rows: document.querySelectorAll('#list [data-uid]').length }));
-    ok('按「全部」會清掉核准與使用篩選', got.on.length === 1 && /^全部/.test(got.on[0]), got.on);
-    await click('[data-i2f="all"]');
+    const multiWarn0 = () => uidsOf((c) => exp[c.id].length >= 2).length;
+    // 左欄上方篩選列已移除（12-19）：改檢查摘要行的張數
+    const sumTxt = await S.p.evaluate(() => (document.querySelector('#list .lsum') || {}).textContent || '');
+    ok(`摘要行「${multiWarn0()} 張多處使用」與資料一致`, sumTxt.includes(`${multiWarn0()} 張多處使用`), sumTxt);
+    ok('摘要行「30 張已核准」與預先核准的 30 張一致', sumTxt.includes(`${apd.size} 張已核准`), sumTxt);
+    ok('左欄上方沒有分類標籤與篩選按鈕', await S.p.evaluate(() => !document.querySelector('#i2f, #i2fa, #i2fu, [data-i2f], [data-i2a], [data-i2u]')));
+    await S.p.screenshot({ path: path.join(OUT, '4_摘要行張數.png') });
     const mc = pick.multi;
     ok('沒有「允許用在多題」勾選框（多處使用只警告、不能解除）', await S.p.evaluate((c) => { ED.open(c.uid); return !document.querySelector('[data-multi]') && !!document.querySelector('#i2-usage .i2warn'); }, mc));
     // 2 多處使用警告（左欄標籤＋右欄）
-    await click('[data-i2u="multi"]');
-    await S.p.evaluate((c) => { document.querySelector(`#list [data-uid="${c.uid}"]`).click(); }, mc); await ready(S.p); await sleep(300);
+    await S.p.evaluate((c) => { ED.open(c.uid); }, mc); await ready(S.p); await sleep(300);
     await S.p.screenshot({ path: path.join(OUT, '2_多處使用警告.png') });
     // 3 右欄使用狀態與核准小節（已核准卡、使用中）
-    await click('[data-i2f="all"]');
     const apc = cards.find((c) => apd.has(c.uid) && exp[c.id].length >= 2) || cards[0];
     await S.p.evaluate((c) => { ED.open(c.uid); }, apc); await ready(S.p); await sleep(300);
     await S.p.evaluate(() => { document.querySelector('#side').scrollTop = 0; });

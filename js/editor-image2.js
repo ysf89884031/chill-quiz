@@ -1,7 +1,7 @@
 /* 題庫編輯頁：圖片分頁新版畫面（2026-12-12 老大決定的新設計；已是預設；網址加 ?img=1 可退回舊畫面 js/editor-image.js（非素材卡仍沿用舊畫面））
    只換「畫面層」：左欄清單（單一清單，依名稱分組、種類兩層摺疊）、中欄（只剩放大起點一個框）、右欄（名稱三格、單選提問方式與展示方式…）。
    F-14（2026-12-13）：核准改以素材（mid）為單位；使用狀態（唯讀、由 bank/rounds.json 自動算，不存檔）；多處使用警告與「允許用在多題」。
-   本檔的模組層級狀態只有：filter／fAp／fUse（左欄篩選，畫面狀態）、viewing／prodNext（產品圖檢視）、USE（rounds.json 算出的使用處索引，唯讀快取）、
+   本檔的模組層級狀態只有：viewing／prodNext（產品圖檢視）、USE（rounds.json 算出的使用處索引，唯讀快取）、
    it／st／zb／sel／preview／drag／lastUid／usingOld（中右欄目前這張卡）；都不寫入草稿，不會造成假改動。
    儲存、匯出【編輯結果】、review.json 核准、diff 比對等資料層一律沿用 js/editor.js、js/editor-review.js 的函式。
    最高原則：不可以有假改動。只有老大真的動了某一欄，才寫那一欄；開卡、切卡、點開關再點回來都不會多出改動。
@@ -31,10 +31,7 @@
   const SEL_SHOWS = ['放大拉遠', '馬賽克', '遮罩', '轉向']; // 展示方式按鈕（不再有滑動）
   const SHOW_TIP = { 放大拉遠: '從範圍放大→拉遠', 馬賽克: '格子模糊→清楚', 遮罩: '色塊逐步掀開', 轉向: '顛倒→轉正' };
   const TAG_FIELDS = [['作品', ['作品']], ['人物', ['人物']], ['類型', ['類型', '知識主題', '活動', '品牌', '場景', '招式', '年代', '語言／地區']]];
-  const FILTERS = [['all', '全部'], ['pend', '待確認'], ['fix', '需要修圖'], ['new', '新上傳']];
-  const AP_F = [['wait', '待審'], ['ok', '已核准']]; // 核准篩選（可和使用篩選、上面那排組合）
-  const USE_F = [['none', '未使用'], ['used', '已使用'], ['multi', '多處使用']]; // 使用篩選；多處使用＝使用處 ≥2（只警告、不能解除）
-  const FK = 'chill-editor-img2-filter', SK = 'chill-editor-sections';
+  const SK = 'chill-editor-sections';
 
   /* ---------- 名稱：分組｜種類｜主體 ---------- */
   const short = (w) => String(w || '').replace(/疾風傳$/, ''); // 作品簡稱直接統一
@@ -97,8 +94,6 @@
   const seriesOf = (x) => ED.roundsOf(x).some((h) => h.r.series);
 
   /* ================= 左欄 ================= */
-  let filter = ED.store.get(FK, 'all');
-  if (!FILTERS.some((f) => f[0] === filter)) filter = 'all';
   const infoOf = (x) => {
     const s = x === ED.cur && ED.state ? ED.state : ED.stateOf(x);
     const named = x.element || hasName(s); // 舊格式題、新上傳圖片：老大填過名稱才有分組；沒填維持「（未分組）」與原標題
@@ -108,23 +103,14 @@
       pend: marked(x, s), fix: repairOf(x) || (!x.element && ED.hasCoverRegion(s)), ser: x.src === 'bank' && seriesOf(x), neu: !!x.element && !isApproved(x) && unitIds(x).length === 0, off: s.status === 'off', mid, n, solo: !!ms.solo, illus: !!ms.illus, warn: n >= 2 };
   };
   let curSec = null; // 目前開著的卡上次所在的第二層分區 id
-  let fAp = '', fUse = ''; // 核准、使用篩選（畫面狀態，不存檔）
-  const matchFilter = (r) => (filter === 'all' || (filter === 'pend' && r.pend) || (filter === 'fix' && r.fix) || (filter === 'new' && r.neu))
-    && (!fAp || (fAp === 'wait' ? !r.approved : r.approved))
-    && (!fUse || (!!r.mid && (fUse === 'none' ? r.n === 0 : fUse === 'used' ? r.n >= 1 : r.warn)));
-  // 上方分頁標籤的圖片「待確認」數：和左欄「待確認」篩選同算法（按卡片數）
+  // 上方分頁標籤的圖片「待確認」數：和左欄「待確認」篩選同算法（按卡片數，標記待確認的卡）
   ED.imgPendCount = () => ED.items.filter((x) => x.tab === 'image' && x.src !== 'inbox' && x.element).filter((x) => marked(x, x === ED.cur && ED.state ? ED.state : ED.stateOf(x))).length;
   ED.imgList = () => {
     ED.view = 'edit'; // 新版沒有「提問 × 展示開關表」，不進實際畫面檢視
     const rows = ED.items.filter((x) => x.tab === 'image' && x.src !== 'inbox' && x.element).map(infoOf); // 舊格式題（沒有素材編號）不再列；inbox 新上傳的圖不再列（一進來就是素材卡）；新上傳＝還沒核准、提問方式全關的素材卡
-    const cnt = { all: rows.length, pend: rows.filter((r) => r.pend).length, fix: rows.filter((r) => r.fix).length, new: rows.filter((r) => r.neu).length };
-    const cAp = { wait: rows.filter((r) => !r.approved).length, ok: rows.filter((r) => r.approved).length };
-    const cUse = { none: rows.filter((r) => r.mid && r.n === 0).length, used: rows.filter((r) => r.mid && r.n >= 1).length, multi: rows.filter((r) => r.warn).length };
+    const nAp = rows.filter((r) => r.approved).length, nMulti = rows.filter((r) => r.warn).length;
     const bar = $('#lbar'); bar.dataset.tab = 'img2'; bar.dataset.by = ''; bar.dataset.cf = '';
-    const btn = (a, k, n, c, on, cls) => `<button type="button" data-${a}="${k}" class="${cls || ''}${on ? ' on' : ''}">${n}<small>${c}</small></button>`;
-    bar.innerHTML = ED.rcBtnHTML('image') + `<div class="i2f" id="i2f">${FILTERS.map(([k, n]) => btn('i2f', k, n, cnt[k], k === filter && (k !== 'all' || (!fAp && !fUse)))).join('')}</div>`
-      + `<div class="i2f i2f2" id="i2fa"><b>核准</b>${AP_F.map(([k, n]) => btn('i2a', k, n, cAp[k], k === fAp)).join('')}</div>`
-      + `<div class="i2f i2f2" id="i2fu"><b>使用</b>${USE_F.map(([k, n]) => btn('i2u', k, n, cUse[k], k === fUse, k === 'multi' ? 'hot' + (cUse.multi ? ' has' : '') : '')).join('')}</div>`;
+    bar.innerHTML = ED.rcBtnHTML('image'); // 2026-12-19 老大：左欄上方的分類標籤已移除
     // 同名時名稱後面加小字素材編號（沒有素材編號就加「同名 n」）
     // 列上名稱＝「作品｜名稱｜展示方式」（只改左欄顯示，不改存檔的 name）；沒有展示方式就只顯示前兩段
     const showOf = (r) => { try { const x = r.it, A = ED.openAsks(x, r.s).filter((a) => BUILTIN.includes(a))[0]; return A ? ED.onShows(x, r.s, A).find((v) => SEL_SHOWS.includes(v)) || '' : ''; } catch (e) { return ''; } };
@@ -133,7 +119,6 @@
     rows.forEach((r) => { r.disp = dispName(r); total[r.disp] = (total[r.disp] || 0) + 1; });
     const dup = (r) => { if (total[r.disp] < 2) return ''; seen[r.disp] = (seen[r.disp] || 0) + 1; return `<small class="dup">${esc(r.it.raw && r.it.raw.mid ? r.it.raw.mid : '同名 ' + seen[r.disp])}</small>`; };
     const secs = ED.store.get(SK, {});
-    const active = filter !== 'all' || !!fAp || !!fUse; // 有篩選時，摺疊區預設展開（老大自己收合的照記憶）
     const sec = (id, name, n, body, cls, def, has) => {
       const open = has && ED._opening ? (secs[id] = true) : id in secs ? secs[id] : def;
       return `<button type="button" class="sec-h ${cls || ''}" data-sec="${esc(id)}"><span class="ar">${open ? '▾' : '▸'}</span><span class="nm">${esc(name)}</span><span class="cnt">${n}</span></button>` + (open ? body() : '');
@@ -152,7 +137,7 @@
         + (r.neu ? '<em class="i2t new" title="新上傳">新</em>' : '') + (r.off ? '<em class="offtag">停用</em>' : '') + (!x.element && x.src === 'bank' ? '<em class="i2t" title="舊格式圖片題（沿用舊畫面編輯）">舊格式</em>' : '');
       return `<button type="button" class="item i2row${cls}${ED.cur === x && viewing !== x.uid ? ' on' : ''}${ED.draft[x.uid] ? ' changed' : ''}${r.off ? ' paused' : ''}${r.auto ? ' auto' : ''}" data-uid="${esc(x.uid)}"><i></i><span class="lb" title="${r.auto ? '未確認：名稱是編輯頁自動產生的，右欄按「確認名稱」才會寫入' : ''}">${esc(nm)}${dup(r)}</span><span class="i2tgs">${tags}</span></button>` + prodRow(r, cls);
     };
-    const shown = rows.filter(matchFilter).sort((a, b) => (!a.it.element - !b.it.element));
+    const shown = rows.slice().sort((a, b) => (!a.it.element - !b.it.element));
     const curIn = (arr) => arr.some((r) => r.it === ED.cur);
     let nextCur = null;
     const isOut = (r) => (r.mid ? r.approved && r.solo : r.approved); // 出題＝核准勾了「允許單獨出題」（和 ✔出題 標籤同判斷；沒有素材編號的卡看核准）
@@ -161,13 +146,12 @@
     const byName = (a, b) => (a.p[0] || '').localeCompare(b.p[0] || '', 'zh-Hant') || (a.p[2] || a.label).localeCompare(b.p[2] || b.label, 'zh-Hant');
     const TOP = [['出題', shown.filter(isOut)], ['未出題', shown.filter((r) => !isOut(r))]];
     const nOut = rows.filter(isOut).length;
-    const fl = [filter !== 'all' ? FILTERS.find((f) => f[0] === filter)[1] : '', fAp ? AP_F.find((f) => f[0] === fAp)[1] : '', fUse ? USE_F.find((f) => f[0] === fUse)[1] : ''].filter(Boolean);
-    $('#list').innerHTML = `<p class="tip lsum">${rows.length} 張・出題 ${nOut}・未出題 ${rows.length - nOut}・${cAp.ok} 張已核准・${cUse.multi} 張多處使用${fl.length ? `・篩選「${fl.join('＋')}」${shown.length} 張` : ''}</p>`
+    $('#list').innerHTML = `<p class="tip lsum">${rows.length} 張・出題 ${nOut}・未出題 ${rows.length - nOut}・${nAp} 張已核准・${nMulti} 張多處使用</p>`
       + TOP.map(([tn, arr]) => sec('img2:t:' + tn, tn, arr.length, () => ['人物', '場景', 'LOGO 商標', '其他'].map((kn) => {
         const sub = arr.filter((r) => kindName(r) === kn).sort(byName); if (!sub.length) return '';
         const sid = 'img2:s:' + tn + '|' + kn, hasCur = curIn(sub);
         if (hasCur) { if (curSec !== sid && curSec !== null) secs[sid] = true; nextCur = sid; } // 目前開著的卡換組（例如勾了允許單獨出題）時，它所在的第二層自動展開，不會從左欄消失
-        return sec(sid, kn, sub.length, () => sub.map((r) => row(r, ' in2')).join(''), 'i2k', active, hasCur);
+        return sec(sid, kn, sub.length, () => sub.map((r) => row(r, ' in2')).join(''), 'i2k', false, hasCur);
       }).join('') || '<p class="empty">沒有符合的圖片</p>', 'i2g', true, curIn(arr))).join('');
     curSec = nextCur; ED.store.set(SK, secs);
   };
@@ -178,15 +162,6 @@
   $('#list').addEventListener('click', (e) => {
     const b = e.target.closest('[data-prod]'); if (!b || ED.tab !== 'image') return;
     prodNext = b.dataset.prod; ED.open(b.dataset.prod);
-  });
-  $('#lbar').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-i2f]'); if (!b || ED.tab !== 'image' || !ED.imgList) return;
-    filter = b.dataset.i2f; ED.store.set(FK, filter); if (filter === 'all') { fAp = ''; fUse = ''; } ED.renderList();
-  });
-  $('#lbar').addEventListener('click', (e) => {
-    const a = e.target.closest('[data-i2a]'), u = e.target.closest('[data-i2u]'); if ((!a && !u) || ED.tab !== 'image' || !ED.imgList) return;
-    if (a) fAp = fAp === a.dataset.i2a ? '' : a.dataset.i2a; else fUse = fUse === u.dataset.i2u ? '' : u.dataset.i2u;
-    ED.renderList();
   });
 
   /* ================= 中欄＋右欄 ================= */
