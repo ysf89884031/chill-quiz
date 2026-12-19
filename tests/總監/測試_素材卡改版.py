@@ -73,6 +73,8 @@ cases = [
     ('imgType 舊寫法 真人', dict(mat=m(0, imgType='真人')), False, 'imgType 只能是'),
     ('kind 錯', dict(mat=m(0, kind='物品')), False, 'kind 只能是'),
     ('domain 錯', dict(mat=m(0, domain='動漫')), False, 'domain 只能是'),
+    ('有 work（作品）可以', dict(mat=m(0, work='咒術迴戰')), True, None),
+    ('work 不是文字', dict(mat=m(0, work=['咒術迴戰'])), False, 'work（作品）要是文字'),
     ('沒有 subject', dict(mat=m(0, subject=None)), False, 'subject'),
     ('fx 有舊的 pan', dict(mat=m(0, fx={'pan': [1, 1, 5, 5]})), False, 'fx 要是'),
     ('fx 框超出畫面', dict(mat=m(0, fx={'zoom': [90, 10, 20, 20]})), False, 'fx.zoom'),

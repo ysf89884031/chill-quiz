@@ -240,7 +240,7 @@ REMOVED_KEYS = {'image', 'answerImage', 'imgType', 'regions', 'fxBoxes', 'repair
 PEOPLE_KEYS = {'name', 'note', 'ask'}
 # 素材卡（bank/materials.json，偏執素材控 2026-12-19 格式）
 MATERIALS_PATH = 'bank/materials.json'
-MAT_KEYS = {'mid', 'image', 'image2', 'domain', 'imgType', 'kind', 'subject', 'fx', 'solo', 'illus', 'state', 'date', 'note'}
+MAT_KEYS = {'mid', 'image', 'image2', 'domain', 'imgType', 'kind', 'work', 'subject', 'fx', 'solo', 'illus', 'state', 'date', 'note'}
 MAT_IMG_TYPES = ['實拍', '影視', '動畫', 'logo']
 MAT_KINDS = ['人物', '場景', '商標', '招式']
 MAT_STATES = ['未審查', '已核准', '不採用']
@@ -315,8 +315,10 @@ def load_materials():
         for k, allow in (('domain', DOMAINS), ('imgType', MAT_IMG_TYPES), ('kind', MAT_KINDS)):
             if m.get(k) not in (None, '') and m.get(k) not in allow:
                 errors.append(f'{w}：{k} 只能是 {"、".join(allow)}（新收圖可以不寫），目前是 {m.get(k)!r}')
+        if 'work' in m and not isinstance(m['work'], str):
+            errors.append(f'{w}：work（作品）要是文字，沒有作品就不寫')   # 老大 2026-12-19：新照片先判斷作品與主體
         if not (isinstance(m.get('subject'), str) and m['subject'].strip()):
-            errors.append(f'{w}：要有 subject（主體，新收圖先填檔名）')
+            errors.append(f'{w}：要有 subject（主體，新收圖由偏執素材控先判斷）')
         fx = m.get('fx')
         if fx is not None:
             if not isinstance(fx, dict) or set(fx) - {'zoom', 'mosaic'}:
