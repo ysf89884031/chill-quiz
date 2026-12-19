@@ -730,10 +730,10 @@
    "topic": "猜人物",
    "slot": "main",
    "ids": [
-    "pic-061-person1",
+    "pic-060-person1",
     "pic-059-person1",
     "pic-043-person1",
-    "pic-019-person1",
+    "pic-065-person1",
     "pic-064-person1",
     "pic-063-person1",
     "pic-003-person1",
@@ -3194,8 +3194,8 @@
     "pic-064-person1",
     "pic-022-person1",
     "pic-043-person1",
-    "pic-061-person1",
-    "pic-019-person1",
+    "pic-060-person1",
+    "pic-065-person1",
     "pic-004-person1",
     "pic-001-person1",
     "who-001-person1",
@@ -3283,7 +3283,7 @@
     "pic-050-person1",
     "pic-041-person1",
     "pic-023-person1",
-    "pic-008-person1"
+    "pic-060-person1"
    ]
   },
   {
