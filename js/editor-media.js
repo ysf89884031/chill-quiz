@@ -232,7 +232,7 @@
         <label class="col"><span class="tip"><b>題目：空耳歌詞</b>（出題時大字顯示）</span><textarea data-mond rows="2" placeholder="例如：為什麼死去了還要背乘法">${esc(s.mondegreen || '')}</textarea></label>
         <label class="col"><span class="tip"><b>答案：原本的歌詞</b>（公布時顯示，並播放這一段）</span><textarea data-orig rows="2" placeholder="例如：為什麼失去了還要被懲罰">${esc(s.original || '')}</textarea></label></div>` : ''}
       ${showLyr ? `<label class="col" style="flex-basis:100%"><span class="tip">這段的歌詞（要挖空的字用［ ］框起來，例如：愛像一陣風，吹完它就［走］）</span><textarea data-lyr rows="2" placeholder="照這一段實際唱的歌詞填寫">${esc(s.lyrics || '')}</textarea></label>
-        <div class="col" style="flex-basis:100%"><span class="tip">暫停點（出題時播到這裡停下、顯示空格；公布時從頭播，播到這裡填入答案）：<b>${s.pause != null ? fmt(s.pause) : '還沒設定'}</b></span>
+        <div class="col" style="flex-basis:100%"><span class="tip">暫停點（出題時播到這裡停下、顯示空格；公布時不重播，答案直接填入空格（要聽再按 L 從頭播））：<b>${s.pause != null ? fmt(s.pause) : '還沒設定'}</b></span>
         <div><button type="button" class="small primary" data-pz>⏸ 記下目前播放位置</button> <button type="button" class="small" data-pzmv="-0.5">−0.5</button> <button type="button" class="small" data-pzmv="0.5">+0.5</button> <button type="button" class="small" data-pztry>▶ 試聽到暫停點</button></div></div>` : ''}</div>`;
   }
   function side() {
