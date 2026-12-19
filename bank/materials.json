@@ -116,5 +116,6 @@
   {"mid": "M-0115", "image": "assets/img/素材/M-0115.png", "domain": "影視動漫", "imgType": "logo", "kind": "商標", "work": "進擊的巨人", "subject": "進擊的巨人", "solo": false, "illus": false, "state": "未審查"},
   {"mid": "M-0116", "image": "assets/img/素材/M-0116.png", "domain": "影視動漫", "imgType": "logo", "kind": "商標", "work": "航海王", "subject": "航海王", "solo": false, "illus": false, "state": "未審查"},
   {"mid": "M-0117", "image": "assets/img/素材/M-0117.png", "domain": "影視動漫", "imgType": "logo", "kind": "商標", "work": "進擊的巨人", "subject": "進擊的巨人", "solo": false, "illus": false, "state": "未審查"},
-  {"mid": "M-0118", "image": "assets/img/素材/M-0118.png", "domain": "影視動漫", "imgType": "logo", "kind": "商標", "work": "進擊的巨人", "subject": "進擊的巨人", "solo": false, "illus": false, "state": "未審查"}
+  {"mid": "M-0118", "image": "assets/img/素材/M-0118.png", "domain": "影視動漫", "imgType": "logo", "kind": "商標", "work": "進擊的巨人", "subject": "進擊的巨人", "solo": false, "illus": false, "state": "未審查"},
+  {"mid": "M-0195", "image": "assets/img/素材/M-0195.jpg", "domain": "影視動漫", "imgType": "動畫", "kind": "人物", "work": "火影忍者", "subject": "守鶴", "solo": false, "illus": false, "state": "未審查", "note": "Gemini 生成圖，3:2（1617×1080），用在 16:9 畫面前要補成 16:9"}
 ]
