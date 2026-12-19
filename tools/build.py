@@ -235,7 +235,7 @@ ASKS = {'猜人物': (2, ['放大縮小', '馬賽克'], None), '猜作品': (1, 
         '猜品牌': (1, ['馬賽克'], None), '猜物品': (2, ['放大縮小', '馬賽克'], None), '猜地點': (2, ['馬賽克'], None)}
 # 出題卡（bank/pic.js、brand.js、who.js 的 QUIZ.addElements）：圖與特效框都在素材卡，出題卡用 mid 指過去
 ELEMENT_KEYS = {'bleed', 'cutout', 'tips', 'id', 'mid', 'domain', 'tags', 'work', 'workNote', 'people', 'quote', 'move', 'levels', 'status', 'note',
-                'shows', 'asks', 'brand', 'brandAsk', 'brandNote', 'logo', 'item', 'itemAsk', 'itemNote', 'place', 'placeAsk', 'placeNote', 'asksCustom'}
+                'asks', 'brand', 'brandAsk', 'brandNote', 'logo', 'item', 'itemAsk', 'itemNote', 'place', 'placeAsk', 'placeNote', 'asksCustom'}
 REMOVED_KEYS = {'image', 'answerImage', 'imgType', 'regions', 'fxBoxes', 'repair', 'name', 'hideWork', 'answerTextBox'}
 PEOPLE_KEYS = {'name', 'note', 'ask'}
 # 素材卡（bank/materials.json，偏執素材控 2026-12-19 格式）
@@ -459,12 +459,9 @@ def want_mid(where, m, label):
 
 
 def asks_of(el):
-    """這張出題卡要出的內建提問。新寫法 asks（中二命題員 2026-12-19 方案第八節）：只出列出的、沒寫或空清單＝不出；
-    過渡期還沒換算的卡（沒有 asks）照舊：有資料的都出，shows 寫空清單的關閉。"""
-    if 'asks' in el:
-        lst = el['asks'] if isinstance(el['asks'], list) else []
-        return [a for a in ASKS if a in lst and has_data(el, a)]
-    return [a for a in ASKS if has_data(el, a)]
+    """這張出題卡要出的內建提問（asks，中二命題員 2026-12-19 方案第八節）：只出列出的，沒寫或空清單＝不出"""
+    lst = el.get('asks') if isinstance(el.get('asks'), list) else []
+    return [a for a in ASKS if a in lst and has_data(el, a)]
 
 
 def has_data(el, a):
@@ -473,21 +470,9 @@ def has_data(el, a):
     return has[a]
 
 
-CUSTOM_SHOWS = ['馬賽克']  # 自訂提問預設展示方式（js/core.js 同步）
-
-
-def shows_of(el, ask):
-    s = (el.get('shows') or {}).get(ask)
-    if ask not in ASKS:  # 自訂提問（asksCustom 的 name）
-        return [x for x in (s if isinstance(s, list) else CUSTOM_SHOWS) if x in SHOWS]
-    s = ASKS[ask][1] if not isinstance(s, list) else s
-    only = ASKS[ask][2] or list(SHOWS)
-    return [x for x in s if x in only]
-
-
 def expand_element(el):
     """出題卡依提問方式展開成題目；圖、特效、放大縮小起點都來自素材卡（2026-12-19 一張圖一種特效）。
-    過渡期：投影 js/core.js 的 Q.expandElement 由浮誇舞台師改成同樣讀素材卡 effect／zoom，改好前兩邊效果可能不同。
+    和投影 js/core.js 的 Q.expandElement 相同（浮誇舞台師 2026-12-19 改成讀素材卡 effect／zoom 與出題卡 asks）。
     素材未核准或不允許單獨出題時照樣展開（題號要給關卡檢查用），投影不出這些題，由 main() 統一警告。"""
     out = []
     mat = MATERIALS.get(el.get('mid')) or {}
@@ -497,11 +482,8 @@ def expand_element(el):
     img = lambda text: {'image': mat.get('image', ''), 'text': text} if mat.get('image') else text
 
     def fx(ask):
-        # 特效由素材卡決定（一張圖一種）。要出哪些提問：新寫法看 asks；過渡期沒有 asks 的卡，shows 寫空清單＝這種提問關閉
-        if 'asks' in el:
-            if ask not in ASKS and ask not in (el['asks'] if isinstance(el['asks'], list) else []):
-                return []      # 自訂提問也要列在 asks 才出
-        elif not shows_of(el, ask) and isinstance((el.get('shows') or {}).get(ask), list):
+        # 特效由素材卡決定（一張圖一種）；要出哪些提問看 asks（內建提問已由 asks_of 篩過，自訂提問也要列在 asks 才出）
+        if ask not in ASKS and ask not in (el.get('asks') if isinstance(el.get('asks'), list) else []):
             return []
         name = MAT_EFFECT_NAMES.get(mat.get('effect'))
         if not name:
@@ -581,10 +563,12 @@ CARD_MID = {}      # 出題卡 id → mid（給 check_review、關卡檢查判�
 
 
 def check_element(where, el):
+    if 'shows' in el:
+        errors.append(f'{where}：shows 已在 2026-12-19 改成 asks，請改寫 "asks": ["猜人物", …]（只列要出的提問；特效看素材卡 effect）')
     old = set(el) & REMOVED_KEYS
     if old:
         errors.append(f'{where}：出題卡不能再有 {", ".join(sorted(old))}（2026-12-19 素材卡改版：圖、範圍與特效框、圖片類型、待修都搬到 bank/materials.json）')
-    unknown = set(el) - ELEMENT_KEYS - REMOVED_KEYS
+    unknown = set(el) - ELEMENT_KEYS - REMOVED_KEYS - {'shows'}
     if unknown:
         errors.append(f'{where}：出題卡有不認得的欄位 {", ".join(sorted(unknown))}')
     m = el.get('mid')
@@ -606,8 +590,6 @@ def check_element(where, el):
             cnames.add(c['name'])
     if 'asks' in el:
         al = el['asks']
-        if 'shows' in el:
-            errors.append(f'{where}：asks 和 shows 不能同時寫（shows 已改成 asks，2026-12-19）')
         if not isinstance(al, list) or any(not isinstance(x, str) for x in al):
             errors.append(f'{where}：asks 要是提問清單，例如 ["猜人物", "猜作品"]')
         else:
@@ -619,11 +601,6 @@ def check_element(where, el):
                     errors.append(f'{where}：asks 的「{x}」不是 {"、".join(ASKS)}，也不是 asksCustom 的 name')
             if len(set(al)) != len(al):
                 errors.append(f'{where}：asks 有重複的提問')
-    for ask, lst in (el.get('shows') or {}).items():
-        if ask not in ASKS and ask not in cnames:
-            errors.append(f'{where}：shows 的提問方式只能是 {"、".join(ASKS)} 或 asksCustom 的 name')
-        elif not isinstance(lst, list) or any(x not in SHOWS for x in lst):
-            errors.append(f'{where}：shows「{ask}」的展示方式只能是 {"、".join(SHOWS)}（2026-12-19 只留三種）')
     for pp in el.get('people', []):
         if not isinstance(pp, dict) or not str(pp.get('name', '')).strip():
             errors.append(f'{where}：people 每個人物都要有 name'); continue

@@ -12,8 +12,8 @@ MAT = [
     {"mid": "M-0003", "image": "assets/img/素材/M-0003.jpg", "subject": "魯夫", "effect": "無特效", "solo": False, "illus": False, "state": "未審查"},
 ]
 CARD = {"id": "pic-001", "mid": "M-0001", "domain": "影視動漫", "tags": [], "work": "咒術迴戰", "people": [{"name": "五條悟"}],
-        "shows": {"猜人物": ["放大縮小", "馬賽克"], "猜作品": ["全圖"]}}
-CARD2 = {"id": "pic-002", "mid": "M-0002", "domain": "品牌", "tags": [], "brand": "某品牌"}
+        "asks": ["猜人物", "猜作品"]}
+CARD2 = {"id": "pic-002", "mid": "M-0002", "domain": "品牌", "tags": [], "brand": "某品牌", "asks": ["猜品牌"]}
 SEG = {"sid": "M-0010-01", "start": 10, "end": 20, "part": "副歌", "role": "題目", "mode": "歌詞填空", "lyrics": "x[y]", "pause": 15}
 SONG = {"mid": "M-0010", "audio": "inbox/音樂/a.mp3", "year": "2000年代", "singer": "周杰倫", "title": "龍捲風", "work": "",
         "play": "猜歌手", "state": "未審查", "segments": [SEG]}
@@ -136,19 +136,17 @@ cases = [
     ('出題卡還有 fxBoxes、name、imgType', dict(cards=c(fxBoxes={}, name='x', imgType='真人')), False, 'fxBoxes, imgType, name'),
     ('出題卡還有 answerImage、answerTextBox、hideWork、repair', dict(cards=c(answerImage='a', answerTextBox=[1, 1, 1, 1], hideWork=True, repair='x')), False, 'answerImage, answerTextBox, hideWork, repair'),
     ('people 還有 region', dict(cards=c(people=[{"name": "五條悟", "region": "五條悟"}])), False, 'region、pos 已拿掉'),
-    ('shows 舊展示方式 放大拉遠', dict(cards=c(shows={"猜人物": ["放大拉遠"]})), False, '只能是 全圖、馬賽克、放大縮小'),
-    ('shows 舊展示方式 遮罩', dict(cards=c(shows={"猜人物": ["遮罩"]})), False, '只能是 全圖、馬賽克、放大縮小'),
-    ('shows 提問方式錯', dict(cards=c(shows={"猜老師": ["全圖"]})), False, 'shows 的提問方式只能是'),
+    ('出題卡還有 shows 要擋並說改成 asks', dict(cards=c(shows={"猜人物": ["馬賽克"]})), False, 'shows 已在 2026-12-19 改成 asks'),
     ('素材未審查，出題卡只警告', dict(cards=(dict(CARD, mid='M-0003'), CARD2)), True, '還不能允許單獨出題'),
     ('只允許插圖的素材，出題卡只警告', dict(mat=m(0, solo=False)), True, '還不能允許單獨出題'),
     # 出題卡 asks（2026-12-19 方案第八節）
-    ('asks 正常', dict(cards=c(shows=None, asks=['猜人物', '猜作品'])), True, None),
-    ('asks 和 shows 同時寫', dict(cards=c(asks=['猜人物'])), False, 'asks 和 shows 不能同時寫'),
-    ('asks 不是清單', dict(cards=c(shows=None, asks='猜人物')), False, 'asks 要是提問清單'),
-    ('asks 提問沒有資料', dict(cards=c(shows=None, asks=['猜招式'])), False, '沒有對應的資料欄位'),
-    ('asks 提問名稱錯', dict(cards=c(shows=None, asks=['猜老師'])), False, '也不是 asksCustom 的 name'),
-    ('asks 重複', dict(cards=c(shows=None, asks=['猜人物', '猜人物'])), False, 'asks 有重複的提問'),
-    ('asks 空清單只提醒不出題', dict(cards=c(shows=None, asks=[])), True, '所有組合都關閉了'),
+    ('asks 正常', dict(cards=c(asks=['猜人物', '猜作品'])), True, None),
+    ('沒寫 asks 不出題只提醒', dict(cards=c(asks=None)), True, '所有組合都關閉了'),
+    ('asks 不是清單', dict(cards=c(asks='猜人物')), False, 'asks 要是提問清單'),
+    ('asks 提問沒有資料', dict(cards=c(asks=['猜招式'])), False, '沒有對應的資料欄位'),
+    ('asks 提問名稱錯', dict(cards=c(asks=['猜老師'])), False, '也不是 asksCustom 的 name'),
+    ('asks 重複', dict(cards=c(asks=['猜人物', '猜人物'])), False, 'asks 有重複的提問'),
+    ('asks 空清單只提醒不出題', dict(cards=c(asks=[])), True, '所有組合都關閉了'),
     # 一般題目
     ('一般題目 mid 不存在', dict(qs=q(mid='M-0099', text='x')), False, 'mid M-0099 不在'),
     ('一般題目 mid 格式錯', dict(qs=q(mid='0001', text='x')), False, 'mid 格式要是'),
@@ -165,7 +163,6 @@ cases = [
     ('review.json locked 素材未審查要退回', dict(cards=(dict(CARD, mid='M-0003'), CARD2), review={'locked': {'r1': {'ids': ['pic-001-person1']}}},
                                           rounds={'rounds': [{'key': 'r1', 'name': 'r1', 'mode': '搶答', 'ids': ['pic-001-person1']}]}), False, '還沒確認'),
     ('關卡引用未審查素材，重審期間只警告', dict(cards=(dict(CARD, mid='M-0003'), CARD2), rounds={'rounds': [{'key': 'r1', 'name': 'r1', 'mode': '搶答', 'ids': ['pic-001-person1']}]}), True, '素材重審期間先不擋'),
-    ('出題卡 shows 空清單＝提問關閉、全關會提醒', dict(cards=(dict(CARD, shows={"猜人物": [], "猜作品": []}), CARD2)), True, '所有組合都關閉了'),
     # STRICT_ROUNDS 打開後（老大說素材確定後）
     ('開關打開：排進關卡的出題卡素材未審查要擋', dict(strict=True, cards=(dict(CARD, mid='M-0003'), CARD2), rounds={'rounds': [{'key': 'r1', 'name': 'r1', 'mode': '搶答', 'ids': ['pic-001-person1']}]}), False, '排進關卡的有 pic-001-person1'),
     ('開關打開：沒排進關卡的只警告', dict(strict=True, cards=(dict(CARD, mid='M-0003'), CARD2)), True, '還不能允許單獨出題'),
@@ -208,17 +205,17 @@ cases = [
     ('片段多餘欄位 level', dict(music=[dict(SONG, segments=[dict(SEG, level=2)])]), False, '不認得的欄位 level'),
 ]
 QUOTE = {"id": "pic-001", "mid": "M-0001", "domain": "影視動漫", "tags": [], "work": "咒術迴戰", "people": [{"name": "五條悟"}],
-         "quote": {"text": "沒問題", "before": "前", "after": "後"}}
+         "quote": {"text": "沒問題", "before": "前", "after": "後"}, "asks": ["猜人物", "猜台詞"]}
 exp_cases = [
     ('放大縮小素材：效果 zoom、起點是素材卡 zoom', MAT, [CARD], lambda r: r['pic-001-person1'] == {'effects': ['zoom'], 'focus': [10, 10, 20, 20]}),
     ('馬賽克素材不產生 zoom', m(0, effect='馬賽克', zoom=None), [CARD], lambda r: r['pic-001-person1']['effects'] == ['mosaic'] and r['pic-001-person1']['focus'] is None),
     ('無特效素材產生 swap', m(0, effect='無特效', zoom=None), [CARD], lambda r: r['pic-001-person1']['effects'] == ['swap']),
-    ('shows 只關猜作品，猜人物照出', MAT, [dict(CARD, shows={"猜作品": []})], lambda r: 'pic-001-work' not in r and 'pic-001-person1' in r),
+    ('沒寫 asks 不出題', MAT, [{k: v for k, v in CARD.items() if k != 'asks'}], lambda r: r == {}),
     ('猜台詞遇到放大縮小素材改用全圖', MAT, [QUOTE], lambda r: r['pic-001-quote']['effects'] == ['swap'] and r['pic-001-person1']['effects'] == ['zoom']),
-    ('asks 只列猜人物，猜作品不出', MAT, [dict({k: v for k, v in CARD.items() if k != 'shows'}, asks=['猜人物'])], lambda r: list(r) == ['pic-001-person1']),
-    ('asks 空清單不出題', MAT, [dict({k: v for k, v in CARD.items() if k != 'shows'}, asks=[])], lambda r: r == {}),
-    ('asks 自訂提問要列才出', MAT, [dict({k: v for k, v in CARD.items() if k != 'shows'}, asks=['猜武器'], asksCustom=[{'name': '猜武器', 'ask': '這是？', 'answer': '刀'}])], lambda r: list(r) == ['pic-001-c1']),
-    ('asks 沒列自訂提問就不出', MAT, [dict({k: v for k, v in CARD.items() if k != 'shows'}, asks=['猜人物'], asksCustom=[{'name': '猜武器', 'ask': '這是？', 'answer': '刀'}])], lambda r: list(r) == ['pic-001-person1']),
+    ('asks 只列猜人物，猜作品不出', MAT, [dict(CARD, asks=['猜人物'])], lambda r: list(r) == ['pic-001-person1']),
+    ('asks 空清單不出題', MAT, [dict(CARD, asks=[])], lambda r: r == {}),
+    ('asks 自訂提問要列才出', MAT, [dict(CARD, asks=['猜武器'], asksCustom=[{'name': '猜武器', 'ask': '這是？', 'answer': '刀'}])], lambda r: list(r) == ['pic-001-c1']),
+    ('asks 沒列自訂提問就不出', MAT, [dict(CARD, asks=['猜人物'], asksCustom=[{'name': '猜武器', 'ask': '這是？', 'answer': '刀'}])], lambda r: list(r) == ['pic-001-person1']),
     ('猜台詞遇到馬賽克素材用馬賽克', m(0, effect='馬賽克', zoom=None), [QUOTE], lambda r: r['pic-001-quote']['effects'] == ['mosaic']),
 ]
 bad = 0
