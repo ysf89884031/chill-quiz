@@ -63,7 +63,7 @@
   /* ---------- 素材卡改版（2026-12-19；格式 inbox/產出/2026-12-19_偏執素材控_素材卡格式/格式.md、inbox/產出/2026-12-19_中二命題員_出題資料格式/方案.md） ----------
      素材卡放 bank/materials.json（mid → 圖檔、特效框 fx、能不能用）；出題卡（bank/pic.js 等）用 mid 指向素材卡、不再寫 image。
      出題卡沒有 image 時才走新做法（舊卡照舊，搬家前後都能播）：圖、答案產品圖（image2）、特效框都讀素材卡；
-     素材卡要「已核准＋允許單獨出題」才展開；沒有 fx.zoom 的素材不能放大縮小（只能全圖或整張馬賽克）。
+     素材卡要「已核准＋允許單獨出題」才展開；展示方式由素材卡的 effect（無特效／馬賽克／放大縮小＋zoom 起點框）決定，一張一種。
      一般題目的 {"mid": "M-…"} 區塊在 Q.blk 讀取時換成素材卡的圖（一律全圖），見 js/media.js。 */
   Q.materials = {};
   Q.matOf = (mid) => (mid && Q.materials[mid]) || null;
@@ -71,17 +71,33 @@
   const matUse = (el) => {
     const m = Q.matOf(el.mid);
     if (!m || m.state !== '已核准' || !m.solo || !m.image) return null;
-    const fx = m.fx && typeof m.fx === 'object' ? m.fx : {}, box = {};
-    ['zoom', 'mosaic'].forEach((k) => { if (Q.isBox(fx[k])) box[k] = fx[k]; });
-    return { m, box };
+    // 一張照片只有一種特效（老大 2026-12-19，取代出題卡 shows 的展示方式）。
+    // 素材卡 effect：無特效＝全圖（swap）、馬賽克＝整張馬賽克（mosaic）、放大縮小＝從 zoom 起點框拉遠（zoom）；放大縮小沒有 zoom 框時當全圖。
+    // 過渡：還沒有 effect 的舊素材卡讀 fx（有 fx.zoom＝放大縮小；否則有 fx.mosaic＝馬賽克；都沒有＝全圖）
+    const box = {};
+    let one;
+    if (m.effect) {
+      one = m.effect === '馬賽克' ? '馬賽克' : m.effect === '放大縮小' && Q.isBox(m.zoom) ? '放大縮小' : '全圖';
+      if (one === '放大縮小') box.zoom = m.zoom;
+    } else {
+      const fx = m.fx && typeof m.fx === 'object' ? m.fx : {};
+      ['zoom', 'mosaic'].forEach((k) => { if (Q.isBox(fx[k])) box[k] = fx[k]; });
+      one = box.zoom ? '放大縮小' : 'mosaic' in fx ? '馬賽克' : '全圖';
+      if (one === '放大縮小') delete box.mosaic;
+    }
+    return { m, box, one };
   };
   Q.expandElement = (el) => {
     let mu = null;
     if (matCard(el)) {
       mu = matUse(el); if (!mu) return [];
-      const shows = {};   // 沒有放大縮小的起點框：拿掉放大縮小
+      // 出哪些提問：出題卡 asks（只列要出的提問，含 asksCustom 的 name；空清單＝這張不出題；中二命題員方案第八節）；
+      // 過渡：還沒有 asks 的卡看 shows（空陣列＝不出這種提問）。展示方式一律用素材卡那一種，這種提問不允許時改全圖（例：猜台詞不能放大縮小）
+      const askOn = Array.isArray(el.asks) ? (a) => el.asks.includes(a) : (a) => Q.showsOf(el, a).length > 0;
+      const shows = {};
       Object.keys(Q.ASKS).concat((el.asksCustom || []).map((c) => c && c.name).filter(Boolean)).forEach((a) => {
-        const s = Q.showsOf(el, a); shows[a] = mu.box.zoom ? s : s.filter((x) => x !== '放大縮小');
+        const only = (Q.ASKS[a] && Q.ASKS[a].only) || Object.keys(Q.SHOWS);
+        shows[a] = !askOn(a) ? [] : only.includes(mu.one) ? [mu.one] : only.includes('全圖') ? ['全圖'] : [];
       });
       el = Object.assign({}, el, { image: mu.m.image, answerImage: mu.m.image2 || el.answerImage, regions: [], fxBoxes: null, shows });
     }

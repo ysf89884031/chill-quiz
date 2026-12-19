@@ -1,7 +1,7 @@
 // 素材卡改版（投影端）實測：出題卡用 mid 指向 bank/materials.json 的素材卡、一般題目用 {"mid"} 當插圖。
 // 不動題庫：攔截網路請求，在真的 bank/materials.json 後面加幾張假素材卡，並在 bank/pic.js、bank/anime.js 後面加幾張測試用的卡與題目。
 // 檢查：①真實資料：每張出題卡都找得到素材卡、展開的題目都有圖、沒有已取消的展示方式；加測試卡後真實題目一題不少 ②新出題卡讀素材卡的圖與特效框 ③不採用／未核准／只允許插圖的素材不出題
-// ④沒有 fx.zoom 的素材拿掉放大縮小 ⑤一般題目 {"mid"} 顯示素材卡的圖 ⑥單題預覽能開新卡的題目。截圖存 inbox/產出/2026-12-19_浮誇舞台師_素材卡改版/截圖/
+// ④一張照片一種特效（老大 2026-12-19）：素材卡有 zoom＝放大縮小、有 mosaic＝馬賽克（3 張）、都沒有＝全圖；出題卡 shows 只決定出不出 ⑤一般題目 {"mid"} 顯示素材卡的圖 ⑥單題預覽能開新卡的題目。截圖存 inbox/產出/2026-12-19_浮誇舞台師_素材卡改版/截圖/
 // 用法：python3 -m http.server 8765 &；NODE_PATH=$(npm root -g) node tests/舞台師/素材卡改版.js
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -20,6 +20,12 @@ const MATS = [
   { mid: 'M-9993', image: 'samples/media/el-conan.jpg', subject: '沒有框', solo: true, illus: true, state: '已核准', date: '2026-12-19' },
   { mid: 'M-9994', image: 'samples/media/el-puma-logo.webp', image2: 'samples/media/el-puma-cut.webp', subject: 'PUMA', solo: true, illus: false, state: '已核准', date: '2026-12-19' },
   { mid: 'M-9995', image: 'samples/media/el-naruto.jpg', subject: '未審查', solo: false, illus: false, state: '未審查' },
+  { mid: 'M-9996', image: 'samples/media/el-conan.jpg', subject: '整張馬賽克', fx: { mosaic: [0, 0, 100, 100] }, solo: true, illus: false, state: '已核准', date: '2026-12-19' },
+  // 新格式（effect 欄位，2026-12-19 總監轉老大指示）
+  { mid: 'M-9997', image: 'samples/media/el-naruto.jpg', subject: '漩渦鳴人', effect: '放大縮小', zoom: [40, 4, 18, 36], solo: true, illus: false, state: '已核准', date: '2026-12-19' },
+  { mid: 'M-9998', image: 'samples/media/el-conan.jpg', subject: '江戶川柯南', effect: '馬賽克', solo: true, illus: false, state: '已核准', date: '2026-12-19' },
+  { mid: 'M-9999', image: 'samples/media/el-conan.jpg', subject: '放大縮小沒框', effect: '放大縮小', solo: true, illus: false, state: '已核准', date: '2026-12-19' },
+  { mid: 'M-9989', image: 'samples/media/el-naruto.jpg', subject: '無特效', effect: '無特效', fx: { zoom: [40, 4, 18, 36] }, solo: true, illus: false, state: '已核准', date: '2026-12-19' },
 ];
 const OFF = { 猜作品: [], 猜台詞: [], 猜招式: [], 猜地點: [], 猜物品: [], 猜品牌: [] };
 const CARDS = [
@@ -28,6 +34,13 @@ const CARDS = [
   { id: 'pic-992', mid: 'M-9992', domain: '影視動漫', tags: ['#火影忍者'], people: [{ name: '漩渦鳴人' }], shows: Object.assign({}, OFF, { 猜人物: ['全圖'] }) },
   { id: 'pic-993', mid: 'M-9993', domain: '影視動漫', tags: ['#名偵探柯南'], people: [{ name: '江戶川柯南' }], shows: Object.assign({}, OFF, { 猜人物: ['放大縮小', '馬賽克'] }) },
   { id: 'pic-994', mid: 'M-9994', domain: '品牌', tags: ['#PUMA'], brand: 'PUMA', logo: true, cutout: true, shows: Object.assign({}, OFF, { 猜品牌: ['馬賽克'] }) },
+  { id: 'pic-996', mid: 'M-9996', domain: '影視動漫', tags: ['#名偵探柯南'], people: [{ name: '江戶川柯南' }], quote: { text: '真相永遠只有一個！' }, shows: Object.assign({}, OFF, { 猜人物: ['放大縮小'], 猜台詞: ['全圖'] }) },
+  { id: 'pic-997', mid: 'M-9997', domain: '影視動漫', tags: ['#火影忍者'], people: [{ name: '漩渦鳴人' }], shows: Object.assign({}, OFF, { 猜人物: ['馬賽克'] }) },
+  { id: 'pic-998', mid: 'M-9998', domain: '影視動漫', tags: ['#名偵探柯南'], people: [{ name: '江戶川柯南' }], quote: { text: '真相永遠只有一個！' }, shows: Object.assign({}, OFF, { 猜人物: ['全圖'], 猜台詞: [] }) },
+  { id: 'pic-999', mid: 'M-9999', domain: '影視動漫', tags: ['#名偵探柯南'], people: [{ name: '江戶川柯南' }], shows: Object.assign({}, OFF, { 猜人物: ['放大縮小'] }) },
+  { id: 'pic-989', mid: 'M-9989', domain: '影視動漫', tags: ['#火影忍者'], people: [{ name: '漩渦鳴人' }], shows: Object.assign({}, OFF, { 猜人物: ['放大縮小'] }) },
+  { id: 'pic-988', mid: 'M-9998', domain: '影視動漫', tags: ['#名偵探柯南'], people: [{ name: '江戶川柯南' }], quote: { text: '真相永遠只有一個！' }, work: '名偵探柯南', asks: ['猜台詞', '猜作品'], shows: Object.assign({}, OFF, { 猜人物: ['全圖'] }) },
+  { id: 'pic-987', mid: 'M-9998', domain: '影視動漫', tags: ['#名偵探柯南'], people: [{ name: '江戶川柯南' }], asks: [] },
   { id: 'pic-995', mid: 'M-9995', domain: '影視動漫', tags: ['#火影忍者'], people: [{ name: '漩渦鳴人' }], shows: Object.assign({}, OFF, { 猜人物: ['全圖'] }) },
 ];
 const QS = [{ id: 'anime-990', type: 'open', level: 1, domain: '影視動漫', play: '知識問答', tags: ['#名偵探柯南'], question: { mid: 'M-9991', text: '（測試）插圖題：這是誰？' }, answer: '江戶川柯南' },
@@ -68,24 +81,38 @@ const ids = () => window.QUIZ.loadRounds().then(() => [...new Set(Object.values(
   const withM = await p.evaluate(ids);
   const added = withM.filter((x) => !base.includes(x)), lost = base.filter((x) => !withM.includes(x));
   ok('加了測試卡後，真實題目一題都沒少', lost.length === 0, lost.slice(0, 5));
-  ok('新增的題目只有測試卡與測試一般題目', added.join() === ['anime-990', 'pic-990-person1', 'pic-993-person1', 'pic-994-brand'].join(), added);
+  ok('新增的題目只有測試卡與測試一般題目', added.join() === ['anime-990', 'pic-988-quote', 'pic-988-work', 'pic-989-person1', 'pic-990-person1', 'pic-993-person1', 'pic-994-brand', 'pic-996-person1', 'pic-996-quote', 'pic-997-person1', 'pic-998-person1', 'pic-999-person1'].join(), added);
   const r = await p.evaluate(() => {
     const Q = window.QUIZ, f = (id) => Object.values(Q.bank).flat().find((q) => q.id === id) || null;
-    const a = f('pic-990-person1'), b = f('pic-993-person1'), c = f('pic-994-brand'), d = f('anime-990');
+    const a = f('pic-990-person1'), b = f('pic-993-person1'), c = f('pic-994-brand'), d = f('anime-990'), e = f('pic-996-person1'), g = f('pic-996-quote');
+    const plan = (q) => Q.types[q.type].plan(q, { opts: { effect: (q.effects || [])[0] } }).reveal;
     return { a: a && { img: a.question.image, eff: a.effects, box: a.fxBox, focus: a.focusBox }, b: b && { eff: b.effects, box: b.fxBox || null },
-      c: c && { img: c.question.image, ans: Q.blk(c.answer).image, layout: c.layout }, d: d && Q.blk(d.question).image };
+      c: c && { img: c.question.image, ans: Q.blk(c.answer).image, layout: c.layout, eff: c.effects }, d: d && Q.blk(d.question).image,
+      e: e && { eff: e.effects, box: e.fxBox, reveal: plan(e) }, g: g && g.effects, zoomReveal: a && plan(a),
+      n7: (() => { const q = f('pic-997-person1'); return q && { eff: q.effects, box: q.fxBox, focus: q.focusBox }; })(),
+      n8: (() => { const q = f('pic-998-person1'); return q && { eff: q.effects, box: q.fxBox || null, quote: !!f('pic-998-quote') }; })(),
+      n9: (() => { const q = f('pic-999-person1'); return q && q.effects; })(), n89: (() => { const q = f('pic-989-person1'); return q && q.effects; })() };
   });
   ok('新出題卡讀素材卡的圖', r.a && r.a.img === 'samples/media/el-naruto.jpg', r.a);
-  ok('新出題卡讀素材卡的特效框（放大縮小起點＝fx.zoom、馬賽克範圍＝fx.mosaic）', r.a && r.a.box && r.a.box.zoom.join() === '40,4,18,36' && r.a.box.mosaic.join() === '30,0,40,60' && r.a.focus.join() === '40,4,18,36', r.a);
-  ok('勾了放大縮小＋馬賽克 → 兩種都出', r.a && r.a.eff.join() === 'zoom,mosaic', r.a && r.a.eff);
-  ok('素材沒有 fx.zoom → 拿掉放大縮小，只剩馬賽克', r.b && r.b.eff.join() === 'mosaic', r.b);
-  ok('品牌卡：題目圖＝image、答案產品圖＝image2、展示台照舊', r.c && r.c.img === 'samples/media/el-puma-logo.webp' && r.c.ans === 'samples/media/el-puma-cut.webp' && r.c.layout === 'brand', r.c);
+  ok('新出題卡讀素材卡的放大縮小起點（fx.zoom＝focusBox）', r.a && r.a.box && r.a.box.zoom.join() === '40,4,18,36' && r.a.focus.join() === '40,4,18,36', r.a);
+  ok('素材有 zoom＋mosaic → 一張一種：只出放大縮小（出題卡勾兩種也一樣）', r.a && r.a.eff.join() === 'zoom' && !r.a.box.mosaic, r.a);
+  ok('素材沒有特效框 → 全圖（出題卡勾放大縮小、馬賽克也一樣）', r.b && r.b.eff.join() === 'swap', r.b);
+  ok('素材只有 mosaic → 馬賽克（整張框照用）', r.e && r.e.eff.join() === 'mosaic' && r.e.box.mosaic.join() === '0,0,100,100', r.e);
+  ok('馬賽克 3 張：最模糊 → 清楚一點 → 全圖（第 2 步公布）', r.e && r.e.reveal === 2, r.e);
+  ok('放大縮小 3 張：起點 → 縮小一段 → 全圖', r.zoomReveal === 2, r.zoomReveal);
+  ok('猜台詞跟著素材卡的馬賽克', r.g && r.g.join() === 'mosaic', r.g);
+  ok('新格式 effect 放大縮小＋zoom：放大縮小，起點＝zoom（出題卡勾馬賽克也一樣）', r.n7 && r.n7.eff.join() === 'zoom' && r.n7.box.zoom.join() === '40,4,18,36' && r.n7.focus.join() === '40,4,18,36', r.n7);
+  ok('新格式 effect 馬賽克：整張馬賽克（沒有範圍框）；shows 空陣列的提問不出', r.n8 && r.n8.eff.join() === 'mosaic' && !r.n8.box && !r.n8.quote, r.n8);
+  ok('出題卡 asks：只出列出的提問（pic-988 出猜台詞、猜作品，不看 shows 的猜人物）；空清單整張不出（pic-987）', added.includes('pic-988-quote') && added.includes('pic-988-work') && !added.includes('pic-988-person1') && !added.some((x) => x.startsWith('pic-987')), added);
+  ok('新格式 effect 放大縮小但沒有 zoom 框：當全圖', r.n9 && r.n9.join() === 'swap', r.n9);
+  ok('有 effect 時不看舊 fx（effect 無特效＋舊 fx.zoom → 全圖）', r.n89 && r.n89.join() === 'swap', r.n89);
+  ok('品牌卡：題目圖＝image、答案產品圖＝image2、展示台照舊；沒有特效框＝全圖', r.c && r.c.img === 'samples/media/el-puma-logo.webp' && r.c.ans === 'samples/media/el-puma-cut.webp' && r.c.layout === 'brand' && r.c.eff.join() === 'swap', r.c);
   ok('只允許插圖、不採用、未審查的素材不出看圖題（pic-991、992、995）', !added.some((x) => /pic-99[125]/.test(x)), added);
   ok('一般題目 {"mid"} 換成素材卡的圖', r.d === 'samples/media/el-conan.jpg', r.d);
   ok('一般題目引用不能當插圖的素材（只允許單獨出題、未審查）整題不出', !added.includes('anime-991') && !added.includes('anime-992'), added);
   await ctx.close();
   // 二、單題預覽新卡題目與插圖題
-  for (const [id, fx] of [['pic-990-person1', 'zoom'], ['pic-990-person1', 'mosaic'], ['pic-994-brand', ''], ['anime-990', '']]) {
+  for (const [id, fx] of [['pic-997-person1', ''], ['pic-998-person1', ''], ['pic-994-brand', ''], ['anime-990', '']]) {
     ({ ctx, p } = await open(browser, true, `index.html?preview=${id}${fx ? '&effect=' + fx : ''}`));
     await sleep(800);
     const s = await p.evaluate(() => ({ img: [...document.querySelectorAll('#qbody img')].map((i) => i.getAttribute('src').split('/').pop()), miss: !!document.querySelector('.preview-miss, .ps-head h1') && /沒有開啟/.test(document.body.textContent) }));

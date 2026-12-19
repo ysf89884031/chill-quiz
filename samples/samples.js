@@ -61,25 +61,30 @@ QUIZ.GALLERY_LIST = [
 ];
 
 // 圖片題（素材卡）樣本：同一種提問方式的畫面一模一樣，只換素材（老大 2026-12-19）。
-// 每張卡只開一種提問 × 一種展示方式；圖片放 samples/media/（複製自題庫，題庫素材搬家也不影響這頁）。展示方式名稱照 js/core.js Q.SHOWS。
+// 照素材卡改版的新格式：素材卡（下面 MATS，編號 S- 開頭，只給樣本頁用）決定圖與特效，一張一種（effect：無特效／馬賽克／放大縮小＋zoom 起點框）；
+// 出題卡（ELS）用 mid 指向素材卡，asks 只列要出的提問（只開這頁要的那一種）。圖片放 samples/media/（題庫素材搬家也不影響這頁）。
 (function () {
   const Q = window.QUIZ;
-  const naruto = { domain: '影視動漫', tags: ['#火影忍者'], image: 'samples/media/el-naruto.jpg', work: '火影忍者', hideWork: true,
-    regions: [{ name: '漩渦鳴人', kind: '人物', box: [40, 4, 18, 36] }], people: [{ name: '漩渦鳴人', note: '立志成為火影的木葉忍者' }] };
-  const conan = { domain: '影視動漫', tags: ['#名偵探柯南'], image: 'samples/media/el-conan.jpg', work: '名偵探柯南', hideWork: true,
-    regions: [{ name: '江戶川柯南', kind: '人物', box: [22, 0, 56, 100] }], quote: { text: '真相永遠只有一個！', original: '真実はいつもひとつ！' } };
-  const ELS = [
-    Object.assign({ id: 'sample-e01', shows: { 猜人物: ['全圖'] } }, naruto),
-    Object.assign({ id: 'sample-e02', shows: { 猜人物: ['馬賽克'] } }, naruto),
-    Object.assign({ id: 'sample-e03', shows: { 猜人物: ['放大縮小'] } }, naruto),
-    Object.assign({ id: 'sample-e04', shows: { 猜台詞: ['全圖'] } }, conan),
-    Object.assign({ id: 'sample-e05', shows: { 猜台詞: ['馬賽克'] } }, conan),
-    { id: 'sample-e06', domain: '品牌', tags: ['#PUMA'], image: 'samples/media/el-puma-logo.webp', logo: true, brand: 'PUMA', brandAsk: '這是哪個品牌的標誌？',
-      answerImage: 'samples/media/el-puma-cut.webp', cutout: true, shows: { 猜品牌: ['馬賽克'] } }
+  const ok = { solo: true, illus: false, state: '已核准', date: '2026-12-19' };
+  const MATS = [
+    Object.assign({ mid: 'S-0001', image: 'samples/media/el-naruto.jpg', subject: '漩渦鳴人', effect: '無特效' }, ok),
+    Object.assign({ mid: 'S-0002', image: 'samples/media/el-naruto.jpg', subject: '漩渦鳴人', effect: '馬賽克' }, ok),
+    Object.assign({ mid: 'S-0003', image: 'samples/media/el-naruto.jpg', subject: '漩渦鳴人', effect: '放大縮小', zoom: [40, 4, 18, 36] }, ok),
+    Object.assign({ mid: 'S-0004', image: 'samples/media/el-conan.jpg', subject: '江戶川柯南', effect: '無特效' }, ok),
+    Object.assign({ mid: 'S-0005', image: 'samples/media/el-conan.jpg', subject: '江戶川柯南', effect: '馬賽克' }, ok),
+    Object.assign({ mid: 'S-0006', image: 'samples/media/el-puma-logo.webp', image2: 'samples/media/el-puma-cut.webp', subject: 'PUMA', effect: '馬賽克' }, ok)
   ];
-  // 只留這頁要的提問（其他提問關掉），避免一張卡展開成好幾題
-  const off = {}; Object.keys(Q.ASKS).forEach((a) => (off[a] = []));
-  ELS.forEach((e) => (e.shows = Object.assign({}, off, e.shows)));
+  MATS.forEach((m) => { Q.materials[m.mid] = m; });
+  const naruto = { domain: '影視動漫', tags: ['#火影忍者'], work: '火影忍者', hideWork: true, people: [{ name: '漩渦鳴人', note: '立志成為火影的木葉忍者' }], asks: ['猜人物'] };
+  const conan = { domain: '影視動漫', tags: ['#名偵探柯南'], work: '名偵探柯南', hideWork: true, quote: { text: '真相永遠只有一個！', original: '真実はいつもひとつ！' }, asks: ['猜台詞'] };
+  const ELS = [
+    Object.assign({ id: 'sample-e01', mid: 'S-0001' }, naruto),
+    Object.assign({ id: 'sample-e02', mid: 'S-0002' }, naruto),
+    Object.assign({ id: 'sample-e03', mid: 'S-0003' }, naruto),
+    Object.assign({ id: 'sample-e04', mid: 'S-0004' }, conan),
+    Object.assign({ id: 'sample-e05', mid: 'S-0005' }, conan),
+    { id: 'sample-e06', mid: 'S-0006', domain: '品牌', tags: ['#PUMA'], logo: true, brand: 'PUMA', brandAsk: '這是哪個品牌的標誌？', cutout: true, asks: ['猜品牌'] }
+  ];
   Q.elements.sample = ELS;
   Q.addQuestions('sample', ELS.flatMap(Q.expandElement));
 })();

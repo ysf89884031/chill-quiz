@@ -8,7 +8,7 @@
      "effects": ["mosaic", "rotate", …] 每次出題從清單隨機挑一個（build 時決定，同一個題組固定）
      "focusBox": [左, 上, 寬, 高] 主題範圍（百分比）；舊寫法 "focus": [x, y] 放大中心
      "regions"：字幕、作品名等區域，出題時蓋住、公布時露出（見 js/figure.js）
-     "hints": 揭曉前的提示段數（mosaic 預設 2；zoom 預設 1）
+     "hints": 揭曉前的提示段數（mosaic、zoom 預設 1＝3 個畫面：起點 → 一段提示 → 公布；其他效果預設 2）
    answer = {"video", "start", "end", "text"}：影片和題目相同 → H 公布時接著播後段；不同（或題目沒有影片）→ 公布後放大播放這支影片
    "reveal": {"video", "start", "end", "text"}：揭曉影片（看片猜作品／聽片頭曲猜作品的答案頁片頭），E／G／H／D 都可用，優先於 answer 的影片
    H：question.video 加 "muted": true＝靜音片段（重播也靜音、背景音樂不讓位、右上角標「🔇 靜音片段」）；
@@ -16,7 +16,8 @@
 (function () {
   const Q = window.QUIZ;
   const esc = Q.esc;
-  const hintsOf = (q, eff) => (q.hints != null ? Math.max(0, Math.min(4, +q.hints)) : eff === 'zoom' ? 1 : 2); // 放大拉遠預設 1 段（2 個畫面再揭曉），其他效果預設 2
+  // 放大縮小、馬賽克預設 1 段＝3 張（起點／最模糊 → 縮小一段／清楚一點 → 全圖；馬賽克 2026-12-19 老大改 3 張），其他效果預設 2
+  const hintsOf = (q, eff) => (q.hints != null ? Math.max(0, Math.min(4, +q.hints)) : eff === 'zoom' || eff === 'mosaic' ? 1 : 2);
   const effectOf = (q, ctx) => (ctx && ctx.opts && ctx.opts.effect) || q.effect || 'swap';
   const STEPPED = ['mosaic', 'rotate', 'mosaic-rotate', 'tiles'];
   // 答案文字只在空白處換行（每個詞不拆開）
