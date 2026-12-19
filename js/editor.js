@@ -27,7 +27,7 @@
   FIELDS.video = FIELDS.audio;
   // 素材卡的答案資料（作品、人物、台詞、品牌…）
   const EL_KEYS = ['work', 'workNote', 'people', 'quote', 'brand', 'brandAsk', 'brandNote', 'move', 'item', 'place', 'name']; // name＝素材卡名稱「分組｜種類｜主體」（圖片分頁新版 ?img=2，js/editor-image2.js 寫入）
-  const EDIT_KEYS = EL_KEYS.concat(['pending', 'pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'imgType', 'shows', 'asksCustom', 'levels', 'fxBoxes', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover', 'wholeMat', 'nameType', 'nameTitle']);
+  const EDIT_KEYS = EL_KEYS.concat(['pending', 'pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'imgType', 'shows', 'asksCustom', 'levels', 'fxBoxes', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover', 'wholeMat', 'nameType', 'nameTitle', 'domain', 'kind', 'subject', 'solo', 'illus', 'state', 'effect', 'zoom', 'submit']);
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
   // 圖片類型（素材卡的 imgType）：所有類型都可以複選提問方式（2026-12-02 老大）
   const IMG_TYPES = ['標誌', '真人', '動畫人物', '動畫場景'];
@@ -56,6 +56,17 @@
           label: el.work || el.brand || el.item || el.place || '', people: (el.people || []).map((p) => p.name),
           orig: Object.assign({ pending: el.pending || null, imgType: el.imgType || null, tags: el.tags || [], status: el.status || 'on', regions: ED.tidyRegions(el.regions), shows: el.shows || null, asksCustom: el.asksCustom || null, levels: el.levels || null, fxBoxes: el.fxBoxes || null, answerTextBox: el.answerTextBox || null, tips: el.tips || null },
             ...EL_KEYS.filter((k) => k in el).map((k) => ({ [k]: JSON.parse(JSON.stringify(el[k])) }))) });
+      });
+    },
+    // 素材卡（bank/materials.json，2026-12-19）：一張卡一個項目；不是出題卡展開的 element，舊的 element 判斷一律不碰它
+    addMaterials(list) {
+      (list || []).forEach((m) => {
+        if (!m || !m.mid || !m.image) return;
+        const fx = m.fx && typeof m.fx === 'object' ? m.fx : {}, zoom = Array.isArray(m.zoom) ? m.zoom : Array.isArray(fx.zoom) ? fx.zoom : null; // 新格式 effect＋zoom；舊格式 fx.zoom 有框就當放大縮小
+        const effect = ['無特效', '馬賽克', '放大縮小'].includes(m.effect) ? m.effect : zoom ? '放大縮小' : '無特效';
+        const orig = { state: m.state || '未審查', solo: !!m.solo, illus: !!m.illus, effect, zoom: effect === '放大縮小' ? zoom : null, sent: !!m.sent };
+        ['domain', 'imgType', 'kind', 'work', 'subject', 'note'].forEach((k) => { if (m[k]) orig[k] = m[k]; });
+        ED.items.push({ uid: 'mat:' + m.mid, src: 'bank', tab: 'image', key: 'mat', id: m.mid, mat: true, raw: m, file: m.image, label: [m.work, m.kind, m.subject].filter(Boolean).join('｜') || m.mid, people: [], orig });
       });
     },
     addQuestions(key, list) {
@@ -221,9 +232,9 @@
     const block = (html.match(/CONTENT:START[\s\S]*?CONTENT:END/) || [''])[0];
     const srcs = [...block.matchAll(/src="((?:themes|bank)\/[^"]+)"/g)].map((m) => m[1]);
     // 資料檔先同時開始下載（讀題庫時一起進行），之後依序取用
-    const JS = ['bank/tags.json', 'inbox/index.json', 'bank/songs.json', 'bank/reminders.json', 'bank/confirm.json', 'bank/suggest.json', 'bank/rounds.json'];
+    const JS = ['bank/tags.json', 'inbox/index.json', 'bank/songs.json', 'bank/reminders.json', 'bank/confirm.json', 'bank/suggest.json', 'bank/rounds.json', 'bank/materials.json'];
     let jsonDone = 0;
-    const jp = {}; JS.forEach((u) => { jp[u] = getJSON(u, u === 'bank/confirm.json' || u === 'bank/rounds.json').then((v) => { jsonDone++; return v; }); });
+    const jp = {}; JS.forEach((u) => { jp[u] = getJSON(u, u === 'bank/confirm.json' || u === 'bank/rounds.json' || u === 'bank/materials.json').then((v) => { jsonDone++; return v; }); });
     const BN = { themes: '主題外觀', bank: '題庫' };
     for (let i = 0; i < srcs.length; i++) {
       const m = /^(themes|bank)\/([\w-]+)/.exec(srcs[i]) || [], nm = (m[1] === 'bank' && (ED.themes[m[2]] || {}).name) || m[2] || '';
@@ -253,6 +264,7 @@
       }
       ED.items.unshift({ uid: 'inbox:' + f.file, src: 'inbox', tab: f.type, key: '', id: '', file: f.file, info: f, done: done ? done.questions || [] : null, doneAt: done && done.updated ? Date.parse(done.updated) : 0, label: name.replace(/\.[^.]+$/, ''), people: [], orig });
     });
+    window.QUIZ.addMaterials(await jp['bank/materials.json']);
     // AI 補齊的建議（bank/suggest.json），等使用者審核
     ED.reminders = (((await jp['bank/reminders.json']) || {}).items) || [];
     // 待確認（bank/confirm.json）：不存在時當作空清單
@@ -299,14 +311,16 @@
     const wantRound = !firstRecent && ED.seriesPane && want.map((x) => (x.startsWith(RD) ? x.slice(RD.length) : '')).find((k) => k && ED.series().some((r) => r.key === k));
     if (wantRound) { ED.tab = 'series'; renderTabs(); renderList(); updateStatus(); ED.seriesPane.open(wantRound); return; }
     renderTabs(); renderList(); updateStatus();
-    const first = firstRecent || ED.items.find((x) => x.tab === ED.tab); if (first) ED.open(first.uid);
+    const first = firstRecent || firstOf(ED.tab); if (first) ED.open(first.uid);
   };
 
   /* ---------- 分頁與清單 ---------- */
+  const firstOf = (t) => (t === 'image' ? ED.items.find((x) => x.mat) : null) || ED.items.find((x) => x.tab === t);
   function renderTabs() {
     $('#tabs').innerHTML = TABS.map(([t, n]) => {
       const so = ED.songOf(), all = ED.items.filter((x) => x.tab === t && !(x.src === 'bank' && so[x.id]) && !(t === 'image' && (x.src === 'inbox' || !x.element))), cnt = t === 'audio' ? new Set(all.map((x) => x.file || x.uid)).size : all.length, nw = all.filter((x) => x.src === 'inbox' && !x.done).length, rc = ED.recent.filter((x) => x.tab === t).length;
       const rv = all.filter((x) => ED.undecided(x) > 0).length, cf = t === 'image' && ED.imgPendCount ? ED.imgPendCount() : cfEntries(t).filter((e) => !e.chosen).length;
+      if (t === 'image' && ED.imgTabText) return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${ED.imgTabText()}</em></button>`;
       return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${cnt}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}${rv ? `・待決定 ${rv}` : ''}${cf ? `・<b class="tcf">待確認 ${cf}</b>` : ''}</em></button>`;
     }).join(''); // 系列關卡入口已移到「整關試播」（js/editor-live.js）
     ED.markTabs && ED.markTabs();
@@ -315,7 +329,7 @@
     const b = e.target.closest('[data-tab]'); if (!b) return;
     ED.tab = b.dataset.tab; renderTabs(); renderList();
     if (ED.tab === 'series') { ED.seriesPane.open(); return; }
-    const first = ED.recent.find((x) => x.tab === ED.tab) || ED.items.find((x) => x.tab === ED.tab);
+    const first = ED.recent.find((x) => x.tab === ED.tab) || firstOf(ED.tab);
     if (first) ED.open(first.uid); else { ED.close(); $('#bar').innerHTML = ''; $('#side').innerHTML = ''; $('#stage').innerHTML = '<p class="tip">這個分頁目前沒有內容。上傳檔案到 inbox 後，跟 Claude 說「上傳好了」就會出現在這裡。</p>'; }
   });
   // 題號 → 所屬的已出題歌曲
@@ -1563,6 +1577,12 @@
         if (o.review) { const rj = Object.keys(o.review).filter((p) => !o.review[p].ok); delete o.review; if (rj.length) o.reject = rj; }
         // 聲音名稱與整首是素材：資料裡原本有值、現在清掉了，要匯出 null 才能刪掉（2026-12-18）
         if (it.tab === 'audio') ['name', 'nameTitle', 'nameType', 'wholeMat'].forEach((k) => { if (it.orig[k] && !o[k]) o[k] = null; });
+        return JSON.stringify(o);
+      }
+      if (it.mat) { // 素材卡：mid＋老大改過的欄位＋動作（送審查／不採用／回未審），偏執素材控照寫進 bank/materials.json
+        const o = { mid: it.id }; Object.keys(d).forEach((k) => { if (k !== 'submit') o[k] = Array.isArray(d[k]) && !d[k].length ? null : d[k]; });
+        if (d.submit) o.action = '送審查'; else if (d.state === '不採用') o.action = '不採用'; else if (d.state === '未審查') o.action = '回未審';
+        if (o.effect && o.effect !== '放大縮小' && !('zoom' in o) && it.orig.zoom) o.zoom = null;
         return JSON.stringify(o);
       }
       const o = Object.assign({ id: it.id }, d);
