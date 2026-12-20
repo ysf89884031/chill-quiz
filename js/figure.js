@@ -73,6 +73,8 @@
     const bx = cv.dataset.box ? cv.dataset.box.split(',').map(Number) : [0, 0, 100, 100]; // 局部馬賽克：只畫範圍內
     cv.width = Math.max(2, Math.round(fig._g.w * bx[2] / 100)); cv.height = Math.max(2, Math.round(fig._g.h * bx[3] / 100));
     cv.hidden = level == null;
+    // 整張馬賽克時把底下的原圖藏起來：透明底的圖（例：去背 LOGO）色塊會半透明，不藏會透出清楚的原圖（2026-12-19）
+    fig.classList.toggle('mos-all', level != null && bx[0] <= 0 && bx[1] <= 0 && bx[2] >= 100 && bx[3] >= 100);
     const nw = img.naturalWidth, nh = img.naturalHeight;
     // 範圍小的時候色塊跟著變小，至少切成約 4 格
     if (level != null) pixelate(img, cv, (bx[0] / 100) * nw, (bx[1] / 100) * nh, (bx[2] / 100) * nw, (bx[3] / 100) * nh, Math.min(MOS[Math.min(level, MOS.length - 1)], Math.max(4, Math.min(cv.width, cv.height) / 4)));

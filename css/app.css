@@ -255,6 +255,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .fig-cam { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
 .fig-img, .fig-mos { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .fig-mos[hidden] { display: none; }
+.fig.mos-all .fig-img { visibility: hidden; }   /* 整張馬賽克：藏原圖，透明底的圖才不會透出清楚的原圖 */
 .fx-sil .fig-img { filter: brightness(0) drop-shadow(0 0 30px var(--t-glow)); transition: filter 1.2s ease; }
 .fx-sil.revealed .fig-img { filter: none; }
 .fig-sil { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: brightness(0); transition: opacity 1.2s ease; }
