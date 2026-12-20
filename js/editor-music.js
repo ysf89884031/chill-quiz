@@ -189,8 +189,13 @@
     if (m === '一般') delete s.mode; else s.mode = m;
   }
   function setPart(s, v) {
+    const was = s.part, bx = (stash[it.uid] = stash[it.uid] || {}), box = (bx[s.sid] = bx[s.sid] || {});
     s.part = v;
-    if (v === '整首') { s.start = 0; s.end = r1(totalLen() || s.end || LEN); s.role = '素材'; setMode(s, '一般'); }
+    if (v === '整首') { box.range = [s.start, s.end]; s.start = 0; s.end = r1(totalLen() || s.end || LEN); s.role = '素材'; setMode(s, '一般'); }
+    else if (was === '整首') { // 從整首切走：還原切成整首前的範圍；沒有就從 0 秒起 LEN 秒（老大 12-20）
+      const [a, b] = box.range && box.range[1] - box.range[0] < (totalLen() || Infinity) - 0.05 ? box.range : [0, LEN];
+      s.start = r1(a); s.end = r1(Math.min(b, totalLen() || b)); delete box.range;
+    }
     else if (v === '前奏' && (s.mode === '空耳' || s.mode === '歌詞填空')) setMode(s, '一般');
   }
   function nextMode(s) {

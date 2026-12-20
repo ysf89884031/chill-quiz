@@ -69,6 +69,10 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.click(cap(0, 'role')); await p.click(cap(0, 'mode'));
   ok((await txt(0, 'role')) === '素材' && (await txt(0, 'mode')) === '一般', '整首灰掉不能切');
   await shot('3a_整首灰');
+  await p.click(cap(0, 'part')); // 整首→前奏
+  const gBack = await p.evaluate(() => ED.state.segments[0]);
+  ok(gBack.part === '前奏' && gBack.end - gBack.start <= 10.05 && gBack.end - gBack.start > 0, '整首切回前奏時長度還原（不再是整首）', gBack);
+  await p.click(cap(0, 'part')); await p.click(cap(0, 'part')); await p.click(cap(0, 'part')); await p.click(cap(0, 'part')); // 前奏→主歌→副歌→中間→整首
   // 第 2 段：性質、玩法
   const rs = []; for (let i = 0; i < 3; i++) { await p.click(cap(1, 'role')); rs.push(await txt(1, 'role')); }
   ok(rs.join() === '答案,素材,題目', '性質切換 題目→答案→素材→題目', rs);
