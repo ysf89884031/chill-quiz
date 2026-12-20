@@ -27,7 +27,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.waitForTimeout(300); await shot('2_已核准展開');
   // 右欄
   const labels = await p.$$eval('#side .i3l', (a) => a.map((x) => x.textContent));
-  ok(labels.join() === '狀態,領域,圖片類型,種類,作品,主體,特效框,單獨出題,作為插圖,補充說明', '右欄順序', labels);
+  ok(labels.join() === '動作,領域,圖片類型,種類,作品,主體,特效框,單獨出題,作為插圖,補充說明', '右欄順序', labels);
   // 送審查跳下一筆
   const first = await p.evaluate(() => { const x = ED.items.find((x) => x.mat && ED.stateOf(x).state === '未審查'); ED.open(x.uid); return x.uid; });
   await p.waitForTimeout(800);

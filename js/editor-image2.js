@@ -193,8 +193,8 @@
   const STATE_BTNS = { 未審查: [['submit', '送審查'], ['reject', '不採用']], 已核准: [['back', '回未審'], ['reject', '不採用']], 不採用: [['back', '回未審'], ['submit', '送審查']] };
   function side() {
     const S = $('#side'), keep = S.scrollTop, cur = st.state || '未審查', sent = sentOf(it, st);
-    const sb = STATE_BTNS[cur].map(([a, n]) => `<button type="button" class="${a === 'submit' && cur === '未審查' && sent ? 'on' : ''}" data-act="${a}">${n}</button>`).join('');
-    S.innerHTML = line('狀態', `<div class="choice i3st">${sb}</div>`, `目前：${cur}${cur === '未審查' && sent ? '（已送審）' : ''}`)
+    const sb = STATE_BTNS[cur].map(([a, n]) => `<button type="button" class="act-${a}${a === 'submit' && cur === '未審查' && sent ? ' on' : ''}" data-act="${a}">${n}</button>`).join('');
+    S.innerHTML = line('動作', `<div class="choice i3st">${sb}</div>`, `目前：${cur}${cur === '未審查' && sent ? '（已送審）' : ''}`)
       + line('領域', chips('domain', DOMAINS, st.domain || ''))
       + line('圖片類型', chips('imgType', TYPES, st.imgType || ''))
       + line('種類', chips('kind', KINDS, st.kind || ''))

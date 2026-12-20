@@ -688,6 +688,14 @@
   .i2st { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
   .i2st b.un { color: var(--c-focus-ink); } .i2st b.ok { color: var(--ok-ink); }
   .i2rs { font-size: 12px; padding: 1px 8px; border-radius: 999px; color: var(--muted); }
+  /* 右欄「動作」按鈕：加大、用顏色區分（老大 12-20） */
+  .i3st { gap: 10px; }
+  .i3st button { padding: 10px 26px; font-size: 17px; font-weight: 700; border-radius: 10px; border: 2px solid; background: #fff; }
+  .i3st button.act-submit { border-color: #2E7D32; color: #2E7D32; }
+  .i3st button.act-submit.on { background: #2E7D32; color: #fff; }
+  .i3st button.act-back { border-color: #5B6B7F; color: #5B6B7F; }
+  .i3st button.act-reject { border-color: #C62828; color: #C62828; background: #fff; }
+  .i3st button:hover { filter: brightness(.95); }
   .choice button.dim { border-style: dashed; opacity: .75; }
   .choice button:disabled { opacity: .35; }
   details.i2fold { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
