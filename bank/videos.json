@@ -1,0 +1,6 @@
+[
+  {"mid": "M-0315", "video": "assets/video/anime-019_leviosa.mp4", "domain": "影視動漫", "work": "哈利波特", "subject": "妙麗糾正榮恩念漂浮咒", "state": "未審查", "segments": [{"sid": "M-0315-01", "start": 1.0, "end": 30.0, "role": "素材"}], "note": "從題目 anime-019 公布答案影片轉來（12-21）；檔案已是剪好的短檔（前後各留 1 秒）"},
+  {"mid": "M-0316", "video": "assets/video/anime-024_ironman.mp4", "domain": "影視動漫", "work": "復仇者聯盟：終局之戰", "subject": "東尼彈指前說「我是鋼鐵人」", "state": "未審查", "segments": [{"sid": "M-0316-01", "start": 1.0, "end": 11.0, "role": "素材"}], "note": "從題目 anime-024 答案影片轉來（12-21）；檔案已是剪好的短檔（前後各留 1 秒）"},
+  {"mid": "M-0317", "video": "assets/video/series/CONAN_kurogane_trailer.mp4", "domain": "影視動漫", "work": "名偵探柯南：黑鐵的魚影", "subject": "劇場版預告（舊版）", "state": "未審查", "segments": [{"sid": "M-0317-01", "start": 52.0, "end": 55.5, "role": "素材"}], "note": "從題目 anime-320 公布答案影片轉來（12-21）；舊版預告，只有 anime-320 公布答案在用"},
+  {"mid": "M-0318", "video": "assets/video/series/CONAN_kurogane_trailer_v2.mp4", "domain": "影視動漫", "work": "名偵探柯南：黑鐵的魚影", "subject": "劇場版預告（新版 v2）", "state": "未審查", "segments": [{"sid": "M-0318-01", "start": 0, "end": 40.5, "role": "素材"}], "masks": [{"name": "左上片名", "kind": "作品名", "box": [5, 6, 38, 9]}, {"name": "字幕", "kind": "字幕", "box": [10, 84, 80, 11]}], "note": "從題目 anime-319 題目影片與遮罩轉來（12-21）；原時間軸不剪；遮罩還沒依提醒 anime-319-mask 補齊中央大字等位置"}
+]
