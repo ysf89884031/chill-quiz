@@ -1,0 +1,1275 @@
+[
+  {
+    "id": "S01",
+    "type": "choice",
+    "level": 1,
+    "domain": "語文",
+    "play": "知識問答",
+    "tags": [
+      "#國文",
+      "#國小",
+      "#硬知識"
+    ],
+    "question": "《論語》「己所不欲」的下一句是什麼？",
+    "answer": "勿施於人",
+    "wrong": [
+      "不亦說乎",
+      "見賢思齊焉",
+      "學而時習之",
+      "溫故而知新",
+      "有教無類",
+      "過猶不及"
+    ],
+    "note": "「己所不欲，勿施於人」教我們自己不想要的，也不要強加給別人。這是孔子談「恕」的名句。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/論語",
+        "opened": true,
+        "summary": "維基百科〈論語〉成語小節收錄「己所不欲，勿施於人」，註明出自《論語．顏淵》。"
+      }
+    ],
+    "subject": "國文",
+    "stage": "國小"
+  },
+  {
+    "id": "S02",
+    "type": "choice",
+    "level": 1,
+    "domain": "語文",
+    "play": "知識問答",
+    "tags": [
+      "#國文",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "唐代詩人杜甫被後人尊稱為什麼？",
+    "answer": "詩聖",
+    "wrong": [
+      "詩仙",
+      "詩佛",
+      "詩鬼",
+      "詩豪",
+      "詩魔",
+      "詩囚"
+    ],
+    "note": "杜甫被稱為「詩聖」，他的詩反映社會現實，也被稱為「詩史」；李白則是「詩仙」。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/杜甫",
+        "opened": true,
+        "summary": "維基百科〈杜甫〉寫「相對李白疏朗灑脫的『詩仙』，杜甫被後人奉為『詩聖』」，並稱其詩為「詩史」。"
+      }
+    ],
+    "subject": "國文",
+    "stage": "國中"
+  },
+  {
+    "id": "S03",
+    "type": "choice",
+    "level": 1,
+    "domain": "語文",
+    "play": "知識問答",
+    "tags": [
+      "#國文",
+      "#國小",
+      "#硬知識"
+    ],
+    "question": "「日」「月」兩個字，依六書屬於哪一種造字法？",
+    "answer": "象形",
+    "wrong": [
+      "指事",
+      "會意",
+      "形聲",
+      "轉注",
+      "假借"
+    ],
+    "note": "象形就是把東西的樣子畫出來，許慎《說文解字》敘舉的例子正是「日、月」。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/六書",
+        "opened": true,
+        "summary": "維基百科〈六書〉列出六書為象形、指事、會意、形聲、轉注、假借，並引許慎「畫成其物，隨體詰詘，日、月是也」說明象形。"
+      }
+    ],
+    "subject": "國文",
+    "stage": "國小"
+  },
+  {
+    "id": "S04",
+    "type": "choice",
+    "level": 2,
+    "domain": "語文",
+    "play": "知識問答",
+    "tags": [
+      "#國文",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "「先天下之憂而憂」這句名言，出自哪位作者的〈岳陽樓記〉？",
+    "answer": "范仲淹",
+    "wrong": [
+      "歐陽脩",
+      "蘇軾",
+      "王安石",
+      "韓愈",
+      "柳宗元",
+      "司馬光"
+    ],
+    "note": "〈岳陽樓記〉是北宋范仲淹應友人滕子京之請所寫。「先天下之憂而憂，後天下之樂而樂」表達他的胸懷。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/岳陽樓記",
+        "opened": true,
+        "summary": "維基百科〈岳陽樓記〉載明作者為北宋范仲淹，文中寫下「先天下之憂而憂，後天下之樂而樂」。"
+      }
+    ],
+    "subject": "國文",
+    "stage": "國中"
+  },
+  {
+    "id": "S05",
+    "type": "choice",
+    "level": 1,
+    "domain": "語文",
+    "play": "知識問答",
+    "tags": [
+      "#國文",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "描寫孫悟空保護唐三藏西天取經的古典小說是哪一部？",
+    "answer": "《西遊記》",
+    "wrong": [
+      "《水滸傳》",
+      "《三國演義》",
+      "《紅樓夢》",
+      "《聊齋志異》",
+      "《儒林外史》",
+      "《鏡花緣》"
+    ],
+    "note": "《西遊記》是中國四大名著之一，另外三部是《水滸傳》《三國演義》《紅樓夢》。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/西遊記",
+        "opened": true,
+        "summary": "維基百科〈西遊記〉說明它是中國「四大名著」之一，其餘三部為水滸傳、三國演義、紅樓夢（來源未逐項確認悟空情節，屬課本通識）。"
+      }
+    ],
+    "subject": "國文",
+    "stage": "國中"
+  },
+  {
+    "id": "S06",
+    "type": "choice",
+    "level": 2,
+    "domain": "語文",
+    "play": "知識問答",
+    "tags": [
+      "#國文",
+      "#高中",
+      "#硬知識"
+    ],
+    "question": "〈赤壁賦〉的作者是誰？",
+    "answer": "蘇軾",
+    "wrong": [
+      "蘇洵",
+      "歐陽脩",
+      "柳宗元",
+      "范仲淹",
+      "韓愈",
+      "王安石"
+    ],
+    "note": "〈赤壁賦〉是北宋蘇軾被貶黃州時所寫，分前、後兩篇。蘇洵是蘇軾的父親，不是作者。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/赤壁賦",
+        "opened": true,
+        "summary": "維基百科〈赤壁賦〉載明前、後赤壁賦的作者皆為北宋文學家蘇軾。"
+      }
+    ],
+    "subject": "國文",
+    "stage": "高中"
+  },
+  {
+    "id": "S07",
+    "type": "choice",
+    "level": 1,
+    "domain": "語文",
+    "play": "知識問答",
+    "tags": [
+      "#英文",
+      "#國小",
+      "#硬知識"
+    ],
+    "question": "英文句子「I ___ a student.」空格要填什麼？",
+    "answer": "am",
+    "wrong": [
+      "is",
+      "are",
+      "be",
+      "been",
+      "being",
+      "were"
+    ],
+    "note": "主詞是 I 時，be 動詞用 am；he、she、it 用 is；you、we、they 用 are。",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/English_irregular_verbs",
+        "opened": true,
+        "summary": "維基百科 English irregular verbs 列出 be 的現在式為 am、is、are，過去式 was、were，過去分詞 been。"
+      }
+    ],
+    "subject": "英文",
+    "stage": "國小"
+  },
+  {
+    "id": "S08",
+    "type": "choice",
+    "level": 1,
+    "domain": "語文",
+    "play": "知識問答",
+    "tags": [
+      "#英文",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "英文單字 child（小孩）的複數是什麼？",
+    "answer": "children",
+    "wrong": [
+      "childs",
+      "childrens",
+      "childes"
+    ],
+    "note": "child 是不規則名詞，複數不是加 s，而是 children。類似的還有 man→men、foot→feet。（錯誤選項只放學生常犯的拼法，不湊 6 個；建議可改問答）",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/English_plurals",
+        "opened": true,
+        "summary": "維基百科 English plurals 把 child→children 列在不規則複數的 -en 型，並說 children 是唯一可能的複數。"
+      }
+    ],
+    "subject": "英文",
+    "stage": "國中"
+  },
+  {
+    "id": "S09",
+    "type": "choice",
+    "level": 1,
+    "domain": "語文",
+    "play": "知識問答",
+    "tags": [
+      "#英文",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "「Yesterday I ___ to school by bike.」空格要填什麼？",
+    "answer": "went",
+    "wrong": [
+      "goed",
+      "gone",
+      "going",
+      "go",
+      "goes",
+      "will go"
+    ],
+    "note": "go 是不規則動詞，過去式是 went，過去分詞是 gone。句中有 yesterday，所以用過去式。",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/English_irregular_verbs",
+        "opened": true,
+        "summary": "維基百科 English irregular verbs 列出 go – went – gone。"
+      }
+    ],
+    "subject": "英文",
+    "stage": "國中"
+  },
+  {
+    "id": "S10",
+    "type": "choice",
+    "level": 2,
+    "domain": "語文",
+    "play": "知識問答",
+    "tags": [
+      "#英文",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "「She ___ lived here for ten years.」空格要填什麼？",
+    "answer": "has",
+    "wrong": [
+      "have",
+      "is",
+      "does",
+      "are",
+      "was",
+      "been"
+    ],
+    "note": "現在完成式的結構是 have／has＋過去分詞，主詞 she 是第三人稱單數，所以用 has。",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Present_perfect",
+        "opened": true,
+        "summary": "維基百科 Present perfect 寫現在完成式由主詞、助動詞 have/has 與過去分詞組成，例句 He has already arrived。"
+      }
+    ],
+    "subject": "英文",
+    "stage": "國中"
+  },
+  {
+    "id": "S11",
+    "type": "choice",
+    "level": 2,
+    "domain": "語文",
+    "play": "知識問答",
+    "tags": [
+      "#英文",
+      "#高中",
+      "#硬知識"
+    ],
+    "question": "「The cake ___ by my mother yesterday.」空格要填什麼？",
+    "answer": "was baked",
+    "wrong": [
+      "is baked",
+      "has baked",
+      "baking",
+      "bakes",
+      "were baked",
+      "will be baked"
+    ],
+    "note": "被動語態的結構是 be 動詞＋過去分詞；句中有 yesterday，所以 be 動詞用過去式 was。",
+    "sources": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Passive_voice",
+        "opened": true,
+        "summary": "維基百科 Passive voice 說英文被動語態用過去分詞加助動詞 be 或 get，例句 The paper was marked。"
+      }
+    ],
+    "subject": "英文",
+    "stage": "高中"
+  },
+  {
+    "id": "S12",
+    "type": "choice",
+    "level": 1,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#數學",
+      "#國小",
+      "#硬知識"
+    ],
+    "question": "半徑為 r 的圓，面積公式是什麼？",
+    "answer": "πr²",
+    "wrong": [
+      "2πr",
+      "πr",
+      "2πr²",
+      "π²r",
+      "4πr²",
+      "πd"
+    ],
+    "note": "圓面積＝圓周率×半徑×半徑。2πr 是圓周長，很容易跟面積搞混。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/圓",
+        "opened": true,
+        "summary": "維基百科〈圓〉寫「圓的面積與半徑的關係是 A=πr²」，周長 c=2πr。"
+      }
+    ],
+    "subject": "數學",
+    "stage": "國小"
+  },
+  {
+    "id": "S13",
+    "type": "choice",
+    "level": 1,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#數學",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "直角三角形兩股長 3 與 4，斜邊長是多少？",
+    "answer": "5",
+    "wrong": [
+      "6",
+      "7",
+      "12",
+      "10",
+      "8",
+      "9"
+    ],
+    "note": "畢氏定理：兩股平方和等於斜邊平方，3²＋4²＝9＋16＝25，開根號得 5。(3,4,5) 是最有名的畢氏數組。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/勾股定理",
+        "opened": true,
+        "summary": "維基百科〈勾股定理〉寫 a²+b²=c²，並列 (3,4,5) 為畢氏三元數，3²+4²=5²。"
+      }
+    ],
+    "subject": "數學",
+    "stage": "國中"
+  },
+  {
+    "id": "S14",
+    "type": "choice",
+    "level": 2,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#數學",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "正六邊形的內角和是幾度？",
+    "answer": "720°",
+    "wrong": [
+      "540°",
+      "900°",
+      "1080°",
+      "360°",
+      "180°",
+      "1260°"
+    ],
+    "note": "n 邊形內角和＝(n−2)×180°，六邊形是 (6−2)×180°＝720°。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/多邊形",
+        "opened": true,
+        "summary": "維基百科〈多邊形〉寫「n邊形的內角和為(n−2)×180°」。"
+      }
+    ],
+    "subject": "數學",
+    "stage": "國中"
+  },
+  {
+    "id": "S15",
+    "type": "choice",
+    "level": 2,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#數學",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "(x＋3)² 展開後是什麼？",
+    "answer": "x²＋6x＋9",
+    "wrong": [
+      "x²＋9",
+      "x²＋3x＋9",
+      "x²＋6x＋6",
+      "x²＋9x＋6",
+      "x²＋6x＋3",
+      "x²－6x＋9"
+    ],
+    "note": "和的平方公式：(a＋b)²＝a²＋2ab＋b²，中間要多一項 2ab，所以不是 x²＋9。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/乘法公式",
+        "opened": true,
+        "summary": "維基百科〈乘法公式〉列出「和平方：(a+b)²=a²+2ab+b²」。"
+      }
+    ],
+    "subject": "數學",
+    "stage": "國中"
+  },
+  {
+    "id": "S16",
+    "type": "choice",
+    "level": 2,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#數學",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "等差數列 1、4、7、10……的第 10 項是多少？",
+    "answer": "28",
+    "wrong": [
+      "27",
+      "30",
+      "31",
+      "25",
+      "29",
+      "26"
+    ],
+    "note": "首項 1、公差 3，第 n 項＝a₁＋(n−1)d，第 10 項＝1＋9×3＝28。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/等差數列",
+        "opened": true,
+        "summary": "維基百科〈等差數列〉給出一般項 a_n=a_1+(n−1)d；算式 1+9×3=28。"
+      }
+    ],
+    "subject": "數學",
+    "stage": "國中"
+  },
+  {
+    "id": "S17",
+    "type": "choice",
+    "level": 1,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#數學",
+      "#高中",
+      "#硬知識"
+    ],
+    "question": "sin²θ＋cos²θ 等於多少？",
+    "answer": "1",
+    "wrong": [
+      "0",
+      "2",
+      "tanθ",
+      "1/2",
+      "−1",
+      "sin2θ"
+    ],
+    "note": "這是畢氏三角恆等式，不管 θ 是多少都成立，來自單位圓上 x²＋y²＝1。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/三角恆等式",
+        "opened": true,
+        "summary": "維基百科〈三角恆等式〉基本關係一節列出畢達哥拉斯恆等式 sin²θ+cos²θ=1。"
+      }
+    ],
+    "subject": "數學",
+    "stage": "高中"
+  },
+  {
+    "id": "S18",
+    "type": "choice",
+    "level": 1,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#數學",
+      "#國小",
+      "#硬知識"
+    ],
+    "question": "三角形的三個內角加起來是幾度？",
+    "answer": "180°",
+    "wrong": [
+      "90°",
+      "270°",
+      "360°",
+      "120°",
+      "150°",
+      "540°"
+    ],
+    "note": "不論三角形長什麼樣子，三個內角和都是 180°；四邊形則是 360°。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/三角形",
+        "opened": true,
+        "summary": "維基百科〈三角形〉寫「在歐幾里德平面內，三角形的內角和等於180°」。"
+      }
+    ],
+    "subject": "數學",
+    "stage": "國小"
+  },
+  {
+    "id": "S19",
+    "type": "choice",
+    "level": 1,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#物理",
+      "#國小",
+      "#硬知識"
+    ],
+    "question": "太空中聽不到聲音，是因為聲音無法在哪種環境中傳播？",
+    "answer": "真空",
+    "wrong": [
+      "高溫",
+      "低溫",
+      "強光",
+      "強風",
+      "強磁場",
+      "高壓"
+    ],
+    "note": "聲音要靠空氣、水或固體等介質振動傳遞，真空沒有介質，聲波就傳不出去；光與電波則不受影響。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/真空",
+        "opened": true,
+        "summary": "維基百科〈真空〉寫「在真空中，聲波因為沒有介質而無法傳遞」。"
+      }
+    ],
+    "subject": "物理",
+    "stage": "國小"
+  },
+  {
+    "id": "S20",
+    "type": "choice",
+    "level": 2,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#物理",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "牛頓第二運動定律中，力等於質量乘以什麼？",
+    "answer": "加速度",
+    "wrong": [
+      "速度",
+      "位移",
+      "動量",
+      "時間",
+      "距離",
+      "速率"
+    ],
+    "note": "F＝ma：同樣的力，質量越大，加速度越小，所以推空車比推滿載的車輕鬆。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/牛頓運動定律",
+        "opened": true,
+        "summary": "維基百科〈牛頓運動定律〉寫第二定律「外力等於物體質量與加速度的乘積」，F=ma。"
+      }
+    ],
+    "subject": "物理",
+    "stage": "國中"
+  },
+  {
+    "id": "S21",
+    "type": "choice",
+    "level": 2,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#物理",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "歐姆定律 V＝IR 中，電壓等於電流乘以什麼？",
+    "answer": "電阻",
+    "wrong": [
+      "電功率",
+      "電荷",
+      "電容",
+      "電能",
+      "電感",
+      "電場"
+    ],
+    "note": "V 是電壓、I 是電流、R 是電阻；同樣的電壓下，電阻越大，電流越小。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/歐姆定律",
+        "opened": true,
+        "summary": "維基百科〈歐姆定律〉說明電阻 R 是電壓與電流的比例常數，V=IR。"
+      }
+    ],
+    "subject": "物理",
+    "stage": "國中"
+  },
+  {
+    "id": "S22",
+    "type": "choice",
+    "level": 2,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#物理",
+      "#高中",
+      "#硬知識"
+    ],
+    "question": "地球表面的重力加速度，約是多少？",
+    "answer": "約 9.8 m/s²",
+    "wrong": [
+      "約 1.6 m/s²",
+      "約 3.7 m/s²",
+      "約 98 m/s²",
+      "約 0.98 m/s²",
+      "約 24.8 m/s²",
+      "約 8.9 m/s²"
+    ],
+    "note": "自由落體時，每過一秒速度增加約 9.8 公尺每秒。月球只有約 1.6 m/s²，所以太空人能跳得很高。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/重力加速度",
+        "opened": true,
+        "summary": "維基百科〈重力加速度〉寫標準重力加速度 9.80665 m/s²，地表約介於 9.78 到 9.83 m/s²，常以 9.8 近似。（月球 1.6 屬課本通識，未查此頁）"
+      }
+    ],
+    "subject": "物理",
+    "stage": "高中"
+  },
+  {
+    "id": "S23",
+    "type": "choice",
+    "level": 1,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#化學",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "元素週期表中，原子序為 1 的元素是什麼？",
+    "answer": "氫",
+    "wrong": [
+      "氦",
+      "氧",
+      "碳",
+      "鋰",
+      "氮",
+      "鈉"
+    ],
+    "note": "氫是週期表第一號元素，也是最輕、結構最簡單的元素，只有一個質子與一個電子。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/氫",
+        "opened": true,
+        "summary": "維基百科〈氫〉寫原子序數為 1，是元素週期表中最輕的元素。"
+      }
+    ],
+    "subject": "化學",
+    "stage": "國中"
+  },
+  {
+    "id": "S24",
+    "type": "choice",
+    "level": 1,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#化學",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "酸鹼值（pH）小於 7 的水溶液，呈現什麼性質？",
+    "answer": "酸性",
+    "wrong": [
+      "鹼性",
+      "中性",
+      "兩性",
+      "氧化性",
+      "還原性"
+    ],
+    "note": "pH＜7 酸性、pH＝7 中性（如純水）、pH＞7 鹼性。檸檬汁、醋都是酸性。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/酸鹼值",
+        "opened": true,
+        "summary": "維基百科〈酸鹼值〉寫「溶液pH小於7時呈酸性，pH大於7時呈鹼性，等於7時為中性」。"
+      }
+    ],
+    "subject": "化學",
+    "stage": "國中"
+  },
+  {
+    "id": "S25",
+    "type": "choice",
+    "level": 2,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#化學",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "把二氧化碳通入澄清石灰水，會看到什麼變化？",
+    "answer": "變成乳白色",
+    "wrong": [
+      "變成藍色",
+      "變成紅色",
+      "變成黑色",
+      "變成綠色",
+      "變成黃色",
+      "變成紫色"
+    ],
+    "note": "二氧化碳和石灰水中的氫氧化鈣反應，產生難溶的碳酸鈣沉澱，所以變成乳白色混濁；這是檢驗二氧化碳的常用方法。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/氫氧化鈣",
+        "opened": true,
+        "summary": "維基百科〈氫氧化鈣〉寫 Ca(OH)₂＋CO₂→CaCO₃↓＋H₂O，常用於檢驗二氧化碳，結果為溶液變乳白色。"
+      }
+    ],
+    "subject": "化學",
+    "stage": "國中"
+  },
+  {
+    "id": "S26",
+    "type": "choice",
+    "level": 2,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#化學",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "1 莫耳的物質，約含有多少個粒子？",
+    "answer": "約 6.02×10²³ 個",
+    "wrong": [
+      "約 6.02×10²⁰ 個",
+      "約 6.02×10²⁶ 個",
+      "約 3.01×10²³ 個",
+      "約 1.60×10²³ 個",
+      "約 6.02×10²⁴ 個",
+      "約 6.62×10²³ 個"
+    ],
+    "note": "這個數字叫亞佛加厥常數，把數量巨大的原子、分子打包成「1 莫耳」，方便計算。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/亞佛加厥常數",
+        "opened": true,
+        "summary": "維基百科〈亞佛加厥常數〉寫其值約 6.022×10²³ mol⁻¹，即 1 莫耳物質的組成粒子數。"
+      }
+    ],
+    "subject": "化學",
+    "stage": "國中"
+  },
+  {
+    "id": "S27",
+    "type": "choice",
+    "level": 1,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#生物",
+      "#國小",
+      "#硬知識"
+    ],
+    "question": "植物行光合作用時，會釋放出哪種氣體？",
+    "answer": "氧氣",
+    "wrong": [
+      "二氧化碳",
+      "氮氣",
+      "氫氣",
+      "氦氣",
+      "氬氣",
+      "甲烷"
+    ],
+    "note": "植物吸收二氧化碳和水，利用光能做出葡萄糖，同時放出氧氣，也供動物呼吸。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/光合作用",
+        "opened": true,
+        "summary": "維基百科〈光合作用〉寫葉綠體把二氧化碳與水轉變成葡萄糖，同時釋放出氧氣。"
+      }
+    ],
+    "subject": "生物",
+    "stage": "國小"
+  },
+  {
+    "id": "S28",
+    "type": "choice",
+    "level": 1,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#生物",
+      "#國小",
+      "#硬知識"
+    ],
+    "question": "人體血液中，負責運送氧氣的是哪一種血球？",
+    "answer": "紅血球",
+    "wrong": [
+      "白血球",
+      "血小板"
+    ],
+    "note": "紅血球裡的血紅素能和氧結合，把氧氣從肺帶到全身。白血球負責防禦，血小板負責止血。（血球只有三大類，錯誤選項不湊 6 個；建議可改問答）",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/紅血球",
+        "opened": true,
+        "summary": "維基百科〈紅血球〉寫它是血液內運送氧氣最主要的媒介，功能分子為血紅素。"
+      }
+    ],
+    "subject": "生物",
+    "stage": "國小"
+  },
+  {
+    "id": "S29",
+    "type": "choice",
+    "level": 1,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#生物",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "以豌豆雜交實驗找出遺傳規律的是哪位科學家？",
+    "answer": "孟德爾",
+    "wrong": [
+      "達爾文",
+      "巴斯德",
+      "虎克",
+      "華生",
+      "摩根",
+      "克里克"
+    ],
+    "note": "孟德爾是奧地利修士，被稱為現代遺傳學之父；他的研究死後才被重視。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/格雷戈爾·孟德爾",
+        "opened": true,
+        "summary": "維基百科〈格雷戈爾·孟德爾〉寫他 1856 至 1863 年進行豌豆實驗確立遺傳規律，身後被譽為現代遺傳學之父。"
+      }
+    ],
+    "subject": "生物",
+    "stage": "國中"
+  },
+  {
+    "id": "S30",
+    "type": "choice",
+    "level": 1,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#生物",
+      "#高中",
+      "#硬知識"
+    ],
+    "question": "被稱為細胞「發電站」的胞器是哪一個？",
+    "answer": "粒線體",
+    "wrong": [
+      "葉綠體",
+      "細胞核",
+      "核糖體",
+      "液泡",
+      "高基氏體",
+      "內質網"
+    ],
+    "note": "粒線體負責有氧呼吸，製造細胞需要的能量分子 ATP。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/線粒體",
+        "opened": true,
+        "summary": "維基百科〈線粒體〉寫它是細胞內合成 ATP 的主要場所，有「細胞的發電站」之稱。"
+      }
+    ],
+    "subject": "生物",
+    "stage": "高中"
+  },
+  {
+    "id": "S31",
+    "type": "choice",
+    "level": 1,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#地球科學",
+      "#國小",
+      "#硬知識",
+      "#天文"
+    ],
+    "question": "太陽系中體積最大的行星是哪一顆？",
+    "answer": "木星",
+    "wrong": [
+      "土星",
+      "天王星",
+      "海王星",
+      "地球",
+      "金星",
+      "火星"
+    ],
+    "note": "木星又大又重，質量比其他行星加起來還多，表面有著名的大紅斑。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/木星",
+        "opened": true,
+        "summary": "維基百科〈木星〉寫它是太陽系中體積最大的行星。（質量、大紅斑屬通識）"
+      }
+    ],
+    "subject": "地科",
+    "stage": "國小"
+  },
+  {
+    "id": "S32",
+    "type": "choice",
+    "level": 2,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#地球科學",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "地球四季變化的主要原因是什麼？",
+    "answer": "地軸傾斜",
+    "wrong": [
+      "日地距離",
+      "太陽亮度",
+      "月球引力",
+      "地球自轉",
+      "大氣厚度",
+      "洋流變化"
+    ],
+    "note": "地軸與公轉軌道面約傾斜 23.4 度，使各地受到的太陽照射隨季節改變。距離不是主因，北半球冬天地球反而較靠近太陽。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/季節",
+        "opened": true,
+        "summary": "維基百科〈季節〉寫成因是自轉軸傾斜約 23.44 度，並明確說季節不是日地距離變化的結果。"
+      }
+    ],
+    "subject": "地科",
+    "stage": "國中"
+  },
+  {
+    "id": "S33",
+    "type": "choice",
+    "level": 2,
+    "domain": "科學自然",
+    "play": "知識問答",
+    "tags": [
+      "#地球科學",
+      "#高中",
+      "#硬知識",
+      "#台灣"
+    ],
+    "question": "台灣位在哪兩個板塊的交界處？",
+    "answer": "歐亞板塊與菲律賓海板塊",
+    "wrong": [
+      "歐亞板塊與太平洋板塊",
+      "北美板塊與菲律賓海板塊",
+      "印澳板塊與歐亞板塊",
+      "太平洋板塊與菲律賓海板塊",
+      "歐亞板塊與北美板塊",
+      "印澳板塊與菲律賓海板塊"
+    ],
+    "note": "兩個板塊互相擠壓，造成台灣多地震，也堆高出中央山脈。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/臺灣地質",
+        "opened": true,
+        "summary": "維基百科〈臺灣地質〉寫「臺灣位於菲律賓海板塊和歐亞板塊的聚合邊界」。（擠壓成山屬課本通識）"
+      }
+    ],
+    "subject": "地科",
+    "stage": "高中"
+  },
+  {
+    "id": "S34",
+    "type": "choice",
+    "level": 1,
+    "domain": "人文歷史",
+    "play": "知識問答",
+    "tags": [
+      "#歷史",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "漢武帝派誰出使西域，開通了絲綢之路？",
+    "answer": "張騫",
+    "wrong": [
+      "鄭和",
+      "玄奘",
+      "蘇武",
+      "衛青",
+      "霍去病",
+      "司馬遷"
+    ],
+    "note": "張騫奉漢武帝之命從長安出使西域，被譽為「鑿空」，東西方商人沿著他探出的路往來，成就絲綢之路。鄭和則是明代下西洋的人物。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/張騫",
+        "opened": true,
+        "summary": "維基百科〈張騫〉寫「奉漢武帝之命，從長安出發出使西域」，行動被譽為「鑿空」，東西方商人沿其探出的道路往來，成就「絲綢之路」。（鄭和屬課本通識）"
+      }
+    ],
+    "subject": "歷史",
+    "stage": "國中"
+  },
+  {
+    "id": "S35",
+    "type": "choice",
+    "level": 1,
+    "domain": "人文歷史",
+    "play": "知識問答",
+    "tags": [
+      "#歷史",
+      "#國中",
+      "#硬知識"
+    ],
+    "question": "1911 年的辛亥革命，推翻了哪個朝代？",
+    "answer": "清朝",
+    "wrong": [
+      "明朝",
+      "元朝",
+      "宋朝",
+      "漢朝",
+      "唐朝",
+      "秦朝"
+    ],
+    "note": "辛亥革命結束了兩千多年的帝制，隔年中華民國成立，宣統帝退位。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/辛亥革命",
+        "opened": true,
+        "summary": "維基百科〈辛亥革命〉寫中華民國取代清朝，建立中國史上第一個共和國，宣統帝 1912 年 2 月退位。"
+      }
+    ],
+    "subject": "歷史",
+    "stage": "國中"
+  },
+  {
+    "id": "S36",
+    "type": "choice",
+    "level": 1,
+    "domain": "人文歷史",
+    "play": "知識問答",
+    "tags": [
+      "#歷史",
+      "#高中",
+      "#硬知識"
+    ],
+    "question": "第一次工業革命最早從哪個國家開始？",
+    "answer": "英國",
+    "wrong": [
+      "法國",
+      "德國",
+      "美國",
+      "荷蘭",
+      "義大利",
+      "日本"
+    ],
+    "note": "十八世紀中葉英國出現瓦特改良蒸汽機與新式紡織機，工廠取代家庭手工業。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/工業革命",
+        "opened": true,
+        "summary": "維基百科〈工業革命〉寫「英國為最早發起工業革命」，發源於英格蘭中部。"
+      }
+    ],
+    "subject": "歷史",
+    "stage": "高中"
+  },
+  {
+    "id": "S37",
+    "type": "choice",
+    "level": 1,
+    "domain": "人文歷史",
+    "play": "知識問答",
+    "tags": [
+      "#地理",
+      "#國小",
+      "#硬知識",
+      "#台灣"
+    ],
+    "question": "台灣最高的山是哪一座？",
+    "answer": "玉山",
+    "wrong": [
+      "雪山",
+      "合歡山",
+      "阿里山",
+      "南湖大山",
+      "太平山",
+      "大霸尖山"
+    ],
+    "note": "玉山主峰標高約 3952 公尺，也是東北亞第一高峰；雪山是第二高。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/玉山",
+        "opened": true,
+        "summary": "維基百科〈玉山〉寫玉山主峰海拔 3,952.430 公尺，為台灣最高峰。（東北亞屬通識，未查）"
+      }
+    ],
+    "subject": "地理",
+    "stage": "國小"
+  },
+  {
+    "id": "S38",
+    "type": "choice",
+    "level": 1,
+    "domain": "人文歷史",
+    "play": "知識問答",
+    "tags": [
+      "#地理",
+      "#國小",
+      "#硬知識"
+    ],
+    "question": "五大洋中，面積最大的是哪一個？",
+    "answer": "太平洋",
+    "wrong": [
+      "大西洋",
+      "印度洋",
+      "北極海",
+      "南冰洋"
+    ],
+    "note": "太平洋面積約 1.65 億平方公里，比全部陸地加起來還大。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/太平洋",
+        "opened": true,
+        "summary": "維基百科〈太平洋〉寫它是五大洋中面積最大的洋，約 1.65 億平方公里。"
+      }
+    ],
+    "subject": "地理",
+    "stage": "國小"
+  },
+  {
+    "id": "S39",
+    "type": "choice",
+    "level": 1,
+    "domain": "社會財經",
+    "play": "知識問答",
+    "tags": [
+      "#公民",
+      "#國中",
+      "#硬知識",
+      "#台灣"
+    ],
+    "question": "在台灣，哪個機關負責審議、通過法律案？",
+    "answer": "立法院",
+    "wrong": [
+      "行政院",
+      "司法院",
+      "考試院",
+      "監察院",
+      "總統府",
+      "內政部"
+    ],
+    "note": "法律要經立法院通過，再由總統公布才生效。行政院負責執行，司法院負責審判。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/立法院",
+        "opened": true,
+        "summary": "維基百科〈立法院〉寫「任何法律都需經由立法院通過，並由總統依法公布後才有效力」。"
+      }
+    ],
+    "subject": "公民",
+    "stage": "國中"
+  },
+  {
+    "id": "S40",
+    "type": "choice",
+    "level": 2,
+    "domain": "社會財經",
+    "play": "知識問答",
+    "tags": [
+      "#公民",
+      "#高中",
+      "#硬知識"
+    ],
+    "question": "提出立法、行政、司法三權分立學說的法國思想家是誰？",
+    "answer": "孟德斯鳩",
+    "wrong": [
+      "盧梭",
+      "伏爾泰",
+      "笛卡兒",
+      "狄德羅",
+      "巴斯卡",
+      "孔德"
+    ],
+    "note": "孟德斯鳩在《論法的精神》主張權力要分開、互相制衡，才能避免專制。",
+    "sources": [
+      {
+        "url": "https://zh.wikipedia.org/zh-tw/三權分立",
+        "opened": true,
+        "summary": "維基百科〈三權分立〉寫此學說通常歸於法國啟蒙思想家孟德斯鳩，見《論法的精神》第 11 卷第 6 章。"
+      }
+    ],
+    "subject": "公民",
+    "stage": "高中"
+  }
+]
