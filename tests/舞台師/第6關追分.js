@@ -129,7 +129,7 @@ ALL['接近'] = async () => {
   await openRound(p, 'NA');
   ok('分數接近：第 6 關是一般系列片頭（沒有追分公布畫面）', (await p.$('.chase-intro')) === null && /系列關卡/.test(await txt(p, '.round-intro')), await txt(p, '.round-intro'));
   const hp = await ctx.newPage(); watch(hp, '接近-手機'); await hp.setViewportSize({ width: 390, height: 844 }); await hp.goto(BASE + 'presenter.html'); await sleep(900);
-  const card = await txt(hp, '#view');
+  const card = await txt(hp, '#host');
   ok('手機確認卡寫「分數接近，照一般系列關卡玩」', /分數接近，照一般系列關卡玩/.test(card), card);
   await hp.screenshot({ path: path.join(SHOT, '主持人手機_分數接近確認卡.png') });
   await toQ(p); await reveal(p);
@@ -148,25 +148,25 @@ ALL['斷崖'] = async () => {
   await shot(p, '0_公布前準備畫面');
   // 手機確認卡
   const hp = await ctx.newPage(); watch(hp, '斷崖-手機'); await hp.setViewportSize({ width: 390, height: 844 }); await hp.goto(BASE + 'presenter.html'); await sleep(900);
-  const card = await txt(hp, '#view');
+  const card = await txt(hp, '#host');
   ok('手機確認卡：列出 3 個上場組與獎池 15、每題約 1.5 分', /獎池 15 分/.test(card) && /1\.5/.test(card) && /隊B/.test(card) && /隊C/.test(card) && /隊D/.test(card) && /觀戰/.test(card) && /隊A/.test(card), card);
-  const foot = await txt(hp, '#foot');
+  const foot = await txt(hp, '#host');
   ok('手機大鈕是「公布追分」，⚙ 裡有「不追分，照一般玩」', /公布追分/.test(foot), foot);
   await hp.click('#btn-more'); await sleep(300);
   ok('⚙ 選單的「不追分」鈕可見', await hp.evaluate(() => { const b = document.getElementById('btn-chase'); return !!b && !b.hidden && b.getBoundingClientRect().height > 0; }));
   await hp.screenshot({ path: path.join(SHOT, '主持人手機_⚙裡的不追分.png') });
-  await hp.click('#scrim'); await sleep(300);
+  await hp.mouse.click(195, 80); await sleep(300);
   await hp.screenshot({ path: path.join(SHOT, '主持人手機_確認卡_多組.png') });
   // 手機按「公布追分」
-  await hp.click('#foot .card.big'); await sleep(900);
+  await hp.click('#host .hb.tall[data-cmd="next"]'); await sleep(900);
   const ann = await txt(p, '.chase-intro');
   ok('公布畫面（多組）：標題、獎池 15、每題約 1.5 分、上場 3 組、觀戰 1 組', /追分關卡/.test(ann) && /15/.test(ann) && /1\.5/.test(ann) && /隊B/.test(ann) && /隊C/.test(ann) && /隊D/.test(ann) && /觀戰：\s*隊A/.test(ann), ann);
   ok('公布畫面不露出作品名與題目', !/火影|鳴人|忍者|NARUTO|疾風/.test(await p.evaluate(() => document.body.innerText)), null);
   await shot(p, '1_公布畫面_多組');
   ok('手機頁（公布後、開始前）也沒有出現作品名', !/火影|鳴人|忍者|NARUTO|疾風/.test(await hp.evaluate(() => document.body.innerText)), null);
-  const hcard = await txt(hp, '#view');
-  ok('手機：公布後大鈕變「開始第 1 題」', /開始第 1 題/.test(await txt(hp, '#foot')), hcard);
-  await hp.click('#foot .card.big'); await sleep(900);
+  const hcard = await txt(hp, '#host');
+  ok('手機：公布後大鈕變「開始第 1 題」', /開始第 1 題/.test(await txt(hp, '#host')), hcard);
+  await hp.click('#host .hb.tall[data-cmd="next"]'); await sleep(900);
   ok('開始後進入過場卡或題目', ['gap', 'q'].includes(await scr(p)));
   await toQ(p);
   await reveal(p);
@@ -186,15 +186,15 @@ ALL['斷崖'] = async () => {
   await shot(p, '2_進度列_多組');
   // 手機上也記一題：第 2 題由隊C 答對（手機點組別卡）
   await nextQ(p); await reveal(p);
-  await hp.waitForSelector('#teams .tcard'); await sleep(500);
-  const hteam = await hp.evaluate(() => [...document.querySelectorAll('#teams .tcard')].map((c) => ({ w: c.classList.contains('watch'), t: c.innerText.replace(/\s+/g, ' ') })));
+  await hp.waitForSelector('#host .tcard'); await sleep(500);
+  const hteam = await hp.evaluate(() => [...document.querySelectorAll('#host .tcard')].map((c) => ({ w: c.classList.contains('watch'), t: c.innerText.replace(/\s+/g, ' ') })));
   ok('手機組別卡：隊A 灰色觀戰、其他三組顯示「0題／1題」', hteam[0].w && !hteam[1].w && /觀戰/.test(hteam[0].t) && /1題/.test(hteam[1].t) && /0題/.test(hteam[2].t), hteam);
   await hp.screenshot({ path: path.join(SHOT, '主持人手機_追分進行中組別卡.png') });
-  await hp.click('#teams .tcard:nth-child(3) .tc-main'); await sleep(500);
+  await hp.click('#host .tcard:nth-child(3) .tc-main'); await sleep(500);
   const b2 = await txt(p, '#chasebar');
   ok('手機點隊C：進度列隊C 答對 1 題', /隊C 答對 1 題/.test(b2), b2);
   // 手機點觀戰組
-  await hp.click('#teams .tcard:nth-child(1) .tc-main'); await sleep(500);
+  await hp.click('#host .tcard:nth-child(1) .tc-main'); await sleep(500);
   ok('手機點觀戰組：投影提示「這組本關觀戰」', /這組本關觀戰/.test(await flashTxt(p)));
   // 重新整理：追分狀態恢復（第 3 題前）
   await nextQ(p);
@@ -220,14 +220,14 @@ ALL['斷崖'] = async () => {
   ok('追分結算畫面：隊B 答對 4 題 → +6、隊C 3 題 → +5、隊D 3 題 → +5', /隊B 答對 4 題 → \+6 分/.test(ce) && /隊C 答對 3 題 → \+5 分/.test(ce) && /隊D 答對 3 題 → \+5 分/.test(ce), ce);
   ok('結算畫面還沒寫進總分', JSON.stringify(await scores(p)) === '[30,10,10,10]');
   await sleep(2600); await shot(p, '5_追分結算畫面_一般');
-  const hs = await txt(hp, '#view');
-  ok('手機結算卡：各組得分與「確認加分」鈕', /答對 4 題/.test(hs) && /確認加分/.test(await txt(hp, '#foot')), hs);
+  const hs = await txt(hp, '#host');
+  ok('手機結算卡：各組得分與「確認加分」鈕', /答對 4 題/.test(hs) && /確認加分/.test(await txt(hp, '#host')), hs);
   await hp.screenshot({ path: path.join(SHOT, '主持人手機_結算卡.png') });
   // 按錯鍵：結算畫面按數字鍵不加分
   await p.keyboard.press('Digit2'); await sleep(300);
   ok('結算畫面按數字鍵：不加分、提示先確認', /追分結算中/.test(await flashTxt(p)) && JSON.stringify(await scores(p)) === '[30,10,10,10]');
   // 手機按確認
-  await hp.click('#foot .card.big'); await sleep(900);
+  await hp.click('#host .hb.tall[data-cmd="next"]'); await sleep(900);
   ok('手機確認後：總分 16、15、15（隊A 30 不變）', JSON.stringify(await scores(p)) === '[30,16,15,15]', await scores(p));
   ok('確認後進一般結算畫面（本關得分長條）', (await scr(p)) === 'result' && /\+6/.test(await txt(p, '.endA')), await txt(p, '.endA'));
   // 復原：一次復原整關
@@ -299,7 +299,7 @@ ALL['一組全對'] = async () => {
   const ctx = await newCtx(); const p = await newGame(ctx, 4, [20, 18, 17, 5], '一組全對');
   await openRound(p, 'NA');
   const hp = await ctx.newPage(); watch(hp, '一組-手機'); await hp.setViewportSize({ width: 390, height: 844 }); await hp.goto(BASE + 'presenter.html'); await sleep(900);
-  const card = await txt(hp, '#view');
+  const card = await txt(hp, '#host');
   ok('手機確認卡（一組）：5 題 +6、8 題 +12、全對 +12 並搶 2 分、追到 17', /答對 5 題 \+6/.test(card) && /8 題 \+12/.test(card) && /全對 \+12/.test(card) && /搶 2 分/.test(card) && /17/.test(card), card);
   await hp.screenshot({ path: path.join(SHOT, '主持人手機_確認卡_一組.png') });
   await p.keyboard.press('Enter'); await sleep(900);
@@ -335,7 +335,7 @@ ALL['一組全對'] = async () => {
   const ce = await txt(p, '.ce');
   ok('結算畫面：全對大逆轉、隊D 答對 10 題 → +14 分、隊A 搶走 2 分 → -2 分', (await p.$('.ce.is-steal')) !== null && /大逆轉/.test(ce) && /隊D 答對 10 題 → \+14 分/.test(ce) && /隊A 搶走 2 分 → -2 分/.test(ce) && /5→19/.test(ce.replace(/\s/g, '')) && /20→18/.test(ce.replace(/\s/g, '')), ce);
   await sleep(2600); await shot(p, '5_追分結算畫面_全對大逆轉');
-  const hs = await txt(hp, '#view');
+  const hs = await txt(hp, '#host');
   ok('手機結算卡寫出全部答對搶 2 分', /全部答對/.test(hs) && /搶 2 分/.test(hs), hs);
   await hp.screenshot({ path: path.join(SHOT, '主持人手機_結算卡_全對大逆轉.png') });
   await enter(p);
@@ -402,7 +402,7 @@ ALL['不啟動'] = async () => {
   await openRound(p, 'NA');
   const hp = await ctx.newPage(); watch(hp, '不追分-手機'); await hp.setViewportSize({ width: 390, height: 844 }); await hp.goto(BASE + 'presenter.html'); await sleep(900);
   await hp.click('#btn-more'); await sleep(300); await hp.click('#btn-chase'); await sleep(800);
-  ok('手機按「不追分，照一般玩」：投影改一般系列片頭', (await p.$('.chase-intro')) === null && /已選擇不追分/.test(await txt(hp, '#view')));
+  ok('手機按「不追分，照一般玩」：投影改一般系列片頭', (await p.$('.chase-intro')) === null && /已選擇不追分/.test(await txt(hp, '#host')));
   await ctx.close();
   // (d) 沒有 chase：獨立關卡與示範關預覽、一般關卡計分
   ctx = await newCtx(); p = await ctx.newPage(); watch(p, '示範關預覽');

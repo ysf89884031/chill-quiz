@@ -3,60 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14112A">
+<meta name="theme-color" content="#0b1a33">
 <title>主持人畫面｜CHILL 益智問答</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/presenter.css">
 </head>
 <body>
-<header class="top">
-  <div class="bar">
-    <span id="where" class="where">連線中…</span>
-    <span id="black-ind" class="black-ind" hidden>黑畫面中</span>
-    <span id="net" class="net"></span>
-    <button type="button" class="tb sb" data-cmd="scorebar" id="btn-sb" aria-pressed="false" title="主畫面計分板（C）"><i aria-hidden="true">📊</i>計分板</button>
-    <button type="button" class="tb undo" data-cmd="undo" id="btn-undo" disabled title="沒有可以復原的加分"><i aria-hidden="true">↶</i><span id="undo-t">復原</span></button>
-  </div>
+<header class="bar">
+  <span class="who">主持人</span>
+  <span id="black-ind" class="black-ind" hidden>黑畫面中</span>
+  <span id="where" class="st">連線中…</span>
+  <span id="net" class="net"></span>
 </header>
-<main class="app" id="app">
-  <section class="view" id="view"><p class="empty">等待投影畫面…</p></section>
-  <section class="score" id="score" hidden>
-    <p class="sc-off" id="sc-off" hidden></p>
-    <div class="teams" id="teams"></div>
-  </section>
-  <div class="lane" id="lane" aria-hidden="true"></div>
-  <footer class="foot" id="foot"></footer>
-</main>
+<main class="host" id="host"><p class="empty">等待投影畫面…</p></main>
 <div class="scrim" id="scrim" hidden></div>
-<footer class="bot" id="bot">
-  <div class="tools" id="tools">
-    <button type="button" data-cmd="chaseSkip" id="btn-chase" data-close hidden>不追分，照一般玩<span class="k"> (N)</span></button>
-    <button type="button" data-cmd="timerPause" id="btn-tps" data-close>⏸ 暫停倒數</button>
-    <button type="button" data-cmd="timerRestart" id="btn-trs" data-close>↺ 重新倒數</button>
-    <button type="button" data-cmd="timerEnd" id="btn-tend" data-close>⏹ 結束倒數</button>
-    <button type="button" data-cmd="sound" id="btn-snd" data-close>音效<span class="k"> (M)</span></button>
-    <button type="button" data-cmd="scores" id="btn-scores" data-close>投影完整排名<span class="k"> (S)</span></button>
-    <button type="button" data-cmd="blackout" id="btn-black" data-close>黑畫面<span class="k"> (B)</span></button>
-    <button type="button" data-ask="menu" id="btn-menu" data-close>回選單<span class="k"> (Q)</span></button>
-    <button type="button" data-ask="ranking" data-close>🏆 最終排名</button>
-    <details class="disp" id="disp">
-      <summary>投影調整</summary>
-      <div class="seg" id="d-modes"></div>
-      <div id="d-custom-row" hidden>背景顏色<div class="seg swatches" id="d-swatches"></div></div>
-      <label>背景亮度 <b id="d-bright-v"></b><small id="d-bright-r"></small><input type="range" id="d-bright" min="-60" max="60" step="5" data-disp="bright"></label>
-      <label>文字大小 <b id="d-fs-v"></b><input type="range" id="d-fs" min="80" max="130" step="5" data-disp="fs"></label>
-      <label>畫面邊界 <b id="d-margin-v"></b><input type="range" id="d-margin" min="0" max="12" step="1" data-disp="margin"></label>
-      <label class="chk"><input type="checkbox" id="d-decor" data-disp="decor"> 背景裝飾動畫</label>
-    </details>
-    <p class="upd-line" id="upd-line" hidden></p>
+<section class="sheet" id="sheet" hidden aria-label="更多功能">
+  <h2><span>⚙ 更多</span><button type="button" class="hb gray s xclose" id="btn-close2">✕ 關閉</button></h2>
+  <div class="lab">手動改分（修正用）</div>
+  <div class="adj" id="adj"></div>
+  <div class="lab">畫面與倒數</div>
+  <div class="grid2">
+    <button type="button" class="hb gray s" data-cmd="undo" id="btn-undo">↶ 復原</button>
+    <button type="button" class="hb gray s" data-cmd="timerPause" id="btn-tps">⏸ 暫停倒數</button>
+    <button type="button" class="hb gray s" data-cmd="blackout" id="btn-black">⬛ 黑畫面</button>
+    <button type="button" class="hb gray s" data-cmd="scores" id="btn-scores">🏆 投影排名</button>
+    <button type="button" class="hb gray s" id="btn-conn">📶 各組連線</button>
+    <button type="button" class="hb gray s" data-cmd="showQR" id="btn-qr">▦ 再秀 QR</button>
+    <button type="button" class="hb gray s" data-cmd="scorebar" id="btn-sb">📊 計分板</button>
+    <button type="button" class="hb gray s" data-cmd="sound" id="btn-snd">🔊 音效</button>
+    <button type="button" class="hb gray s" data-cmd="buzzCancel" id="btn-bzc">✖ 取消搶答</button>
+    <button type="button" class="hb gray s" data-cmd="timerEnd" id="btn-tend">⏹ 結束倒數</button>
+    <button type="button" class="hb gray s" data-cmd="timerRestart" id="btn-trs">↺ 重新倒數</button>
+    <button type="button" class="hb gray s" data-cmd="chaseSkip" id="btn-chase">不追分，照一般玩</button>
   </div>
-  <nav class="dock" id="dock" aria-label="功能">
-    <div class="dk" id="dk-tip"></div>
-    <div class="dk mus" id="dk-mus"></div>
-    <button type="button" class="ib set" id="btn-more" aria-expanded="false" aria-controls="tools"><i aria-hidden="true">⚙</i><span>設定</span></button>
-  </nav>
-</footer>
+  <div class="connbox" id="connbox" hidden></div>
+  <div class="lab">離開這一關</div>
+  <div class="grid2">
+    <button type="button" class="hb gray s" data-cmd="pickEdit" id="btn-pickedit">換題組</button>
+    <button type="button" class="hb gray s" data-ask="menu" id="btn-menu">回選單</button>
+    <button type="button" class="hb gray s" data-ask="ranking">🏆 最終排名</button>
+    <button type="button" class="hb gray s" data-cmd="rest" id="btn-rest">☕ 休息卡</button>
+  </div>
+  <details class="disp" id="disp">
+    <summary>投影調整</summary>
+    <div class="seg" id="d-modes"></div>
+    <div id="d-custom-row" hidden>背景顏色<div class="seg swatches" id="d-swatches"></div></div>
+    <label>背景亮度 <b id="d-bright-v"></b><small id="d-bright-r"></small><input type="range" id="d-bright" min="-60" max="60" step="5" data-disp="bright"></label>
+    <label>文字大小 <b id="d-fs-v"></b><input type="range" id="d-fs" min="80" max="130" step="5" data-disp="fs"></label>
+    <label>畫面邊界 <b id="d-margin-v"></b><input type="range" id="d-margin" min="0" max="12" step="1" data-disp="margin"></label>
+    <label class="chk"><input type="checkbox" id="d-decor" data-disp="decor"> 背景裝飾動畫</label>
+  </details>
+  <p class="upd-line" id="upd-line" hidden></p>
+  <button type="button" class="hb blue s close" id="btn-close">✕ 關閉，回到題目</button>
+</section>
 <div class="confirm" id="confirm" hidden>
   <div class="cf-box" role="dialog" aria-modal="true">
     <h2 id="cf-title"></h2>
