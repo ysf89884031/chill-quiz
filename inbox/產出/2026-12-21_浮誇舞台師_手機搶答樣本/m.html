@@ -1,0 +1,149 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../../css/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans TC',sans-serif;color:#fff;overflow:hidden}
+.cA{background:#e53950}.cB{background:#2f8fff}.cC{background:#1fae6a}.cD{background:#f39c12}
+/* 投影 */
+.proj{width:1920px;height:1080px;position:relative;background:radial-gradient(ellipse at 80% 10%,#1e6fc9 0%,#0b2a5c 45%,#071634 100%);overflow:hidden}
+.hd{position:absolute;top:50px;left:90px;right:90px;display:flex;align-items:center;gap:24px;font-size:34px;font-weight:700}
+.hd .tag{border:3px solid #9ad8ff;border-radius:14px;padding:4px 18px;color:#9ad8ff}
+.hd .no{font-size:60px;font-weight:900;color:#9ad8ff}
+.q{position:absolute;top:190px;left:120px;right:120px;text-align:center;font-size:76px;font-weight:900;line-height:1.3}
+.opts{position:absolute;top:420px;left:160px;right:160px;display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.opts div{height:170px;border-radius:30px;font-size:58px;font-weight:900;display:flex;align-items:center;padding-left:46px;gap:30px;box-shadow:inset 0 -10px 0 rgba(0,0,0,.25)}
+.opts b{display:inline-flex;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.95);align-items:center;justify-content:center;font-size:64px}
+.opts .cA b{color:#e53950}.opts .cB b{color:#2f8fff}.opts .cC b{color:#1fae6a}.opts .cD b{color:#f39c12}
+.blur{position:absolute;inset:0;filter:blur(16px);opacity:.55}
+.cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:760px;font-weight:900;line-height:1;text-shadow:0 0 120px rgba(154,216,255,.8)}
+.cdlab{position:absolute;bottom:90px;width:100%;text-align:center;font-size:48px;color:#cfe3ff;font-weight:700}
+.title{position:absolute;top:60px;left:0;right:0;text-align:center;font-size:56px;font-weight:900;letter-spacing:.2em;color:#9ad8ff}
+.listA{position:absolute;left:50%;top:170px;transform:translateX(-50%);width:1100px;display:flex;flex-direction:column;gap:26px}
+.row{display:flex;align-items:center;justify-content:space-between;border-radius:28px;padding:0 50px;height:120px;font-size:58px;font-weight:900}
+.row .t{font-size:52px}
+.early{opacity:.38;filter:grayscale(.7)}
+.row.win{height:250px;font-size:120px;box-shadow:0 0 0 8px #fff,0 0 90px 20px rgba(255,214,80,.75)}
+.row.win .t{font-size:72px}
+.tagY{font-size:46px;background:#ffd54a;color:#5a3a00;border-radius:999px;padding:8px 28px;margin-left:30px;vertical-align:middle}
+.zero{display:flex;align-items:center;gap:24px;font-size:40px;color:#ffe08a;font-weight:700}
+.zero:before,.zero:after{content:"";flex:1;height:6px;background:repeating-linear-gradient(90deg,#ffe08a 0 30px,transparent 30px 50px)}
+.side{position:absolute;right:40px;top:180px;width:330px;display:flex;flex-direction:column;gap:14px}
+.side div{border-radius:18px;padding:12px 20px;font-size:34px;font-weight:900;display:flex;justify-content:space-between}
+.side .now{font-size:44px;box-shadow:0 0 0 5px #fff}
+.ansbar{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);background:#e53950;border-radius:999px;padding:18px 60px;font-size:54px;font-weight:900;box-shadow:0 0 0 6px #fff}
+.status{position:absolute;bottom:60px;left:0;right:0;display:flex;justify-content:center;gap:26px;font-size:40px;font-weight:700}
+.status span{border-radius:16px;padding:10px 28px;background:#1b3a6e}
+.status .ok{background:#1fae6a}
+.timer{position:absolute;top:40px;right:90px;width:130px;height:130px;border-radius:50%;border:10px solid #9ad8ff;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900}
+.pg{position:absolute;left:24px;bottom:16px;font-size:26px;color:#cfe3ff;opacity:.8}
+/* 手機 */
+.ph{width:390px;height:844px;position:relative;background:#0b1a33;display:flex;flex-direction:column}
+.bar{height:80px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:26px;font-weight:900;flex:none}
+.bar .team{background:#e53950;border-radius:14px;padding:6px 18px}
+.bar .st{font-size:20px;color:#9ad8ff;font-weight:500}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:0 24px}
+.btnR{width:330px;height:330px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b7d,#d01530 60%,#8e0618);box-shadow:0 18px 0 #6d0514,0 30px 60px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-size:190px;font-weight:900}
+.btnR.off{filter:grayscale(1) brightness(.6);box-shadow:0 6px 0 #333}
+.hint{text-align:center;font-size:21px;color:#cfe3ff;padding:0 0 24px}
+.s4{flex:1;min-height:0;display:grid;grid-template-rows:repeat(4,1fr);gap:12px;padding:0 12px 14px}
+.k{border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;box-shadow:inset 0 -10px 0 rgba(0,0,0,.25)}
+.k.dim{opacity:.25}.k.pick{box-shadow:0 0 0 7px #fff;font-size:120px}
+.big1{font-size:44px;font-weight:900}.sub{font-size:24px;color:#cfe3ff;line-height:1.5}
+.host{flex:1;display:flex;flex-direction:column;gap:12px;padding:0 14px 12px}
+.box{background:#13284d;border-radius:18px;padding:16px 18px;font-size:38px;line-height:1.4;font-weight:700}
+.box b{font-size:38px;color:#9ad8ff}
+.cur{background:#1b3a6e;border-radius:22px;padding:14px;text-align:center}
+.cur .l{font-size:20px;color:#9ad8ff}.cur .n{font-size:44px;font-weight:900;white-space:nowrap}
+.hb{border-radius:22px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:40px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.25);text-align:center}
+.hb small{display:block;font-size:20px;font-weight:500;opacity:.85}
+.blue{background:#2f5fa8}.green{background:#1fae6a}.red{background:#e53950}.gray{background:#33415c}
+.qbox{flex:1;font-size:46px;display:flex;align-items:center}.qbox b{font-size:46px}
+.small{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;flex:none}
+.small div{background:#1b2f55;border-radius:14px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;color:#cfe3ff;line-height:1.2}
+.small div i{font-style:normal;font-size:24px}
+.list{display:flex;flex-direction:column;gap:10px}
+.li{border-radius:18px;padding:14px 18px;font-size:26px;font-weight:900;display:flex;justify-content:space-between;align-items:center;background:#1b3a6e}
+.li span{font-size:18px;font-weight:500;color:#cfe3ff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lab{font-size:22px;color:#9ad8ff;font-weight:700;margin-top:4px}
+</style></head><body><div id="root"></div>
+<script>
+const v=new URLSearchParams(location.search).get('v');
+const HD=`<div class="hd"><span class="tag">系列關卡</span><span class="no">Q03 / 10</span><span class="tag">搶答題</span></div>`;
+const HDc=`<div class="hd"><span class="tag">動漫選擇題</span><span class="no">Q03 / 10</span><span class="tag">選擇題</span></div>`;
+const Qs=`<div class="q">《航海王》魯夫的夢想是成為什麼？</div>`;
+const OPT=`<div class="opts"><div class="cA"><b>A</b>海賊王</div><div class="cB"><b>B</b>海軍大將</div><div class="cC"><b>C</b>世界第一劍豪</div><div class="cD"><b>D</b>王下七武海</div></div>`;
+const SMALL=`<div class="small"><div><i>←</i>上一步</div><div><i>↻</i>重播影音</div><div><i>💡</i>提示</div><div><i>♪</i>背景音樂</div><div><i>⚙</i>更多</div></div>`;
+const pg=t=>`<div class="pg">${t}</div>`;
+const H={
+p1:`<div class="proj"><div class="blur">${HDc}${Qs}${OPT}</div><div class="cd">3</div><div class="cdlab">倒數結束才可以按！</div>${pg('投影 1／4：開始倒數（畫面模糊＋大數字 3、2、1）')}</div>`,
+p2:`<div class="proj"><div class="blur">${HDc}${Qs}${OPT}</div><div class="title">搶 答 順 序</div><div class="listA">
+<div class="row cC early"><span>C 組　太早按</span><span class="t">−0.08 秒</span></div>
+<div class="zero">倒數結束　0.00</div>
+<div class="row cA win"><span>A 組<span class="tagY">搶到了</span></span><span class="t">＋0.12 秒</span></div>
+<div class="row cB"><span>B 組</span><span class="t">＋0.35 秒</span></div>
+<div class="row cD"><span>D 組</span><span class="t">＋0.61 秒</span></div></div>${pg('投影 2／4：搶答順序（停 2 秒後縮到右側）')}</div>`,
+p3:`<div class="proj">${HD}<div class="q" style="right:420px">《航海王》魯夫第一次對 CP9 開二檔，是用什麼原理？</div>
+<div class="side"><div class="cA now"><span>① A 組</span><span>回答中</span></div><div class="cB"><span>② B 組</span><span>+0.35</span></div><div class="cD"><span>③ D 組</span><span>+0.61</span></div><div class="cC early"><span>④ C 組</span><span>太早</span></div></div>
+<div class="ansbar">A 組回答中　剩 5 秒</div>${pg('投影 3／4：搶答題回答中（名次縮在右側）')}</div>`,
+p4:`<div class="proj">${HDc}<div class="timer">5</div>${Qs}${OPT}<div class="status"><span class="ok">A 組 已作答</span><span class="ok">B 組 已作答</span><span>C 組</span><span class="ok">D 組 已作答</span></div>${pg('投影 4／4：選擇題作答中（選項配色與手機一致；不顯示選了什麼）')}</div>`,
+t1:`<div class="ph"><div class="bar"><span class="team">A 組</span><span class="st">已連線</span></div><div class="mid"><div class="big1">等主持人開始</div><div class="sub">看投影幕上的題目<br>倒數 3、2、1 結束後才能按</div></div><div class="hint">各組手機 1／5：等待中</div></div>`,
+t2:`<div class="ph"><div class="bar"><span class="team">A 組</span><span class="st">開放搶答！</span></div><div class="mid"><div class="btnR">搶</div></div><div class="hint">只按一下，第一次按的時間才算<br>各組手機 2／5：搶答</div></div>`,
+t3:`<div class="ph"><div class="bar"><span class="team">A 組</span><span class="st">已送出</span></div><div class="mid"><div class="btnR off">搶</div><div class="big1" style="font-size:38px;white-space:nowrap">已送出 ＋0.12 秒</div><div class="sub">第 1 名，請回答！</div></div><div class="hint">各組手機 3／5：按下後</div></div>`,
+t4:`<div class="ph"><div class="bar"><span class="team">A 組</span><span class="st">選擇題　剩 5 秒</span></div><div class="s4"><div class="k cA">A</div><div class="k cB">B</div><div class="k cC">C</div><div class="k cD">D</div></div><div class="hint">各組手機 4／5：選擇題</div></div>`,
+t5:`<div class="ph"><div class="bar"><span class="team">A 組</span><span class="st">剩 3 秒　還可以改</span></div><div class="s4"><div class="k cA dim">A</div><div class="k cB pick">B</div><div class="k cC dim">C</div><div class="k cD dim">D</div></div><div class="hint">5 秒內可以改，以最後選的為準<br>各組手機 5／5：已選 B</div></div>`,
+h1:`<div class="ph"><div class="bar"><span>主持人</span><span class="st">開始頁</span></div><div class="host" style="justify-content:center">
+<div class="hb blue" style="height:180px">進入遊戲</div><div class="hb gray" style="height:130px;font-size:32px;flex-direction:column">繼續上次的比賽<small>第 4 關第 3 題停下</small></div></div><div class="hint">主持人 1／8：開始頁</div></div>`,
+h2:`<div class="ph"><div class="bar"><span>主持人</span><span class="st">分組與連線</span></div><div class="host">
+<div class="box">投影幕正在秀 QR code，各組掃描加入</div>
+<div class="list"><div class="li cA">A 組 <span>✓ 已連線</span></div><div class="li cB">B 組 <span>✓ 已連線</span></div><div class="li cC">C 組 <span>✓ 已連線</span></div><div class="li" style="opacity:.5">D 組 <span>等待中…</span></div></div>
+<div class="hb blue" style="flex:1">開始</div></div><div class="hint">主持人 2／8：分組與連線</div></div>`,
+h3:`<div class="ph"><div class="bar"><span>主持人</span><span class="st">選題組</span></div><div class="host"><div class="list">
+<div class="hb blue" style="height:86px;font-size:32px">題組一</div><div class="hb blue" style="height:86px;font-size:32px">題組二</div><div class="hb blue" style="height:86px;font-size:32px">題組三</div><div class="hb blue" style="height:86px;font-size:32px">題組四</div><div class="hb blue" style="height:86px;font-size:32px">題組五</div></div><div class="lab">或不照題組，直接玩單一關卡</div><div class="hb" style="height:96px;font-size:32px;background:#7a4fd0">選擇關卡</div>
+<div class="hb gray" style="height:70px;font-size:26px;margin-top:auto">← 回開始頁</div></div><div class="hint">主持人 3／8：選題組（跟投影同步）</div></div>`,
+h3b:`<div class="ph"><div class="bar"><span>主持人</span><span class="st">選擇關卡：選主題</span></div><div class="host"><div class="list">
+${[['動漫','8 關'],['音樂','10 關'],['冷知識','5 關'],['品牌 LOGO','2 關'],['人物','5 關'],['圖片','3 關']].map(([n,c])=>`<div class="hb blue" style="height:92px;font-size:34px;flex-direction:column">${n}<small>${c}</small></div>`).join('')}
+</div><div class="hb gray" style="height:60px;font-size:24px;margin-top:auto">← 回選題組</div></div><div class="hint">主持人 3b：選擇關卡，先選主題</div></div>`,
+h3c:`<div class="ph"><div class="bar"><span>主持人</span><span class="st">動漫　選關卡</span></div><div class="host"><div class="grid2">
+${['動漫選擇題','動漫選擇題','看圖猜作品','聽片頭曲猜作品','問答搶答','猜人物','系列關卡：航海王','系列關卡：鬼滅'].map((n,i)=>`<div class="hb ${i<2?'gray':'blue'}" style="height:100px;font-size:26px;flex-direction:column">關卡 ${i+1}<small>${n}</small></div>`).join('')}
+</div><div class="hb gray" style="height:60px;font-size:24px;margin-top:auto">← 回選主題</div></div><div class="hint">主持人 3c：動漫的關卡（灰色＝已玩，點一下就開始玩）</div></div>`,
+h4:`<div class="ph"><div class="bar"><span>主持人</span><span class="st">題組一　選關卡</span></div><div class="host"><div class="grid2">
+${['暖身選擇','動漫選擇','猜 LOGO','音樂猜歌名','問答搶答','系列關卡','猜人物','歌詞填空','冷知識','最終關'].map((n,i)=>`<div class="hb ${i<2?'gray':'blue'}" style="height:96px;font-size:24px;flex-direction:column">關卡 ${i+1}<small>${n}</small></div>`).join('')}
+</div><div class="hb gray" style="height:64px;font-size:24px;margin-top:auto">← 換題組</div></div><div class="hint">主持人 4／8：選關卡</div></div>`,
+h5:`<div class="ph"><div class="bar"><span>主持人</span><span class="st">第 3 題／10　搶答題</span></div><div class="host">
+<div class="box qbox"><div><b>念題：</b>《航海王》魯夫第一次對 CP9 開二檔，是用什麼原理？</div></div>
+<div class="hb blue" style="height:170px;margin-top:auto;flex-direction:column">開始倒數<small>翻頁器「下一頁」也可以</small></div>${SMALL}</div><div class="hint">主持人 5／8：念題、按開始</div></div>`,
+h5c:`<div class="ph"><div class="bar"><span>主持人</span><span class="st">第 4 題／10　選擇題</span></div><div class="host">
+<div class="box qbox"><div><b>念題：</b>《航海王》魯夫的夢想是成為什麼？</div></div>
+<div class="box" style="text-align:center;font-size:24px">投影目前只有題目，選項還沒出現</div>
+<div class="hb" style="height:170px;margin-top:auto;flex-direction:column;background:#7a4fd0">顯示選項<small>翻頁器「下一頁」也可以</small></div>${SMALL}</div><div class="hint">主持人 5b：選擇題念完題，先秀選項</div></div>`,
+h5d:`<div class="ph"><div class="bar"><span>主持人</span><span class="st">第 4 題／10　選擇題</span></div><div class="host">
+<div class="box qbox"><div>A 海賊王<br>B 海軍大將<br>C 世界第一劍豪<br>D 王下七武海</div></div>
+<div class="hb blue" style="height:170px;margin-top:auto;flex-direction:column">開始倒數<small>選項念完再按；翻頁器也可以</small></div>${SMALL}</div><div class="hint">主持人 5c：選項出現後，按開始倒數</div></div>`,
+h5e:`<div class="ph"><div class="bar"><span>主持人</span><span class="st">第 2 題／10　猜歌名</span></div><div class="host">
+<div class="box qbox"><div><b>題目：</b>這是哪一首歌？</div></div>
+<div class="hb" style="height:170px;margin-top:auto;flex-direction:column;background:#7a4fd0">▶ 播放音樂<small>播完再按開始倒數；翻頁器也可以</small></div>
+<div class="grid2"><div class="hb gray" style="height:130px;font-size:34px">↻ 重播</div><div class="hb gray" style="height:130px;font-size:34px">⏸ 暫停</div></div>${SMALL}</div><div class="hint">主持人 5d：音樂題先播音樂，再按開始倒數</div></div>`,
+h9:`<div class="ph"><div class="bar"><span>主持人</span><span class="st">⚙ 更多</span></div><div class="host" style="gap:8px">
+<div class="lab">手動改分（修正用）</div>
+${['A','B','C','D'].map(t=>`<div style="display:grid;grid-template-columns:1fr 70px 70px;gap:8px;align-items:center"><div class="li c${t}" style="padding:6px 16px;font-size:22px">${t} 組 <span>總分 ${{A:12,B:10,C:7,D:9}[t]}</span></div><div class="hb gray" style="height:48px;font-size:28px">−</div><div class="hb gray" style="height:48px;font-size:28px">＋</div></div>`).join('')}
+<div class="lab">畫面與倒數</div>
+<div class="grid2">${['↶ 復原','⏸ 暫停倒數','⬛ 黑畫面','🏆 投影排名','📶 各組連線','▦ 再秀 QR'].map(t=>`<div class="hb gray" style="height:54px;font-size:22px">${t}</div>`).join('')}</div>
+<div class="lab">離開這一關</div>
+<div class="grid2"><div class="hb gray" style="height:54px;font-size:22px">換題組</div><div class="hb gray" style="height:54px;font-size:22px">回選單</div></div>
+<div class="hb blue" style="height:58px;font-size:24px;margin-top:auto">✕ 關閉，回到題目</div></div><div class="hint">主持人：⚙ 更多（很少用的功能）</div></div>`,
+p0:`<div class="proj">${HDc}${Qs}<div style="position:absolute;top:520px;width:100%;text-align:center;font-size:44px;color:#9ad8ff">（主持人念完題目後才秀出選項）</div>${pg('投影 0：選擇題剛出現，只有題目')}</div>`,
+h6:`<div class="ph"><div class="bar"><span>主持人</span><span class="st">第 3 題／10　搶答題</span></div><div class="host">
+<div class="box" style="background:#3b2f0a;border:3px solid #ffd54a"><span style="color:#ffd54a">正確答案（只有主持人看得到）</span><br><b style="font-size:30px">加快血液流動</b><br><span style="font-size:17px;color:#cfe3ff">也接受：加速血液循環、用腳當幫浦</span></div>
+<div class="cur"><div class="l">目前回答　順序 A → B → D → C（太早）</div><div class="n">A 組　剩 5 秒</div></div>
+<div class="hb green" style="flex:1">答對 ＋1</div><div class="hb red" style="flex:1">答錯 換 B 組</div>${SMALL}</div><div class="hint">主持人 6／8：搶答題判對錯</div></div>`,
+h7:`<div class="ph"><div class="bar"><span>主持人</span><span class="st">第 4 題／10　選擇題</span></div><div class="host">
+<div class="box"><b>答案：B</b>　（只有主持人看得到）</div>
+<div class="cur"><div class="l">作答中　剩 3 秒</div><div class="n">已選 3／4 組</div></div>
+<div class="box" style="text-align:center">5 秒內各組可以改選<br>時間到自動鎖住、公布、加分</div>
+<div class="hb blue" style="flex:1;flex-direction:column">下一題<small>公布後才會亮</small></div>${SMALL}</div><div class="hint">主持人 7／8：選擇題（自動）</div></div>`,
+h8:`<div class="ph"><div class="bar"><span>主持人</span><span class="st">關卡 3 結束</span></div><div class="host">
+<div class="list"><div class="li cA">A 組 <span>本關 +4｜總分 12</span></div><div class="li cB">B 組 <span>本關 +3｜總分 10</span></div><div class="li cD">D 組 <span>本關 +2｜總分 9</span></div><div class="li cC">C 組 <span>本關 +1｜總分 7</span></div></div>
+<div class="hb blue" style="flex:1">下一關</div><div class="grid2"><div class="hb gray" style="height:70px;font-size:24px">投影排名</div><div class="hb gray" style="height:70px;font-size:24px">回選關卡</div></div></div><div class="hint">主持人 8／8：關卡結算</div></div>`};
+document.getElementById('root').innerHTML=H[v];
+</script></body></html>
