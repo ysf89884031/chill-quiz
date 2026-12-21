@@ -431,7 +431,10 @@ def load_music():
             mode = g.get('mode')
             if 'mode' in g and mode not in SEG_MODES:
                 errors.append(f'{gw}：mode（片段玩法）只能是 {"、".join(SEG_MODES)}，一般片段不寫；目前是 {mode!r}')
-            text_keys = [k for k in ('lyrics', 'pause', 'original', 'mondegreen') if k in g]
+            fill_keys = [k for k in ('lyrics', 'pause') if k in g]   # 老大 2026-12-19：空耳題不應該有暫停點
+            if fill_keys and mode != '歌詞填空':
+                errors.append(f'{gw}：{"、".join(fill_keys)} 只有 mode 是歌詞填空的片段才寫（空耳不設暫停點）')
+            text_keys = [k for k in ('original', 'mondegreen') if k in g]
             if text_keys and mode not in ('空耳', '歌詞填空'):
                 errors.append(f'{gw}：{"、".join(text_keys)} 只有 mode 是空耳或歌詞填空的片段才寫')
             if mode == '空耳' and not all(isinstance(g.get(k), str) and g[k].strip() for k in ('original', 'mondegreen')):
