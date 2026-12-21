@@ -461,14 +461,14 @@ def load_music():
 
 
 VIDEO_PATH = 'bank/videos.json'
-VIDEO_KEYS = {'mid', 'video', 'domain', 'work', 'subject', 'state', 'date', 'sent', 'segments', 'masks', 'note'}
-VSEG_KEYS = {'sid', 'start', 'end', 'role'}
-MASK_KINDS = ['作品名', '字幕', '其他']
+VIDEO_KEYS = {'mid', 'video', 'work', 'subject', 'segments', 'note'}
+VSEG_KEYS = {'sid', 'start', 'end', 'role', 'subject', 'state', 'date', 'sent'}
 
 
 def load_videos():
     """bank/videos.json：影片素材卡（偏執素材控 2026-12-21，格式見 inbox/產出/2026-12-19_偏執素材控_素材卡格式/影片格式.md）；
-    mid 跟圖片、音樂素材卡共用一組號碼，不可重複。檔案可以不存在。"""
+    mid 跟圖片、音樂素材卡共用一組號碼，不可重複。檔案可以不存在。
+    2026-12-21 晚上改版（老大指示影片每一段獨立審查）：審查狀態 state、date、sent 移到片段；影片層拿掉 domain、masks；片段 role 一律「素材」。"""
     if not os.path.isfile(VIDEO_PATH):
         return
     try:
@@ -500,16 +500,9 @@ def load_videos():
             check_media(w, m['video'])
         if not (isinstance(m.get('subject'), str) and m['subject'].strip()):
             errors.append(f'{w}：要有 subject（主體）')
-        for k in ('domain', 'work', 'note'):
+        for k in ('work', 'note'):
             if k in m and not isinstance(m[k], str):
                 errors.append(f'{w}：{k} 要是文字')
-        if 'sent' in m and m['sent'] is not True:
-            errors.append(f'{w}：sent（已送審查）只能寫 true，沒送就不寫')
-        st = m.get('state')
-        if st not in MAT_STATES:
-            errors.append(f'{w}：state 只能是 {"、".join(MAT_STATES)}，目前是 {st!r}')
-        elif st != '未審查' and not (isinstance(m.get('date'), str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', m['date'])):
-            errors.append(f'{w}：state 是「{st}」時要有 date（YYYY-MM-DD）')
         segs = m.get('segments', [])
         if not isinstance(segs, list):
             errors.append(f'{w}：segments 要是清單')
@@ -532,29 +525,18 @@ def load_videos():
             st_, en = g.get('start'), g.get('end')
             if not (num(st_) and num(en) and 0 <= st_ < en):
                 errors.append(f'{gw}：start、end 要是秒數，而且 end 大於 start')
-            role = g.get('role')
-            if role not in SEG_ROLES:
-                errors.append(f'{gw}：role（片段性質）要寫，只能是 {"、".join(SEG_ROLES)}，目前是 {role!r}')
-            elif len(segs) == 1 and role != '素材':
-                errors.append(f'{gw}：一支影片只有 1 個片段時，role 只能是素材（2 個片段以上才能選題目、答案）')
-        masks = m.get('masks', [])
-        if not isinstance(masks, list):
-            errors.append(f'{w}：masks 要是清單')
-            masks = []
-        for k_, mk in enumerate(masks):
-            mw = f'{w} 遮罩第 {k_ + 1} 筆'
-            if not isinstance(mk, dict):
-                errors.append(f'{mw}：要是物件'); continue
-            extra = set(mk) - {'name', 'kind', 'box'}
-            if extra:
-                errors.append(f'{mw}：不認得的欄位 {", ".join(sorted(extra))}')
-            if not (isinstance(mk.get('name'), str) and mk['name'].strip()):
-                errors.append(f'{mw}：要有 name（遮罩名稱）')
-            if 'kind' in mk and mk['kind'] not in MASK_KINDS:
-                errors.append(f'{mw}：kind 只能是 {"、".join(MASK_KINDS)}（可省略），目前是 {mk["kind"]!r}')
-            box = mk.get('box')
-            if not (isinstance(box, list) and len(box) == 4 and all(num(v) and 0 <= v <= 100 for v in box)):
-                errors.append(f'{mw}：box 要是 4 個 0～100 的數字（左、上、寬、高的百分比）')
+            if g.get('role') != '素材':
+                errors.append(f'{gw}：role（片段性質）一律寫「素材」（每一段獨立審查，老大 2026-12-21），目前是 {g.get("role")!r}')
+            if 'subject' in g and not isinstance(g['subject'], str):
+                errors.append(f'{gw}：subject（主體）要是文字，可以空白')
+            if 'sent' in g and g['sent'] is not True:
+                errors.append(f'{gw}：sent（已送審查）只能寫 true，沒送就不寫')
+            gst = g.get('state')
+            if gst not in MAT_STATES:
+                errors.append(f'{gw}：state 只能是 {"、".join(MAT_STATES)}，目前是 {gst!r}')
+            elif gst != '未審查' and not (isinstance(g.get('date'), str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', g['date'])):
+                errors.append(f'{gw}：state 是「{gst}」時要有 date（YYYY-MM-DD）')
+
 
 def mat_usable(mid, use):
     """素材能不能用：use＝'solo'（出題卡單獨出題）或 'illus'（當插圖）"""
