@@ -1,0 +1,266 @@
+// F-12 手機搶答實測：同時開 投影（1920×1080）＋主持人手機＋4 個各組手機（390×844），透過連線程式（server/chill_server.py）真的互傳。
+// 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &   （埠 8800；本機連線不需要密碼）
+// 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/手機搶答.js
+// 截圖（deviceScaleFactor 1）存 SHOT（預設 /tmp/claude-0/s/515022688786/scratchpad/f12shots/，可用環境變數 SHOT 改）
+// 測：搶答題（排序、太早按、0.03 秒同時、分數低先答、答錯換下一名、答對加分、全錯沒人得分、之後才按加進右側、沒人搶）
+//     選擇題（改選、5 秒到鎖住、自動公布加分、鎖住後的選擇不算）、真實按下的對時誤差、翻頁器鍵、沒有手機時原本流程
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const BASE = process.env.BASE || 'http://localhost:8800/';
+const SHOT = process.env.SHOT || '/tmp/claude-0/s/515022688786/scratchpad/f12shots';
+fs.mkdirSync(SHOT, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const results = [], errors = [];
+const ok = (name, cond, extra) => { results.push(!!cond); console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); };
+const watch = (p, tag) => {
+  p.on('console', (m) => { if (m.type() === 'error' && !/favicon|Failed to load resource.*404|ERR_ABORTED/.test(m.text() + m.location().url)) errors.push(`[${tag}] ${m.text()}`); });
+  p.on('pageerror', (e) => errors.push(`[${tag}] pageerror ${e.message}`));
+};
+const shot = (p, name) => p.screenshot({ path: path.join(SHOT, name + '.png') });
+const scr = (p) => p.evaluate(() => document.getElementById('stage').dataset.screen);
+const saved = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('chillquiz.game') || 'null'));
+const scores = async (p) => (await saved(p)).teams.map((t) => t.score);
+const cls = (p) => p.evaluate(() => document.getElementById('stage').className);
+const txt = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, sel);
+const revealed = (p) => p.evaluate(() => document.getElementById('stage').classList.contains('is-revealed'));
+async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return true; await sleep(step); } return false; }
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
+  const mk = (w, h) => browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block' });
+  const cp = await mk(1920, 1080), ch = await mk(390, 844);
+  const proj = await cp.newPage(); watch(proj, '投影');
+  const host = await ch.newPage(); watch(host, '主持人');
+  const phones = [];
+  const names = ['紅隊', '橘隊', '綠隊', '藍隊'];
+
+  /* ---------- 準備：進到第 1 關 ---------- */
+  await proj.goto(BASE + 'index.html'); await proj.waitForSelector('[data-act="start"]');
+  await sleep(500);
+  await host.goto(BASE + 'presenter.html'); await sleep(800);
+  ok('主持人手機：開始頁有「進入遊戲」', /進入遊戲/.test(await txt(host, '#host')));
+  await shot(host, '主持人01_開始頁');
+  await host.click('[data-cmd="next"]'); await until(async () => (await scr(proj)) === 'pick');
+  ok('主持人按「進入遊戲」→ 投影到選題組', (await scr(proj)) === 'pick');
+  await shot(host, '主持人02_選題組');
+  await host.click('[data-pv="themes"]'); await sleep(300); await shot(host, '主持人03_選主題');
+  const themeBtn = await host.$('[data-theme]'); const themeName = await themeBtn.getAttribute('data-theme'); await themeBtn.click(); await sleep(300);
+  await shot(host, '主持人04_選關卡');
+  ok('選擇關卡 → 主題 → 關卡 清單有內容', (await host.$$('[data-qround]')).length > 0, themeName);
+  await host.click('[data-pv="themes"]'); await host.click('[data-pv="groups"]'); await sleep(200);
+  await host.click('[data-group="0"]'); await sleep(500);
+  await host.click('[data-cmd="demoChoice"][data-arg="direct"]'); await until(async () => (await scr(proj)) === 'teams');
+  ok('主持人選題組 → 直接開始 → 投影分組畫面', (await scr(proj)) === 'teams');
+  await sleep(500);
+  ok('投影分組畫面有 QR code', await proj.evaluate(() => !!document.querySelector('#join-box .qr svg')));
+  await shot(proj, '投影01_分組畫面QR');
+  const noOverlap = () => proj.evaluate(() => { const a = document.querySelector('#join-box').getBoundingClientRect(), b = document.querySelector('#pl-badge'); if (!b || !b.offsetParent) return true; const r = b.getBoundingClientRect(); return r.right <= a.left || r.left >= a.right || r.bottom <= a.top || r.top >= a.bottom; });
+  ok('分組畫面：預載標籤不蓋到 QR 區（連線前）', await noOverlap());
+  await shot(host, '主持人05_分組與連線_未連線');
+  for (let i = 0; i < 4; i++) { const c = await mk(390, 844); const p = await c.newPage(); watch(p, '組' + (i + 1)); await p.goto(BASE + 'team.html'); phones.push(p); }
+  await sleep(600);
+  await shot(phones[0], '組手機00_選組別');
+  for (let i = 0; i < 4; i++) { await phones[i].waitForSelector('[data-t="' + i + '"]'); await phones[i].click('[data-t="' + i + '"]'); }
+  await until(() => phones[0].evaluate(() => window.__team.offset !== null), 4000);
+  await sleep(1200);
+  const offs = await Promise.all(phones.map((p) => p.evaluate(() => window.__team.offset)));
+  ok('4 台手機都完成對時', offs.every((o) => o !== null), offs.map((o) => Math.round(o)));
+  await shot(host, '主持人05b_分組與連線_已連線');
+  ok('主持人頁顯示 4 組已連線', (await host.$$eval('.tn .cs.ok', (e) => e.length)) === 4);
+  await shot(proj, '投影01b_分組畫面QR已連線');
+  ok('分組畫面：預載標籤不蓋到 QR 區（已連線）', await noOverlap());
+  await host.click('[data-cmd="showQR"]'); await sleep(300); await shot(proj, '投影01c_大QR'); await host.click('[data-cmd="showQR"]'); await sleep(200);
+  for (let i = 0; i < 4; i++) await host.fill(`.tn-in[data-ti="${i}"]`, names[i]);
+  await host.evaluate(() => document.activeElement && document.activeElement.blur()); await sleep(600);
+  await shot(phones[0], '組手機01_等待');
+  await host.click('[data-cmd="next"]');
+  for (let i = 0; i < 8 && (await scr(proj)) !== 'intro'; i++) { await sleep(700); if ((await scr(proj)) === 'loading') await host.click('[data-cmd="next"]').catch(() => {}); }
+  ok('進到關卡片頭', (await scr(proj)) === 'intro', await scr(proj));
+  await proj.keyboard.press('q'); await sleep(600);
+  ok('回到選單', (await scr(proj)) === 'menu');
+  await shot(host, '主持人06_選關卡');
+
+  const playRound = async (key) => { await host.click(`[data-play="round:${key}"]`); await until(async () => (await scr(proj)) === 'intro'); for (let i = 0; i < 6 && (await scr(proj)) !== 'q'; i++) { await host.keyboard.press('PageDown'); await sleep(700); } return (await scr(proj)) === 'q'; };
+  const keys = await host.$$eval('[data-play]', (e) => e.map((x) => x.dataset.play));
+  console.log('關卡', keys.join(' '));
+  const openKey = process.env.OPEN || 'round:who1', choiceKey = process.env.CHOICE || 'round:coldChoice2';
+  ok('選單有 ' + openKey + '／' + choiceKey, keys.includes(openKey) && keys.includes(choiceKey), keys);
+  ok('進搶答關第 1 題', await playRound(openKey.replace('round:', '')));
+  await shot(proj, '投影02_搶答題_題目');
+  await sleep(300);
+  console.log('主持人頁：', await txt(host, '#host'));
+  await shot(host, '主持人07_念題_搶答');
+  await shot(phones[0], '組手機02_等待_搶答題');
+
+  const st = (i) => phones[i].evaluate(() => window.__team.state);
+  const startCount = async () => { for (let i = 0; i < 4 && !(await host.$('[data-cmd="buzzStart"]')); i++) { await host.keyboard.press('PageDown'); await sleep(700); }   // 影音題要先按一下播放
+    await host.click('[data-cmd="buzzStart"]'); await until(async () => (await st(0)).phase === 'cd', 3000); return (await st(0)).endAt; };
+  const waitTo = async (t) => { for (;;) { const n = await phones[0].evaluate(() => performance.now() + window.__team.offset); if (n >= t) return; await sleep(Math.min(40, t - n)); } };   // 等到「投影時鐘」的 t（時間戳不能是未來）
+  const pressAll = async (endAt, ds) => { await waitTo(endAt + Math.max(...ds.filter((d) => d != null)) * 1000 + 15); return Promise.all(ds.map((d, i) => d == null ? null : phones[i].evaluate(([a]) => window.__team.pressAt(a), [endAt + d * 1000]))); };
+  const rowsOf = () => proj.evaluate(() => [...document.querySelectorAll('.bz-row')].map((r) => ({ n: r.querySelector('.bz-name').firstChild.textContent, t: r.querySelector('.bz-t').textContent, early: r.classList.contains('early'), win: r.classList.contains('win') })));
+  const hostTxt = () => txt(host, '#host');
+
+  /* ---- 搶答 1：太早按、順序、答錯換下一名、答對加分 ---- */
+  const s0 = await scores(proj);
+  let endAt = await startCount();
+  await sleep(300);
+  ok('倒數中：投影模糊＋大數字', (await cls(proj)).includes('bz-blur') && (await txt(proj, '#bz-num')) !== '');
+  await shot(proj, '投影03_倒數3');
+  await shot(phones[0], '組手機03_倒數中可按');
+  await shot(host, '主持人08_倒數中');
+  await pressAll(endAt, [0.12, 0.35, -0.08, 0.61]);
+  ok('所有組按完 → 名次畫面（不必等 1 秒）', await until(async () => (await cls(proj)).includes('bz-blur') && (await proj.$$('.bz-row')).length === 4, 5000));
+  await sleep(1300);
+  const rows = await rowsOf();
+  ok('名次畫面照按下時間：太早(−0.08)、+0.12、+0.35、+0.61', rows.map((r) => r.t).join() === '−0.08 秒,＋0.12 秒,＋0.35 秒,＋0.61 秒', rows);
+  ok('太早按的變淡、第一個回答的是 +0.12', rows[0].early && rows[1].win && !rows[2].win);
+  ok('名次畫面有「倒數結束」行', (await proj.$$('.bz-zero')).length === 1);
+  await shot(proj, '投影04_搶答順序');
+  await shot(phones[0], '組手機04_已送出');
+  await shot(phones[2], '組手機04b_太早按');
+  ok('2 秒後縮到右側、模糊退掉', await until(async () => (await cls(proj)).includes('bz-answering') && !(await cls(proj)).includes('bz-blur'), 3500));
+  const measure = () => proj.evaluate(() => ({ qc: getComputedStyle(document.querySelector('.q-text, .e-q, h2') || document.body).color, bg: getComputedStyle(document.querySelector('#stage')).backgroundImage !== 'none' || getComputedStyle(document.querySelector('.bg-glow')).opacity !== '0', mode: parseFloat(getComputedStyle(document.querySelector('.ctl-mode') || document.body).fontSize), stageCls: document.getElementById('stage').className }));
+  const m0 = await measure(); await sleep(1500); const m1 = await measure(); await sleep(1500); const m2 = await measure();
+  console.log('回答中量測 0／1.5／3 秒', JSON.stringify([m0, m1, m2]));
+  ok('回答中 0／1.5／3 秒：題目不是深色、背景在、.ctl-mode 不是 34px、stage 沒有 bz-side', [m0, m1, m2].every((m) => m.qc !== 'rgb(18, 14, 36)' && m.bg && m.mode !== 34 && !/\bbz-side\b/.test(m.stageCls)));
+  await shot(proj, '投影05_回答中右側名次');
+  ok('第 1 名組手機顯示「輪到你們回答」', /輪到你們/.test(await txt(phones[0], '#body')));
+  await shot(host, '主持人09_判對錯');
+  ok('投影下方「紅隊回答中」', /紅隊 回答中/.test(await txt(proj, '.bz-ansbar')));
+  await host.click('[data-arg="no"]'); await sleep(400);
+  ok('答錯 → 換橘隊', /橘隊 回答中/.test(await txt(proj, '.bz-ansbar')));
+  await host.click('[data-arg="no"]'); await sleep(400);
+  ok('再答錯 → 換藍隊（太早按的排最後）', /藍隊 回答中/.test(await txt(proj, '.bz-ansbar')) && !(await revealed(proj)));
+  await host.click('[data-arg="no"]'); await sleep(400);
+  ok('太早按的綠隊最後才輪到', /綠隊 回答中/.test(await txt(proj, '.bz-ansbar')));
+  await host.click('[data-arg="ok"]'); await sleep(700);
+  const s1 = await scores(proj);
+  ok('答對 → 綠隊 +1、答案公布、搶答結束', s1[2] === s0[2] + 1 && s1[0] === s0[0] && (await revealed(proj)) && !(await cls(proj)).includes('bz-answering'), s1);
+  await shot(host, '主持人10_已公布');
+  await host.keyboard.press('ArrowRight'); await sleep(900);   // 翻頁器：右方向鍵＝下一題
+
+  /* ---- 搶答 2：0.03 秒同時（分數低先答）、之後才按、 ---- */
+  ok('翻頁器 → 下一題（Q2）', /第 2 題/.test(await txt(host, '#where')));
+  await proj.evaluate(() => 0);
+  const sc = await scores(proj);                    // 綠隊現在比別人高
+  endAt = await startCount();
+  await pressAll(endAt, [0.10, 0.12, 0.50, null]);   // 紅、橘差 0.02 → 同時；藍沒按 → 等到倒數結束後 1 秒
+  const shown2 = await until(async () => (await proj.$$('.bz-row')).length === 3, 4000);
+  const lag = (await phones[0].evaluate(() => performance.now() + window.__team.offset)) - endAt;
+  ok('有人沒按：等到倒數結束後約 1 秒才秀名次', shown2 && lag >= 950 && lag < 1500, Math.round(lag));
+  const order2 = await proj.evaluate(() => 0);
+  await sleep(2600);
+  const hs = await hostTxt();
+  console.log('同時按（紅、橘分數相同）：', hs.slice(0, 80));
+  ok('0.02 秒差算同時：分數一樣隨機，輪到的是紅或橘', /目前回答 順序 (紅隊|橘隊) → (橘隊|紅隊) →/.test(hs));
+  await waitTo(endAt + 1500); await phones[3].evaluate((a) => window.__team.pressAt(a), endAt + 1500);   // 之後才按
+  await sleep(500);
+  ok('之後才按的藍隊加進右側清單', /藍隊/.test(await txt(proj, '#buzz .bz-side')) && (await proj.$$('#buzz .bz-side > div')).length === 4, await txt(proj, '#buzz .bz-side'));
+  await shot(proj, '投影06_之後才按加進右側');
+  await host.click('[data-arg="no"]'); await host.click('[data-arg="no"]'); await host.click('[data-arg="no"]'); await sleep(300);
+  await host.click('[data-arg="no"]'); await sleep(600);
+  const s2 = await scores(proj);
+  ok('全部答錯 → 沒人得分、公布答案', (await revealed(proj)) && s2.join() === s1.join(), s2);
+  await host.keyboard.press('PageDown'); await sleep(900);
+
+  /* ---- 搶答 3：分數低的先答（0.02 秒同時）---- */
+  await proj.evaluate(() => { const g = JSON.parse(localStorage.getItem('chillquiz.game')); });
+  endAt = await startCount();
+  await pressAll(endAt, [0.20, null, 0.21, null]);   // 紅(分數 0)、綠(分數 1) 差 0.01 → 紅先
+  await sleep(3400);
+  ok('同時按：分數低的紅隊先答', /紅隊 回答中/.test(await txt(proj, '.bz-ansbar')), await txt(proj, '.bz-ansbar'));
+  await host.click('[data-arg="ok"]'); await sleep(500);
+  ok('紅隊答對 +1', (await scores(proj))[0] === s2[0] + 1);
+  await host.keyboard.press('PageDown'); await sleep(900);
+
+  /* ---- 沒人搶：下一步公布 ---- */
+  endAt = await startCount();
+  await sleep(4200);
+  ok('沒人按：停在等待，不自動公布', (await cls(proj)).includes('bz-blur') && !(await revealed(proj)));
+  await host.keyboard.press('PageDown'); await sleep(700);
+  ok('沒人搶：下一步先取消搶答（模糊退掉），回到可重新倒數', !(await cls(proj)).includes('bz-blur') && !!(await host.$('[data-cmd="buzzStart"]')) || (await revealed(proj)));
+  for (let i = 0; i < 3 && !(await revealed(proj)); i++) { await host.keyboard.press('PageDown'); await sleep(600); }   // 有逐步揭曉的題目要多按幾下
+  ok('沒人搶：翻頁器下一步取消搶答並公布答案', (await revealed(proj)) && !(await cls(proj)).includes('bz-blur'));
+
+  /* ---- 真實按下（pointerdown）的對時誤差：4 台同時、預定在倒數結束後 +0.40 秒 ---- */
+  await host.keyboard.press('PageDown'); await sleep(900);
+  endAt = await startCount();
+  await Promise.all(phones.map((p) => p.evaluate(() => new Promise((res) => {
+    const s = window.__team.state, off = window.__team.offset, big = document.getElementById('big');
+    const target = s.endAt + 400 - off;                                  // 本機時鐘的 +0.40 秒
+    const fire = () => { if (performance.now() >= target - 1) { big.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); res(); } else requestAnimationFrame(fire); };
+    fire();
+  }))));
+  await until(async () => (await proj.$$('.bz-row')).length === 4, 4000);
+  const ds = (await rowsOf()).map((r) => parseFloat(r.t.replace('＋', '')));
+  const errMs = ds.map((d) => Math.round(Math.abs(d - 0.4) * 1000));
+  ok('真實按下：4 組時間與預定 +0.40 秒的誤差都 < 200 毫秒', errMs.every((e) => e < 200), { 顯示: ds, 誤差毫秒: errMs });
+  await host.click('[data-cmd="buzzCancel"]').catch(() => {});
+  await sleep(300);
+  await proj.keyboard.press('Escape');
+
+  /* ---- 選擇題 ---- */
+  await proj.keyboard.press('q'); await sleep(700);
+  if ((await scr(proj)) !== 'menu') { await proj.keyboard.press('q'); await sleep(700); }
+  await host.waitForSelector('[data-play]', { timeout: 4000 }).catch(() => {});
+  ok('回到選單', (await scr(proj)) === 'menu', await scr(proj));
+  ok('進選擇題關第 1 題', await playRound(choiceKey.replace('round:', '')));
+  await sleep(400);
+  await shot(proj, '投影07_選擇題_配色');
+  await shot(host, '主持人11_念題_選擇題');
+  const optBg = await proj.evaluate(() => [...document.querySelectorAll('.opt')].map((o) => getComputedStyle(o).backgroundColor));
+  ok('選擇題選項配色 A 紅、B 藍、C 綠、D 橘', optBg.join('|') === 'rgb(229, 57, 80)|rgb(47, 143, 255)|rgb(31, 174, 106)|rgb(243, 156, 18)', optBg);
+  const ansLetter = async () => (await txt(host, '.box.gold b')).trim()[0];
+  const scC0 = await scores(proj);
+  endAt = await startCount();
+  await sleep(3200);
+  const L = 'ABCD';
+  await shot(phones[0], '組手機05_選擇題');
+  const right = await (async () => { await sleep(0); return null; })();
+  // 正確答案字母：結束後才看得到（主持人頁在作答中顯示答案）
+  const ans = await ansLetter(); const ri = L.indexOf(ans); const wi = (ri + 1) % 4;
+  ok('主持人頁作答中顯示正確答案', ri >= 0, ans);
+  const pk = async (i, k, d) => { await waitTo(endAt + d * 1000); return phones[i].evaluate(([k, a]) => window.__team.pickAt(k, a), [k, endAt + d * 1000]); };
+  await sleep(Math.max(0, endAt + 500 - (await proj.evaluate(() => performance.now()))));
+  await pk(0, wi, 0.6); await pk(1, wi, 1.0); await pk(0, ri, 1.5); await pk(2, ri, 2.0); await pk(0, wi, 2.2); await pk(0, ri, 3.0);   // 紅隊多次改選最後選對；橘選錯；綠選對
+  await sleep(1500);
+  await shot(phones[0], '組手機06_已選可改');
+  await shot(proj, '投影08_選擇題作答中');
+  await shot(host, '主持人12_選擇題作答中');
+  ok('作答中：投影顯示「已作答」的組', /紅隊 已作答/.test(await txt(proj, '.bz-status')) && !/藍隊 已作答/.test(await txt(proj, '.bz-status')), await txt(proj, '.bz-status'));
+  ok('作答中不提早公布', !(await revealed(proj)));
+  await until(async () => (await revealed(proj)), 6000);
+  await pk(3, ri, 5.2).catch(() => {});                                                       // 藍隊：5 秒到之後才選（不算）
+  await sleep(600);
+  const scC = await scores(proj);
+  ok('5 秒到自動公布、答對的紅（最後改成對）與綠各 +1，橘（錯）、藍（沒選）不加', scC[0] === scC0[0] + 1 && scC[2] === scC0[2] + 1 && scC[1] === scC0[1] && scC[3] === scC0[3], { 前: scC0, 後: scC });
+  await shot(proj, '投影09_選擇題公布');
+  await shot(phones[0], '組手機07_選擇題結果');
+  await shot(host, '主持人13_選擇題公布後');
+  await host.keyboard.press('PageDown'); await sleep(900);
+
+  /* ---- 關卡結算、更多 ---- */
+  await host.click('#btn-more'); await sleep(300);
+  await shot(host, '主持人14_更多');
+  await host.mouse.click(195, 100); await sleep(250);
+  ok('更多：點面板上方空白處就關掉', await host.evaluate(() => document.getElementById('sheet').hidden));
+  await host.click('#btn-more'); await sleep(250);
+  const sheetTxt = await txt(host, '#sheet');
+  ok('更多：有手動改分、復原、黑畫面、投影排名、各組連線、再秀 QR', ['手動改分', '復原', '黑畫面', '投影排名', '各組連線', '再秀 QR'].every((w) => new RegExp(w).test(sheetTxt)));
+  await host.click('#btn-close'); await sleep(200);
+
+  /* ---- 手機都離線後：原本的主持流程照常（下一步＝公布，組別卡手動加分），一路到關卡結算 ---- */
+  for (const p of phones) await p.context().close();
+  await sleep(8500);
+  await shot(host, '主持人15_沒有手機_原本流程');
+  ok('沒有手機連線：題目頁出現組別加分卡', (await host.$$('.tcard')).length === 4 && !(await host.$('[data-cmd="buzzStart"]')));
+  await host.click('.tcard .tc-main'); await sleep(300);
+  ok('沒有手機：手動加分有效', (await scores(proj)).reduce((a, b) => a + b, 0) > scC.reduce((a, b) => a + b, 0));
+  for (let i = 0; i < 40 && (await scr(proj)) !== 'result'; i++) { await host.keyboard.press('PageDown'); await sleep(350); }
+  ok('照原本流程走到關卡結算', (await scr(proj)) === 'result', await scr(proj));
+  await sleep(500);
+  await shot(host, '主持人16_關卡結算'); await shot(proj, '投影10_關卡結算');
+  await browser.close();
+
+  console.log(errors.length ? 'ERRORS\n' + errors.join('\n') : 'no errors');
+})().catch((e) => { console.error('CRASH', e); process.exit(1); });

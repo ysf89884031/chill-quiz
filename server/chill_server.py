@@ -438,6 +438,8 @@ def ws_send(c, text):
 def broadcast(text, sender=None):
     with clients_lock:
         targets = [c for c in clients if c is not sender]
+    if '"from":"main"' in text:   # 投影畫面給主持人手機的完整狀態很大，各組手機（role=team）用不到（它們只看 from:"buzz" 的小訊息）
+        targets = [c for c in targets if c.role != 'team']
     for c in targets:
         try:
             ws_send(c, text)
