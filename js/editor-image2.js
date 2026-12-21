@@ -10,7 +10,7 @@
   const { $, esc } = ED;
   const OLD = ED.panes.image;
   const DOMAINS = ['生活', '科學自然', '人文歷史', '語文', '社會財經', '品牌', '影視動漫', '音樂', '運動'];
-  const TYPES = ['實拍', '影視', '動畫', 'logo'], KINDS = ['人物', '場景', '商標', '招式'], EFFECTS = ['無特效', '馬賽克', '放大縮小'];
+  const TYPES = ['實拍', '影視', '動畫', 'logo'], KINDS = ['人物', '場景', '商標', '招式', '物品'], EFFECTS = ['無特效', '馬賽克', '放大縮小'];
   const SK = 'chill-editor-sections';
   const mats = () => ED.items.filter((x) => x.mat);
   const stOf = (x) => (x === ED.cur && ED.state ? ED.state : ED.stateOf(x));
