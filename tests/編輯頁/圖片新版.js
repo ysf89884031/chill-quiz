@@ -47,17 +47,25 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
     for (let i = 1; i <= want + 1; i++) {
       const st = await p.$eval('#i3pv', (e) => e.dataset.step); const w = ((i - 1) % want) + 1;
       ok(+st === w, `${nm} 第 ${i} 次點是第 ${w} 張`, st); await shot(`${nm}_${w}`);
-      await p.mouse.click(300, 300); await p.waitForTimeout(250);
+      await p.click('#i3f'); await p.waitForTimeout(250);
     }
     await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   }
   await p.evaluate((u) => ED.open(u), muid); await p.waitForTimeout(800);
   await p.click('#side [data-fld="effect"] [data-v="馬賽克"]'); await p.waitForTimeout(400);
   await p.click('#pv'); await p.waitForTimeout(400);
-  for (let i = 1; i <= 3; i++) { ok(+(await p.$eval('#i3pv', (e) => e.dataset.step)) === i, `馬賽克第 ${i} 張`); await shot(`預覽_馬賽克_${i}`); await p.mouse.click(300, 300); await p.waitForTimeout(250); }
+  for (let i = 1; i <= 3; i++) { ok(+(await p.$eval('#i3pv', (e) => e.dataset.step)) === i, `馬賽克第 ${i} 張`); await shot(`預覽_馬賽克_${i}`); await p.click('#i3f'); await p.waitForTimeout(250); }
   await p.keyboard.press('Escape');
   await p.click('#side [data-fld="effect"] [data-v="無特效"]'); await p.click('#pv'); await p.waitForTimeout(300);
   ok((await p.$eval('#i3n', (e) => e.textContent)) === '1/1', '無特效只有全圖');
+  ok(await p.$eval('#i3pv', (e) => !!e.closest('#stage')), '預覽在中欄原畫面，不開新視窗');
+  ok(/第 1 步／共 1 步：全圖/.test(await p.$eval('#i3s', (e) => e.textContent)), '顯示目前步驟');
+  await p.keyboard.press('Escape');
+  const puid = await p.evaluate(() => (ED.items.find((x) => x.mat && x.raw.image2) || {}).uid);
+  if (puid) { await p.evaluate((u) => ED.open(u), puid); await p.waitForTimeout(1200);
+    const tags = await p.$$eval('#stage .ptag', (a) => a.map((x) => x.textContent)); ok(tags.join() === '題目,答案', '一組兩張同頁顯示題目、答案', tags);
+    ok(await p.$eval('#ans2', (e) => e.naturalWidth > 0 && e.getBoundingClientRect().width > 50), '答案圖有顯示');
+    await shot('5_一組兩張_題目答案'); }
   await p.keyboard.press('Escape');
   // 匯出
   await p.click('#copy'); await p.waitForTimeout(500);

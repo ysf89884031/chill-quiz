@@ -61,7 +61,10 @@
       $('#tools').innerHTML = '<button type="button" id="pv">▶ 預覽出題畫面</button><button type="button" id="zratio" hidden title="起點框改成和原圖一樣的長寬比例（中心與面積不變）">改成原圖比例</button>';
       $('#pv').onclick = openPv; $('#zratio').onclick = toRatio;
       const stg = $('#stage'); stg.className = 'stage';
-      stg.innerHTML = `<div class="imgwrap"><div class="canvas" id="cv"><img src="${esc(it.file)}" alt="" draggable="false"></div></div>`;
+      const img2 = it.raw && it.raw.image2; // 一組兩張（題目 LOGO＋答案產品圖）：同一頁並排顯示（老大 12-21）
+      stg.innerHTML = img2
+        ? `<div class="imgwrap pair"><div class="pfig"><span class="ptag q">題目</span><div class="canvas" id="cv"><img src="${esc(it.file)}" alt="" draggable="false"></div></div><div class="pfig"><span class="ptag a">答案</span><img class="ans2" id="ans2" src="${esc(img2)}" alt="" draggable="false"></div></div>`
+        : `<div class="imgwrap"><div class="canvas" id="cv"><img src="${esc(it.file)}" alt="" draggable="false"></div></div>`;
       side(); note();
       const img = $('#cv img');
       const go = () => { ED.zoom.seed(it.file, img.naturalWidth / img.naturalHeight); fit(); draw(); requestAnimationFrame(refit); const c = $('#cv'); if (c) c.dataset.ready = '1'; };
@@ -83,8 +86,11 @@
     const ctlH = ctl ? [...ctl.children].reduce((m, c) => Math.max(m, c.getBoundingClientRect().bottom - top), 0) + 12 : 0;
     const le = $('#loaderr'), leH = le && !le.hidden ? le.offsetHeight : 0;
     const H = main.clientHeight - leH - bar.offsetHeight - Math.max(ctlH, 70) - 32;
-    const k = Math.min(Math.min(1000, s.clientWidth - 40) / img.naturalWidth, Math.max(160, H) / img.naturalHeight);
+    const a2 = $('#ans2'), W = a2 ? (s.clientWidth - 80) / 2 : s.clientWidth - 40, Hh = Math.max(160, H) - (a2 ? 34 : 0);
+    const k = Math.min(Math.min(1000, W) / img.naturalWidth, Hh / img.naturalHeight);
     img.style.width = Math.round(img.naturalWidth * k) + 'px'; img.style.height = Math.round(img.naturalHeight * k) + 'px';
+    if (a2 && a2.naturalWidth) { const k2 = Math.min(W / a2.naturalWidth, Hh / a2.naturalHeight); a2.style.width = Math.round(a2.naturalWidth * k2) + 'px'; a2.style.height = Math.round(a2.naturalHeight * k2) + 'px'; }
+    else if (a2) a2.addEventListener('load', refit, { once: true });
   }
   const refit = () => { if (it && $('#cv img')) fit(); };
   window.addEventListener('resize', refit);
@@ -146,6 +152,7 @@
   /* ---------- 預覽出題畫面：跟投影一樣的大圖，按一下切下一張，三張循環 ---------- */
   let pvEl = null, pvStep = 0;
   function closePv() { if (pvEl) { pvEl.remove(); pvEl = null; } }
+  const STEP_NM = { zoom0: '放大起點', zoom1: '縮小一段', mos0: '最模糊', mos1: '清楚一點', full: '全圖' };
   function pvFrames() {
     const eff = effectOf(), b = boxOf();
     if (eff === '放大縮小' && b) return ['zoom0', 'zoom1', 'full'];
@@ -155,9 +162,11 @@
   function openPv() {
     closePv(); pvStep = 0;
     const im = $('#cv img'); if (!im || !im.naturalWidth) return;
+    // 在中欄原畫面上預覽，不另開全螢幕（老大 12-21）
+    const stg = $('#stage'); if (!stg) return;
     pvEl = document.createElement('div'); pvEl.id = 'i3pv';
-    pvEl.innerHTML = '<div class="frame" id="i3f"></div><button type="button" class="x" id="i3x">✕ 關閉預覽</button><span class="hint" id="i3h"></span><span class="n" id="i3n"></span>';
-    document.body.appendChild(pvEl);
+    pvEl.innerHTML = '<div class="bar"><b class="stp" id="i3s"></b><span class="hint" id="i3h"></span><button type="button" class="x" id="i3x">✕ 回到編輯</button></div><div class="frame" id="i3f"></div><span class="n" id="i3n"></span>';
+    stg.appendChild(pvEl);
     $('#i3x').onclick = (e) => { e.stopPropagation(); closePv(); };
     pvEl.onclick = () => { pvStep = (pvStep + 1) % pvFrames().length; pvDraw(); };
     pvDraw();
@@ -165,7 +174,7 @@
   function pvDraw() {
     const im = $('#cv img'); if (!pvEl || !im) return;
     const r = im.naturalWidth / im.naturalHeight, fr = pvFrames(), k = fr[pvStep], f = $('#i3f');
-    const W0 = Math.floor(Math.min(window.innerWidth, window.innerHeight * r)), H0 = Math.round(W0 / r);
+    const aw = pvEl.clientWidth - 24, ah = pvEl.clientHeight - 70, W0 = Math.floor(Math.max(100, Math.min(aw, ah * r))), H0 = Math.round(W0 / r);
     f.style.width = W0 + 'px'; f.style.height = H0 + 'px';
     const pic = (reg) => { const s = 100 / reg.w; return `<img src="${esc(it.file)}" alt="" draggable="false" style="position:absolute;width:${s * 100}%;left:${-reg.x * s}%;top:${-reg.y * s}%">`; };
     if (k === 'full') f.innerHTML = pic({ x: 0, y: 0, w: 100 });
@@ -181,7 +190,8 @@
     }
     pvEl.dataset.step = String(pvStep + 1); pvEl.dataset.kind = k;
     $('#i3n').textContent = `${pvStep + 1}/${fr.length}`;
-    $('#i3h').textContent = `按一下切下一張・${effectOf()}・循環`;
+    $('#i3s').textContent = `第 ${pvStep + 1} 步／共 ${fr.length} 步：${STEP_NM[k]}`;
+    $('#i3h').textContent = `${effectOf()}・按畫面切下一步，循環`;
   }
 
   /* ---------- 右欄：一格一行 ---------- */

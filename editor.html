@@ -688,6 +688,12 @@
   .i2st { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
   .i2st b.un { color: var(--c-focus-ink); } .i2st b.ok { color: var(--ok-ink); }
   .i2rs { font-size: 12px; padding: 1px 8px; border-radius: 999px; color: var(--muted); }
+  /* 一組兩張：題目＋答案並排（老大 12-21） */
+  .imgwrap.pair { display: flex; flex-direction: row; gap: 24px; align-items: flex-start; justify-content: center; width: 100%; }
+  .imgwrap.pair .pfig { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .ptag { font-weight: 700; font-size: 14px; padding: 3px 12px; border-radius: 999px; color: #fff; }
+  .ptag.q { background: #2E6FD8; } .ptag.a { background: #2E7D32; }
+  .ans2 { display: block; border-radius: 4px; background: repeating-conic-gradient(#e9edf2 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
   /* 右欄「動作」按鈕：加大、用顏色區分（老大 12-20） */
   .i3st { gap: 10px; }
   .i3st button { padding: 10px 26px; font-size: 17px; font-weight: 700; border-radius: 10px; border: 2px solid; background: #fff; }
@@ -717,7 +723,7 @@
   body.img2-prod .cg:has(#revert) { display: none; }
   /* 圖片往上靠：緊接工具列，不再貼在底部 */
   body.img2-on main.pin .ctl { flex: none; max-height: 45vh; overflow: auto; }
-  body.img2-on main.pin .stage { flex: 1; align-items: flex-start; overflow: auto; }
+  body.img2-on main.pin .stage { flex: 1; align-items: flex-start; overflow: auto; position: relative; }
   /* 圖片分頁 2026-12-19 新版（js/editor-image2.js） */
   #lbar:empty { display: none; }
   .i3row { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -746,10 +752,13 @@
   .srow.aud .col { display: grid; gap: 3px; } .srow.aud .col .tip { font-size: 12px; color: var(--muted); }
   .srow button:disabled { opacity: .4; cursor: not-allowed; }
   .srow.aud input[data-len] { width: 84px; }
-  #i3pv { position: fixed; inset: 0; z-index: 9999; background: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-  #i3pv .frame { position: relative; overflow: hidden; background: #000; }
-  #i3pv .x { position: absolute; top: 12px; right: 14px; z-index: 2; background: rgba(0,0,0,.65); color: #fff; border: 1px solid #fff; padding: 6px 12px; border-radius: 8px; } #i3pv .hint { position: absolute; left: 20px; bottom: 12px; color: #ddd; font-size: 14px; z-index: 2; }
-  #i3pv .n { position: absolute; right: 20px; bottom: 12px; color: #fff; font: 700 22px/1 system-ui, sans-serif; z-index: 2; text-shadow: 0 0 6px #000; }
+  #i3pv { position: absolute; inset: 0; z-index: 30; background: #10151C; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  #i3pv .bar { width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 14px; box-sizing: border-box; }
+  #i3pv .stp { color: #fff; font-size: 20px; background: #2E6FD8; padding: 6px 14px; border-radius: 8px; }
+  #i3pv .hint { color: #cfd8e3; font-size: 14px; flex: 1; }
+  #i3pv .x { background: #fff; color: #1F2A37; border: 0; padding: 7px 14px; border-radius: 8px; font-weight: 700; }
+  #i3pv .frame { position: relative; overflow: hidden; background: #000; margin: auto; }
+  #i3pv .n { position: absolute; right: 18px; bottom: 12px; color: #fff; font: 700 20px/1 system-ui, sans-serif; text-shadow: 0 0 6px #000; }
 </style>
 </head>
 <body>
