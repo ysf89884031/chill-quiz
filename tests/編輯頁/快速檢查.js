@@ -12,7 +12,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   p.on('console', (m) => { if (m.type() === 'error' && !/api\/info|404|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await p.goto(BASE + 'editor.html'); await p.waitForTimeout(2500);
   await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} }); await p.reload(); await p.waitForTimeout(2500);
-  for (const t of ['text', 'image', 'audio', 'video']) {
+  for (const t of ['image', 'audio', 'video']) {
     const tab = await p.$(`[data-tab="${t}"]`);
     ok(!!tab, `分頁 ${t} 存在`); if (!tab) continue;
     await tab.click(); await p.waitForTimeout(800);
@@ -28,8 +28,9 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   if (live) { await live.click(); await p.waitForTimeout(1000); ok(((await p.$eval('#list', (e) => e.innerText)) || '').trim().length > 0, '整關試播左欄有內容'); }
   await p.click('#mtabs [data-view="edit"]').catch(() => {}); await p.waitForTimeout(600);
   // 匯出：改一個標籤欄位（草稿），按儲存看得到【編輯結果】，再清掉草稿
-  await p.click('[data-tab="text"]'); await p.waitForTimeout(500);
-  await p.evaluate(() => { const it = ED.items.find((x) => x.tab === 'text' && x.src === 'bank'); ED.open(it.uid); ED.state.note = (ED.state.note || '') + '（快速檢查）'; ED.changed(); });
+  ok(!(await p.$('[data-tab="text"]')), '素材編輯沒有文字分頁');
+  await p.click('[data-tab="image"]'); await p.waitForTimeout(800);
+  await p.evaluate(() => { const it = ED.items.find((x) => x.mat); ED.open(it.uid); ED.state.note = (ED.state.note || '') + '（快速檢查）'; ED.changed(); });
   await p.waitForTimeout(400);
   await p.click('#copy'); await p.waitForTimeout(500);
   const out = await p.evaluate(() => (document.querySelector('#out') || {}).value || '');
