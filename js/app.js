@@ -219,7 +219,8 @@
       level = Q.musicDefault(first, first && bgmLate(sb))[revealed ? 'a' : 'q'];   // ① 公布後也保持正常音量；預設值統一在 js/core.js
       if (first && level === 'mute') level = 'none';   // 情況 ②③ 的第 1 題：還沒開始
     }
-    return Object.assign(base, { fixed: MUSIC_LV.includes(ov), level, duck, secret: (first || seriesSecret()) && !revealed, loop: !!sb.mat.loop });   // 系列關卡：每題公布前都不顯示曲名
+    const takeover = revealed && ov === 'play' && ownAV(q);   // 指定公布時播主題曲、題目自己也有聲音（鬼滅 KMY 第 1 題，老大 2026-12-21）：公布時先停題目聲音，主題曲從頭播，不重疊；之後按 L 重播題目片段時主題曲照樣讓位
+    return Object.assign(base, { fixed: MUSIC_LV.includes(ov), level, duck: duck || takeover, takeover, secret: (first || seriesSecret()) && !revealed, loop: !!sb.mat.loop });   // 系列關卡：每題公布前都不顯示曲名
   }
   // 實際音量等級：主持人手動（off／big／small）優先，其次自動
   // 示範關新規格（2026-12-17）：主持人手動的開關與大小聲（G、K、設定面板）是「基準」，換題保持；
@@ -265,6 +266,7 @@
     BGM.want = w;
     if (!BGM.el) {
       if (w.level === 'none') return bgmChip();   // 情況 ②③ 的第 1 題：還沒開始
+      if (w.takeover) { const body = $('#qbody'); Q.stopMedia(body); if (body && body._audio) { try { body._audio.pause(); } catch (e) {} } }
       const a = new Audio(Q.url(w.mat.audio)); a.preload = 'auto';
       Object.assign(BGM, { el: a, key: w.key, ducked: Q.mediaBusy() });
       BGM.el.loop = !!w.loop;

@@ -515,6 +515,43 @@
    }
   },
   {
+   "key": "KMY",
+   "family": "KMY",
+   "name": "系列關卡：鬼滅之刃",
+   "desc": "聽空耳猜作品",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": true,
+   "type": "mixed",
+   "topic": "鬼滅之刃",
+   "slot": "main",
+   "series": true,
+   "song": {
+    "audio": "assets/audio/series/KMY_gurenge.mp3",
+    "caption": "〈紅蓮華〉",
+    "loop": true,
+    "bgm": true
+   },
+   "ids": [
+    "anime-343"
+   ],
+   "override": {
+    "anime-343": {
+     "music": {
+      "a": "play"
+     }
+    }
+   }
+  },
+  {
    "key": "coldChoice1",
    "family": "coldChoice1",
    "name": "冷知識選擇題 1",
