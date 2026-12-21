@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.12.21-ac17f7';
+const VERSION = '2026.12.21-7260d0';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -216,6 +216,22 @@ const ASSETS = [
   "assets/audio/ksong/M-0301-01.mp3",
   "assets/audio/ksong/M-0302-01.mp3",
   "assets/audio/ksong/M-0302-02.mp3",
+  "assets/audio/ksong/M-0303-01.mp3",
+  "assets/audio/ksong/M-0304-01.mp3",
+  "assets/audio/ksong/M-0304-02.mp3",
+  "assets/audio/ksong/M-0305-01.mp3",
+  "assets/audio/ksong/M-0306-01.mp3",
+  "assets/audio/ksong/M-0307-01.mp3",
+  "assets/audio/ksong/M-0307-02.mp3",
+  "assets/audio/ksong/M-0309-01.mp3",
+  "assets/audio/ksong/M-0310-02.mp3",
+  "assets/audio/ksong/M-0310-03.mp3",
+  "assets/audio/ksong/M-0311-01.mp3",
+  "assets/audio/ksong/M-0311-02.mp3",
+  "assets/audio/ksong/M-0313-01.mp3",
+  "assets/audio/ksong/M-0313-02.mp3",
+  "assets/audio/ksong/M-0314-01.mp3",
+  "assets/audio/ksong/M-0314-02.mp3",
   "assets/audio/ksong/s10-3.mp3",
   "assets/audio/ksong/s35-2.mp3",
   "assets/audio/series/BLEACH_ibull.mp3",

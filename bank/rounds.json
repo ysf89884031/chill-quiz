@@ -1832,6 +1832,34 @@
     "ksong-459",
     "ksong-458"
    ]
+  },
+  {
+   "key": "jpTheme1",
+   "family": "jpTheme1",
+   "name": "日本動漫主題曲",
+   "desc": "聽主題曲猜動漫作品",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "動漫主題曲",
+   "slot": "music",
+   "ids": [
+    "ksong-499",
+    "ksong-566",
+    "ksong-505",
+    "ksong-573",
+    "ksong-565",
+    "ksong-506",
+    "ksong-567",
+    "ksong-504",
+    "ksong-572",
+    "ksong-104"
+   ]
   }
  ],
  "freeRounds": [
