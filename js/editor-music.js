@@ -294,11 +294,17 @@
   /* ================= 右欄：一格一行 ================= */
   const line = (label, body, extra) => `<div class="i3row"><span class="i3l">${label}</span><div class="i3b">${body}${extra ? `<small class="tip">${extra}</small>` : ''}</div></div>`;
   const STATE_BTNS = { 未審查: [['submit', '送審查'], ['reject', '不採用']], 已核准: [['back', '回未審'], ['reject', '不採用']], 不採用: [['back', '回未審'], ['submit', '送審查']] };
-  function side() {
-    const S = $('#side'), keep = S.scrollTop, cur = st.state || '未審查', sent = sentOf(it, st);
+  function actHTML() {
+    const cur = st.state || '未審查', sent = sentOf(it, st);
     const sb = STATE_BTNS[cur].map(([a, n]) => `<button type="button" class="act-${a}${a === 'submit' && cur === '未審查' && sent ? ' on' : ''}" data-act="${a}">${n}</button>`).join('');
+    return line('動作', `<div class="choice i3st">${sb}</div>`, `目前：${cur}${cur === '未審查' && sent ? '（已送審）' : ''}`);
+  }
+  // 已核准的素材一有改動就自動退回未審查（js/editor.js ED.autoBack）：只重畫動作那一列，不動正在輸入的欄位
+  ED.panes.audio.refreshAct = () => { if (!it || usingOld) return; const r = $('#side .i3row'); if (!r) return; r.outerHTML = actHTML(); $('#side').querySelectorAll('[data-act]').forEach((b) => (b.onclick = () => act(b.dataset.act))); };
+  function side() {
+    const S = $('#side'), keep = S.scrollTop;
     const inp = (k) => `<input data-txt="${k}" value="${esc(st[k] || '')}" autocomplete="off">`;
-    S.innerHTML = line('動作', `<div class="choice i3st">${sb}</div>`, `目前：${cur}${cur === '未審查' && sent ? '（已送審）' : ''}`)
+    S.innerHTML = actHTML()
       + line('歌手', inp('singer')) + line('歌名', inp('title'))
       + line('玩法', `<select data-sel="play"><option value="">未選</option>${PLAYS.map((p) => `<option value="${p}"${p === st.play ? ' selected' : ''}>${p}</option>`).join('')}</select>`)
       + line('作品', inp('work')) + line('年份', inp('year'))

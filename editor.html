@@ -753,6 +753,12 @@
   .srow.aud .col { display: grid; gap: 3px; } .srow.aud .col .tip { font-size: 12px; color: var(--muted); }
   .srow button:disabled { opacity: .4; cursor: not-allowed; }
   .srow.aud input[data-len] { width: 84px; }
+  /* 影片分頁 2026-12-21 新版（js/editor-video.js） */
+  .media.mus.vid video { width: 100%; max-height: 40vh; background: #000; border-radius: 8px; }
+  .item.i2row em.i2t.un3 { margin-left: 6px; font-style: normal; font-size: 11px; padding: 0 6px; border-radius: 999px; border: 1px solid #C4621A; color: #C4621A; white-space: nowrap; }
+  .vst { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid #6B7A8C; color: #5B6B7F; white-space: nowrap; }
+  .vst.ap { border-color: #23894B; color: #23894B; } .vst.no { border-color: #C62828; color: #C62828; }
+  .srow.aud.sel { border-width: 3px; }
   #i3pv { position: absolute; inset: 0; z-index: 30; background: #10151C; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
   #i3pv .bar { width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 14px; box-sizing: border-box; }
   #i3pv .stp { color: #fff; font-size: 20px; background: #2E6FD8; padding: 6px 14px; border-radius: 8px; }
@@ -828,6 +834,7 @@
   var t = Date.now(), list = ['js/core.js', 'js/editor.js', 'js/editor-zoom.js', 'js/editor-image.js', 'js/editor-media.js', 'js/editor-series.js', 'js/editor-labels.js', 'js/editor-review.js', 'js/editor-live.js'], i = 0, fails = [];
   list.push('js/editor-image2.js'); // 圖片分頁（2026-12-19 新版，只有這一種畫面）
   list.push('js/editor-music.js'); // 聲音分頁（2026-12-20 新版，讀 bank/music.json，只有這一種畫面）
+  list.push('js/editor-video.js'); // 影片分頁（2026-12-21 新版，讀 bank/videos.json，只有這一種畫面）
   window.ED_T = t; window.ED_FAILS = fails;
   // 載入畫面：ED.boot(文字, 進度 0～1)；ED.start 接手後續步驟
   window.ED_BOOT = function (msg, frac) {

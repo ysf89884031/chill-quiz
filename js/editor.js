@@ -78,6 +78,16 @@
         ED.items.push({ uid: 'mus:' + m.mid, src: 'bank', tab: 'audio', key: 'mus', id: m.mid, music: true, raw: m, file: m.audio, label: m.title || m.mid, people: [], orig });
       });
     },
+    // 影片素材卡（bank/videos.json，2026-12-21）：一部影片一個項目（tab＝video、vid＝true）；每段 segments 自己有 state、subject（js/editor-video.js）
+    addVideos(list) {
+      (list || []).forEach((m) => {
+        if (!m || !m.mid || !m.video) return;
+        const segs = (Array.isArray(m.segments) ? m.segments : []).map((g) => { const o = JSON.parse(JSON.stringify(g)); o.role = '素材'; o.state = ['已核准', '不採用'].includes(g.state) ? g.state : '未審查'; if (!o.subject) delete o.subject; return o; });
+        const orig = { segments: segs };
+        ['work', 'note'].forEach((k) => { if (m[k]) orig[k] = m[k]; });
+        ED.items.push({ uid: 'vid:' + m.mid, src: 'bank', tab: 'video', key: 'vid', id: m.mid, vid: true, raw: m, file: m.video, label: m.work || m.mid, people: [], orig });
+      });
+    },
     addQuestions(key, list) {
       list.forEach((q) => {
         // 錯棚現場（題目有作品圖）也放在文字分頁：主要編輯的是句子裡的［錯詞|正確詞|出處］
@@ -241,9 +251,9 @@
     const block = (html.match(/CONTENT:START[\s\S]*?CONTENT:END/) || [''])[0];
     const srcs = [...block.matchAll(/src="((?:themes|bank)\/[^"]+)"/g)].map((m) => m[1]);
     // 資料檔先同時開始下載（讀題庫時一起進行），之後依序取用
-    const JS = ['bank/tags.json', 'inbox/index.json', 'bank/songs.json', 'bank/reminders.json', 'bank/confirm.json', 'bank/suggest.json', 'bank/rounds.json', 'bank/materials.json', 'bank/music.json'];
+    const JS = ['bank/tags.json', 'inbox/index.json', 'bank/songs.json', 'bank/reminders.json', 'bank/confirm.json', 'bank/suggest.json', 'bank/rounds.json', 'bank/materials.json', 'bank/music.json', 'bank/videos.json'];
     let jsonDone = 0;
-    const jp = {}; JS.forEach((u) => { jp[u] = getJSON(u, u === 'bank/confirm.json' || u === 'bank/rounds.json' || u === 'bank/materials.json' || u === 'bank/music.json').then((v) => { jsonDone++; return v; }); });
+    const jp = {}; JS.forEach((u) => { jp[u] = getJSON(u, u === 'bank/confirm.json' || u === 'bank/rounds.json' || u === 'bank/materials.json' || u === 'bank/music.json' || u === 'bank/videos.json').then((v) => { jsonDone++; return v; }); });
     const BN = { themes: '主題外觀', bank: '題庫' };
     for (let i = 0; i < srcs.length; i++) {
       const m = /^(themes|bank)\/([\w-]+)/.exec(srcs[i]) || [], nm = (m[1] === 'bank' && (ED.themes[m[2]] || {}).name) || m[2] || '';
@@ -275,6 +285,7 @@
     });
     window.QUIZ.addMaterials(await jp['bank/materials.json']);
     window.QUIZ.addMusic(await jp['bank/music.json']);
+    window.QUIZ.addVideos(await jp['bank/videos.json']);
     // AI 補齊的建議（bank/suggest.json），等使用者審核
     ED.reminders = (((await jp['bank/reminders.json']) || {}).items) || [];
     // 待確認（bank/confirm.json）：不存在時當作空清單
@@ -325,12 +336,13 @@
   };
 
   /* ---------- 分頁與清單 ---------- */
-  const firstOf = (t) => (t === 'image' ? ED.items.find((x) => x.mat) : t === 'audio' ? ED.items.find((x) => x.music) : null) || ED.items.find((x) => x.tab === t);
+  const firstOf = (t) => (t === 'image' ? ED.items.find((x) => x.mat) : t === 'audio' ? ED.items.find((x) => x.music) : t === 'video' ? ED.items.find((x) => x.vid) : null) || ED.items.find((x) => x.tab === t);
   function renderTabs() {
     $('#tabs').innerHTML = TABS.map(([t, n]) => {
       const so = ED.songOf(), all = ED.items.filter((x) => x.tab === t && !(x.src === 'bank' && so[x.id]) && !(t === 'image' && (x.src === 'inbox' || !x.element))), cnt = t === 'audio' ? new Set(all.map((x) => x.file || x.uid)).size : all.length, nw = all.filter((x) => x.src === 'inbox' && !x.done).length, rc = ED.recent.filter((x) => x.tab === t).length;
       const rv = all.filter((x) => ED.undecided(x) > 0).length, cf = t === 'image' && ED.imgPendCount ? ED.imgPendCount() : cfEntries(t).filter((e) => !e.chosen).length;
       if (t === 'audio' && ED.musTabText) return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${ED.musTabText()}</em></button>`;
+      if (t === 'video' && ED.vidTabText) return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${ED.vidTabText()}</em></button>`;
       if (t === 'image' && ED.imgTabText) return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${ED.imgTabText()}</em></button>`;
       return `<button type="button" data-tab="${t}" class="${ED.tab === t ? 'on' : ''}">${n}<em>${cnt}${rc ? `・更新 ${rc}` : ''}${nw ? `・新 ${nw}` : ''}${rv ? `・待決定 ${rv}` : ''}${cf ? `・<b class="tcf">待確認 ${cf}</b>` : ''}</em></button>`;
     }).join(''); // 系列關卡入口已移到「整關試播」（js/editor-live.js）
@@ -370,6 +382,7 @@
       const bar = $('#lbar'); bar.dataset.tab = 'series'; bar.innerHTML = '<p class="tip" style="margin:0">每組 10 題，順序與組合鎖定；改問法、作答方式、難度只寫進這組的改寫（不動原題）。</p>';
       $('#list').innerHTML = ED.seriesPane.listHTML(); return;
     }
+    if (ED.tab === 'video' && ED.vidList) { ED.vidList(); return; } // 影片分頁新版左欄（js/editor-video.js）
     if (ED.tab === 'audio' && ED.musList) { ED.musList(); return; } // 聲音分頁新版左欄（js/editor-music.js）
     if (ED.tab === 'image' && ED.imgList) { ED.imgList(); return; } // 圖片分頁新版左欄（?img=2，js/editor-image2.js 提供 ED.imgList）
     const list = ED.items.filter((x) => x.tab === ED.tab);
@@ -759,6 +772,7 @@
       if (!(k in st)) return;
       const v = st[k];
       if (v == null || v === '' || (Array.isArray(v) && !v.length && !(k in it.orig)) || (k === 'wholeMat' && !v)) return; // wholeMat：沒勾＝不寫（原本有勾又取消才輸出 null）
+      if (k === 'segments' && it.vid) { o[k] = ED.vidCleanSegs(v); return; } // 影片片段：欄位順序固定、空的不寫（js/editor-video.js）
       if (k === 'segments' && it.music) { o[k] = ED.musCleanSegs(v); return; } // 音樂片段：欄位順序固定、空的不寫、一般片段不寫 mode（js/editor-music.js）
       if (k === 'people' && Array.isArray(v)) { o[k] = v.map((p) => { const r = Object.assign({}, p, { name: String(p.name || '').trim() }); ['pos', 'note'].forEach((f) => { if (r[f] != null) r[f] = String(r[f]).trim(); if (!r[f]) delete r[f]; }); return r; }).filter((p) => p.name); return; }
       if (k === 'quote' && v && typeof v === 'object') { const r = {}; Object.keys(v).forEach((f) => { const x = typeof v[f] === 'string' ? v[f].trim() : v[f]; if (x != null && x !== '') r[f] = x; }); if (r.text) o[k] = r; return; }
@@ -807,11 +821,21 @@
   }
   // 有改動時呼叫：比較原始值，更新草稿、清單與暫存提示
   ED.stateOf = (it) => (it === ED.cur && ED.state ? ED.state : Object.assign(clone(it.orig), clone(ED.draft[it.uid] || {})));
+  // 已核准的素材只要有任何改動，就自動退回未審查（老大 12-21）；回傳 true＝這次有退回，要刷新右欄動作列
+  ED.autoBack = (it, st) => {
+    if (it.vid) return ED.vidAutoBack ? ED.vidAutoBack(it, st) : false;
+    if (!(it.mat || it.music) || st.state !== '已核准') return false;
+    const d = diffOf(it, st); delete d.state; delete d.submit;
+    if (!Object.keys(d).length) return false;
+    st.state = '未審查'; delete st.submit; return true;
+  };
   const commit = (it, st) => {
+    const back = ED.autoBack(it, st);
     const d = diffOf(it, st);
     if (Object.keys(d).length) ED.draft[it.uid] = d; else delete ED.draft[it.uid];
     const dt = store.get(DRAFT_T, {}); dt[it.uid] = Date.now(); store.set(DRAFT_T, dt);
     saveDraft(); renderList(); renderTabs(); refreshRoundInfo();
+    if (back && it === ED.cur) { const pn = ED.panes[it.tab]; if (pn && pn.refreshAct) pn.refreshAct(); }
   };
   // 改另一項的內容（例如在題目裡改整首歌的歌名、歌手）
   ED.patchItem = (item, fn) => { const st = item === ED.cur ? ED.state : ED.stateOf(item); fn(st); commit(item, st); };
@@ -1583,7 +1607,7 @@
     const ra = fresh('add'), rd = fresh('done');
     const extra = ra.map((t) => JSON.stringify({ remind: t })).concat(rd.length ? [JSON.stringify({ remindDone: rd })] : []);
     if (!keys.length && !extra.length) return '';
-    return `【編輯結果】共 ${keys.length + extra.length} 項\n` + extra.concat(keys.map((uid) => {
+    const body = extra.concat(keys.map((uid) => {
       const it = ED.items.find((x) => x.uid === uid), d = ED.draft[uid];
       if (uid.startsWith(OPN)) return JSON.stringify({ opinion: { id: d.opinion.id, round: d.opinion.round, text: d.opinion.text } }); // 整關試播的意見
       if (uid.startsWith(RD)) return JSON.stringify({ round: uid.slice(RD.length), override: d.override }); // 系列關卡：整組 override 取代
@@ -1595,6 +1619,7 @@
         if (it.tab === 'audio') ['name', 'nameTitle', 'nameType', 'wholeMat'].forEach((k) => { if (it.orig[k] && !o[k]) o[k] = null; });
         return JSON.stringify(o);
       }
+      if (it.vid) return ED.vidExport(it, d).map((o) => JSON.stringify(o)).join('\n'); // 影片素材卡：一段一行（js/editor-video.js）
       if (it.music) { // 音樂素材卡：mid＋改過的欄位＋（有改片段時）整個片段陣列＋動作，偏執素材控照寫進 bank/music.json
         const o = { mid: it.id }; Object.keys(d).forEach((k) => { if (k === 'submit') return; o[k] = k === 'segments' ? ED.musCleanSegs(d[k]) : d[k]; });
         if (d.submit) o.action = '送審查'; else if (d.state === '不採用') o.action = '不採用'; else if (d.state === '未審查') o.action = '回未審';
@@ -1621,7 +1646,8 @@
         delete o.review; if (Object.keys(fill).length) o.fill = fill; if (reject.length) o.reject = reject;
       }
       return JSON.stringify(o);
-    })).join('\n');
+    })).filter(Boolean).join('\n');
+    return `【編輯結果】共 ${body.split('\n').length} 項\n` + body;
   }
   async function copyText(t) {
     try { await navigator.clipboard.writeText(t); return true; }
