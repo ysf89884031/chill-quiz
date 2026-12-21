@@ -145,7 +145,7 @@
   });
   document.addEventListener('keydown', (e) => {
     if (pvEl && e.key === 'Escape') { closePv(); return; }
-    const b = boxOf();
+    const b = it && st ? boxOf() : null; // 還沒開過圖片卡（st 是 null）時，在別的分頁打字不能出錯
     if (!it || usingOld || !b || !sel || e.target.matches('input, select, textarea')) return;
     const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (mv) { e.preventDefault(); let n = b.slice(); if (e.shiftKey) n = ED.zoom.growLocked(n, mv[0] + mv[1]); else { n[0] += mv[0]; n[1] += mv[1]; } clamp(n); commitBox(n); }

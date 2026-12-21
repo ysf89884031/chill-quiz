@@ -561,6 +561,72 @@
   .lvq .miss { color: #C93049; }
   #live-side h3 { margin: 0; }
   #live-side .lvq-list { display: grid; gap: 10px; }
+  /* 整關試播分頁 2026-12-21 改版：搜尋框＋三切換、兩層左欄、按鈕在預覽上方、右欄頁面清單、未審查題目 */
+  #live-bar:empty { display: none; }
+  #live-lbar input { width: 100%; padding: 8px 10px; font-size: 14px; }
+  .lvmode.lv3 { gap: 6px; border: 0; border-radius: 0; overflow: visible; }
+  .lvmode.lv3 button { border: 1px solid var(--line); border-radius: 8px; padding: 6px 2px; white-space: nowrap; }
+  .lvmode.lv3 button.on { border-color: var(--accent); }
+  #live-list .sec-h.lvs { position: static; }
+  #live-list .sec-h.lvs.on { background: rgba(134,182,242,.25); }
+  #live-list .sec-h .cnt, #live-list .item .cnt { flex: none; background: none; color: var(--muted); font-size: 12px; font-weight: 400; padding: 0; margin-left: auto; }
+  #live-list .item.lvr { padding: 6px 16px 6px 38px; font-size: 14px; }
+  #live-list .item.lvr .lb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #live-list .item.lvr .lb small { margin-left: 8px; }
+  #live-list .item.lvr.done .lb { color: var(--muted); }
+  .cap-un, .cap-ok, .cap-no { flex: none; font-size: 11px; font-weight: 400; border-radius: 999px; padding: 0 7px; border: 1px solid; }
+  .cap-un { background: #FFF1E4; color: #C4621A; border-color: #C4621A; }
+  .cap-ok { color: #2E7D32; border-color: #2E7D32; }
+  .cap-no { color: #C62828; border-color: #C62828; }
+  .ctlt { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1.7fr; gap: 8px; }
+  .ctlt button { padding: 16px 4px; font-size: 18px; font-weight: 700; background: var(--panel); border-width: 2px; border-radius: 10px; }
+  .ctlt button.pri { background: #2F6DB5; color: #fff; border-color: #2F6DB5; }
+  .lv-frame { width: min(100%, calc((100vh - 240px) * 16 / 9)); }
+  .lv-h { font-weight: 700; color: var(--accent-ink); }
+  .lv-pgh { font-size: 13px; color: var(--muted); padding-top: 6px; }
+  .pgs { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; font-size: 13px; }
+  .pgrow { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid #EEF1F5; border-radius: 0; padding: 2px 10px; background: transparent; font-size: 13px; line-height: 1.45; }
+  .pgrow:hover { background: rgba(31,42,55,.05); }
+  .pgrow.on, .pgrow.on:hover { background: var(--accent); font-weight: 700; }
+  .pgrow .pt { display: block; }
+  .pgrow .pm { display: block; padding-left: 1.6em; font-size: 11.5px; color: var(--muted); font-weight: 400; }
+  .pgrow.on .pm { color: #1F2A37; }
+  .lvact .i3st button.act-back.on { background: #5B6B7F; color: #fff; }
+  .lvact .i3st button.act-reject.on { background: #C62828; color: #fff; }
+  .lvact .i3st button { flex: 1; padding: 14px 0; }
+  .lvact { grid-template-columns: 1fr; }
+  .lvact .i3l { padding-top: 0; color: var(--accent-ink); font-weight: 700; }
+  .optrow { display: flex; gap: 6px; align-items: flex-start; }
+  .optrow input { flex: 1; min-width: 0; }
+  .linkbtn { border: 0; background: none; color: var(--accent-ink); text-align: left; padding: 2px 0; font-size: 13px; }
+  .mdd { position: relative; }
+  .mdd.sm { flex: none; width: 118px; }
+  .mdd-cur { width: 100%; text-align: left; background: var(--bg); color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mdd-cur.has { color: var(--text); }
+  .mdd-cur small, .mdd-o small { color: var(--muted); font-size: 12px; margin-left: 6px; }
+  .mdd-box { border: 2px solid #2F6DB5; border-radius: 8px; background: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.18); overflow: hidden; position: relative; z-index: 6; min-width: 260px; }
+  .mdd.sm .mdd-box { position: absolute; right: 0; top: 0; width: 300px; }
+  .mdd-s { padding: 6px 10px; border-bottom: 1px solid var(--line); display: flex; gap: 6px; align-items: center; }
+  .mdd-s input { flex: 1; border: 0; background: transparent; padding: 4px 0; font-size: 15px; outline: 0; }
+  .mdd-l { max-height: 280px; overflow: auto; }
+  .mdd-g { padding: 4px 10px; background: var(--bg); font-size: 12px; color: var(--muted); font-weight: 700; }
+  .mdd-o { padding: 7px 12px; font-size: 14px; cursor: pointer; }
+  .mdd-o:hover { background: rgba(134,182,242,.3); }
+  .mdd-o.sel { font-weight: 700; }
+  .mdd-o.clear { color: var(--muted); }
+  .mdd-e { padding: 10px 12px; font-size: 13px; color: var(--muted); }
+  .uq-pv { background: #1B2A4A; color: #fff; display: flex; }
+  .uq-in { padding: 4% 5%; display: flex; flex-direction: column; justify-content: center; gap: 3%; width: 100%; }
+  .uq-q { font-size: clamp(18px, 2.6vw, 44px); font-weight: 700; line-height: 1.4; }
+  .uq-mat { display: flex; gap: 12px; align-items: center; font-size: 14px; color: #9FB0D0; }
+  .uq-mat img { height: 90px; border-radius: 6px; }
+  .uq-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .uq-op { background: #2D4170; border-radius: 10px; padding: 14px 16px; font-size: clamp(14px, 1.7vw, 28px); }
+  .uq-op b { margin-right: 10px; color: #FFD75E; }
+  .uq-op.ok { outline: 3px solid #4ED08A; }
+  .uq-op small { display: block; font-size: 12px; color: #9FB0D0; }
+  .uq-op img { height: 56px; border-radius: 4px; vertical-align: middle; margin-right: 8px; }
+  .uq-hint { font-size: 13px; color: #9FB0D0; }
   /* 依素材分組審查（F-13）：整關試播分頁的「素材｜關卡｜題組」切換、素材組清單、鎖定列 */
   .lvmode { display: flex; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .lvmode button { flex: 1; border: 0; border-radius: 0; padding: 6px 4px; font-weight: 700; font-size: 14px; }

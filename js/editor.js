@@ -37,6 +37,7 @@
   // 待確認：總監列的問題（bank/confirm.json）的選擇，暫存在草稿的 'confirm:<id>' 這一項
   const CF = 'confirm:';
   const OPN = 'opinion:'; // 整關試播分頁的意見：草稿 key opinion:<關卡 key>:<題號>，值 {opinion: {id, round, text}}（js/editor-live.js）
+  const ACT = 'act:'; // 整關試播分頁：act:round:<關卡 key>、act:group:<題組 key>、act:q:<題號>，值 {line: {…匯出的那一行…}}（js/editor-live.js）
   const RD = 'round:'; // 系列關卡分頁的草稿 key：round:<關卡 key>，值 {override: {…整組…}}（js/editor-series.js）
 
   /* ---------- 讀取題庫 ---------- */
@@ -310,6 +311,8 @@
       if (k.startsWith(CF)) { const c = ED.confirms.find((x) => x.id === k.slice(CF.length)); if (c && saved[k] && saved[k].confirm) ED.draft[k] = saved[k]; continue; }
       // 整關試播的意見（opinion:<關卡>:<題號>）：有字才保留
       if (k.startsWith(OPN)) { const o = saved[k] && saved[k].opinion; if (o && o.id && o.round && String(o.text || '').trim()) ED.draft[k] = saved[k]; continue; }
+      // 整關試播的關卡／題組／未審查題目動作（act:…）：有內容就保留
+      if (k.startsWith(ACT)) { if (saved[k] && saved[k].line && typeof saved[k].line === 'object') ED.draft[k] = saved[k]; continue; }
       // 系列關卡的改寫（round:<key>）：關卡還在、內容和題庫不同才保留
       if (k.startsWith(RD)) { if (ED.seriesPane && ED.seriesPane.keepDraft(k.slice(RD.length), saved[k])) ED.draft[k] = saved[k]; continue; }
       const it = ED.items.find((x) => x.uid === k); if (!it) continue;
@@ -1612,6 +1615,7 @@
       if (uid.startsWith(OPN)) return JSON.stringify({ opinion: { id: d.opinion.id, round: d.opinion.round, text: d.opinion.text } }); // 整關試播的意見
       if (uid.startsWith(RD)) return JSON.stringify({ round: uid.slice(RD.length), override: d.override }); // 系列關卡：整組 override 取代
       if (uid.startsWith(CF)) return JSON.stringify({ id: uid.slice(CF.length), confirm: d.confirm });
+      if (uid.startsWith(ACT)) return JSON.stringify(ED.actLine ? ED.actLine(d.line) : d.line); // 整關試播分頁：關卡／題組／未審查題目的動作與修改（整行原樣匯出）
       if (it.src === 'inbox') {
         const o = Object.assign({ file: it.file, type: it.tab }, norm(it, Object.assign(clone(it.orig), d)));
         if (o.review) { const rj = Object.keys(o.review).filter((p) => !o.review[p].ok); delete o.review; if (rj.length) o.reject = rj; }
