@@ -52,19 +52,21 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   // 玩法 select 改值
   await p.selectOption('#side select[data-sel="play"]', '猜歌手'); await p.waitForTimeout(300);
   ok(await p.evaluate((u) => ED.stateOf(ED.items.find((x) => x.uid === u)).play === '猜歌手', first), '改玩法');
-  // 片段：新增（預設 副歌、題目、sid 接續）
+  // 片段：新增（第 1 段預設整首＋素材，之後 前奏→副歌→中間 循環；sid 接續）
   await p.click('#m-add'); await p.waitForTimeout(300);
-  const g0 = await p.evaluate(() => ED.state.segments[0]); ok(g0.part === '副歌' && g0.role === '題目' && /^M-\d{4}-01$/.test(g0.sid) && !('mode' in g0), '新增片段預設', g0);
-  await p.evaluate(() => { const a = document.querySelector('#m-add'); a.click(); a.click(); }); await p.waitForTimeout(200);
+  const g0 = await p.evaluate(() => ED.state.segments[0]); ok(g0.part === '整首' && g0.role === '素材' && g0.start === 0 && /^M-\d{4}-01$/.test(g0.sid) && !('mode' in g0), '第 1 段預設整首、素材', g0);
+  ok(await p.$eval('#segs .srow[data-i="0"] [data-cap="role"]', (e) => e.classList.contains('off')), '只有 1 段時性質鎖定');
+  await p.evaluate(() => { const a = document.querySelector('#m-add'); a.click(); a.click(); a.click(); a.click(); }); await p.waitForTimeout(200);
+  ok((await p.evaluate(() => ED.state.segments.map((g) => g.part).join())) === '整首,前奏,副歌,中間,前奏', '新增段落預設 整首→前奏→副歌→中間→前奏', await p.evaluate(() => ED.state.segments.map((g) => g.part)));
+  await p.evaluate(() => { ED.state.segments.splice(3); }); await p.click('#segs .srow[data-i="0"]'); await p.waitForTimeout(100);
   ok((await p.evaluate(() => ED.state.segments.map((g) => g.sid.slice(-2)).join())) === '01,02,03', 'sid 接續');
   await p.click('#segs .srow[data-i="2"] [data-del]'); await p.click('#m-add'); await p.waitForTimeout(200);
-  ok((await p.evaluate(() => ED.state.segments.map((g) => g.sid.slice(-2)).join())) === '01,02,04', '刪除的號不重用');
+  ok((await p.evaluate(() => ED.state.segments.map((g) => g.sid.slice(-2)).join())) === '01,02,06', '刪除的號不重用（04、05 已用過）');
   await p.click('#segs .srow[data-i="2"] [data-del]'); await p.waitForTimeout(200);
   // 膠囊切換：段落
   const cap = (i, k) => `#segs .srow[data-i="${i}"] [data-cap="${k}"]`, txt = (i, k) => p.$eval(cap(i, k), (e) => e.textContent.replace('↻', '').trim());
   const seq = []; for (let i = 0; i < 5; i++) { await p.click(cap(0, 'part')); seq.push(await txt(0, 'part')); }
-  ok(seq.join() === '中間,整首,前奏,主歌,副歌', '段落切換 副歌→中間→整首→前奏→主歌→副歌', seq);
-  await p.click(cap(0, 'part')); await p.click(cap(0, 'part')); // 中間、整首
+  ok(seq.join() === '前奏,主歌,副歌,中間,整首', '段落切換 整首→前奏→主歌→副歌→中間→整首', seq);
   const g1 = await p.evaluate(() => ED.state.segments[0]); ok(g1.part === '整首' && g1.start === 0 && g1.role === '素材' && !('mode' in g1) && g1.end > 30, '整首自動 0 到結尾、素材、一般', g1);
   ok(await p.$eval(cap(0, 'role'), (e) => e.classList.contains('off')) && await p.$eval(cap(0, 'mode'), (e) => e.classList.contains('off')), '整首的性質與片段玩法灰掉');
   await p.click(cap(0, 'role')); await p.click(cap(0, 'mode'));
@@ -74,7 +76,8 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const gBack = await p.evaluate(() => ED.state.segments[0]);
   ok(gBack.part === '前奏' && gBack.end - gBack.start <= 10.05 && gBack.end - gBack.start > 0, '整首切回前奏時長度還原（不再是整首）', gBack);
   await p.click(cap(0, 'part')); await p.click(cap(0, 'part')); await p.click(cap(0, 'part')); await p.click(cap(0, 'part')); // 前奏→主歌→副歌→中間→整首
-  // 第 2 段：性質、玩法
+  // 第 2 段：先切到副歌，再測性質、玩法
+  while ((await txt(1, 'part')) !== '副歌') await p.click(cap(1, 'part'));
   const rs = []; for (let i = 0; i < 3; i++) { await p.click(cap(1, 'role')); rs.push(await txt(1, 'role')); }
   ok(rs.join() === '答案,素材,題目', '性質切換 題目→答案→素材→題目', rs);
   const ms = []; for (let i = 0; i < 4; i++) { await p.click(cap(1, 'mode')); ms.push(await txt(1, 'mode')); }
@@ -83,6 +86,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.click(cap(1, 'mode')); // 空耳
   await p.fill('#segs .srow[data-i="1"] [data-f="original"]', '原歌詞一'); await p.fill('#segs .srow[data-i="1"] [data-f="mondegreen"]', '空耳歌詞一');
   ok((await p.$$('#segs .srow[data-i="1"] .ex textarea')).length === 2, '空耳展開兩個文字框');
+  ok((await txt(1, 'role')) === '素材' && await p.$eval(cap(1, 'role'), (e) => e.classList.contains('off')), '空耳固定是素材');
   ok(!/暫停點/.test(await p.$eval('#segs .srow[data-i="1"] .ex', (e) => e.innerText)), '空耳沒有暫停點');
   await p.click(cap(1, 'part')); await p.click(cap(1, 'part')); await p.click(cap(1, 'part')); await p.click(cap(1, 'part')); await p.click(cap(1, 'part')); // 副歌→中間→整首→前奏
   // 以上 5 下：副歌→中間→整首→前奏→主歌→副歌，所以再回到前奏

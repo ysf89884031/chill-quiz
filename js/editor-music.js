@@ -177,16 +177,23 @@
     s.start = r1(Math.max(0, Math.min(t, dur ? dur - Math.min(len, dur) : t)));
     s.end = r1(dur ? Math.min(dur, s.start + len) : s.start + len);
   }
+  const NEW_PARTS = ['前奏', '副歌', '中間'];
+  // 一首歌只有 1 段時性質只能是素材；2 段以上才能選題目、答案（老大 12-21）
+  const solo = () => segs().length === 1, lockMode = (g) => g.mode === '空耳' || g.mode === '歌詞填空';
+  function soloFix() { if (solo() && segs()[0].role !== '素材') { segs()[0].role = '素材'; return true; } return false; }
   function addSeg(t) {
     const d = totalLen(), start = r1(d ? Math.min(t, Math.max(0, d - LEN)) : t), end = r1(Math.min(d || start + LEN, start + LEN));
-    segs().push({ sid: nextSid(), start, end, part: '副歌', role: '題目' }); sel = segs().length - 1;
-    ED.changed(); draw(); cards();
+    // 新增片段的預設段落（老大 12-21）：第 1 段＝整首，之後依次 前奏→副歌→中間 循環
+    const n = segs().length, part = n === 0 ? '整首' : NEW_PARTS[(n - 1) % NEW_PARTS.length];
+    segs().push(part === '整首' ? { sid: nextSid(), start: 0, end: r1(d || LEN), part, role: '素材' } : { sid: nextSid(), start, end, part, role: '題目' }); sel = segs().length - 1;
+    soloFix(); ED.changed(); draw(); cards();
   }
   function setMode(s, m) { // 玩法不用的歌詞、暫停點先收起來（music.json 不能寫），切回來再還原
     const bx = (stash[it.uid] = stash[it.uid] || {}), box = (bx[s.sid] = bx[s.sid] || {}), keep = MODE_FIELDS[m] || [];
     TXT.forEach((k) => { if (k in s && !keep.includes(k)) { box[k] = s[k]; delete s[k]; } });
     keep.forEach((k) => { if (!(k in s) && k in box) s[k] = box[k]; });
     if (m === '一般') delete s.mode; else s.mode = m;
+    if (m === '空耳' || m === '歌詞填空') s.role = '素材'; // 空耳、歌詞填空固定是素材（老大 12-21）
   }
   function setPart(s, v) {
     const was = s.part, bx = (stash[it.uid] = stash[it.uid] || {}), box = (bx[s.sid] = bx[s.sid] || {});
@@ -213,7 +220,7 @@
       長度 <input type="number" min="1" step="0.5" data-len value="${r1(endOf(s) - s.start)}"${dis}> 秒
       <button type="button" class="small primary" data-try>▶ 試聽</button><button type="button" class="small" data-del>刪除</button></div>
       <div class="caps"><button type="button" class="cap part pt${PARTS.indexOf(s.part)}" data-cap="part" title="按一下切換：前奏→主歌→副歌→中間→整首">${esc(s.part)}<small>↻</small></button>
-        <button type="button" class="cap nat ${RC[s.role] || 'nm'}${whole ? ' off' : ''}" data-cap="role" title="${whole ? '整首固定是素材' : '按一下切換：題目→答案→素材'}">${esc(s.role)}${whole ? '' : '<small>↻</small>'}</button>
+        <button type="button" class="cap nat ${RC[s.role] || 'nm'}${whole || solo() || lockMode(s) ? ' off' : ''}" data-cap="role" title="${whole ? '整首固定是素材' : lockMode(s) ? '空耳、歌詞填空固定是素材' : solo() ? '只有 1 段時固定是素材，2 段以上才能選題目、答案' : '按一下切換：題目→答案→素材'}">${esc(s.role)}${whole || solo() || lockMode(s) ? '' : '<small>↻</small>'}</button>
         ${mode === '倒放' ? `<button type="button" class="rvplay" data-rv title="倒著播這一段">▶</button>` : ''}<button type="button" class="cap mode m${m}${whole ? ' off' : ''}" data-cap="mode" title="${whole ? '整首固定是一般' : '按一下切換：一般→空耳→歌詞填空→倒放'}">${mode}${whole ? '' : '<small>↻</small>'}</button></div></div>${ex}</div>`;
   }
   function cards() { const b = $('#segs'); if (b) b.innerHTML = segs().length ? segs().map(card).join('') : '<p class="tip">還沒有片段。播放到想要的位置後按「＋ 從播放位置新增一段」。</p>'; refreshRv(); }
@@ -243,7 +250,7 @@
     if (t.closest('[data-rv]')) { playReverse(i); return; }
     if (t.dataset.mv) { setStart(s, s.start + parseFloat(t.dataset.mv)); sel = i; ED.changed(); draw(); cards(); playSeg(i); }
     else if (t.hasAttribute('data-try')) playSeg(i);
-    else if (t.hasAttribute('data-del')) { stopReverse(); segs().splice(i, 1); sel = Math.min(sel, segs().length - 1); ED.changed(); draw(); cards(); }
+    else if (t.hasAttribute('data-del')) { stopReverse(); segs().splice(i, 1); sel = Math.min(sel, segs().length - 1); soloFix(); ED.changed(); draw(); cards(); }
     else if (!t.matches('input, select, textarea')) { sel = i; draw(); markSel(); }
   });
   document.addEventListener('change', (e) => {
