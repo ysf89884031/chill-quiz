@@ -29,7 +29,7 @@
   const mus = () => ED.items.filter((x) => x.music);
   const stOf = (x) => (x === ED.cur && ED.state ? ED.state : ED.stateOf(x));
   const nameOf = (x, s) => { const a = s.singer || s.work; return a ? `${a}｜${s.title || x.id}` : s.title || x.id; };
-  const sentOf = (x, s) => !!(s.submit || x.orig.sent);
+  const sentOf = (x, s) => !!((s.submit && !ED.wasSent(x.uid)) || x.orig.sent); // 已送出的送審查不再顯示「已送審」（老大 12-21）
   const needFill = (s) => s.play === '歌詞填空' && !(s.segments || []).some((g) => String(g.lyrics || '').trim());
   const fileOf = (x) => { const n = String(x.file || '').split('/').pop(); try { return decodeURIComponent(n); } catch (e) { return n; } };
   const urlOf = (f) => String(f).split('/').map(encodeURIComponent).join('/');

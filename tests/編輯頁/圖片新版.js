@@ -35,6 +35,10 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.click('#side [data-act="submit"]'); await p.waitForTimeout(800);
   const now = await p.evaluate(() => ED.cur && ED.cur.uid); ok(now && now !== first, '送審查後跳下一筆', [first, now]);
   const sentTag = await p.$$eval('#list .i2t.sent', (a) => a.length); ok(sentTag === 1, '已送審膠囊', sentTag);
+  // 送出（貼給 Claude）後，留在未審查的素材不再顯示已送審
+  await p.evaluate(() => { const k = Object.keys(ED.draft).find((u) => ED.draft[u].submit); const sent = ED.store.get('chill-editor-sent', {}) || {}; sent[k] = JSON.parse(JSON.stringify(ED.draft[k])); ED.store.set('chill-editor-sent', sent); ED.renderList(); });
+  ok((await p.$$eval('#list .i2t.sent', (a) => a.length)) === 0, '送出後已送審膠囊移除');
+  await p.evaluate(() => { ED.store.set('chill-editor-sent', {}); ED.renderList(); });
   await shot('3_送審查後跳下一筆');
   await p.click('#side [data-act="reject"]'); await p.waitForTimeout(600);
   const un1 = await p.evaluate(() => ED.items.filter((x) => x.mat && ED.stateOf(x).state === '未審查').length); ok(un1 === un0 - 1, '未審查數減少', [un0, un1]);

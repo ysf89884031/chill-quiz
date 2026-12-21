@@ -15,7 +15,7 @@
   const mats = () => ED.items.filter((x) => x.mat);
   const stOf = (x) => (x === ED.cur && ED.state ? ED.state : ED.stateOf(x));
   const nameOf = (x, s) => [s.work, s.kind, s.subject].filter(Boolean).join('｜') || x.id;
-  const sentOf = (x, s) => !!(s.submit || x.orig.sent);
+  const sentOf = (x, s) => !!((s.submit && !ED.wasSent(x.uid)) || x.orig.sent); // 已送出的送審查不再顯示「已送審」（老大 12-21）
   const cmp = (a, b) => (a.s.work || '').localeCompare(b.s.work || '', 'zh-Hant') || (a.s.subject || '').localeCompare(b.s.subject || '', 'zh-Hant') || a.x.id.localeCompare(b.x.id);
   const rowsOf = () => mats().map((x) => { const s = stOf(x); return { x, s, name: nameOf(x, s), sent: sentOf(x, s) }; }).sort(cmp);
   ED.imgTabText = () => { const r = rowsOf(); return `${r.length}・未審查 ${r.filter((q) => q.s.state === '未審查').length}`; };
