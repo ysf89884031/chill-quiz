@@ -5,7 +5,7 @@
 - 片段用 tools/cut.py 剪到 assets/audio/ksong/s<歌曲編號>-<片段編號>.mp3（已出題的歌依段落對應原本的片段，重剪並更新）。
 - 玩法：猜歌名、猜歌手、猜主題曲（版型 G）、歌詞填空（版型 J，要有 lyrics 的［ ］和 pause）、
   空耳（答案播放）（版型 D，要有 mondegreen；original 是原歌詞，公布時播放片段）。
-- 片段不再有的玩法改成 status: off（題號不重用）；bank/songs.json 會更新（含 updated）。
+- 不改題目的 status（啟用停用由老大決定，2026-12-21）：片段不再有的玩法只列在回報的 off_suggest，沿用的舊題保留原本的 status；bank/songs.json 會更新（含 updated）。
 - 整首是素材（wholeMat，2026-12-18）：行裡有 "wholeMat":true 就在 songs.json 該首歌寫 "wholeMat": true，null 就移除。
   只有標記、沒有片段（segments 沒寫或是空的）時只改標記，不剪片段、不動題目。
   還在 inbox/素材/待處理/ 的新歌勾 true 時順便入庫：檔案移到 inbox/素材/已採用/音樂/（檔名不改），songs.json 新增一筆（沒有片段、沒有題目）。
@@ -27,7 +27,7 @@ WORK={"當":"還珠格格"}
 n=max(int(q['id'].split('-')[1]) for q in qs)
 groups=sorted({v['group'] for v in sj['items'].values()})
 nextg=max(int(g[-2:]) for g in groups)+1
-report={'new':[],'off':[],'recut':0,'whole':[]}
+report={'new':[],'off_suggest':[],'recut':0,'whole':[]}
 def norm(t): return re.sub(r'\[([^\]]+)\]', r'［\1］', t.strip().lstrip('「').rstrip('」'))
 KEEP=('role','name','wholeMat','nameTitle','nameType')
 META=('wholeMat','name','nameTitle','nameType')  # 只改這些欄位的行：不剪片段、不動題目
@@ -172,7 +172,7 @@ for ed in edits:
             q=ex[0]
             for dk in ('question','answer','note','lyrics','pause','title','template','part'):
                 if dk not in fields: q.pop(dk,None)
-            q.update(fields); q['level']=s['level']; q['tags']=tags; q.pop('status',None)
+            q.update(fields); q['level']=s['level']; q['tags']=tags  # status 不動（老大 2026-12-21）
         else:
             n+=1; q={"id":f"ksong-{n:03d}","type":"open"}
             if 'template' in fields: q['template']='J'
@@ -180,7 +180,7 @@ for ed in edits:
             qs.append(q); groupq.append(q); report['new'].append(q['id'])
         keep.add(q['id'])
     for q in groupq:
-        if q['id'] not in keep and q.get('status')!='off': q['status']='off'; report['off'].append(q['id'])
+        if q['id'] not in keep and q.get('status')!='off': report.setdefault('off_suggest',[]).append(q['id'])  # 只建議，不改 status
     for q in groupq: q['tags']=tags
     segs=[{k:v for k,v in s.items() if k not in ('_k','_se','_out')} for s in ed['segments']]
     kept={k:old[k] for k in KEEP if old and k in old}

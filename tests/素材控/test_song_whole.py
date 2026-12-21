@@ -76,12 +76,17 @@ def active(it, ks_raw):
     Q = {q['id']: q for q in json.loads(ks_raw.rsplit('/*BANK*/', 1)[1].split('/*END*/', 1)[0])}
     return [Q[i] for i in it[song]['questions'] if Q[i].get('status') != 'off']
 seg = old['segments'][0]
+def allq(it, ks_raw):
+    Q = {q['id']: q for q in json.loads(ks_raw.rsplit('/*BANK*/', 1)[1].split('/*END*/', 1)[0])}
+    return [Q[i] for i in it[song]['questions']]
+st0 = {q['id']: q.get('status') for q in allq(json.load(open(os.path.join(tmp, 'bank/songs.json'), encoding='utf-8'))['items'], KS())}
 it, _ = run([{"file": song, "type": "audio", "answer": old['answer'], "tags": [], "segments": [dict(seg, nature="素材", plays=["猜歌手"])]}])
-check('素材片段（就算還留著玩法）不出題', active(it, KS()) == [])
+check('素材片段（就算還留著玩法）不出題：沒有新題號', set(q['id'] for q in allq(it, KS())) <= set(st0))
+check('不改題目的 status（老大 12-21：啟用停用由老大決定）', {q['id']: q.get('status') for q in allq(it, KS())} == st0)
 s1 = dict(seg, start=seg['start'], end=seg['start'] + 5, part="前奏", plays=[], nature="題目")
 s2 = dict(seg, part="副歌", plays=[], nature="答案")
 it, _ = run([{"file": song, "type": "audio", "answer": old['answer'], "tags": [], "segments": [s1, s2]}])
-a = active(it, KS())
-check('只標題目（前奏）＋答案（副歌）→ 自動出猜歌名，答案音檔放進 answer、不寫回片段玩法', len(a) == 1 and a[0]['play'] == '猜歌名' and isinstance(a[0]['answer'], dict) and a[0]['answer']['audio'] != a[0]['question']['audio'] and all(x['plays'] == [] for x in it[song]['segments']) and it[song].get('role') == '猜歌名')
+a = [q for q in allq(it, KS()) if q['play'] == '猜歌名']
+check('只標題目（前奏）＋答案（副歌）→ 自動出猜歌名，答案音檔放進 answer、不寫回片段玩法', len(a) == 1 and isinstance(a[0]['answer'], dict) and a[0]['answer']['audio'] != a[0]['question']['audio'] and all(x['plays'] == [] for x in it[song]['segments']) and it[song].get('role') == '猜歌名')
 shutil.rmtree(tmp)
 print('全部通過' if ok else '有失敗'); sys.exit(0 if ok else 1)
