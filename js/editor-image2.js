@@ -24,10 +24,13 @@
   let curSec = null;
   ED.imgList = () => {
     ED.view = 'edit';
-    const bar = $('#lbar'); bar.dataset.tab = 'img3'; bar.dataset.by = ''; bar.dataset.cf = ''; bar.innerHTML = '';
-    const rows = rowsOf(), secs = ED.store.get(SK, {});
+    const bar = $('#lbar');
+    // 左欄最上方搜尋框（老大 12-21）：比對名稱與素材編號；有字時符合的分組全部展開
+    if (bar.dataset.tab !== 'img3' || !$('#lq')) { bar.dataset.tab = 'img3'; bar.dataset.by = ''; bar.dataset.cf = ''; bar.innerHTML = '<input type="search" id="lq" class="lq" placeholder="搜尋名稱或素材編號">'; const q = $('#lq'); ED.lq = ''; q.value = ''; q.oninput = () => { ED.lq = q.value; ED.renderList(); }; }
+    const qq = (ED.lq || '').trim().toLowerCase();
+    const rows = rowsOf().filter((r) => !qq || (r.name + ' ' + r.x.id).toLowerCase().includes(qq)), secs = ED.store.get(SK, {});
     const sec = (id, name, n, body, cls, def, has) => {
-      const open = has && ED._opening ? (secs[id] = true) : id in secs ? secs[id] : def;
+      const open = qq ? n > 0 : has && ED._opening ? (secs[id] = true) : id in secs ? secs[id] : def;
       return `<button type="button" class="sec-h ${cls || ''}" data-sec="${esc(id)}"><span class="ar">${open ? '▾' : '▸'}</span><span class="nm">${esc(name)}</span><span class="cnt">${n}</span></button>` + (open ? body() : '');
     };
     const row = (r, cls) => `<button type="button" class="item i2row${cls || ''}${ED.cur === r.x ? ' on' : ''}${ED.draft[r.x.uid] ? ' changed' : ''}" data-uid="${esc(r.x.uid)}"><i></i><span class="lb">${esc(r.name)}${r.s.state === '未審查' && r.sent ? '<em class="i2t sent">已送審</em>' : ''}</span></button>`;
