@@ -231,7 +231,7 @@
   // 每一題仍套用預設的暫時讓位：override.music 指定的面（例如 mute）照寫的播，題目自帶影音播放時照樣讓位；換題後回到基準。基準是「關」時一律關。
   const bgmLv2 = () => (BGM.off ? 'mute' : BGM.want && BGM.want.fixed ? BGM.want.level : BGM.man === 'big' ? 'play' : BGM.man === 'small' ? 'low' : !BGM.want || BGM.want.level === 'none' ? 'mute' : BGM.want.level);
   const bgmLv = () => spec2() ? bgmLv2() : (BGM.man === 'off' ? 'mute' : BGM.man === 'big' ? 'play' : BGM.man === 'small' ? 'low' : !BGM.want || BGM.want.level === 'none' ? 'mute' : BGM.want.level);
-  const bgmDucking = () => (spec2() || !BGM.man) && !!BGM.want && BGM.want.duck && BGM.ducked;
+  const bgmDucking = () => (spec2() || !BGM.man || (!!BGM.want && BGM.want.takeover)) && !!BGM.want && BGM.want.duck && BGM.ducked;   // takeover（鬼滅 KMY）：主持人先按 K 手動調大小聲，按 L 重播題目片段時主題曲照樣讓位，不重疊（老大 2026-12-22）
   const bgmOn = () => bgmLv() !== 'mute';
   const bgmLoud = () => bgmLv() === 'play';
   const bgmTarget = () => (spec2() ? bgmVolNow() : Q.getMediaVolume ? Q.getMediaVolume() : 0.8) * (bgmLoud() ? 1 : BGM_SMALL);
@@ -309,9 +309,11 @@
   const bgmInfo = () => (BGM.el ? { on: bgmOn(), loud: bgmLoud(), ducked: bgmDucking(), black: blackout } : null);
   function bgmChip() {
     const c = $('.bgm-chip'); if (!c) return;
-    const late = !BGM.el && bgmLate(setBlock(G.qi));
+    const lsb = setBlock(G.qi), late = !BGM.el && bgmLate(lsb);
+    const fq = late && G.set ? sq(G.set.ids[lsb.start]) : null;
+    const atReveal = !!(fq && fq.music && typeof fq.music === 'object' && ['play', 'low'].includes(fq.music.a));   // 第 1 題指定公布時播主題曲（鬼滅 KMY）：寫「公布時播」，不寫「第 2 題起」（老大 2026-12-22）
     c.classList.toggle('off', !BGM.el || !bgmOn() || blackout);
-    const s = c.querySelector('.mc-state'); if (s) s.textContent = late ? '第 2 題起' : !BGM.el ? '' : !bgmOn() ? (BGM.man === 'off' || BGM.off ? '已暫停' : '靜音') : bgmDucking() ? '題目播放中' : bgmLoud() ? '大聲' : '小聲';
+    const s = c.querySelector('.mc-state'); if (s) s.textContent = late ? (atReveal ? '公布時播' : '第 2 題起') : !BGM.el ? '' : !bgmOn() ? (BGM.man === 'off' || BGM.off ? '已暫停' : '靜音') : bgmDucking() ? '題目播放中' : bgmLoud() ? '大聲' : '小聲';
     const cap = c.querySelector('.mc-cap'); if (cap) cap.hidden = !BGM.el || !BGM.want || BGM.want.secret;   // 曲名：第 1 題公布後才顯示（第 1 題要猜）
     seriesEqState();
   }

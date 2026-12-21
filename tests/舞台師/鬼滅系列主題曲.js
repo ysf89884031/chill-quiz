@@ -30,17 +30,18 @@ const state = () => {
   p.on('pageerror', (e) => errors.push(e.message));
   await p.goto(BASE + 'index.html?preview=round:KMY');
   await sleep(2500);
-  let s, steps = 0, sawQ = false, qText = '';
+  let s, steps = 0, sawQ = false, qText = '', chipPre = '';
   while (steps < 8) {
     s = await p.evaluate(state);
     if (s.revealed) break;
-    if (s.playing.some((x) => x.f === 'KMY_gurenge.mp3')) { sawQ = true; qText = s.text; ok('題目階段：只有一個聲音在播（題目片段）', s.playing.length === 1, s); ok('題目階段：片段從 0.9 秒附近開始', s.playing[0].t >= 0.8 && s.playing[0].t < 6, s); }
+    if (s.playing.some((x) => x.f === 'KMY_gurenge.mp3')) { chipPre = await p.evaluate(() => (document.querySelector('.bgm-chip .mc-state') || {}).textContent || ''); sawQ = true; qText = s.text; ok('題目階段：只有一個聲音在播（題目片段）', s.playing.length === 1, s); ok('題目階段：片段從 0.9 秒附近開始', s.playing[0].t >= 0.8 && s.playing[0].t < 6, s); }
     await p.keyboard.press('ArrowRight'); await sleep(1500); steps++;
   }
   ok('題目階段有播到空耳片段', sawQ);
+  ok('公布前主題曲卡寫「公布時播」，不寫「第 2 題起」（老大 12-22）', chipPre === '公布時播', chipPre);
   ok('題目畫面有空耳歌詞', /豬油骨拿來滷/.test(qText), qText);
   ok('題目畫面沒有日文原文', !/強くなれる/.test(qText), qText);
-  await p.screenshot({ path: '/tmp/claude-0/s/413455347448/scratchpad/kmy_reveal.png' });
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   await sleep(2000);
   s = await p.evaluate(state);
   ok('公布後：畫面已公布', s.revealed, s);
@@ -57,6 +58,14 @@ const state = () => {
   await sleep(16000);
   s = await p.evaluate(state);
   ok('片段播完：主題曲接回、只剩主題曲', s.playing.length === 1 && s.playing[0].loop, s);
+  // 老大 12-22：主持人先按 K 手動調大小聲，再按 L 重播題目片段，也不可以重疊
+  await p.keyboard.press('k'); await sleep(1200);
+  await p.keyboard.press('l'); await sleep(2500);
+  s = await p.evaluate(state);
+  ok('按 K 後再按 L：只聽到題目片段，主題曲讓位（不重疊）', s.playing.length === 1 && !s.playing[0].loop, s);
+  await sleep(16000);
+  s = await p.evaluate(state);
+  ok('按 K 後的片段播完：主題曲接回', s.playing.length === 1 && s.playing[0].loop, s);
   ok('沒有網頁錯誤', errors.length === 0, errors);
   console.log(`\n通過 ${pass}，失敗 ${fail}`);
   await browser.close();
