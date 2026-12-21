@@ -12,6 +12,8 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error' && !/api\/info|404|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await p.goto(BASE + 'editor.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(3000);
+  // 測試起點固定：全部當成未審查、沒送審（資料會隨審查進度變，測試不受影響）
+  await p.evaluate(() => { ED.items.filter((x) => x.music).forEach((x) => { x.orig.state = '未審查'; delete x.orig.sent; delete x.orig.date; }); if (ED.state && ED.cur && ED.cur.music) { ED.state.state = '未審查'; delete ED.state.sent; } ED.store.set('chill-editor-sections', {}); ED.renderTabs(); ED.renderList(); });
   const shot = async (n) => { if (OUT) await p.screenshot({ path: `${OUT}/${n}.png` }); };
   const open = async (uid) => { await p.evaluate((u) => ED.open(u), uid); await p.waitForTimeout(900); };
   await p.click('[data-tab="audio"]'); await p.waitForTimeout(1200);
@@ -147,5 +149,13 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   if (lastUn) { await open(lastUn); await p.click('#side [data-act="submit"]'); await p.waitForTimeout(500); ok(/全部看完/.test(await p.$eval('#bar', (e) => e.innerText)), '全部看完訊息'); await shot('5_全部看完'); }
   await p.evaluate(() => { ED.draft = {}; ED.saveDraft && ED.saveDraft(true); });
   ok(!errs.length, 'console 沒有錯誤', errs);
+
+  // 左欄搜尋框
+  await p.evaluate(() => ED.renderList());
+  const qid = await p.evaluate(() => ED.items.find((x) => x.music).id);
+  await p.fill('#lq', qid); await p.waitForTimeout(300);
+  const hits = await p.$$eval('#list .item', (a) => a.map((x) => x.dataset.uid));
+  ok(hits.length === 1, '搜尋框找得到素材編號', hits);
+  await p.fill('#lq', ''); await p.waitForTimeout(200);
   await b.close(); console.log(`結果：${pass} 通過、${fail} 失敗`); process.exit(fail ? 1 : 0);
 })();

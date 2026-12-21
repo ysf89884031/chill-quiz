@@ -79,5 +79,13 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   if (await p.$('#side [data-act="submit"]')) { await p.click('#side [data-act="submit"]'); await p.waitForTimeout(500); ok(/全部看完/.test(await p.$eval('#bar', (e) => e.innerText)), '全部看完訊息'); }
   await p.evaluate(() => { ED.draft = {}; ED.saveDraft && ED.saveDraft(true); });
   ok(!errs.length, 'console 沒有錯誤', errs);
+
+  // 左欄搜尋框
+  await p.evaluate(() => ED.renderList());
+  const qid = await p.evaluate(() => ED.items.find((x) => x.mat).id);
+  await p.fill('#lq', qid); await p.waitForTimeout(300);
+  const hits = await p.$$eval('#list .item', (a) => a.map((x) => x.dataset.uid));
+  ok(hits.length === 1, '搜尋框找得到素材編號', hits);
+  await p.fill('#lq', ''); await p.waitForTimeout(200);
   await b.close(); console.log(`結果：${pass} 通過、${fail} 失敗`); process.exit(fail ? 1 : 0);
 })();
