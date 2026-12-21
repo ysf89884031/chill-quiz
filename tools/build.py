@@ -437,8 +437,19 @@ def load_music():
             text_keys = [k for k in ('original', 'mondegreen') if k in g]
             if text_keys and mode not in ('空耳', '歌詞填空'):
                 errors.append(f'{gw}：{"、".join(text_keys)} 只有 mode 是空耳或歌詞填空的片段才寫')
-            if mode == '空耳' and not all(isinstance(g.get(k), str) and g[k].strip() for k in ('original', 'mondegreen')):
-                errors.append(f'{gw}：空耳片段要有 original（原歌詞）和 mondegreen（空耳歌詞）')
+            # 老大 2026-12-21：外文歌空耳猜作品、不用原文 → 整首 play 是猜作品時，空耳片段可以不寫 original
+            need = ('mondegreen',) if m.get('play') == '猜作品' else ('original', 'mondegreen')
+            if mode == '空耳' and not all(isinstance(g.get(k), str) and g[k].strip() for k in need):
+                if m.get('play') == '猜作品':
+                    errors.append(f'{gw}：空耳片段要有 mondegreen（空耳歌詞）')
+                else:
+                    errors.append(f'{gw}：空耳片段要有 original（原歌詞）和 mondegreen（空耳歌詞）（整首 play 是猜作品時 original 可以不寫）')
+            # 老大 2026-12-21：「一首歌當中，只有1個片段時，限定只能是【素材】」「空耳/填空片段固定為【素材】」
+            if g.get('role') in SEG_ROLES and g.get('role') != '素材':
+                if len(segs) == 1:
+                    errors.append(f'{gw}：一首歌只有 1 個片段時，role 只能是素材（2 個片段以上才能選題目、答案）')
+                elif mode in ('空耳', '歌詞填空'):
+                    errors.append(f'{gw}：mode 是{mode}的片段，role 只能是素材')
             if g.get('part') not in SEG_PARTS:
                 errors.append(f'{gw}：part 只能是 {"、".join(SEG_PARTS)}，目前是 {g.get("part")!r}')
             if 'pause' in g and not (num(g['pause']) and num(st_) and num(en) and st_ < g['pause'] < en):
