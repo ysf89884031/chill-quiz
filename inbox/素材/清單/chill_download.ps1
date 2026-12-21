@@ -1,7 +1,7 @@
 ﻿# CHILL 下載工具（偏執素材控，2026-12-21）：影片下載 mp4、音樂下載 mp3，都用最高品質（老大 12-21）。
 # 由 chill_download.bat 啟動；兩個檔要放在同一個資料夾。本檔要保持 UTF-8 BOM 編碼。
 # 需要電腦已安裝 yt-dlp 與 ffmpeg（跟 12-18 下載歌曲時一樣）。
-$out = Join-Path $env:USERPROFILE "Desktop\CHILL\download"
+$out = Join-Path $env:USERPROFILE "Documents\GitHub\chill-quiz\inbox\素材\待處理"  # 老大 12-21 指定：C:\Users\user\Documents\GitHub\chill-quiz\inbox\素材\待處理
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 Write-Host "CHILL 下載工具：影片＝最高畫質 mp4，音樂＝最高音質 mp3"
 Write-Host "檔案會存到：$out"
@@ -23,5 +23,5 @@ while ($true) {
   Write-Host ""
 }
 Write-Host "全部結束。檔案在：$out"
-Write-Host "請檢查後上傳到 GitHub 的 inbox/素材/待處理/，上傳完跟偏執素材控說「已上傳」。"
+Write-Host "已經直接存在 chill-quiz 的 inbox/素材/待處理/，請用 GitHub Desktop 按 Commit、Push，再跟偏執素材控說「已上傳」。"
 Read-Host "按 Enter 關閉"
