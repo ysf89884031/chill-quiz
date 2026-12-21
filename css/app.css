@@ -884,6 +884,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .gap-title { margin: 0; font-size: 96px; font-weight: 900; }
 .gap-title b { font-family: var(--f-display); font-size: 140px; color: var(--t-ice); padding: 0 .1em; }
 .gap-mode { font-size: 170px; font-weight: 900; line-height: 1.05; letter-spacing: .06em; text-shadow: 0 0 80px color-mix(in srgb, var(--t-glow) 80%, transparent); animation: rise .8s cubic-bezier(.2,.8,.2,1) both; }
+.gap-mode.gap-mode-multi { font-size: 96px; letter-spacing: .02em; white-space: nowrap; }   /* 一張開場卡列出多種作答方式（2026-12-21 中間不再插過場卡） */
 .gap-how { margin: 0; font-size: calc(48px * var(--fs)); font-weight: 700; color: var(--t-accent); padding: 18px 44px; border-radius: 22px; background: var(--t-card); border: 2px solid var(--t-accent); max-width: 1500px; }
 .gap-range { margin: 0; font-size: 26px; color: var(--t-muted); }
 

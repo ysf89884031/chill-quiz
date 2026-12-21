@@ -1,9 +1,9 @@
 // 歌詞填空（版型 J）公布答案時不重播音樂（2026-12-18 老大）實測。
-// 流程：單題預覽 ksong-056 → 下一步（播到空格前停下）→ 等停下 → 下一步（公布）→ 確認沒有聲音在播、答案已填入；
+// 流程：單題預覽 ksong-494 → 下一步（播到空格前停下）→ 等停下 → 下一步（公布）→ 確認沒有聲音在播、答案已填入；（2026-12-21 舊題 ksong-056 已刪，改用 ksong-494 汪蘇瀧〈有點甜〉）
 // 另測「播放中就直接公布」也會停掉聲音；最後按 L 確認手動仍可從頭播。
 // 用法：python3 -m http.server 8765 &；NODE_PATH=$(npm root -g) node tests/舞台師/歌詞填空公布不重播.js
 const { chromium } = require('playwright');
-const BASE = 'http://localhost:8765/', ID = 'ksong-056';
+const BASE = 'http://localhost:8765/', ID = 'ksong-494';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;
 const ok = (n, c, x) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? '  ' + JSON.stringify(x) : '')); };
@@ -40,7 +40,7 @@ async function open(browser) {
   await p.keyboard.press('ArrowRight'); await sleep(1200);
   s = await p.evaluate(state);
   ok('第一步：開始播放', s.playing.length === 1, s);
-  await sleep(4500);
+  await sleep(13000);   // ksong-494 從 1.0 秒播到空格前 12.7 秒停
   s = await p.evaluate(state);
   ok('播到空格前停下', s.playing.length === 0 && /空格前/.test(s.status), s);
   await p.keyboard.press('ArrowRight'); await sleep(2500);

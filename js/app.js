@@ -67,7 +67,7 @@
     if (q && !PLAY_MODES.includes(q.play) && Q.bankOf(q.id) === 'brand') name = '品牌題';   // 品牌題標示主題，不標作答方式（2026-12-03 老大；作答方式寫在 how）
     return { key: k, name, how };
   }
-  // 第 i 題前面要不要放過場卡：活動題組（示範題除外）的第一題，或答題方式和上一題不同
+  // 第 i 題前面要不要放過場卡：活動題組（示範題除外）的第一題；作答方式不同不再插卡（2026-12-21）
   // 素材題組整組視為一塊：組的前後一定放過場卡，組內不因答題方式不同而插過場卡
   function needsGap(i) {
     const r = round(); if (!r || r.demo || !G.set) return false;
@@ -75,7 +75,7 @@
     if (i === 0) return true;
     const a = sq(G.set.ids[i]), b = sq(G.set.ids[i - 1]);
     if (setKey(a) || setKey(b)) return setKey(a) !== setKey(b);
-    return modeKey(a) !== modeKey(b);
+    return false;   // 關卡中間作答方式換了不再插過場卡，直接接下一題（老大 2026-12-21：「這種分頁都拿掉」；開場卡、系列關卡與素材題組的說明卡保留）
   }
   function gapInfo(i) {
     const ids = G.set.ids, sb = setBlock(i);
@@ -88,9 +88,11 @@
     if (sb && sb.bgm && !bgmLate(sb)) return { key: 'set', set: true, bgm: true, name: '系列關卡', how: `先聽主題曲猜作品，接下來 ${sb.n} 題都跟這部作品有關；${rush ? '追分關卡：選擇題也改成搶答，每題只有一組拿分' : '選擇題所有人一起回答、問答題搶答'}`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 曲名不先公布（第 1 題要猜）
     if (sb && sb.ser) return { key: 'set', set: true, name: '系列關卡', how: `接下來 ${sb.n} 題是同一個系列；${rush ? '追分關卡：選擇題也改成搶答，每題只有一組拿分' : '選擇題所有人一起回答、問答題搶答'}`, n: sb.n, from: i + 1, label: sb.label, caption: '' };   // 沒有背景音樂、或第 1 題自己有影音（主題曲第 2 題起才播）的系列
     if (sb) return { key: 'set', set: true, name: '素材題組', how: `先看素材，${sb.n} 題都跟它有關，每題依難度給分`, n: sb.n, from: i + 1, label: sb.label, caption: sb.mat.caption || '' };
-    const k = modeKey(sq(ids[i]));
-    let n = 0; while (i + n < ids.length && !setKey(sq(ids[i + n])) && modeKey(sq(ids[i + n])) === k) n++;
-    return Object.assign(modeInfo(sq(ids[i]), round()), { n, from: i + 1 });
+    // 中間換作答方式不再插卡（2026-12-21），所以這張卡涵蓋到下一個素材題組／系列為止；有幾種作答方式就一起列出
+    let n = 0; const infos = [];
+    while (i + n < ids.length && !setKey(sq(ids[i + n]))) { const mi = modeInfo(sq(ids[i + n]), round()); if (!infos.some((x) => x.key === mi.key)) infos.push(mi); n++; }
+    if (infos.length < 2) return Object.assign(modeInfo(sq(ids[i]), round()), { n, from: i + 1 });
+    return { key: infos[0].key, multi: true, name: infos.map((x) => x.name).join('、'), how: infos.map((x) => `${x.name}：${x.how}`).join('；'), n, from: i + 1 };
   }
 
   /* ---------- 素材題組（set／setIndex／material）：素材畫面 → 同組題目（角落素材縮圖可重播）→ 小結 ---------- */
@@ -957,7 +959,7 @@
         <div class="gap">
           <p class="intro-kicker">${esc(r ? rTitle(r) : t.name)}</p>
           <h1 class="gap-title">接下來 <b>${g.n}</b> 題${g.set ? '：' : ''}</h1>
-          <div class="gap-mode">${esc(g.name)}</div>
+          <div class="gap-mode${g.multi ? ' gap-mode-multi' : ''}">${esc(g.name)}</div>
           ${g.set ? `<p class="gap-set">${esc(g.label)}${g.caption ? `｜${esc(g.caption)}` : ''}</p>` : ''}
           ${g.how ? `<p class="gap-how">${esc(g.how)}</p>` : ''}
           <p class="gap-range">第 ${g.from}${g.n > 1 ? `～${g.from + g.n - 1}` : ''} 題／共 ${G.set.ids.length} 題</p>
