@@ -141,7 +141,7 @@
    "pic-024-person1",
    "brand-017-brand",
    "ksong-547",
-   "ksong-090"
+   "ksong-472"
   ]
  },
  "rounds": [
@@ -1859,6 +1859,34 @@
     "ksong-571",
     "ksong-568",
     "ksong-104"
+   ]
+  },
+  {
+   "key": "zhLyrics2",
+   "family": "zhLyrics2",
+   "name": "華語歌詞填空 2",
+   "desc": "聽歌填出空格的歌詞（90、2000、2010 年後華語）",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "歌詞填空",
+   "slot": "music",
+   "ids": [
+    "ksong-546",
+    "ksong-090",
+    "ksong-098",
+    "ksong-550",
+    "ksong-317",
+    "ksong-180",
+    "ksong-525",
+    "ksong-575",
+    "ksong-264",
+    "ksong-538"
    ]
   }
  ],
