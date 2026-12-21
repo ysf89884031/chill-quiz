@@ -533,6 +533,8 @@
   // 給系列關卡分頁（js/editor-series.js）用的共用函式
   ED.ansText = (a) => ansText(a); ED.textOf = (b) => textOf(b); ED.blockOf = (b) => blockOf(b);
   ED.renderList = () => renderList(); ED.renderTabs = () => renderTabs(); ED.saveDraft = (q) => saveDraft(q);
+  // 這一項的「送審查」已經送出（貼給 Claude）了嗎：送出後就不再顯示本機的「已送審」膠囊，留在未審查的素材照常列出（老大 12-21）
+  ED.wasSent = (uid) => !!((store.get(K.sent, {}) || {})[uid] || {}).submit;
   ED.RD = RD; ED.OPN = OPN;
   ED.IMG_MID_FIELD = 'imageMid'; // 題目用素材當插圖時記在 question.<欄位>（改欄位名只改這裡）
   ED.rounds = []; ED.freeRounds = []; ED.groups = [];
