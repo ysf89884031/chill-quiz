@@ -924,6 +924,8 @@ def build_fonts():
 # ---------------------------------------------------------------- 版本與離線清單
 def asset_list():
     files = ['index.html', 'presenter.html', 'templates.html', 'manifest.webmanifest', 'bank/tags.json', 'bank/rounds.json'] + ([MATERIALS_PATH] if os.path.isfile(MATERIALS_PATH) else [])
+    # 各組手機頁（F-12 手機搶答，浮誇舞台師 2026-12-21）：檔案存在才加，避免還沒推送前離線清單列到不存在的檔案
+    files += [f for f in ['team.html'] if os.path.isfile(f)]
     for pat in ['css/*.css', 'js/**/*.js', 'themes/*.js', 'bank/*.js', 'samples/**/*', 'assets/**/*']:
         files += [p for p in glob.glob(pat, recursive=True) if os.path.isfile(p)]
     files = [f for f in files if not f.endswith('fonts.json') and f != 'js/version.js']
