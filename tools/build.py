@@ -459,6 +459,103 @@ def load_music():
                     errors.append(f'{gw}：{k} 要是文字')
 
 
+
+VIDEO_PATH = 'bank/videos.json'
+VIDEO_KEYS = {'mid', 'video', 'domain', 'work', 'subject', 'state', 'date', 'sent', 'segments', 'masks', 'note'}
+VSEG_KEYS = {'sid', 'start', 'end', 'role'}
+MASK_KINDS = ['作品名', '字幕', '其他']
+
+
+def load_videos():
+    """bank/videos.json：影片素材卡（偏執素材控 2026-12-21，格式見 inbox/產出/2026-12-19_偏執素材控_素材卡格式/影片格式.md）；
+    mid 跟圖片、音樂素材卡共用一組號碼，不可重複。檔案可以不存在。"""
+    if not os.path.isfile(VIDEO_PATH):
+        return
+    try:
+        data = json.loads(read(VIDEO_PATH))
+    except Exception as e:
+        errors.append(f'{VIDEO_PATH}：JSON 格式錯誤（{e}）')
+        return
+    if not isinstance(data, list):
+        errors.append(f'{VIDEO_PATH}：最外層要是陣列（一支影片一筆）')
+        return
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+    for i, m in enumerate(data):
+        w = f'{VIDEO_PATH} 第 {i + 1} 筆'
+        if not isinstance(m, dict):
+            errors.append(f'{w}：要是物件'); continue
+        mid = m.get('mid')
+        if not (isinstance(mid, str) and re.fullmatch(r'M-[0-9]{4}', mid)):
+            errors.append(f'{w}：mid 要是 M-四位數字（例：M-0315），目前是 {mid!r}'); continue
+        w = f'{VIDEO_PATH} {mid}'
+        if mid in SEEN_MID:
+            errors.append(f'{w}：mid 重複（已在 {SEEN_MID[mid]} 出現；圖片、音樂、影片共用一組號碼）'); continue
+        SEEN_MID[mid] = w
+        unknown = set(m) - VIDEO_KEYS
+        if unknown:
+            errors.append(f'{w}：不認得的欄位 {", ".join(sorted(unknown))}')
+        if not (isinstance(m.get('video'), str) and m['video']):
+            errors.append(f'{w}：要有 video（影片完整路徑）')
+        else:
+            check_media(w, m['video'])
+        if not (isinstance(m.get('subject'), str) and m['subject'].strip()):
+            errors.append(f'{w}：要有 subject（主體）')
+        for k in ('domain', 'work', 'note'):
+            if k in m and not isinstance(m[k], str):
+                errors.append(f'{w}：{k} 要是文字')
+        if 'sent' in m and m['sent'] is not True:
+            errors.append(f'{w}：sent（已送審查）只能寫 true，沒送就不寫')
+        st = m.get('state')
+        if st not in MAT_STATES:
+            errors.append(f'{w}：state 只能是 {"、".join(MAT_STATES)}，目前是 {st!r}')
+        elif st != '未審查' and not (isinstance(m.get('date'), str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', m['date'])):
+            errors.append(f'{w}：state 是「{st}」時要有 date（YYYY-MM-DD）')
+        segs = m.get('segments', [])
+        if not isinstance(segs, list):
+            errors.append(f'{w}：segments 要是清單')
+            segs = []
+        sids = set()
+        for g in segs:
+            if not isinstance(g, dict):
+                errors.append(f'{w}：segments 每一段要是物件'); continue
+            sid = g.get('sid')
+            gw = f'{w} 片段 {sid}'
+            if not (isinstance(sid, str) and re.fullmatch(re.escape(mid) + r'-[0-9]{2}', sid)):
+                errors.append(f'{w}：片段編號 sid 要是 {mid}-01 這種（目前是 {sid!r}）')
+            elif sid in sids:
+                errors.append(f'{gw}：sid 重複')
+            else:
+                sids.add(sid)
+            extra = set(g) - VSEG_KEYS
+            if extra:
+                errors.append(f'{gw}：不認得的欄位 {", ".join(sorted(extra))}')
+            st_, en = g.get('start'), g.get('end')
+            if not (num(st_) and num(en) and 0 <= st_ < en):
+                errors.append(f'{gw}：start、end 要是秒數，而且 end 大於 start')
+            role = g.get('role')
+            if role not in SEG_ROLES:
+                errors.append(f'{gw}：role（片段性質）要寫，只能是 {"、".join(SEG_ROLES)}，目前是 {role!r}')
+            elif len(segs) == 1 and role != '素材':
+                errors.append(f'{gw}：一支影片只有 1 個片段時，role 只能是素材（2 個片段以上才能選題目、答案）')
+        masks = m.get('masks', [])
+        if not isinstance(masks, list):
+            errors.append(f'{w}：masks 要是清單')
+            masks = []
+        for k_, mk in enumerate(masks):
+            mw = f'{w} 遮罩第 {k_ + 1} 筆'
+            if not isinstance(mk, dict):
+                errors.append(f'{mw}：要是物件'); continue
+            extra = set(mk) - {'name', 'kind', 'box'}
+            if extra:
+                errors.append(f'{mw}：不認得的欄位 {", ".join(sorted(extra))}')
+            if not (isinstance(mk.get('name'), str) and mk['name'].strip()):
+                errors.append(f'{mw}：要有 name（遮罩名稱）')
+            if 'kind' in mk and mk['kind'] not in MASK_KINDS:
+                errors.append(f'{mw}：kind 只能是 {"、".join(MASK_KINDS)}（可省略），目前是 {mk["kind"]!r}')
+            box = mk.get('box')
+            if not (isinstance(box, list) and len(box) == 4 and all(num(v) and 0 <= v <= 100 for v in box)):
+                errors.append(f'{mw}：box 要是 4 個 0～100 的數字（左、上、寬、高的百分比）')
+
 def mat_usable(mid, use):
     """素材能不能用：use＝'solo'（出題卡單獨出題）或 'illus'（當插圖）"""
     m = MATERIALS.get(mid)
@@ -687,6 +784,7 @@ def load_all():
         themes[key] = t
     load_materials()
     load_music()
+    load_videos()
     ids = {}
     tagdict = json.loads(read('bank/tags.json')) if os.path.isfile('bank/tags.json') else {'tags': [], 'aliases': {}}
     known = set(tagdict.get('tags', [])) | {t for v in tagdict.get('groups', {}).values() for t in v}
