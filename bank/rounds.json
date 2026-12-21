@@ -34,8 +34,8 @@
     "NA",
     "animeOP",
     "animeChoice1",
-    "lyrics2",
-    "songName2"
+    "zhLyrics1",
+    "zhSongName1"
    ],
    "chase": 6
   },
@@ -53,8 +53,8 @@
     "OP",
     "work4_1",
     "animeChoice3",
-    "theme1",
-    "songName1"
+    "zhTheme1",
+    "zhSinger1"
    ],
    "chase": 6
   },
@@ -72,8 +72,8 @@
     "KN",
     "logo1",
     "filmChoice1",
-    "lyrics3",
-    "mondegreen1"
+    "zhMondegreen1",
+    "zhSongName2"
    ],
    "chase": 6
   },
@@ -91,8 +91,8 @@
     "FMA",
     "logo1",
     "filmChoice1",
-    "lyrics1",
-    "songName1"
+    "zhSinger2",
+    "classic1"
    ],
    "chase": 6
   },
@@ -110,8 +110,8 @@
     "ZH",
     "logo1",
     "filmChoice1",
-    "lyrics2",
-    "theme1"
+    "western1",
+    "zhSinger3"
    ],
    "chase": 6
   }
@@ -140,8 +140,8 @@
    "pic-038-person1",
    "pic-024-person1",
    "brand-017-brand",
-   "ksong-386",
-   "ksong-287"
+   "ksong-547",
+   "ksong-090"
   ]
  },
  "rounds": [
@@ -196,46 +196,46 @@
     }
    }
   },
- {
-  "key": "OPID",
-  "family": "OP",
-  "name": "系列關卡：航海王 推進城篇",
-  "desc": "聽主題曲猜作品，接著 9 題環環相扣",
-  "mode": "搶答",
-  "modeText": "選擇題所有人一起答；問答題搶答",
-  "scoring": {
-   "level": {
-    "1": 1,
-    "2": 1,
-    "3": 2
+  {
+   "key": "OPID",
+   "family": "OP",
+   "name": "系列關卡：航海王 推進城篇",
+   "desc": "聽主題曲猜作品，接著 9 題環環相扣",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
    },
-   "penalty": 0
+   "music": true,
+   "type": "mixed",
+   "topic": "航海王",
+   "slot": "main",
+   "series": true,
+   "song": {
+    "audio": "assets/audio/series/OP_kaze_wo_sagashite.mp3",
+    "caption": "〈風をさがして〉",
+    "loop": true,
+    "bgm": true
+   },
+   "ids": [
+    "anime-333",
+    "anime-334",
+    "anime-335",
+    "anime-336",
+    "anime-337",
+    "anime-338",
+    "anime-339",
+    "anime-340",
+    "anime-341",
+    "anime-342"
+   ],
+   "override": {}
   },
-  "music": true,
-  "type": "mixed",
-  "topic": "航海王",
-  "slot": "main",
-  "series": true,
-  "song": {
-   "audio": "assets/audio/series/OP_kaze_wo_sagashite.mp3",
-   "caption": "〈風をさがして〉",
-   "loop": true,
-   "bgm": true
-  },
-  "ids": [
-   "anime-333",
-   "anime-334",
-   "anime-335",
-   "anime-336",
-   "anime-337",
-   "anime-338",
-   "anime-339",
-   "anime-340",
-   "anime-341",
-   "anime-342"
-  ],
-  "override": {}
- },
   {
    "key": "ZH",
    "family": "ZH",
@@ -1526,10 +1526,10 @@
    ]
   },
   {
-   "key": "theme1",
-   "family": "theme1",
-   "name": "主題曲 1",
-   "desc": "聽前奏猜歌名或作品",
+   "key": "zhSinger1",
+   "family": "zhSinger1",
+   "name": "華語猜歌手 1",
+   "desc": "聽歌猜歌手（90、2000、2010 年後華語）",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1538,26 +1538,166 @@
    },
    "music": true,
    "type": "open",
-   "topic": "主題曲",
+   "topic": "猜歌手",
    "slot": "music",
    "ids": [
-    "ksong-305",
-    "ksong-256",
-    "ksong-276",
-    "ksong-152",
-    "ksong-270",
-    "ksong-190",
-    "ksong-309",
-    "ksong-288",
-    "ksong-043",
-    "ksong-216"
+    "ksong-107",
+    "ksong-030",
+    "ksong-016",
+    "ksong-159",
+    "ksong-082",
+    "ksong-182",
+    "ksong-508",
+    "ksong-128",
+    "ksong-191",
+    "ksong-509"
    ]
   },
   {
-   "key": "mondegreen1",
-   "family": "mondegreen1",
-   "name": "空耳猜歌 1",
-   "desc": "聽空耳歌詞猜原曲",
+   "key": "zhSinger2",
+   "family": "zhSinger2",
+   "name": "華語猜歌手 2",
+   "desc": "聽歌猜歌手（90、2000、2010 年後華語）",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "slot": "music",
+   "ids": [
+    "ksong-511",
+    "ksong-498",
+    "ksong-220",
+    "ksong-513",
+    "ksong-518",
+    "ksong-228",
+    "ksong-534",
+    "ksong-522",
+    "ksong-409",
+    "ksong-537"
+   ]
+  },
+  {
+   "key": "zhSinger3",
+   "family": "zhSinger3",
+   "name": "華語猜歌手 3",
+   "desc": "聽歌猜歌手（90、2000、2010 年後華語）",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌手",
+   "slot": "music",
+   "ids": [
+    "ksong-548",
+    "ksong-531",
+    "ksong-427",
+    "ksong-549",
+    "ksong-532",
+    "ksong-495",
+    "ksong-551",
+    "ksong-540",
+    "ksong-527",
+    "ksong-533"
+   ]
+  },
+  {
+   "key": "zhSongName1",
+   "family": "zhSongName1",
+   "name": "華語猜歌名 1",
+   "desc": "聽歌猜歌名（90、2000、2010 年後華語）",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "slot": "music",
+   "ids": [
+    "ksong-044",
+    "ksong-023",
+    "ksong-496",
+    "ksong-512",
+    "ksong-151",
+    "ksong-135",
+    "ksong-167",
+    "ksong-520",
+    "ksong-302",
+    "ksong-553"
+   ]
+  },
+  {
+   "key": "zhSongName2",
+   "family": "zhSongName2",
+   "name": "華語猜歌名 2",
+   "desc": "聽歌猜歌名（90、2000、2010 年後華語）",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "猜歌名",
+   "slot": "music",
+   "ids": [
+    "ksong-530",
+    "ksong-517",
+    "ksong-114",
+    "ksong-545",
+    "ksong-524",
+    "ksong-523",
+    "ksong-526",
+    "ksong-554",
+    "ksong-543",
+    "ksong-557"
+   ]
+  },
+  {
+   "key": "zhLyrics1",
+   "family": "zhLyrics1",
+   "name": "華語歌詞填空 1",
+   "desc": "聽歌填出空格的歌詞（90、2000、2010 年後華語）",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "歌詞填空",
+   "slot": "music",
+   "ids": [
+    "ksong-494",
+    "ksong-510",
+    "ksong-068",
+    "ksong-058",
+    "ksong-536",
+    "ksong-486",
+    "ksong-080",
+    "ksong-541",
+    "ksong-296",
+    "ksong-558"
+   ]
+  },
+  {
+   "key": "zhMondegreen1",
+   "family": "zhMondegreen1",
+   "name": "華語空耳 1",
+   "desc": "看空耳歌詞猜歌（2000、2010 年後華語）",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1569,23 +1709,23 @@
    "topic": "空耳",
    "slot": "music",
    "ids": [
+    "ksong-253",
     "ksong-254",
-    "ksong-470",
-    "ksong-472",
-    "ksong-456",
+    "ksong-377",
     "ksong-466",
-    "ksong-459",
+    "ksong-491",
+    "ksong-456",
+    "ksong-479",
     "ksong-473",
     "ksong-469",
-    "ksong-377",
-    "ksong-458"
+    "ksong-470"
    ]
   },
   {
-   "key": "lyrics1",
-   "family": "lyrics1",
-   "name": "歌詞填空 1",
-   "desc": "歌唱到一半停住，接下一句",
+   "key": "classic1",
+   "family": "classic1",
+   "name": "經典老歌",
+   "desc": "台語金曲與 80 年代經典（先猜歌手、再猜歌名）",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1594,26 +1734,26 @@
    },
    "music": true,
    "type": "open",
-   "topic": "歌詞填空",
+   "topic": "經典老歌",
    "slot": "music",
    "ids": [
-    "ksong-058",
-    "ksong-063",
-    "ksong-067",
-    "ksong-126",
-    "ksong-101",
-    "ksong-250",
-    "ksong-326",
-    "ksong-238",
-    "ksong-365",
-    "ksong-471"
+    "ksong-514",
+    "ksong-515",
+    "ksong-529",
+    "ksong-330",
+    "ksong-516",
+    "ksong-535",
+    "ksong-559",
+    "ksong-539",
+    "ksong-555",
+    "ksong-552"
    ]
   },
   {
-   "key": "lyrics2",
-   "family": "lyrics2",
-   "name": "歌詞填空 2",
-   "desc": "歌唱到一半停住，接下一句",
+   "key": "western1",
+   "family": "western1",
+   "name": "西洋流行",
+   "desc": "聽歌猜歌名或歌手（英文歌）",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1622,82 +1762,26 @@
    },
    "music": true,
    "type": "open",
-   "topic": "歌詞填空",
+   "topic": "西洋流行",
    "slot": "music",
    "ids": [
-    "ksong-090",
-    "ksong-296",
-    "ksong-180",
-    "ksong-204",
-    "ksong-060",
-    "ksong-080",
-    "ksong-174",
-    "ksong-117",
-    "ksong-110",
-    "ksong-059"
-   ]
-  },
-  {
-   "key": "lyrics3",
-   "family": "lyrics3",
-   "name": "歌詞填空 3",
-   "desc": "歌唱到一半停住，接下一句",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "歌詞填空",
-   "slot": "music",
-   "ids": [
-    "ksong-131",
-    "ksong-226",
-    "ksong-185",
-    "ksong-264",
-    "ksong-231",
-    "ksong-075",
-    "ksong-056",
-    "ksong-317",
-    "ksong-465",
-    "ksong-085"
-   ]
-  },
-  {
-   "key": "songName1",
-   "family": "songName1",
-   "name": "猜歌名 1",
-   "desc": "聽前奏猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "slot": "music",
-   "ids": [
-    "ksong-299",
-    "ksong-281",
-    "ksong-352",
-    "ksong-143",
+    "ksong-521",
+    "ksong-279",
+    "ksong-275",
+    "ksong-298",
+    "ksong-489",
     "ksong-320",
-    "ksong-358",
-    "ksong-186",
-    "ksong-206",
-    "ksong-331",
-    "ksong-339"
+    "ksong-338",
+    "ksong-544",
+    "ksong-308",
+    "ksong-287"
    ]
   },
   {
-   "key": "songName2",
-   "family": "songName2",
-   "name": "猜歌名 2",
-   "desc": "聽前奏猜歌名",
+   "key": "zhTheme1",
+   "family": "zhTheme1",
+   "name": "華語影視主題曲",
+   "desc": "聽主題曲猜作品（年代打亂）",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1706,1283 +1790,23 @@
    },
    "music": true,
    "type": "open",
-   "topic": "猜歌名",
+   "topic": "主題曲",
    "slot": "music",
    "ids": [
-    "ksong-002",
-    "ksong-027",
-    "ksong-392",
-    "ksong-336",
-    "ksong-244",
-    "ksong-350",
-    "ksong-266",
-    "ksong-163",
-    "ksong-345",
-    "ksong-054"
+    "ksong-487",
+    "ksong-037",
+    "ksong-503",
+    "ksong-483",
+    "ksong-484",
+    "ksong-488",
+    "ksong-493",
+    "ksong-482",
+    "ksong-492",
+    "ksong-561"
    ]
   }
  ],
  "freeRounds": [
-  {
-   "key": "free-jay1",
-   "family": "free-jay",
-   "name": "周杰倫專場 1",
-   "desc": "周杰倫的歌：前奏、歌詞填空、空耳",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "周杰倫",
-   "free": true,
-   "ids": [
-    "ksong-004",
-    "ksong-200",
-    "ksong-460",
-    "ksong-002",
-    "ksong-236",
-    "ksong-361",
-    "ksong-360",
-    "ksong-442",
-    "ksong-204",
-    "ksong-072"
-   ]
-  },
-  {
-   "key": "free-jay2",
-   "family": "free-jay",
-   "name": "周杰倫專場 2",
-   "desc": "周杰倫的歌：前奏、歌詞填空、空耳",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "周杰倫",
-   "free": true,
-   "ids": [
-    "ksong-198",
-    "ksong-001",
-    "ksong-432",
-    "ksong-005",
-    "ksong-369",
-    "ksong-355",
-    "ksong-239",
-    "ksong-458",
-    "ksong-357",
-    "ksong-241"
-   ]
-  },
-  {
-   "key": "free-jay3",
-   "family": "free-jay",
-   "name": "周杰倫專場 3",
-   "desc": "周杰倫的歌：前奏、歌詞填空、空耳",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "周杰倫",
-   "free": true,
-   "ids": [
-    "ksong-353",
-    "ksong-438",
-    "ksong-234",
-    "ksong-459",
-    "ksong-363",
-    "ksong-003",
-    "ksong-202",
-    "ksong-367",
-    "ksong-075",
-    "ksong-365"
-   ]
-  },
-  {
-   "key": "free-songName1",
-   "family": "free-songName",
-   "name": "猜歌名 1",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-094",
-    "ksong-305",
-    "ksong-190",
-    "ksong-432",
-    "ksong-244",
-    "ksong-151",
-    "ksong-412",
-    "ksong-266",
-    "ksong-181",
-    "ksong-186"
-   ]
-  },
-  {
-   "key": "free-songName2",
-   "family": "free-songName",
-   "name": "猜歌名 2",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-255",
-    "ksong-033",
-    "ksong-001",
-    "ksong-467",
-    "ksong-329",
-    "ksong-327",
-    "ksong-349",
-    "ksong-444",
-    "ksong-337",
-    "ksong-370"
-   ]
-  },
-  {
-   "key": "free-songName3",
-   "family": "free-songName",
-   "name": "猜歌名 3",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-416",
-    "ksong-260",
-    "ksong-315",
-    "ksong-227",
-    "ksong-106",
-    "ksong-038",
-    "ksong-438",
-    "ksong-251",
-    "ksong-179",
-    "ksong-219"
-   ]
-  },
-  {
-   "key": "free-songName4",
-   "family": "free-songName",
-   "name": "猜歌名 4",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-248",
-    "ksong-398",
-    "ksong-214",
-    "ksong-015",
-    "ksong-167",
-    "ksong-460",
-    "ksong-108",
-    "ksong-442",
-    "ksong-009",
-    "ksong-054"
-   ]
-  },
-  {
-   "key": "free-songName5",
-   "family": "free-songName",
-   "name": "猜歌名 5",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-313",
-    "ksong-288",
-    "ksong-145",
-    "ksong-275",
-    "ksong-450",
-    "ksong-341",
-    "ksong-163",
-    "ksong-099",
-    "ksong-050",
-    "ksong-013"
-   ]
-  },
-  {
-   "key": "free-songName6",
-   "family": "free-songName",
-   "name": "猜歌名 6",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-321",
-    "ksong-285",
-    "ksong-361",
-    "ksong-019",
-    "ksong-420",
-    "ksong-302",
-    "ksong-262",
-    "ksong-148",
-    "ksong-331",
-    "ksong-140"
-   ]
-  },
-  {
-   "key": "free-songName7",
-   "family": "free-songName",
-   "name": "猜歌名 7",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-396",
-    "ksong-005",
-    "ksong-308",
-    "ksong-172",
-    "ksong-336",
-    "ksong-294",
-    "ksong-202",
-    "ksong-205",
-    "ksong-367",
-    "ksong-239"
-   ]
-  },
-  {
-   "key": "free-songName8",
-   "family": "free-songName",
-   "name": "猜歌名 8",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-170",
-    "ksong-242",
-    "ksong-088",
-    "ksong-083",
-    "ksong-029",
-    "ksong-281",
-    "ksong-008",
-    "ksong-025",
-    "ksong-011",
-    "ksong-135"
-   ]
-  },
-  {
-   "key": "free-songName9",
-   "family": "free-songName",
-   "name": "猜歌名 9",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-386",
-    "ksong-318",
-    "ksong-426",
-    "ksong-257",
-    "ksong-446",
-    "ksong-440",
-    "ksong-322",
-    "ksong-178",
-    "ksong-115",
-    "ksong-003"
-   ]
-  },
-  {
-   "key": "free-songName10",
-   "family": "free-songName",
-   "name": "猜歌名 10",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-156",
-    "ksong-434",
-    "ksong-283",
-    "ksong-232",
-    "ksong-120",
-    "ksong-246",
-    "ksong-027",
-    "ksong-388",
-    "ksong-363",
-    "ksong-355"
-   ]
-  },
-  {
-   "key": "free-songName11",
-   "family": "free-songName",
-   "name": "猜歌名 11",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-114",
-    "ksong-277",
-    "ksong-004",
-    "ksong-023",
-    "ksong-297",
-    "ksong-352",
-    "ksong-392",
-    "ksong-351",
-    "ksong-206",
-    "ksong-007"
-   ]
-  },
-  {
-   "key": "free-songName12",
-   "family": "free-songName",
-   "name": "猜歌名 12",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-353",
-    "ksong-236",
-    "ksong-175",
-    "ksong-384",
-    "ksong-192",
-    "ksong-279",
-    "ksong-153",
-    "ksong-229",
-    "ksong-268",
-    "ksong-350"
-   ]
-  },
-  {
-   "key": "free-songName13",
-   "family": "free-songName",
-   "name": "猜歌名 13",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-422",
-    "ksong-127",
-    "ksong-076",
-    "ksong-086",
-    "ksong-035",
-    "ksong-372",
-    "ksong-463",
-    "ksong-188",
-    "ksong-006",
-    "ksong-183"
-   ]
-  },
-  {
-   "key": "free-songName14",
-   "family": "free-songName",
-   "name": "猜歌名 14",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-333",
-    "ksong-111",
-    "ksong-078",
-    "ksong-216",
-    "ksong-124",
-    "ksong-290",
-    "ksong-129",
-    "ksong-160",
-    "ksong-195",
-    "ksong-345"
-   ]
-  },
-  {
-   "key": "free-songName15",
-   "family": "free-songName",
-   "name": "猜歌名 15",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-292",
-    "ksong-102",
-    "ksong-044",
-    "ksong-122",
-    "ksong-299",
-    "ksong-320",
-    "ksong-212",
-    "ksong-310",
-    "ksong-324",
-    "ksong-031"
-   ]
-  },
-  {
-   "key": "free-songName16",
-   "family": "free-songName",
-   "name": "猜歌名 16",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-041",
-    "ksong-158",
-    "ksong-207",
-    "ksong-143",
-    "ksong-452",
-    "ksong-081",
-    "ksong-402",
-    "ksong-339",
-    "ksong-358",
-    "ksong-375"
-   ]
-  },
-  {
-   "key": "free-songName17",
-   "family": "free-songName",
-   "name": "猜歌名 17",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-017",
-    "ksong-002",
-    "ksong-428",
-    "ksong-410",
-    "ksong-200",
-    "ksong-335",
-    "ksong-046",
-    "ksong-091",
-    "ksong-224",
-    "ksong-052"
-   ]
-  },
-  {
-   "key": "free-songName18",
-   "family": "free-songName",
-   "name": "猜歌名 18",
-   "desc": "聽前奏或片段猜歌名",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌名",
-   "free": true,
-   "ids": [
-    "ksong-165",
-    "ksong-475",
-    "ksong-234",
-    "ksong-272",
-    "ksong-209",
-    "ksong-021",
-    "ksong-343",
-    "ksong-448",
-    "ksong-096",
-    "ksong-132"
-   ]
-  },
-  {
-   "key": "free-singer1",
-   "family": "free-singer",
-   "name": "猜歌手 1",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-261",
-    "ksong-323",
-    "ksong-199",
-    "ksong-130",
-    "ksong-461",
-    "ksong-319",
-    "ksong-286",
-    "ksong-142",
-    "ksong-220",
-    "ksong-338"
-   ]
-  },
-  {
-   "key": "free-singer2",
-   "family": "free-singer",
-   "name": "猜歌手 2",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-399",
-    "ksong-439",
-    "ksong-391",
-    "ksong-208",
-    "ksong-034",
-    "ksong-411",
-    "ksong-373",
-    "ksong-164",
-    "ksong-026",
-    "ksong-203"
-   ]
-  },
-  {
-   "key": "free-singer3",
-   "family": "free-singer",
-   "name": "猜歌手 3",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-039",
-    "ksong-171",
-    "ksong-112",
-    "ksong-441",
-    "ksong-306",
-    "ksong-028",
-    "ksong-225",
-    "ksong-092",
-    "ksong-413",
-    "ksong-053"
-   ]
-  },
-  {
-   "key": "free-singer4",
-   "family": "free-singer",
-   "name": "猜歌手 4",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-433",
-    "ksong-036",
-    "ksong-385",
-    "ksong-144",
-    "ksong-074",
-    "ksong-263",
-    "ksong-421",
-    "ksong-097",
-    "ksong-161",
-    "ksong-359"
-   ]
-  },
-  {
-   "key": "free-singer5",
-   "family": "free-singer",
-   "name": "猜歌手 5",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-095",
-    "ksong-397",
-    "ksong-435",
-    "ksong-123",
-    "ksong-247",
-    "ksong-427",
-    "ksong-468",
-    "ksong-196",
-    "ksong-133",
-    "ksong-389"
-   ]
-  },
-  {
-   "key": "free-singer6",
-   "family": "free-singer",
-   "name": "猜歌手 6",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-128",
-    "ksong-082",
-    "ksong-354",
-    "ksong-464",
-    "ksong-298",
-    "ksong-024",
-    "ksong-187",
-    "ksong-449",
-    "ksong-230",
-    "ksong-252"
-   ]
-  },
-  {
-   "key": "free-singer7",
-   "family": "free-singer",
-   "name": "猜歌手 7",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-103",
-    "ksong-300",
-    "ksong-328",
-    "ksong-409",
-    "ksong-217",
-    "ksong-210",
-    "ksong-045",
-    "ksong-051",
-    "ksong-149",
-    "ksong-138"
-   ]
-  },
-  {
-   "key": "free-singer8",
-   "family": "free-singer",
-   "name": "猜歌手 8",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-303",
-    "ksong-042",
-    "ksong-228",
-    "ksong-193",
-    "ksong-334",
-    "ksong-237",
-    "ksong-273",
-    "ksong-325",
-    "ksong-376",
-    "ksong-141"
-   ]
-  },
-  {
-   "key": "free-singer9",
-   "family": "free-singer",
-   "name": "猜歌手 9",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-176",
-    "ksong-417",
-    "ksong-070",
-    "ksong-387",
-    "ksong-245",
-    "ksong-271",
-    "ksong-453",
-    "ksong-368",
-    "ksong-240",
-    "ksong-222"
-   ]
-  },
-  {
-   "key": "free-singer10",
-   "family": "free-singer",
-   "name": "猜歌手 10",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-249",
-    "ksong-166",
-    "ksong-362",
-    "ksong-215",
-    "ksong-079",
-    "ksong-107",
-    "ksong-022",
-    "ksong-184",
-    "ksong-012",
-    "ksong-055"
-   ]
-  },
-  {
-   "key": "free-singer11",
-   "family": "free-singer",
-   "name": "猜歌手 11",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-280",
-    "ksong-235",
-    "ksong-330",
-    "ksong-159",
-    "ksong-295",
-    "ksong-476",
-    "ksong-393",
-    "ksong-109",
-    "ksong-213",
-    "ksong-364"
-   ]
-  },
-  {
-   "key": "free-singer12",
-   "family": "free-singer",
-   "name": "猜歌手 12",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-344",
-    "ksong-173",
-    "ksong-047",
-    "ksong-077",
-    "ksong-020",
-    "ksong-087",
-    "ksong-314",
-    "ksong-182",
-    "ksong-189",
-    "ksong-340"
-   ]
-  },
-  {
-   "key": "free-singer13",
-   "family": "free-singer",
-   "name": "猜歌手 13",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-191",
-    "ksong-030",
-    "ksong-316",
-    "ksong-405",
-    "ksong-342",
-    "ksong-016",
-    "ksong-089",
-    "ksong-010",
-    "ksong-445",
-    "ksong-071"
-   ]
-  },
-  {
-   "key": "free-singer14",
-   "family": "free-singer",
-   "name": "猜歌手 14",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-125",
-    "ksong-403",
-    "ksong-429",
-    "ksong-423",
-    "ksong-293",
-    "ksong-282",
-    "ksong-233",
-    "ksong-356",
-    "ksong-443",
-    "ksong-014"
-   ]
-  },
-  {
-   "key": "free-singer15",
-   "family": "free-singer",
-   "name": "猜歌手 15",
-   "desc": "聽歌猜歌手",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "猜歌手",
-   "free": true,
-   "ids": [
-    "ksong-243",
-    "ksong-201",
-    "ksong-084",
-    "ksong-146",
-    "ksong-447",
-    "ksong-018",
-    "ksong-332",
-    "ksong-032",
-    "ksong-136",
-    "ksong-100"
-   ]
-  },
-  {
-   "key": "free-lyrics1",
-   "family": "free-lyrics",
-   "name": "歌詞填空 1",
-   "desc": "歌唱到一半停住，接下一句",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "歌詞填空",
-   "free": true,
-   "ids": [
-    "ksong-478",
-    "ksong-080",
-    "ksong-147",
-    "ksong-062",
-    "ksong-241",
-    "ksong-101",
-    "ksong-057",
-    "ksong-154",
-    "ksong-058",
-    "ksong-197"
-   ]
-  },
-  {
-   "key": "free-lyrics2",
-   "family": "free-lyrics",
-   "name": "歌詞填空 2",
-   "desc": "歌唱到一半停住，接下一句",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "歌詞填空",
-   "free": true,
-   "ids": [
-    "ksong-185",
-    "ksong-059",
-    "ksong-218",
-    "ksong-204",
-    "ksong-061",
-    "ksong-274",
-    "ksong-365",
-    "ksong-060",
-    "ksong-068",
-    "ksong-301"
-   ]
-  },
-  {
-   "key": "free-lyrics3",
-   "family": "free-lyrics",
-   "name": "歌詞填空 3",
-   "desc": "歌唱到一半停住，接下一句",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "歌詞填空",
-   "free": true,
-   "ids": [
-    "ksong-072",
-    "ksong-069",
-    "ksong-317",
-    "ksong-226",
-    "ksong-296",
-    "ksong-211",
-    "ksong-093",
-    "ksong-231",
-    "ksong-474",
-    "ksong-357"
-   ]
-  },
-  {
-   "key": "free-lyrics4",
-   "family": "free-lyrics",
-   "name": "歌詞填空 4",
-   "desc": "歌唱到一半停住，接下一句",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "歌詞填空",
-   "free": true,
-   "ids": [
-    "ksong-250",
-    "ksong-134",
-    "ksong-056",
-    "ksong-126",
-    "ksong-064",
-    "ksong-067",
-    "ksong-462",
-    "ksong-180",
-    "ksong-066",
-    "ksong-075"
-   ]
-  },
-  {
-   "key": "free-lyrics5",
-   "family": "free-lyrics",
-   "name": "歌詞填空 5",
-   "desc": "歌唱到一半停住，接下一句",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "歌詞填空",
-   "free": true,
-   "ids": [
-    "ksong-264",
-    "ksong-465",
-    "ksong-457",
-    "ksong-063",
-    "ksong-174",
-    "ksong-326",
-    "ksong-480",
-    "ksong-131",
-    "ksong-194",
-    "ksong-113"
-   ]
-  },
-  {
-   "key": "free-lyrics6",
-   "family": "free-lyrics",
-   "name": "歌詞填空 6",
-   "desc": "歌唱到一半停住，接下一句",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "歌詞填空",
-   "free": true,
-   "ids": [
-    "ksong-287",
-    "ksong-238",
-    "ksong-110",
-    "ksong-085",
-    "ksong-162",
-    "ksong-098",
-    "ksong-139",
-    "ksong-307",
-    "ksong-065",
-    "ksong-150"
-   ]
-  },
-  {
-   "key": "free-theme1",
-   "family": "free-theme",
-   "name": "猜主題曲 1",
-   "desc": "聽前奏猜作品",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "主題曲",
-   "free": true,
-   "ids": [
-    "ksong-312",
-    "ksong-289",
-    "ksong-152",
-    "ksong-043",
-    "ksong-256",
-    "ksong-276",
-    "ksong-040",
-    "ksong-104",
-    "ksong-105",
-    "ksong-267"
-   ]
-  },
-  {
-   "key": "free-theme2",
-   "family": "free-theme",
-   "name": "猜主題曲 2",
-   "desc": "聽前奏猜作品",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "主題曲",
-   "free": true,
-   "ids": [
-    "ksong-304",
-    "ksong-291",
-    "ksong-259",
-    "ksong-309",
-    "ksong-278",
-    "ksong-157",
-    "ksong-037",
-    "ksong-269",
-    "ksong-311",
-    "ksong-155"
-   ]
-  },
-  {
-   "key": "free-mondegreen1",
-   "family": "free-mondegreen",
-   "name": "空耳猜歌 1",
-   "desc": "聽空耳歌詞猜原曲",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "空耳",
-   "free": true,
-   "ids": [
-    "ksong-472",
-    "ksong-473",
-    "ksong-466",
-    "ksong-456",
-    "ksong-459",
-    "ksong-470",
-    "ksong-369",
-    "ksong-377",
-    "ksong-360",
-    "ksong-479"
-   ]
-  },
   {
    "key": "free-coldCchoice1",
    "family": "free-coldCchoice",
