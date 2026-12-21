@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.12.21-9298af';
+const VERSION = '2026.12.21-6c0e8f';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -17,6 +17,8 @@ const ASSETS = [
   "assets/audio/anime/op_onepiece_share.mp3",
   "assets/audio/anime/op_oshinoko_idol.mp3",
   "assets/audio/anime/op_reborn_boysgirls.mp3",
+  "assets/audio/ksong/M-0119-01.mp3",
+  "assets/audio/ksong/M-0119-02.mp3",
   "assets/audio/ksong/M-0120-02.mp3",
   "assets/audio/ksong/M-0120-03.mp3",
   "assets/audio/ksong/M-0121-01.mp3",
@@ -66,8 +68,7 @@ const ASSETS = [
   "assets/audio/ksong/M-0153-01.mp3",
   "assets/audio/ksong/M-0153-02.mp3",
   "assets/audio/ksong/M-0154-01.mp3",
-  "assets/audio/ksong/M-0155-03.mp3",
-  "assets/audio/ksong/M-0155-04.mp3",
+  "assets/audio/ksong/M-0155-06.mp3",
   "assets/audio/ksong/M-0156-01.mp3",
   "assets/audio/ksong/M-0157-01.mp3",
   "assets/audio/ksong/M-0158-02.mp3",
@@ -215,7 +216,6 @@ const ASSETS = [
   "assets/audio/ksong/M-0301-01.mp3",
   "assets/audio/ksong/M-0302-01.mp3",
   "assets/audio/ksong/M-0302-02.mp3",
-  "assets/audio/ksong/s01-3.mp3",
   "assets/audio/ksong/s10-3.mp3",
   "assets/audio/ksong/s35-2.mp3",
   "assets/audio/series/BLEACH_ibull.mp3",

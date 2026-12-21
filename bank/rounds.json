@@ -1804,6 +1804,34 @@
     "ksong-492",
     "ksong-561"
    ]
+  },
+  {
+   "key": "jay1",
+   "family": "jay1",
+   "name": "周杰倫專場",
+   "desc": "周杰倫的歌：猜歌名、歌詞填空、空耳",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "周杰倫",
+   "slot": "music",
+   "ids": [
+    "ksong-004",
+    "ksong-198",
+    "ksong-563",
+    "ksong-519",
+    "ksong-560",
+    "ksong-564",
+    "ksong-360",
+    "ksong-369",
+    "ksong-459",
+    "ksong-458"
+   ]
   }
  ],
  "freeRounds": [
