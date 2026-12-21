@@ -13,7 +13,7 @@
   const PARTS = ['前奏', '主歌', '副歌', '中間', '整首'], ROLES = ['題目', '答案', '素材'], MODES = ['一般', '空耳', '歌詞填空', '倒放'];
   const RC = { 題目: 'nq', 答案: 'na', 素材: 'nm' };
   const SEG_KEYS = ['sid', 'start', 'end', 'part', 'role', 'mode', 'lyrics', 'pause', 'original', 'mondegreen'], TXT = ['lyrics', 'pause', 'original', 'mondegreen'];
-  const MODE_FIELDS = { 空耳: ['lyrics', 'pause', 'original', 'mondegreen'], 歌詞填空: ['lyrics', 'pause'] }; // 各片段玩法保留的欄位（music.json：其他玩法不能寫這些）
+  const MODE_FIELDS = { 空耳: ['original', 'mondegreen'], 歌詞填空: ['lyrics', 'pause'] }; // 各片段玩法保留的欄位（music.json：其他玩法不能寫這些）
   const LEN = 10, SK = 'chill-editor-sections';
   const r1 = (v) => Math.round(v * 10) / 10;
   const fmt = (t) => ED.fmt(t);
@@ -206,7 +206,7 @@
   const pauseHTML = (s) => `<div class="col"><span class="tip">暫停點：<b>${s.pause != null ? fmt(s.pause) : '還沒設定'}</b>${s.mode === '歌詞填空' ? '（出題時播到這裡停下、顯示空格）' : '（播到這裡停下，等主持人公布）'}</span><div><button type="button" class="small primary" data-pz>⏸ 記下目前播放位置</button> <button type="button" class="small" data-pzmv="-0.5">−0.5</button> <button type="button" class="small" data-pzmv="0.5">+0.5</button> <button type="button" class="small" data-pztry>▶ 試聽到暫停點</button></div></div>`;
   function card(s, i) {
     const whole = s.part === '整首', mode = s.mode || '一般', m = MODES.indexOf(mode), dis = whole ? ' disabled' : '';
-    const ex = mode === '空耳' ? `<div class="ex"><div class="two"><label class="col"><span class="tip"><b>原歌詞</b>（公布時顯示並播放這一段）</span><textarea data-f="original">${esc(s.original || '')}</textarea></label><label class="col"><span class="tip"><b>空耳歌詞</b>（出題時大字顯示）</span><textarea data-f="mondegreen">${esc(s.mondegreen || '')}</textarea></label></div>${pauseHTML(s)}</div>`
+    const ex = mode === '空耳' ? `<div class="ex"><div class="two"><label class="col"><span class="tip"><b>原歌詞</b>（公布時顯示並播放這一段）</span><textarea data-f="original">${esc(s.original || '')}</textarea></label><label class="col"><span class="tip"><b>空耳歌詞</b>（出題時大字顯示）</span><textarea data-f="mondegreen">${esc(s.mondegreen || '')}</textarea></label></div></div>` // 空耳不設暫停點（老大 12-21）
       : mode === '歌詞填空' ? `<div class="ex"><label class="col"><span class="tip"><b>歌詞</b>（要挖空的字用 [ ] 框起來，例如：愛像一陣風，吹完它就[走]）</span><textarea data-f="lyrics">${esc(s.lyrics || '')}</textarea></label>${pauseHTML(s)}</div>` : '';
     return `<div class="srow aud ${RC[s.role] || 'nm'}${i === sel ? ' sel' : ''}" data-i="${i}"><div class="sline"><div class="sl"><b>第 ${i + 1} 段</b><span class="t">${fmt(s.start)} – ${fmt(endOf(s))}</span>
       <button type="button" class="small" data-mv="-1"${dis}>−1 秒</button><button type="button" class="small" data-mv="-0.5"${dis}>−0.5</button><button type="button" class="small" data-mv="0.5"${dis}>+0.5</button><button type="button" class="small" data-mv="1"${dis}>+1 秒</button>

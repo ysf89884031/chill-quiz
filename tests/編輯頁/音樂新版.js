@@ -16,17 +16,18 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const open = async (uid) => { await p.evaluate((u) => ED.open(u), uid); await p.waitForTimeout(900); };
   await p.click('[data-tab="audio"]'); await p.waitForTimeout(1200);
   const tab = await p.$eval('[data-tab="audio"]', (e) => e.innerText.replace(/\s+/g, ''));
-  ok(/聲音.*183.*未審查183/.test(tab), '分頁文字', tab);
-  ok((await p.evaluate(() => ED.items.filter((x) => x.music).length)) === 183, '讀到 183 首');
+  const nAll = await p.evaluate(() => ED.items.filter((x) => x.music).length), nUn = await p.evaluate(() => ED.items.filter((x) => x.music && (x.orig.state || '未審查') === '未審查').length);
+  ok(new RegExp(`聲音.*${nAll}.*未審查${nUn}`).test(tab), '分頁文字', tab);
+  ok(nAll >= 183, '讀到 music.json 全部', nAll);
   const heads = await p.$$eval('#list .sec-h:not(.i2k) .nm', (a) => a.map((x) => x.textContent));
   ok(heads.slice(0, 3).join() === '未審查,已核准,不採用', '左欄三組', heads);
   ok(!(await p.$eval('#lbar', (e) => e.innerText.trim())), '左欄上方沒有雜項');
   const names = await p.$$eval('#list .item .lb', (a) => a.map((x) => x.childNodes[0].textContent));
-  ok(names.length === 183, '未審查直接列全部', names.length);
+  ok(names.length === nUn, '未審查直接列全部', [names.length, nUn]);
   const sorted = names.slice().sort((x, y) => x.localeCompare(y, 'zh-Hant')); ok(JSON.stringify(sorted) === JSON.stringify(names), '依名稱排序');
-  const fmtOk = await p.evaluate(() => ED.items.filter((x) => x.music).every((x) => { const o = x.orig, a = o.singer || o.work, want = a ? a + '｜' + o.title : o.title; return [...document.querySelectorAll('#list .item')].some((r) => r.dataset.uid === x.uid && r.querySelector('.lb').childNodes[0].textContent === want); }));
+  const fmtOk = await p.evaluate(() => ED.items.filter((x) => x.music && (x.orig.state || '未審查') === '未審查').every((x) => { const o = x.orig, a = o.singer || o.work, want = a ? a + '｜' + o.title : o.title; return [...document.querySelectorAll('#list .item')].some((r) => r.dataset.uid === x.uid && r.querySelector('.lb').childNodes[0].textContent === want); }));
   ok(fmtOk, '名稱格式 歌手｜歌名／作品｜歌名／歌名');
-  const nF = await p.$$eval('#list .i2t.fill', (a) => a.length), want = await p.evaluate(() => ED.items.filter((x) => x.music && x.orig.play === '歌詞填空' && !x.orig.segments.some((g) => g.lyrics)).length);
+  const nF = await p.$$eval('#list .i2t.fill', (a) => a.length), want = await p.evaluate(() => ED.items.filter((x) => x.music && (x.orig.state || '未審查') === '未審查' && x.orig.play === '歌詞填空' && !(x.orig.segments || []).some((g) => g.lyrics)).length);
   ok(nF === want && want > 0, '待填詞膠囊', [nF, want]);
   // 準備：把一部分改成已核准（各玩法）、一首不採用
   await p.evaluate(() => { const m = ED.items.filter((x) => x.music); const plays = ['空耳', '猜作品', '猜歌手', '猜歌名', '歌詞填空', '系列背景', '']; plays.forEach((pl, i) => { const x = m.find((q) => (q.orig.play || '') === pl && ED.stateOf(q).state === '未審查'); if (x) ED.patchItem(x, (s) => { s.state = '已核准'; }); }); ED.patchItem(m[m.length - 1], (s) => { s.state = '不採用'; }); });
@@ -82,7 +83,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.click(cap(1, 'mode')); // 空耳
   await p.fill('#segs .srow[data-i="1"] [data-f="original"]', '原歌詞一'); await p.fill('#segs .srow[data-i="1"] [data-f="mondegreen"]', '空耳歌詞一');
   ok((await p.$$('#segs .srow[data-i="1"] .ex textarea')).length === 2, '空耳展開兩個文字框');
-  ok(/暫停點/.test(await p.$eval('#segs .srow[data-i="1"] .ex', (e) => e.innerText)), '空耳有暫停點');
+  ok(!/暫停點/.test(await p.$eval('#segs .srow[data-i="1"] .ex', (e) => e.innerText)), '空耳沒有暫停點');
   await p.click(cap(1, 'part')); await p.click(cap(1, 'part')); await p.click(cap(1, 'part')); await p.click(cap(1, 'part')); await p.click(cap(1, 'part')); // 副歌→中間→整首→前奏
   // 以上 5 下：副歌→中間→整首→前奏→主歌→副歌，所以再回到前奏
   while ((await txt(1, 'part')) !== '前奏') await p.click(cap(1, 'part'));
