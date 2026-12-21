@@ -24,7 +24,8 @@
   const words = (t) => String(t || '').split(/\s+/).filter(Boolean).map((w) => `<i class="w">${esc(w)}</i>`).join(' ');
   const ansCard = (q, cls) => {
     const a = Q.blk(q.answer);
-    const media = a.image || a.anim ? Q.blkHTML(Object.assign({}, a, { text: '' }), { noCap: true, cls: 'ans-media' }) : '';
+    // 素材卡插圖（answer 有 mid）保留原比例、不裁切不補邊（老大 2026-12-21，航海王「非常召集」M-0109 漫畫畫面不是 16:9）
+    const media = a.image || a.anim ? Q.blkHTML(Object.assign({}, a, { text: '' }), { noCap: true, cls: a.mid ? 'ans-media ans-nat' : 'ans-media' }) : '';
     // 答案字數多時縮小字級（例如「Lady Gaga & Bruno Mars〈Die With A Smile〉」），框的高度也會跟著內容長高
     // 英數字約半個字寬，以「全形字數」估算長度
     const txt = a.text || Q.blkText(a), len = [...txt].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);

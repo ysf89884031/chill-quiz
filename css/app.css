@@ -442,6 +442,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .j-note { display: block; margin-top: 14px; font-size: 28px; color: var(--t-muted); opacity: 0; transition: opacity .4s; }
 .j-filled .j-note { opacity: 1; }
 .ans-card .ans-media img { object-fit: cover; }
+.ans-card .ans-media.ans-nat { aspect-ratio: auto; background: none; }   /* 素材卡插圖：照原比例，不裁切（2026-12-21） */
+.ans-card .ans-media.ans-nat img { object-fit: contain; width: auto; height: 100%; max-height: 250px; }
 
 /* K：錯棚現場（上方作品圖依剩餘空間放到最大；下方句子，錯詞由左到右逐個揭開） */
 .q-body[data-tpl="K"] { gap: 22px; justify-content: flex-start; }
