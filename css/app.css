@@ -1303,7 +1303,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bz-side.still { animation: none; }
 .bz-side.still > .now { transform-origin: 0 0; animation: bznow .35s cubic-bezier(.2, 1.3, .4, 1) both; }
 @keyframes bznow { from { transform: scale(.28, .42); } }
-.bz-side > .now small { font-size: 26px; font-weight: 900; }
 .bz-sn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
 .bz-side > .early:not(.now) { opacity: .5; filter: grayscale(.6); }
 .bz-side > .wrong { opacity: .55; filter: saturate(.55); box-shadow: none; }   /* 答錯鎖住：稍微變暗，名次號碼看得清楚 */
