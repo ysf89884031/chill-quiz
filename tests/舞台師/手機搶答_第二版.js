@@ -137,6 +137,8 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await pickQ(2, '是非', ['r', 'w', 'w', 'r']);
 
   /* ===== 3 文字問答 D、4 聽歌填空 J、5／6 歌詞（台詞）填空 F：倒數制 ===== */
+  const nowCard = () => txt(proj, '.bz-side > .now');
+  const cdNum = () => proj.evaluate(() => { const t = document.getElementById('timer'); return t && !t.hidden && getComputedStyle(t).visibility === 'visible' ? t.querySelector('#tr-num').textContent : ''; });
   async function cdQ(n, tag, before) {
     if (before) await before();
     const s0 = await scores();
@@ -146,11 +148,12 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
     await waitTo(endAt + 500);
     for (const [i, d] of [[0, 0.1], [1, 0.3]]) await phones[i].evaluate((a) => window.__team.pressAt(a), endAt + d * 1000);
     await waitPhase('ans', 6000);
-    ok(`${tag}：回答 5 秒`, /剩 [45] 秒/.test(await txt(proj, '.bz-ansbar')), await txt(proj, '.bz-ansbar'));
+    ok(`${tag}：回答 5 秒（右上角倒數圈）`, /^[45]$/.test(await cdNum()), await cdNum());
+    ok(`${tag}：沒有下方橫條、右側名次放大回答中的組`, !(await proj.$('.bz-ansbar')) && /紅隊/.test(await nowCard()) && !/回答中|秒/.test(await nowCard()), await nowCard());
     await shot(proj, `${n}${tag}_投影_回答中`);
-    if (n === 3) await sbCheck(n, tag, '.bz-ansbar');
+    if (n === 3) await sbCheck(n, tag, '.bz-side');
     await judge('no');
-    ok(`${tag}：答錯不扣分、換下一名`, (await scores()).join() === s0.join() && /橘隊 回答中/.test(await txt(proj, '.bz-ansbar')));
+    ok(`${tag}：答錯不扣分、換下一名`, (await scores()).join() === s0.join() && /橘隊/.test(await nowCard()));
     await judge('ok'); await sleep(900);
     ok(`${tag}：答對 +1、公布`, (await scores())[1] === s0[1] + 1 && (await revealed()));
     await shot(proj, `${n}${tag}_投影_公布`);
@@ -181,7 +184,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await press(0, 0.4);
   await waitPhase('ans', 3000);
   const t1 = (await media())[0];
-  ok('聽音：有組按下 → 聲音暫停、投影顯示搶到的組 5 秒', !t1.playing && /紅隊 回答中\s*剩 [45] 秒/.test(await txt(proj, '.bz-ansbar')), [t1, await txt(proj, '.bz-ansbar')]);
+  ok('聽音：有組按下 → 聲音暫停、投影顯示搶到的組 5 秒', !t1.playing && /紅隊/.test(await nowCard()) && /^[45]$/.test(await cdNum()), [t1, await nowCard(), await cdNum()]);
   await press(1, 1.6);   // 排隊（開放 1 秒後按）
   await sleep(400);
   await shot(proj, '7聽音_投影_回答中'); await shot(phones[1], '7聽音_組手機_排隊'); await shot(host, '7聽音_主持人_判對錯');
@@ -189,7 +192,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await judge('no');
   let s1 = await scores();
   ok('聽音：1 秒內按又答錯 → 扣 1 分', s1[0] === s0[0] - 1, [s0, s1]);
-  ok('聽音：換下一組（橘隊），聲音仍暫停', /橘隊 回答中/.test(await txt(proj, '.bz-ansbar')) && !(await media())[0].playing);
+  ok('聽音：換下一組（橘隊），聲音仍暫停', /橘隊/.test(await nowCard()) && !(await media())[0].playing);
   await judge('no');
   let s2 = await scores();
   ok('聽音：1 秒後按的答錯 → 不扣分', s2.join() === s1.join(), s2);
@@ -222,7 +225,8 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await shot(proj, '7聽音_投影_公布');
 
   /* ===== 8 聽音 G（有答案片段）：直接公布、答對都播答案片段 ===== */
-  const overlap = () => proj.evaluate(() => { const bar = document.querySelector('.bz-ansbar, .bz-race'); if (!bar) return null; const b = bar.getBoundingClientRect(); const els = [...document.querySelectorAll('#qbody .e-frame, #qbody .h-frame, #qbody .g-stage, #qbody > .q-text')].map((e) => e.getBoundingClientRect()); return { barTop: Math.round(b.top), lowest: Math.round(Math.max(...els.map((r) => r.bottom))) }; });
+  // 開放橫條／右側名次跟圖片、影片框、題目有沒有重疊
+  const overlap = () => proj.evaluate(() => { const bar = document.querySelector('.bz-side, .bz-race'); if (!bar) return null; const b = bar.getBoundingClientRect(); const hit = [...document.querySelectorAll('#qbody .e-frame, #qbody .h-frame, #qbody .g-stage, #qbody > .q-text, #qbody .pt-fig')].map((e) => ({ c: e.className, r: e.getBoundingClientRect() })).filter((x) => x.r.width && x.r.left < b.right - 1 && b.left < x.r.right - 1 && x.r.top < b.bottom - 1 && b.top < x.r.bottom - 1).map((x) => x.c); return { ok: !hit.length, hit }; });
   await nextQ(8);
   await host.click('[data-cmd="next"]'); await waitPhase('open', 4000);
   for (let i = 0; i < 4; i++) { await press(i); await waitPhase('ans', 3000); await judge('no'); }
@@ -241,16 +245,16 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await nextQ(9);
   ok('看圖：圖片一出現就開放、不倒數', await waitPhase('open', 4000), await phase());
   await sleep(400);
-  let ov = await overlap(); ok('看圖：開放橫條不蓋到圖片', ov && ov.lowest <= ov.barTop, ov);
+  let ov = await overlap(); ok('看圖：開放搶答元素不蓋到圖片', ov && ov.ok, ov);
   await shot(proj, '9看圖_投影_開放搶');
   await sbCheck(9, '看圖', '.bz-race'); await shot(phones[0], '9看圖_組手機_開放搶'); await shot(host, '9看圖_主持人_開放中');
   await press(2); await waitPhase('ans', 3000); await sleep(900);
-  const fit = () => proj.evaluate(() => { const f = document.querySelector('.e-frame, .pt-fig'), s = document.querySelector('.bz-side'); if (!f || !s) return null; const a = f.getBoundingClientRect(), b = s.getBoundingClientRect(); return { fig: [Math.round(a.left), Math.round(a.right), Math.round(a.bottom)], side: Math.round(b.left), ok: a.right <= b.left }; });
+  const fit = () => proj.evaluate(() => { const f = document.querySelector('.e-frame, .pt-fig'), s = document.querySelector('.bz-side'); if (!f || !s) return null; const a = f.getBoundingClientRect(), b = s.getBoundingClientRect(); return { fig: [Math.round(a.left), Math.round(a.right), Math.round(a.bottom)], side: [Math.round(b.left), Math.round(b.top)], ok: !(a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) }; });
   let f = await fit();
   ok('看圖：回答中圖片和右側名次不重疊', f && f.ok, f);
-  ov = await overlap(); ok('看圖：回答中橫條不蓋到圖片', ov && ov.lowest <= ov.barTop, ov);
+  ov = await overlap(); ok('看圖：回答中搶答元素不蓋到圖片', ov && ov.ok, ov);
   await shot(proj, '9看圖_投影_回答中');
-  await sbCheck(9, '看圖', '.bz-ansbar');
+  await sbCheck(9, '看圖', '.bz-side');
   const step0 = await txt(host, '#host');
   await host.click('[data-cmd="next"]'); await sleep(900);
   ok('看圖：回答中仍可翻到下一步（拉遠），不公布', /拉遠一點|清楚一點|看原圖/.test(step0) && !(await revealed()) && (await phase()) === 'ans', step0);
@@ -267,12 +271,12 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await nextQ(10);
   await host.click('[data-cmd="next"]'); ok('影片：按播放 → 開放', await waitPhase('open', 5000), await phase());
   await sleep(1200);
-  ov = await overlap(); ok('影片：開放橫條不蓋到影片', ov && ov.lowest <= ov.barTop, ov);
+  ov = await overlap(); ok('影片：開放搶答元素不蓋到影片', ov && ov.ok, ov);
   await shot(proj, '10影片_投影_開放搶'); await shot(host, '10影片_主持人_開放中');
   await press(0); await waitPhase('ans', 3000); await sleep(800);
   const v1 = (await media())[2];
   ok('影片：有組按下 → 影片暫停', !v1.playing && v1.t > 0, v1);
-  ov = await overlap(); ok('影片：回答中橫條不蓋到影片', ov && ov.lowest <= ov.barTop, ov);
+  ov = await overlap(); ok('影片：回答中搶答元素不蓋到影片', ov && ov.ok, ov);
   await shot(proj, '10影片_投影_回答中');
   await judge('no'); await sleep(700);
   m = await media();
@@ -289,7 +293,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   ok('直式照片：開放搶答', await waitPhase('open', 4000) && (await proj.evaluate(() => !!document.querySelector('.pt-fig'))), await phase());
   await sbCheck(11, '直式照片', '.bz-race');
   await press(0); await waitPhase('ans', 3000); await sleep(900);
-  await sbCheck(11, '直式照片', '.bz-ansbar');
+  await sbCheck(11, '直式照片', '.bz-side');
 
   await browser.close();
   console.log(errors.length ? 'ERRORS\n' + errors.join('\n') : 'no errors');

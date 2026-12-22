@@ -1,5 +1,6 @@
-// F-12 手機搶答版面量測：6 組（組名 8 個字），每種題型、每個搶答狀態，計分板「不顯示／顯示」各量一次，
+// F-12 手機搶答版面量測：6 組（N=4 可改 4 組；組名 8 個字），每種題型、每個搶答狀態，計分板「不顯示／顯示」各量一次，
 // 量搶答元素（橫條、回答中、已作答列、說明字、右側名次、組名標籤、倒數圈、名次列）跟計分板、進度條、題目文字、圖片／影片框、選項有沒有重疊。
+// 另外量「回答中／作答中」時題目區位置大小跟開放前完全相同。
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/手機搶答_版面.js   （截圖：SHOT，只存計分板顯示時的）
 // 題目只在測試瀏覽器裡改（直式照片、選擇題加圖、打開停用的是非題），不改 bank/。
@@ -10,7 +11,7 @@ const SHOT = process.env.SHOT || '/tmp/claude-0/s/515022688786/scratchpad/f12v2/
 const ROOT = path.join(__dirname, '..', '..');
 fs.mkdirSync(SHOT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const N = 6, names = ['超級無敵紅色小隊', '超級無敵橘色小隊', '超級無敵綠色小隊', '超級無敵藍色小隊', '超級無敵紫色小隊', '超級無敵青色小隊'];
+const N = +process.env.N || 6, names = ['超級無敵紅色小隊', '超級無敵橘色小隊', '超級無敵綠色小隊', '超級無敵藍色小隊', '超級無敵紫色小隊', '超級無敵青色小隊'].slice(0, N);
 // [題號, 名稱, 類型]
 const QS = [['cold-005', '選擇文字', 'choice'], ['cold-008', '選擇橫圖', 'choice'], ['cold-009', '選擇直式照片', 'choice'], ['anime-173', '選擇圖片選項', 'choice'], ['cold-034', '是非', 'choice'],
   ['cold-048', '文字問答D', 'rush'], ['ksong-494', '聽歌填空J', 'rush'], ['anime-177', '台詞填空F', 'rush'], ['pic-018-quote', '圖片台詞F', 'rush'],
@@ -52,14 +53,17 @@ let checks = 0, fails = 0;
     const buzz = [];
     const bz = document.getElementById('buzz');
     const add = (sel, group, pad) => bz.querySelectorAll(sel).forEach((e) => vis(e) && buzz.push({ group, e, r: R(e.getBoundingClientRect(), pad) }));
-    add('.bz-race', '.bz-race', 0); add('.bz-ansbar', '.bz-ansbar', 6); add('.bz-status > span', '.bz-status', 0); add('.bz-side > div', '右側名次', 0); add('.bz-picks > span', '組名標籤', 0); add('.bz-ring', '倒數圈', 0); add('.bz-row', '名次列', 0);
+    add('.bz-race', '.bz-race', 0); add('.bz-side', '右側名次底', 0); add('.bz-status > span', '.bz-status', 0); add('.bz-side > div', '右側名次', 0); add('.bz-picks > span', '組名標籤', 0); add('.bz-row', '名次列', 0);
     bz.querySelectorAll('.bz-lab, .bz-title, .bz-zero span').forEach((e) => texts(e).forEach((x) => buzz.push({ group: e.className ? '.' + e.className : '倒數結束線', e, r: x.r })));
+    const timer = document.getElementById('timer');
+    if (timer && !timer.hidden && vis(timer)) buzz.push({ group: '倒數圈', e: timer, r: R(timer.getBoundingClientRect()) });
+    if (document.querySelector('.bz-ansbar, .bz-ring')) buzz.push({ group: '舊元素還在', e: bz, r: R(sr) });
     const obs = [];
     const sb = document.getElementById('scorebar'); if (!sb.hidden) obs.push({ name: '計分板', r: R(sb.getBoundingClientRect()) });
     const prog = document.querySelector('.q-progress'); if (prog && !stage.classList.contains('bz-blur')) obs.push({ name: '進度條', r: R(prog.getBoundingClientRect()) });
     if (!stage.classList.contains('bz-blur')) {
       const q = document.getElementById('qbody'), head = document.querySelector('.q-head');
-      texts(q).concat(texts(head)).forEach((x) => obs.push(x));
+      texts(q).concat(texts(head)).filter((x) => !x.e.closest('.timer')).forEach((x) => obs.push(x));
       q.querySelectorAll('.opt, .tf-disc, .e-frame, .h-frame, .g-disc, .g-eq, .flip, .j-lyrics, .pt-fig, .fig, .br-prod img, figure, img').forEach((e) => vis(e) && e.getBoundingClientRect().width > 4 && obs.push({ name: '框 ' + (String(e.className).split(' ')[0] || e.tagName), e, r: R(e.getBoundingClientRect()) }));
     }
     const hit = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
@@ -73,17 +77,31 @@ let checks = 0, fails = 0;
         }
         out.add(`${x.group} × ${o.name}`);
       });
-      buzz.forEach((y) => { if (y !== x && y.group !== x.group && hit(x.r, y.r) && x.group < y.group) out.add(`${x.group} × ${y.group}`); });
+      buzz.forEach((y) => { if (y !== x && y.group !== x.group && !(x.group + y.group).includes('右側名次底') && hit(x.r, y.r) && x.group < y.group) out.add(`${x.group} × ${y.group}`); });
       if (x.r.l < -1 || x.r.r > 1921 || x.r.t < -1 || x.r.b > 1081) out.add(`${x.group} 超出畫面`);
     });
     return { groups: [...new Set(buzz.map((x) => x.group))], out: [...out] };
   });
+  // 題目區幾何：版面位置大小（不含進場動畫的位移），加上整塊題目區、題目列的縮放與邊距
+  const geo = () => proj.evaluate(() => {
+    const body = document.getElementById('qbody'), head = document.querySelector('.q-head'), cs = getComputedStyle(body);
+    const box = (e) => { let x = 0, y = 0; for (let p = e; p; p = p.offsetParent) { x += p.offsetLeft; y += p.offsetTop; } return [x, y, e.offsetWidth, e.offsetHeight].join(); };
+    const out = { body: box(body), head: box(head), 縮放: cs.transform, 邊距: cs.marginRight + ' ' + cs.marginBottom };
+    body.querySelectorAll('.q-text, .opts, .e-frame, .h-frame, .f-frame, .f-card, .g-disc, .flip, .j-lyrics, .pt-fig, .br-logo, .br-q h2').forEach((e, i) => { if (e.offsetParent) out[String(e.className || e.tagName).split(' ')[0] + i] = box(e); });
+    return out;
+  });
+  async function same(label, before) {
+    const after = await geo(); checks++;
+    const diff = Object.keys(Object.assign({}, before, after)).filter((key) => before[key] !== after[key]).map((key) => `${key}: ${before[key]} → ${after[key]}`);
+    if (diff.length) { fails++; console.log(`FAIL ${label}｜題目區動了`, diff.join('；')); } else console.log(`${label}｜題目區位置大小與開放前相同（${Object.keys(after).length} 項）`);
+  }
   async function audit(label) {
     const res = {};
     for (const sb of ['不顯示', '顯示']) {
       if (sb === '顯示') await proj.keyboard.press('c');
       await sleep(sb === '顯示' ? 420 : 150);
       const g = await measure(); res[sb] = g; checks++;
+      if (sb === '不顯示' && label.includes('回答中')) await proj.screenshot({ path: path.join(SHOT, `版面_${label}_無計分板.png`) });
       if (g.out.length || !g.groups.length) { fails++; console.log(`FAIL ${label}｜計分板${sb}`, JSON.stringify(g)); }
       if (sb === '顯示') { await proj.screenshot({ path: path.join(SHOT, `版面_${label}.png`) }); await proj.keyboard.press('c'); await sleep(120); }
     }
@@ -115,16 +133,19 @@ let checks = 0, fails = 0;
     if (type === 'open') {
       if ((await st()).phase === 'idle' && (await host.$('[data-cmd="next"]'))) await host.click('[data-cmd="next"]');
       await waitPhase('open', 6000); await sleep(600);
+      const base = await geo();
       await audit(`${label}_開放`);
       for (let i = 0; i < N; i++) await phones[i].evaluate((a) => window.__team.pressAt(a), await now());
       await waitPhase('ans'); await sleep(900);
-      await audit(`${label}_回答中6組`);
+      await same(`${label}_回答中`, base);
+      await audit(`${label}_回答中${N}組`);
       for (let i = 0; i < N; i++) { await host.click('[data-cmd="buzzJudge"][data-arg="no"]'); await sleep(250); }
       await waitPhase('stuck'); await sleep(600);
       await audit(`${label}_全部鎖住`);
       await host.click('[data-cmd="buzzGiveUp"]'); await sleep(900);
     } else {
       if (!(await host.$('[data-cmd="buzzStart"]'))) { await host.click('[data-cmd="next"]'); await sleep(1300); }
+      await sleep(900); const base = await geo();
       await host.click('[data-cmd="buzzStart"]'); await waitPhase('cd', 3000); await sleep(200);
       const endAt = (await st()).endAt;
       await audit(`${label}_倒數`);
@@ -133,6 +154,7 @@ let checks = 0, fails = 0;
         const nOpt = id === 'cold-034' ? 2 : 4;
         for (let i = 0; i < N; i++) await phones[i].evaluate(([v]) => window.__team.pickAt(v, performance.now() + window.__team.offset), [i < 3 ? 0 : (i - 2) % nOpt]);
         await sleep(200);
+        await same(`${label}_作答中`, base);
         await audit(`${label}_作答中`);
         await until(revealed, 7000); await sleep(1800);
         if (await proj.evaluate(() => !!document.querySelector('#qbody > .rv.on'))) await sleep(8000);
@@ -143,7 +165,8 @@ let checks = 0, fails = 0;
         await waitPhase('rank'); await sleep(1100);
         await audit(`${label}_名次`);
         await waitPhase('ans'); await sleep(900);
-        await audit(`${label}_回答中6組`);
+        await same(`${label}_回答中`, base);
+        await audit(`${label}_回答中${N}組`);
         await host.click('[data-cmd="buzzJudge"][data-arg="ok"]'); await sleep(900);
       }
     }

@@ -127,13 +127,13 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await shot(proj, '投影05_回答中右側名次');
   ok('第 1 名組手機顯示「輪到你們回答」', /輪到你們/.test(await txt(phones[0], '#body')));
   await shot(host, '主持人09_判對錯');
-  ok('投影下方「紅隊回答中」', /紅隊 回答中/.test(await txt(proj, '.bz-ansbar')));
+  ok('右側名次放大紅隊、沒有下方橫條、右上角倒數', /紅隊/.test(await txt(proj, '.bz-side > .now')) && !(await proj.$('.bz-ansbar')) && /^[1-5]$/.test(await txt(proj, '#tr-num')), [await txt(proj, '.bz-side > .now'), await txt(proj, '#tr-num')]);
   await host.click('[data-arg="no"]'); await sleep(400);
-  ok('答錯 → 換橘隊', /橘隊 回答中/.test(await txt(proj, '.bz-ansbar')));
+  ok('答錯 → 換橘隊', /橘隊/.test(await txt(proj, '.bz-side > .now')));
   await host.click('[data-arg="no"]'); await sleep(400);
-  ok('再答錯 → 換藍隊（太早按的排最後）', /藍隊 回答中/.test(await txt(proj, '.bz-ansbar')) && !(await revealed(proj)));
+  ok('再答錯 → 換藍隊（太早按的排最後）', /藍隊/.test(await txt(proj, '.bz-side > .now')) && !(await revealed(proj)));
   await host.click('[data-arg="no"]'); await sleep(400);
-  ok('太早按的綠隊最後才輪到', /綠隊 回答中/.test(await txt(proj, '.bz-ansbar')));
+  ok('太早按的綠隊最後才輪到', /綠隊/.test(await txt(proj, '.bz-side > .now')));
   await host.click('[data-arg="ok"]'); await sleep(700);
   const s1 = await scores(proj);
   ok('答對 → 綠隊 +1、答案公布、搶答結束', s1[2] === s0[2] + 1 && s1[0] === s0[0] && (await revealed(proj)) && !(await cls(proj)).includes('bz-answering'), s1);
@@ -169,7 +169,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   endAt = await startCount();
   await pressAll(endAt, [0.20, null, 0.21, null]);   // 紅(分數 0)、綠(分數 1) 差 0.01 → 紅先
   await sleep(3400);
-  ok('同時按：分數低的紅隊先答', /紅隊 回答中/.test(await txt(proj, '.bz-ansbar')), await txt(proj, '.bz-ansbar'));
+  ok('同時按：分數低的紅隊先答', /紅隊/.test(await txt(proj, '.bz-side > .now')), await txt(proj, '.bz-side > .now'));
   await host.click('[data-arg="ok"]'); await sleep(500);
   ok('紅隊答對 +1', (await scores(proj))[0] === s2[0] + 1);
   await host.keyboard.press('PageDown'); await sleep(900);
