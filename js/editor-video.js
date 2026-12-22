@@ -147,7 +147,13 @@
   function stopAll() { stopAt = null; }
   function playSeg(i) {
     const s = segs()[i]; if (!s || !el) return;
-    sel = i; el.currentTime = s.start; lastT = s.start; stopAt = s.end; el.play().catch(() => {}); draw(); markSel();
+    // 有暫停點：第一次試播從起點播到暫停點就停；停在暫停點時再按一次，從暫停點接著播到結束（跟投影時題目停、公布後接著播一樣）
+    const hasP = s.pause != null && s.pause > s.start && s.pause < s.end;
+    const atP = hasP && el.paused && sel === i && Math.abs(el.currentTime - s.pause) < 0.3;
+    sel = i;
+    if (atP) { stopAt = s.end; }
+    else { el.currentTime = s.start; lastT = s.start; stopAt = hasP ? s.pause : s.end; }
+    el.play().catch(() => {}); draw(); markSel();
   }
 
   /* ---------- 片段操作 ---------- */

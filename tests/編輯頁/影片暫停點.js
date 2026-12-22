@@ -19,6 +19,18 @@ let pass = 0, fail = 0; const ok = (c, m, x) => { if (c) { pass++; console.log('
   const out = await p.evaluate(() => (ED.exportText ? ED.exportText() : '') || document.body.innerText);
   const txt = await p.evaluate(() => { try { return JSON.stringify(Object.values(ED.draft || {})); } catch (e) { return ''; } });
   ok(/"pause"/.test(txt) || /"pause"/.test(out), '草稿或匯出含 pause', txt.slice(0, 200));
+  // 試播停在暫停點，再按一次接著播
+  const st0 = await p.evaluate(() => { const v = document.querySelector('#m-el'); return v ? 1 : 0; });
+  if (st0) {
+    const s0 = rng[0], pz = Math.round((s0 + 1.5) * 10) / 10;
+    await p.fill('#side [data-pause]', String(pz)); await p.dispatchEvent('#side [data-pause]', 'change'); await p.waitForTimeout(300);
+    await p.click('#segs .srow.sel [data-try]'); await p.waitForTimeout(3500);
+    const t1 = await p.evaluate(() => { const v = document.querySelector('#m-el'); return [v.paused, v.currentTime]; });
+    ok(t1[0] && Math.abs(t1[1] - pz) < 0.5, '試播停在暫停點', [t1, pz]);
+    await p.click('#segs .srow.sel [data-try]'); await p.waitForTimeout(1500);
+    const t2 = await p.evaluate(() => { const v = document.querySelector('#m-el'); return v.currentTime; });
+    ok(t2 > pz + 0.5, '再按一次從暫停點接著播', [t2, pz]);
+  }
   await p.click('#side [data-pclr]'); await p.waitForTimeout(300);
   ok((await p.inputValue('#side [data-pause]')) === '', '清除後暫停點空白');
   ok(!errs.length, 'console 沒有錯誤', errs);
