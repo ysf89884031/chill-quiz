@@ -2886,6 +2886,118 @@
     "anime-117",
     "anime-096"
    ]
+  },
+  {
+   "key": "free-animeperson1",
+   "family": "free-animeperson",
+   "name": "看圖猜動漫人物 1",
+   "desc": "看動漫角色圖猜人物（每關作品不重複）",
+   "topic": "猜人物",
+   "ids": [
+    "pic-050-person1",
+    "pic-085-person1",
+    "pic-055-person1",
+    "pic-036-person1",
+    "pic-099-person1",
+    "pic-012-person1",
+    "pic-002-person1",
+    "pic-032-person1",
+    "pic-031-person1",
+    "pic-104-person1"
+   ],
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "free": true
+  },
+  {
+   "key": "free-animeperson2",
+   "family": "free-animeperson",
+   "name": "看圖猜動漫人物 2",
+   "desc": "看動漫角色圖猜人物（每關作品不重複）",
+   "topic": "猜人物",
+   "ids": [
+    "pic-053-person1",
+    "pic-030-person1",
+    "pic-054-person1",
+    "pic-049-person1",
+    "pic-100-person1",
+    "pic-103-person1",
+    "pic-084-person1",
+    "pic-013-person1",
+    "pic-098-person1",
+    "pic-020-person1"
+   ],
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "free": true
+  },
+  {
+   "key": "free-animeperson3",
+   "family": "free-animeperson",
+   "name": "看圖猜動漫人物 3",
+   "desc": "看動漫角色圖猜人物（每關作品不重複）",
+   "topic": "猜人物",
+   "ids": [
+    "pic-026-person1",
+    "pic-022-person1",
+    "pic-043-person1",
+    "pic-037-person1",
+    "pic-023-person1",
+    "pic-101-person1",
+    "pic-001-person1",
+    "pic-024-person1",
+    "pic-064-person1",
+    "pic-097-person1"
+   ],
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "free": true
+  },
+  {
+   "key": "free-animework1",
+   "family": "free-animework",
+   "name": "看圖猜動漫作品 1",
+   "desc": "看動漫角色圖猜作品",
+   "topic": "猜作品",
+   "ids": [
+    "pic-003-work",
+    "pic-065-work",
+    "pic-038-work",
+    "pic-057-work",
+    "pic-025-work",
+    "pic-102-work",
+    "pic-062-work",
+    "pic-029-work",
+    "pic-027-work",
+    "pic-063-work"
+   ],
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "free": true
   }
  ]
 }
