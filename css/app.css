@@ -633,9 +633,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sb-delta.down { color: var(--t-bad); }
 @keyframes floatup { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-70px); } }
 
-/* 名次欄加寬、字縮一點，長組名（6 組時）看得到比較多字 */
-.bz-side { right: 16px; width: 372px; }
-.bz-side > div, .bz-side > .now { padding-left: 14px; padding-right: 14px; font-size: 30px; }
 /* 主畫面計分板隱藏時：畫面往下延伸；加分時短暫顯示提示 */
 #stage[data-sb="off"] .screen { bottom: 40px; }
 .sb-toasts { position: absolute; left: 96px; right: 96px; bottom: 46px; display: flex; justify-content: center; gap: 16px; z-index: 20; pointer-events: none; }
@@ -1269,10 +1266,30 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bz { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
 #stage.bz-blur #safe { filter: blur(16px); opacity: .55; }
 #safe { transition: filter .5s ease, opacity .5s ease; }
+/* 倒數結束後的「搶！」 */
 .bz-num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--f-display); font-weight: 900; font-size: 760px; line-height: 1; color: #fff; text-shadow: 0 0 120px color-mix(in srgb, var(--t-ice) 80%, transparent), 0 10px 0 rgba(0, 0, 0, .18); padding-bottom: 40px; }
-.bz-num.pop { animation: bzpop .6s cubic-bezier(.2, 1.4, .4, 1); }
 .bz-num.go { font-size: 520px; letter-spacing: .05em; animation: bzpop .5s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes bzpop { from { transform: scale(1.45); opacity: .2; } }
+/* 開始前的 3、2、1（老大 2026-12-22）：右上角圓形數字框，題目不模糊不遮。三種樣子由 #stage[data-cd] 切換（js BZ_CD_STYLE） */
+.bz-cd { position: absolute; width: 130px; height: 130px; transform: translate(-50%, -50%); }
+.bz-cd svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.bz-cd .bg { fill: color-mix(in srgb, var(--t-bg1) 80%, transparent); stroke: var(--t-line); stroke-width: 8; }
+.bz-cd .fg { fill: none; stroke: var(--t-ice); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 100; animation: bzcdring var(--cd) linear var(--cd-gone) both; }
+@keyframes bzcdring { to { stroke-dashoffset: 100; } }
+.bz-cd b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--f-display); font-weight: 900; font-size: 80px; line-height: 1; }
+.bz-cd b.pop { animation: bzcdpop .4s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes bzcdpop { from { transform: scale(1.35); opacity: .3; } }
+.bz-cd small { display: none; }
+/* b：稍大的實心圓、白色大數字，每秒彈跳 */
+#stage[data-cd="b"] .bz-cd { width: 164px; height: 164px; border-radius: 50%; background: var(--t-bad); box-shadow: 0 0 0 6px #fff, 0 12px 30px rgba(0, 0, 0, .35); }
+#stage[data-cd="b"] .bz-cd svg { display: none; }
+#stage[data-cd="b"] .bz-cd b { color: #fff; font-size: 112px; }
+#stage[data-cd="b"] .bz-cd b.pop { animation: bzcdjump .55s ease-out; }
+@keyframes bzcdjump { 0% { transform: translateY(0) scale(.6); } 35% { transform: translateY(-16px) scale(1.2); } 65% { transform: translateY(4px) scale(.95); } 100% { transform: none; } }
+/* c：圓框＋外圈光暈脈動，下方小字 */
+#stage[data-cd="c"] .bz-cd { width: 142px; height: 142px; border-radius: 50%; animation: bzcdglow 1s ease-out infinite; }
+@keyframes bzcdglow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--t-ice) 85%, transparent), 0 0 26px 6px color-mix(in srgb, var(--t-ice) 60%, transparent); } 100% { box-shadow: 0 0 0 26px transparent, 0 0 26px 6px color-mix(in srgb, var(--t-ice) 60%, transparent); } }
+#stage[data-cd="c"] .bz-cd small { display: block; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); padding: 2px 16px; border-radius: 99px; background: color-mix(in srgb, var(--t-bg1) 85%, transparent); color: var(--t-ice); font-size: 28px; font-weight: 900; white-space: nowrap; }
 .bz-lab { position: absolute; left: 0; right: 0; bottom: max(70px, var(--bz-floor, 0px)); text-align: center; font-size: 52px; font-weight: 900; color: var(--t-ice); text-shadow: 0 4px 18px rgba(0, 0, 0, .5); }
 .bz-title { position: absolute; top: 56px; left: 0; right: 0; text-align: center; font-size: 56px; font-weight: 900; letter-spacing: .2em; color: var(--t-ice); }
 .bz-list { position: absolute; left: 50%; top: 170px; transform: translateX(-50%); width: 1100px; display: flex; flex-direction: column; gap: 22px; }
@@ -1294,24 +1311,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bz-list.n6, .bz-list.n7 { gap: 14px; top: 150px; }
 .bz-list.n6 .bz-t, .bz-list.n7 .bz-t { font-size: 44px; }
 .bz-list.n6 .bz-row.win .bz-t, .bz-list.n7 .bz-row.win .bz-t { font-size: 60px; }
-/* 右側名次：位置、寬度由 js/app.js buzzLayout 找不蓋到題目內容的地方；正在回答的組放大 */
-.bz-side { position: absolute; top: 190px; width: 360px; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; padding: 8px; border-radius: 24px; background: color-mix(in srgb, var(--t-bg1) 62%, transparent); animation: bzside .7s cubic-bezier(.2, .9, .3, 1) both; }
-@keyframes bzside { from { opacity: 0; transform: translate(260px, -40px) scale(1.6); } }
-.bz-side > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 6px; box-sizing: border-box; width: 94%; padding: 6px 10px; border-radius: 14px; background: var(--c); color: #120E24; font-size: 28px; font-weight: 900; line-height: 1.3; }
-.bz-sn { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bz-side > div > span:last-child:not(.bz-sn) { flex: none; margin-left: auto; font-size: .8em; }
-.bz-side > .now { width: 100%; justify-content: center; min-height: 116px; padding: 14px 12px; border-radius: 22px; box-shadow: inset 0 0 0 6px #fff; font-size: 46px; text-align: center; }
-.bz-side > .now .bz-sn { white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
+/* 左下角名次（老大 2026-12-22）：水平一列、照名次順序、正在回答的組放大。每題固定同一位置、大小；
+   只分計分板顯示／不顯示兩種高度。高度照直式照片版型（進度條最高）訂，寬度停在直式照片左邊 */
+.bz-side { position: absolute; left: 16px; bottom: 104px; width: 1100px; height: 144px; box-sizing: border-box; display: flex; align-items: flex-end; gap: 8px; padding: 8px; border-radius: 24px; background: color-mix(in srgb, var(--t-bg1) 62%, transparent); transform-origin: 0 100%; animation: bzside .7s cubic-bezier(.2, .9, .3, 1) both; }
+#stage[data-sb="on"] .bz-side { bottom: 170px; }
+@keyframes bzside { from { opacity: 0; transform: translate(560px, -420px) scale(1.5); } }
+.bz-side > div { flex: 1 1 0; min-width: 0; max-width: 252px; height: 112px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 4px 6px; border-radius: 16px; background: var(--c); color: #120E24; font-size: 26px; font-weight: 900; line-height: 1.25; text-align: center; }
+.bz-sn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
+.bz-side > div > span:last-child:not(.bz-sn) { font-size: .85em; }
+.bz-side > .now { flex: 0 0 320px; max-width: none; height: 100%; padding: 8px 12px; border-radius: 20px; box-shadow: inset 0 0 0 6px #fff; font-size: 44px; }
 .bz-side > .early:not(.now) { opacity: .4; filter: grayscale(.7); }
 .bz-side > .wrong { opacity: .45; text-decoration: line-through; }
-/* 右側空位窄：組名、時間分兩行 */
-.bz-side.slim > div { flex-direction: column; gap: 0; width: 92%; padding: 4px 8px; font-size: 26px; text-align: center; }
-.bz-side.slim .bz-sn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
-.bz-side.slim > .now { width: 100%; padding: 12px 8px; font-size: 36px; }
-/* 直式照片：放在照片左邊的空位，兩欄 */
-.bz-side.grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; animation: none; }
-.bz-side.grid > div { width: 100%; }
-.bz-side.grid > .now { grid-column: 1 / -1; min-height: 90px; }
 /* 開放搶答（聽音、看圖、影片）的橫條；橫條位置與題目區讓出的高度由 js/app.js buzzLayout 照進度條實際位置算 */
 .bz-race { position: absolute; left: 50%; bottom: max(86px, var(--bz-floor, 0px)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; width: max-content; max-width: 1500px; gap: 10px 16px; padding: 12px 36px; border-radius: 48px; background: color-mix(in srgb, var(--t-bg1) 92%, transparent); border: 4px solid var(--t-ice); font-size: 40px; font-weight: 900; white-space: nowrap; }
 .bz-race b { color: var(--t-ice); }

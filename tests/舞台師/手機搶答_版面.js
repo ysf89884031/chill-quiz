@@ -1,6 +1,8 @@
 // F-12 手機搶答版面量測：6 組（N=4 可改 4 組；組名 8 個字），每種題型、每個搶答狀態，計分板「不顯示／顯示」各量一次，
 // 量搶答元素（橫條、回答中、已作答列、說明字、右側名次、組名標籤、倒數圈、名次列）跟計分板、進度條、題目文字、圖片／影片框、選項有沒有重疊。
 // 另外量「回答中／作答中」時題目區位置大小跟開放前完全相同。
+// 回答中名次（左下角水平一列，老大 2026-12-22）：每題位置、寬高相同（誤差 0，計分板顯示／不顯示各一個固定位置）；
+// 不蓋計分板、進度條、手機控制標籤、提示鈕；蓋到題目內容允許（半透明底），只列出題型與面積。
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/手機搶答_版面.js   （截圖：SHOT，只存計分板顯示時的）
 // 題目只在測試瀏覽器裡改（直式照片、選擇題加圖、打開停用的是非題），不改 bank/。
@@ -14,10 +16,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const N = +process.env.N || 6, names = ['超級無敵紅色小隊', '超級無敵橘色小隊', '超級無敵綠色小隊', '超級無敵藍色小隊', '超級無敵紫色小隊', '超級無敵青色小隊'].slice(0, N);
 // [題號, 名稱, 類型]
 const QS = [['cold-005', '選擇文字', 'choice'], ['cold-008', '選擇橫圖', 'choice'], ['cold-009', '選擇直式照片', 'choice'], ['anime-173', '選擇圖片選項', 'choice'], ['cold-034', '是非', 'choice'],
-  ['cold-048', '文字問答D', 'rush'], ['ksong-494', '聽歌填空J', 'rush'], ['anime-177', '台詞填空F', 'rush'], ['pic-018-quote', '圖片台詞F', 'rush'],
+  ['cold-048', '文字問答D', 'rush'], ['ksong-494', '聽歌填空J', 'rush'], ['pic-068-quote', '長台詞填空F', 'rush'], ['pic-018-quote', '圖片台詞F', 'rush'],
   ['anime-313', '聽音G', 'open'], ['pic-060-person1', '看圖E', 'open'], ['pic-059-person1', '看圖直式', 'open'], ['brand-002-brand', '品牌E', 'open'], ['anime-319', '影片H', 'open']];
 const svg = (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#357"/><circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(w, h) / 3}" fill="#fc9"/></svg>`;
-const rows = [], errors = [];
+const rows = [], errors = [], covers = [], sideBox = {};
 let checks = 0, fails = 0;
 
 (async () => {
@@ -53,7 +55,7 @@ let checks = 0, fails = 0;
     const buzz = [];
     const bz = document.getElementById('buzz');
     const add = (sel, group, pad) => bz.querySelectorAll(sel).forEach((e) => vis(e) && buzz.push({ group, e, r: R(e.getBoundingClientRect(), pad) }));
-    add('.bz-race', '.bz-race', 0); add('.bz-side', '右側名次底', 0); add('.bz-status > span', '.bz-status', 0); add('.bz-side > div', '右側名次', 0); add('.bz-picks > span', '組名標籤', 0); add('.bz-row', '名次列', 0);
+    add('.bz-race', '.bz-race', 0); add('.bz-cd', '倒數圓框', 0); add('.bz-cd small', '倒數圓框', 0); add('.bz-side', '左下名次底', 0); add('.bz-status > span', '.bz-status', 0); add('.bz-side > div', '左下名次', 0); add('.bz-picks > span', '組名標籤', 0); add('.bz-row', '名次列', 0);
     bz.querySelectorAll('.bz-lab, .bz-title, .bz-zero span').forEach((e) => texts(e).forEach((x) => buzz.push({ group: e.className ? '.' + e.className : '倒數結束線', e, r: x.r })));
     const timer = document.getElementById('timer');
     if (timer && !timer.hidden && vis(timer)) buzz.push({ group: '倒數圈', e: timer, r: R(timer.getBoundingClientRect()) });
@@ -61,26 +63,38 @@ let checks = 0, fails = 0;
     const obs = [];
     const sb = document.getElementById('scorebar'); if (!sb.hidden) obs.push({ name: '計分板', r: R(sb.getBoundingClientRect()) });
     const prog = document.querySelector('.q-progress'); if (prog && !stage.classList.contains('bz-blur')) obs.push({ name: '進度條', r: R(prog.getBoundingClientRect()) });
+    const side = bz.querySelector('.bz-side');
+    if (side) document.querySelectorAll('.ctl-mode, #tip-btn').forEach((e) => vis(e) && e.getBoundingClientRect().width > 4 && obs.push({ name: e.id === 'tip-btn' ? '提示鈕' : '手機控制標籤', r: R(e.getBoundingClientRect()), hard: true }));
     if (!stage.classList.contains('bz-blur')) {
       const q = document.getElementById('qbody'), head = document.querySelector('.q-head');
       texts(q).concat(texts(head)).filter((x) => !x.e.closest('.timer')).forEach((x) => obs.push(x));
       q.querySelectorAll('.opt, .tf-disc, .e-frame, .h-frame, .g-disc, .g-eq, .flip, .j-lyrics, .pt-fig, .fig, .br-prod img, figure, img').forEach((e) => vis(e) && e.getBoundingClientRect().width > 4 && obs.push({ name: '框 ' + (String(e.className).split(' ')[0] || e.tagName), e, r: R(e.getBoundingClientRect()) }));
     }
     const hit = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
-    const out = new Set();
+    const out = new Set(), cover = new Set();
+    const isContent = (o) => !!o.e;   // 題目文字、圖片框、字卡
     buzz.forEach((x) => {
       obs.forEach((o) => {
         if (!hit(x.r, o.r)) return;
+        if (o.hard && !x.group.startsWith('左下名次')) return;
+        if (x.group.startsWith('左下名次') && isContent(o)) { cover.add(o.name); return; }
         if (x.group === '組名標籤') {   // 組名標籤本來就跨在自己那個選項的上緣：只算蓋到字、別的選項
           const opts = [...document.querySelectorAll('#qbody .opt, #qbody .tf-disc')], own = opts[+x.e.parentElement.dataset.opt];
           if (own && o.e && (o.e === own || (own.contains(o.e) && /^框/.test(o.name)))) return;
         }
         out.add(`${x.group} × ${o.name}`);
       });
-      buzz.forEach((y) => { if (y !== x && y.group !== x.group && !(x.group + y.group).includes('右側名次底') && hit(x.r, y.r) && x.group < y.group) out.add(`${x.group} × ${y.group}`); });
+      buzz.forEach((y) => { if (y !== x && y.group !== x.group && !(x.group + y.group).includes('左下名次底') && hit(x.r, y.r) && x.group < y.group) out.add(`${x.group} × ${y.group}`); });
       if (x.r.l < -1 || x.r.r > 1921 || x.r.t < -1 || x.r.b > 1081) out.add(`${x.group} 超出畫面`);
     });
-    return { groups: [...new Set(buzz.map((x) => x.group))], out: [...out] };
+    let box = null, area = 0;
+    if (side) {
+      const a = R(side.getBoundingClientRect());
+      box = [a.l, a.t, a.r - a.l, a.b - a.t].map((v) => Math.round(v * 10) / 10).join();
+      for (let y = a.t + 2; y < a.b; y += 4) for (let x = a.l + 2; x < a.r; x += 4) if (obs.some((o) => isContent(o) && x > o.r.l && x < o.r.r && y > o.r.t && y < o.r.b)) area += 16;
+      area = Math.round(area / ((a.r - a.l) * (a.b - a.t)) * 1000) / 10 + '%（約 ' + area + ' px²）';
+    }
+    return { groups: [...new Set(buzz.map((x) => x.group))], out: [...out], box, area, cover: [...cover] };
   });
   // 題目區幾何：版面位置大小（不含進場動畫的位移），加上整塊題目區、題目列的縮放與邊距
   const geo = () => proj.evaluate(() => {
@@ -102,6 +116,15 @@ let checks = 0, fails = 0;
       await sleep(sb === '顯示' ? 420 : 150);
       const g = await measure(); res[sb] = g; checks++;
       if (sb === '不顯示' && label.includes('回答中')) await proj.screenshot({ path: path.join(SHOT, `版面_${label}_無計分板.png`) });
+      if (label.includes('回答中')) {
+        checks++;
+        if (!g.box) { fails++; console.log(`FAIL ${label}｜計分板${sb}：沒有左下名次`); }
+        else {
+          sideBox[sb] = sideBox[sb] || g.box;
+          if (g.box !== sideBox[sb]) { fails++; console.log(`FAIL ${label}｜計分板${sb}：名次位置不同 ${g.box} ≠ ${sideBox[sb]}`); }
+          if (g.cover.length) covers.push(`${label}｜計分板${sb}｜蓋到名次面積的 ${g.area}｜${g.cover.join('、')}`);
+        }
+      }
       if (g.out.length || !g.groups.length) { fails++; console.log(`FAIL ${label}｜計分板${sb}`, JSON.stringify(g)); }
       if (sb === '顯示') { await proj.screenshot({ path: path.join(SHOT, `版面_${label}.png`) }); await proj.keyboard.press('c'); await sleep(120); }
     }
@@ -173,6 +196,8 @@ let checks = 0, fails = 0;
   }
   await browser.close();
   console.log('\n狀態｜畫面上的搶答元素｜重疊數（計分板不顯示）｜重疊數（顯示）\n' + rows.join('\n'));
+  console.log('\n名次固定位置（左,上,寬,高） ' + JSON.stringify(sideBox));
+  console.log('名次蓋到題目內容：\n' + (covers.join('\n') || '無'));
   console.log(errors.length ? 'ERRORS\n' + errors.join('\n') : 'no errors');
   console.log(`量了 ${checks} 次，失敗 ${fails}`);
   process.exit(fails || errors.length ? 1 : 0);
