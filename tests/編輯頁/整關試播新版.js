@@ -155,7 +155,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
 
   /* ---- 未審查題目 ---- */
   await p.click('#live-lbar [data-lmode="unrev"]'); await p.waitForTimeout(2500);
-  const ub = await texts('#live-list .sec-h'); ok(ub.map((h) => h.replace(/^[▸▾]\s*/, '').replace(/\s+\d+\s*題$/, '')).join() === '冷知識,硬知識,2027', '未審查題目第一層：冷知識、硬知識、2027', ub);
+  const ub = await texts('#live-list .sec-h'); ok(ub.map((h) => h.replace(/^[▸▾]\s*/, '').replace(/\s+\d+\s*題$/, '')).join() === '冷知識,學校知識,2027新年', '未審查題目第一層：照 bank/pending.json 的 batch（冷知識、學校知識、2027新年）', ub);
   ok(ub.every((h) => /\d+ 題$/.test(h)), '每組右側「N 題」');
   const total = ub.reduce((n, h) => n + +/(\d+) 題$/.exec(h)[1], 0); ok(total === 95, '未審查題目共 95 題（命題員 12-21 冷知識 40＋學校知識 40＋2027 新年 15）', total);
   ok((await p.$$eval('#live-list [data-uq]', (a) => a.length)) > 0, '展開組第二層是題目');
