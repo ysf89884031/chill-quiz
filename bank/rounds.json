@@ -503,7 +503,9 @@
    ],
    "override": {
     "anime-320": {
-        "base": {"answer": "黑鐵的魚影"},
+     "base": {
+      "answer": "黑鐵的魚影"
+     },
      "music": {
       "q": "mute",
       "a": "mute"
@@ -2118,6 +2120,34 @@
     "cold-139",
     "cold-146",
     "cold-128"
+   ]
+  },
+  {
+   "key": "free-newyear1",
+   "family": "free-newyear",
+   "name": "2027 新年",
+   "desc": "迎接 2027，新的一年你知道多少？",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "2027新年",
+   "free": true,
+   "ids": [
+    "cold-154",
+    "cold-156",
+    "cold-162",
+    "cold-161",
+    "cold-155",
+    "cold-163",
+    "cold-158",
+    "cold-157",
+    "cold-159",
+    "cold-160"
    ]
   },
   {
