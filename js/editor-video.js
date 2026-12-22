@@ -11,7 +11,7 @@
   if (!window.ED || !ED.panes || !ED.panes.video) return;
   const { $, esc } = ED;
   const OLD = ED.panes.video;
-  const SEG_KEYS = ['sid', 'start', 'end', 'role', 'subject', 'state', 'sent', 'date', 'submit'];
+  const SEG_KEYS = ['sid', 'start', 'end', 'pause', 'role', 'subject', 'state', 'sent', 'date', 'submit']; // pause＝暫停點秒數（可不寫，在 start～end 之間，影片檔時間軸；老大 12-22）
   const LEN = 10, SK = 'chill-editor-sections', SENT_K = 'chill-editor-sent';
   const r1 = (v) => Math.round(v * 10) / 10;
   const fmt = (t) => ED.fmt(t);
@@ -166,7 +166,7 @@
     return `<div class="srow aud nm${i === sel ? ' sel' : ''}" data-i="${i}"><div class="sline"><div class="sl"><b>第 ${i + 1} 段</b><span class="t">${fmt(s.start)} – ${fmt(s.end)}</span>
       <button type="button" class="small" data-mv="-1">−1 秒</button><button type="button" class="small" data-mv="-0.5">−0.5</button><button type="button" class="small" data-mv="0.5">+0.5</button><button type="button" class="small" data-mv="1">+1 秒</button>
       長度 <input type="number" min="1" step="0.5" data-len value="${r1(s.end - s.start)}"> 秒
-      <button type="button" class="small primary" data-try>▶ 試播</button><button type="button" class="small" data-del>刪除</button></div>
+      <button type="button" class="small primary" data-try>▶ 試播</button><button type="button" class="small" data-del>刪除</button>${s.pause != null ? `<span class="t vpause${s.pause < s.start || s.pause > s.end ? ' bad' : ''}">暫停 ${fmt(s.pause)}${s.pause < s.start || s.pause > s.end ? '（超出片段）' : ''}</span>` : ''}</div>
       <div class="caps">${stateChip(s)}<button type="button" class="cap nat nm off" title="影片的片段固定是素材">素材</button></div></div></div>`;
   }
   function cards() { const b = $('#segs'); if (b) b.innerHTML = segs().length ? segs().map(card).join('') : '<p class="tip">還沒有片段。播放到想要的位置後按「＋ 從播放位置新增一段」。</p>'; }
@@ -229,7 +229,8 @@
   function side() {
     const S = $('#side'), keep = S.scrollTop, g = segs()[sel];
     const seg = g ? line('名稱', `<div class="ro">${esc(segName(g))}</div>`)
-      + line('內容', `<textarea data-seg="subject" rows="3" placeholder="主題或台詞">${esc(g.subject || '')}</textarea>`) : '';
+      + line('內容', `<textarea data-seg="subject" rows="3" placeholder="主題或台詞">${esc(g.subject || '')}</textarea>`)
+      + line('暫停點', `<input type="number" step="0.1" min="${g.start}" max="${g.end}" data-pause value="${g.pause != null ? g.pause : ''}" placeholder="不暫停" style="width:7em"> 秒 <button type="button" class="small" data-pnow>設為目前播放位置</button> <button type="button" class="small" data-pclr>清除</button>`, `可不填；要在 ${fmt(g.start)}～${fmt(g.end)} 之間（影片檔的時間）`) : '';
     S.innerHTML = actHTML() + seg
       + line('作品', `<input data-txt="work" value="${esc(st.work || '')}" autocomplete="off">`, '整部影片共用')
       + line('補充說明', `<textarea data-txt="note" rows="3" placeholder="洩題提醒、待修原因…">${esc(st.note || '')}</textarea>`, '整部影片共用')
@@ -238,6 +239,10 @@
       + (g ? line('審查日期', `<div class="ro">${esc(g.date || '尚未審查')}</div>`) : '');
     S.querySelectorAll('[data-txt]').forEach((n) => n.addEventListener('input', () => { const k = n.dataset.txt; if (n.value === '') delete st[k]; else st[k] = n.value; ED.changed(); }));
     S.querySelectorAll('[data-seg]').forEach((n) => n.addEventListener('input', () => { const s = segs()[sel]; if (!s) return; if (n.value === '') delete s.subject; else s.subject = n.value; ED.changed(); }));
+    const setPause = (v) => { const s = segs()[sel]; if (!s) return; if (v == null || v === '' || isNaN(v)) delete s.pause; else s.pause = r1(Math.max(s.start, Math.min(s.end, +v))); ED.changed(); cards(); side(); };
+    const pi = S.querySelector('[data-pause]'); if (pi) pi.addEventListener('change', () => setPause(pi.value));
+    const pn = S.querySelector('[data-pnow]'); if (pn) pn.onclick = () => { if (el) setPause(el.currentTime); };
+    const pc = S.querySelector('[data-pclr]'); if (pc) pc.onclick = () => setPause(null);
     bindAct();
     S.scrollTop = keep;
   }
@@ -272,7 +277,7 @@
   }
 
   /* ================= 自動退回與匯出 ================= */
-  const core = (g) => ({ start: g.start, end: g.end, subject: String(g.subject || '').trim() });
+  const core = (g) => ({ start: g.start, end: g.end, pause: g.pause == null ? null : g.pause, subject: String(g.subject || '').trim() });
   // 已核准的段，自己的起訖、內容有改，或整部共用的作品、補充說明有改，就退回未審查；回傳是否有退回
   ED.vidAutoBack = (item, s) => {
     const o = item.orig, bySid = {}; (o.segments || []).forEach((g) => { bySid[g.sid] = g; });
@@ -292,9 +297,9 @@
     (s.segments || []).forEach((g) => {
       const b = bySid[g.sid]; seen[g.sid] = 1;
       const act = g.submit ? '送審查' : stOfSeg(g) === '不採用' && (!b || stOfSeg(b) !== '不採用') ? '不採用' : stOfSeg(g) === '未審查' && b && stOfSeg(b) !== '未審查' ? '回未審' : '';
-      if (!b) { const l = { mid: item.id, sid: g.sid, start: g.start, end: g.end, subject: String(g.subject || '').trim(), new: true }; if (act) l.action = act; out.push(l); return; }
+      if (!b) { const l = { mid: item.id, sid: g.sid, start: g.start, end: g.end, subject: String(g.subject || '').trim(), new: true }; if (g.pause != null) l.pause = g.pause; if (act) l.action = act; out.push(l); return; }
       const l = { mid: item.id, sid: g.sid }, c = core(g), cb = core(b);
-      ['start', 'end', 'subject'].forEach((k) => { if (c[k] !== cb[k]) l[k] = c[k]; });
+      ['start', 'end', 'pause', 'subject'].forEach((k) => { if (c[k] !== cb[k]) l[k] = c[k]; }); // pause 清除時匯出 null
       if (act) l.action = act;
       if (Object.keys(l).length > 2) out.push(l);
     });
