@@ -2357,6 +2357,8 @@
   const buzzOn = () => !PREVIEW && !GALLERY && !chaseOn() && connTeams().length > 0;
   const buzzHere = () => !!B && B.key === bkey();
   const BZ_CD = 3000, BZ_PICK = 5000, BZ_ANS = 5000, BZ_WAIT = 1000, BZ_HOLD = 2000, BZ_GRACE = 350;
+  const BZ_GO_STYLE = 'a';   // 倒數完「搶」的樣子（css #bz-go）：a 放大淡出、b 快速放大停住＋光環、c 上方衝入抖一下
+  const BZ_GO_HIGH = { a: 1040, b: 700, c: 360 };   // 各樣子的字高
   const BZ_ARM = 1500, BZ_SAMEWAIT = 200, BZ_FAST = 1, BZ_GUARD = 800;   // 開放搶答：素材最多等多久、同時按收齊、幾秒內按答錯要扣分、剛開放時擋翻頁器連按
   let dismissed = '';   // 主持人按了「取消搶答」的題目：不再自動開放
   const isRace = (q) => !!q && q.type === 'open' && ['G', 'E', 'H'].includes(Q.types.open.template(q));
@@ -2609,6 +2611,7 @@
 
   /* ---- 投影畫面：搶答圖層 ---- */
   const bzEl = document.createElement('div'); bzEl.id = 'buzz'; bzEl.className = 'bz'; stage.appendChild(bzEl);
+  stage.dataset.go = BZ_GO_STYLE;
   const rowHTML = (x, win, isNew, i) => {
     const early = x.d < 0;
     return `<div class="bz-row${early ? ' early' : ''}${win ? ' win' : ''}${isNew ? ' in' : ''}" style="--c:${teamColor(x.team)};--i:${i}"><span class="bz-name">${esc(teamName(x.team))}${win ? '<span class="bz-tag">搶到了</span>' : ''}${early ? '<span class="bz-tag soft">太早按</span>' : ''}</span><span class="bz-t">${Q.buzz.fmt(x.d)}</span></div>`;
@@ -2722,13 +2725,13 @@
     fg.style.strokeDasharray = c; fg.style.strokeDashoffset = c * (1 - left / (BZ_ANS / 1000));
     $('#tr-num').textContent = Math.ceil(left);
   }
-  // 開始前的 3、2、1（老大 2026-12-22）：半透明大數字，字高正好等於畫面高（照字型實際字身量出字級）
+  // 開始前的 3、2、1 和倒數完的「搶」（老大 2026-12-22）：半透明大字，照字型實際字身量出字級（數字字高＝畫面高，「搶」略小一點）
   const cdCtx = document.createElement('canvas').getContext('2d');
-  function cdHTML(n) {
+  function cdHTML(n, high = 1080, id = 'bz-cdn') {
     const family = getComputedStyle(stage).getPropertyValue('--f-display');
     cdCtx.font = `900 1000px ${family}`;
-    const m = cdCtx.measureText(String(n)), up = m.actualBoundingBoxAscent, down = m.actualBoundingBoxDescent, size = 1080 / (up + down) * 1000;
-    return `<svg class="bz-cdn" id="bz-cdn" data-n="${n}" viewBox="0 0 1920 1080" aria-hidden="true"><text x="960" y="${(up * size / 1000).toFixed(1)}" text-anchor="middle" font-size="${size.toFixed(1)}">${n}</text></svg>`;
+    const m = cdCtx.measureText(String(n)), up = m.actualBoundingBoxAscent, down = m.actualBoundingBoxDescent, size = high / (up + down) * 1000;
+    return `<svg class="bz-cdn" id="${id}" data-n="${n}" viewBox="0 0 1920 1080" aria-hidden="true">${id === 'bz-go' ? '<circle class="ring" cx="960" cy="540" r="420"/>' : ''}<text x="960" y="${((1080 - high) / 2 + up * size / 1000).toFixed(1)}" text-anchor="middle" font-size="${size.toFixed(1)}">${n}</text></svg>`;
   }
   function buzzPaint() {
     const st = stage.classList, b = B && buzzHere() ? B : null, ph = b ? b.phase : 'idle', t = nowMs();
@@ -2743,7 +2746,7 @@
       // 每秒換一個數字、重新從中間一個點放大；負的 delay＝這一秒已經過的時間
       const gone = -Math.max(0, Math.round(1000 - (b.endAt - t - (left - 1) * 1000)));
       if (bzEl._k === key) { const n = $('#bz-cdn'); if (n && n.dataset.n !== String(left)) { bzEl.innerHTML = html; $('#bz-cdn').style.animationDelay = gone + 'ms'; } return; }
-    } else if (ph === 'wait') { key = 'wait'; html = '<div class="bz-num go">搶！</div><div class="bz-lab">等各組按下…</div>'; }
+    } else if (ph === 'wait') { key = 'wait'; html = cdHTML('搶', BZ_GO_HIGH[stage.dataset.go], 'bz-go') + '<div class="bz-lab">等各組按下…</div>'; }
     else if (ph === 'rank') {
       const first = B.order[0], n = B.list.length;
       let zero = false, rows = '';
@@ -2753,11 +2756,12 @@
       html = `<div class="bz-title">搶 答 順 序</div><div class="bz-list n${Math.min(6, n + 1)}">${rows}</div>`;
       if (bzEl._k !== key) B.list.forEach((x) => { B.shown[x.team] = 1; });
     } else if (ph === 'ans') {
-      // 左側直排：回答中的組放大寫組名，其他只放色卡＋組號，照按下順序
+      // 左側直排：回答中的組放大寫組名，其他只放色卡＋名次號碼；名次順序從頭到尾不重排
       const sideRows = B.order.map((tm, k) => { const w = B.wrong.includes(tm), now = k === B.cur, d = B.presses[tm] ? B.presses[tm].d : 0;
-        return `<div class="${now ? 'now' : ''}${w ? ' wrong' : ''}${d < 0 ? ' early' : ''}" style="--c:${teamColor(tm)}" data-team="${tm}">${now ? `<span class="bz-sn">${esc(teamName(tm))}</span><small>回答</small>` : tm + 1}</div>`; }).join('');
+        return `<div class="${now ? 'now' : ''}${w ? ' wrong' : ''}${d < 0 ? ' early' : ''}" style="--c:${teamColor(tm)}" data-team="${tm}">${now ? `<span class="bz-sn">${esc(teamName(tm))}</span><small>回答</small>` : k + 1}</div>`; }).join('');
       key = 'ans:' + B.order.join() + ':' + B.cur + ':' + B.wrong.join();
-      html = `<div class="bz-side">${sideRows}</div>`;
+      // 整排只在第一次出現時飛進來；換人時原地縮小、下一名原地放大
+      html = `<div class="bz-side${String(bzEl._k).startsWith('ans:') ? ' still' : ''}">${sideRows}</div>`;
     } else if (b && b.kind === 'open' && (ph === 'open' || ph === 'hold' || ph === 'stuck')) {
       const out = b.wrong.map((i) => `<i style="--c:${teamColor(i)}">${esc(teamName(i))} ✕</i>`).join('');
       key = ph + ':' + b.wrong.join();
