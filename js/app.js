@@ -2762,7 +2762,7 @@
     } else if (ph === 'ans') {
       // 左側直排：回答中的組放大寫組名，其他只放色卡＋名次號碼；名次順序從頭到尾不重排
       const sideRows = B.order.map((tm, k) => { const w = B.wrong.includes(tm), now = k === B.cur, d = B.presses[tm] ? B.presses[tm].d : 0;
-        return `<div class="${now ? 'now' : ''}${w ? ' wrong' : ''}${d < 0 ? ' early' : ''}" style="--c:${teamColor(tm)}" data-team="${tm}">${now ? `<span class="bz-sn">${esc(teamName(tm))}</span><small>回答</small>` : k + 1}</div>`; }).join('');
+        return `<div class="${now ? 'now' : ''}${w ? ' wrong' : ''}${d < 0 ? ' early' : ''}" style="--c:${teamColor(tm)}" data-team="${tm}">${now ? `<span class="bz-sn">${esc(teamName(tm))}</span>` : k + 1}</div>`; }).join('');
       key = 'ans:' + B.order.join() + ':' + B.cur + ':' + B.wrong.join();
       // 整排只在第一次出現時飛進來；換人時原地縮小、下一名原地放大
       html = `<div class="bz-side${String(bzEl._k).startsWith('ans:') ? ' still' : ''}">${sideRows}</div>`;
