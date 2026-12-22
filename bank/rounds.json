@@ -1980,6 +1980,118 @@
    ]
   },
   {
+   "key": "free-safety1",
+   "family": "free-safety",
+   "name": "生活安全常識 1",
+   "desc": "關鍵時刻救自己一命",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "生活安全",
+   "free": true,
+   "ids": [
+    "cold-087",
+    "cold-102",
+    "cold-086",
+    "cold-096",
+    "cold-097",
+    "cold-098",
+    "cold-091",
+    "cold-109",
+    "cold-106",
+    "cold-089"
+   ]
+  },
+  {
+   "key": "free-safety2",
+   "family": "free-safety",
+   "name": "生活安全常識 2",
+   "desc": "關鍵時刻救自己一命",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "生活安全",
+   "free": true,
+   "ids": [
+    "cold-093",
+    "cold-111",
+    "cold-094",
+    "cold-101",
+    "cold-099",
+    "cold-100",
+    "cold-095",
+    "cold-104",
+    "cold-088",
+    "cold-092"
+   ]
+  },
+  {
+   "key": "free-school1",
+   "family": "free-school",
+   "name": "重返課堂 1",
+   "desc": "國小到高中，你還記得多少？",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "學校知識",
+   "free": true,
+   "ids": [
+    "cold-115",
+    "cold-127",
+    "cold-141",
+    "cold-124",
+    "cold-147",
+    "cold-134",
+    "cold-118",
+    "cold-137",
+    "cold-145",
+    "cold-130"
+   ]
+  },
+  {
+   "key": "free-school2",
+   "family": "free-school",
+   "name": "重返課堂 2",
+   "desc": "國小到高中，你還記得多少？",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "topic": "學校知識",
+   "free": true,
+   "ids": [
+    "cold-116",
+    "cold-126",
+    "cold-143",
+    "cold-125",
+    "cold-149",
+    "cold-135",
+    "cold-152",
+    "cold-139",
+    "cold-146",
+    "cold-128"
+   ]
+  },
+  {
    "key": "free-coldCopen1",
    "family": "free-coldCopen",
    "name": "冷知識問答 1",
