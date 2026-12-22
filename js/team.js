@@ -62,9 +62,11 @@
   const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
   const stamp = (e) => { const n = nowT(), t = e && e.timeStamp > 0 && Math.abs(e.timeStamp - n) < 1000 ? e.timeStamp : n; return t + (offset || 0); };
   function press(e) {
-    if (!canAct() || !S || S.kind !== 'rush' || mine.buzzed || !['cd', 'wait', 'rank', 'ans'].includes(S.phase)) return;
+    if (!canAct() || !S || mine.buzzed) return;
+    if (S.kind === 'open') { if (!['open', 'hold', 'ans'].includes(S.phase) || S.wrong.includes(team) || S.order.includes(team)) return; }
+    else if (S.kind !== 'rush' || !['cd', 'wait', 'rank', 'ans'].includes(S.phase)) return;
     const at = stamp(e);
-    if (send({ type: 'buzz', bid: S.bid, at })) { mine.buzzed = true; mine.at = at; buzz(40); draw(); }
+    if (send({ type: 'buzz', bid: S.bid, at })) { mine.buzzed = true; mine.at = at; mine.sent = nowT(); buzz(40); draw(); }
   }
   function pickKey(k, e) {
     if (!canAct() || !S || S.kind !== 'choice' || !['cd', 'pick'].includes(S.phase)) return;
@@ -75,7 +77,7 @@
   const canAct = () => team >= 0 && offset !== null && !!ws && ws.readyState === 1;
 
   /* ---------- 畫面 ---------- */
-  const L = 'ABCDEF';
+  const L = 'ABCDEF', TF = ['○ 對', '✕ 錯'];
   let sig = '';
   const set = (html) => { if (sig !== html) { sig = html; $('#body').innerHTML = html; } };
   function draw() {
@@ -95,7 +97,19 @@
     else if (team >= S.n) { body = '<div class="mid"><div class="big1">這一組不存在</div><div class="sub">請點左上角換組別</div></div>'; }
     else {
       const t = mainNow(), ph = S.phase;
-      if (S.kind === 'rush' && ['cd', 'wait', 'rank', 'ans'].includes(ph)) {
+      if (S.kind === 'open' && ['arm', 'open', 'hold', 'ans', 'stuck'].includes(ph)) {
+        const locked = S.wrong.includes(team), pos = S.order.indexOf(team), cur = S.order[S.cur];
+        if (mine.buzzed && pos < 0 && ph === 'open' && nowT() - (mine.sent || 0) > 1500) mine.buzzed = false;   // 沒被收到（例如剛好重新開放）：可以再按
+        const big = (on) => `<button type="button" class="btnR${on ? '' : ' off'}" ${on ? 'id="big"' : 'disabled'}>搶</button>`;
+        const card = (on, head, line) => `<div class="mid">${big(on)}${head ? `<div class="big1" style="font-size:38px">${head}</div>` : ''}${line ? `<div class="sub">${line}</div>` : ''}</div>`;
+        const answering = ph === 'ans' && S.teams[cur] ? `${esc(S.teams[cur].name)} 回答中` : '';
+        if (locked) { status = '這題鎖住了'; body = card(false, '這題不能再搶', S.pen.includes(team) ? '搶到答錯了<br>開放 1 秒內就按，扣 1 分' : '搶到答錯了'); }
+        else if (pos >= 0 && ph === 'ans' && cur === team) { status = '輪到你們！'; body = card(false, '輪到你們回答！', '5 秒內說出答案'); }
+        else if (pos >= 0 || mine.buzzed) { status = '已送出'; body = card(false, '已按下', pos > S.cur ? `排隊中，前面還有 ${pos - S.cur} 組` : '等一下…'); }
+        else if (ph === 'arm') { status = '準備'; body = card(false, '素材開始就能搶', ''); }
+        else if (ph === 'stuck') { status = '等主持人'; body = card(false, '', '等主持人決定'); }
+        else { status = answering || '開放搶答！'; body = card(true, '', answering ? '現在按可以排下一個' : ''); tip = S.noPen ? '這一輪答錯不扣分' : '剛開放 1 秒內按、又答錯，扣 1 分'; }
+      } else if (S.kind === 'rush' && ['cd', 'wait', 'rank', 'ans'].includes(ph)) {
         const before = t < S.endAt;
         if (!mine.buzzed) {
           status = before ? '倒數中… 現在按算太早' : '開放搶答！';
@@ -113,15 +127,16 @@
       } else if (S.kind === 'choice' && ['cd', 'pick'].includes(ph)) {
         const open = t >= S.endAt && t < S.pickEnd, left = Math.max(0, Math.ceil((S.pickEnd - t) / 1000)), locked = t >= S.pickEnd;
         status = !open && !locked ? '倒數中…等一下才能選' : locked ? (mine.pick >= 0 ? `已鎖定 ${L[mine.pick]}` : '時間到，沒有選') : mine.pick >= 0 ? `剩 ${left} 秒　還可以改` : `選擇題　剩 ${left} 秒`;
-        const n = 4;
-        body = `<div class="s4">${Array.from({ length: n }, (_, k) => `<button type="button" class="k c${L[k]}${mine.pick >= 0 && mine.pick !== k ? ' dim' : ''}${mine.pick === k ? ' pick' : ''}${!open ? ' wait' : ''}" data-k="${k}" ${open ? '' : 'disabled'}>${L[k]}</button>`).join('')}</div>`;
+        const n = S.tf ? 2 : 4;
+        if (S.tf && mine.pick >= 0) status = status.replace(`已鎖定 ${L[mine.pick]}`, `已鎖定 ${TF[mine.pick]}`);
+        body = `<div class="s4${S.tf ? ' tf2' : ''}">${Array.from({ length: n }, (_, k) => `<button type="button" class="k c${S.tf ? (k ? 'A' : 'C') : L[k]}${mine.pick >= 0 && mine.pick !== k ? ' dim' : ''}${mine.pick === k ? ' pick' : ''}${!open ? ' wait' : ''}" data-k="${k}" ${open ? '' : 'disabled'}>${S.tf ? TF[k] : L[k]}</button>`).join('')}</div>`;
         tip = open ? '5 秒內可以改，以最後選的為準' : locked ? '' : '倒數結束才能選';
       } else {
         let line = '看投影幕上的題目<br>倒數 3、2、1 結束後才能按';
         let head = '等主持人開始';
         if (ph === 'done') {
           head = '這題結束了';
-          if (S.kind === 'choice') { const r = S.right, got = S.winners && S.winners.includes(team); head = mine.pick < 0 ? '這題沒有作答' : got ? '答對了！' : '答錯了'; line = r != null ? `正確答案是 ${L[r]}` : ''; }
+          if (S.kind === 'choice') { const r = S.right, got = S.winners && S.winners.includes(team); head = mine.pick < 0 ? '這題沒有作答' : got ? '答對了！' : '答錯了'; line = r != null ? `正確答案是 ${S.tf ? TF[r] : L[r]}` : ''; }
           else if (S.win === team) { head = '答對了！'; line = '加分囉'; }
           else if (S.win >= 0 && S.teams[S.win]) { head = `${S.teams[S.win].name} 答對`; line = '等下一題'; }
           else { head = '這題沒有人答對'; line = '等下一題'; }

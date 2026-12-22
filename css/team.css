@@ -29,3 +29,6 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .join h1 { font-size: 36px; text-align: center; padding: 8px 0; }
 .join button { border-radius: 22px; min-height: 92px; font-size: 38px; font-weight: 900; color: #120E24; background: var(--c, #5b6b8a); box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .2); }
 .join button small { display: block; font-size: 20px; font-weight: 500; }
+.s4.tf2 { grid-template-rows: repeat(2, 1fr); }
+.s4.tf2 .k { font-size: 84px; }
+.s4.tf2 .k.pick { font-size: 92px; }

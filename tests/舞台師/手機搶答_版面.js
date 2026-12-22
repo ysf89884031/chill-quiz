@@ -1,0 +1,156 @@
+// F-12 手機搶答版面量測：6 組（組名 8 個字），每種題型、每個搶答狀態，計分板「不顯示／顯示」各量一次，
+// 量搶答元素（橫條、回答中、已作答列、說明字、右側名次、組名標籤、倒數圈、名次列）跟計分板、進度條、題目文字、圖片／影片框、選項有沒有重疊。
+// 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &
+// 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/手機搶答_版面.js   （截圖：SHOT，只存計分板顯示時的）
+// 題目只在測試瀏覽器裡改（直式照片、選擇題加圖、打開停用的是非題），不改 bank/。
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const BASE = process.env.BASE || 'http://localhost:8800/';
+const SHOT = process.env.SHOT || '/tmp/claude-0/s/515022688786/scratchpad/f12v2/版面';
+const ROOT = path.join(__dirname, '..', '..');
+fs.mkdirSync(SHOT, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const N = 6, names = ['超級無敵紅色小隊', '超級無敵橘色小隊', '超級無敵綠色小隊', '超級無敵藍色小隊', '超級無敵紫色小隊', '超級無敵青色小隊'];
+// [題號, 名稱, 類型]
+const QS = [['cold-005', '選擇文字', 'choice'], ['cold-008', '選擇橫圖', 'choice'], ['cold-009', '選擇直式照片', 'choice'], ['anime-173', '選擇圖片選項', 'choice'], ['cold-034', '是非', 'choice'],
+  ['cold-048', '文字問答D', 'rush'], ['ksong-494', '聽歌填空J', 'rush'], ['anime-177', '台詞填空F', 'rush'], ['pic-018-quote', '圖片台詞F', 'rush'],
+  ['anime-313', '聽音G', 'open'], ['pic-060-person1', '看圖E', 'open'], ['pic-059-person1', '看圖直式', 'open'], ['brand-002-brand', '品牌E', 'open'], ['anime-319', '影片H', 'open']];
+const svg = (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#357"/><circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(w, h) / 3}" fill="#fc9"/></svg>`;
+const rows = [], errors = [];
+let checks = 0, fails = 0;
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
+  const mk = async (w, h, tag) => {
+    const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block' });
+    await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank/rounds.json'), 'utf8')); d.rounds.find((x) => x.key === 'who1').ids = QS.map((x) => x[0]); r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
+    await c.route('**/bank/cold.js*', (r) => {
+      let s = fs.readFileSync(path.join(ROOT, 'bank/cold.js'), 'utf8').replace(/("id": "cold-034".*?)"status": "off"/, '$1"status": "on"');
+      for (const [id, img] of [['cold-008', 't/wide.svg'], ['cold-009', 't/tall.svg']]) s = s.replace(new RegExp(`("id": "${id}".*?"question": )("(?:[^"\\\\]|\\\\.)*")`), `$1{"text": $2, "image": "${img}"}`);
+      r.fulfill({ contentType: 'text/javascript', body: s });
+    });
+    await c.route('**/t/*.svg', (r) => r.fulfill({ contentType: 'image/svg+xml', body: /tall/.test(r.request().url()) ? svg(900, 1200) : svg(1600, 900) }));
+    await c.route((u) => decodeURIComponent(u.pathname).endsWith('素材/M-0061.jpg'), (r) => r.fulfill({ contentType: 'image/svg+xml', body: svg(900, 1200) }));
+    const p = await c.newPage();
+    p.on('pageerror', (e) => errors.push(`[${tag}] pageerror ${e.message}`));
+    return p;
+  };
+  const proj = await mk(1920, 1080, '投影'), host = await mk(390, 844, '主持人'), phones = [];
+  const scr = () => proj.evaluate(() => document.getElementById('stage').dataset.screen);
+  const st = () => phones[0].evaluate(() => window.__team.state);
+  const until = async (fn, ms = 6000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return true; await sleep(40); } return false; };
+  const waitPhase = async (ph, ms) => { const r = await until(async () => (await st()).phase === ph, ms || 6000); if (!r) { fails++; console.log('FAIL 等不到狀態 ' + ph + '，目前 ' + (await st()).phase); } return r; };
+  const now = () => phones[0].evaluate(() => performance.now() + window.__team.offset);
+  const revealed = () => proj.evaluate(() => document.getElementById('stage').classList.contains('is-revealed'));
+  const where = () => host.evaluate(() => document.querySelector('#where').textContent);
+
+  const measure = () => proj.evaluate(() => {
+    const stage = document.getElementById('stage'), sr = stage.getBoundingClientRect(), k = sr.width / 1920;
+    const R = (r, pad = 0) => ({ l: (r.left - sr.left) / k - pad, t: (r.top - sr.top) / k - pad, r: (r.right - sr.left) / k + pad, b: (r.bottom - sr.top) / k + pad });
+    const vis = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    const texts = (root) => { const out = []; if (!root) return out; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.textContent.trim() || !vis(n.parentElement)) continue; const rg = document.createRange(); rg.selectNodeContents(n); [...rg.getClientRects()].forEach((r) => r.width > 1 && out.push({ name: '文字「' + n.textContent.trim().slice(0, 8) + '」', e: n.parentElement, r: R(r) })); } return out; };
+    const buzz = [];
+    const bz = document.getElementById('buzz');
+    const add = (sel, group, pad) => bz.querySelectorAll(sel).forEach((e) => vis(e) && buzz.push({ group, e, r: R(e.getBoundingClientRect(), pad) }));
+    add('.bz-race', '.bz-race', 0); add('.bz-ansbar', '.bz-ansbar', 6); add('.bz-status > span', '.bz-status', 0); add('.bz-side > div', '右側名次', 0); add('.bz-picks > span', '組名標籤', 0); add('.bz-ring', '倒數圈', 0); add('.bz-row', '名次列', 0);
+    bz.querySelectorAll('.bz-lab, .bz-title, .bz-zero span').forEach((e) => texts(e).forEach((x) => buzz.push({ group: e.className ? '.' + e.className : '倒數結束線', e, r: x.r })));
+    const obs = [];
+    const sb = document.getElementById('scorebar'); if (!sb.hidden) obs.push({ name: '計分板', r: R(sb.getBoundingClientRect()) });
+    const prog = document.querySelector('.q-progress'); if (prog && !stage.classList.contains('bz-blur')) obs.push({ name: '進度條', r: R(prog.getBoundingClientRect()) });
+    if (!stage.classList.contains('bz-blur')) {
+      const q = document.getElementById('qbody'), head = document.querySelector('.q-head');
+      texts(q).concat(texts(head)).forEach((x) => obs.push(x));
+      q.querySelectorAll('.opt, .tf-disc, .e-frame, .h-frame, .g-disc, .g-eq, .flip, .j-lyrics, .pt-fig, .fig, .br-prod img, figure, img').forEach((e) => vis(e) && e.getBoundingClientRect().width > 4 && obs.push({ name: '框 ' + (String(e.className).split(' ')[0] || e.tagName), e, r: R(e.getBoundingClientRect()) }));
+    }
+    const hit = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
+    const out = new Set();
+    buzz.forEach((x) => {
+      obs.forEach((o) => {
+        if (!hit(x.r, o.r)) return;
+        if (x.group === '組名標籤') {   // 組名標籤本來就跨在自己那個選項的上緣：只算蓋到字、別的選項
+          const opts = [...document.querySelectorAll('#qbody .opt, #qbody .tf-disc')], own = opts[+x.e.parentElement.dataset.opt];
+          if (own && o.e && (o.e === own || (own.contains(o.e) && /^框/.test(o.name)))) return;
+        }
+        out.add(`${x.group} × ${o.name}`);
+      });
+      buzz.forEach((y) => { if (y !== x && y.group !== x.group && hit(x.r, y.r) && x.group < y.group) out.add(`${x.group} × ${y.group}`); });
+      if (x.r.l < -1 || x.r.r > 1921 || x.r.t < -1 || x.r.b > 1081) out.add(`${x.group} 超出畫面`);
+    });
+    return { groups: [...new Set(buzz.map((x) => x.group))], out: [...out] };
+  });
+  async function audit(label) {
+    const res = {};
+    for (const sb of ['不顯示', '顯示']) {
+      if (sb === '顯示') await proj.keyboard.press('c');
+      await sleep(sb === '顯示' ? 420 : 150);
+      const g = await measure(); res[sb] = g; checks++;
+      if (g.out.length || !g.groups.length) { fails++; console.log(`FAIL ${label}｜計分板${sb}`, JSON.stringify(g)); }
+      if (sb === '顯示') { await proj.screenshot({ path: path.join(SHOT, `版面_${label}.png`) }); await proj.keyboard.press('c'); await sleep(120); }
+    }
+    rows.push(`${label}｜${res['顯示'].groups.join('、')}｜${res['不顯示'].out.length}｜${res['顯示'].out.length}`);
+    console.log(rows[rows.length - 1]);
+  }
+
+  await proj.goto(BASE + 'index.html'); await proj.waitForSelector('[data-act="start"]'); await sleep(500);
+  await host.goto(BASE + 'presenter.html'); await sleep(800);
+  await host.click('[data-cmd="next"]'); await until(async () => (await scr()) === 'pick');
+  await host.click('[data-group="0"]'); await sleep(500);
+  await host.click('[data-cmd="demoChoice"][data-arg="direct"]'); await until(async () => (await scr()) === 'teams');
+  await host.click(`[data-tcount="${N}"]`); await sleep(500);
+  for (let i = 0; i < N; i++) { const p = await mk(390, 844, '組' + (i + 1)); await p.goto(BASE + 'team.html'); phones.push(p); await p.waitForSelector(`[data-t="${i}"]`); await p.click(`[data-t="${i}"]`); }
+  await until(() => phones[N - 1].evaluate(() => window.__team.offset !== null), 4000); await sleep(1500);
+  for (let i = 0; i < N; i++) await host.fill(`.tn-in[data-ti="${i}"]`, names[i]);
+  await host.evaluate(() => document.activeElement && document.activeElement.blur()); await sleep(700);
+  await host.click('[data-cmd="next"]');
+  for (let i = 0; i < 10 && (await scr()) !== 'intro'; i++) { await sleep(700); if ((await scr()) === 'loading') await host.click('[data-cmd="next"]').catch(() => {}); }
+  await proj.keyboard.press('q'); await sleep(600);
+  await host.click('[data-play="round:who1"]'); await until(async () => (await scr()) === 'intro');
+  await host.keyboard.press('PageDown'); await until(async () => (await scr()) === 'q'); await sleep(600);
+
+  for (let n = 1; n <= QS.length; n++) {
+    const [id, label, type] = QS[n - 1];
+    for (let i = 0; i < 6 && !(new RegExp(`第 ${n} 題`).test(await where()) && (await scr()) === 'q'); i++) { await sleep(900); await host.keyboard.press('PageDown'); await sleep(600); }
+    if (!new RegExp(`第 ${n} 題`).test(await where())) { fails++; console.log('FAIL 到不了第 ' + n + ' 題 ' + id + ' ' + (await where())); break; }
+    await sleep(500);
+    if (type === 'open') {
+      if ((await st()).phase === 'idle' && (await host.$('[data-cmd="next"]'))) await host.click('[data-cmd="next"]');
+      await waitPhase('open', 6000); await sleep(600);
+      await audit(`${label}_開放`);
+      for (let i = 0; i < N; i++) await phones[i].evaluate((a) => window.__team.pressAt(a), await now());
+      await waitPhase('ans'); await sleep(900);
+      await audit(`${label}_回答中6組`);
+      for (let i = 0; i < N; i++) { await host.click('[data-cmd="buzzJudge"][data-arg="no"]'); await sleep(250); }
+      await waitPhase('stuck'); await sleep(600);
+      await audit(`${label}_全部鎖住`);
+      await host.click('[data-cmd="buzzGiveUp"]'); await sleep(900);
+    } else {
+      if (!(await host.$('[data-cmd="buzzStart"]'))) { await host.click('[data-cmd="next"]'); await sleep(1300); }
+      await host.click('[data-cmd="buzzStart"]'); await waitPhase('cd', 3000); await sleep(200);
+      const endAt = (await st()).endAt;
+      await audit(`${label}_倒數`);
+      await until(async () => (await now()) > endAt + 150, 5000);
+      if (type === 'choice') {
+        const nOpt = id === 'cold-034' ? 2 : 4;
+        for (let i = 0; i < N; i++) await phones[i].evaluate(([v]) => window.__team.pickAt(v, performance.now() + window.__team.offset), [i < 3 ? 0 : (i - 2) % nOpt]);
+        await sleep(200);
+        await audit(`${label}_作答中`);
+        await until(revealed, 7000); await sleep(1800);
+        if (await proj.evaluate(() => !!document.querySelector('#qbody > .rv.on'))) await sleep(8000);
+        await audit(`${label}_公布組名`);
+      } else {
+        await audit(`${label}_等各組按`);
+        for (let i = 0; i < N; i++) await phones[i].evaluate((a) => window.__team.pressAt(a), endAt + 200 + i * 60);
+        await waitPhase('rank'); await sleep(1100);
+        await audit(`${label}_名次`);
+        await waitPhase('ans'); await sleep(900);
+        await audit(`${label}_回答中6組`);
+        await host.click('[data-cmd="buzzJudge"][data-arg="ok"]'); await sleep(900);
+      }
+    }
+  }
+  await browser.close();
+  console.log('\n狀態｜畫面上的搶答元素｜重疊數（計分板不顯示）｜重疊數（顯示）\n' + rows.join('\n'));
+  console.log(errors.length ? 'ERRORS\n' + errors.join('\n') : 'no errors');
+  console.log(`量了 ${checks} 次，失敗 ${fails}`);
+  process.exit(fails || errors.length ? 1 : 0);
+})().catch((e) => { console.error('CRASH', e); process.exit(1); });

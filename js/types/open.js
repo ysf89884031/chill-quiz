@@ -81,6 +81,15 @@
       const W = st.clientWidth, H = st.clientHeight;
       const size = (im) => { if (!im || !W || !H) return null; const r = im.naturalWidth / im.naturalHeight; let w = W, h = W / r; if (h > H) { h = H; w = H * r; } return [Math.round(w), Math.round(h)]; };
       el._szQ = size(iq); el._szA = size(ia);
+      // 題目區寬度改變（手機搶答右側名次出現／收起）時重算圖片框
+      el._refit = () => {
+        const s2 = el.querySelector('.e-stage'); if (!s2) return;
+        const W2 = s2.clientWidth, H2 = s2.clientHeight;
+        const size2 = (im) => { if (!im || !W2 || !H2) return null; const r = im.naturalWidth / im.naturalHeight; let w = W2, h = W2 / r; if (h > H2) { h = H2; w = H2 * r; } return [Math.round(w), Math.round(h)]; };
+        el._szQ = size2(iq); el._szA = size2(ia);
+        sizeE(el, false);
+        Q.figMount(el.querySelector('.fig'), done);
+      };
       // 文字區的底色決定字的顏色（淺底用深字）
       const tone = (im, bx, node) => { if (im && bx && node) node.classList.add(lightAt(im, bx) ? 'on-light' : 'on-dark'); };
       tone(iq, tbox, el.querySelector('.e-qbox'));
@@ -376,6 +385,7 @@
     el.classList.toggle('k-still', first);   // 重新進到題目（例如上一題回來）：直接顯示，不播動畫
   }
 
+  Q.openRefit = (el) => { if (el._refit) el._refit(); };
   Q.types.open = {
     label: '問答題',
     templates: ['D', 'E', 'G', 'H', 'J', 'K'],

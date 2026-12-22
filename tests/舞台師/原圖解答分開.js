@@ -71,24 +71,21 @@ const hostBtns = (h) => h.$$eval('#host .host-in > button, #host > button, #host
   await load(ids.zoom, 'zoom');
   await team.goto(BASE + 'team.html'); await team.waitForSelector('[data-t="0"]'); await team.click('[data-t="0"]'); await sleep(2500);
   const phase = () => team.evaluate(() => window.__team.state.phase);
+  // 手機搶答第二版（2026-12-22）：圖片一出現就開放、不倒數；開放中下一步照樣翻到原圖（仍開放），回答中也可以翻
   await load(ids.zoom, 'zoom'); await sleep(2500);
-  await proj.keyboard.press('PageDown'); await sleep(600);
-  ok('搶答：起點按下一步＝開始倒數，畫面不前進', (await phase()) === 'cd' && (await state(proj)).step === 0, await phase());
-  await sleep(4000);
-  await proj.keyboard.press('PageDown'); await sleep(2200);
+  ok('搶答：圖片一出現就開放（不倒數），畫面在起點', (await phase()) === 'open' && (await state(proj)).step === 0, await phase());
+  await proj.keyboard.press('PageDown'); await sleep(1500);
   let st = await state(proj), b = await hostBtns(host);
-  ok('沒人搶：下一步取消搶答並到第一畫面，手機有「看原圖」與「開始倒數」', st.step === 1 && b.includes('下一步：看原圖') && b.includes('開始倒數'), { step: st.step, b });
-  await host.screenshot({ path: path.join(SHOT, '主持人_搶答_取消後_第一畫面.png') });
+  ok('開放中下一步 → 第一畫面、仍開放，手機有「看原圖」與「直接公布」', st.step === 1 && (await phase()) === 'open' && b.includes('下一步：看原圖') && !!(await host.$('[data-cmd="buzzGiveUp"]')), { step: st.step, b });
+  await host.screenshot({ path: path.join(SHOT, '主持人_搶答_開放中_第一畫面.png') });
   await host.click('#host [data-cmd="next"]'); await sleep(2200);
   st = await state(proj); b = await hostBtns(host);
-  ok('按手機「看原圖」→ 原圖、未公布，手機「公布答案」', st.step === 2 && !st.revealed && st.ans === 0 && b.includes('下一步：公布答案'), { st, b });
-  await host.screenshot({ path: path.join(SHOT, '主持人_搶答_取消後_原圖.png') });
-  await host.click('[data-cmd="buzzStart"]'); await sleep(400);
-  ok('原圖那一步仍可開始倒數', (await phase()) === 'cd');
-  await sleep(3100); await team.evaluate(() => window.__team.pressAt(window.__team.state.endAt + 100)); await sleep(3200);
-  ok('搶答進到回答中', (await phase()) === 'ans', await phase());
+  ok('按手機「看原圖」→ 原圖、未公布、仍開放', st.step === 2 && !st.revealed && st.ans === 0 && (await phase()) === 'open', { st, b });
+  await host.screenshot({ path: path.join(SHOT, '主持人_搶答_開放中_原圖.png') });
+  await team.evaluate(() => window.__team.pressAt(window.__team.state.openAt + 9000)); await sleep(900);
+  ok('原圖那一步仍可搶、進到回答中', (await phase()) === 'ans', await phase());
   await load(ids.mosaic, 'mosaic'); await sleep(2500);
-  await proj.keyboard.press('PageDown'); await sleep(3300); await team.evaluate(() => window.__team.pressAt(window.__team.state.endAt + 100)); await sleep(3200);
+  await team.evaluate(() => window.__team.pressAt(window.__team.state.openAt + 100)); await sleep(900);
   const steps = [];
   for (let i = 0; i < 3; i++) { await proj.keyboard.press('PageDown'); await sleep(900); st = await state(proj); steps.push([st.step, st.revealed]); }
   ok('回答中翻頁器可翻到原圖，不能翻到公布', JSON.stringify(steps) === '[[1,false],[2,false],[2,false]]' && (await phase()) === 'ans', steps);

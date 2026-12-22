@@ -1397,6 +1397,7 @@
     else stage.classList.remove('is-revealed');
     seriesEqStep(G.step >= p.reveal, prev == null);
     renderTip();
+    if (prev != null && !silent) raceAuto();
     if (prev != null && G.step === p.ready && G.step < p.reveal) timerStart();
     if (prev == null && G.step >= p.ready && G.step < p.reveal) timerStart();
     bgmSync(); renderHints(); persist(); broadcast();
@@ -2342,23 +2343,38 @@
      搶答題：倒數 3、2、1（B.endAt 結束）→ 各組按（每組只記第一次）→ 所有連線的組都按完或倒數結束後 1 秒 → 名次畫面停 2 秒 → 縮到右側，第 1 名回答 5 秒
              → 主持人按「答對」（加分、公布答案）或「答錯」（換下一名；全錯＝沒人得分、公布答案）。
      選擇題：倒數 3、2、1 → 5 秒內各組可以改選，5 秒到以最後選的為準，自動公布並加分。
-     B.phase：cd 倒數中｜wait 倒數結束等按（搶答題）｜rank 名次畫面｜ans 回答中｜pick 選擇題作答中｜done 這題搶答結束 */
+     是非題：同選擇題（手機兩格「對／錯」）。選擇題、是非題公布後，投影在每個選項旁列出選它的組。
+     開放搶答（B.kind＝open：問答題版型 G 聽音／E 看圖／H 影片，第二版 2026-12-22）：素材一開始播放／圖片一出現就開放、不倒數；有組按下先暫停素材、回答 5 秒；
+             答錯這組這題不能再搶（開放後 1 秒內按又答錯扣 1 分），照按下先後換下一組，沒有下一組就接著播繼續搶；全部鎖住由主持人選「開放新一輪」或「直接公布」。
+     B.phase：cd 倒數中｜wait 倒數結束等按（搶答題）｜rank 名次畫面｜ans 回答中｜pick 選擇題作答中｜done 這題搶答結束
+             開放搶答另有：arm 等素材開始｜open 開放中｜hold 剛有人按（0.2 秒收齊同時按的組）｜stuck 全部鎖住 */
   const nowMs = () => performance.now();
   const connTeams = () => G.teams.map((_, i) => i).filter((i) => conn[i] && nowMs() - conn[i].last < 7000);
   const bkey = () => (G.set && G.screen === 'q' ? G.set.ids[G.qi] + '#' + G.qi : '');
   const buzzOn = () => !PREVIEW && !GALLERY && !chaseOn() && connTeams().length > 0;
   const buzzHere = () => !!B && B.key === bkey();
   const BZ_CD = 3000, BZ_PICK = 5000, BZ_ANS = 5000, BZ_WAIT = 1000, BZ_HOLD = 2000, BZ_GRACE = 350;
+  const BZ_ARM = 1500, BZ_SAMEWAIT = 200, BZ_FAST = 1, BZ_GUARD = 800;   // 開放搶答：素材最多等多久、同時按收齊、幾秒內按答錯要扣分、剛開放時擋翻頁器連按
+  let dismissed = '';   // 主持人按了「取消搶答」的題目：不再自動開放
+  const isRace = (q) => !!q && q.type === 'open' && ['G', 'E', 'H'].includes(Q.types.open.template(q));
+  const kindOf = (q) => (!q ? 'rush' : q.type === 'choice' || q.type === 'truefalse' ? 'choice' : isRace(q) ? 'open' : 'rush');
+  // 手機搶答從第幾步開始：有圖片的台詞填空要先顯示空格字卡（第 1 步）
+  const buzzReady = (q, p) => (q && q.type === 'fill' && q.image ? Math.max(1, p.ready) : p.ready);
   const teamName = (i) => (G.teams[i] ? G.teams[i].name : '');
   const teamColor = (i) => (G.teams[i] ? G.teams[i].color : '#999');
   // 主持人按「下一步」：回傳 true＝這一下被搶答吃掉了
   function buzzNext(q, p) {
+    if (buzzHere() && B.phase !== 'done' && B.kind === 'open') {
+      if (G.step + 1 < p.reveal) return false;   // 放大縮小、馬賽克：照樣可以翻到原圖（不能公布）
+      if (B.phase === 'arm' || B.phase === 'open') { if (nowMs() - B.start >= BZ_GUARD) buzzGiveUp(); return true; }   // 沒人搶：公布
+      flash(B.phase === 'stuck' ? '請在手機選「開放新一輪搶答」或「直接公布」' : '請在手機按「答對」或「答錯」'); Q.sound.play('error'); return true;
+    }
     if (buzzHere() && B.phase !== 'done') {
       if (B.phase === 'wait' && !Object.keys(B.presses).length) { buzzEnd(); return false; }   // 沒人搶：照一般流程公布
       if (B.phase === 'ans' && G.step + 1 < p.reveal) return false;                              // 回答中仍可翻提示步驟（不能公布）
       flash(B.phase === 'ans' ? '請在手機按「答對」或「答錯」' : '搶答進行中'); Q.sound.play('error'); return true;
     }
-    if (!buzzOn() || buzzHere() || G.step !== p.ready || G.step >= p.reveal) return false;
+    if (!buzzOn() || buzzHere() || isRace(q) || G.step !== buzzReady(q, p) || G.step >= p.reveal) return false;
     buzzStart(); return true;
   }
   function buzzStart() {
@@ -2366,10 +2382,11 @@
     if (!buzzOn()) { flash('沒有手機連線，照原本方式操作'); return; }
     const p = planFor(q);
     if (G.step >= p.reveal) { flash('答案已經公布'); return; }
-    if (G.step < p.ready) { const pv = G.step; G.step++; return applyStep(pv); }
+    if (G.step < buzzReady(q, p)) { const pv = G.step; G.step++; return applyStep(pv); }
     if (buzzHere() && B.phase !== 'done') return;
+    if (isRace(q)) { dismissed = ''; return raceStart(); }
     const t = nowMs();
-    B = { id: Math.random().toString(36).slice(2, 8), key: bkey(), kind: q.type === 'choice' ? 'choice' : 'rush', phase: 'cd', start: t, endAt: t + BZ_CD, pickEnd: t + BZ_CD + BZ_PICK,
+    B = { id: newId(), key: bkey(), kind: kindOf(q), phase: 'cd', start: t, endAt: t + BZ_CD, pickEnd: t + BZ_CD + BZ_PICK,
       presses: {}, picks: {}, rnd: {}, order: [], list: [], cur: 0, ansEnd: 0, rankAt: 0, last: 4, sec: -1, shown: {}, wrong: [], result: null };
     G.teams.forEach((_, i) => { B.rnd[i] = Math.random(); });
     buzzTick(); buzzSend(); broadcast();
@@ -2377,7 +2394,88 @@
   function buzzEnd() {
     B = null; buzzDraw(); buzzSend(); broadcast();
   }
-  function buzzCancel() { if (B) { buzzEnd(); flash('已取消搶答，可以重新倒數'); } }
+  function buzzCancel() {
+    if (!B) return;
+    const race = B.kind === 'open';
+    if (race) { dismissed = B.key; mediaResume(); }
+    buzzEnd(); flash(race ? '已取消搶答，可以再按「開放搶答」' : '已取消搶答，可以重新倒數');
+  }
+  const newId = () => Math.random().toString(36).slice(2, 8);
+
+  /* ---- 開放搶答（聽音 G／看圖 E／影片 H） ---- */
+  const mediaEl = () => { const body = $('#qbody'), q = curQ(); if (!body || !q) return null; const t = Q.types.open.template(q); return t === 'G' ? body._audio || null : t === 'H' ? body.querySelector('.h-frame video') : null; };
+  function mediaPause() {
+    const m = mediaEl(); if (!m || m.paused || m.ended) return;
+    m.pause(); B.paused = true;
+    const body = $('#qbody'); if (m.tagName === 'AUDIO') body.classList.remove('playing');   // 影片保留 playing，停住的畫面上不蓋「按下一步播放」
+    const st = body.querySelector('.g-status'); if (st) st.textContent = '搶答中，先暫停';
+  }
+  function mediaResume() {
+    if (!B || !B.paused) return;
+    B.paused = false;
+    const m = mediaEl(); if (!m || m.ended) return;
+    const pr = m.play(); if (pr && pr.catch) pr.catch(() => {});
+    const body = $('#qbody'); body.classList.add('playing');
+    const st = body.querySelector('.g-status'); if (st) st.textContent = '播放中…';
+  }
+  // 素材一開始播放（G／H）或圖片出現（E、直式、品牌標誌）就開放
+  function raceAuto() {
+    if (!buzzOn() || G.screen !== 'q' || buzzHere() || blackout || overlay) return;
+    const q = curQ(); if (!isRace(q) || bkey() === dismissed) return;
+    const p = planFor(q); if (G.step < p.ready || G.step >= p.reveal) return;
+    raceStart();
+  }
+  function raceStart() {
+    const t = nowMs();
+    B = { id: newId(), key: bkey(), kind: 'open', phase: 'arm', start: t, openAt: 0, endAt: 0, pickEnd: 0, presses: {}, picks: {}, rnd: {}, order: [], list: [], cur: 0, ansEnd: 0, sec: -1, wrong: [], pen: [], noPen: false, paused: false, result: null };
+    G.teams.forEach((_, i) => { B.rnd[i] = Math.random(); });
+    raceArm(B.id); buzzSend(); broadcast();
+  }
+  function raceArm(id) {
+    if (!B || B.id !== id || B.phase !== 'arm') return;
+    const q = curQ(), body = $('#qbody'); if (!q || !body || !buzzHere()) return;
+    let ready = false;
+    if (Q.types.open.template(q) === 'E') { const f = body.querySelector('.fig'), im = f && f.querySelector('.fig-img'); ready = !!(f && f._g && im && im.complete); }
+    else { const m = mediaEl(); ready = !!m && !m.paused && m.currentTime > (+Q.blk(q.question).start || 0) + 0.001; }
+    if (!ready && nowMs() - B.start < BZ_ARM) return setTimeout(() => raceArm(id), 25);
+    B.phase = 'open'; B.openAt = nowMs(); Q.sound.play('timeUp'); buzzDraw(); buzzSend(); broadcast();
+  }
+  function racePress(t, at) {
+    if (!['open', 'hold', 'ans'].includes(B.phase) || B.presses[t] || B.wrong.includes(t) || at < B.openAt - 30) return;
+    B.presses[t] = { at, d: Math.max(0, (at - B.openAt) / 1000), rcv: nowMs() };
+    if (B.phase === 'ans') B.order.push(t);
+    else if (B.phase === 'open') { B.phase = 'hold'; B.holdAt = nowMs(); mediaPause(); Q.sound.play('reveal'); }
+    buzzDraw(); buzzSend(); broadcast();
+  }
+  // 收齊幾乎同時按的組（差不到 0.03 秒：分數低的先），第 1 組開始回答
+  function raceAnswer() {
+    const fresh2 = Object.keys(B.presses).map(Number).filter((t) => !B.order.includes(t));
+    const r = Q.buzz.rank(fresh2.map((t) => ({ team: t, d: B.presses[t].d, score: G.teams[t] ? G.teams[t].score : 0, r: B.rnd[t] || 0 })));
+    B.cur = B.order.length; B.order = B.order.concat(r.order.map((x) => x.team));
+    B.phase = 'ans'; B.ansEnd = nowMs() + BZ_ANS; Q.sound.play('whoosh'); buzzSend(); broadcast();
+  }
+  const allLocked = () => { const c = connTeams(); return c.length > 0 && c.every((i) => B.wrong.includes(i)); };
+  // 固定扣 1 分（不跟題目分值走）
+  function penalize(team) {
+    if (!G.teams[team]) return;
+    G.teams[team].score -= 1; G.history.push({ team, delta: -1 });
+    Q.sound.play('minus'); endRefresh(); renderScorebar(team, -1); persist();
+  }
+  function raceWrong(team) {
+    const fast = !B.noPen && B.presses[team] && B.presses[team].d < BZ_FAST;
+    if (fast) { B.pen.push(team); penalize(team); flash(`${teamName(team)} 開放 1 秒內按又答錯，扣 1 分`); }
+    B.wrong.push(team); B.cur++;
+    if (B.cur < B.order.length) B.ansEnd = nowMs() + BZ_ANS;
+    else if (allLocked()) B.phase = 'stuck';
+    else { B.phase = 'open'; mediaResume(); }
+    buzzDraw(); buzzSend(); broadcast();
+  }
+  function buzzAgain() {   // 全部鎖住後「開放新一輪搶答」：全部解鎖，1 秒扣分不再算
+    if (!buzzHere() || B.phase !== 'stuck') return;
+    Object.assign(B, { id: newId(), phase: 'open', presses: {}, order: [], cur: 0, wrong: [], pen: [], noPen: true, start: nowMs() });
+    mediaResume(); Q.sound.play('timeUp'); buzzDraw(); buzzSend(); broadcast();
+  }
+  function buzzGiveUp() { if (buzzHere() && B.kind === 'open' && B.phase !== 'done') buzzFinish({ win: -1 }); }
   const allPressed = () => { const c = connTeams(); return c.length > 0 && c.every((i) => B.presses[i]); };
   function buzzRebuild() {
     const items = Object.keys(B.presses).map(Number).map((t) => ({ team: t, d: B.presses[t].d, score: G.teams[t] ? G.teams[t].score : 0, r: B.rnd[t] || 0 }));
@@ -2387,6 +2485,7 @@
     B.list = r.list;
   }
   function buzzPress(m) {
+    if (buzzHere() && B.kind === 'open') { if (G.teams[+m.team]) racePress(+m.team, Math.min(+m.at || nowMs(), nowMs())); return; }
     if (!buzzHere() || B.kind !== 'rush' || !['cd', 'wait', 'rank', 'ans'].includes(B.phase)) return;
     const t = +m.team; if (!G.teams[t] || B.presses[t]) return;
     const at = Math.min(+m.at || nowMs(), nowMs());
@@ -2406,27 +2505,40 @@
   function buzzReveal() { const q = curQ(); if (!q) return; const p = planFor(q); if (G.step < p.reveal) { const pv = G.step; G.step = p.reveal; applyStep(pv); } }
   function buzzFinish(info) {
     B.phase = 'done'; B.result = info;
-    buzzReveal(); buzzDraw(); buzzSend(); broadcast();
+    buzzReveal();
+    if (B && B.kind === 'open') {   // 公布：有答案素材（答案頁聲音／影片、副歌）就播它的；沒有就接著播原素材
+      const q = curQ(), a = Q.blk(q.answer);
+      const t = Q.types.open.template(q), own = (t === 'G' && (a.audio || chorusOf(q))) || (t === 'H' && a.video) || Q.revealVid(q);
+      if (own) B.paused = false; else mediaResume();
+    }
+    buzzDraw(); buzzSend(); broadcast();
   }
   function buzzJudge(ok) {
     if (!buzzHere() || B.phase !== 'ans') return;
     const team = B.order[B.cur];
     if (ok) { score(team, 1); return buzzFinish({ win: team }); }
-    Q.sound.play('error'); B.wrong.push(team); B.cur++;
+    Q.sound.play('error');
+    if (B.kind === 'open') return raceWrong(team);
+    B.wrong.push(team); B.cur++;
     if (B.cur >= B.order.length) { flash('全部答錯，這題沒有人得分'); return buzzFinish({ win: -1 }); }
     B.ansEnd = nowMs() + BZ_ANS; buzzDraw(); buzzSend(); broadcast();
   }
   function buzzFinalChoice() {
-    const q = curQ(), right = Q.types.choice.options(q, ctxFor(q)).findIndex((o) => o.right), winners = [];
+    const q = curQ(), right = Q.types[q.type].options(q, ctxFor(q)).findIndex((o) => o.right), winners = [];
     Object.keys(B.picks).map(Number).sort((a, b) => a - b).forEach((t) => { if (B.picks[t].k === right) winners.push(t); });
     winners.forEach((t) => score(t, 1));
     buzzFinish({ right, winners, picks: Object.fromEntries(Object.keys(B.picks).map((t) => [t, B.picks[t].k])) });
   }
   // 每 100 毫秒：推進階段、更新大數字
   function buzzTick() {
+    if (B && !buzzHere()) buzzEnd();
+    if (dismissed && dismissed !== bkey()) dismissed = '';
+    raceAuto();
     if (!B) return;
-    if (!buzzHere()) return buzzEnd();
     const t = nowMs();
+    if (B.kind === 'open' && G.step >= planFor(curQ()).reveal && B.phase !== 'done') return buzzFinish({ win: -1 });   // 用 ⏭ 等方式直接公布了
+    if (B.phase === 'hold' && t >= B.holdAt + BZ_SAMEWAIT) raceAnswer();
+    else if (B.kind === 'open' && B.phase === 'open' && allLocked()) { B.phase = 'stuck'; mediaPause(); buzzSend(); broadcast(); }
     if (B.phase === 'cd') {
       const left = Math.max(1, Math.ceil((B.endAt - t) / 1000));
       if (t < B.endAt && left !== B.last) { B.last = left; Q.sound.play(left <= 1 ? 'tickFinal' : 'tick'); }
@@ -2446,17 +2558,23 @@
     return { from: 'buzz', type: 'state', n: G.teams.length, teams: G.teams.map((t) => ({ name: t.name, color: t.color })), now: nowMs(),
       bid: b ? b.id : '', kind: b ? b.kind : '', phase: b ? b.phase : 'idle', endAt: b ? b.endAt : 0, pickEnd: b ? b.pickEnd : 0, ansEnd: b ? b.ansEnd : 0,
       order: b ? b.order : [], cur: b ? b.cur : 0, list: b ? b.list.map((x) => ({ team: x.team, d: x.d })) : [], wrong: b ? b.wrong : [],
-      win: r && r.win != null ? r.win : null, right: r && r.right != null ? r.right : null, winners: r && r.winners ? r.winners : null };
+      win: r && r.win != null ? r.win : null, right: r && r.right != null ? r.right : null, winners: r && r.winners ? r.winners : null,
+      pen: b && b.pen ? b.pen : [], noPen: !!(b && b.noPen), openAt: b && b.openAt ? b.openAt : 0, tf: !!(b && b.kind === 'choice' && curQ() && curQ().type === 'truefalse') };
   }
   const buzzSend = () => { if (!PREVIEW) bus.post(buzzState()); };
   // 手機主持人看的資訊
   function buzzInfo() {
     const c = connTeams(), b = B && buzzHere() ? B : null, t = nowMs(), q = G.screen === 'q' ? curQ() : null;
-    const info = { on: c.length > 0, conn: G.teams.map((_, i) => c.includes(i)), phase: b ? b.phase : 'idle', kind: b ? b.kind : (q && q.type === 'choice' ? 'choice' : 'rush') };
+    const info = { on: c.length > 0, conn: G.teams.map((_, i) => c.includes(i)), phase: b ? b.phase : 'idle', kind: b ? b.kind : kindOf(q) };
     if (b) {
       info.order = b.order.map((i, k) => ({ team: i, name: teamName(i), color: teamColor(i), d: b.presses[i] ? b.presses[i].d : 0, wrong: b.wrong.includes(i), now: k === b.cur && b.phase === 'ans' }));
       info.cur = b.cur; info.presses = Object.keys(b.presses).length;
       if (b.phase === 'ans') info.ansLeft = Math.max(0, Math.ceil((b.ansEnd - t) / 1000));
+      if (b.kind === 'open') {
+        info.locked = b.wrong.map(teamName);
+        const cur = b.order[b.cur];
+        info.fast = b.phase === 'ans' && !b.noPen && !!b.presses[cur] && b.presses[cur].d < BZ_FAST;
+      }
       if (b.kind === 'choice') { info.picked = Object.keys(b.picks).map(Number); info.left = Math.max(0, Math.ceil((b.pickEnd - t) / 1000)); }
       if (b.result) info.result = b.result;
     }
@@ -2492,11 +2610,45 @@
     const early = x.d < 0;
     return `<div class="bz-row${early ? ' early' : ''}${win ? ' win' : ''}${isNew ? ' in' : ''}" style="--c:${teamColor(x.team)};--i:${i}"><span class="bz-name">${esc(teamName(x.team))}${win ? '<span class="bz-tag">搶到了</span>' : ''}${early ? '<span class="bz-tag soft">太早按</span>' : ''}</span><span class="bz-t">${Q.buzz.fmt(x.d)}</span></div>`;
   };
-  function buzzDraw() {
+  function buzzDraw() { buzzPaint(); buzzLayout(); }
+  /* 搶答的橫條、組名列、說明字要停在題目進度條上方（照進度條實際位置算，計分板叫出、直式照片版型都一樣）；
+     橫條、組名列出現時題目區下方讓出位置，題目、圖片、選項不會被蓋住 */
+  function buzzLayout() {
+    const body = G.screen === 'q' ? $('#qbody') : null, prog = body ? screenEl.querySelector('.q-progress') : null;
+    const sr = stage.getBoundingClientRect(), k = sr.width / 1920 || 1;
+    const at = (y) => (y - sr.top) / k;
+    const floor = prog ? Math.max(0, Math.round(1080 - at(prog.getBoundingClientRect().top) + 14)) + 'px' : '0px';
+    if (stage.style.getPropertyValue('--bz-floor') !== floor) stage.style.setProperty('--bz-floor', floor);
+    if (!body) return;
+    const bar = bzEl.querySelector('.bz-race, .bz-ansbar, .bz-status');
+    const cur = parseFloat(body.style.marginBottom) || 0;
+    const need = bar ? Math.max(0, Math.ceil(at(body.getBoundingClientRect().bottom) + cur - at(bar.getBoundingClientRect().top) + 14)) : 0;
+    if (Math.abs(need - cur) > 3 || (!need && cur)) body.style.marginBottom = need ? need + 'px' : '';
+    fitUnder(body, bar);
+    // 題目區大小變了 → 看圖題重算圖片框（其他版型自己會重算）
+    const size = body.clientWidth + 'x' + body.clientHeight;
+    if (body._bzSize ? body._bzSize !== size : !!(bar || stage.classList.contains('bz-answering'))) { body._bzSize = size; if (Q.openRefit) Q.openRefit(body); }
+  }
+  // 讓出位置後內容還是太高（長台詞、有圖的填空等）→ 整塊題目區等比例縮小到橫條上方。
+  // 直式照片（照片在右側、橫條在左半邊）與品牌題（本身按比例排版）不用。
+  function fitUnder(body, bar) {
+    if (body.classList.contains('pt') || body.querySelector('.br')) return;
+    if (body._bzScaled) { body.style.transform = body.style.transformOrigin = ''; body._bzScaled = false; }
+    if (!bar) return;
+    const top = body.getBoundingClientRect().top, limit = bar.getBoundingClientRect().top - 12 * (stage.getBoundingClientRect().width / 1920 || 1);
+    let low = 0;
+    const seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    body.querySelectorAll('.opt, .tf-disc, .e-frame, .h-frame, .g-disc, .g-eq, .flip, .j-lyrics, .fig, .f-card, figure, img').forEach((e) => { if (seen(e)) low = Math.max(low, e.getBoundingClientRect().bottom); });
+    const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), rg = document.createRange();
+    for (let n = w.nextNode(); n; n = w.nextNode()) { if (!n.textContent.trim() || !seen(n.parentElement)) continue; rg.selectNodeContents(n); low = Math.max(low, rg.getBoundingClientRect().bottom); }
+    if (low <= limit || low <= top) return;
+    body.style.transformOrigin = '50% 0'; body.style.transform = `scale(${Math.max(0.5, (limit - top) / (low - top)).toFixed(3)})`; body._bzScaled = true;
+  }
+  function buzzPaint() {
     const st = stage.classList, b = B && buzzHere() ? B : null, ph = b ? b.phase : 'idle', t = nowMs();
     st.toggle('bz-blur', ph === 'cd' || ph === 'wait' || ph === 'rank');
     st.toggle('bz-answering', ph === 'ans');
-    st.toggle('bz-pick', ph === 'pick');
+    st.toggle('bz-open', !!b && b.kind === 'open' && ph !== 'done');
     let key = '', html = '';
     if (ph === 'cd') {
       const left = Math.max(1, Math.ceil((b.endAt - t) / 1000));
@@ -2513,19 +2665,53 @@
       if (bzEl._k !== key) B.list.forEach((x) => { B.shown[x.team] = 1; });
     } else if (ph === 'ans') {
       const sideRows = B.order.map((tm, k) => { const w = B.wrong.includes(tm), now = k === B.cur, d = B.presses[tm] ? B.presses[tm].d : 0;
-        return `<div class="${now ? 'now' : ''}${w ? ' wrong' : ''}${d < 0 ? ' early' : ''}" style="--c:${teamColor(tm)}"><span>${'①②③④⑤⑥'[k] || k + 1} ${esc(teamName(tm))}</span><span>${now ? '回答中' : w ? '✕' : d < 0 ? '太早' : Q.buzz.fmt(d).replace(' 秒', '')}</span></div>`; }).join('');
+        return `<div class="${now ? 'now' : ''}${w ? ' wrong' : ''}${d < 0 ? ' early' : ''}" style="--c:${teamColor(tm)}"><span class="bz-sn">${'①②③④⑤⑥'[k] || k + 1} ${esc(teamName(tm))}</span><span>${now ? '回答中' : w ? '✕' : d < 0 ? '太早' : Q.buzz.fmt(d).replace(' 秒', '')}</span></div>`; }).join('');
       const cur = B.order[B.cur], left = Math.max(0, Math.ceil((B.ansEnd - t) / 1000));
       key = 'ans:' + B.order.join() + ':' + B.cur + ':' + B.wrong.join();
       html = `<div class="bz-side">${sideRows}</div><div class="bz-ansbar" style="--c:${teamColor(cur)}"><span id="bz-ans">${esc(teamName(cur))} 回答中　${left > 0 ? `剩 ${left} 秒` : '時間到'}</span></div>`;
       if (bzEl._k === key) { const a = $('#bz-ans'); if (a) a.textContent = `${teamName(cur)} 回答中　${left > 0 ? `剩 ${left} 秒` : '時間到'}`; return; }
+    } else if (b && b.kind === 'open' && (ph === 'open' || ph === 'hold' || ph === 'stuck')) {
+      const out = b.wrong.map((i) => `<i style="--c:${teamColor(i)}">${esc(teamName(i))} ✕</i>`).join('');
+      key = ph + ':' + b.wrong.join();
+      html = `<div class="bz-race ${ph}"><b>${ph === 'open' ? '開放搶答！' : ph === 'hold' ? '有人搶了！' : '全部鎖住，等主持人決定'}</b>${out}</div>`;
+    } else if (ph === 'done' && b.kind === 'choice' && b.result && b.result.picks) {
+      html = picksHTML(b.result.picks); key = 'picks:' + html;
     } else if (ph === 'pick') {
       const left = Math.max(0, Math.ceil((b.pickEnd - t) / 1000)), c = connTeams();
-      const chips = G.teams.map((tm, i) => ({ tm, i })).filter((x) => c.includes(x.i) || b.picks[x.i]).map((x) => `<span class="${b.picks[x.i] ? 'ok' : ''}" style="--c:${x.tm.color}">${esc(x.tm.name)}${b.picks[x.i] ? ' 已作答' : ''}</span>`).join('');
+      const many = G.teams.length > 4;   // 5、6 組：「已作答」改打勾，全部排在一行
+      const chips = G.teams.map((tm, i) => ({ tm, i })).filter((x) => c.includes(x.i) || b.picks[x.i]).map((x) => `<span class="${b.picks[x.i] ? 'ok' : ''}${many ? ' many' : ''}" style="--c:${x.tm.color}"><em>${esc(x.tm.name)}</em>${b.picks[x.i] ? (many ? ' ✓' : ' 已作答') : ''}</span>`).join('');
       key = 'pick:' + chips; html = `<div class="bz-ring" id="bz-ring">${left}</div><div class="bz-status">${chips}</div>`;
       if (bzEl._k === key) { const r = $('#bz-ring'); if (r) { r.textContent = left; r.classList.toggle('urgent', left <= 2); } return; }
     }
     if (bzEl._k === key) return;
     bzEl._k = key; bzEl.innerHTML = html;
+  }
+
+  /* ---- 選擇題、是非題公布：每個選項旁列出選它的組（另外蓋一層，不受選項變淡、縮放影響） ---- */
+  function picksHTML(picks) {
+    const body = $('#qbody'); if (!body || scoresFull || !matView.hidden || Q.rvOn(body)) return '';
+    const sr = stage.getBoundingClientRect(), k = sr.width / 1920 || 1;
+    const tf = !!body.querySelector('.tf');
+    return [...body.querySelectorAll(tf ? '.tf-disc' : '.opt')].map((o, i) => {
+      const teams = Object.keys(picks).map(Number).filter((t) => picks[t] === i).sort((a, b) => a - b);
+      if (!teams.length) return '';
+      const r = o.getBoundingClientRect(), x = (r.left - sr.left) / k, y = (r.top - sr.top) / k, w = r.width / k, h = r.height / k;
+      const img = o.classList.contains('img-opt'), stack = !!o.closest('.stack');
+      let pos, room = 1e4;
+      if (tf) pos = `${i === 0 ? `right:${Math.round(1920 - x + 36)}px` : `left:${Math.round(x + w + 36)}px`};top:${Math.round(y + h / 2)}px`;
+      else {
+        let left = x + 120, right = x + w - 20, top = y - 24;
+        if (img) { left = x + 92; right = x + w - 6; top = y - 22; }   // 圖片選項：讓開左上角的 A／B／C
+        else if (stack) {   // 直排選項上下很擠：放在選項裡面、字的右邊
+          const rg = document.createRange(); rg.selectNodeContents(o.querySelector('.opt-txt'));
+          left = Math.max(...[...rg.getClientRects()].map((c) => (c.right - sr.left) / k)) + 14; right = x + w - (o.classList.contains('right') ? 104 : 16); top = y + h / 2 - 24;
+        }
+        room = right - left;
+        pos = `left:${Math.round(left)}px;top:${Math.round(top)}px;width:${Math.round(Math.max(60, room))}px`;
+      }
+      const num = room / teams.length < 150;   // 位置不夠寫組名 → 只寫組號（和計分板的號碼、顏色一樣）
+      return `<div class="bz-picks${tf ? ' side' : ''}${num ? ' num' : ''}" data-opt="${i}" style="${pos}">${teams.map((t) => `<span style="--c:${teamColor(t)}" title="${esc(teamName(t))}">${num ? t + 1 : esc(teamName(t))}</span>`).join('')}</div>`;
+    }).join('');
   }
 
   /* ---- 加入用的 QR code（分組畫面右上角；手機主持人「再秀 QR」用大的） ---- */
@@ -2586,7 +2772,7 @@
       if (qInfo.media && qInfo.revealed && chorusOf(q)) qInfo.chorus = true;
       // 系列 carry：🎬 卡公布前＝從 from 播到停點，公布後＝從停點播到公布停點（卡片寫「重播畫面：答案」）
       if (ctx.carry) { qInfo.media = 'video'; if (ctx.carry.muted) qInfo.muted = true; else delete qInfo.muted; if (qInfo.revealed) qInfo.rvName = Q.blkText(q.answer) || ''; else delete qInfo.rvName; }
-      qInfo.ready = ctx.carry ? 0 : p.ready; qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
+      qInfo.ready = ctx.carry ? 0 : buzzOn() ? buzzReady(q, p) : p.ready; qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
       const sb = setBlock(G.qi);
       // bgm：手機主持人頁當成「系列」（不顯示素材重播、小結寫「系列」）；背景音樂本身看 bgmInfo()
       if (sb) qInfo.set = { label: sb.label, caption: sb.ser && seriesSecret() && !qInfo.revealed ? '' : sb.mat.caption || '', kind: Q.matKind(sb.mat), bgm: sb.ser, no: sb.no, n: sb.n, last: sb.end === G.qi, open: !matView.hidden };
@@ -2640,6 +2826,8 @@
     if (cmd === 'buzzStart') return buzzStart();
     if (cmd === 'buzzJudge') return buzzJudge(arg === 'ok');
     if (cmd === 'buzzCancel') return buzzCancel();
+    if (cmd === 'buzzAgain') return buzzAgain();
+    if (cmd === 'buzzGiveUp') return buzzGiveUp();
     if (cmd === 'showQR') { qrOn = !qrOn; renderQR(); return broadcast(); }
     if (cmd === 'quickRound') return quickRound(String(arg || ''));
     if (cmd === 'feedbackDownload') return fbDownload();
