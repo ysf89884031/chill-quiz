@@ -1,6 +1,6 @@
 ---
 name: mechanical-helper
-description: 機械工作幫手：照步驟做剪輯、截圖、匯入、組審查卡、跑檢查、整理資料、照核准內容改規則檔
+description: 機械工作幫手：照步驟做剪輯、截圖、匯入、跑檢查、整理資料、照核准內容改規則檔
 model: haiku
 ---
 
