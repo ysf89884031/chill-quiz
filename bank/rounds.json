@@ -1862,6 +1862,34 @@
    ]
   },
   {
+   "key": "filmTheme1",
+   "family": "filmTheme1",
+   "name": "外語電影主題曲",
+   "desc": "聽主題曲猜電影",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "電影主題曲",
+   "slot": "music",
+   "ids": [
+    "ksong-502",
+    "ksong-576",
+    "ksong-256",
+    "ksong-289",
+    "ksong-501",
+    "ksong-577",
+    "ksong-500",
+    "ksong-267",
+    "ksong-490",
+    "ksong-578"
+   ]
+  },
+  {
    "key": "zhLyrics2",
    "family": "zhLyrics2",
    "name": "華語歌詞填空 2",
