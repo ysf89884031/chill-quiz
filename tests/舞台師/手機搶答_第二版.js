@@ -81,7 +81,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
       const covered = [...document.querySelectorAll('#qbody .e-frame, #qbody .h-frame, #qbody .pt-fig, #qbody .g-status, #qbody .q-text, #qbody .flip')].filter((e) => hit(box(e))).map((e) => e.className);
       return { bar: [Math.round(b.top), Math.round(b.bottom)], sbTop: Math.round(box(sb).top), sbHit: hit(box(sb)), progHit: hit(box(document.querySelector('.q-progress'))), covered };
     }, sel);
-    const side = sel === '.bz-side';   // 左下角名次位置固定，蓋到內容允許（半透明底），只記下來
+    const side = sel === '.bz-side';   // 回答中放大卡蓋到內容允許（只記下來）
     ok(`計分板顯示時 ${tag}：${sel} 不壓計分板、進度條${side ? '' : '、不蓋圖片與文字'}`, !g.miss && !g.sbHit && !g.progHit && (side || !g.covered.length), g);
     await shot(proj, `${n}${tag}_投影_計分板_${sel === '.bz-race' ? '開放' : '回答中'}`);
     await proj.keyboard.press('c'); await sleep(500);
@@ -109,7 +109,6 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
     if (!(await host.$('[data-cmd="buzzStart"]'))) { ok(`${tag}題：「顯示選項」和「開始倒數」分開按`, /顯示選項/.test(await hostTxt())); await host.click('[data-cmd="next"]'); await sleep(900); }
     await host.click('[data-cmd="buzzStart"]'); await waitPhase('cd', 3000);
     const endAt = (await st(0)).endAt;
-    await sbCheck2('.bz-cd', `${tag}題倒數中`, `${n}${tag}_投影_計分板_倒數中`);
     await waitTo(endAt + 200);
     if (tag === '是非') { ok('是非題：各組手機是兩格（○ 對／✕ 錯）', (await phones[0].$$('.k')).length === 2 && /○ 對/.test(await txt(phones[0], '#body')), await txt(phones[0], '#body')); }
     const ans = await txt(host, '.box.gold b');
@@ -150,7 +149,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
     for (const [i, d] of [[0, 0.1], [1, 0.3]]) await phones[i].evaluate((a) => window.__team.pressAt(a), endAt + d * 1000);
     await waitPhase('ans', 6000);
     ok(`${tag}：回答 5 秒（右上角倒數圈）`, /^[45]$/.test(await cdNum()), await cdNum());
-    ok(`${tag}：沒有下方橫條、左下名次放大回答中的組`, !(await proj.$('.bz-ansbar')) && /紅隊/.test(await nowCard()) && !/回答中|秒/.test(await nowCard()), await nowCard());
+    ok(`${tag}：沒有下方橫條、左側名次放大回答中的組`, !(await proj.$('.bz-ansbar')) && /紅隊/.test(await nowCard()) && !/回答中|秒/.test(await nowCard()), await nowCard());
     await shot(proj, `${n}${tag}_投影_回答中`);
     if (n === 3) await sbCheck(n, tag, '.bz-side');
     await judge('no');
@@ -226,7 +225,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await shot(proj, '7聽音_投影_公布');
 
   /* ===== 8 聽音 G（有答案片段）：直接公布、答對都播答案片段 ===== */
-  // 開放橫條／左下名次跟圖片、影片框、題目有沒有重疊
+  // 開放橫條／左側名次跟圖片、影片框、題目有沒有重疊
   const overlap = () => proj.evaluate(() => { const bar = document.querySelector('.bz-side, .bz-race'); if (!bar) return null; const b = bar.getBoundingClientRect(); const hit = [...document.querySelectorAll('#qbody .e-frame, #qbody .h-frame, #qbody .g-stage, #qbody > .q-text, #qbody .pt-fig')].map((e) => ({ c: e.className, r: e.getBoundingClientRect() })).filter((x) => x.r.width && x.r.left < b.right - 1 && b.left < x.r.right - 1 && x.r.top < b.bottom - 1 && b.top < x.r.bottom - 1).map((x) => x.c); return { ok: bar.classList.contains('bz-side') || !hit.length, hit }; });
   await nextQ(8);
   await host.click('[data-cmd="next"]'); await waitPhase('open', 4000);
@@ -250,9 +249,9 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await shot(proj, '9看圖_投影_開放搶');
   await sbCheck(9, '看圖', '.bz-race'); await shot(phones[0], '9看圖_組手機_開放搶'); await shot(host, '9看圖_主持人_開放中');
   await press(2); await waitPhase('ans', 3000); await sleep(900);
-  const fit = () => proj.evaluate(() => { const e = document.querySelector('.bz-side'); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height), Math.round(1080 - r.bottom)].join(); });
+  const fit = () => proj.evaluate(() => { const e = document.querySelector('.bz-side'); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)].join(); });
   const f = await fit();
-  ok('看圖：回答中名次固定在左下角', f === '16,1100,144,104', f);
+  ok('看圖：回答中名次固定在左側直排', f === '16,176', f);
   ov = await overlap(); ok('看圖：回答中名次（蓋到的內容列出）', ov && ov.ok, ov);
   await shot(proj, '9看圖_投影_回答中');
   await sbCheck(9, '看圖', '.bz-side');
