@@ -69,6 +69,21 @@
     tick() { note(1900, ctx.currentTime, 0.05, { gain: 0.12, type: 'sine' }); },
     tickFinal() { const t = ctx.currentTime; note(1400, t, 0.12, { gain: 0.2, type: 'triangle' }); },
     timeUp() { const t = ctx.currentTime; note(520, t, 0.25, { gain: 0.25, type: 'square', lp: 1800 }); note(390, t + 0.22, 0.45, { gain: 0.25, type: 'square', lp: 1600 }); },
+    whistle() {   // 裁判哨聲（倒數結束「GO」）：兩個很近的高音＋快速顫音＋一點氣音，約 0.45 秒
+      const t = ctx.currentTime, end = t + 0.45;
+      const out = ctx.createGain();
+      out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(0.22, t + 0.015);
+      out.gain.setValueAtTime(0.22, t + 0.36); out.gain.exponentialRampToValueAtTime(0.0001, end);
+      out.connect(master);
+      const lfo = ctx.createOscillator(), depth = ctx.createGain();
+      lfo.frequency.value = 34; depth.gain.value = 110; lfo.connect(depth); lfo.start(t); lfo.stop(end);
+      [[2750, 1], [2920, 0.7]].forEach(([freq, g]) => {
+        const o = ctx.createOscillator(), og = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(freq, t); depth.connect(o.frequency);
+        og.gain.value = g; o.connect(og); og.connect(out); o.start(t); o.stop(end);
+      });
+      noise(t, 0.45, { from: 2800, to: 2900, q: 6, gain: 0.12 });
+    },
     eliminate() { const t = ctx.currentTime; noise(t, 0.35, { from: 6000, to: 700, gain: 0.18, filter: 'highpass' }); bell(semi(root, -5), t, 0.3, 0.1); },
     reveal() { const t = ctx.currentTime; noise(t, 0.3, { from: 2000, to: 9000, gain: 0.08 }); [0, 4, 7, 11, 14].forEach((n, i) => bell(semi(root, n), t + 0.05 + i * 0.06, 1.6, 0.2)); },
     plus() { const t = ctx.currentTime; note(880, t, 0.12, { gain: 0.18, type: 'triangle' }); note(1320, t + 0.08, 0.2, { gain: 0.18, type: 'triangle' }); },
