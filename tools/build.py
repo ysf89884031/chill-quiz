@@ -462,7 +462,7 @@ def load_music():
 
 VIDEO_PATH = 'bank/videos.json'
 VIDEO_KEYS = {'mid', 'video', 'work', 'subject', 'segments', 'note'}
-VSEG_KEYS = {'sid', 'start', 'end', 'role', 'subject', 'state', 'date', 'sent'}
+VSEG_KEYS = {'sid', 'start', 'end', 'role', 'subject', 'state', 'date', 'sent', 'pause'}
 
 
 def load_videos():
@@ -525,6 +525,8 @@ def load_videos():
             st_, en = g.get('start'), g.get('end')
             if not (num(st_) and num(en) and 0 <= st_ < en):
                 errors.append(f'{gw}：start、end 要是秒數，而且 end 大於 start')
+            if 'pause' in g and not (num(g['pause']) and num(st_) and num(en) and st_ < g['pause'] < en):
+                errors.append(f'{gw}：pause（暫停秒數）要是數字，而且在 start 和 end 之間')
             if g.get('role') != '素材':
                 errors.append(f'{gw}：role（片段性質）一律寫「素材」（每一段獨立審查，老大 2026-12-21），目前是 {g.get("role")!r}')
             if 'subject' in g and not isinstance(g['subject'], str):
