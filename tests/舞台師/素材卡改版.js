@@ -98,8 +98,8 @@ const ids = () => window.QUIZ.loadRounds().then(() => [...new Set(Object.values(
   ok('素材有 zoom＋mosaic → 一張一種：只出放大縮小（出題卡勾兩種也一樣）', r.a && r.a.eff.join() === 'zoom' && !r.a.box.mosaic, r.a);
   ok('素材沒有特效框 → 全圖（出題卡勾放大縮小、馬賽克也一樣）', r.b && r.b.eff.join() === 'swap', r.b);
   ok('素材只有 mosaic → 馬賽克（整張框照用）', r.e && r.e.eff.join() === 'mosaic' && r.e.box.mosaic.join() === '0,0,100,100', r.e);
-  ok('馬賽克 3 張：最模糊 → 清楚一點 → 全圖（第 2 步公布）', r.e && r.e.reveal === 2, r.e);
-  ok('放大縮小 3 張：起點 → 縮小一段 → 全圖', r.zoomReveal === 2, r.zoomReveal);
+  ok('馬賽克：最模糊 → 清楚一點 → 原圖 → 解答（第 3 步公布）', r.e && r.e.reveal === 3, r.e);
+  ok('放大縮小：起點 → 縮小一段 → 原圖 → 解答（第 3 步公布）', r.zoomReveal === 3, r.zoomReveal);
   ok('猜台詞跟著素材卡的馬賽克', r.g && r.g.join() === 'mosaic', r.g);
   ok('新格式 effect 放大縮小＋zoom：放大縮小，起點＝zoom（出題卡勾馬賽克也一樣）', r.n7 && r.n7.eff.join() === 'zoom' && r.n7.box.zoom.join() === '40,4,18,36' && r.n7.focus.join() === '40,4,18,36', r.n7);
   ok('新格式 effect 馬賽克：整張馬賽克（沒有範圍框）；shows 空陣列的提問不出', r.n8 && r.n8.eff.join() === 'mosaic' && !r.n8.box && !r.n8.quote, r.n8);
@@ -118,7 +118,7 @@ const ids = () => window.QUIZ.loadRounds().then(() => [...new Set(Object.values(
     const s = await p.evaluate(() => ({ img: [...document.querySelectorAll('#qbody img')].map((i) => i.getAttribute('src').split('/').pop()), miss: !!document.querySelector('.preview-miss, .ps-head h1') && /沒有開啟/.test(document.body.textContent) }));
     ok(`單題預覽 ${id}${fx ? ' ' + fx : ''}：有題目、圖片是素材卡的圖`, !s.miss && s.img.some((x) => /^el-/.test(x)), s);
     await p.screenshot({ path: path.join(SHOT, `${id}${fx ? '_' + fx : ''}_題目.png`) });
-    for (let i = 0; i < 3; i++) { await p.keyboard.press('ArrowRight'); await sleep(900); }
+    for (let i = 0; i < 4; i++) { if (await p.evaluate(() => document.getElementById('stage').classList.contains('is-revealed'))) break; await p.keyboard.press('ArrowRight'); await sleep(900); }
     await sleep(1500);
     await p.screenshot({ path: path.join(SHOT, `${id}${fx ? '_' + fx : ''}_公布.png`) });
     await ctx.close();

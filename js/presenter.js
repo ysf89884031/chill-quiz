@@ -113,12 +113,15 @@
         h = `${qbox}${stagger ? box('投影目前只有題目，選項還沒出現', 'center') : ''}${hb('purple tall', 'data-cmd="next"', q.media ? '▶ 播放音樂' : choice ? '顯示選項' : '下一步', '翻頁器「下一頁」也可以')}`;
       } else {
         const media = q.media ? `<div class="grid2">${hb('gray tall2', 'data-cmd="mediaPlay"', '↻ 重播')}${hb('gray tall2', 'data-cmd="stopMedia"', '■ 暫停')}</div>` : '';
-        h = `${qbox}${media}${hb('blue tall', 'data-cmd="buzzStart"', '開始倒數', choice ? '選項念完再按；翻頁器「下一頁」也可以' : q.media ? '播完再按開始倒數；翻頁器也可以' : '翻頁器「下一頁」也可以')}`;
+        // 搶答取消（沒人搶）後已經走過起點：翻頁器「下一頁」改成往下一步，手機也給一顆同樣的按鈕
+        const on = !!q.orig && q.step > (q.ready || 0);
+        const step = on ? hb('purple tall', 'data-cmd="next"', `下一步：${esc(nx || '公布答案')}`, '翻頁器「下一頁」也可以') : '';
+        h = `${qbox}${media}${step}${hb('blue tall', 'data-cmd="buzzStart"', '開始倒數', on ? '' : choice ? '選項念完再按；翻頁器「下一頁」也可以' : q.media ? '播完再按開始倒數；翻頁器也可以' : '翻頁器「下一頁」也可以')}`;
       }
     } else {
       // 沒有手機連線：原本的主持方式（下一步＝公布答案，組別卡手動加分）
       const media = q.media ? `<div class="grid2">${hb('gray tall2', 'data-cmd="mediaPlay"', q.rvName != null ? '↻ 重播畫面' : q.chorus ? '↻ 副歌重播' : '↻ 重播')}${hb('gray tall2', 'data-cmd="stopMedia"', '■ 停止')}</div>` : '';
-      h = `${answerBox}${qbox}${media}${hb('blue tall', `data-cmd="${nx != null ? 'next' : 'reveal'}"`, nx != null ? `下一步：${esc(nx)}` : '公布答案', `答對 ${q.chase ? '記 1 題' : `+${q.points}`}｜翻頁器「下一頁」也可以`)}${S.canScore ? scoreCards() : ''}`;
+      h = `${answerBox}${qbox}${media}${hb('blue tall', `data-cmd="${nx != null ? 'next' : 'reveal'}"`, nx != null ? `下一步：${esc(nx)}` : q.orig ? '下一步：公布答案' : '公布答案', `答對 ${q.chase ? '記 1 題' : `+${q.points}`}｜翻頁器「下一頁」也可以`)}${S.canScore ? scoreCards() : ''}`;
     }
     return h + SMALL(q);
   }

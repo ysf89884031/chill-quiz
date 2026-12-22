@@ -8,7 +8,7 @@
      "effects": ["mosaic", "rotate", …] 每次出題從清單隨機挑一個（build 時決定，同一個題組固定）
      "focusBox": [左, 上, 寬, 高] 主題範圍（百分比）；舊寫法 "focus": [x, y] 放大中心
      "regions"：字幕、作品名等區域，出題時蓋住、公布時露出（見 js/figure.js）
-     "hints": 揭曉前的提示段數（mosaic、zoom 預設 1＝3 個畫面：起點 → 一段提示 → 公布；其他效果預設 2）
+     "hints": 揭曉前的提示段數（mosaic、zoom 預設 1＝4 個畫面：起點 → 一段提示 → 原圖（完整清楚、還沒有答案） → 公布；其他效果預設 2）
    answer = {"video", "start", "end", "text"}：影片和題目相同 → H 公布時接著播後段；不同（或題目沒有影片）→ 公布後放大播放這支影片
    "reveal": {"video", "start", "end", "text"}：揭曉影片（看片猜作品／聽片頭曲猜作品的答案頁片頭），E／G／H／D 都可用，優先於 answer 的影片
    H：question.video 加 "muted": true＝靜音片段（重播也靜音、背景音樂不讓位、右上角標「🔇 靜音片段」）；
@@ -16,8 +16,9 @@
 (function () {
   const Q = window.QUIZ;
   const esc = Q.esc;
-  // 放大縮小、馬賽克預設 1 段＝3 張（起點／最模糊 → 縮小一段／清楚一點 → 全圖；馬賽克 2026-12-19 老大改 3 張），其他效果預設 2
+  // 放大縮小、馬賽克預設 1 段：起點／最模糊 → 縮小一段／清楚一點 → 原圖（還沒有答案）→ 解答（原圖與解答分開按，老大 2026-12-22），其他效果預設 2
   const hintsOf = (q, eff) => (q.hints != null ? Math.max(0, Math.min(4, +q.hints)) : eff === 'zoom' || eff === 'mosaic' ? 1 : 2);
+  const ORIG_STEP = ['zoom', 'mosaic'];   // 公布前多一步「原圖」的展示方式
   const effectOf = (q, ctx) => (ctx && ctx.opts && ctx.opts.effect) || q.effect || 'swap';
   const STEPPED = ['mosaic', 'rotate', 'mosaic-rotate', 'tiles'];
   // 答案文字只在空白處換行（每個詞不拆開）
@@ -45,10 +46,11 @@
   };
   function viewE(el, q, n, animate) {
     const fig = el.querySelector('.fig'); if (!fig || !fig._g) return;
-    const eff = el._eff || effectOf(q), p = Q.types.open.plan(q, el._ctx), revealed = n >= p.reveal, box = camBoxOf(q, eff);
+    const eff = el._eff || effectOf(q), p = Q.types.open.plan(q, el._ctx), box = camBoxOf(q, eff);
+    const revealed = n >= (p.orig || p.reveal);   // 畫面是否已經是原圖（原圖那一步起就完整清楚，答案到公布才出現）
     const full = { tx: 0, ty: 0, s: 1 };
-    // 放大拉遠：第 n 步倍率 s0＋(1−s0)×n/reveal，中心固定在起點框中心，碰邊才內推
-    if (eff === 'zoom' && box) Q.figSet(fig, revealed ? full : (() => { const s0 = Q.figView(fig, box).s; return Q.figZoomAt(fig, box, s0 + (1 - s0) * n / p.reveal); })(), animate);
+    // 放大拉遠：第 n 步倍率 s0＋(1−s0)×n/orig（orig＝原圖那一步），中心固定在起點框中心，碰邊才內推
+    if (eff === 'zoom' && box) Q.figSet(fig, revealed ? full : (() => { const s0 = Q.figView(fig, box).s; return Q.figZoomAt(fig, box, s0 + (1 - s0) * n / (p.orig || p.reveal)); })(), animate);
     else if (eff === 'pan' && box) { if (revealed) Q.figSet(fig, full, animate); else Q.figPan(fig, box); }
     else Q.figSet(fig, full, false);
     if (eff.includes('mosaic')) Q.figMosaic(fig, revealed ? null : n);
@@ -391,7 +393,11 @@
       if (t === 'G' || t === 'H' || t === 'J') return { ready: 1, reveal: 2 };
       if (t === 'K') return { ready: 0, reveal: Math.max(1, mixPairs(q).length) };
       const e = effectOf(q, ctx);
-      if (t === 'E' && (STEPPED.includes(e) || (e === 'zoom' && camBoxOf(q, e)))) return { ready: 0, reveal: hintsOf(q, e) + 1 };
+      if (t === 'E' && (STEPPED.includes(e) || (e === 'zoom' && camBoxOf(q, e)))) {
+        const n = hintsOf(q, e) + 1;
+        // 放大縮小、馬賽克：第 orig 步＝原圖（沒有答案），再下一步才公布
+        return ORIG_STEP.includes(e) ? { ready: 0, orig: n, reveal: n + 1 } : { ready: 0, reveal: n };
+      }
       return { ready: 0, reveal: 1 };
     },
     // 有 effects 清單時，出題時隨機挑一個效果
@@ -621,6 +627,7 @@
       if (t === 'G') return n === 0 ? '下一步開始播放聲音（播放中按 L 可重播）' : '聲音播放中，下一步公布答案';
       if (t === 'J') return n === 0 ? '下一步開始播放，播到空格前會停下並顯示歌詞' : '歌詞空格已顯示，下一步公布答案（不重播音樂）';
       if (t === 'H') return n === 0 ? '下一步開始播放影片' : '影片播放中／已暫停，下一步公布答案';
+      if (t === 'E' && p.orig) return n >= p.orig ? '原圖已顯示（還沒公布答案），下一步公布答案' : `提示 ${n + 1}／${p.orig}，下一步${n + 1 < p.orig ? (effectOf(q, ctx) === 'zoom' ? '拉遠一點' : '清楚一點') : '看原圖'}`;
       if (t === 'E' && p.reveal > 1) return `提示 ${n + 1}／${p.reveal}，下一步${n + 1 < p.reveal ? '拉遠／更清楚一點' : '公布答案'}`;
       if (t === 'E' && effectOf(q, ctx) === 'pan') return '畫面在主題範圍內移動中，下一步拉遠並公布答案';
       return '題目已顯示，下一步公布答案';
