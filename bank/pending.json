@@ -1,0 +1,3152 @@
+{
+ "items": [
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#防詐騙",
+    "#安全",
+    "#台灣"
+   ],
+   "question": "自稱檢察官的電話要你把錢轉到「監管帳戶」，該怎麼辦？",
+   "answer": "掛斷電話，撥 165 查證",
+   "wrong": [
+    "先轉一小部分表示配合",
+    "要求對方傳公文照片確認",
+    "依指示轉帳並保密",
+    "告訴對方帳戶餘額證明清白",
+    "請對方的上司來電再確認",
+    "用對方給的電話回撥查證"
+   ],
+   "note": "檢警通常不會用電話要你轉帳或做筆錄，這是典型的假檢警詐騙。遇到先掛斷，再撥 165 反詐騙專線查證。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/電話詐騙",
+     "opened": true,
+     "summary": "維基百科「電話詐騙」：寫到假冒公檢法要求把錢轉入「特殊帳戶」、猜猜我是誰；檢警通常不以電話筆錄；可撥 165 求證，或要對方留單位電話再用官方資訊回撥核對。"
+    }
+   ],
+   "id": "C01",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#消防",
+    "#安全",
+    "#兒童友善"
+   ],
+   "question": "火場逃生時，身體應該怎麼移動？",
+   "answer": "壓低身體，口鼻貼近地面",
+   "wrong": [
+    "挺直腰桿快步奔跑",
+    "舉高雙手揮開濃煙",
+    "踮起腳尖往高處跑",
+    "躲進衣櫃等消防員來",
+    "改搭電梯快速下樓",
+    "折回房間拿貴重物品"
+   ],
+   "note": "越靠近地板，空氣越涼、煙越少。黑煙的溫度其實不比火低，千萬別去碰。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/火災",
+     "opened": true,
+     "summary": "維基百科「火災」：逃生移動時口鼻眼越貼近地板越好；黑煙溫度不低於火；通道門要關但不必鎖。"
+    }
+   ],
+   "id": "C02",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#用電安全",
+    "#安全",
+    "#兒童友善"
+   ],
+   "question": "有人觸電倒地，你第一步該做什麼？",
+   "answer": "先關掉電源",
+   "wrong": [
+    "用手把他拉開",
+    "往他身上潑水",
+    "馬上抱起搖醒他",
+    "拉住他的衣服往外拖",
+    "用金屬棒把電線撥開",
+    "先幫他做心肺復甦"
+   ],
+   "note": "先切斷電源，絕對不要徒手碰觸電者；來不及關電時才用乾燥的木棍等絕緣物把人撥開。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/觸電",
+     "opened": true,
+     "summary": "維基百科「觸電」：先斷開電源、切勿用手碰觸觸電者；皮膚水分是良好導體，潮濕處易觸電。"
+    }
+   ],
+   "id": "C03",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#急救",
+    "#人體"
+   ],
+   "question": "CPR 胸外按壓，每分鐘約按幾下？",
+   "answer": "100 到 120 下",
+   "wrong": [
+    "40 到 60 下",
+    "60 到 80 下",
+    "140 到 160 下",
+    "130 到 150 下",
+    "160 到 180 下",
+    "180 到 200 下"
+   ],
+   "note": "成人按壓速率每分鐘 100～120 下，深度約 5～6 公分，並讓胸口回彈。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/心肺復甦術",
+     "opened": true,
+     "summary": "維基百科「心肺復甦術」：成人按壓每分鐘至少 100 次、不超過 120 次；深度 5～6 公分；按壓與通氣比一般為 30:2。"
+    }
+   ],
+   "id": "C04",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#消防",
+    "#安全",
+    "#兒童友善"
+   ],
+   "question": "家裡發生火災，要打哪一支電話求救？",
+   "answer": "119",
+   "wrong": [
+    "110",
+    "113",
+    "165",
+    "117",
+    "118",
+    "104"
+   ],
+   "note": "119 是火警與叫救護車的電話。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/119",
+     "opened": true,
+     "summary": "維基百科「119」：中華民國、日本、韓國等地，119 是火災報警或召喚救護車的緊急電話。"
+    }
+   ],
+   "id": "C05",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#急救",
+    "#人體"
+   ],
+   "question": "流鼻血時，頭應該怎麼擺？",
+   "answer": "稍微向前傾",
+   "wrong": [
+    "用力往後仰",
+    "平躺在床上",
+    "往左側歪著頭",
+    "仰頭並用衛生紙塞鼻孔",
+    "躺著把頭墊得高高的",
+    "頭靠在椅背上休息"
+   ],
+   "note": "頭前傾，捏住軟的鼻翼至少 5 分鐘；後仰會讓血流進喉嚨，造成噁心或嗆到。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Nosebleed",
+     "opened": true,
+     "summary": "Wikipedia「Nosebleed」：捏住鼻子軟的部分至少 5 分鐘、最長 30 分鐘；在家處理時頭不要後仰，向前傾可減少噁心與氣道阻塞。"
+    }
+   ],
+   "id": "C06",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#防災",
+    "#安全",
+    "#兒童友善"
+   ],
+   "question": "地震搖晃時人在室內，哪個做法比較安全？",
+   "answer": "躲到堅固桌下並保護頭部",
+   "wrong": [
+    "躲在門框下面等搖完",
+    "趕快衝出屋外跑去空地",
+    "躲到大型家具旁的三角空隙",
+    "跑到陽台上等搖完",
+    "往樓梯間快跑下樓",
+    "躲到冰箱和牆壁之間"
+   ],
+   "note": "口訣是趴下、掩護、穩住。「躲門框」是舊迷思，門框不見得比較堅固；搖晃時也不要衝出屋外，停止後再撤離，高樓層不要搭電梯。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/地震",
+     "opened": true,
+     "summary": "維基百科「地震」：就近躲在堅固家具下、保護頭部、避開外牆與玻璃窗；主震後撤至戶外，高樓層避免搭電梯。"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Drop,_cover,_and_hold_on",
+     "opened": true,
+     "summary": "Wikipedia「Drop, cover, and hold on」：地震時蹲下、掩護頭部、抓緊固定物；建議不要跑出搖晃的建築物，因為多數傷害來自搖晃時跌倒或絆倒。"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Triangle_of_life",
+     "opened": true,
+     "summary": "Wikipedia「Triangle of life」：「生命三角」是未經證實的說法，美國地質調查局（USGS）與紅十字會都批評；文中指出應靠近家具或內牆，而非門口，因為門口通常沒有結構支撐。"
+    }
+   ],
+   "id": "C07",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#人體",
+    "#食品安全",
+    "#兒童友善"
+   ],
+   "question": "洗手時，搓洗至少要多久才夠？",
+   "answer": "20 秒",
+   "wrong": [
+    "2 秒",
+    "5 秒",
+    "8 秒",
+    "10 秒",
+    "12 秒",
+    "15 秒"
+   ],
+   "note": "用肥皂搓洗至少 20 秒才能洗掉多數細菌（CDC 建議）。飯前、如廁後都要洗。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Hand_washing",
+     "opened": true,
+     "summary": "Wikipedia「Hand washing」：CDC 建議用肥皂搓洗至少 20 秒；飯前、如廁後等時機要洗手。"
+    }
+   ],
+   "id": "C08",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#交通",
+    "#安全"
+   ],
+   "question": "在平交道上，誰擁有優先通行的路權？",
+   "answer": "火車",
+   "wrong": [
+    "汽車",
+    "機車",
+    "行人",
+    "腳踏車",
+    "救護車",
+    "消防車"
+   ],
+   "note": "平交道上列車優先，車輛行人要等列車通過、確認安全才能通行。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/平交道",
+     "opened": true,
+     "summary": "維基百科「平交道」：平交道上列車有優先路權，車輛行人須待列車通過、確認安全後才可通行；車輛被困應撞毀遮斷桿逃生；闖越極危險。"
+    }
+   ],
+   "id": "C09",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#居家",
+    "#安全"
+   ],
+   "question": "一氧化碳中毒很難被發現，主要是因為它有什麼特性？",
+   "answer": "沒有顏色也沒有味道",
+   "wrong": [
+    "有刺鼻的臭味",
+    "會讓空氣變成黃色",
+    "一出現就會發出聲響",
+    "會刺激眼睛而流淚",
+    "會讓人立刻咳嗽不止",
+    "一定會冒出黑色濃煙"
+   ],
+   "note": "一氧化碳無色無味。人們聞到的煤氣味，其實是另外添加的硫醇。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/一氧化碳中毒",
+     "opened": true,
+     "summary": "維基百科「一氧化碳中毒」：一氧化碳無色無味、最初不引起不適；煤氣的臭味來自添加的硫醇；燃氣熱水器應裝在能把廢氣排向室外的位置。"
+    }
+   ],
+   "id": "C10",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#安全",
+    "#親子活動"
+   ],
+   "question": "小朋友在泳池溺水時，常見的樣子是哪一種？",
+   "answer": "安靜、幾乎沒有聲音",
+   "wrong": [
+    "大聲尖叫求救",
+    "用力揮手拍水",
+    "激烈踢水濺出水花",
+    "仰躺在水面上休息",
+    "邊玩水邊笑得很大聲",
+    "不停回頭大喊爸媽"
+   ],
+   "note": "溺水往往無聲無息，不像電影裡掙扎呼救，所以在水邊大人的視線不能離開孩子。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Drowning",
+     "opened": true,
+     "summary": "Wikipedia「Drowning」：溺水不一定有水花與呼救、可能無聲；兒童需持續看顧；救援應先呼救、用伸手或拋浮具，而非自己下水。"
+    }
+   ],
+   "id": "C11",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 3,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#生活科學",
+    "#防曬"
+   ],
+   "question": "防曬乳標示的 SPF，主要是防哪一種紫外線？",
+   "answer": "UVB",
+   "wrong": [
+    "UVA",
+    "紅外線",
+    "可見光",
+    "UVC",
+    "X 射線",
+    "微波"
+   ],
+   "note": "SPF 衡量的是防曬傷的 UVB。要防 UVA 要看「廣效」或 PA 標示。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Sun_protection_factor",
+     "opened": true,
+     "summary": "Wikipedia「Sun protection factor」：SPF 衡量的是 UVB（曬傷）防護；UVA 要看廣效或 PA 標示；通常每 2 小時補擦。"
+    }
+   ],
+   "id": "C12",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#消防",
+    "#安全",
+    "#兒童友善"
+   ],
+   "question": "衣服著火時，正確的動作是？",
+   "answer": "停下、趴下、就地打滾",
+   "wrong": [
+    "邊跑邊找水來澆",
+    "站著用手拍打",
+    "躲進浴室關上門",
+    "用力揮動手臂搧熄火焰",
+    "朝身上的火焰猛吹氣",
+    "衝向人群大喊求助"
+   ],
+   "note": "跑動會讓火越燒越旺。趴下用手遮臉、在地上打滾，才能隔絕氧氣滅火。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Stop,_drop_and_roll",
+     "opened": true,
+     "summary": "Wikipedia「Stop, drop and roll」：衣服著火時停下、趴下並用手遮臉、就地打滾以隔絕氧氣。"
+    }
+   ],
+   "id": "C13",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#防詐騙",
+    "#安全",
+    "#台灣"
+   ],
+   "question": "接到自稱親友的陌生號碼要你匯錢，最先該做什麼？",
+   "answer": "用原本的號碼聯絡親友確認",
+   "wrong": [
+    "先匯款救急再說",
+    "請對方傳證件照片",
+    "傳訊息問對方是哪位朋友",
+    "撥打對方來電的號碼確認",
+    "先匯一半金額再慢慢問",
+    "請對方錄語音聽聲音確認"
+   ],
+   "note": "這是「猜猜我是誰」詐騙。不要照對方給的資訊回撥，用你手機裡原本存的號碼確認，也可打 165 求證。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/電話詐騙",
+     "opened": true,
+     "summary": "維基百科「電話詐騙」：寫到假冒公檢法要求把錢轉入「特殊帳戶」、猜猜我是誰；檢警通常不以電話筆錄；可撥 165 求證，或要對方留單位電話再用官方資訊回撥核對。"
+    }
+   ],
+   "id": "C14",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#居家",
+    "#安全",
+    "#兒童友善"
+   ],
+   "question": "小孩吞下鈕釦電池，為什麼要立刻就醫？",
+   "answer": "幾小時內就可能灼傷食道",
+   "wrong": [
+    "電池會在肚子裡爆炸",
+    "電流會讓心跳停止",
+    "電池液會讓人發高燒",
+    "重金屬會讓大腦馬上受損",
+    "電池放電會讓全身抽筋發麻",
+    "毒氣外洩會讓孩子昏迷"
+   ],
+   "note": "電池遇到唾液會產生強鹼，約 2 小時就可能燒穿食道內壁，千萬不能等它自己排出。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Button_cell",
+     "opened": true,
+     "summary": "Wikipedia「Button cell」：吞下鈕釦電池，約 2 小時就可能在食道黏膜燒出洞；5 歲以下風險最高。"
+    }
+   ],
+   "id": "C15",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#急救",
+    "#人體"
+   ],
+   "question": "哈姆立克急救法中，拳頭要放在被嗆者身上的哪裡？",
+   "answer": "肚臍上方",
+   "wrong": [
+    "胸口正中央",
+    "喉嚨正下方",
+    "肚臍下方",
+    "下腹部靠近骨盆",
+    "兩側腰部",
+    "鎖骨下方"
+   ],
+   "note": "站在後方，拳頭放在肚臍上方，向上向內快速擠壓，把異物擠出來。嬰幼兒的做法不同，需受過訓練再做。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/海姆立克急救法",
+     "opened": true,
+     "summary": "維基百科「海姆立克急救法」：施救者站在後方，拳頭放在窒息者肚臍上方，另一手握住，向橫膈膜方向施力；嬰幼兒程序不同。"
+    }
+   ],
+   "id": "C16",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#物理",
+    "#生活科學"
+   ],
+   "question": "打雷時總是先看到閃電，才聽到雷聲，是因為什麼？",
+   "answer": "光速比音速快",
+   "wrong": [
+    "雷聲先被雲層擋住",
+    "閃電比雷聲先發生",
+    "聲音要先繞路到地面",
+    "眼睛的反應比耳朵快",
+    "雷聲要等閃電結束才發出",
+    "雷聲要等雨滴落下才傳出"
+   ],
+   "note": "閃電與雷聲是同時發生的，光每秒約 30 萬公里，聲音每秒只有約 340 公尺。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/雷",
+     "opened": true,
+     "summary": "維基百科「雷」：閃電與雷聲同時發生，光速約每秒 30 萬公里、聲速約 340～350 公尺／秒，所以先見閃電後聞雷聲。"
+    }
+   ],
+   "id": "C17",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#汽車",
+    "#交通",
+    "#兒童友善"
+   ],
+   "question": "兒童安全座椅的增高墊，主要用途是什麼？",
+   "answer": "讓安全帶正確扣在肩膀與腰胯",
+   "wrong": [
+    "讓孩子看得到車窗外風景",
+    "讓孩子坐起來比較舒服",
+    "讓孩子在車上睡覺不會歪",
+    "讓孩子能自己扣好安全帶",
+    "讓孩子的腳踩得到地板",
+    "讓座椅比較不容易弄髒"
+   ],
+   "note": "成人安全帶是照大人身材設計，孩子太矮時，安全帶可能勒到脖子或肚子，撞擊時容易傷到內臟。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Child_safety_seat",
+     "opened": true,
+     "summary": "Wikipedia「Child safety seat」：增高墊讓成人安全帶落在鎖骨與胸、腰帶落在髖部，否則可能勒到孩子頸部或腹部造成內傷。"
+    }
+   ],
+   "id": "C18",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#居家",
+    "#家電",
+    "#安全"
+   ],
+   "question": "燃氣熱水器裝在哪裡，比較不怕一氧化碳中毒？",
+   "answer": "能把廢氣排到室外的地方",
+   "wrong": [
+    "緊閉窗戶的浴室裡面",
+    "臥室床邊靠牆的角落",
+    "廚房牆上的封閉壁櫃內",
+    "客廳沙發旁邊的牆面上",
+    "樓梯下方的小儲藏室裡",
+    "浴缸旁邊的牆面上"
+   ],
+   "note": "熱水器要裝在通風良好、廢氣能排向室外的位置，也可以加裝一氧化碳偵測器。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/一氧化碳中毒",
+     "opened": true,
+     "summary": "維基百科「一氧化碳中毒」：一氧化碳無色無味、最初不引起不適；煤氣的臭味來自添加的硫醇；燃氣熱水器應裝在能把廢氣排向室外的位置。"
+    }
+   ],
+   "id": "C19",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#人體",
+    "#安全"
+   ],
+   "question": "有人在大太陽下中暑頭暈，第一步該怎麼做？",
+   "answer": "移到陰涼處休息",
+   "wrong": [
+    "先給他吃退燒藥",
+    "猛灌大量冰水",
+    "喝咖啡或含酒飲料提神",
+    "用被子裹住讓他發汗",
+    "叫他繼續活動把汗排出來",
+    "用力拍臉叫他起來走動"
+   ],
+   "note": "先移到陰涼處、降溫、補水。退燒藥對中暑無效，酒類與咖啡反而不利散熱；若體溫超過 40℃、意識不清（熱射病），要立刻叫 119。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/中暑",
+     "opened": true,
+     "summary": "維基百科「中暑」：熱衰竭處理為移到陰涼處、降溫、補水；熱射病體溫可超過 40℃、意識改變。"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Heat_stroke",
+     "opened": true,
+     "summary": "Wikipedia「Heat stroke」：先移到陰涼處、脫去多餘衣物降溫；退燒藥（阿斯匹靈、乙醯胺酚）不建議用來降體溫，且可能加重肝損傷；酒類與含咖啡因飲料會妨礙散熱、造成脫水。"
+    },
+    {
+     "url": "https://mohw.gov.tw/fp-16-21964-1.html",
+     "opened": false,
+     "summary": "衛福部國健署熱傷害資料：僅見搜尋摘要，未開原文；摘要寫迅速離開高溫環境、降低體溫、補充加少許鹽的冷開水或稀釋電解質飲料並就醫；「猛灌冰水」「悶汗」兩項迷思出自媒體文章摘要，未開原文，不當作依據。"
+    }
+   ],
+   "id": "C20",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#用電安全",
+    "#安全",
+    "#兒童友善"
+   ],
+   "question": "為什麼不能用濕手碰插頭？",
+   "answer": "水容易導電，人會觸電",
+   "wrong": [
+    "水會讓插頭生鏽卡住",
+    "水會讓電流變小",
+    "水會讓插頭變得太滑",
+    "水會讓插頭的金屬變軟",
+    "水會讓電器用起來變慢",
+    "水會讓電費變貴"
+   ],
+   "note": "皮膚上的水分是很好的導體，濕手碰到帶電的插頭，電流容易通過身體。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/觸電",
+     "opened": true,
+     "summary": "維基百科「觸電」：先斷開電源、切勿用手碰觸觸電者；皮膚水分是良好導體，潮濕處易觸電。"
+    }
+   ],
+   "id": "C21",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#急救",
+    "#人體"
+   ],
+   "question": "AED（自動體外心臟去顫器）要用在什麼狀況的人身上？",
+   "answer": "突然昏倒、沒有呼吸心跳",
+   "wrong": [
+    "手腳骨折疼痛",
+    "被燙傷起水泡",
+    "氣喘發作喘不過氣",
+    "中風口齒不清",
+    "癲癇抽搐倒地",
+    "嚴重過敏全身起疹"
+   ],
+   "note": "AED 用在心臟停止的人。一般民眾只要照機器的語音指示就能操作，電擊完要立刻繼續 CPR。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/自動體外心臟去顫器",
+     "opened": true,
+     "summary": "維基百科「自動體外心臟去顫器」：AED 於脈搏停止時使用；只需短期教學即可操作，依語音指示貼電極片，電擊後立刻繼續 CPR。"
+    }
+   ],
+   "id": "C22",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#食物",
+    "#食品安全"
+   ],
+   "question": "吃剩的熟食，最好在幾小時內放進冰箱？",
+   "answer": "2 小時內",
+   "wrong": [
+    "3 小時內",
+    "4 小時內",
+    "5 小時內",
+    "6 小時內",
+    "8 小時內",
+    "12 小時內"
+   ],
+   "note": "食物放在約 4～60℃ 的危險溫度帶，細菌會快速繁殖，剩菜要在 2 小時內冷藏。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Foodborne_illness",
+     "opened": true,
+     "summary": "Wikipedia「Foodborne illness」：剩菜應在 2 小時內冷藏；勤洗手是預防的有效方法；2022 年研究指出沖洗生雞肉可能讓水花散播病原體。"
+    }
+   ],
+   "id": "C23",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#防詐騙",
+    "#台灣",
+    "#公民"
+   ],
+   "question": "台灣的 165 反詐騙專線，是哪個單位設立的？",
+   "answer": "內政部警政署",
+   "wrong": [
+    "法務部調查局",
+    "金融監督管理委員會",
+    "數位發展部",
+    "國家通訊傳播委員會",
+    "最高檢察署",
+    "財政部"
+   ],
+   "note": "165 專線由內政部警政署在 2004 年成立，可查證可疑電話與訊息。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/165反詐騙諮詢專線",
+     "opened": true,
+     "summary": "維基百科「165反詐騙諮詢專線」：2004 年起由內政部警政署成立，簡稱 165、反詐專線。"
+    }
+   ],
+   "id": "C24",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#急救",
+    "#人體",
+    "#廚房"
+   ],
+   "question": "手被熱水燙傷，第一時間該怎麼處理？",
+   "answer": "用流動的冷水持續沖",
+   "wrong": [
+    "直接敷上冰塊",
+    "塗抹一層奶油",
+    "用冰水泡到手發麻",
+    "塗上一層牙膏",
+    "抹醬油消毒",
+    "馬上戳破水泡"
+   ],
+   "note": "用 10～25℃ 的流動冷水沖約 20 分鐘，不要用冰水；奶油也不建議塗。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Burn_(injury)",
+     "opened": true,
+     "summary": "Wikipedia「Burn (injury)」：小面積燙傷建議用 10–25℃ 流動冷水約 20 分鐘，不可用冰水；不建議塗奶油。"
+    }
+   ],
+   "id": "C25",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#消防",
+    "#安全",
+    "#兒童友善"
+   ],
+   "question": "逃出火場後，經過的房門該怎麼處理？",
+   "answer": "隨手關上，但不要上鎖",
+   "wrong": [
+    "全部敞開讓煙散出去",
+    "關上並從外面鎖死",
+    "用力踹壞方便救援",
+    "開一點縫讓煙慢慢出去",
+    "用重物擋在門前頂住",
+    "關上並貼膠帶封死"
+   ],
+   "note": "關門可以延緩煙與火蔓延；不上鎖，消防員才進得去救人。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/火災",
+     "opened": true,
+     "summary": "維基百科「火災」：逃生移動時口鼻眼越貼近地板越好；黑煙溫度不低於火；通道門要關但不必鎖。"
+    }
+   ],
+   "id": "C26",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#安全",
+    "#親子活動"
+   ],
+   "question": "看到同伴落水溺水，正確的做法是？",
+   "answer": "大聲呼救，並拋出浮具",
+   "wrong": [
+    "立刻跳下水抱住他",
+    "先脫外套再游過去",
+    "站在岸邊拍影片存證",
+    "跟朋友手牽手一起下水",
+    "站在岸邊叫他自己游上來",
+    "潛下去從水裡把他推上岸"
+   ],
+   "note": "落水者會死命抓住救人的人，反而一起沉下去。先呼救，用伸手或拋浮具的方式救。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Drowning",
+     "opened": true,
+     "summary": "Wikipedia「Drowning」：溺水不一定有水花與呼救、可能無聲；兒童需持續看顧；救援應先呼救、用伸手或拋浮具，而非自己下水。"
+    }
+   ],
+   "id": "C27",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#防曬",
+    "#人體"
+   ],
+   "question": "在戶外擦防曬乳，大約每隔多久要補擦一次？",
+   "answer": "約每 2 小時",
+   "wrong": [
+    "約每 30 分鐘",
+    "約每 1 小時",
+    "約每 4 小時",
+    "約每 5 小時",
+    "約每 8 小時",
+    "約每 12 小時"
+   ],
+   "note": "防曬乳會被汗水與摩擦帶走，通常每 2 小時補擦；SPF 數字高不代表比較持久。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Sun_protection_factor",
+     "opened": true,
+     "summary": "Wikipedia「Sun protection factor」：SPF 衡量的是 UVB（曬傷）防護；UVA 要看廣效或 PA 標示；通常每 2 小時補擦。"
+    }
+   ],
+   "id": "C28",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#急救",
+    "#人體"
+   ],
+   "question": "成人做 CPR，按壓與吹氣的次數比例是多少？",
+   "answer": "30 比 2",
+   "wrong": [
+    "15 比 2",
+    "5 比 1",
+    "20 比 4",
+    "10 比 2",
+    "30 比 5",
+    "50 比 2"
+   ],
+   "note": "成人 CPR 一般是按壓 30 下、吹氣 2 次，不斷重複，直到救護人員接手。台灣推廣民眾只壓不吹（純胸外按壓），不願或不會吹氣時持續按壓即可。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/心肺復甦術",
+     "opened": true,
+     "summary": "維基百科「心肺復甦術」：成人按壓每分鐘至少 100 次、不超過 120 次；深度 5～6 公分；按壓與通氣比一般為 30:2。"
+    },
+    {
+     "url": "https://mohw.gov.tw/cp-16-28813-1.html",
+     "opened": false,
+     "summary": "衛福部民眾版心肺復甦術參考指引（110 年修訂）：僅見搜尋摘要，未開原文；摘要寫標準 30:2，施救者不操作人工呼吸時持續胸部按壓。口訣為「叫叫 CABD」，未找到「叩 CPR」一詞。"
+    }
+   ],
+   "id": "C29",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#交通",
+    "#汽車",
+    "#安全"
+   ],
+   "question": "車子卡在鐵軌上動不了，要按哪個按鈕警告列車？",
+   "answer": "柵欄旁的緊急按鈕",
+   "wrong": [
+    "車上的喇叭按鈕",
+    "車上的危險警示燈鈕",
+    "手機的緊急撥號鍵",
+    "路口的行人按鈕",
+    "車內的緊急求救鈕",
+    "路邊的火警警報鈕"
+   ],
+   "note": "台灣平交道宣導口訣是「一按、二推、三跑」：先按緊急按鈕通知列車，再把車推離，來不及就趕快離開。按下按鈕後會警告列車減速停車，並加上人聲警告。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/平交道",
+     "opened": true,
+     "summary": "維基百科「平交道」：設有緊急按鈕，車輛卡在平交道無法移開時按鈕警告列車減速停車；有人按壓緊急按鈕會再加上人聲警告；車輛被困應撞毀遮斷桿逃生。（頁面沒有「一按二推三跑」字樣）"
+    },
+    {
+     "url": "https://www.ethics.taichung.gov.tw/media/1393168/平交道宣導及防範措施.pdf",
+     "opened": false,
+     "summary": "台中市政府「平交道宣導及防範措施」：僅見搜尋摘要，主機無法連線，未開原文。摘要寫「一按：按下紅色緊急按鈕並確認啟動；二推：將車推離；三跑：無法移開時聽到警鈴就離開」，熄火應先下車、或撥免付費電話 1933。口訣出處僅此，待開原文確認。"
+    },
+    {
+     "url": "https://news.pts.org.tw/article/812879",
+     "opened": false,
+     "summary": "公視新聞：僅見搜尋標題，未開原文，不當作依據。"
+    },
+    {
+     "url": "https://www.cna.com.tw/news/ahel/202608060093.aspx",
+     "opened": false,
+     "summary": "中央社「平交道缺失 台鐵：推更新工程裝監視器、緊急按鈕」：僅見搜尋標題，主機無法連線，未開原文，不當作依據。"
+    }
+   ],
+   "id": "C30",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#急救",
+    "#人體"
+   ],
+   "question": "燙傷後皮膚出現透明水泡，通常是第幾度燙傷？",
+   "answer": "二度",
+   "wrong": [
+    "一度",
+    "三度",
+    "四度"
+   ],
+   "note": "一度只紅痛、沒有水泡；二度會有水泡；三度皮膚發白或棕色，反而不太痛。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/燒傷",
+     "opened": true,
+     "summary": "維基百科「燒傷」：一度發紅無水泡；淺二度發紅並有清亮水泡；三度呈白色或棕色、不太痛；冷水以 10–25℃、勿用冰水。"
+    }
+   ],
+   "id": "C31",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#廚房",
+    "#食品安全"
+   ],
+   "question": "料理生雞肉前先用水沖洗，可能有什麼風險？",
+   "answer": "水花會把細菌濺到各處",
+   "wrong": [
+    "雞肉的營養會被沖走",
+    "會讓雞肉更難煮熟",
+    "會讓肉質變老變硬",
+    "會讓雞肉吸水變得更腥",
+    "會讓雞皮提早破掉",
+    "會把雞肉的味道沖淡"
+   ],
+   "note": "2022 年研究指出，沖洗生雞肉的水花會讓病原體散播到流理台與周邊，直接煮熟比沖洗更安全。（單一研究結果）",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Foodborne_illness",
+     "opened": true,
+     "summary": "Wikipedia「Foodborne illness」：剩菜應在 2 小時內冷藏；勤洗手是預防的有效方法；2022 年研究指出沖洗生雞肉可能讓水花散播病原體。"
+    }
+   ],
+   "id": "C32",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#地方選舉",
+    "#台灣",
+    "#公民"
+   ],
+   "question": "2026 年台北市長選舉，蔣萬安的候選人號次是幾號？",
+   "answer": "5 號",
+   "wrong": [
+    "1 號",
+    "2 號",
+    "3 號",
+    "4 號",
+    "6 號"
+   ],
+   "note": "2026 年地方選舉結果，時效題。台北市長選舉共 6 位候選人，蔣萬安為 5 號並當選。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國地方公職人員選舉",
+     "opened": true,
+     "summary": "維基百科「2026年中華民國地方公職人員選舉」：投票日 2026-11-28，列出 22 縣市長當選人與政黨。"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國直轄市長及縣市長選舉",
+     "opened": true,
+     "summary": "維基百科「2026年直轄市長及縣市長選舉」：逐縣市列出候選人號次、政黨、得票數與當選人。"
+    },
+    {
+     "url": "https://www.cna.com.tw/news/aipl/202612040238.aspx",
+     "opened": false,
+     "summary": "中央社報導「中選會公告115年直轄市長、縣市長、議員當選名單」：僅見搜尋摘要，主機無法連線，未能開啟，不當作依據。"
+    }
+   ],
+   "id": "C33",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#地方選舉",
+    "#台灣",
+    "#公民"
+   ],
+   "question": "2026 年台中市長選舉，由誰當選？",
+   "answer": "何欣純",
+   "wrong": [
+    "江啟臣",
+    "陳亭妃",
+    "柯志恩",
+    "洪麗華",
+    "謝龍介",
+    "蘇巧慧"
+   ],
+   "note": "2026 年地方選舉結果，時效題。何欣純（民進黨）當選。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國地方公職人員選舉",
+     "opened": true,
+     "summary": "維基百科「2026年中華民國地方公職人員選舉」：投票日 2026-11-28，列出 22 縣市長當選人與政黨。"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國直轄市長及縣市長選舉",
+     "opened": true,
+     "summary": "維基百科「2026年直轄市長及縣市長選舉」：逐縣市列出候選人號次、政黨、得票數與當選人。"
+    },
+    {
+     "url": "https://www.cna.com.tw/news/aipl/202612040238.aspx",
+     "opened": false,
+     "summary": "中央社報導「中選會公告115年直轄市長、縣市長、議員當選名單」：僅見搜尋摘要，主機無法連線，未能開啟，不當作依據。"
+    }
+   ],
+   "id": "C34",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#地方選舉",
+    "#台灣",
+    "#公民"
+   ],
+   "question": "李四川在 2026 年當選哪個縣市的市長？",
+   "answer": "新北市",
+   "wrong": [
+    "台北市",
+    "桃園市",
+    "台中市",
+    "高雄市",
+    "台南市",
+    "基隆市"
+   ],
+   "note": "2026 年地方選舉結果，時效題。李四川（國民黨）當選新北市長。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國地方公職人員選舉",
+     "opened": true,
+     "summary": "維基百科「2026年中華民國地方公職人員選舉」：投票日 2026-11-28，列出 22 縣市長當選人與政黨。"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國直轄市長及縣市長選舉",
+     "opened": true,
+     "summary": "維基百科「2026年直轄市長及縣市長選舉」：逐縣市列出候選人號次、政黨、得票數與當選人。"
+    },
+    {
+     "url": "https://www.cna.com.tw/news/aipl/202612040238.aspx",
+     "opened": false,
+     "summary": "中央社報導「中選會公告115年直轄市長、縣市長、議員當選名單」：僅見搜尋摘要，主機無法連線，未能開啟，不當作依據。"
+    }
+   ],
+   "id": "C35",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#地方選舉",
+    "#台灣",
+    "#公民"
+   ],
+   "question": "2026 年高雄市長選舉，由誰當選？",
+   "answer": "賴瑞隆",
+   "wrong": [
+    "柯志恩",
+    "陳亭妃",
+    "謝龍介",
+    "蘇巧慧",
+    "江啟臣",
+    "沈伯洋"
+   ],
+   "note": "2026 年地方選舉結果，時效題。賴瑞隆（民進黨）當選高雄市長。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國地方公職人員選舉",
+     "opened": true,
+     "summary": "維基百科「2026年中華民國地方公職人員選舉」：投票日 2026-11-28，列出 22 縣市長當選人與政黨。"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國直轄市長及縣市長選舉",
+     "opened": true,
+     "summary": "維基百科「2026年直轄市長及縣市長選舉」：逐縣市列出候選人號次、政黨、得票數與當選人。"
+    },
+    {
+     "url": "https://www.cna.com.tw/news/aipl/202612040238.aspx",
+     "opened": false,
+     "summary": "中央社報導「中選會公告115年直轄市長、縣市長、議員當選名單」：僅見搜尋摘要，主機無法連線，未能開啟，不當作依據。"
+    }
+   ],
+   "id": "C36",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#地方選舉",
+    "#台灣",
+    "#公民"
+   ],
+   "question": "2026 年新竹市長選舉，哪位以無黨籍身分當選？",
+   "answer": "高虹安",
+   "wrong": [
+    "莊競程",
+    "何志勇",
+    "張啓楷",
+    "鄭朝方",
+    "徐欣瑩",
+    "朱定瑀"
+   ],
+   "note": "2026 年地方選舉結果，時效題。高虹安無黨籍當選新竹市長；莊競程為民進黨、何志勇雖為無黨籍但未當選。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國地方公職人員選舉",
+     "opened": true,
+     "summary": "維基百科「2026年中華民國地方公職人員選舉」：投票日 2026-11-28，列出 22 縣市長當選人與政黨。"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國直轄市長及縣市長選舉",
+     "opened": true,
+     "summary": "維基百科「2026年直轄市長及縣市長選舉」：逐縣市列出候選人號次、政黨、得票數與當選人。"
+    },
+    {
+     "url": "https://www.cna.com.tw/news/aipl/202612040238.aspx",
+     "opened": false,
+     "summary": "中央社報導「中選會公告115年直轄市長、縣市長、議員當選名單」：僅見搜尋摘要，主機無法連線，未能開啟，不當作依據。"
+    }
+   ],
+   "id": "C37",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 1,
+   "domain": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#地方選舉",
+    "#台灣",
+    "#公民"
+   ],
+   "question": "2026 年桃園市長選舉，由誰當選？",
+   "answer": "張善政",
+   "wrong": [
+    "黃世杰",
+    "蘇巧慧",
+    "沈伯洋",
+    "江啟臣",
+    "柯志恩",
+    "謝龍介"
+   ],
+   "note": "2026 年地方選舉結果，時效題。張善政（國民黨）當選桃園市長，對手為黃世杰（民進黨）。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國地方公職人員選舉",
+     "opened": true,
+     "summary": "維基百科「2026年中華民國地方公職人員選舉」：投票日 2026-11-28，列出 22 縣市長當選人與政黨。"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國直轄市長及縣市長選舉",
+     "opened": true,
+     "summary": "維基百科「2026年直轄市長及縣市長選舉」：逐縣市列出候選人號次、政黨、得票數與當選人。"
+    },
+    {
+     "url": "https://www.cna.com.tw/news/aipl/202612040238.aspx",
+     "opened": false,
+     "summary": "中央社報導「中選會公告115年直轄市長、縣市長、議員當選名單」：僅見搜尋摘要，主機無法連線，未能開啟，不當作依據。"
+    }
+   ],
+   "id": "C38",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#地方選舉",
+    "#台灣",
+    "#公民"
+   ],
+   "question": "2026 年嘉義市長當選人王美惠，黨籍是哪一個？",
+   "answer": "民主進步黨",
+   "wrong": [
+    "中國國民黨",
+    "台灣民眾黨",
+    "無黨籍",
+    "時代力量",
+    "台灣基進",
+    "新黨"
+   ],
+   "note": "2026 年地方選舉結果，時效題。王美惠（民進黨）當選嘉義市長，對手包含民眾黨的張啓楷與多位無黨籍候選人。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國地方公職人員選舉",
+     "opened": true,
+     "summary": "維基百科「2026年中華民國地方公職人員選舉」：投票日 2026-11-28，列出 22 縣市長當選人與政黨。"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國直轄市長及縣市長選舉",
+     "opened": true,
+     "summary": "維基百科「2026年直轄市長及縣市長選舉」：逐縣市列出候選人號次、政黨、得票數與當選人。"
+    },
+    {
+     "url": "https://www.cna.com.tw/news/aipl/202612040238.aspx",
+     "opened": false,
+     "summary": "中央社報導「中選會公告115年直轄市長、縣市長、議員當選名單」：僅見搜尋摘要，主機無法連線，未能開啟，不當作依據。"
+    }
+   ],
+   "id": "C39",
+   "batch": "冷知識"
+  },
+  {
+   "type": "choice",
+   "level": 2,
+   "domain": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#地方選舉",
+    "#台灣",
+    "#公民"
+   ],
+   "question": "2026 年新竹縣長選舉，由誰當選？",
+   "answer": "鄭朝方",
+   "wrong": [
+    "徐欣瑩",
+    "朱定瑀",
+    "莊競程",
+    "許淑華",
+    "高虹安",
+    "張啓楷"
+   ],
+   "note": "2026 年地方選舉結果，時效題。鄭朝方（民進黨）當選，對手徐欣瑩為國民黨。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國地方公職人員選舉",
+     "opened": true,
+     "summary": "維基百科「2026年中華民國地方公職人員選舉」：投票日 2026-11-28，列出 22 縣市長當選人與政黨。"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/2026年中華民國直轄市長及縣市長選舉",
+     "opened": true,
+     "summary": "維基百科「2026年直轄市長及縣市長選舉」：逐縣市列出候選人號次、政黨、得票數與當選人。"
+    },
+    {
+     "url": "https://www.cna.com.tw/news/aipl/202612040238.aspx",
+     "opened": false,
+     "summary": "中央社報導「中選會公告115年直轄市長、縣市長、議員當選名單」：僅見搜尋摘要，主機無法連線，未能開啟，不當作依據。"
+    }
+   ],
+   "id": "C40",
+   "batch": "冷知識"
+  },
+  {
+   "id": "S01",
+   "type": "choice",
+   "level": 1,
+   "domain": "語文",
+   "play": "知識問答",
+   "tags": [
+    "#國文",
+    "#國小",
+    "#硬知識"
+   ],
+   "question": "《論語》「己所不欲」的下一句是什麼？",
+   "answer": "勿施於人",
+   "wrong": [
+    "不亦說乎",
+    "見賢思齊焉",
+    "學而時習之",
+    "溫故而知新",
+    "有教無類",
+    "過猶不及"
+   ],
+   "note": "「己所不欲，勿施於人」教我們自己不想要的，也不要強加給別人。這是孔子談「恕」的名句。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/論語",
+     "opened": true,
+     "summary": "維基百科〈論語〉成語小節收錄「己所不欲，勿施於人」，註明出自《論語．顏淵》。"
+    }
+   ],
+   "subject": "國文",
+   "stage": "國小",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S02",
+   "type": "choice",
+   "level": 1,
+   "domain": "語文",
+   "play": "知識問答",
+   "tags": [
+    "#國文",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "唐代詩人杜甫被後人尊稱為什麼？",
+   "answer": "詩聖",
+   "wrong": [
+    "詩仙",
+    "詩佛",
+    "詩鬼",
+    "詩豪",
+    "詩魔",
+    "詩囚"
+   ],
+   "note": "杜甫被稱為「詩聖」，他的詩反映社會現實，也被稱為「詩史」；李白則是「詩仙」。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/杜甫",
+     "opened": true,
+     "summary": "維基百科〈杜甫〉寫「相對李白疏朗灑脫的『詩仙』，杜甫被後人奉為『詩聖』」，並稱其詩為「詩史」。"
+    }
+   ],
+   "subject": "國文",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S03",
+   "type": "choice",
+   "level": 1,
+   "domain": "語文",
+   "play": "知識問答",
+   "tags": [
+    "#國文",
+    "#國小",
+    "#硬知識"
+   ],
+   "question": "「日」「月」兩個字，依六書屬於哪一種造字法？",
+   "answer": "象形",
+   "wrong": [
+    "指事",
+    "會意",
+    "形聲",
+    "轉注",
+    "假借"
+   ],
+   "note": "象形就是把東西的樣子畫出來，許慎《說文解字》敘舉的例子正是「日、月」。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/六書",
+     "opened": true,
+     "summary": "維基百科〈六書〉列出六書為象形、指事、會意、形聲、轉注、假借，並引許慎「畫成其物，隨體詰詘，日、月是也」說明象形。"
+    }
+   ],
+   "subject": "國文",
+   "stage": "國小",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S04",
+   "type": "choice",
+   "level": 2,
+   "domain": "語文",
+   "play": "知識問答",
+   "tags": [
+    "#國文",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "「先天下之憂而憂」這句名言，出自哪位作者的〈岳陽樓記〉？",
+   "answer": "范仲淹",
+   "wrong": [
+    "歐陽脩",
+    "蘇軾",
+    "王安石",
+    "韓愈",
+    "柳宗元",
+    "司馬光"
+   ],
+   "note": "〈岳陽樓記〉是北宋范仲淹應友人滕子京之請所寫。「先天下之憂而憂，後天下之樂而樂」表達他的胸懷。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/岳陽樓記",
+     "opened": true,
+     "summary": "維基百科〈岳陽樓記〉載明作者為北宋范仲淹，文中寫下「先天下之憂而憂，後天下之樂而樂」。"
+    }
+   ],
+   "subject": "國文",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S05",
+   "type": "choice",
+   "level": 1,
+   "domain": "語文",
+   "play": "知識問答",
+   "tags": [
+    "#國文",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "描寫孫悟空保護唐三藏西天取經的古典小說是哪一部？",
+   "answer": "《西遊記》",
+   "wrong": [
+    "《水滸傳》",
+    "《三國演義》",
+    "《紅樓夢》",
+    "《聊齋志異》",
+    "《儒林外史》",
+    "《鏡花緣》"
+   ],
+   "note": "《西遊記》是中國四大名著之一，另外三部是《水滸傳》《三國演義》《紅樓夢》。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/西遊記",
+     "opened": true,
+     "summary": "維基百科〈西遊記〉說明它是中國「四大名著」之一，其餘三部為水滸傳、三國演義、紅樓夢（來源未逐項確認悟空情節，屬課本通識）。"
+    }
+   ],
+   "subject": "國文",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S06",
+   "type": "choice",
+   "level": 2,
+   "domain": "語文",
+   "play": "知識問答",
+   "tags": [
+    "#國文",
+    "#高中",
+    "#硬知識"
+   ],
+   "question": "〈赤壁賦〉的作者是誰？",
+   "answer": "蘇軾",
+   "wrong": [
+    "蘇洵",
+    "歐陽脩",
+    "柳宗元",
+    "范仲淹",
+    "韓愈",
+    "王安石"
+   ],
+   "note": "〈赤壁賦〉是北宋蘇軾被貶黃州時所寫，分前、後兩篇。蘇洵是蘇軾的父親，不是作者。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/赤壁賦",
+     "opened": true,
+     "summary": "維基百科〈赤壁賦〉載明前、後赤壁賦的作者皆為北宋文學家蘇軾。"
+    }
+   ],
+   "subject": "國文",
+   "stage": "高中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S07",
+   "type": "choice",
+   "level": 1,
+   "domain": "語文",
+   "play": "知識問答",
+   "tags": [
+    "#英文",
+    "#國小",
+    "#硬知識"
+   ],
+   "question": "英文句子「I ___ a student.」空格要填什麼？",
+   "answer": "am",
+   "wrong": [
+    "is",
+    "are",
+    "be",
+    "been",
+    "being",
+    "were"
+   ],
+   "note": "主詞是 I 時，be 動詞用 am；he、she、it 用 is；you、we、they 用 are。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/English_irregular_verbs",
+     "opened": true,
+     "summary": "維基百科 English irregular verbs 列出 be 的現在式為 am、is、are，過去式 was、were，過去分詞 been。"
+    }
+   ],
+   "subject": "英文",
+   "stage": "國小",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S08",
+   "type": "choice",
+   "level": 1,
+   "domain": "語文",
+   "play": "知識問答",
+   "tags": [
+    "#英文",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "英文單字 child（小孩）的複數是什麼？",
+   "answer": "children",
+   "wrong": [
+    "childs",
+    "childrens",
+    "childes"
+   ],
+   "note": "child 是不規則名詞，複數不是加 s，而是 children。類似的還有 man→men、foot→feet。（錯誤選項只放學生常犯的拼法，不湊 6 個；建議可改問答）",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/English_plurals",
+     "opened": true,
+     "summary": "維基百科 English plurals 把 child→children 列在不規則複數的 -en 型，並說 children 是唯一可能的複數。"
+    }
+   ],
+   "subject": "英文",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S09",
+   "type": "choice",
+   "level": 1,
+   "domain": "語文",
+   "play": "知識問答",
+   "tags": [
+    "#英文",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "「Yesterday I ___ to school by bike.」空格要填什麼？",
+   "answer": "went",
+   "wrong": [
+    "goed",
+    "gone",
+    "going",
+    "go",
+    "goes",
+    "will go"
+   ],
+   "note": "go 是不規則動詞，過去式是 went，過去分詞是 gone。句中有 yesterday，所以用過去式。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/English_irregular_verbs",
+     "opened": true,
+     "summary": "維基百科 English irregular verbs 列出 go – went – gone。"
+    }
+   ],
+   "subject": "英文",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S10",
+   "type": "choice",
+   "level": 2,
+   "domain": "語文",
+   "play": "知識問答",
+   "tags": [
+    "#英文",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "「She ___ lived here for ten years.」空格要填什麼？",
+   "answer": "has",
+   "wrong": [
+    "have",
+    "is",
+    "does",
+    "are",
+    "was",
+    "been"
+   ],
+   "note": "現在完成式的結構是 have／has＋過去分詞，主詞 she 是第三人稱單數，所以用 has。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Present_perfect",
+     "opened": true,
+     "summary": "維基百科 Present perfect 寫現在完成式由主詞、助動詞 have/has 與過去分詞組成，例句 He has already arrived。"
+    }
+   ],
+   "subject": "英文",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S11",
+   "type": "choice",
+   "level": 2,
+   "domain": "語文",
+   "play": "知識問答",
+   "tags": [
+    "#英文",
+    "#高中",
+    "#硬知識"
+   ],
+   "question": "「The cake ___ by my mother yesterday.」空格要填什麼？",
+   "answer": "was baked",
+   "wrong": [
+    "is baked",
+    "has baked",
+    "baking",
+    "bakes",
+    "were baked",
+    "will be baked"
+   ],
+   "note": "被動語態的結構是 be 動詞＋過去分詞；句中有 yesterday，所以 be 動詞用過去式 was。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Passive_voice",
+     "opened": true,
+     "summary": "維基百科 Passive voice 說英文被動語態用過去分詞加助動詞 be 或 get，例句 The paper was marked。"
+    }
+   ],
+   "subject": "英文",
+   "stage": "高中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S12",
+   "type": "choice",
+   "level": 1,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#數學",
+    "#國小",
+    "#硬知識"
+   ],
+   "question": "半徑為 r 的圓，面積公式是什麼？",
+   "answer": "πr²",
+   "wrong": [
+    "2πr",
+    "πr",
+    "2πr²",
+    "π²r",
+    "4πr²",
+    "πd"
+   ],
+   "note": "圓面積＝圓周率×半徑×半徑。2πr 是圓周長，很容易跟面積搞混。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/圓",
+     "opened": true,
+     "summary": "維基百科〈圓〉寫「圓的面積與半徑的關係是 A=πr²」，周長 c=2πr。"
+    }
+   ],
+   "subject": "數學",
+   "stage": "國小",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S13",
+   "type": "choice",
+   "level": 1,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#數學",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "直角三角形兩股長 3 與 4，斜邊長是多少？",
+   "answer": "5",
+   "wrong": [
+    "6",
+    "7",
+    "12",
+    "10",
+    "8",
+    "9"
+   ],
+   "note": "畢氏定理：兩股平方和等於斜邊平方，3²＋4²＝9＋16＝25，開根號得 5。(3,4,5) 是最有名的畢氏數組。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/勾股定理",
+     "opened": true,
+     "summary": "維基百科〈勾股定理〉寫 a²+b²=c²，並列 (3,4,5) 為畢氏三元數，3²+4²=5²。"
+    }
+   ],
+   "subject": "數學",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S14",
+   "type": "choice",
+   "level": 2,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#數學",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "正六邊形的內角和是幾度？",
+   "answer": "720°",
+   "wrong": [
+    "540°",
+    "900°",
+    "1080°",
+    "360°",
+    "180°",
+    "1260°"
+   ],
+   "note": "n 邊形內角和＝(n−2)×180°，六邊形是 (6−2)×180°＝720°。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/多邊形",
+     "opened": true,
+     "summary": "維基百科〈多邊形〉寫「n邊形的內角和為(n−2)×180°」。"
+    }
+   ],
+   "subject": "數學",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S15",
+   "type": "choice",
+   "level": 2,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#數學",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "(x＋3)² 展開後是什麼？",
+   "answer": "x²＋6x＋9",
+   "wrong": [
+    "x²＋9",
+    "x²＋3x＋9",
+    "x²＋6x＋6",
+    "x²＋9x＋6",
+    "x²＋6x＋3",
+    "x²－6x＋9"
+   ],
+   "note": "和的平方公式：(a＋b)²＝a²＋2ab＋b²，中間要多一項 2ab，所以不是 x²＋9。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/乘法公式",
+     "opened": true,
+     "summary": "維基百科〈乘法公式〉列出「和平方：(a+b)²=a²+2ab+b²」。"
+    }
+   ],
+   "subject": "數學",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S16",
+   "type": "choice",
+   "level": 2,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#數學",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "等差數列 1、4、7、10……的第 10 項是多少？",
+   "answer": "28",
+   "wrong": [
+    "27",
+    "30",
+    "31",
+    "25",
+    "29",
+    "26"
+   ],
+   "note": "首項 1、公差 3，第 n 項＝a₁＋(n−1)d，第 10 項＝1＋9×3＝28。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/等差數列",
+     "opened": true,
+     "summary": "維基百科〈等差數列〉給出一般項 a_n=a_1+(n−1)d；算式 1+9×3=28。"
+    }
+   ],
+   "subject": "數學",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S17",
+   "type": "choice",
+   "level": 1,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#數學",
+    "#高中",
+    "#硬知識"
+   ],
+   "question": "sin²θ＋cos²θ 等於多少？",
+   "answer": "1",
+   "wrong": [
+    "0",
+    "2",
+    "tanθ",
+    "1/2",
+    "−1",
+    "sin2θ"
+   ],
+   "note": "這是畢氏三角恆等式，不管 θ 是多少都成立，來自單位圓上 x²＋y²＝1。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/三角恆等式",
+     "opened": true,
+     "summary": "維基百科〈三角恆等式〉基本關係一節列出畢達哥拉斯恆等式 sin²θ+cos²θ=1。"
+    }
+   ],
+   "subject": "數學",
+   "stage": "高中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S18",
+   "type": "choice",
+   "level": 1,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#數學",
+    "#國小",
+    "#硬知識"
+   ],
+   "question": "三角形的三個內角加起來是幾度？",
+   "answer": "180°",
+   "wrong": [
+    "90°",
+    "270°",
+    "360°",
+    "120°",
+    "150°",
+    "540°"
+   ],
+   "note": "不論三角形長什麼樣子，三個內角和都是 180°；四邊形則是 360°。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/三角形",
+     "opened": true,
+     "summary": "維基百科〈三角形〉寫「在歐幾里德平面內，三角形的內角和等於180°」。"
+    }
+   ],
+   "subject": "數學",
+   "stage": "國小",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S19",
+   "type": "choice",
+   "level": 1,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#物理",
+    "#國小",
+    "#硬知識"
+   ],
+   "question": "太空中聽不到聲音，是因為聲音無法在哪種環境中傳播？",
+   "answer": "真空",
+   "wrong": [
+    "高溫",
+    "低溫",
+    "強光",
+    "強風",
+    "強磁場",
+    "高壓"
+   ],
+   "note": "聲音要靠空氣、水或固體等介質振動傳遞，真空沒有介質，聲波就傳不出去；光與電波則不受影響。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/真空",
+     "opened": true,
+     "summary": "維基百科〈真空〉寫「在真空中，聲波因為沒有介質而無法傳遞」。"
+    }
+   ],
+   "subject": "物理",
+   "stage": "國小",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S20",
+   "type": "choice",
+   "level": 2,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#物理",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "牛頓第二運動定律中，力等於質量乘以什麼？",
+   "answer": "加速度",
+   "wrong": [
+    "速度",
+    "位移",
+    "動量",
+    "時間",
+    "距離",
+    "速率"
+   ],
+   "note": "F＝ma：同樣的力，質量越大，加速度越小，所以推空車比推滿載的車輕鬆。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/牛頓運動定律",
+     "opened": true,
+     "summary": "維基百科〈牛頓運動定律〉寫第二定律「外力等於物體質量與加速度的乘積」，F=ma。"
+    }
+   ],
+   "subject": "物理",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S21",
+   "type": "choice",
+   "level": 2,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#物理",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "歐姆定律 V＝IR 中，電壓等於電流乘以什麼？",
+   "answer": "電阻",
+   "wrong": [
+    "電功率",
+    "電荷",
+    "電容",
+    "電能",
+    "電感",
+    "電場"
+   ],
+   "note": "V 是電壓、I 是電流、R 是電阻；同樣的電壓下，電阻越大，電流越小。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/歐姆定律",
+     "opened": true,
+     "summary": "維基百科〈歐姆定律〉說明電阻 R 是電壓與電流的比例常數，V=IR。"
+    }
+   ],
+   "subject": "物理",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S22",
+   "type": "choice",
+   "level": 2,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#物理",
+    "#高中",
+    "#硬知識"
+   ],
+   "question": "地球表面的重力加速度，約是多少？",
+   "answer": "約 9.8 m/s²",
+   "wrong": [
+    "約 1.6 m/s²",
+    "約 3.7 m/s²",
+    "約 98 m/s²",
+    "約 0.98 m/s²",
+    "約 24.8 m/s²",
+    "約 8.9 m/s²"
+   ],
+   "note": "自由落體時，每過一秒速度增加約 9.8 公尺每秒。月球只有約 1.6 m/s²，所以太空人能跳得很高。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/重力加速度",
+     "opened": true,
+     "summary": "維基百科〈重力加速度〉寫標準重力加速度 9.80665 m/s²，地表約介於 9.78 到 9.83 m/s²，常以 9.8 近似。（月球 1.6 屬課本通識，未查此頁）"
+    }
+   ],
+   "subject": "物理",
+   "stage": "高中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S23",
+   "type": "choice",
+   "level": 1,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#化學",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "元素週期表中，原子序為 1 的元素是什麼？",
+   "answer": "氫",
+   "wrong": [
+    "氦",
+    "氧",
+    "碳",
+    "鋰",
+    "氮",
+    "鈉"
+   ],
+   "note": "氫是週期表第一號元素，也是最輕、結構最簡單的元素，只有一個質子與一個電子。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/氫",
+     "opened": true,
+     "summary": "維基百科〈氫〉寫原子序數為 1，是元素週期表中最輕的元素。"
+    }
+   ],
+   "subject": "化學",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S24",
+   "type": "choice",
+   "level": 1,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#化學",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "酸鹼值（pH）小於 7 的水溶液，呈現什麼性質？",
+   "answer": "酸性",
+   "wrong": [
+    "鹼性",
+    "中性",
+    "兩性",
+    "氧化性",
+    "還原性"
+   ],
+   "note": "pH＜7 酸性、pH＝7 中性（如純水）、pH＞7 鹼性。檸檬汁、醋都是酸性。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/酸鹼值",
+     "opened": true,
+     "summary": "維基百科〈酸鹼值〉寫「溶液pH小於7時呈酸性，pH大於7時呈鹼性，等於7時為中性」。"
+    }
+   ],
+   "subject": "化學",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S25",
+   "type": "choice",
+   "level": 2,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#化學",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "把二氧化碳通入澄清石灰水，會看到什麼變化？",
+   "answer": "變成乳白色",
+   "wrong": [
+    "變成藍色",
+    "變成紅色",
+    "變成黑色",
+    "變成綠色",
+    "變成黃色",
+    "變成紫色"
+   ],
+   "note": "二氧化碳和石灰水中的氫氧化鈣反應，產生難溶的碳酸鈣沉澱，所以變成乳白色混濁；這是檢驗二氧化碳的常用方法。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/氫氧化鈣",
+     "opened": true,
+     "summary": "維基百科〈氫氧化鈣〉寫 Ca(OH)₂＋CO₂→CaCO₃↓＋H₂O，常用於檢驗二氧化碳，結果為溶液變乳白色。"
+    }
+   ],
+   "subject": "化學",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S26",
+   "type": "choice",
+   "level": 2,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#化學",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "1 莫耳的物質，約含有多少個粒子？",
+   "answer": "約 6.02×10²³ 個",
+   "wrong": [
+    "約 6.02×10²⁰ 個",
+    "約 6.02×10²⁶ 個",
+    "約 3.01×10²³ 個",
+    "約 1.60×10²³ 個",
+    "約 6.02×10²⁴ 個",
+    "約 6.62×10²³ 個"
+   ],
+   "note": "這個數字叫亞佛加厥常數，把數量巨大的原子、分子打包成「1 莫耳」，方便計算。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/亞佛加厥常數",
+     "opened": true,
+     "summary": "維基百科〈亞佛加厥常數〉寫其值約 6.022×10²³ mol⁻¹，即 1 莫耳物質的組成粒子數。"
+    }
+   ],
+   "subject": "化學",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S27",
+   "type": "choice",
+   "level": 1,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#生物",
+    "#國小",
+    "#硬知識"
+   ],
+   "question": "植物行光合作用時，會釋放出哪種氣體？",
+   "answer": "氧氣",
+   "wrong": [
+    "二氧化碳",
+    "氮氣",
+    "氫氣",
+    "氦氣",
+    "氬氣",
+    "甲烷"
+   ],
+   "note": "植物吸收二氧化碳和水，利用光能做出葡萄糖，同時放出氧氣，也供動物呼吸。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/光合作用",
+     "opened": true,
+     "summary": "維基百科〈光合作用〉寫葉綠體把二氧化碳與水轉變成葡萄糖，同時釋放出氧氣。"
+    }
+   ],
+   "subject": "生物",
+   "stage": "國小",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S28",
+   "type": "choice",
+   "level": 1,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#生物",
+    "#國小",
+    "#硬知識"
+   ],
+   "question": "人體血液中，負責運送氧氣的是哪一種血球？",
+   "answer": "紅血球",
+   "wrong": [
+    "白血球",
+    "血小板"
+   ],
+   "note": "紅血球裡的血紅素能和氧結合，把氧氣從肺帶到全身。白血球負責防禦，血小板負責止血。（血球只有三大類，錯誤選項不湊 6 個；建議可改問答）",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/紅血球",
+     "opened": true,
+     "summary": "維基百科〈紅血球〉寫它是血液內運送氧氣最主要的媒介，功能分子為血紅素。"
+    }
+   ],
+   "subject": "生物",
+   "stage": "國小",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S29",
+   "type": "choice",
+   "level": 1,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#生物",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "以豌豆雜交實驗找出遺傳規律的是哪位科學家？",
+   "answer": "孟德爾",
+   "wrong": [
+    "達爾文",
+    "巴斯德",
+    "虎克",
+    "華生",
+    "摩根",
+    "克里克"
+   ],
+   "note": "孟德爾是奧地利修士，被稱為現代遺傳學之父；他的研究死後才被重視。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/格雷戈爾·孟德爾",
+     "opened": true,
+     "summary": "維基百科〈格雷戈爾·孟德爾〉寫他 1856 至 1863 年進行豌豆實驗確立遺傳規律，身後被譽為現代遺傳學之父。"
+    }
+   ],
+   "subject": "生物",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S30",
+   "type": "choice",
+   "level": 1,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#生物",
+    "#高中",
+    "#硬知識"
+   ],
+   "question": "被稱為細胞「發電站」的胞器是哪一個？",
+   "answer": "粒線體",
+   "wrong": [
+    "葉綠體",
+    "細胞核",
+    "核糖體",
+    "液泡",
+    "高基氏體",
+    "內質網"
+   ],
+   "note": "粒線體負責有氧呼吸，製造細胞需要的能量分子 ATP。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/線粒體",
+     "opened": true,
+     "summary": "維基百科〈線粒體〉寫它是細胞內合成 ATP 的主要場所，有「細胞的發電站」之稱。"
+    }
+   ],
+   "subject": "生物",
+   "stage": "高中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S31",
+   "type": "choice",
+   "level": 1,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#地球科學",
+    "#國小",
+    "#硬知識",
+    "#天文"
+   ],
+   "question": "太陽系中體積最大的行星是哪一顆？",
+   "answer": "木星",
+   "wrong": [
+    "土星",
+    "天王星",
+    "海王星",
+    "地球",
+    "金星",
+    "火星"
+   ],
+   "note": "木星又大又重，質量比其他行星加起來還多，表面有著名的大紅斑。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/木星",
+     "opened": true,
+     "summary": "維基百科〈木星〉寫它是太陽系中體積最大的行星。（質量、大紅斑屬通識）"
+    }
+   ],
+   "subject": "地科",
+   "stage": "國小",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S32",
+   "type": "choice",
+   "level": 2,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#地球科學",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "地球四季變化的主要原因是什麼？",
+   "answer": "地軸傾斜",
+   "wrong": [
+    "日地距離",
+    "太陽亮度",
+    "月球引力",
+    "地球自轉",
+    "大氣厚度",
+    "洋流變化"
+   ],
+   "note": "地軸與公轉軌道面約傾斜 23.4 度，使各地受到的太陽照射隨季節改變。距離不是主因，北半球冬天地球反而較靠近太陽。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/季節",
+     "opened": true,
+     "summary": "維基百科〈季節〉寫成因是自轉軸傾斜約 23.44 度，並明確說季節不是日地距離變化的結果。"
+    }
+   ],
+   "subject": "地科",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S33",
+   "type": "choice",
+   "level": 2,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#地球科學",
+    "#高中",
+    "#硬知識",
+    "#台灣"
+   ],
+   "question": "台灣位在哪兩個板塊的交界處？",
+   "answer": "歐亞板塊與菲律賓海板塊",
+   "wrong": [
+    "歐亞板塊與太平洋板塊",
+    "北美板塊與菲律賓海板塊",
+    "印澳板塊與歐亞板塊",
+    "太平洋板塊與菲律賓海板塊",
+    "歐亞板塊與北美板塊",
+    "印澳板塊與菲律賓海板塊"
+   ],
+   "note": "兩個板塊互相擠壓，造成台灣多地震，也堆高出中央山脈。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/臺灣地質",
+     "opened": true,
+     "summary": "維基百科〈臺灣地質〉寫「臺灣位於菲律賓海板塊和歐亞板塊的聚合邊界」。（擠壓成山屬課本通識）"
+    }
+   ],
+   "subject": "地科",
+   "stage": "高中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S34",
+   "type": "choice",
+   "level": 1,
+   "domain": "人文歷史",
+   "play": "知識問答",
+   "tags": [
+    "#歷史",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "漢武帝派誰出使西域，開通了絲綢之路？",
+   "answer": "張騫",
+   "wrong": [
+    "鄭和",
+    "玄奘",
+    "蘇武",
+    "衛青",
+    "霍去病",
+    "司馬遷"
+   ],
+   "note": "張騫奉漢武帝之命從長安出使西域，被譽為「鑿空」，東西方商人沿著他探出的路往來，成就絲綢之路。鄭和則是明代下西洋的人物。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/張騫",
+     "opened": true,
+     "summary": "維基百科〈張騫〉寫「奉漢武帝之命，從長安出發出使西域」，行動被譽為「鑿空」，東西方商人沿其探出的道路往來，成就「絲綢之路」。（鄭和屬課本通識）"
+    }
+   ],
+   "subject": "歷史",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S35",
+   "type": "choice",
+   "level": 1,
+   "domain": "人文歷史",
+   "play": "知識問答",
+   "tags": [
+    "#歷史",
+    "#國中",
+    "#硬知識"
+   ],
+   "question": "1911 年的辛亥革命，推翻了哪個朝代？",
+   "answer": "清朝",
+   "wrong": [
+    "明朝",
+    "元朝",
+    "宋朝",
+    "漢朝",
+    "唐朝",
+    "秦朝"
+   ],
+   "note": "辛亥革命結束了兩千多年的帝制，隔年中華民國成立，宣統帝退位。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/辛亥革命",
+     "opened": true,
+     "summary": "維基百科〈辛亥革命〉寫中華民國取代清朝，建立中國史上第一個共和國，宣統帝 1912 年 2 月退位。"
+    }
+   ],
+   "subject": "歷史",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S36",
+   "type": "choice",
+   "level": 1,
+   "domain": "人文歷史",
+   "play": "知識問答",
+   "tags": [
+    "#歷史",
+    "#高中",
+    "#硬知識"
+   ],
+   "question": "第一次工業革命最早從哪個國家開始？",
+   "answer": "英國",
+   "wrong": [
+    "法國",
+    "德國",
+    "美國",
+    "荷蘭",
+    "義大利",
+    "日本"
+   ],
+   "note": "十八世紀中葉英國出現瓦特改良蒸汽機與新式紡織機，工廠取代家庭手工業。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/工業革命",
+     "opened": true,
+     "summary": "維基百科〈工業革命〉寫「英國為最早發起工業革命」，發源於英格蘭中部。"
+    }
+   ],
+   "subject": "歷史",
+   "stage": "高中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S37",
+   "type": "choice",
+   "level": 1,
+   "domain": "人文歷史",
+   "play": "知識問答",
+   "tags": [
+    "#地理",
+    "#國小",
+    "#硬知識",
+    "#台灣"
+   ],
+   "question": "台灣最高的山是哪一座？",
+   "answer": "玉山",
+   "wrong": [
+    "雪山",
+    "合歡山",
+    "阿里山",
+    "南湖大山",
+    "太平山",
+    "大霸尖山"
+   ],
+   "note": "玉山主峰標高約 3952 公尺，也是東北亞第一高峰；雪山是第二高。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/玉山",
+     "opened": true,
+     "summary": "維基百科〈玉山〉寫玉山主峰海拔 3,952.430 公尺，為台灣最高峰。（東北亞屬通識，未查）"
+    }
+   ],
+   "subject": "地理",
+   "stage": "國小",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S38",
+   "type": "choice",
+   "level": 1,
+   "domain": "人文歷史",
+   "play": "知識問答",
+   "tags": [
+    "#地理",
+    "#國小",
+    "#硬知識"
+   ],
+   "question": "五大洋中，面積最大的是哪一個？",
+   "answer": "太平洋",
+   "wrong": [
+    "大西洋",
+    "印度洋",
+    "北極海",
+    "南冰洋"
+   ],
+   "note": "太平洋面積約 1.65 億平方公里，比全部陸地加起來還大。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/太平洋",
+     "opened": true,
+     "summary": "維基百科〈太平洋〉寫它是五大洋中面積最大的洋，約 1.65 億平方公里。"
+    }
+   ],
+   "subject": "地理",
+   "stage": "國小",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S39",
+   "type": "choice",
+   "level": 1,
+   "domain": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#公民",
+    "#國中",
+    "#硬知識",
+    "#台灣"
+   ],
+   "question": "在台灣，哪個機關負責審議、通過法律案？",
+   "answer": "立法院",
+   "wrong": [
+    "行政院",
+    "司法院",
+    "考試院",
+    "監察院",
+    "總統府",
+    "內政部"
+   ],
+   "note": "法律要經立法院通過，再由總統公布才生效。行政院負責執行，司法院負責審判。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/立法院",
+     "opened": true,
+     "summary": "維基百科〈立法院〉寫「任何法律都需經由立法院通過，並由總統依法公布後才有效力」。"
+    }
+   ],
+   "subject": "公民",
+   "stage": "國中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "S40",
+   "type": "choice",
+   "level": 2,
+   "domain": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#公民",
+    "#高中",
+    "#硬知識"
+   ],
+   "question": "提出立法、行政、司法三權分立學說的法國思想家是誰？",
+   "answer": "孟德斯鳩",
+   "wrong": [
+    "盧梭",
+    "伏爾泰",
+    "笛卡兒",
+    "狄德羅",
+    "巴斯卡",
+    "孔德"
+   ],
+   "note": "孟德斯鳩在《論法的精神》主張權力要分開、互相制衡，才能避免專制。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/三權分立",
+     "opened": true,
+     "summary": "維基百科〈三權分立〉寫此學說通常歸於法國啟蒙思想家孟德斯鳩，見《論法的精神》第 11 卷第 6 章。"
+    }
+   ],
+   "subject": "公民",
+   "stage": "高中",
+   "batch": "學校知識"
+  },
+  {
+   "id": "N01",
+   "type": "choice",
+   "level": 1,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#節慶",
+    "#生肖",
+    "#2027新年"
+   ],
+   "question": "2027年是農曆什麼生肖年？",
+   "answer": "羊",
+   "wrong": [
+    "猴",
+    "馬",
+    "牛",
+    "豬",
+    "蛇",
+    "兔"
+   ],
+   "note": "2027 年是農曆丁未年，生肖屬羊（英文常寫 Goat）。 2027 年時效題。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Chinese_zodiac",
+     "opened": "是",
+     "summary": "生肖表列出 2027 年為 Goat（羊）年，週期從 2027/2/6 到 2028/1/25；順序為鼠牛虎兔龍蛇馬羊猴雞狗豬。"
+    }
+   ],
+   "batch": "2027新年"
+  },
+  {
+   "id": "N02",
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#節慶",
+    "#生肖",
+    "#2027新年"
+   ],
+   "question": "2027年1月1日當天，農曆屬於哪個生肖年？",
+   "answer": "馬年",
+   "wrong": [
+    "羊年",
+    "蛇年",
+    "猴年",
+    "龍年",
+    "兔年",
+    "虎年"
+   ],
+   "note": "羊年要等到 2027/2/6 農曆新年才開始，所以元旦當天是馬年。和 N01（2027 生肖）會互相洩答案，不要排在同一關。 2027 年時效題。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Chinese_zodiac",
+     "opened": "是",
+     "summary": "Goat 週期起於 2027/2/6，所以 1 月仍屬前一年（馬，2026）。"
+    }
+   ],
+   "batch": "2027新年"
+  },
+  {
+   "id": "N03",
+   "type": "choice",
+   "level": 1,
+   "domain": "人文歷史",
+   "play": "知識問答",
+   "tags": [
+    "#節慶",
+    "#2027新年",
+    "#台灣"
+   ],
+   "question": "2027年農曆大年初一是國曆幾月幾日？",
+   "answer": "2月6日",
+   "wrong": [
+    "2月5日",
+    "2月4日",
+    "2月10日",
+    "1月28日",
+    "2月7日",
+    "2月8日"
+   ],
+   "note": "2027 年大年初一是 2 月 6 日（星期六），前一天 2 月 5 日是除夕。 2027 年時效題。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Chinese_New_Year",
+     "opened": "是",
+     "summary": "表中 2027 年 Chinese New Year 為 Saturday, 6 February，Goat 年。"
+    },
+    {
+     "url": "https://www.ettoday.net/news/20260521/3169805.htm",
+     "opened": "是",
+     "summary": "報導引用人事總處：2/6、2/7（初一、初二）適逢週六日，改於 2/9、2/10 補假。"
+    }
+   ],
+   "batch": "2027新年"
+  },
+  {
+   "id": "N04",
+   "type": "choice",
+   "level": 1,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#2027新年",
+    "#天文"
+   ],
+   "question": "2027年全年共有幾天？",
+   "answer": "365天",
+   "wrong": [
+    "366天",
+    "364天",
+    "360天",
+    "367天",
+    "354天",
+    "370天"
+   ],
+   "note": "2027 年不是 4 的倍數，是平年，2 月只有 28 天，全年 365 天。 2027 年時效題。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/2027年",
+     "opened": "是",
+     "summary": "頁面標示 2027 年為平年；平年 365 天（自行以曆法規則核對：2027 不能被 4 整除，不是閏年）。"
+    }
+   ],
+   "batch": "2027新年"
+  },
+  {
+   "id": "N05",
+   "type": "choice",
+   "level": 2,
+   "domain": "人文歷史",
+   "play": "知識問答",
+   "tags": [
+    "#節慶",
+    "#2027新年",
+    "#台灣",
+    "#放假"
+   ],
+   "question": "2027年政府機關春節連假放哪幾天？",
+   "answer": "2月4日至2月10日",
+   "wrong": [
+    "2月5日至2月9日",
+    "2月6日至2月12日",
+    "2月3日至2月9日",
+    "2月4日至2月8日",
+    "2月5日至2月11日",
+    "2月3日至2月10日"
+   ],
+   "note": "春節連假共 7 天，2/4（小年夜）到 2/10；因初一、初二遇週末，補假在 2/9、2/10。 2027 年時效題。（待核對：人事總處原文網站本次連不上）",
+   "sources": [
+    {
+     "url": "https://www.ettoday.net/news/20260521/3169805.htm",
+     "opened": "是",
+     "summary": "表列農曆春節 2/4～2/10 共 7 天，初一初二補假 2/9、2/10，引用人事總處辦公日曆。"
+    },
+    {
+     "url": "https://www.dgpa.gov.tw/information?pid=12983&uid=82",
+     "opened": "否（本環境連不上）",
+     "summary": "人事總處新聞稿標題：行政院核定 116 年政府行政機關辦公日曆表；僅看到搜尋摘要，未開原文。"
+    }
+   ],
+   "batch": "2027新年"
+  },
+  {
+   "id": "N06",
+   "type": "choice",
+   "level": 2,
+   "domain": "人文歷史",
+   "play": "知識問答",
+   "tags": [
+    "#節慶",
+    "#2027新年",
+    "#台灣",
+    "#放假"
+   ],
+   "question": "2027年春節連假一共放幾天？",
+   "answer": "7天",
+   "wrong": [
+    "5天",
+    "6天",
+    "8天",
+    "9天",
+    "4天",
+    "10天"
+   ],
+   "note": "2027 年春節連假 2/4 至 2/10 共 7 天，是全年最長的連假。 2027 年時效題。（待核對人事總處原文）",
+   "sources": [
+    {
+     "url": "https://www.ettoday.net/news/20260521/3169805.htm",
+     "opened": "是",
+     "summary": "表列農曆春節 7 天，為全年最長。"
+    },
+    {
+     "url": "https://news.ltn.com.tw/news/Taipei/breakingnews/5444819",
+     "opened": "是",
+     "summary": "新聞引述人事總處：春節假期 7 日，2/9、2/10 補假。"
+    }
+   ],
+   "batch": "2027新年"
+  },
+  {
+   "id": "N07",
+   "type": "choice",
+   "level": 2,
+   "domain": "人文歷史",
+   "play": "知識問答",
+   "tags": [
+    "#節慶",
+    "#2027新年",
+    "#台灣",
+    "#放假"
+   ],
+   "question": "2027年全年有幾個3天以上的連假？",
+   "answer": "9個",
+   "wrong": [
+    "6個",
+    "7個",
+    "8個",
+    "10個",
+    "5個",
+    "11個"
+   ],
+   "note": "共 9 個：元旦、春節、228、兒童節清明節、勞動節、國慶、光復節、行憲紀念日，加上 2028 元旦的補假（12/31至1/2）。 2027 年時效題。（媒體列表只列出 8 個，第 9 個為 2027/12/31～2028/1/2；待核對人事總處原文）",
+   "sources": [
+    {
+     "url": "https://www.ettoday.net/news/20260521/3169818.htm",
+     "opened": "是",
+     "summary": "文章標題與內文列出 9 個 3 天以上連假，第 9 個為 2028 元旦補假（2027/12/31 週五至 2028/1/2）。"
+    },
+    {
+     "url": "https://www.ettoday.net/news/20260521/3169805.htm",
+     "opened": "是",
+     "summary": "另一篇列出 8 個連假名稱日期（未計 2028 元旦補假）。"
+    }
+   ],
+   "batch": "2027新年"
+  },
+  {
+   "id": "N08",
+   "type": "choice",
+   "level": 2,
+   "domain": "人文歷史",
+   "play": "知識問答",
+   "tags": [
+    "#節慶",
+    "#2027新年",
+    "#台灣",
+    "#放假"
+   ],
+   "question": "2027年哪個連假是全年第二長（4天）？",
+   "answer": "清明連假",
+   "wrong": [
+    "元旦連假",
+    "春節連假",
+    "國慶連假",
+    "二二八連假",
+    "勞動節連假",
+    "光復節連假"
+   ],
+   "note": "兒童節（4/4 週日）補假到 4/6，加上 4/3（六）、4/5 清明節，4/3～4/6 共 4 天，僅次於春節的 7 天。 2027 年時效題。（待核對人事總處原文）",
+   "sources": [
+    {
+     "url": "https://www.ettoday.net/news/20260521/3169805.htm",
+     "opened": "是",
+     "summary": "表列兒童節及清明節 4/3～4/6 共 4 天，其餘連假為 3 天（春節 7 天）。"
+    }
+   ],
+   "batch": "2027新年"
+  },
+  {
+   "id": "N09",
+   "type": "choice",
+   "level": 2,
+   "domain": "人文歷史",
+   "play": "知識問答",
+   "tags": [
+    "#2027新年",
+    "#台灣",
+    "#放假"
+   ],
+   "question": "2028年元旦是週六，2027年哪天補假？",
+   "answer": "12月31日",
+   "wrong": [
+    "12月30日",
+    "12月29日",
+    "12月28日",
+    "12月27日",
+    "12月23日",
+    "12月22日"
+   ],
+   "note": "紀念日逢星期六，於前一個上班日補假，所以 2027/12/31（週五）放假，連假 12/31 至 1/2 共 3 天。 2027 年時效題。（待核對人事總處原文）",
+   "sources": [
+    {
+     "url": "https://www.ettoday.net/news/20260521/3169818.htm",
+     "opened": "是",
+     "summary": "第 9 個連假：2027/12/31（週五）至 2028/1/2（週日）。"
+    },
+    {
+     "url": "https://news.ltn.com.tw/news/Taipei/breakingnews/5444819",
+     "opened": "是",
+     "summary": "規則：紀念日及節日逢週六者於前一個上班日補假。"
+    }
+   ],
+   "batch": "2027新年"
+  },
+  {
+   "id": "N10",
+   "type": "choice",
+   "level": 1,
+   "domain": "人文歷史",
+   "play": "知識問答",
+   "tags": [
+    "#節慶",
+    "#2027新年"
+   ],
+   "question": "2027年除夕是星期幾？",
+   "answer": "星期五",
+   "wrong": [
+    "星期四",
+    "星期六",
+    "星期日",
+    "星期三",
+    "星期一",
+    "星期二"
+   ],
+   "note": "初一是 2/6（星期六），所以前一天除夕 2/5 是星期五。 2027 年時效題。（與第 3 題可互推，建議不同時選）",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Chinese_New_Year",
+     "opened": "是",
+     "summary": "2027 年春節（初一）為 Saturday, 6 February；除夕為前一天，推得星期五（另以 Python calendar 核對 2027/2/5 為 Friday）。"
+    }
+   ],
+   "batch": "2027新年"
+  },
+  {
+   "id": "N11",
+   "type": "choice",
+   "level": 1,
+   "domain": "人文歷史",
+   "play": "知識問答",
+   "tags": [
+    "#節慶",
+    "#2027新年",
+    "#台灣"
+   ],
+   "question": "2027年端午節是星期幾？",
+   "answer": "星期三",
+   "wrong": [
+    "星期二",
+    "星期四",
+    "星期五",
+    "星期日",
+    "星期一",
+    "星期六"
+   ],
+   "note": "2027 年端午節在 6 月 9 日，星期三；前後都是上班日，沒有連假。 2027 年時效題。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Dragon_Boat_Festival",
+     "opened": "是",
+     "summary": "資訊欄 2027 年端午為 9 June 2027；星期以 Python calendar 核對為 Wednesday。"
+    },
+    {
+     "url": "https://www.ettoday.net/news/20260521/3169818.htm",
+     "opened": "是",
+     "summary": "報導指出端午、中秋各需請 2 天才能休 5 天，非官方連假。"
+    }
+   ],
+   "batch": "2027新年"
+  },
+  {
+   "id": "N12",
+   "type": "choice",
+   "level": 2,
+   "domain": "人文歷史",
+   "play": "知識問答",
+   "tags": [
+    "#節慶",
+    "#2027新年",
+    "#台灣"
+   ],
+   "question": "2027年中秋節是國曆幾月幾日？",
+   "answer": "9月15日",
+   "wrong": [
+    "9月25日",
+    "9月22日",
+    "10月3日",
+    "9月6日",
+    "9月12日",
+    "9月19日"
+   ],
+   "note": "2027 年中秋節是 9 月 15 日（星期三）；2026 年是 9 月 25 日，2028 年是 10 月 3 日。 2027 年時效題。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Mid-Autumn_Festival",
+     "opened": "是",
+     "summary": "文中列出下一次日期：25 September 2026、15 September 2027、3 October 2028。"
+    }
+   ],
+   "batch": "2027新年"
+  },
+  {
+   "id": "N13",
+   "type": "choice",
+   "level": 2,
+   "domain": "生活",
+   "play": "知識問答",
+   "tags": [
+    "#節慶",
+    "#2027新年",
+    "#台灣"
+   ],
+   "question": "2027年母親節是國曆幾月幾日？",
+   "answer": "5月9日",
+   "wrong": [
+    "5月2日",
+    "5月16日",
+    "5月8日",
+    "5月1日",
+    "5月10日",
+    "5月15日"
+   ],
+   "note": "母親節是 5 月第二個星期日；2027 年 5 月 1 日是星期六，所以第二個星期日是 5/9。 2027 年時效題。",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/母親節",
+     "opened": "是",
+     "summary": "台灣母親節為 5 月第二個星期日；2027 年日期以 Python calendar 計算 5/9 為 Sunday。"
+    }
+   ],
+   "batch": "2027新年"
+  },
+  {
+   "id": "N14",
+   "type": "choice",
+   "level": 2,
+   "domain": "運動",
+   "play": "知識問答",
+   "tags": [
+    "#2027新年",
+    "#足球"
+   ],
+   "question": "2027年女子世界盃足球賽在哪個國家舉行？",
+   "answer": "巴西",
+   "wrong": [
+    "澳洲",
+    "日本",
+    "法國",
+    "美國",
+    "德國",
+    "加拿大"
+   ],
+   "note": "2027 年 FIFA 女子世界盃由巴西主辦，6/24 至 7/25，共 32 隊。 2027 年時效題。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/2027_FIFA_Women's_World_Cup",
+     "opened": "是",
+     "summary": "主辦國 Brazil，賽期 24 June 至 25 July 2027，32 隊。"
+    }
+   ],
+   "batch": "2027新年"
+  },
+  {
+   "id": "N15",
+   "type": "choice",
+   "level": 2,
+   "domain": "科學自然",
+   "play": "知識問答",
+   "tags": [
+    "#2027新年",
+    "#天文"
+   ],
+   "question": "2027年8月2日日全食的全食帶會經過哪國？",
+   "answer": "埃及",
+   "wrong": [
+    "日本",
+    "加拿大",
+    "巴西",
+    "澳洲",
+    "印度",
+    "墨西哥"
+   ],
+   "note": "這次日全食被稱為「世紀日食」，全食帶經過西班牙、摩洛哥到埃及，最長約 6 分 23 秒。 2027 年時效題。",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Solar_eclipse_of_August_2,_2027",
+     "opened": "是",
+     "summary": "2027/8/2 日全食，全食帶橫跨北非與中東（含埃及、沙烏地），最長約 6 分 23 秒，位於埃及。"
+    }
+   ],
+   "batch": "2027新年"
+  }
+ ]
+}
