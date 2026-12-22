@@ -45,7 +45,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   // 打開甲：中欄與右欄
   await open(uA); await shot('1_整頁_未審查');
   const labels = await p.$$eval('#side .i3l', (a) => a.map((x) => x.textContent));
-  ok(labels.join() === '動作,名稱,內容,作品,補充說明,素材編號,影片位置,審查日期', '右欄順序（沒有領域）', labels);
+  ok(labels.join() === '動作,名稱,內容,暫停點,作品,補充說明,素材編號,影片位置,審查日期', '右欄順序（沒有領域）', labels);
   ok(!/領域|遮罩/.test(await p.$eval('#main', (e) => e.innerText)), '沒有領域、遮罩框字樣');
   ok((await p.$$('#stage .mask, #stage [data-mask], #stage .box')).length === 0, '沒有遮罩框元素');
   ok((await p.$$eval('#stage .mctl button', (a) => a.map((x) => x.textContent.replace(/\s/g, '')))).join() === '▶播放,＋從播放位置新增一段,還原', '三個按鈕');
