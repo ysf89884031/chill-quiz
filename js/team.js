@@ -97,23 +97,23 @@
     else if (team >= S.n) { body = '<div class="mid"><div class="big1">這一組不存在</div><div class="sub">請點左上角換組別</div></div>'; }
     else {
       const t = mainNow(), ph = S.phase;
+      // 有「搶」的畫面一律用這個版型：按鈕固定在上面同一個位置，說明文字放在下面的固定區域（不推動按鈕）
+      const qiang = (on, head, line) => `<div class="qb"><button type="button" class="btnR${on ? '' : ' off'}" ${on ? 'id="big"' : 'disabled'}>搶</button><div class="qbt">${head ? `<div class="big1">${head}</div>` : ''}${line ? `<div class="sub">${line}</div>` : ''}</div></div>`;
       if (S.kind === 'open' && ['arm', 'open', 'hold', 'ans', 'stuck'].includes(ph)) {
         const locked = S.wrong.includes(team), pos = S.order.indexOf(team), cur = S.order[S.cur];
         if (mine.buzzed && pos < 0 && ph === 'open' && nowT() - (mine.sent || 0) > 1500) mine.buzzed = false;   // 沒被收到（例如剛好重新開放）：可以再按
-        const big = (on) => `<button type="button" class="btnR${on ? '' : ' off'}" ${on ? 'id="big"' : 'disabled'}>搶</button>`;
-        const card = (on, head, line) => `<div class="mid">${big(on)}${head ? `<div class="big1" style="font-size:38px">${head}</div>` : ''}${line ? `<div class="sub">${line}</div>` : ''}</div>`;
         const answering = ph === 'ans' && S.teams[cur] ? `${esc(S.teams[cur].name)} 回答中` : '';
-        if (locked) { status = '這題鎖住了'; body = card(false, '這題不能再搶', S.pen.includes(team) ? '搶到答錯了<br>開放 1 秒內就按，扣 1 分' : '搶到答錯了'); }
-        else if (pos >= 0 && ph === 'ans' && cur === team) { status = '輪到你們！'; body = card(false, '輪到你們回答！', '5 秒內說出答案'); }
-        else if (pos >= 0 || mine.buzzed) { status = '已送出'; body = card(false, '已按下', pos > S.cur ? `排隊中，前面還有 ${pos - S.cur} 組` : '等一下…'); }
-        else if (ph === 'arm') { status = '準備'; body = card(false, '素材開始就能搶', ''); }
-        else if (ph === 'stuck') { status = '等主持人'; body = card(false, '', '等主持人決定'); }
-        else { status = answering || '開放搶答！'; body = card(true, '', answering ? '現在按可以排下一個' : ''); tip = S.noPen ? '這一輪答錯不扣分' : '剛開放 1 秒內按、又答錯，扣 1 分'; }
+        if (locked) { status = '這題鎖住了'; body = qiang(false, '這題不能再搶', S.pen.includes(team) ? '搶到答錯了<br>開放 1 秒內就按，扣 1 分' : '搶到答錯了'); }
+        else if (pos >= 0 && ph === 'ans' && cur === team) { status = '輪到你們！'; body = qiang(false, '輪到你們回答！', '5 秒內說出答案'); }
+        else if (pos >= 0 || mine.buzzed) { status = '已送出'; body = qiang(false, '已按下', pos > S.cur ? `排隊中，前面還有 ${pos - S.cur} 組` : '等一下…'); }
+        else if (ph === 'arm') { status = '準備'; body = qiang(false, '素材開始就能搶', ''); }
+        else if (ph === 'stuck') { status = '等主持人'; body = qiang(false, '', '等主持人決定'); }
+        else { status = answering || '開放搶答！'; body = qiang(true, '', answering ? '現在按可以排下一個' : ''); tip = S.noPen ? '這一輪答錯不扣分' : '剛開放 1 秒內按、又答錯，扣 1 分'; }
       } else if (S.kind === 'rush' && ['cd', 'wait', 'rank', 'ans'].includes(ph)) {
         const before = t < S.endAt;
         if (!mine.buzzed) {
           status = before ? '倒數中… 現在按算太早' : '開放搶答！';
-          body = `<div class="mid"><button type="button" class="btnR" id="big">搶</button></div>`; tip = '只按一下，第一次按的時間才算';
+          body = qiang(true, '', ''); tip = '只按一下，第一次按的時間才算';
         } else {
           const mineRow = S.list.find((x) => x.team === team), d = mineRow ? mineRow.d : (mine.at - S.endAt) / 1000;
           const pos = S.order.indexOf(team), cur = S.order[S.cur];
@@ -121,7 +121,7 @@
           if (ph === 'ans') line = S.wrong.includes(team) ? '這次答錯了' : cur === team ? '輪到你們回答！' : pos > S.cur ? `你們是第 ${pos + 1} 名，等前面答完` : '等主持人公布';
           else if (ph === 'rank') line = d < 0 ? '太早按了，排在後面' : pos === 0 ? '第 1 名，請準備回答！' : `你們是第 ${pos + 1} 名`;
           status = '已送出';
-          body = `<div class="mid"><button type="button" class="btnR off" disabled>搶</button><div class="big1" style="font-size:38px;white-space:nowrap">已送出 ${fmt(d)}</div><div class="sub">${line}</div></div>`;
+          body = qiang(false, `已送出 ${fmt(d)}`, line);
           if (ph === 'ans' && cur === team) status = '輪到你們！';
         }
       } else if (S.kind === 'choice' && ['cd', 'pick'].includes(ph)) {

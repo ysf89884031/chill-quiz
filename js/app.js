@@ -1818,7 +1818,10 @@
     const e = eff().countdown;
     T.running = false; T.done = false; cancelAnimationFrame(T.raf);
     const el = $('#timer');
-    if (!e.enabled || !q || buzzOn()) { if (el) el.hidden = true; T.total = 0; return; }   // 手機搶答時用自己的倒數，不用題目倒數圈
+    if (el) el.classList.remove('bz-time', 'bz-hide');
+    // 手機搶答時不跑題目倒數；倒數圈先留著位置（看不見），作答倒數時才顯示，題目列高度不會變
+    if (q && buzzOn()) { if (el) { el.hidden = false; el.classList.remove('urgent'); el.classList.add('bz-hide'); } T.total = 0; return; }
+    if (!e.enabled || !q) { if (el) el.hidden = true; T.total = 0; return; }
     T.total = +e.seconds[q.level] || 20; T.left = T.total; T.lastSec = null;
     if (el) el.hidden = false;
     drawTimer();
@@ -2611,8 +2614,8 @@
     return `<div class="bz-row${early ? ' early' : ''}${win ? ' win' : ''}${isNew ? ' in' : ''}" style="--c:${teamColor(x.team)};--i:${i}"><span class="bz-name">${esc(teamName(x.team))}${win ? '<span class="bz-tag">搶到了</span>' : ''}${early ? '<span class="bz-tag soft">太早按</span>' : ''}</span><span class="bz-t">${Q.buzz.fmt(x.d)}</span></div>`;
   };
   function buzzDraw() { buzzPaint(); buzzLayout(); }
-  /* 搶答的橫條、組名列、說明字要停在題目進度條上方（照進度條實際位置算，計分板叫出、直式照片版型都一樣）；
-     橫條、組名列出現時題目區下方讓出位置，題目、圖片、選項不會被蓋住 */
+  /* 題目區（文字、圖片、影片、字卡）的位置大小不為搶答元素改變（老大 2026-12-22）。
+     右側名次、開放搶答橫條、已作答列自己找不蓋到內容的位置；下方的橫條、組名列、說明字停在題目進度條上方（照進度條實際位置算） */
   function buzzLayout() {
     const body = G.screen === 'q' ? $('#qbody') : null, prog = body ? screenEl.querySelector('.q-progress') : null;
     const sr = stage.getBoundingClientRect(), k = sr.width / 1920 || 1;
@@ -2620,35 +2623,113 @@
     const floor = prog ? Math.max(0, Math.round(1080 - at(prog.getBoundingClientRect().top) + 14)) + 'px' : '0px';
     if (stage.style.getPropertyValue('--bz-floor') !== floor) stage.style.setProperty('--bz-floor', floor);
     if (!body) return;
-    const bar = bzEl.querySelector('.bz-race, .bz-ansbar, .bz-status');
-    const cur = parseFloat(body.style.marginBottom) || 0;
-    const need = bar ? Math.max(0, Math.ceil(at(body.getBoundingClientRect().bottom) + cur - at(bar.getBoundingClientRect().top) + 14)) : 0;
-    if (Math.abs(need - cur) > 3 || (!need && cur)) body.style.marginBottom = need ? need + 'px' : '';
-    fitUnder(body, bar);
-    // 題目區大小變了 → 看圖題重算圖片框（其他版型自己會重算）
-    const size = body.clientWidth + 'x' + body.clientHeight;
-    if (body._bzSize ? body._bzSize !== size : !!(bar || stage.classList.contains('bz-answering'))) { body._bzSize = size; if (Q.openRefit) Q.openRefit(body); }
+    // 計分板叫出／收起讓題目區高度改變 → 看圖題重算圖片框（搶答元素本身不再改題目區大小）
+    const size = body.clientWidth + 'x' + body.clientHeight, sbShown = $('#scorebar') && !$('#scorebar').hidden;
+    if (body._bzSize !== size) { const was = body._bzSize; body._bzSize = size; if ((was || sbShown) && Q.openRefit) Q.openRefit(body); }
+    const side = bzEl.querySelector('.bz-side'), race = bzEl.querySelector('.bz-race'), status = bzEl.querySelector('.bz-status');
+    if (!side && !race && !status) return;
+    const boxes = contentBoxes(body);
+    const pt = body.classList.contains('pt') ? screenEl.querySelector('.pt-fig') : null;
+    const edge = pt ? (pt.getBoundingClientRect().left - sr.left) / k - 16 : 1908;   // 直式照片：放在照片左邊
+    const sb = $('#scorebar');
+    const bottom = Math.min(prog ? at(prog.getBoundingClientRect().top) - 10 : 1070, sb && !sb.hidden ? at(sb.getBoundingClientRect().top) - 10 : 1070);
+    if (side) placeSide(side, pt ? [['grid', 960], ['', 340], ['slim', 284], ['slim', 180]] : [['', 360], ['', 320], ['slim', 284], ['slim', 230], ['slim', 180]], boxes, edge, bottom, pt ? 96 : 0);
+    if (race) placeRace(race, boxes, edge, bottom);
+    if (status) placeStatus(status, boxes);
   }
-  // 讓出位置後內容還是太高（長台詞、有圖的填空等）→ 整塊題目區等比例縮小到橫條上方。
-  // 直式照片（照片在右側、橫條在左半邊）與品牌題（本身按比例排版）不用。
-  function fitUnder(body, bar) {
-    if (body.classList.contains('pt') || body.querySelector('.br')) return;
-    if (body._bzScaled) { body.style.transform = body.style.transformOrigin = ''; body._bzScaled = false; }
-    if (!bar) return;
-    const top = body.getBoundingClientRect().top, limit = bar.getBoundingClientRect().top - 12 * (stage.getBoundingClientRect().width / 1920 || 1);
-    let low = 0;
+  // 題目區、題目列目前看得到的內容（畫面座標 1920×1080）
+  function contentBoxes(body) {
+    const sr = stage.getBoundingClientRect(), k = sr.width / 1920 || 1, out = [];
+    const add = (r) => { if (r.width > 4 && r.height > 4) out.push({ l: (r.left - sr.left) / k, t: (r.top - sr.top) / k, r: (r.right - sr.left) / k, b: (r.bottom - sr.top) / k }); };
     const seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    body.querySelectorAll('.opt, .tf-disc, .e-frame, .h-frame, .g-disc, .g-eq, .flip, .j-lyrics, .fig, .f-card, figure, img').forEach((e) => { if (seen(e)) low = Math.max(low, e.getBoundingClientRect().bottom); });
-    const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), rg = document.createRange();
-    for (let n = w.nextNode(); n; n = w.nextNode()) { if (!n.textContent.trim() || !seen(n.parentElement)) continue; rg.selectNodeContents(n); low = Math.max(low, rg.getBoundingClientRect().bottom); }
-    if (low <= limit || low <= top) return;
-    body.style.transformOrigin = '50% 0'; body.style.transform = `scale(${Math.max(0.5, (limit - top) / (low - top)).toFixed(3)})`; body._bzScaled = true;
+    const head = screenEl.querySelector('.q-head'), rg = document.createRange();
+    [body, head].forEach((root) => {
+      if (!root) return;
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        if (!n.textContent.trim() || n.parentElement.closest('.timer') || !seen(n.parentElement)) continue;
+        rg.selectNodeContents(n); [...rg.getClientRects()].forEach(add);
+      }
+    });
+    const FRAMES = '.e-frame, .h-frame, .f-frame, .pt-fig';   // 框裡的圖放大後超出框的部分看不到，只算框
+    body.querySelectorAll(`.opt, .tf-disc, .g-disc, .g-eq, .flip, .j-lyrics, .f-card, .fig, .br-prod img, figure, img, video, ${FRAMES}`).forEach((e) => { if (!(e.parentElement && e.parentElement.closest(FRAMES)) && seen(e)) add(e.getBoundingClientRect()); });
+    screenEl.querySelectorAll('.q-head .mat-chip, .q-head .timer, .tip-btn, .tipbox').forEach((e) => { if (seen(e)) add(e.getBoundingClientRect()); });
+    return out;
+  }
+  // 在 x0～x1 這一直欄裡，從 top 往下找第一個高度 h 不碰到內容的位置；找不到回傳 null
+  function freeTop(boxes, x0, x1, h, top, bottom) {
+    let y = top;
+    boxes.filter((b) => b.r > x0 - 6 && b.l < x1 + 6).sort((a, b) => a.t - b.t).forEach((b) => { if (b.t - 8 < y + h && b.b + 8 > y) y = b.b + 8; });
+    return y + h <= bottom ? Math.round(y) : null;
+  }
+  // 依序試各種寬度（寬的優先），第一個放得下的就用；都放不下（內容佔滿整個右側）用最窄的、蓋到最少的位置
+  function placeSide(el, sizes, boxes, edge, bottom, gridLeft) {
+    const set = (mode, w, y) => {
+      el.classList.toggle('grid', mode === 'grid'); el.classList.toggle('slim', mode === 'slim');
+      el.style.width = w + 'px'; el.style.left = (mode === 'grid' ? gridLeft : Math.round(edge - w)) + 'px';
+      if (y != null) el.style.top = y + 'px';
+    };
+    let h = 0;
+    for (const [mode, w] of sizes) {
+      set(mode, w, null); h = el.offsetHeight;
+      const x0 = mode === 'grid' ? gridLeft : edge - w;
+      const y = freeTop(boxes, x0, x0 + w, h, 190, bottom);
+      if (y != null) { set(mode, w, y); el.dataset.fit = '1'; return; }
+    }
+    const [mode, w] = sizes[sizes.length - 1], x0 = edge - w;
+    let best = 190, low = Infinity;
+    for (let y = 190; y <= Math.max(190, bottom - h); y += 10) {
+      const area = boxes.reduce((n, b) => n + Math.max(0, Math.min(b.r, edge) - Math.max(b.l, x0)) * Math.max(0, Math.min(b.b, y + h) - Math.max(b.t, y)), 0);
+      if (area < low) { low = area; best = y; }
+    }
+    set(mode, w, best); el.dataset.fit = '0';
+  }
+  const hitAny = (el, boxes) => {
+    const sr = stage.getBoundingClientRect(), k = sr.width / 1920 || 1, r = el.getBoundingClientRect();
+    const a = { l: (r.left - sr.left) / k, t: (r.top - sr.top) / k, r: (r.right - sr.left) / k, b: (r.bottom - sr.top) / k };
+    return boxes.some((b) => a.l < b.r + 4 && b.l < a.r + 4 && a.t < b.b + 4 && b.t < a.b + 4);
+  };
+  // 開放搶答橫條：下方放得下就放下方；會蓋到內容就改成右側直排
+  function placeRace(el, boxes, edge, bottom) {
+    el.classList.remove('side', 'slim'); el.style.left = el.style.top = el.style.width = '';
+    if (!hitAny(el, boxes)) return;
+    el.classList.add('side');
+    placeSide(el, [['', 360], ['slim', 284], ['slim', 180]], boxes, edge, bottom, 0);
+  }
+  // 選擇題「已作答」組名列：下方放得下就放下方；會蓋到選項就改放題目列中間的空位（倒數圈左邊）
+  function placeStatus(el, boxes) {
+    el.classList.remove('head', 'num'); el.style.left = el.style.top = el.style.width = '';
+    if (![...el.children].some((c) => hitAny(c, boxes))) return;
+    const head = screenEl.querySelector('.q-head'), timer = $('#timer'); if (!head || !timer) return;
+    const sr = stage.getBoundingClientRect(), k = sr.width / 1920 || 1;
+    const used = [...head.children].filter((e) => e !== timer && !e.classList.contains('grow') && e.getBoundingClientRect().width);
+    const left = Math.max(...used.map((e) => (e.getBoundingClientRect().right - sr.left) / k)) + 20, right = (timer.getBoundingClientRect().left - sr.left) / k - 20;
+    const hr = head.getBoundingClientRect();
+    el.classList.add('head'); el.style.left = Math.round(left) + 'px'; el.style.width = Math.round(right - left) + 'px';
+    el.style.top = Math.round((hr.top + hr.height / 2 - sr.top) / k) + 'px';
+    if (right - left < 620 || el.offsetHeight > 130) el.classList.add('num');   // 位置不夠寫組名 → 只寫組號
+  }
+  // 手機搶答的倒數（選擇題作答、回答中）用右上角原本的倒數圈
+  function buzzTimer(left) {
+    const el = $('#timer'); if (!el || G.screen !== 'q') return;
+    if (left == null) {
+      if (!el.classList.contains('bz-time')) return;
+      el.classList.remove('bz-time', 'urgent'); el.classList.add('bz-hide');
+      return;
+    }
+    if (T.running) timerStop();
+    el.hidden = false; el.classList.remove('bz-hide', 'paused', 'idle'); el.classList.add('bz-time');
+    el.classList.toggle('urgent', left > 0);
+    const c = 2 * Math.PI * 52, fg = $('#tr-fg');
+    fg.style.strokeDasharray = c; fg.style.strokeDashoffset = c * (1 - left / (BZ_ANS / 1000));
+    $('#tr-num').textContent = Math.ceil(left);
   }
   function buzzPaint() {
     const st = stage.classList, b = B && buzzHere() ? B : null, ph = b ? b.phase : 'idle', t = nowMs();
     st.toggle('bz-blur', ph === 'cd' || ph === 'wait' || ph === 'rank');
     st.toggle('bz-answering', ph === 'ans');
     st.toggle('bz-open', !!b && b.kind === 'open' && ph !== 'done');
+    buzzTimer(ph === 'ans' ? Math.max(0, (b.ansEnd - t) / 1000) : ph === 'pick' ? Math.max(0, (b.pickEnd - t) / 1000) : null);
     let key = '', html = '';
     if (ph === 'cd') {
       const left = Math.max(1, Math.ceil((b.endAt - t) / 1000));
@@ -2665,11 +2746,9 @@
       if (bzEl._k !== key) B.list.forEach((x) => { B.shown[x.team] = 1; });
     } else if (ph === 'ans') {
       const sideRows = B.order.map((tm, k) => { const w = B.wrong.includes(tm), now = k === B.cur, d = B.presses[tm] ? B.presses[tm].d : 0;
-        return `<div class="${now ? 'now' : ''}${w ? ' wrong' : ''}${d < 0 ? ' early' : ''}" style="--c:${teamColor(tm)}"><span class="bz-sn">${'①②③④⑤⑥'[k] || k + 1} ${esc(teamName(tm))}</span><span>${now ? '回答中' : w ? '✕' : d < 0 ? '太早' : Q.buzz.fmt(d).replace(' 秒', '')}</span></div>`; }).join('');
-      const cur = B.order[B.cur], left = Math.max(0, Math.ceil((B.ansEnd - t) / 1000));
+        return `<div class="${now ? 'now' : ''}${w ? ' wrong' : ''}${d < 0 ? ' early' : ''}" style="--c:${teamColor(tm)}"><span class="bz-sn">${'①②③④⑤⑥'[k] || k + 1} ${esc(teamName(tm))}</span>${now ? '' : `<span>${w ? '✕' : d < 0 ? '太早' : Q.buzz.fmt(d).replace(' 秒', '')}</span>`}</div>`; }).join('');
       key = 'ans:' + B.order.join() + ':' + B.cur + ':' + B.wrong.join();
-      html = `<div class="bz-side">${sideRows}</div><div class="bz-ansbar" style="--c:${teamColor(cur)}"><span id="bz-ans">${esc(teamName(cur))} 回答中　${left > 0 ? `剩 ${left} 秒` : '時間到'}</span></div>`;
-      if (bzEl._k === key) { const a = $('#bz-ans'); if (a) a.textContent = `${teamName(cur)} 回答中　${left > 0 ? `剩 ${left} 秒` : '時間到'}`; return; }
+      html = `<div class="bz-side">${sideRows}</div>`;
     } else if (b && b.kind === 'open' && (ph === 'open' || ph === 'hold' || ph === 'stuck')) {
       const out = b.wrong.map((i) => `<i style="--c:${teamColor(i)}">${esc(teamName(i))} ✕</i>`).join('');
       key = ph + ':' + b.wrong.join();
@@ -2677,11 +2756,10 @@
     } else if (ph === 'done' && b.kind === 'choice' && b.result && b.result.picks) {
       html = picksHTML(b.result.picks); key = 'picks:' + html;
     } else if (ph === 'pick') {
-      const left = Math.max(0, Math.ceil((b.pickEnd - t) / 1000)), c = connTeams();
+      const c = connTeams();
       const many = G.teams.length > 4;   // 5、6 組：「已作答」改打勾，全部排在一行
-      const chips = G.teams.map((tm, i) => ({ tm, i })).filter((x) => c.includes(x.i) || b.picks[x.i]).map((x) => `<span class="${b.picks[x.i] ? 'ok' : ''}${many ? ' many' : ''}" style="--c:${x.tm.color}"><em>${esc(x.tm.name)}</em>${b.picks[x.i] ? (many ? ' ✓' : ' 已作答') : ''}</span>`).join('');
-      key = 'pick:' + chips; html = `<div class="bz-ring" id="bz-ring">${left}</div><div class="bz-status">${chips}</div>`;
-      if (bzEl._k === key) { const r = $('#bz-ring'); if (r) { r.textContent = left; r.classList.toggle('urgent', left <= 2); } return; }
+      const chips = G.teams.map((tm, i) => ({ tm, i })).filter((x) => c.includes(x.i) || b.picks[x.i]).map((x) => `<span class="${b.picks[x.i] ? 'ok' : ''}${many ? ' many' : ''}" style="--c:${x.tm.color}" data-n="${x.i + 1}"><em>${esc(x.tm.name)}</em>${b.picks[x.i] ? (many ? ' ✓' : ' 已作答') : ''}</span>`).join('');
+      key = 'pick:' + chips; html = `<div class="bz-status">${chips}</div>`;
     }
     if (bzEl._k === key) return;
     bzEl._k = key; bzEl.innerHTML = html;
