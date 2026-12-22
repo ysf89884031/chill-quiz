@@ -2357,8 +2357,6 @@
   const buzzOn = () => !PREVIEW && !GALLERY && !chaseOn() && connTeams().length > 0;
   const buzzHere = () => !!B && B.key === bkey();
   const BZ_CD = 3000, BZ_PICK = 5000, BZ_ANS = 5000, BZ_WAIT = 1000, BZ_HOLD = 2000, BZ_GRACE = 350;
-  const BZ_GO_STYLE = 'a';   // 倒數完「搶」的樣子（css #bz-go）：a 放大淡出、b 快速放大停住＋光環、c 上方衝入抖一下
-  const BZ_GO_HIGH = { a: 1040, b: 700, c: 360 };   // 各樣子的字高
   const BZ_ARM = 1500, BZ_SAMEWAIT = 200, BZ_FAST = 1, BZ_GUARD = 800;   // 開放搶答：素材最多等多久、同時按收齊、幾秒內按答錯要扣分、剛開放時擋翻頁器連按
   let dismissed = '';   // 主持人按了「取消搶答」的題目：不再自動開放
   const isRace = (q) => !!q && q.type === 'open' && ['G', 'E', 'H'].includes(Q.types.open.template(q));
@@ -2547,7 +2545,7 @@
     if (B.phase === 'cd') {
       const left = Math.max(1, Math.ceil((B.endAt - t) / 1000));
       if (t < B.endAt && left !== B.last) { B.last = left; Q.sound.play(left <= 1 ? 'tickFinal' : 'tick'); }
-      if (t >= B.endAt) { B.phase = B.kind === 'choice' ? 'pick' : 'wait'; Q.sound.play('timeUp'); buzzSend(); broadcast(); }
+      if (t >= B.endAt) { B.phase = B.kind === 'choice' ? 'pick' : 'wait'; Q.sound.play('whistle'); flashGo(); buzzSend(); broadcast(); }
     }
     if (B.phase === 'wait' && Object.keys(B.presses).length && (allPressed() || t >= B.endAt + BZ_WAIT)) { B.phase = 'rank'; B.rankAt = t; buzzRebuild(); Q.sound.play('reveal'); buzzSend(); broadcast(); }
     else if (B.phase === 'rank' && t >= B.rankAt + BZ_HOLD) { B.phase = 'ans'; B.cur = 0; B.ansEnd = t + BZ_ANS; Q.sound.play('whoosh'); buzzSend(); broadcast(); }
@@ -2611,7 +2609,7 @@
 
   /* ---- 投影畫面：搶答圖層 ---- */
   const bzEl = document.createElement('div'); bzEl.id = 'buzz'; bzEl.className = 'bz'; stage.appendChild(bzEl);
-  stage.dataset.go = BZ_GO_STYLE;
+  const goEl = document.createElement('div'); goEl.className = 'bz'; stage.appendChild(goEl);   // 「GO」閃現用，獨立一層：組名列更新時不會重閃
   const rowHTML = (x, win, isNew, i) => {
     const early = x.d < 0;
     return `<div class="bz-row${early ? ' early' : ''}${win ? ' win' : ''}${isNew ? ' in' : ''}" style="--c:${teamColor(x.team)};--i:${i}"><span class="bz-name">${esc(teamName(x.team))}${win ? '<span class="bz-tag">搶到了</span>' : ''}${early ? '<span class="bz-tag soft">太早按</span>' : ''}</span><span class="bz-t">${Q.buzz.fmt(x.d)}</span></div>`;
@@ -2725,13 +2723,19 @@
     fg.style.strokeDasharray = c; fg.style.strokeDashoffset = c * (1 - left / (BZ_ANS / 1000));
     $('#tr-num').textContent = Math.ceil(left);
   }
-  // 開始前的 3、2、1 和倒數完的「搶」（老大 2026-12-22）：半透明大字，照字型實際字身量出字級（數字字高＝畫面高，「搶」略小一點）
+  // 開始前的 3、2、1 和倒數完的「GO」（老大 2026-12-22）：半透明大字，照字型實際字身量出字級（數字字高＝畫面高，「GO」略小）
   const cdCtx = document.createElement('canvas').getContext('2d');
   function cdHTML(n, high = 1080, id = 'bz-cdn') {
     const family = getComputedStyle(stage).getPropertyValue('--f-display');
     cdCtx.font = `900 1000px ${family}`;
     const m = cdCtx.measureText(String(n)), up = m.actualBoundingBoxAscent, down = m.actualBoundingBoxDescent, size = high / (up + down) * 1000;
-    return `<svg class="bz-cdn" id="${id}" data-n="${n}" viewBox="0 0 1920 1080" aria-hidden="true">${id === 'bz-go' ? '<circle class="ring" cx="960" cy="540" r="420"/>' : ''}<text x="960" y="${((1080 - high) / 2 + up * size / 1000).toFixed(1)}" text-anchor="middle" font-size="${size.toFixed(1)}">${n}</text></svg>`;
+    return `<svg class="bz-cdn" id="${id}" data-n="${n}" viewBox="0 0 1920 1080" aria-hidden="true"><text x="960" y="${((1080 - high) / 2 + up * size / 1000).toFixed(1)}" text-anchor="middle" font-size="${size.toFixed(1)}">${n}</text></svg>`;
+  }
+  // 倒數一結束：「GO」直接閃現約 0.6 秒後淡出
+  let goOff = 0;
+  function flashGo() {
+    clearTimeout(goOff); goEl.innerHTML = cdHTML('GO', 700, 'bz-go');
+    goOff = setTimeout(() => { goEl.innerHTML = ''; }, 750);
   }
   function buzzPaint() {
     const st = stage.classList, b = B && buzzHere() ? B : null, ph = b ? b.phase : 'idle', t = nowMs();
@@ -2746,7 +2750,7 @@
       // 每秒換一個數字、重新從中間一個點放大；負的 delay＝這一秒已經過的時間
       const gone = -Math.max(0, Math.round(1000 - (b.endAt - t - (left - 1) * 1000)));
       if (bzEl._k === key) { const n = $('#bz-cdn'); if (n && n.dataset.n !== String(left)) { bzEl.innerHTML = html; $('#bz-cdn').style.animationDelay = gone + 'ms'; } return; }
-    } else if (ph === 'wait') { key = 'wait'; html = cdHTML('搶', BZ_GO_HIGH[stage.dataset.go], 'bz-go') + '<div class="bz-lab">等各組按下…</div>'; }
+    } else if (ph === 'wait') { key = 'wait'; html = '<div class="bz-lab">等各組按下…</div>'; }
     else if (ph === 'rank') {
       const first = B.order[0], n = B.list.length;
       let zero = false, rows = '';

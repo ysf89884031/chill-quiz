@@ -107,11 +107,14 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await sleep(300);
   ok('倒數中：中央半透明大數字、畫面不虛化', !(await cls(proj)).includes('bz-blur') && /^[1-3]$/.test(await proj.evaluate(() => (document.querySelector('#bz-cdn') || {}).textContent || '')));
   await shot(proj, '投影03_倒數3');
+  // 記下倒數結束閃現的字與有沒有響哨聲
+  await proj.evaluate(() => { window.__go = []; window.__snd = []; const play = window.QUIZ.sound.play; window.QUIZ.sound.play = (n, a) => { window.__snd.push(n); play(n, a); }; new MutationObserver(() => { const e = document.querySelector('#bz-go'); if (e && window.__go.at(-1) !== e.textContent) window.__go.push(e.textContent); }).observe(document.getElementById('stage'), { childList: true, subtree: true }); });
   await shot(phones[0], '組手機03_倒數中可按');
   await shot(host, '主持人08_倒數中');
   await pressAll(endAt, [0.12, 0.35, -0.08, 0.61]);
   ok('所有組按完 → 名次畫面（不必等 1 秒）', await until(async () => (await cls(proj)).includes('bz-blur') && (await proj.$$('.bz-row')).length === 4, 5000));
   await sleep(1300);
+  ok('倒數結束：閃現「GO」並響哨聲、之後消失', await proj.evaluate(() => window.__go.join() === 'GO' && window.__snd.includes('whistle') && !window.__snd.includes('timeUp') && !document.querySelector('#bz-go')), await proj.evaluate(() => [window.__go, window.__snd]));
   const rows = await rowsOf();
   ok('名次畫面照按下時間：太早(−0.08)、+0.12、+0.35、+0.61', rows.map((r) => r.t).join() === '−0.08 秒,＋0.12 秒,＋0.35 秒,＋0.61 秒', rows);
   ok('太早按的變淡、第一個回答的是 +0.12', rows[0].early && rows[1].win && !rows[2].win);
@@ -177,7 +180,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   /* ---- 沒人搶：下一步公布 ---- */
   endAt = await startCount();
   await sleep(4200);
-  ok('沒人按：停在等待（「搶」字、不虛化），不自動公布', !(await cls(proj)).includes('bz-blur') && (await proj.evaluate(() => (document.querySelector('#bz-go') || {}).textContent)) === '搶' && !(await revealed(proj)));
+  ok('沒人按：停在等待、不虛化，不自動公布', !(await cls(proj)).includes('bz-blur') && !!(await proj.$('.bz-lab')) && !(await revealed(proj)));
   await host.keyboard.press('PageDown'); await sleep(700);
   ok('沒人搶：下一步先取消搶答（模糊退掉），回到可重新倒數', !(await cls(proj)).includes('bz-blur') && !!(await host.$('[data-cmd="buzzStart"]')) || (await revealed(proj)));
   for (let i = 0; i < 3 && !(await revealed(proj)); i++) { await host.keyboard.press('PageDown'); await sleep(600); }   // 有逐步揭曉的題目要多按幾下
