@@ -76,7 +76,6 @@ let checks = 0, fails = 0;
     buzz.forEach((x) => {
       obs.forEach((o) => {
         if (!hit(x.r, o.r) || x.group === '倒數大數字') return;
-        if (x.group === '.bz-lab' && isContent(o)) { cover.add('（等各組按說明字）' + o.name); return; }
         if (o.hard && !x.group.startsWith('左側名次')) return;
         if (o.head && x.group.startsWith('左側名次')) { out.add(`${x.group} × 題目列${o.name}`); return; }
         if (x.group.startsWith('左側名次') && isContent(o)) { cover.add(o.name); return; }

@@ -177,7 +177,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   /* ---- 沒人搶：下一步公布 ---- */
   endAt = await startCount();
   await sleep(4200);
-  ok('沒人按：停在等待（「搶！」、不虛化），不自動公布', !(await cls(proj)).includes('bz-blur') && !!(await proj.$('.bz-num.go')) && !(await revealed(proj)));
+  ok('沒人按：停在等待（「搶」字、不虛化），不自動公布', !(await cls(proj)).includes('bz-blur') && (await proj.evaluate(() => (document.querySelector('#bz-go') || {}).textContent)) === '搶' && !(await revealed(proj)));
   await host.keyboard.press('PageDown'); await sleep(700);
   ok('沒人搶：下一步先取消搶答（模糊退掉），回到可重新倒數', !(await cls(proj)).includes('bz-blur') && !!(await host.$('[data-cmd="buzzStart"]')) || (await revealed(proj)));
   for (let i = 0; i < 3 && !(await revealed(proj)); i++) { await host.keyboard.press('PageDown'); await sleep(600); }   // 有逐步揭曉的題目要多按幾下
