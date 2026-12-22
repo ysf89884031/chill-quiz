@@ -2357,6 +2357,7 @@
   const buzzOn = () => !PREVIEW && !GALLERY && !chaseOn() && connTeams().length > 0;
   const buzzHere = () => !!B && B.key === bkey();
   const BZ_CD = 3000, BZ_PICK = 5000, BZ_ANS = 5000, BZ_WAIT = 1000, BZ_HOLD = 2000, BZ_GRACE = 350;
+  const BZ_CD_STYLE = 'a';   // 開始前 3、2、1 的樣子（右上角圓形）：a 同倒數圈、b 實心圓彈跳、c 光暈＋「準備搶」（css .bz-cd）
   const BZ_ARM = 1500, BZ_SAMEWAIT = 200, BZ_FAST = 1, BZ_GUARD = 800;   // 開放搶答：素材最多等多久、同時按收齊、幾秒內按答錯要扣分、剛開放時擋翻頁器連按
   let dismissed = '';   // 主持人按了「取消搶答」的題目：不再自動開放
   const isRace = (q) => !!q && q.type === 'open' && ['G', 'E', 'H'].includes(Q.types.open.template(q));
@@ -2609,13 +2610,14 @@
 
   /* ---- 投影畫面：搶答圖層 ---- */
   const bzEl = document.createElement('div'); bzEl.id = 'buzz'; bzEl.className = 'bz'; stage.appendChild(bzEl);
+  stage.dataset.cd = BZ_CD_STYLE;
   const rowHTML = (x, win, isNew, i) => {
     const early = x.d < 0;
     return `<div class="bz-row${early ? ' early' : ''}${win ? ' win' : ''}${isNew ? ' in' : ''}" style="--c:${teamColor(x.team)};--i:${i}"><span class="bz-name">${esc(teamName(x.team))}${win ? '<span class="bz-tag">搶到了</span>' : ''}${early ? '<span class="bz-tag soft">太早按</span>' : ''}</span><span class="bz-t">${Q.buzz.fmt(x.d)}</span></div>`;
   };
   function buzzDraw() { buzzPaint(); buzzLayout(); }
   /* 題目區（文字、圖片、影片、字卡）的位置大小不為搶答元素改變（老大 2026-12-22）。
-     右側名次、開放搶答橫條、已作答列自己找不蓋到內容的位置；下方的橫條、組名列、說明字停在題目進度條上方（照進度條實際位置算） */
+     名次固定在左下角（CSS .bz-side，每題同一位置）；開放搶答橫條、已作答列自己找不蓋到內容的位置；下方的橫條、組名列、說明字停在題目進度條上方（照進度條實際位置算） */
   function buzzLayout() {
     const body = G.screen === 'q' ? $('#qbody') : null, prog = body ? screenEl.querySelector('.q-progress') : null;
     const sr = stage.getBoundingClientRect(), k = sr.width / 1920 || 1;
@@ -2626,14 +2628,19 @@
     // 計分板叫出／收起讓題目區高度改變 → 看圖題重算圖片框（搶答元素本身不再改題目區大小）
     const size = body.clientWidth + 'x' + body.clientHeight, sbShown = $('#scorebar') && !$('#scorebar').hidden;
     if (body._bzSize !== size) { const was = body._bzSize; body._bzSize = size; if ((was || sbShown) && Q.openRefit) Q.openRefit(body); }
-    const side = bzEl.querySelector('.bz-side'), race = bzEl.querySelector('.bz-race'), status = bzEl.querySelector('.bz-status');
-    if (!side && !race && !status) return;
+    // 3、2、1 圓框蓋在右上角倒數圈的位置（圈本身此時看不見、只佔位）
+    const cd = bzEl.querySelector('.bz-cd'), timer = $('#timer');
+    if (cd && timer) {
+      const r = timer.getBoundingClientRect();
+      cd.style.left = Math.round((r.left + r.width / 2 - sr.left) / k) + 'px'; cd.style.top = Math.round(at(r.top + r.height / 2)) + 'px';
+    }
+    const race = bzEl.querySelector('.bz-race'), status = bzEl.querySelector('.bz-status');
+    if (!race && !status) return;
     const boxes = contentBoxes(body);
     const pt = body.classList.contains('pt') ? screenEl.querySelector('.pt-fig') : null;
     const edge = pt ? (pt.getBoundingClientRect().left - sr.left) / k - 16 : 1908;   // 直式照片：放在照片左邊
     const sb = $('#scorebar');
     const bottom = Math.min(prog ? at(prog.getBoundingClientRect().top) - 10 : 1070, sb && !sb.hidden ? at(sb.getBoundingClientRect().top) - 10 : 1070);
-    if (side) placeSide(side, pt ? [['grid', 960], ['', 340], ['slim', 284], ['slim', 180]] : [['', 360], ['', 320], ['slim', 284], ['slim', 230], ['slim', 180]], boxes, edge, bottom, pt ? 96 : 0);
     if (race) placeRace(race, boxes, edge, bottom);
     if (status) placeStatus(status, boxes);
   }
@@ -2662,18 +2669,17 @@
     boxes.filter((b) => b.r > x0 - 6 && b.l < x1 + 6).sort((a, b) => a.t - b.t).forEach((b) => { if (b.t - 8 < y + h && b.b + 8 > y) y = b.b + 8; });
     return y + h <= bottom ? Math.round(y) : null;
   }
-  // 依序試各種寬度（寬的優先），第一個放得下的就用；都放不下（內容佔滿整個右側）用最窄的、蓋到最少的位置
-  function placeSide(el, sizes, boxes, edge, bottom, gridLeft) {
+  // 直排放右側：依序試各種寬度（寬的優先），第一個放得下的就用；都放不下（內容佔滿整個右側）用最窄的、蓋到最少的位置
+  function placeColumn(el, sizes, boxes, edge, bottom) {
     const set = (mode, w, y) => {
-      el.classList.toggle('grid', mode === 'grid'); el.classList.toggle('slim', mode === 'slim');
-      el.style.width = w + 'px'; el.style.left = (mode === 'grid' ? gridLeft : Math.round(edge - w)) + 'px';
+      el.classList.toggle('slim', mode === 'slim');
+      el.style.width = w + 'px'; el.style.left = Math.round(edge - w) + 'px';
       if (y != null) el.style.top = y + 'px';
     };
     let h = 0;
     for (const [mode, w] of sizes) {
       set(mode, w, null); h = el.offsetHeight;
-      const x0 = mode === 'grid' ? gridLeft : edge - w;
-      const y = freeTop(boxes, x0, x0 + w, h, 190, bottom);
+      const y = freeTop(boxes, edge - w, edge, h, 190, bottom);
       if (y != null) { set(mode, w, y); el.dataset.fit = '1'; return; }
     }
     const [mode, w] = sizes[sizes.length - 1], x0 = edge - w;
@@ -2694,7 +2700,7 @@
     el.classList.remove('side', 'slim'); el.style.left = el.style.top = el.style.width = '';
     if (!hitAny(el, boxes)) return;
     el.classList.add('side');
-    placeSide(el, [['', 360], ['slim', 284], ['slim', 180]], boxes, edge, bottom, 0);
+    placeColumn(el, [['', 360], ['slim', 284], ['slim', 180]], boxes, edge, bottom);
   }
   // 選擇題「已作答」組名列：下方放得下就放下方；會蓋到選項就改放題目列中間的空位（倒數圈左邊）
   function placeStatus(el, boxes) {
@@ -2726,14 +2732,15 @@
   }
   function buzzPaint() {
     const st = stage.classList, b = B && buzzHere() ? B : null, ph = b ? b.phase : 'idle', t = nowMs();
-    st.toggle('bz-blur', ph === 'cd' || ph === 'wait' || ph === 'rank');
+    st.toggle('bz-blur', ph === 'wait' || ph === 'rank');
     st.toggle('bz-answering', ph === 'ans');
     st.toggle('bz-open', !!b && b.kind === 'open' && ph !== 'done');
     buzzTimer(ph === 'ans' ? Math.max(0, (b.ansEnd - t) / 1000) : ph === 'pick' ? Math.max(0, (b.pickEnd - t) / 1000) : null);
     let key = '', html = '';
     if (ph === 'cd') {
       const left = Math.max(1, Math.ceil((b.endAt - t) / 1000));
-      key = 'cd'; html = `<div class="bz-num" id="bz-num">${left}</div><div class="bz-lab">${b.kind === 'choice' ? '倒數結束後開始選答案' : '倒數結束才可以按！'}</div>`;
+      // 圈條用 CSS 動畫遞減（負的 delay＝已經過的時間）
+      key = 'cd'; html = `<div class="bz-cd" style="--cd:${BZ_CD}ms;--cd-gone:${-Math.max(0, Math.round(BZ_CD - (b.endAt - t)))}ms"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" pathLength="100"/></svg><b id="bz-num" class="pop">${left}</b><small>${b.kind === 'choice' ? '準備作答' : '準備搶'}</small></div>`;
       if (bzEl._k === key) { const n = $('#bz-num'); if (n && n.textContent !== String(left)) { n.textContent = left; n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); } return; }
     } else if (ph === 'wait') { key = 'wait'; html = '<div class="bz-num go">搶！</div><div class="bz-lab">等各組按下…</div>'; }
     else if (ph === 'rank') {

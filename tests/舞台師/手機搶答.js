@@ -3,7 +3,7 @@
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/手機搶答.js
 // 截圖（deviceScaleFactor 1）存 SHOT（預設 /tmp/claude-0/s/515022688786/scratchpad/f12shots/，可用環境變數 SHOT 改）
 // 搶答關用文字問答（work3_2）：看圖題第二版改成開放搶答，另測於 手機搶答_第二版.js
-// 測：搶答題（排序、太早按、0.03 秒同時、分數低先答、答錯換下一名、答對加分、全錯沒人得分、之後才按加進右側、沒人搶）
+// 測：搶答題（排序、太早按、0.03 秒同時、分數低先答、答錯換下一名、答對加分、全錯沒人得分、之後才按加進左下、沒人搶）
 //     選擇題（改選、5 秒到鎖住、自動公布加分、鎖住後的選擇不算）、真實按下的對時誤差、翻頁器鍵、沒有手機時原本流程
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -105,7 +105,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   const s0 = await scores(proj);
   let endAt = await startCount();
   await sleep(300);
-  ok('倒數中：投影模糊＋大數字', (await cls(proj)).includes('bz-blur') && (await txt(proj, '#bz-num')) !== '');
+  ok('倒數中：右上角圓形數字框、題目不模糊', !(await cls(proj)).includes('bz-blur') && /^[1-3]$/.test(await txt(proj, '.bz-cd #bz-num')) && await proj.evaluate(() => { const r = document.querySelector('.bz-cd').getBoundingClientRect(); return r.width < 200 && r.left > 1500 && r.top < 120; }));
   await shot(proj, '投影03_倒數3');
   await shot(phones[0], '組手機03_倒數中可按');
   await shot(host, '主持人08_倒數中');
@@ -119,15 +119,15 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await shot(proj, '投影04_搶答順序');
   await shot(phones[0], '組手機04_已送出');
   await shot(phones[2], '組手機04b_太早按');
-  ok('2 秒後縮到右側、模糊退掉', await until(async () => (await cls(proj)).includes('bz-answering') && !(await cls(proj)).includes('bz-blur'), 3500));
+  ok('2 秒後縮到左下角、模糊退掉', await until(async () => (await cls(proj)).includes('bz-answering') && !(await cls(proj)).includes('bz-blur'), 3500));
   const measure = () => proj.evaluate(() => ({ qc: getComputedStyle(document.querySelector('.q-text, .e-q, h2') || document.body).color, bg: getComputedStyle(document.querySelector('#stage')).backgroundImage !== 'none' || getComputedStyle(document.querySelector('.bg-glow')).opacity !== '0', mode: parseFloat(getComputedStyle(document.querySelector('.ctl-mode') || document.body).fontSize), stageCls: document.getElementById('stage').className }));
   const m0 = await measure(); await sleep(1500); const m1 = await measure(); await sleep(1500); const m2 = await measure();
   console.log('回答中量測 0／1.5／3 秒', JSON.stringify([m0, m1, m2]));
   ok('回答中 0／1.5／3 秒：題目不是深色、背景在、.ctl-mode 不是 34px、stage 沒有 bz-side', [m0, m1, m2].every((m) => m.qc !== 'rgb(18, 14, 36)' && m.bg && m.mode !== 34 && !/\bbz-side\b/.test(m.stageCls)));
-  await shot(proj, '投影05_回答中右側名次');
+  await shot(proj, '投影05_回答中左下名次');
   ok('第 1 名組手機顯示「輪到你們回答」', /輪到你們/.test(await txt(phones[0], '#body')));
   await shot(host, '主持人09_判對錯');
-  ok('右側名次放大紅隊、沒有下方橫條、右上角倒數', /紅隊/.test(await txt(proj, '.bz-side > .now')) && !(await proj.$('.bz-ansbar')) && /^[1-5]$/.test(await txt(proj, '#tr-num')), [await txt(proj, '.bz-side > .now'), await txt(proj, '#tr-num')]);
+  ok('左下名次放大紅隊、沒有下方橫條、右上角倒數', /紅隊/.test(await txt(proj, '.bz-side > .now')) && !(await proj.$('.bz-ansbar')) && /^[1-5]$/.test(await txt(proj, '#tr-num')), [await txt(proj, '.bz-side > .now'), await txt(proj, '#tr-num')]);
   await host.click('[data-arg="no"]'); await sleep(400);
   ok('答錯 → 換橘隊', /橘隊/.test(await txt(proj, '.bz-side > .now')));
   await host.click('[data-arg="no"]'); await sleep(400);
@@ -156,8 +156,8 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   ok('0.02 秒差算同時：分數一樣隨機，輪到的是紅或橘', /目前回答 順序 (紅隊|橘隊) → (橘隊|紅隊) →/.test(hs));
   await waitTo(endAt + 1500); await phones[3].evaluate((a) => window.__team.pressAt(a), endAt + 1500);   // 之後才按
   await sleep(500);
-  ok('之後才按的藍隊加進右側清單', /藍隊/.test(await txt(proj, '#buzz .bz-side')) && (await proj.$$('#buzz .bz-side > div')).length === 4, await txt(proj, '#buzz .bz-side'));
-  await shot(proj, '投影06_之後才按加進右側');
+  ok('之後才按的藍隊加進左下清單', /藍隊/.test(await txt(proj, '#buzz .bz-side')) && (await proj.$$('#buzz .bz-side > div')).length === 4, await txt(proj, '#buzz .bz-side'));
+  await shot(proj, '投影06_之後才按加進左下');
   await host.click('[data-arg="no"]'); await host.click('[data-arg="no"]'); await host.click('[data-arg="no"]'); await sleep(300);
   await host.click('[data-arg="no"]'); await sleep(600);
   const s2 = await scores(proj);
