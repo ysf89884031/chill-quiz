@@ -71,7 +71,7 @@ def series(name, base, typ, topic, slot, qs, desc, maxn=99, **kw):
 
 LVS = {'level': {'1': 1, '2': 1, '3': 2}}
 HARDS = {'#數理考驗', '#硬知識'}
-FILM = {'#哈利波特', '#漫威', '#后宮甄嬛傳', '#周星馳'}
+FILM = {'#哈利波特', '#漫威', '#後宮甄嬛傳', '#周星馳'}
 has = lambda q, s: bool(set(q.get('tags', [])) & s)
 
 # ── 系列關卡（沿用現有 bank/rounds.json 的系列段落，2026-12-09 老大決定）：最先放，題號與圖／歌全域保留
