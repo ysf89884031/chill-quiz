@@ -1122,14 +1122,11 @@
         <div class="qs${r && r.demo ? ' is-demo' : ''}${qctx.pt ? ' pt' : ''}">
           <header class="q-head">
             ${sp ? '' : `<span class="q-pill">${esc(r ? rTitle(r) : t.name)}</span>`}
-            ${!sp && mi && mi.name ? `<span class="q-mode">${esc(mi.name)}</span>` : ''}
-            ${!sp && q.playName ? `<span class="q-mode">${esc(q.playName)}</span>` : ''}
             ${chaseLive() && !G.chase.solo && q.type === 'choice' ? '<span class="q-mode">搶答</span>' : ''}
             ${r && r.demo && mi.how ? `<span class="q-how">${esc(mi.how)}</span><span class="q-free">${r.spec2 ? '不計分' : '練習計分'}</span>` : ''}
             <span class="q-no">${sp ? `第 ${G.qi + 1}<small>／${n} 題</small>` : `Q${pad(G.qi + 1)}<small> / ${pad(n)}</small>`}</span>
             ${sp && (q.playName || q.play) ? `<span class="q-mode">${esc(q.playName || q.play)}</span>` : ''}
             <span class="q-level l${q.level}">${Q.LEVEL[q.level]}</span>
-            ${!sp && !(r && r.demo) && (q.domain || q.category) ? `<span class="q-cat">${esc(q.domain || q.category)}</span>` : ''}
             <span class="grow"></span>
             ${sb && sb.bgm ? `<button type="button" class="mat-chip bgm-chip" data-act="bgm" title="按一下或按 G 開／關背景音樂"><span class="mc-thumb k-audio"><i>♪</i></span><span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small>${sb.mat.caption ? `<em class="mc-cap" hidden>♪ ${esc(sb.mat.caption)}</em>` : ''}</span><span class="mc-key">G 背景音樂<em class="mc-state"></em></span></button>` : ''}
             ${sb && sb.ser && !sb.bgm && !(r && r.spec2) ? `<span class="mat-chip series-chip"><span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small></span></span>` : ''}

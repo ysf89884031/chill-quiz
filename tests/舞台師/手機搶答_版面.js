@@ -26,7 +26,7 @@ let checks = 0, fails = 0;
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
   const mk = async (w, h, tag) => {
     const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block' });
-    await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank/rounds.json'), 'utf8')); d.rounds.find((x) => x.key === 'who1').ids = QS.map((x) => x[0]); r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
+    await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank/rounds.json'), 'utf8')); d.rounds.find((x) => x.key === 'who2').ids = QS.map((x) => x[0]); r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
     await c.route('**/bank/cold.js*', (r) => {
       let s = fs.readFileSync(path.join(ROOT, 'bank/cold.js'), 'utf8').replace(/("id": "cold-034".*?)"status": "off"/, '$1"status": "on"');
       for (const [id, img] of [['cold-008', 't/wide.svg'], ['cold-009', 't/tall.svg']]) s = s.replace(new RegExp(`("id": "${id}".*?"question": )("(?:[^"\\\\]|\\\\.)*")`), `$1{"text": $2, "image": "${img}"}`);
@@ -146,7 +146,7 @@ let checks = 0, fails = 0;
   await host.click('[data-group="0"]');
   for (let i = 0; i < 10 && (await scr()) !== 'intro'; i++) { await sleep(700); }   // 預載頁會自動前進，不用按
   await proj.keyboard.press('q'); await sleep(600);
-  await host.click('[data-play="round:who1"]'); await until(async () => (await scr()) === 'intro');
+  await host.click('[data-play="round:who2"]'); await until(async () => (await scr()) === 'intro');
   await host.keyboard.press('PageDown'); await until(async () => (await scr()) === 'q'); await sleep(600);
 
   for (let n = 1; n <= QS.length; n++) {
