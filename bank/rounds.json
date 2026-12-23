@@ -28,7 +28,7 @@
     "demo",
     "coldChoice1",
     "hardChoice1",
-    "who1",
+    "coldOpen1",
     "filmChoice1",
     "animeOpen1",
     "NA",
@@ -66,7 +66,7 @@
     "demo",
     "coldChoice1",
     "school2",
-    "who3",
+    "coldOpen3",
     "newyear1",
     "logo1",
     "ZH",
@@ -861,40 +861,11 @@
    ]
   },
   {
-   "key": "who1",
-   "family": "who1",
-   "name": "看圖猜人物（真人和動畫角色）｜問答題 1",
-   "desc": "這張臉好熟啊！",
-   "category": "影視題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "猜人物",
-   "slot": "main",
-   "ids": [
-    "pic-060-person1",
-    "pic-059-person1",
-    "pic-043-person1",
-    "pic-065-person1",
-    "pic-064-person1",
-    "pic-063-person1",
-    "pic-003-person1",
-    "pic-050-person1",
-    "pic-004-person1",
-    "pic-002-person1"
-   ]
-  },
-  {
    "key": "who2",
    "family": "who2",
-   "name": "看圖猜人物（真人和動畫角色）｜問答題 2",
-   "desc": "等等，我認識這位",
-   "category": "影視題",
+   "name": "動漫・看圖猜角色｜問答題 5",
+   "desc": "這角色超眼熟",
+   "category": "動漫題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -916,35 +887,6 @@
     "pic-045-person1",
     "pic-031-person1",
     "pic-042-person1"
-   ]
-  },
-  {
-   "key": "who3",
-   "family": "who3",
-   "name": "看圖猜人物（真人和動畫角色）｜問答題 3",
-   "desc": "名字就在嘴邊",
-   "category": "影視題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "猜人物",
-   "slot": "main",
-   "ids": [
-    "who-002-person1",
-    "pic-046-person1",
-    "pic-029-person1",
-    "pic-026-person1",
-    "pic-037-person1",
-    "pic-032-person1",
-    "pic-049-person1",
-    "pic-020-person1",
-    "pic-033-person1",
-    "pic-040-person1"
    ]
   },
   {
@@ -2594,69 +2536,11 @@
    ]
   },
   {
-   "key": "free-who1",
-   "family": "free-who",
-   "name": "看圖猜人物（真人和動畫角色）｜問答題 1",
-   "desc": "這張臉好熟啊！",
-   "category": "影視題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "猜人物",
-   "free": true,
-   "ids": [
-    "pic-047-person1",
-    "pic-064-person1",
-    "pic-022-person1",
-    "pic-043-person1",
-    "pic-060-person1",
-    "pic-065-person1",
-    "pic-004-person1",
-    "pic-001-person1",
-    "who-001-person1",
-    "pic-003-person1"
-   ]
-  },
-  {
-   "key": "free-who2",
-   "family": "free-who",
-   "name": "看圖猜人物（真人和動畫角色）｜問答題 2",
-   "desc": "等等，我認識這位",
-   "category": "影視題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "猜人物",
-   "free": true,
-   "ids": [
-    "pic-055-person1",
-    "pic-030-person1",
-    "pic-049-person1",
-    "pic-031-person1",
-    "pic-037-person1",
-    "pic-062-person1",
-    "pic-018-person1",
-    "pic-052-person1",
-    "pic-048-person1",
-    "pic-063-person1"
-   ]
-  },
-  {
    "key": "free-who3",
    "family": "free-who",
-   "name": "看圖猜人物（真人和動畫角色）｜問答題 3",
+   "name": "動漫・看圖猜角色｜問答題 4",
    "desc": "名字就在嘴邊",
-   "category": "影視題",
+   "category": "動漫題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2678,64 +2562,6 @@
     "pic-002-person1",
     "pic-044-person1",
     "pic-045-person1"
-   ]
-  },
-  {
-   "key": "free-who4",
-   "family": "free-who",
-   "name": "看圖猜人物（真人和動畫角色）｜問答題 4",
-   "desc": "好像在哪見過",
-   "category": "影視題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "猜人物",
-   "free": true,
-   "ids": [
-    "pic-056-person1",
-    "pic-025-person1",
-    "pic-040-person1",
-    "pic-027-person1",
-    "pic-033-person1",
-    "pic-036-person1",
-    "pic-050-person1",
-    "pic-041-person1",
-    "pic-023-person1",
-    "pic-060-person1"
-   ]
-  },
-  {
-   "key": "free-who5",
-   "family": "free-who",
-   "name": "看圖猜人物（真人和動畫角色）｜問答題 5",
-   "desc": "一眼認出來算你強",
-   "category": "影視題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "猜人物",
-   "free": true,
-   "ids": [
-    "pic-035-person1",
-    "pic-059-person1",
-    "pic-053-person1",
-    "pic-057-person1",
-    "pic-058-person1",
-    "pic-024-person1",
-    "pic-013-person1",
-    "pic-038-person1",
-    "pic-032-person1",
-    "pic-029-person1"
    ]
   },
   {
