@@ -122,7 +122,7 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   await key('ArrowLeft');
   for (const [c, file] of [['知識題', '10b_主題列表_知識題'], ['動漫題', '10c_主題列表_動漫題'], ['音樂題', '10d_主題列表_音樂題']]) { await p.click(`[data-cat="${c}"]`); await shot(file); await key('Escape'); }
   await p.click('[data-cat="影視題"]');
-  const film = await p.locator('.lv-card').first().getAttribute('data-single');
+  const film = await p.locator('.lv-card:not([disabled])').first().getAttribute('data-single');   // 命題員 12-23 重分類後第一張可能已玩過
   const teamsBefore = (await G()).teams.map((t) => t.name + t.score).join();
   await p.click(`[data-single="${film}"]`); ok('單玩一關 → 標題頁', await is('intro'));
   ok('單玩一關沿用組別與分數', (await G()).teams.map((t) => t.name + t.score).join() === teamsBefore);
@@ -131,11 +131,15 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   ok('單玩一關照常計分', (await G()).teams[1].score > 0);
   await shot('11_單玩一關_結算');
   await key('ArrowRight'); ok('單玩結算下一步 → 選題組或選關卡', (await scr()) === 'pick');
-  ok('影視題進度 1／3', /已玩 1／3/.test(await p.locator('.pc-cat').nth(2).innerText()));
-  await p.click('[data-cat="影視題"]'); ok('主題列表：已玩過變灰', (await n('.lv-card:disabled')) === 1); await shot('12_主題列表_已玩過');
+  const filmN = +(/已玩 \d+／(\d+)/.exec(await p.locator('.pc-cat').nth(2).innerText()) || [])[1];   // 關卡數照目前資料（命題員 12-23 重分類後影視題不只 3 關）
+  ok('影視題進度 已玩 1～2／全部（前面題組測試可能已玩過 1 關影視題）', new RegExp(`已玩 [12]／${filmN}`).test(await p.locator('.pc-cat').nth(2).innerText()), filmN);
+  await p.click('[data-cat="影視題"]'); ok('主題列表：剛玩的那關變灰', (await n(`.lv-card[data-single="${film}"]:disabled`)) === 1); await shot('12_主題列表_已玩過');
   await key('Escape');
+  /* 先把影視題標成只剩 2 關沒玩，再隨機開始 2 次 */
+  await p.click('[data-cat="影視題"]'); const filmKeys = await p.$$eval('.lv-card:not([disabled])', (e) => e.map((x) => x.dataset.single)); await key('Escape');
+  await p.evaluate((ks) => { const had = JSON.parse(localStorage.getItem('chill-free-played') || '[]'); localStorage.setItem('chill-free-played', JSON.stringify(had.concat(ks))); }, filmKeys.slice(2)); await p.click('[data-cat="影視題"]'); await key('Escape');   // 重畫選關卡頁（玩過紀錄每次畫面都重讀）
   for (let k = 0; k < 2; k++) { await p.click('[data-random="影視題"]'); await is('intro'); await key('ArrowRight', 900); for (let i = 0; i < 80 && (await scr()) !== 'result'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 300); } await key('ArrowRight'); }
-  ok('隨機開始只抽沒玩過的；全部玩過後按鈕不能按', (await n('[data-random="影視題"]:disabled')) === 1 && /已玩 3／3/.test(await p.locator('.pc-cat').nth(2).innerText()));
+  ok('隨機開始只抽沒玩過的；全部玩過後按鈕不能按', (await n('[data-random="影視題"]:disabled')) === 1 && new RegExp(`已玩 ${filmN}／${filmN}`).test(await p.locator('.pc-cat').nth(2).innerText()));
   await shot('13_隨機開始變灰');
   await p.click('[data-cat="影視題"]'); await p.click('[data-reset="theme"]'); await sleep(300);
   ok('列表頁重置本主題', (await n('.lv-card:disabled')) === 0);
@@ -156,7 +160,8 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   await p.evaluate(() => localStorage.setItem('chill-free-played', JSON.stringify(['coldOpen1', 'animeOpen7', 'logo1'])));
   await p.click('[data-cat="知識題"]');
   const know = await p.$$eval('.lv-card', (e) => e.map((x) => ({ k: x.dataset.single, t: x.querySelector('b').textContent.trim(), off: x.disabled })));
-  ok('題組版玩過 → 單玩同名／重疊關卡變灰', ['free-coldCopen1', 'free-logo1', 'free-logo2'].every((k) => know.find((x) => x.k === k).off), know.filter((x) => x.off));
+  const want = ['coldOpen1', 'free-logo2'];   // 命題員 12-23 改名後：coldOpen1 本身玩過；free-logo2 與 logo1 題目重疊過半。free-coldCopen1 名稱不同、只重疊 2 題，不算同一關
+  ok('題組版玩過 → 單玩同名／重疊關卡變灰', know.some((x) => x.off) && want.every((k) => (know.find((x) => x.k === k) || {}).off) && !know.find((x) => x.k === 'free-coldCopen1').off, know.filter((x) => x.off));
   ok('同一關只列一次（名稱不重複）', new Set(know.map((x) => x.t)).size === know.length, uni);
   await shot('10e_主題列表_題組版玩過'); await key('Escape');
   await p.click('[data-cat="動漫題"]');
@@ -168,7 +173,7 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   /* 鍵盤：方向鍵移動、Space 展開、Enter 開始 */
   await key('Digit1'); await key('ArrowRight'); await key('ArrowDown');
   ok('鍵盤：→ ↓ 移到第 2 張主題卡', (await p.locator('.pc.on h2').textContent()) === '動漫題');
-  await key(' '); ok('鍵盤：Space 開啟關卡列表（不超出畫面）', (await n('.lv-card')) === anime && await p.evaluate(() => { const a = document.querySelector('.lv-scroll'); return a.scrollHeight <= a.clientHeight + 1; }));
+  await key(' '); ok('鍵盤：Space 開啟關卡列表（超過一頁可捲動）', (await n('.lv-card')) === anime && await p.evaluate(() => { const a = document.querySelector('.lv-scroll'); return a.scrollHeight <= a.clientHeight + 1 || getComputedStyle(a).overflowY !== 'visible'; }));
   await shot('10c_主題列表_動漫題');
   await key('Escape'); await key('ArrowUp'); await key(' '); ok('鍵盤：↑ 回題組卡、Space 展開', (await n('.lv-card')) === 10);
   await key('Escape'); await key('Enter'); ok('鍵盤：Enter 開始題組', await is('intro'));
