@@ -3267,6 +3267,64 @@
    "music": false,
    "type": "open",
    "free": true
+  },
+  {
+   "key": "free-quote1",
+   "family": "free-quote",
+   "name": "影視・看劇照猜台詞｜問答題 1",
+   "desc": "這句我會背",
+   "category": "影視題",
+   "topic": "猜台詞",
+   "ids": [
+    "pic-105-quote",
+    "pic-106-quote",
+    "pic-068-quote",
+    "pic-113-quote",
+    "anime-345",
+    "pic-114-quote",
+    "pic-107-quote",
+    "pic-115-quote",
+    "pic-116-quote",
+    "pic-069-quote"
+   ],
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "free": true
+  },
+  {
+   "key": "free-quote2",
+   "family": "free-quote",
+   "name": "影視・看劇照猜台詞｜問答題 2",
+   "desc": "經典台詞大會考",
+   "category": "影視題",
+   "topic": "猜台詞",
+   "ids": [
+    "pic-117-quote",
+    "pic-109-quote",
+    "pic-070-quote",
+    "pic-118-quote",
+    "pic-119-quote",
+    "pic-110-quote",
+    "pic-120-quote",
+    "pic-111-quote",
+    "anime-347",
+    "pic-108-quote"
+   ],
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "free": true
   }
  ]
 }
