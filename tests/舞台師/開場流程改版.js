@@ -19,7 +19,8 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
   const mk = async (w, h, tag) => { const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' }); const p = await c.newPage(); watch(p, tag); return p; };
   const p = await mk(1920, 1080, '投影');
-  const shot = async (n, pg = p) => { await sleep(900); await pg.screenshot({ path: path.join(SHOT, n + '.png') }); };
+  const shot = async (n, pg = p) => { await sleep(900); await pg.evaluate(() => { const st = document.getElementById('stage'); if (st) { st.scrollTop = 0; st.scrollLeft = 0; } });   // 自動點擊重試時會把舞台捲歪（滑鼠實際點擊不會）
+    await pg.screenshot({ path: path.join(SHOT, n + '.png') }); };
   const scr = () => p.evaluate(() => document.getElementById('stage').dataset.screen);
   const is = (s) => until(async () => (await scr()) === s);
   const G = () => p.evaluate(() => JSON.parse(localStorage.getItem('chillquiz.game')));
@@ -64,18 +65,25 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   await p.click('[data-act="demo"]'); ok('試玩示範關', await is('intro'));
   await key('ArrowRight'); ok('示範關第 1 題', await is('q'));
   await key('Digit1'); ok('示範關照常計分', (await G()).teams[0].score > 0, (await G()).teams.map((t) => t.score));
-  for (let i = 0; i < 80 && (await scr()) !== 'pick'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 350); }
-  ok('示範關結束 → 選題組或選關卡', (await scr()) === 'pick');
-  ok('示範關結束後分數歸零', (await G()).teams.every((t) => t.score === 0));
-  await shot('04_示範關結束_分數歸零');
-  await key('c'); await sleep(2500);
+  for (let i = 0; i < 80 && (await scr()) !== 'teams'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 350); }
+  ok('示範關結束 → 回分組頁', (await scr()) === 'teams');
+  ok('分數保留、卡片顯示示範關分數', (await G()).teams[0].score > 0 && /示範關\s*\d+ 分/.test(await text('.team-card')), await text('.team-card'));
+  await shot('04_示範關結束_回分組頁');
+  await p.click('[data-act="teamsdone"]');
+  ok('進入遊戲（按一次）→ 歸零、到選題組', await is('pick') && (await G()).teams.every((t) => t.score === 0));
+  await sleep(2500);
 
   /* 選題組或選關卡 */
   ok('上排 5 張題組卡、下排 5 張主題卡', (await n('.pc-group')) === 5 && (await n('.pc-cat')) === 5);
   ok('沒有舊的「各類型關卡」', (await n('.quick-card')) === 0 && !/各類型關卡/.test(await text('#screen')));
   await shot('05_選題組或選關卡');
-  await key('Escape'); ok('選題組頁上一頁 → 分組', (await scr()) === 'teams');
-  await p.click('[data-act="teamsdone"]'); await is('pick');
+  for (const k of ['Escape', 'PageUp']) { await key(k); ok(`比賽進行中：${k} 不回分組頁、有提示`, (await scr()) === 'pick' && /比賽進行中，要重新分組請到 ⚙ 設定/.test(await text('#flash')), await text('#flash')); }
+  await p.click('[data-act="pickback"]'); await sleep(300); ok('比賽進行中：左上返回鍵也不回分組頁', (await scr()) === 'pick');
+  await shot('05b_比賽進行中按上一頁');
+  await key('o'); await p.click('[data-act="regroup"]'); await is('teams');
+  ok('⚙ 重新分組：有「回到比賽」、沒有「試玩示範關」', (await n('[data-act="backgame"]')) === 1 && (await n('[data-act="demo"]')) === 0);
+  await shot('05c_重新分組_回到比賽');
+  await p.click('[data-act="backgame"]'); ok('回到比賽 → 選題組頁', await is('pick'));
   await p.click('[data-expand="0"]');
   ok('展開 → 新頁列出 10 關', (await n('.lv-card')) === 10);
   await shot('06_題組展開頁');
@@ -134,14 +142,33 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   await key('Escape');
   await p.click('[data-group="0"]'); ok('開始遊戲 → 第 1 關標題頁', await is('intro') && /第 1／10 關/.test(await text('.intro-kicker')));
   await key('q'); await p.keyboard.press('o'); await sleep(300);
+  const kept = (await G()).teams.map((t) => t.score).join();
   await p.click('[data-act="regroup"]'); ok('重新分組 → 分組頁', await is('teams'));
-  await p.click('[data-act="teamsdone"]'); ok('有分數時要按兩次才歸零', (await scr()) === 'teams');
+  await p.click('[data-act="backgame"]'); ok('回到比賽不歸零', await is('pick') && (await G()).teams.map((t) => t.score).join() === kept, kept);
+  await p.reload(); await p.waitForSelector('[data-act="backgame"]'); await shot('13b_開始頁_繼續比賽');
+  await p.click('[data-act="backgame"]'); ok('開始頁「繼續比賽」→ 選題組頁、分數照舊', await is('pick') && (await G()).teams.map((t) => t.score).join() === kept);
+  await p.keyboard.press('o'); await sleep(300); await p.click('[data-act="regroup"]'); await is('teams');
+  await p.click('[data-act="teamsdone"]'); ok('進行中有分數時要按兩次才歸零', (await scr()) === 'teams');
   await p.click('[data-act="teamsdone"]'); ok('第二下 → 歸零並到選題組', await is('pick') && (await G()).teams.every((t) => t.score === 0));
 
+  /* 同一關合一：名稱相同或題目重疊一半以上 */
+  const uni = await p.evaluate(() => { const Q = window.QUIZ; return { open1: Q.rounds.find((r) => r.key === 'coldOpen1').name }; });
+  await p.evaluate(() => localStorage.setItem('chill-free-played', JSON.stringify(['coldOpen1', 'animeOpen7', 'logo1'])));
+  await p.click('[data-cat="知識題"]');
+  const know = await p.$$eval('.lv-card', (e) => e.map((x) => ({ k: x.dataset.single, t: x.querySelector('b').textContent.trim(), off: x.disabled })));
+  ok('題組版玩過 → 單玩同名／重疊關卡變灰', ['free-coldCopen1', 'free-logo1', 'free-logo2'].every((k) => know.find((x) => x.k === k).off), know.filter((x) => x.off));
+  ok('同一關只列一次（名稱不重複）', new Set(know.map((x) => x.t)).size === know.length, uni);
+  await shot('10e_主題列表_題組版玩過'); await key('Escape');
+  await p.click('[data-cat="動漫題"]');
+  ok('題組專用關卡也列出（animeOpen7）且已玩過', (await n('.lv-card[data-single="animeOpen7"]:disabled')) === 1);
+  const anime = await n('.lv-card'); await key('Escape');
+  ok('進度條分母跟列表一致', new RegExp(`／${anime}`).test(await p.locator('.pc-cat').nth(1).innerText()), anime);
+  await p.evaluate(() => localStorage.removeItem('chill-free-played'));
+
   /* 鍵盤：方向鍵移動、Space 展開、Enter 開始 */
-  await key('ArrowRight'); await key('ArrowDown');
+  await key('Digit1'); await key('ArrowRight'); await key('ArrowDown');
   ok('鍵盤：→ ↓ 移到第 2 張主題卡', (await p.locator('.pc.on h2').textContent()) === '動漫題');
-  await key(' '); ok('鍵盤：Space 開啟關卡列表（26 關、不超出畫面）', (await n('.lv-card')) === 26 && await p.evaluate(() => { const a = document.querySelector('.lv-scroll'); return a.scrollHeight <= a.clientHeight + 1; }));
+  await key(' '); ok('鍵盤：Space 開啟關卡列表（不超出畫面）', (await n('.lv-card')) === anime && await p.evaluate(() => { const a = document.querySelector('.lv-scroll'); return a.scrollHeight <= a.clientHeight + 1; }));
   await shot('10c_主題列表_動漫題');
   await key('Escape'); await key('ArrowUp'); await key(' '); ok('鍵盤：↑ 回題組卡、Space 展開', (await n('.lv-card')) === 10);
   await key('Escape'); await key('Enter'); ok('鍵盤：Enter 開始題組', await is('intro'));
@@ -151,15 +178,24 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   /* 主持人手機 */
   const h = await mk(390, 844, '主持人'); await h.goto(BASE + 'presenter.html'); await sleep(1200);
   await shot('14_主持人_選題組', h);
-  await h.click('[data-pv="cat"][data-id="知識題"]'); ok('主持人：主題關卡清單', (await h.locator('[data-single]').count()) === 13); await h.click('[data-pv="home"]');
+  await h.click('[data-pv="cat"][data-id="知識題"]'); ok('主持人：主題關卡清單', (await h.locator('[data-single]').count()) >= 13); await h.click('[data-pv="home"]');
   await h.click('[data-pv="group"][data-id="1"]'); ok('主持人：題組 10 關', (await h.locator('[data-gfrom]').count()) === 10); await h.click('[data-pv="home"]');
   await h.click('[data-random="知識題"]'); ok('主持人：隨機開始主題', await is('intro'));
   await p.keyboard.press('q'); await is('pick'); await sleep(500);
   await h.click('[data-group="0"]'); ok('主持人：開始題組', await is('intro'));
   await p.keyboard.press('q'); await sleep(500); await p.click('[data-act="pickedit"]'); await is('pick'); await sleep(500);
-  await h.click('[data-cmd="prev"]'); ok('主持人：回分組', await is('teams')); await sleep(600);
+  ok('主持人：比賽進行中沒有「回分組」', (await h.locator('[data-cmd="prev"]').count()) === 0);
+  await h.click('#btn-more'); await h.click('#btn-regroup'); ok('主持人：⚙ 更多 → 重新分組', await is('teams')); await sleep(600);
   await shot('15_主持人_分組', h);
+  await h.click('[data-cmd="backGame"]'); ok('主持人：回到比賽', await is('pick'));
+  await p.click('[data-act="pickback"]');
+  await p.goto(BASE + 'index.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForSelector('[data-act="start"]');
+  await p.click('[data-act="start"]'); await is('teams'); await sleep(1200);
   await h.click('[data-cmd="teamDemo"]'); ok('主持人：試玩示範關', await is('intro'));
+  await sleep(1000);
+  ok('示範關字樣：練習計分、沒有「不計分」', /練習計分/.test(await text('#screen')) && !/不計分/.test(await text('#screen')) && /練習計分/.test(await h.locator('#host').innerText()));
+  await shot('03c_示範關標題頁');
+  await key('q'); ok('示範關中途退出 → 回分組頁', (await scr()) === 'teams');
 
   await browser.close();
   console.log(errors.length ? 'ERRORS\n' + errors.join('\n') : 'no errors');

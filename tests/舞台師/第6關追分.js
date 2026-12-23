@@ -1,12 +1,12 @@
 // F-20 第 6 關追分（追分核心）實測：用真的題組 g01（第 6 關是系列關卡「NA」）從開場選題組開始，
 // 用程式設定各組分數到各種局面，跑到第 6 關、走完 10 題，驗證公布畫面、搶答擋住、結算數字、確認後總分、復原、重新整理、⚙ 關閉、沒有 chase 的情況，
-// 同時開主持人手機頁（presenter.html，手機尺寸）測確認卡與結算鈕；截圖存 inbox/產出/2026-12-18_浮誇舞台師_第6關追分/截圖/
+// 同時開主持人手機頁（presenter.html，手機尺寸）測確認卡與結算鈕；截圖存系統暫存資料夾（環境變數 SHOT 可改），網址用 BASE 或 PORT 改
 // 用法：python3 -m http.server 8765 &；NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/第6關追分.js [場景名稱…]（不指定就全跑）
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const SHOT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-18_浮誇舞台師_第6關追分', '截圖');
+const SHOT = process.env.SHOT || path.join(require('os').tmpdir(), 'chill-chase-shots');
 fs.mkdirSync(SHOT, { recursive: true });
-const BASE = 'http://localhost:8765/';
+const BASE = process.env.BASE || `http://localhost:${process.env.PORT || 8765}/`;
 const out = [];
 const ok = (name, cond, extra) => { out.push({ name, pass: !!cond }); console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); };
 const errors = [];

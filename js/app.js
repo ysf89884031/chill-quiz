@@ -11,7 +11,7 @@
   const GENERIC_NAMES = ['答題特攻隊', '一題都不能錯', '搶答快手', '腦力全開', '分數收割機', '佛系答題', '神隊友', '冠軍預定', '靈感大爆發', '亂猜也會中'];
 
   /* ---------- 狀態 ---------- */
-  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, roundRank: null, endKey: '', endLines: null, rankStep: 0, history: [], chase: null, chaseDone: false, pending: {}, roundPicks: {}, picked: [], demoDone: false, group: '', groupName: '', groupDesc: '', groupRounds: [], auto: null, pickView: 'cards', pickSel: 0, pickGroup: 0, pickCat: '', listSel: 0, startKey: '', quick: '', sid: Date.now().toString(36) });   // pickView＝cards｜group（題組展開頁）｜theme（主題關卡列表頁）；quick＝單玩一關時的主題名稱
+  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, roundRank: null, endKey: '', endLines: null, rankStep: 0, history: [], chase: null, chaseDone: false, started: false, regroup: null, pending: {}, roundPicks: {}, picked: [], demoDone: false, group: '', groupName: '', groupDesc: '', groupRounds: [], auto: null, pickView: 'cards', pickSel: 0, pickGroup: 0, pickCat: '', listSel: 0, startKey: '', quick: '', sid: Date.now().toString(36) });   // pickView＝cards｜group（題組展開頁）｜theme（主題關卡列表頁）；quick＝單玩一關時的主題名稱
   let G = fresh();
   const saved = Q.load('game', null);
   let settings = Q.getSettings();
@@ -371,7 +371,7 @@
      題組裡的關卡結束：左邊累計排名（本關得分、累計、名次變化），右邊下一關卡片，右上 10 個進度點。
      → 直接開始下一關（不經過選單）；Q 回選單可改玩別關；W／手機「☕ 休息一下」切到休息卡，再按一次回結算。
      最後一關：投影不顯示累計與名次（保密到最終排名），手機照樣看得到。
-     示範關：「不計分」只是主持人口頭說明，計分照常；示範結束也是同一頁（標題「示範結束」），示範時加的分數算進累計。 */
+     示範關在分組頁試玩：練習計分，玩完回分組頁，按「進入遊戲」才歸零。 */
   /* 結算亮點的隨機台詞（每句 10 字以內；要改台詞改這裡就好）。結算第一次出現時抽一句存在 G.endLines，重畫、休息卡、續玩、手機都用同一句 */
   const END_LINES = {
     top: ['這關是我們的', '就這？太簡單', '無敵是多麼寂寞', '其他組在睡覺嗎', '下一關也包了', '請叫我們學霸', '輕鬆拿下', '實力不允許低調'],   // 🏅 本關最高分
@@ -479,8 +479,13 @@
   const PLAYED_KEY = 'chill-free-played';
   const playedGet = () => { try { const a = JSON.parse(localStorage.getItem(PLAYED_KEY) || '[]'); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } };
   const playedSet = (set) => { try { localStorage.setItem(PLAYED_KEY, JSON.stringify([...set])); } catch (e) { /* 存不了就算了 */ } };
-  const idSig = (r) => (r.ids || []).slice().sort().join();
-  const sameRounds = (r) => { const sig = idSig(r); return [r.key].concat(Q.rounds.concat(Q.freeRounds).filter((o) => idSig(o) === sig).map((o) => o.key)); };
+  // 同一關＝名稱相同，或題目重疊達一半以上（題組版和單玩版算同一關，任一邊玩過另一邊也變灰；只看兩關直接比，不連鎖）
+  const sameRound = (a, b) => {
+    if (a.key === b.key || (a.name && a.name === b.name && !Q.isSeries(a) && !Q.isSeries(b))) return true;
+    const ids = new Set(a.ids || []), n = (b.ids || []).filter((id) => ids.has(id)).length;
+    return n > 0 && n * 2 >= Math.min(ids.size, (b.ids || []).length);
+  };
+  const sameRounds = (r) => [r.key].concat(Q.rounds.concat(Q.freeRounds).filter((o) => o.key !== r.key && sameRound(r, o)).map((o) => o.key));
   function isPlayed(r) { const p = playedGet(); return p.size > 0 && sameRounds(r).some((k) => p.has(k)); }
   function markPlayed(r) {
     if (PREVIEW || GALLERY || !r || r.demo) return;
@@ -493,7 +498,13 @@
     if (!rs) p.clear(); else rs.forEach((r) => sameRounds(r).forEach((k) => p.delete(k)));
     playedSet(p);
   }
-  const singlePool = () => Q.rounds.filter((r) => Q.isSeries(r) || r.music || r.topic === '動畫片頭').concat(Q.freeRounds).filter((r) => !r.demo && Q.roundTheme(r) && Q.roundN(r));
+  // 單玩清單：系列、歌曲類、各類型關卡，再加上沒有同一關的題組專用關卡（同一關只列一次）
+  function singlePool() {
+    const usable = (r) => !r.demo && Q.roundTheme(r) && Q.roundN(r);
+    const list = Q.rounds.filter((r) => Q.isSeries(r) || r.music || r.topic === '動畫片頭').concat(Q.freeRounds).filter(usable);
+    Q.rounds.filter(usable).forEach((r) => { if (!list.some((o) => sameRound(o, r))) list.push(r); });
+    return list;
+  }
   function catOf(r) {
     if (CATS.includes(r.category)) return r.category;
     if (Q.isSeries(r)) return '系列關卡';
@@ -563,10 +574,32 @@
     else { const i = catList().findIndex((c) => c.name === v); if (i < 0) return; G.pickCat = v; G.pickSel = groupList().length + i; }
     G.pickView = view; G.listSel = 0; Q.sound.play('option', 1); show('pick');
   }
-  // 上一頁：列表頁回選題組／關卡頁；選題組／關卡頁回分組
+  // 上一頁：列表頁回選題組／關卡頁；比賽進行中的選題組／關卡頁不再回分組（要重新分組走 ⚙ 設定）
   function pickBack() {
     if (G.pickView !== 'cards') { G.pickView = 'cards'; return show('pick'); }
+    if (G.started) return flash('比賽進行中，要重新分組請到 ⚙ 設定');
     show('teams');
+  }
+  // ⚙「重新分組」：記下目前的組別，「回到比賽」時分數原封不動
+  function openRegroup() {
+    G.regroup = G.teams.map((t) => Object.assign({}, t));
+    G.pickView = 'cards'; show('teams');
+  }
+  // 回到比賽（不歸零）：分組頁上少掉的組（例如手機斷線）補回來
+  function backToGame() {
+    const old = G.regroup || [];
+    for (let i = G.teams.length; i < old.length; i++) G.teams[i] = old[i];
+    G.regroup = null; nameTeams();
+    G.set = null; G.quick = ''; G.pickView = 'cards';
+    show('pick');
+  }
+  // 開始頁「繼續比賽」：回到選題組或選關卡（組別、分數照舊）
+  const ongoing = () => (G.started ? G : saved && saved.started && saved.teams && saved.teams.length ? saved : null);
+  function continueGame() {
+    const s = ongoing(); if (!s) return;
+    if (s !== G) G = Object.assign(fresh(), s);
+    G.set = null; G.quick = ''; G.pickView = 'cards'; G.regroup = null; Q.sound.unlock();
+    Q.loadRounds().then(() => show('pick'));
   }
   function pickEdit() { G.pickView = 'cards'; G.quick = ''; show('pick'); }
   const listItems = () => [...screenEl.querySelectorAll('.lv-card:not(:disabled)')];
@@ -796,7 +829,8 @@
 
     title() {
       applyTheme(null);
-      const canResume = saved && saved.teams && saved.teams.length && saved.screen !== 'title';
+      const canBack = !!ongoing();
+      const canResume = saved && saved.teams && saved.teams.length && !['title', ...(saved.started ? ['pick', 'teams'] : [])].includes(saved.screen);
       const themes = Q.themeList();
       screenEl.innerHTML = `
         <div class="title-wrap">
@@ -804,6 +838,7 @@
           <div class="title-rounds">${themes.map((t) => `<span style="--c:${t.colors.glow}">${esc(t.name)}</span>`).join('')}</div>
           <div class="title-actions">
             <button class="btn big primary" data-act="start" type="button">開始</button>
+            ${canBack ? '<button class="btn big ghost" data-act="backgame" type="button">繼續比賽</button>' : ''}
             ${canResume ? '<button class="btn big ghost" data-act="resume" type="button">繼續上次的比賽</button>' : ''}
           </div>
           <p class="title-sub">按 Enter 開始｜F 全螢幕｜V 投影調整｜O 設定${phoneMode() ? '｜P 手機主持人' : dual() ? '｜P 開啟主持人視窗' : ''}</p>
@@ -883,7 +918,7 @@
       if (!G.teams.length) G.teams = Q.load('teams', null) || [];
       if (!G.teams.length) setTeamCount(4);
       autoTeams();
-      const n = G.teams.length, auto = liveSlots();
+      const n = G.teams.length, auto = liveSlots(), scored = G.teams.some((t) => t.score !== 0);
       screenEl.innerHTML = `
         <div class="teams-page">
           <div class="panel-screen">
@@ -893,13 +928,14 @@
               <div class="team-card" style="--c:${t.color}">
                 <span class="team-no">${i + 1}</span>
                 <input id="team-${i}" class="team-input" value="${esc(t.name)}" maxlength="10" aria-label="第 ${i + 1} 組組名">
+                ${scored ? `<span class="team-score"><small>${G.started ? '目前' : '示範關'}</small>${t.score} 分</span>` : ''}
                 ${auto.includes(i) ? '<span class="team-phone" title="手機已連線">📱✓</span>' : ''}
                 <button type="button" class="btn small ghost" data-rand="${i}">隨機</button>
               </div>`).join('')}
             </div>
             <div class="ps-actions">
               <button type="button" class="btn ghost" data-act="randall">全部隨機取名</button>
-              ${demoOK() ? '<button type="button" class="btn ghost" data-act="demo">試玩示範關</button>' : ''}
+              ${G.started ? '<button type="button" class="btn ghost" data-act="backgame">回到比賽</button>' : demoOK() ? '<button type="button" class="btn ghost" data-act="demo">試玩示範關</button>' : ''}
               <button type="button" class="btn primary" data-act="teamsdone">進入遊戲</button>
             </div>
             <p class="ps-foot">比賽中按數字鍵 1～${n} 幫該組加分，Shift + 數字鍵扣分，Z 復原</p>
@@ -988,9 +1024,9 @@
           <div class="intro round-intro demo-intro">
             <p class="intro-kicker">開始之前</p>
             <h1 class="intro-name">示範關</h1>
-            <p class="intro-tag">先熟悉作答方式，不計分</p>
+            <p class="intro-tag">先熟悉作答方式，練習計分，進入遊戲後歸零</p>
             <ol class="demo-steps">${steps.map((n, i) => `<li><i>${i + 1}</i>${esc(n)}</li>`).join('')}</ol>
-            <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">不計分</span></div>
+            <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">練習計分</span></div>
           </div>`;
         Q.sound.play('whoosh');
         return;
@@ -1089,7 +1125,7 @@
             ${!sp && mi && mi.name ? `<span class="q-mode">${esc(mi.name)}</span>` : ''}
             ${!sp && q.playName ? `<span class="q-mode">${esc(q.playName)}</span>` : ''}
             ${chaseLive() && !G.chase.solo && q.type === 'choice' ? '<span class="q-mode">搶答</span>' : ''}
-            ${r && r.demo && mi.how ? `<span class="q-how">${esc(mi.how)}</span><span class="q-free">不計分</span>` : ''}
+            ${r && r.demo && mi.how ? `<span class="q-how">${esc(mi.how)}</span><span class="q-free">${r.spec2 ? '不計分' : '練習計分'}</span>` : ''}
             <span class="q-no">${sp ? `第 ${G.qi + 1}<small>／${n} 題</small>` : `Q${pad(G.qi + 1)}<small> / ${pad(n)}</small>`}</span>
             ${sp && (q.playName || q.play) ? `<span class="q-mode">${esc(q.playName || q.play)}</span>` : ''}
             <span class="q-level l${q.level}">${Q.LEVEL[q.level]}</span>
@@ -1505,7 +1541,7 @@
       return show(GALLERY ? 'gallery' : 'intro');
     }
     if (G.screen === 'pick') return pickBack();
-    if (G.screen === 'teams') return show('title');
+    if (G.screen === 'teams') return G.started ? backToGame() : show('title');
     if (G.screen === 'menu') return pickEdit();
     if (G.screen === 'rest') { resultQuiet = true; return show('result'); }
     if (G.screen === 'chaseend' && G.set && G.set.ids.length) {   // 追分結算：← 回本關最後一題（已公布）
@@ -1528,13 +1564,12 @@
   function enterQ() { return show(needsGap(G.qi) ? 'gap' : matFirst(G.qi) ? 'material' : 'q'); }
   function demoEnd() {
     if (PREVIEW_ROUND) { G.demoDone = true; return show('result'); }
-    demoLeave('示範結束！各組分數歸零');
+    demoLeave('示範結束！');
   }
-  // 示範關結束或中途退出：分數歸零，回到選題組或選關卡
+  // 示範關結束或中途退出：回分組頁、分數保留（各組卡片顯示示範關分數），按「進入遊戲」才歸零
   function demoLeave(msg) {
     G.demoDone = true; G.set = null; G.pickView = 'cards';
-    zeroScores();
-    show('pick'); flash(msg);
+    show('teams'); flash(`${msg}按「進入遊戲」後分數歸零`);
   }
   function zeroScores() {
     G.teams.forEach((t) => { t.score = 0; });
@@ -1556,20 +1591,21 @@
     G.teams.forEach((t, i) => { t.name = (t.name || '').trim() || `第 ${i + 1} 組`; });
     Q.save('teams', G.teams.map((t) => ({ name: t.name, color: t.color, score: 0 })));
   }
-  // 分組頁「進入遊戲」：所有組分數歸零 → 選題組或選關卡。場上已有分數（中途重新分組）時要再按一次，避免誤觸清掉
+  // 分組頁「進入遊戲」：所有組分數歸零 → 選題組或選關卡。比賽進行中（⚙ 重新分組）且已有分數時要再按一次，避免誤觸清掉
   let zeroArmed = 0;
   function teamsDone() {
-    if (G.teams.some((t) => t.score !== 0) && Date.now() - zeroArmed > 4000) { zeroArmed = Date.now(); flash('目前有分數，再按一次「進入遊戲」會全部歸零'); Q.sound.play('error'); return; }
+    if (G.started && G.teams.some((t) => t.score !== 0) && Date.now() - zeroArmed > 4000) { zeroArmed = Date.now(); flash('目前有分數，再按一次「進入遊戲」會全部歸零'); Q.sound.play('error'); return; }
     zeroArmed = 0;
     nameTeams(); zeroScores();
+    G.started = true; G.regroup = null;
     Q.sound.play('whoosh');
     G.set = null; G.quick = ''; G.pickView = 'cards'; G.pickSel = 0; G.demoDone = false;
     if (!groupList().length && !catList().length) return show('menu');   // 讀不到關卡時的備援
     show('pick');
   }
-  // 分組頁「試玩示範關」：照常計分，玩完歸零
+  // 分組頁「試玩示範關」（開始比賽前才有）：照常計分，按「進入遊戲」時歸零
   function startDemo() {
-    if (!demoOK()) return;
+    if (!demoOK() || G.started) return;
     nameTeams();
     Q.sound.unlock(); Q.sound.play('start');
     G.set = null; Object.assign(G, { quick: '', group: '', groupName: '', groupDesc: '', groupRounds: [], demoDone: false });
@@ -1603,7 +1639,7 @@
     if (h.cq || h.chase) return chaseUndo(h);   // 追分：一次復原一題的答對，或復原整關追分結算
     G.teams[h.team].score -= h.delta;
     Q.sound.play('minus');
-    endRefresh(); renderScorebar(h.team, -h.delta); flash(`已復原：${G.teams[h.team].name} ${h.delta > 0 ? '-' : '+'}${Math.abs(h.delta)}`);
+    teamsRefresh(); endRefresh(); renderScorebar(h.team, -h.delta); flash(`已復原：${G.teams[h.team].name} ${h.delta > 0 ? '-' : '+'}${Math.abs(h.delta)}`);
     persist(); broadcast();
   }
 
@@ -2042,7 +2078,7 @@
     if (G.screen === 'q' && Date.now() - menuArmed > 2500) { menuArmed = Date.now(); flash('再按一次 Q 回到關卡選單'); return; }
     timerStop();
     if (GALLERY) return show('gallery');
-    if (isDemo()) return demoLeave('示範關結束，各組分數歸零');
+    if (isDemo()) return demoLeave('示範關結束。');
     if (G.quick) return quickHome();   // 單玩一關：回到選題組或選關卡
     if (!G.teams.length) return show('title');
     show(groupRoundObjs().length ? 'menu' : 'pick');
@@ -2965,7 +3001,7 @@
     }
     return {
       from: 'main', screen: G.screen, theme: round() ? rTitle(round()) : t ? t.name : '', teams: G.teams, q: qInfo, next: nextInfo, mat: matInfo,
-      round: round() ? { name: rTitle(round()), mode: Q.roundModeLabel(roundFull()), modeText: '', scoring: round().demo ? '不計分' : Q.scoringText(round().scoring), demo: !!round().demo } : null,
+      round: round() ? { name: rTitle(round()), mode: Q.roundModeLabel(roundFull()), modeText: '', scoring: round().demo ? '練習計分，進入遊戲後歸零' : Q.scoringText(round().scoring), demo: !!round().demo } : null,
       rounds: groupRoundObjs().map((r, i) => ({ key: 'round:' + r.key, id: r.key, no: i + 1, name: rTitle(r), mode: Q.roundModeLabel(r), music: !!r.music, demo: !!r.demo, n: Q.roundN(r), done: roundDone(r), next: nextRoundObj() === r })),
       group: G.groupRounds && G.groupRounds.length ? { key: G.group, name: G.groupName, desc: maskNames(G.groupDesc, groupRoundObjs()), auto: G.group === 'auto' } : null,
       groups: G.screen === 'pick' ? groupList().map((g, i) => ({ i, key: g.key, name: g.name || g.key, outline: groupOutline(g).map((o) => `${o.name} ${o.n} 關`).join('、'), rounds: groupOwnRounds(g).map((r) => ({ key: r.key, name: rTitle(r), desc: maskNames(r.desc || '', [r]), music: !!r.music, done: isPlayed(r) })) })) : null,
@@ -2988,7 +3024,8 @@
       // 題組結算＋休息卡（手機：開始下一關大按鈕、亮點、排名與名次變化；最後一關手機照樣顯示累計）
       end: (G.screen === 'result' || G.screen === 'rest') && G.endKey ? endData() : null,
       setN: G.set ? G.set.ids.length : 0, bgm: bgmInfo(),
-      canResume: G.screen === 'title' && !!(saved && saved.teams && saved.teams.length && saved.screen !== 'title'),
+      canResume: G.screen === 'title' && !!(saved && saved.teams && saved.teams.length && !['title', ...(saved.started ? ['pick', 'teams'] : [])].includes(saved.screen)),
+      canBack: G.screen === 'title' && !!ongoing(), started: !!G.started,
       buzz: buzzInfo(), qrOn
     };
   }
@@ -3049,6 +3086,8 @@
     if (cmd === 'pickEdit') { if (G.screen === 'menu') pickEdit(); return; }
     if (cmd === 'display') return setDisp(arg || {});
     if (cmd === 'resume') { if (G.screen === 'title') resumeGame(); return; }
+    if (cmd === 'backGame') { if (G.screen === 'title') continueGame(); else if (G.screen === 'teams' && G.started) backToGame(); return; }
+    if (cmd === 'regroup') { if (['pick', 'menu', 'result', 'rest'].includes(G.screen)) { if (overlay) closeOverlay(); openRegroup(); } return; }
     if (cmd === 'replay') return replayQ();
     if (cmd === 'stopMedia') {
       if (G.screen !== 'q') return;
@@ -3071,6 +3110,7 @@
   }
   function resumeGame() {
     G = Object.assign(fresh(), saved); Q.sound.unlock();
+    if (saved.started === undefined) G.started = !['title', 'teams'].includes(saved.screen);   // 舊版存檔
     // 舊版存檔（多選題組）：把當時選的題組接在示範關後面
     G.pickView = G.pickView || 'cards';
     if (!(G.groupRounds && G.groupRounds.length) && G.picked && G.picked.length) { G.groupRounds = ['demo'].concat(G.picked); G.group = 'old'; G.groupName = '上次選的關卡'; }
@@ -3177,7 +3217,8 @@
       case 'resume': return resumeGame();
       case 'pickdone': return pickDone();
       case 'demo': return startDemo();
-      case 'regroup': closeOverlay(); return show('teams');
+      case 'regroup': closeOverlay(); return openRegroup();
+      case 'backgame': return G.screen === 'teams' ? backToGame() : continueGame();
       case 'resetplayed': if (b.dataset.armed) { resetPlayed(); flash('已玩過的關卡紀錄已重置'); return renderSettings(); } b.dataset.armed = 1; b.textContent = '再按一次確認重置'; return;
       case 'quickhome': return quickHome();
       case 'endnext': return ['result', 'rest'].includes(G.screen) ? next() : null;   // 結算頁、休息卡的下一關卡片（滑鼠點）

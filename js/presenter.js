@@ -150,7 +150,7 @@
   const roundBtn = (r, k) => hb(`${r.done ? 'gray' : 'blue'}${r.next ? ' nextr' : ''} rnd`, `data-play="${esc(r.key)}"${r.done ? ' disabled' : ''}`, `關卡 ${r.no || k + 1}${r.music ? ' 🎵' : ''}`, `${esc(r.name)}${r.done ? '｜✓' : ''}`);
   function pageOther(b) {
     const s = S.screen;
-    if (s === 'title') return `<div class="center-col">${hb('blue huge', 'data-cmd="next"', '進入遊戲', '翻頁器「下一頁」也可以')}${S.canResume ? hb('gray big2', 'data-cmd="resume"', '繼續上次的比賽', '回到上次停下來的地方') : ''}</div>`;
+    if (s === 'title') return `<div class="center-col">${hb('blue huge', 'data-cmd="next"', '進入遊戲', '翻頁器「下一頁」也可以')}${S.canBack ? hb('gray big2', 'data-cmd="backGame"', '繼續比賽', '回到選題組或選關卡') : ''}${S.canResume ? hb('gray big2', 'data-cmd="resume"', '繼續上次的比賽', '回到上次停下來的地方') : ''}</div>`;
     if (s === 'pick') return pagePick();
     if (s === 'teams') return pageTeams(b);
     if (s === 'loading') return `${preloadLine()}<p class="hint">載入完成會自動進入下一步</p><div class="grow"></div>${hb('blue tall', 'data-cmd="next"', '直接開始 →')}`;
@@ -161,7 +161,7 @@
     if (s === 'chaseend' && S.chase && S.chase.kind === 'on' && !S.chase.settled) return viewChaseEnd() + '<div class="grow"></div>' + hb('blue tall', 'data-cmd="next"', '確認加分 →', '才會寫進總分｜↶ 可復原整關追分') + moreBtn();
     // 一般過場：說明＋一個大按鈕
     let info = '', label = '下一步 →', sub = '翻頁器「下一頁」也可以';
-    if (s === 'intro') { const r = S.round; info = r && r.demo ? note('示範關・不計分', `示範 ${(S.demoSteps || []).length} 題，熟悉作答方式`) : note(`投影在關卡片頭`, r ? `作答方式：${esc(r.mode)}` : ''); label = r && r.demo ? '開始示範題 →' : '開始第一題 →'; sub = r ? `${esc(S.theme)}｜${S.setN} 題｜${esc(r.mode)}｜${esc(r.scoring)}` : sub; }
+    if (s === 'intro') { const r = S.round; info = r && r.demo ? note('示範關・練習計分，進入遊戲後歸零', `示範 ${(S.demoSteps || []).length} 題，熟悉作答方式`) : note(`投影在關卡片頭`, r ? `作答方式：${esc(r.mode)}` : ''); label = r && r.demo ? '開始示範題 →' : '開始第一題 →'; sub = r ? `${esc(S.theme)}｜${S.setN} 題｜${esc(r.mode)}｜${esc(r.scoring)}` : sub; }
     else if (s === 'gap' && S.gap) { info = note('投影在過場卡（說明答題方式）', ''); label = `開始這 ${S.gap.n} 題 →`; sub = `${esc(S.gap.name)}${S.gap.how ? `｜${esc(S.gap.how)}` : ''}`; }
     else if (s === 'material' && S.mat) { info = note(`投影${S.mat.kind === 'video' || S.mat.kind === 'audio' ? '正在播放' : '顯示'}素材`, esc(S.mat.label)); label = '進入第 1 題 →'; sub = `${esc(S.mat.label)}｜共 ${S.mat.n} 題`; if (S.mat.kind === 'video' || S.mat.kind === 'audio') info += hb('gray', 'data-cmd="matReplay"', '↺ 重播素材'); }
     else if (s === 'setend' && S.mat) { info = note(S.mat.bgm ? '這個系列結束' : '這組素材結束', `${esc(S.mat.label)}｜${S.mat.n} 題完成（小結不計分）`); label = S.mat.last ? '本關結算 →' : '下一題 →'; sub = ''; }
@@ -182,16 +182,16 @@
         hb('blue s', `data-group="${x.i}"${x.rounds.every((r) => r.done) ? ' disabled' : ''}`, '▶ 開始遊戲'), hb('gray s', `data-pv="group" data-id="${x.i}"`, '展開'))).join('')}</div>
       <div class="lab">單玩一關</div><div class="list">${cats.map((x) => pair(esc(x.name), `已玩 ${x.n - x.left}／${x.n}`,
         hb('violet s', `data-random="${esc(x.name)}"${x.left ? '' : ' disabled'}`, '🎲 隨機開始'), hb('gray s', `data-pv="cat" data-id="${esc(x.name)}"`, '選擇關卡'))).join('')}</div>
-      ${hb('gray s', 'data-cmd="prev"', '← 回分組')}${preloadLine()}${moreBtn()}`;
+      ${S.started ? '' : hb('gray s', 'data-cmd="prev"', '← 回分組')}${preloadLine()}${moreBtn()}`;
   }
   function pageTeams(b) {
     const n = S.teams.length, conn = b.conn || [];
     return `${box(S.phoneTeams ? `已連線 ${S.phoneTeams} 支手機，自動分成 ${n} 組` : '投影幕正在秀 QR code，各組掃描加入')}
       ${S.phoneTeams ? '' : `<div class="count-row">${[2, 3, 4, 5, 6].map((k) => `<button type="button" class="${k === n ? 'on' : ''}" data-tcount="${k}">${k} 組</button>`).join('')}</div>`}
-      <div class="list tn-list">${S.teams.map((t, i) => `<div class="tn" style="${tcolor(t)}"><input class="tn-in" data-ti="${i}" maxlength="10" aria-label="第 ${i + 1} 組組名" enterkeyhint="done"><span class="cs ${conn[i] ? 'ok' : ''}">${conn[i] ? '✓ 已連線' : '等待中…'}</span><button type="button" data-trand="${i}">🎲</button></div>`).join('')}</div>
-      <div class="grid2">${hb('gray s', 'data-cmd="teamRandAll"', '🎲 全部隨機取名')}${S.demoOK ? hb('purple s', 'data-cmd="teamDemo"', '試玩示範關') : ''}</div>
+      <div class="list tn-list">${S.teams.map((t, i) => `<div class="tn" style="${tcolor(t)}"><input class="tn-in" data-ti="${i}" maxlength="10" aria-label="第 ${i + 1} 組組名" enterkeyhint="done"><span class="cs ${conn[i] ? 'ok' : ''}">${t.score ? `${t.score} 分｜` : ''}${conn[i] ? '✓ 已連線' : '等待中…'}</span><button type="button" data-trand="${i}">🎲</button></div>`).join('')}</div>
+      <div class="grid2">${hb('gray s', 'data-cmd="teamRandAll"', '🎲 全部隨機取名')}${S.started ? hb('purple s', 'data-cmd="backGame"', '回到比賽') : S.demoOK ? hb('purple s', 'data-cmd="teamDemo"', '試玩示範關') : ''}</div>
       ${hb('gray s', 'data-cmd="showQR"', S.qrOn ? '▦ 收起 QR' : '▦ 秀大 QR')}${preloadLine()}
-      <div class="grow"></div>${hb('blue tall2', 'data-cmd="next"', '進入遊戲', `${n} 組｜分數從 0 開始`)}`;
+      <div class="grow"></div>${hb('blue tall2', 'data-cmd="next"', '進入遊戲', `${n} 組｜分數${S.started ? '歸零重新' : '從 0 '}開始`)}`;
   }
   function pageMenu() {
     const rs = S.rounds || [];
@@ -252,7 +252,7 @@
     $('#btn-tend').disabled = !tm.running && (tm.done || !tm.left);
     $('#btn-bzc').hidden = !(S.buzz && S.buzz.phase && !['idle', 'done'].includes(S.buzz.phase));
     $('#btn-chase').hidden = !(S.screen === 'intro' && S.chase && S.chase.kind === 'on' && !S.chase.settled);
-    $('#btn-pickedit').hidden = S.screen !== 'menu'; $('#btn-rest').hidden = !(S.end && ['result', 'rest'].includes(S.screen));
+    $('#btn-pickedit').hidden = S.screen !== 'menu'; $('#btn-regroup').hidden = !['pick', 'menu', 'result', 'rest'].includes(S.screen); $('#btn-rest').hidden = !(S.end && ['result', 'rest'].includes(S.screen));
     const b = S.buzz || { conn: [] };
     const cb = $('#connbox'); if (!cb.hidden) cb.innerHTML = S.teams.map((t, i) => `<div class="li" style="${tcolor(t)}">${esc(t.name)} <span>${b.conn[i] ? '✓ 手機已連線' : '尚未連線'}</span></div>`).join('');
     renderDisp();

@@ -1393,3 +1393,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .title-page .intro-name { font-size: 120px; max-width: 1650px; text-align: center; letter-spacing: .02em; line-height: 1.2; text-wrap: balance; }
 .title-page .intro-name.long { font-size: 92px; }
 .title-page .intro-tag { font-size: calc(60px * var(--fs)); }.result .ps-actions { justify-content: center; }
+.team-score { flex: none; display: flex; align-items: baseline; gap: 8px; font-size: 32px; font-weight: 900; color: var(--c); white-space: nowrap; }
+.team-score small { font-size: 18px; font-weight: 700; color: var(--t-muted); }
