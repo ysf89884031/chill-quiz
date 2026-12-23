@@ -1364,6 +1364,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pc ul { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--t-line); flex: 1; }
 .pc li { display: flex; justify-content: space-between; font-size: 27px; line-height: 1.55; }
 .pc li span { color: var(--t-muted); font-weight: 700; }
+.pc .pc-desc { margin: 0; padding: 12px 0 0; border-top: 1px solid var(--t-line); flex: 1; font-size: 27px; line-height: 1.5; color: var(--t-muted); font-weight: 700; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }   /* 題組卡：名稱＋概述（rounds.json groups[].desc，老大 12-23） */
 .pc-act { display: flex; gap: 8px; margin-top: auto; }
 .pc-act .btn { flex: 1; min-width: 0; padding: 12px 4px; font-size: 23px; white-space: nowrap; }
 .pc-cat { min-height: 240px; }

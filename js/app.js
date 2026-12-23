@@ -898,7 +898,7 @@
               const none = groupOwnRounds(g).every(isPlayed);
               return `<section class="pc pc-group${i === G.pickSel ? ' on' : ''}" style="--c:${color(i)}">
                 <h2>${esc(g.name || g.key)}</h2>
-                <ul>${groupOutline(g).map((o) => `<li><b>${esc(o.name)}</b><span>${o.n} 關</span></li>`).join('')}</ul>
+                ${g.desc ? `<p class="pc-desc">${esc(g.desc)}</p>` : `<ul>${groupOutline(g).map((o) => `<li><b>${esc(o.name)}</b><span>${o.n} 關</span></li>`).join('')}</ul>`}
                 <div class="pc-act"><button type="button" class="btn ghost" data-expand="${i}">展開</button><button type="button" class="btn primary" data-group="${i}"${none ? ' disabled' : ''}>開始遊戲</button></div>
               </section>`; }).join('')}</div>
             <div class="pk2-grid" style="--n:${Math.max(5, cats.length)}">${cats.map((c, i) => {
