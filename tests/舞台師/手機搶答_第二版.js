@@ -56,15 +56,14 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
 
   await proj.goto(BASE + 'index.html'); await proj.waitForSelector('[data-act="start"]'); await sleep(500);
   await host.goto(BASE + 'presenter.html'); await sleep(800);
-  await host.click('[data-cmd="next"]'); await until(async () => (await scr()) === 'pick');
-  await host.click('[data-group="0"]'); await sleep(500);
-  await host.click('[data-cmd="demoChoice"][data-arg="direct"]'); await until(async () => (await scr()) === 'teams');
+  await host.click('[data-cmd="next"]'); await until(async () => (await scr()) === 'teams'); await sleep(500);
   for (let i = 0; i < 4; i++) { const p = await mk(390, 844, '組' + (i + 1)); await p.goto(BASE + 'team.html'); phones.push(p); await p.waitForSelector(`[data-t="${i}"]`); await p.click(`[data-t="${i}"]`); }
   await until(() => phones[3].evaluate(() => window.__team.offset !== null), 4000); await sleep(1200);
   const names = ['紅隊', '橘隊', '綠隊', '藍隊'];
   for (let i = 0; i < 4; i++) await host.fill(`.tn-in[data-ti="${i}"]`, names[i]);
   await host.evaluate(() => document.activeElement && document.activeElement.blur()); await sleep(600);
-  await host.click('[data-cmd="next"]');
+  await host.click('[data-cmd="next"]'); await until(async () => (await scr()) === 'pick'); await sleep(500);   // 分組頁「進入遊戲」→ 選題組
+  await host.click('[data-group="0"]');
   for (let i = 0; i < 10 && (await scr()) !== 'intro'; i++) { await sleep(700); if ((await scr()) === 'loading') await host.click('[data-cmd="next"]').catch(() => {}); }
   await proj.keyboard.press('q'); await sleep(600);
   await host.click('[data-play="round:who1"]'); await until(async () => (await scr()) === 'intro');

@@ -111,3 +111,8 @@ input { font: inherit; }
 @media (min-width: 700px) { body { border-left: 1px solid var(--line); border-right: 1px solid var(--line); } }
 .sheet h2 { display: flex; justify-content: space-between; align-items: center; position: sticky; top: -12px; background: var(--bg); padding: 4px 0; z-index: 1; }
 .sheet .xclose { min-height: 44px; padding: 4px 16px; }   /* 面板上方留 28% 空白，點空白或右上「關閉」都能收起 */
+.pkrow { display: grid; gap: 6px; background: var(--panel); border-radius: 18px; padding: 10px; flex: none; }
+.pkrow .pkt b { font-size: 24px; margin-right: 10px; } .pkrow .pkt small { font-size: 15px; color: var(--muted); }
+.pkrow .hb { min-height: 54px; font-size: 22px; border-radius: 16px; }
+.hb.purple.s { font-size: 22px; }
+.host > .list, .host > .lab, .host > .grid2 { flex: none; }
