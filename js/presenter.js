@@ -45,7 +45,14 @@
   let pv = { v: 'home', id: '' };   // 選題組或選關卡頁的內層：home｜group 題組的關卡｜cat 主題的關卡
   let lastScreen = '';
 
+  /* 底色跟投影的 ⚙ 設定一致（2026-12-23） */
+  function applyBackdrop() {
+    if (!S.display) return;
+    const bd = Q.backdrop(S.display), st = document.documentElement.style;
+    st.setProperty('--bg', bd.bg1); st.setProperty('--panel', bd.panel); st.setProperty('--line', bd.line);
+  }
   function render() {
+    applyBackdrop();
     const q = S.q, b = S.buzz || { on: false, conn: [] };
     const where = q ? `第 ${q.no} 題／${q.total}　${q.mode || '搶答題'}` : S.end ? `${SCREEN[S.screen]}｜第 ${S.end.no}／${S.end.total} 關` : SCREEN[S.screen] || S.screen;
     $('#where').textContent = where;

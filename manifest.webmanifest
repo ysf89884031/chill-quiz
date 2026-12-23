@@ -3,7 +3,7 @@
   "short_name": "CHILL 問答",
   "start_url": "./",
   "display": "fullscreen",
-  "background_color": "#110E24",
-  "theme_color": "#110E24",
+  "background_color": "#061631",
+  "theme_color": "#061631",
   "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

@@ -6,7 +6,7 @@ body { background: #0b1a33; color: #fff; font-family: "Noto Sans TC", "Microsoft
 button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
 [hidden] { display: none !important; }
 .bar { flex: none; height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 20px; padding-top: env(safe-area-inset-top, 0); font-size: 26px; font-weight: 900; }
-.team { background: #5b6b8a; color: #120E24; border-radius: 14px; padding: 6px 18px; font-size: 26px; font-weight: 900; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team { background: #5b6b8a; color: #0A1424; border-radius: 14px; padding: 6px 18px; font-size: 26px; font-weight: 900; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st { font-size: 20px; color: #9ad8ff; font-weight: 500; text-align: right; }
 .st.off { color: #ff7d93; }
 .body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -28,12 +28,12 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .k:active:not(:disabled) { filter: brightness(1.2); transform: scale(.98); }
 .k.dim { opacity: .25; }
 .k.pick { box-shadow: 0 0 0 7px #fff; font-size: 120px; }
-.k.cA { background: #e53950; } .k.cB { background: #2f8fff; } .k.cC { background: #1fae6a; } .k.cD { background: #f39c12; } .k.cE { background: #8e5de8; } .k.cF { background: #12a5b8; }
+.k.cA { background: #e53950; } .k.cB { background: #2f8fff; } .k.cC { background: #1fae6a; } .k.cD { background: #f39c12; } .k.cE { background: #d6489a; } .k.cF { background: #12a5b8; }
 .k:disabled { cursor: default; }
 .k.wait { opacity: .45; }
 .join { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 12px; align-content: start; padding: 8px 18px 18px; }
 .join h1 { font-size: 36px; text-align: center; padding: 8px 0; }
-.join button { border-radius: 22px; min-height: 92px; font-size: 38px; font-weight: 900; color: #120E24; background: var(--c, #5b6b8a); box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .2); }
+.join button { border-radius: 22px; min-height: 92px; font-size: 38px; font-weight: 900; color: #0A1424; background: var(--c, #5b6b8a); box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .2); }
 .join button small { display: block; font-size: 20px; font-weight: 500; }
 .s4.tf2 { grid-template-rows: repeat(2, 1fr); }
 .s4.tf2 .k { font-size: 84px; }

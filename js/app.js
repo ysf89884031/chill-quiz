@@ -7,7 +7,7 @@
   const $ = (s, el) => (el || document).querySelector(s);
   const esc = Q.esc, pad = Q.pad;
   Q.setupTopics(); // 專題（依標籤跨主題收題目）
-  const TEAM_COLORS = ['#FF6B6B', '#FFB443', '#3DD6C6', '#5B8CFF', '#C77DFF', '#8BE36B'];
+  const TEAM_COLORS = ['#FF6B6B', '#FFB443', '#3DD6C6', '#5B8CFF', '#E2E8F0', '#8BE36B'];
   const GENERIC_NAMES = ['答題特攻隊', '一題都不能錯', '搶答快手', '腦力全開', '分數收割機', '佛系答題', '神隊友', '冠軍預定', '靈感大爆發', '亂猜也會中'];
 
   /* ---------- 狀態 ---------- */
@@ -714,6 +714,9 @@
     const b = +disp.bright || 0;
     root.style.setProperty('--shade-color', b < 0 ? '#000' : '#fff');
     root.style.setProperty('--shade-op', String(Math.min(0.8, Math.abs(b) / 100)));
+    const bd = Q.backdrop(disp);
+    ['bg1', 'panel', 'accent', 'muted'].forEach((k) => root.style.setProperty('--bd-' + k, bd[k]));
+    root.style.setProperty('--bd-line', bd.cardLine);
     const m = Math.max(0, Math.min(12, +disp.margin || 0)) / 100;
     $('#safe').style.transform = m ? `scale(${1 - 2 * m})` : '';
     applyTheme(curTheme);
@@ -851,7 +854,7 @@
       applyTheme(null);
       const groups = groupList(), cats = catList();
       const color = (i) => TEAM_COLORS[i % TEAM_COLORS.length];
-      const CAT_COLOR = { 知識題: '#3DD6C6', 動漫題: '#FFB443', 影視題: '#5B8CFF', 音樂題: '#C77DFF', 系列關卡: '#FF6B6B', [CAT_OTHER]: '#8BE36B' };
+      const CAT_COLOR = { 知識題: '#3DD6C6', 動漫題: '#FFB443', 影視題: '#5B8CFF', 音樂題: '#8BE36B', 系列關卡: '#FF6B6B', [CAT_OTHER]: '#E2E8F0' };
       if (G.pickView === 'group' && !groups[G.pickGroup]) G.pickView = 'cards';
       if (G.pickView === 'theme' && !cats.some((c) => c.name === G.pickCat)) G.pickView = 'cards';
       const keys = (list) => `<div class="pick-keys" role="group" aria-label="快速鍵">${list.map((k) => `<button type="button" class="pick-key" data-pk="${k[0]}"><kbd>${k[1]}</kbd><span>${k[2]}</span></button>`).join('')}</div>`;
@@ -2194,6 +2197,7 @@
           <label class="scope">套用範圍 <select id="scope" data-act="scope"><option value="global" ${isG ? 'selected' : ''}>全域預設</option>${Q.themeList().map((t) => `<option value="${t.key}" ${scope === t.key ? 'selected' : ''}>主題：${esc(t.name)}</option>`).join('')}</select></label>
           ${['pick', 'menu', 'result', 'rest'].includes(G.screen) && !PREVIEW && !GALLERY ? '<button type="button" class="btn small ghost" data-act="regroup">重新分組</button>' : ''}
           <button type="button" class="btn small ghost" data-act="closeov">完成</button></header>
+        <div class="bd-row"><b>底色</b>${Object.entries(Q.BACKDROPS).map(([k, b]) => `<button type="button" class="${disp.backdrop === k ? 'on' : ''}" aria-pressed="${disp.backdrop === k}" data-backdrop="${k}" style="--a:${b.bg1};--b:${b.bg2}"><i></i>${b.name}</button>`).join('')}<small>整場活動所有畫面同一個底色${disp.mode === 'dark' ? '' : `（目前背景模式是${Q.MODES.find(([k]) => k === disp.mode)[1]}，改回深色才看得到）`}</small></div>
         <div class="set-grid">${secs}</div>
         <div class="ov-foot">
           <span class="muted">設定會自動儲存在這台電腦的瀏覽器</span>
@@ -3206,6 +3210,7 @@
       }
       return;
     }
+    if (d.backdrop) { setDisp({ backdrop: d.backdrop }); return overlay && overlay.kind === 'settings' ? renderSettings() : null; }
     if (d.play) return startRound(d.play);
     if (d.preview) return openPreview(d.preview);
     if (d.swap != null) { if (!Q.swapInSet(G.pending[overlay.key], +d.swap)) flash('沒有其他題目可以替換'); persist(); return renderPreview(); }
@@ -3248,7 +3253,7 @@
       case 'tip': return useTip();
       case 'matview': return openMatView();
       case 'bgm': return bgmToggle();
-      case 'dockreset': return setDisp(Object.assign({}, Q.DISPLAY_DEFAULT));
+      case 'dockreset': return setDisp(Object.assign({}, Q.DISPLAY_DEFAULT, { backdrop: disp.backdrop }));   // 底色在 ⚙ 設定選，投影調整的恢復預設不動它
       case 'docksample': return showSample();
     }
   });

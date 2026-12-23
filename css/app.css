@@ -2,13 +2,16 @@
    版面：固定 1920×1080 舞台，等比縮放置中；主題色由 themes/*.js 寫入 --t-* 變數。 */
 :root {
   /* 共用外框（標題、分組、選單、排名） */
-  --t-bg1: #110E24; --t-bg2: #2A2160; --t-glow: #5B4BD6; --t-accent: #C9BFFF; --t-ice: #8FE6FF;
-  --t-text: #F6F4FF; --t-muted: #ABA5CC; --t-card: rgba(255,255,255,0.06); --t-line: rgba(200,190,255,0.22);
+  --t-bg1: #061631; --t-bg2: #0B3C7A; --t-glow: #1E8BFF; --t-bg-glow: #1E8BFF; --t-accent: #9FD0FF; --t-ice: #8FE6FF;
+  --t-text: #F4F8FF; --t-muted: #A7BCDD; --t-card: rgba(255,255,255,0.06); --t-line: rgba(160,200,255,0.24);
   --t-ok: #4FE3A6; --t-bad: #FF7D93;
   --t-l1: #7BE8B2; --t-l2: #FFC46B; --t-l3: #FF8BA0; --t-snow: #FFFFFF;
-  --t-logo1: #A993FF; --t-logo2: #8FE6FF; --t-logo3: #FF9EC4; --t-logo4: #FFC46B;
+  --t-logo1: #5FA8FF; --t-logo2: #8FE6FF; --t-logo3: #C4F5D4; --t-logo4: #FFC46B;
   /* 依深淺系決定（js/display.js TONE）：品牌標誌底盤、底盤外圈、組別色文字比例、按鍵提示列不透明度、猜台詞玻璃卡 */
-  --t-plate: #F6F4FF; --t-plate-line: color-mix(in srgb, var(--t-text) 28%, transparent); --t-team: 100%; --t-hint-op: .7; --t-glass: 60%; --t-lyric-shadow: rgba(0,0,0,.45); --t-champ: 35%;
+  --t-plate: #F4F8FF; --t-plate-line: color-mix(in srgb, var(--t-text) 28%, transparent); --t-team: 100%; --t-hint-op: .7; --t-glass: 60%; --t-lyric-shadow: rgba(0,0,0,.45); --t-champ: 35%;
+  --card-base: transparent;
+  /* 整場底色（js/app.js applyDisplay 依 ⚙ 設定寫入；固定深色的設定面板、排名覆蓋層也用這組） */
+  --bd-bg1: #061631; --bd-panel: #10264A; --bd-accent: #9FD0FF; --bd-muted: #A7BCDD; --bd-line: rgba(160,200,255,0.24);
   --fs: 1;
   --f-tc: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", "Heiti TC", sans-serif;
   --f-display: "CQ Display", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
@@ -30,7 +33,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bg-glow {
   position: absolute; inset: -10%;
   background:
-    radial-gradient(60% 55% at 78% 18%, color-mix(in srgb, var(--t-glow) 55%, transparent), transparent 70%),
+    radial-gradient(60% 55% at 78% 18%, color-mix(in srgb, var(--t-bg-glow) 55%, transparent), transparent 70%),
     radial-gradient(55% 60% at 12% 92%, color-mix(in srgb, var(--t-bg2) 90%, transparent), transparent 70%),
     linear-gradient(160deg, var(--t-bg1), var(--t-bg2));
   transition: opacity .6s ease;
@@ -82,7 +85,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes shimmer { to { background-position: 100% 0; } }
 .logo-tc { font-weight: 900; font-size: 128px; letter-spacing: .16em; margin-top: 12px; }
 .title-rounds { display: flex; gap: 16px; }
-.title-rounds span { font-size: 30px; font-weight: 700; padding: 8px 26px; border-radius: 12px; background: color-mix(in srgb, var(--c) 30%, transparent); border: 2px solid color-mix(in srgb, var(--c) 70%, transparent); }
+.title-rounds span { font-size: 30px; font-weight: 700; padding: 8px 26px; border-radius: 12px; background: color-mix(in srgb, var(--c) 30%, var(--card-base)); border: 2px solid color-mix(in srgb, var(--c) 70%, transparent); }
 .title-actions { display: flex; gap: 24px; }
 .title-sub { margin: 0; font-size: 24px; color: var(--t-muted); }
 .corner-info { position: absolute; right: 48px; bottom: 32px; font-size: 20px; color: var(--t-muted); }
@@ -103,7 +106,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .team-grid { display: grid; grid-template-columns: repeat(2, 640px); gap: 20px 28px; }
 .team-grid.n5, .team-grid.n6 { grid-template-columns: repeat(3, 540px); }
 .team-card { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 22px; background: var(--t-card); border: 3px solid color-mix(in srgb, var(--c) 70%, transparent); box-shadow: 0 0 40px -18px var(--c); }
-.team-no { flex: none; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; background: var(--c); color: #120E24; font-family: var(--f-display); font-weight: 800; font-size: 40px; }
+.team-no { flex: none; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; background: var(--c); color: #0A1424; font-family: var(--f-display); font-weight: 800; font-size: 40px; }
 .team-input { flex: 1; min-width: 0; font: inherit; font-size: calc(38px * var(--fs)); font-weight: 900; color: var(--t-text); background: transparent; border: 0; border-bottom: 2px dashed var(--t-line); padding: 6px 4px; }
 .team-input:focus { outline: none; border-bottom-color: var(--c); }
 
@@ -116,7 +119,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 選單 */
 .menu { display: grid; gap: 40px; align-content: start; height: 100%; }
 .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
-.theme-card { position: relative; overflow: hidden; display: grid; gap: 22px; padding: 36px; border-radius: 28px; background: linear-gradient(150deg, var(--t-card), color-mix(in srgb, var(--c) 30%, transparent)); border: 2px solid color-mix(in srgb, var(--c) 70%, transparent); }
+.theme-card { position: relative; overflow: hidden; display: grid; gap: 22px; padding: 36px; border-radius: 28px; background: linear-gradient(150deg, var(--card-top, var(--t-card)), color-mix(in srgb, var(--c) 30%, var(--card-base))); border: 2px solid color-mix(in srgb, var(--c) 70%, transparent); }
 .tc-top h2 { margin: 0; font-size: 64px; font-weight: 900; }
 .tc-top p { margin: 4px 0 0; font-size: 24px; color: var(--t-muted); }
 .tc-meta { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -358,8 +361,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .e-banner.in-box { bottom: auto; transform: none; width: auto; max-width: none; padding: 10px; background: none; border: 0; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; transition: opacity .6s ease .9s; }
 .e-frame.show-ans .e-banner.in-box { transform: none; }
 .e-banner.in-box b { font-size: calc(80px * var(--fs)); line-height: 1.2; text-wrap: balance; word-break: keep-all; }
-.on-light b { color: #1B1626; } .on-light small, .on-light span { color: #5B5470; }
-.on-dark b { color: #fff; text-shadow: 0 2px 16px rgba(0,0,0,.6); } .on-dark small, .on-dark span { color: #E6E1F5; }
+.on-light b { color: #121A28; } .on-light small, .on-light span { color: #475569; }
+.on-dark b { color: #fff; text-shadow: 0 2px 16px rgba(0,0,0,.6); } .on-dark small, .on-dark span { color: #E1EAF5; }
 .e-banner.in-box.on-light small { color: #0B8A4C; }
 
 /* F：歌詞填空 */
@@ -569,7 +572,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .endA[data-n="5"] .ea-pl, .endA[data-n="6"] .ea-pl { font-size: 44px; }
 .endA[data-n="5"] .ea-tot, .endA[data-n="6"] .ea-tot { font-size: 42px; }
 .endA[data-n="5"] .ea-bar b, .endA[data-n="6"] .ea-bar b { font-size: 36px; }
-.ea-nx { position: relative; min-height: 0; border-radius: 32px; padding: 36px 44px; display: flex; flex-direction: column; gap: 16px; background: linear-gradient(155deg, var(--t-card), color-mix(in srgb, var(--c) 38%, transparent)); border: 3px solid color-mix(in srgb, var(--c) 80%, transparent); box-shadow: 0 0 90px -30px var(--c); overflow: hidden; }
+.ea-nx { position: relative; min-height: 0; border-radius: 32px; padding: 36px 44px; display: flex; flex-direction: column; gap: 16px; background: linear-gradient(155deg, var(--card-top, var(--t-card)), color-mix(in srgb, var(--c) 38%, var(--card-base))); border: 3px solid color-mix(in srgb, var(--c) 80%, transparent); box-shadow: 0 0 90px -30px var(--c); overflow: hidden; }
 .ea-nx .nx-k { font-size: 30px; font-weight: 800; letter-spacing: .3em; color: var(--t-ice); }
 .ea-nx .nx-no { font-family: var(--f-display); font-weight: 800; font-size: 120px; line-height: 1; }
 .ea-nx .nx-no small { font-size: 48px; color: var(--t-muted); }
@@ -588,7 +591,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rest-top { display: flex; justify-content: space-between; align-items: center; }
 .rest-top h1 { margin: 0; font-size: 64px; font-weight: 900; }
 .rest-sub { font-size: 28px; color: var(--t-muted); }
-.rest-pv { align-self: center; justify-self: center; display: grid; justify-items: center; gap: 22px; text-align: center; width: 1400px; max-width: 100%; padding: 52px 60px; border-radius: 44px; background: linear-gradient(160deg, var(--t-card), color-mix(in srgb, var(--c) 40%, transparent)); border: 3px solid color-mix(in srgb, var(--c) 80%, transparent); box-shadow: 0 0 90px -30px var(--c); }
+.rest-pv { align-self: center; justify-self: center; display: grid; justify-items: center; gap: 22px; text-align: center; width: 1400px; max-width: 100%; padding: 52px 60px; border-radius: 44px; background: linear-gradient(160deg, var(--card-top, var(--t-card)), color-mix(in srgb, var(--c) 40%, var(--card-base))); border: 3px solid color-mix(in srgb, var(--c) 80%, transparent); box-shadow: 0 0 90px -30px var(--c); }
 .rest-k { font-family: var(--f-display); font-size: 40px; font-weight: 800; letter-spacing: .4em; color: var(--t-ice); }
 .rest-nm { font-size: 150px; font-weight: 900; line-height: 1.05; text-shadow: 0 0 60px color-mix(in srgb, var(--c) 80%, transparent); overflow-wrap: anywhere; }
 .rest-pv.is-final .rest-nm { text-shadow: none; }
@@ -623,7 +626,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 計分板 */
 .scorebar { position: absolute; left: 96px; right: 96px; bottom: 28px; height: 76px; display: flex; gap: 14px; }
 .sb-team { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0 18px 0 10px; border-radius: 18px; background: var(--t-card); border: 2px solid color-mix(in srgb, var(--c) 55%, transparent); }
-.sb-key { flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--c); color: #120E24; font-family: var(--f-display); font-weight: 800; font-size: 28px; }
+.sb-key { flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--c); color: #0A1424; font-family: var(--f-display); font-weight: 800; font-size: 28px; }
 .sb-name { flex: 1; min-width: 0; font-size: calc(28px * var(--fs)); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sb-score { font-family: var(--f-display); font-weight: 800; font-size: calc(44px * var(--fs)); font-variant-numeric: tabular-nums; }
 .sb-team.bump .sb-score { animation: bump .5s cubic-bezier(.3,1.8,.5,1); color: color-mix(in srgb, var(--c) var(--t-team), var(--t-text)); }
@@ -644,8 +647,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes toastIn { from { opacity: 0; transform: translateY(30px) scale(.9); } }
 .sb-toast i { display: inline-block; }
 .hints { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 16px; color: var(--t-muted); opacity: var(--t-hint-op); }
-.flash { position: absolute; top: 36px; left: 50%; transform: translateX(-50%); z-index: 30; font-size: 30px; font-weight: 700; padding: 14px 34px; border-radius: 999px; background: rgba(10,8,25,.88); border: 2px solid var(--t-line); animation: rise .3s ease both; }
-.scores-full { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(8,6,20,.72); backdrop-filter: blur(8px); }
+.flash { position: absolute; top: 36px; left: 50%; transform: translateX(-50%); z-index: 30; font-size: 30px; font-weight: 700; padding: 14px 34px; border-radius: 999px; background: color-mix(in srgb, var(--bd-bg1) 88%, transparent); border: 2px solid var(--t-line); animation: rise .3s ease both; }
+.scores-full { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: color-mix(in srgb, var(--bd-bg1) 75%, transparent); backdrop-filter: blur(8px); }
 .sf-box { width: 1100px; display: grid; gap: 16px; }
 .sf-box h2 { margin: 0 0 12px; font-size: 72px; text-align: center; }
 .sf-row { display: grid; grid-template-columns: 90px 1fr auto; align-items: center; gap: 24px; padding: 14px 32px; border-radius: 20px; background: var(--t-card); border: 3px solid color-mix(in srgb, var(--c) 60%, transparent); font-size: calc(44px * var(--fs)); }
@@ -656,30 +659,30 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* 設定、預覽、投影調整：控制介面固定用深色，不受投影模式影響 */
 .overlay, .dock, .flash, .scores-full {
-  --t-text: #F6F4FF; --t-muted: #ABA5CC; --t-line: rgba(200,190,255,0.25); --t-card: rgba(255,255,255,0.07);
-  --t-bg1: #110E24; --t-accent: #C9BFFF; --t-ice: #8FE6FF; --t-ok: #4FE3A6; --t-bad: #FF7D93; --t-l2: #FFC46B; color: var(--t-text);
+  --t-text: #F4F8FF; --t-muted: var(--bd-muted); --t-line: var(--bd-line); --t-card: rgba(255,255,255,0.07);
+  --t-bg1: var(--bd-bg1); --t-accent: var(--bd-accent); --t-ice: #8FE6FF; --t-ok: #4FE3A6; --t-bad: #FF7D93; --t-l2: #FFC46B; color: var(--t-text);
 }
 .dock { position: absolute; top: 32px; right: 32px; z-index: 45; width: 640px; }
-.dock-box { display: grid; gap: 18px; padding: 28px 32px; border-radius: 26px; background: rgba(17,14,36,0.94); border: 2px solid var(--t-line); box-shadow: 0 30px 80px -20px rgba(0,0,0,.7); font-size: 24px; }
+.dock-box { display: grid; gap: 18px; padding: 28px 32px; border-radius: 26px; background: color-mix(in srgb, var(--bd-bg1) 94%, transparent); border: 2px solid var(--t-line); box-shadow: 0 30px 80px -20px rgba(0,0,0,.7); font-size: 24px; }
 .dock-box header { display: flex; align-items: center; }
 .dock-box h2 { margin: 0; flex: 1; font-size: 38px; }
 .dock-tip { margin: 0; color: var(--t-muted); font-size: 20px; }
 .dock-row { display: grid; gap: 10px; }
 .dock-row > span { display: flex; justify-content: space-between; font-weight: 700; }
 .dock-row b { color: var(--t-ice); font-variant-numeric: tabular-nums; }
-.dock-row input[type="range"] { width: 100%; height: 34px; accent-color: #A993FF; }
+.dock-row input[type="range"] { width: 100%; height: 34px; accent-color: var(--bd-accent); }
 .dock-row > span small { margin: 0 auto 0 10px; font-size: 20px; font-weight: 400; color: var(--t-muted); }
 .dock-row input[type="range"]:disabled { opacity: .35; }
 /* 自訂背景只給預設色（2026-12-02 老大）：色塊＋名稱的按鈕 */
 .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .swatches button { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; padding: 8px 12px; border-radius: 12px; background: var(--t-card); border: 2px solid var(--t-line); }
 .swatches button i { flex: none; width: 34px; height: 34px; border-radius: 8px; background: var(--sw); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
-.swatches button.on { border-color: #F6F4FF; background: rgba(255,255,255,.16); }
+.swatches button.on { border-color: #F4F8FF; background: rgba(255,255,255,.16); }
 .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .seg button { font-size: 22px; font-weight: 700; padding: 12px 0; border-radius: 12px; background: var(--t-card); border: 2px solid var(--t-line); }
-.seg button.on { background: #F6F4FF; color: #110E24; border-color: #F6F4FF; }
+.seg button.on { background: #F4F8FF; color: #0A1424; border-color: #F4F8FF; }
 .dock-check { display: flex; align-items: center; gap: 12px; }
-.dock-check input { width: 26px; height: 26px; accent-color: #A993FF; }
+.dock-check input { width: 26px; height: 26px; accent-color: var(--bd-accent); }
 .dock-foot { display: flex; gap: 12px; }
 
 /* 手機主持人 */
@@ -693,16 +696,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .phone-count.on { color: var(--t-ok); }
 
 /* 設定、預覽覆蓋層 */
-.overlay { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(8,6,20,.75); backdrop-filter: blur(10px); }
-.ov-box { width: 1100px; max-height: 960px; overflow: auto; padding: 36px 44px; border-radius: 28px; background: #1B1638; border: 2px solid var(--t-line); display: grid; gap: 24px; font-size: 22px; }
+.overlay { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: color-mix(in srgb, var(--bd-bg1) 78%, transparent); backdrop-filter: blur(10px); }
+.ov-box { width: 1100px; max-height: 960px; overflow: auto; padding: 36px 44px; border-radius: 28px; background: var(--bd-panel); border: 2px solid var(--t-line); display: grid; gap: 24px; font-size: 22px; }
 .ov-box.wide { width: 1720px; }
 .ov-head { display: flex; align-items: center; gap: 24px; }
 .ov-head h2 { margin: 0; font-size: 44px; flex: 1; }
 .ov-foot { display: flex; align-items: center; gap: 16px; }
 .ov-foot .muted { flex: 1; }
-.scope select, .set-row select, .set-row input[type="number"], .pv-tools input { font: inherit; font-size: 22px; color: var(--t-text); background: #120E24; border: 2px solid var(--t-line); border-radius: 10px; padding: 6px 10px; }
+.scope select, .set-row select, .set-row input[type="number"], .pv-tools input { font: inherit; font-size: 22px; color: var(--t-text); background: var(--bd-bg1); border: 2px solid var(--t-line); border-radius: 10px; padding: 6px 10px; }
 .set-row input[type="number"] { width: 110px; }
-.set-row input[type="checkbox"] { width: 24px; height: 24px; accent-color: #A993FF; }
+.set-row input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--bd-accent); }
 .set-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start; }
 .set-sec { margin: 0; border: 2px solid var(--t-line); border-radius: 18px; padding: 14px 22px 20px; display: grid; gap: 12px; }
 .set-sec legend { font-size: 26px; font-weight: 900; padding: 0 8px; }
@@ -767,7 +770,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .rs-title.music { margin-top: 10px; color: var(--t-l2); }
 .round-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 .round-card { position: relative; min-width: 0; display: grid; gap: 6px; align-content: start; text-align: left; padding: 18px 26px; border-radius: 24px; color: var(--t-text);
-  background: linear-gradient(150deg, var(--t-card), color-mix(in srgb, var(--c) 30%, transparent)); border: 2px solid color-mix(in srgb, var(--c) 70%, transparent); transition: transform .15s ease, box-shadow .2s ease; }
+  background: linear-gradient(150deg, var(--card-top, var(--t-card)), color-mix(in srgb, var(--c) 30%, var(--card-base))); border: 2px solid color-mix(in srgb, var(--c) 70%, transparent); transition: transform .15s ease, box-shadow .2s ease; }
 .round-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px -16px var(--c); }
 .rc-name { font-size: 44px; font-weight: 900; line-height: 1.15; }
 .rc-desc { font-size: 22px; color: var(--t-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -818,7 +821,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .grp-grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grp-grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .grp-card { position: relative; min-width: 0; display: grid; gap: 8px; align-content: start; text-align: left; padding: 20px 22px 18px; border-radius: 24px; color: var(--t-text); opacity: .7;
-  background: linear-gradient(160deg, var(--t-card), color-mix(in srgb, var(--c) 26%, transparent)); border: 2px solid color-mix(in srgb, var(--c) 60%, transparent); transition: transform .15s ease, box-shadow .2s ease, opacity .15s ease; }
+  background: linear-gradient(160deg, var(--card-top, var(--t-card)), color-mix(in srgb, var(--c) 26%, var(--card-base))); border: 2px solid color-mix(in srgb, var(--c) 60%, transparent); transition: transform .15s ease, box-shadow .2s ease, opacity .15s ease; }
 .grp-card:hover { opacity: 1; transform: translateY(-3px); }
 .grp-card.on { opacity: 1; border-width: 4px; border-color: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 30%, transparent), 0 14px 40px -16px var(--c); }
 .grp-card .pk-no { border: 0; background: var(--c); color: var(--t-bg1); }
@@ -1025,7 +1028,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- 系列關卡第 1 題的影片：題目時蓋住畫面（只聽聲音），公布答案才露出 ---------- */
 .v-cover { position: absolute; inset: 0; z-index: 4; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; border-radius: inherit;
-  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--t-accent) 22%, var(--t-bg1)), var(--t-bg1) 75%); transition: opacity .5s ease; }
+  background: radial-gradient(circle at 50% 40%, var(--t-bg2), var(--t-bg1) 75%); transition: opacity .5s ease; }
 .v-cover i { font-style: normal; font-size: 150px; line-height: 1; animation: vcBob 1.6s ease-in-out infinite; }
 .v-cover b { font-size: 72px; font-weight: 900; color: var(--t-text); }
 .v-cover small { font-size: 32px; color: var(--t-muted); }
@@ -1120,7 +1123,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cb-tick:last-child { transform: translate(-100%, -50%); }
 .cb-tick em { font-style: normal; font-weight: 900; font-size: 24px; }
 .cb-tick small { font-size: 22px; font-weight: 700; }
-.cb-tick.on { background: var(--c); border-color: var(--c); color: #120E24; box-shadow: 0 0 24px var(--c); }
+.cb-tick.on { background: var(--c); border-color: var(--c); color: #0A1424; box-shadow: 0 0 24px var(--c); }
 
 /* 追分公布畫面（取代系列片頭） */
 .chase-intro { gap: 20px; }
@@ -1130,8 +1133,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ch-wait { margin: 20px 0 0; font-size: 36px; color: var(--t-muted); animation: rise 1.2s ease both; }
 .chase-intro.is-wait .ch-title { font-size: 220px; }
 .ch-ups { display: flex; justify-content: center; gap: 28px; margin-top: 8px; }
-.ch-team { position: relative; width: 380px; display: grid; justify-items: center; gap: 8px; padding: 22px 26px 20px; border-radius: 28px; background: linear-gradient(155deg, var(--t-card), color-mix(in srgb, var(--c) 28%, transparent)); border: 4px solid color-mix(in srgb, var(--c) 85%, transparent); box-shadow: 0 0 70px -24px var(--c); animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
-.ch-no { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; background: var(--c); color: #120E24; font-family: var(--f-display); font-weight: 800; font-size: 38px; }
+.ch-team { position: relative; width: 380px; display: grid; justify-items: center; gap: 8px; padding: 22px 26px 20px; border-radius: 28px; background: linear-gradient(155deg, var(--card-top, var(--t-card)), color-mix(in srgb, var(--c) 28%, var(--card-base))); border: 4px solid color-mix(in srgb, var(--c) 85%, transparent); box-shadow: 0 0 70px -24px var(--c); animation: rise .6s cubic-bezier(.2,.8,.2,1) both; }
+.ch-no { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; background: var(--c); color: #0A1424; font-family: var(--f-display); font-weight: 800; font-size: 38px; }
 .ch-name { font-size: 54px; font-weight: 900; line-height: 1.1; max-width: 100%; overflow-wrap: anywhere; }
 .ch-name.l { font-size: 44px; } .ch-name.xl { font-size: 36px; }
 .ch-now { font-size: 30px; color: var(--t-muted); }
@@ -1164,7 +1167,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ce-rows { display: grid; gap: 16px; align-content: start; }
 .ce-row { display: grid; grid-template-columns: 70px minmax(0, 1fr) 300px 50px 220px 250px; gap: 18px; align-items: center; padding: 14px 28px; border-radius: 22px; background: var(--t-card); border: 3px solid color-mix(in srgb, var(--c) 70%, transparent); font-size: 40px; animation: rise .55s ease both; animation-delay: var(--d); }
 .ce-row.victim { border-style: dashed; }
-.ce-no { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: var(--c); color: #120E24; font-family: var(--f-display); font-weight: 800; font-size: 36px; }
+.ce-no { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: var(--c); color: #0A1424; font-family: var(--f-display); font-weight: 800; font-size: 36px; }
 .ce-name { font-weight: 900; font-size: 46px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ce-c { color: var(--t-muted); font-weight: 700; } .ce-c em { font-style: normal; font-family: var(--f-display); font-weight: 800; font-size: 52px; color: var(--t-text); }
 .ce-arrow { color: var(--t-muted); text-align: center; }
@@ -1225,12 +1228,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .q-body.pt > .rv { inset: auto; left: 48px; right: 48px; top: 214px; bottom: calc(28px - (var(--pt-sb) - var(--pt-sb0))); }
 
 /* ===== F-12 手機搶答 ===== */
-/* 選擇題選項配色：A 紅、B 藍、C 綠、D 橘（所有選擇題；老大 2026-12-21），第 5、6 個選項用紫、青 */
+/* 選擇題選項配色：A 紅、B 藍、C 綠、D 橘（所有選擇題；老大 2026-12-21），第 5、6 個選項用桃紅、青 */
 .q-body.type-choice .opts .opt:nth-child(1) { --oc: #e53950; }
 .q-body.type-choice .opts .opt:nth-child(2) { --oc: #2f8fff; }
 .q-body.type-choice .opts .opt:nth-child(3) { --oc: #1fae6a; }
 .q-body.type-choice .opts .opt:nth-child(4) { --oc: #f39c12; }
-.q-body.type-choice .opts .opt:nth-child(5) { --oc: #8e5de8; }
+.q-body.type-choice .opts .opt:nth-child(5) { --oc: #d6489a; }
 .q-body.type-choice .opts .opt:nth-child(6) { --oc: #12a5b8; }
 .q-body.type-choice .opt { background: var(--oc); border-color: color-mix(in srgb, var(--oc) 60%, #fff); color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, .28); box-shadow: inset 0 -10px 0 rgba(0, 0, 0, .25); }
 .q-body.type-choice .opt .opt-key { background: rgba(255, 255, 255, .95); color: var(--oc); border-color: transparent; text-shadow: none; }
@@ -1253,7 +1256,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bz-lab { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-size: 30px; font-weight: 900; color: var(--t-ice); text-shadow: 0 2px 10px rgba(0, 0, 0, .5); }   /* 小字放最上緣，不蓋圖片與題目 */
 .bz-title { position: absolute; top: 56px; left: 0; right: 0; text-align: center; font-size: 56px; font-weight: 900; letter-spacing: .2em; color: var(--t-ice); }
 .bz-list { position: absolute; left: 50%; top: 170px; transform: translateX(-50%); width: 1100px; display: flex; flex-direction: column; gap: 22px; }
-.bz-row { display: flex; align-items: center; justify-content: space-between; height: 118px; padding: 0 50px; border-radius: 28px; background: var(--c); color: #120E24; font-size: 58px; font-weight: 900; box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .18); }
+.bz-row { display: flex; align-items: center; justify-content: space-between; height: 118px; padding: 0 50px; border-radius: 28px; background: var(--c); color: #0A1424; font-size: 58px; font-weight: 900; box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .18); }
 .bz-row.in { animation: bzrow .45s cubic-bezier(.2, .9, .3, 1) calc(var(--i) * 140ms) backwards; }
 @keyframes bzrow { from { opacity: 0; transform: translateX(120px) scale(.92); } }
 .bz-t { font-size: 52px; font-variant-numeric: tabular-nums; }
@@ -1275,7 +1278,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
    回答中的組原地放大寫組名。每題同位置，計分板開關、直式照片版型都一樣 */
 .bz-side { position: absolute; left: 16px; top: 176px; width: 250px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; transform-origin: 0 0; animation: bzside .7s cubic-bezier(.2, .9, .3, 1) both; }
 @keyframes bzside { from { opacity: 0; transform: translate(560px, 120px) scale(1.5); } }
-.bz-side > div { position: relative; flex: none; width: 64px; height: 56px; box-sizing: border-box; display: flex; justify-content: center; align-items: center; border-radius: 12px; background: var(--c); color: #120E24; font-size: 30px; font-weight: 900; box-shadow: 0 4px 12px rgba(0, 0, 0, .35); }
+.bz-side > div { position: relative; flex: none; width: 64px; height: 56px; box-sizing: border-box; display: flex; justify-content: center; align-items: center; border-radius: 12px; background: var(--c); color: #0A1424; font-size: 30px; font-weight: 900; box-shadow: 0 4px 12px rgba(0, 0, 0, .35); }
 .bz-side > .now { flex-direction: column; width: 100%; height: 132px; padding: 4px 10px; border-radius: 20px; box-shadow: inset 0 0 0 5px #fff, 0 8px 24px rgba(0, 0, 0, .4); font-size: 34px; line-height: 1.15; text-align: center; }
 .bz-side.still { animation: none; }
 .bz-side.still > .now { transform-origin: 0 0; animation: bznow .35s cubic-bezier(.2, 1.3, .4, 1) both; }
@@ -1286,7 +1289,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 開放搶答（聽音、看圖、影片）的橫條；橫條位置與題目區讓出的高度由 js/app.js buzzLayout 照進度條實際位置算 */
 .bz-race { position: absolute; left: 50%; bottom: max(86px, var(--bz-floor, 0px)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; width: max-content; max-width: 1500px; gap: 10px 16px; padding: 12px 36px; border-radius: 48px; background: color-mix(in srgb, var(--t-bg1) 92%, transparent); border: 4px solid var(--t-ice); font-size: 40px; font-weight: 900; white-space: nowrap; }
 .bz-race b { color: var(--t-ice); }
-.bz-race i { font-style: normal; font-size: 28px; padding: 4px 16px; border-radius: 12px; background: var(--c); color: #120E24; opacity: .7; }
+.bz-race i { font-style: normal; font-size: 28px; padding: 4px 16px; border-radius: 12px; background: var(--c); color: #0A1424; opacity: .7; }
 /* 直式照片版型：照片佔右側，搶答的橫條、說明字放左半邊，不蓋照片 */
 #stage.portrait .bz-status, #stage.portrait .bz-lab { right: calc(var(--pt-w) + var(--pt-edge)); }
 #stage.portrait .bz-race { max-width: calc(1920px - var(--pt-w) - var(--pt-edge) - 80px); }
@@ -1294,7 +1297,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* 選擇題、是非題公布：選它的組 */
 #stage.bz-open .sb-toasts { justify-content: flex-end; bottom: 86px; }
 .bz-picks { position: absolute; display: flex; justify-content: flex-end; gap: 8px; }
-.bz-picks span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 16px; border-radius: 999px; background: var(--c); color: #120E24; font-size: 30px; font-weight: 900; line-height: 42px; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .45); }
+.bz-picks span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 16px; border-radius: 999px; background: var(--c); color: #0A1424; font-size: 30px; font-weight: 900; line-height: 42px; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .45); }
 .bz-picks.num { gap: 4px; }
 .bz-picks.num span { flex: none; min-width: 34px; padding: 0 6px; text-align: center; }
 .bz-picks.side { flex-direction: column; justify-content: center; align-items: flex-end; transform: translateY(-50%); gap: 10px; }
@@ -1305,7 +1308,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bz-status em { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .bz-status span { display: flex; gap: 8px; min-width: 0; white-space: nowrap; }
 .bz-status span.many { padding: 8px 14px; font-size: 30px; }
-.bz-status span.ok { background: var(--c); color: #120E24; border-color: var(--c); }
+.bz-status span.ok { background: var(--c); color: #0A1424; border-color: var(--c); }
 /* 搶答時的倒數圈：沒在倒數時留位置不顯示 */
 .timer.bz-hide { visibility: hidden; }
 /* 開放搶答橫條放下方會蓋到內容時：右側直排 */
@@ -1328,8 +1331,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .jb-txt small { font-size: 22px; color: var(--t-muted); }
 .jb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .jb-chips span { font-size: 24px; font-weight: 700; padding: 4px 14px; border-radius: 999px; border: 2px solid color-mix(in srgb, var(--c) 60%, transparent); opacity: .6; }
-.jb-chips span.ok { background: var(--c); color: #120E24; border-color: var(--c); opacity: 1; }
-.bz-qr { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(5, 4, 20, .88); }
+.jb-chips span.ok { background: var(--c); color: #0A1424; border-color: var(--c); opacity: 1; }
+.bz-qr { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(3, 10, 20, .88); }
 .bq-box { text-align: center; display: grid; gap: 22px; justify-items: center; }
 .bq-box h2 { margin: 0; font-size: 72px; font-weight: 900; }
 .bq-box .qr { width: 620px; height: 620px; background: #fff; border-radius: 24px; padding: 14px; }
@@ -1358,7 +1361,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pk2-head .pk2-rank, .pk2-head .lv-reset { margin-left: auto; }
 .pk2-body { display: grid; align-content: center; gap: 34px; min-height: 0; }
 .pk2-grid { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 18px; }
-.pc { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 18px; border-radius: 24px; border: 3px solid color-mix(in srgb, var(--c) 70%, transparent); background: linear-gradient(160deg, var(--t-card), color-mix(in srgb, var(--c) 28%, transparent)); }
+.pc { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 18px; border-radius: 24px; border: 3px solid color-mix(in srgb, var(--c) 70%, transparent); background: linear-gradient(160deg, var(--card-top, var(--t-card)), color-mix(in srgb, var(--c) 28%, var(--card-base))); }
 .pc.on { border-color: var(--c); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 45%, transparent), 0 14px 40px -16px var(--c); }
 .pc h2 { margin: 0; font-size: 46px; font-weight: 900; line-height: 1.2; white-space: nowrap; }
 .pc ul { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--t-line); flex: 1; }
@@ -1375,7 +1378,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lv-count { font-size: 30px; font-weight: 700; color: var(--t-muted); }
 .lv-scroll { display: grid; align-content: safe center; min-height: 0; overflow-y: auto; padding: 6px; }
 .lv-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
-.lv-card { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 240px; padding: 18px 20px; text-align: left; font: inherit; color: var(--t-text); cursor: pointer; border-radius: 22px; border: 3px solid color-mix(in srgb, var(--c) 70%, transparent); background: linear-gradient(160deg, var(--t-card), color-mix(in srgb, var(--c) 28%, transparent)); }
+.lv-card { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 240px; padding: 18px 20px; text-align: left; font: inherit; color: var(--t-text); cursor: pointer; border-radius: 22px; border: 3px solid color-mix(in srgb, var(--c) 70%, transparent); background: linear-gradient(160deg, var(--card-top, var(--t-card)), color-mix(in srgb, var(--c) 28%, var(--card-base))); }
 .lv-card.on, .lv-card:hover:not(:disabled) { border-color: var(--c); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 45%, transparent); }
 .lv-card b { font-size: 34px; font-weight: 900; line-height: 1.25; }
 .lv-card small { font-size: 22px; line-height: 1.35; color: var(--t-muted); }
@@ -1396,3 +1399,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .title-page .intro-tag { font-size: calc(60px * var(--fs)); }.result .ps-actions { justify-content: center; }
 .team-score { flex: none; display: flex; align-items: baseline; gap: 8px; font-size: 32px; font-weight: 900; color: var(--c); white-space: nowrap; }
 .team-score small { font-size: 18px; font-weight: 700; color: var(--t-muted); }
+
+/* ⚙ 設定裡的「底色」三選一（整場活動同一個底色） */
+.bd-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.bd-row > b { font-size: 26px; }
+.bd-row button { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; padding: 8px 20px 8px 10px; border-radius: 12px; background: var(--t-card); border: 3px solid var(--t-line); }
+.bd-row button i { width: 56px; height: 36px; border-radius: 8px; background: linear-gradient(135deg, var(--a), var(--b)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+.bd-row button.on { border-color: #F4F8FF; background: rgba(255,255,255,.18); }
+.bd-row small { color: var(--t-muted); font-size: 18px; }
+/* 深色模式的彩色卡片：底用中性深灰混主題色（主題色半透明直接疊在藍底上，紅、粉紅看起來會變紫色）；其他背景模式照舊半透明 */
+#stage[data-mode="dark"] { --card-base: #171B22; --card-top: #1D222B; }
+/* 公布後變淡的選項轉灰：紅色選項半透明疊在藍底上看起來是紫色 */
+#stage[data-mode="dark"] .q-body.type-choice .opts .opt.dim { filter: grayscale(1); }
