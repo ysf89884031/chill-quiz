@@ -173,7 +173,10 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   /* 鍵盤：方向鍵移動、Space 展開、Enter 開始 */
   await key('Digit1'); await key('ArrowRight'); await key('ArrowDown');
   ok('鍵盤：→ ↓ 移到第 2 張主題卡', (await p.locator('.pc.on h2').textContent()) === '動漫題');
-  await key(' '); ok('鍵盤：Space 開啟關卡列表（超過一頁可捲動）', (await n('.lv-card')) === anime && await p.evaluate(() => { const a = document.querySelector('.lv-scroll'); return a.scrollHeight <= a.clientHeight + 1 || getComputedStyle(a).overflowY !== 'visible'; }));
+  await key(' '); ok('鍵盤：Space 開啟關卡列表（超過一頁可捲動）', (await n('.lv-card')) === anime && await p.evaluate(() => { const a = document.querySelector('.lv-scroll'); const r = a.getBoundingClientRect(), bar = [...document.querySelectorAll('.pick-keys')].map((k) => k.getBoundingClientRect().top).filter((t) => t > r.top).sort((x, y) => x - y)[0]; if (bar === undefined) return false;   // 底部按鍵列一定要找得到
+    if (r.bottom > innerHeight + 1 || (bar !== undefined && r.bottom > bar + 1)) return false;   // 列表框不超出畫面、不蓋到底部按鍵列
+    if (a.scrollHeight <= a.clientHeight + 1) return true;   // 一頁放得下
+    a.scrollTop = a.scrollHeight; const moved = a.scrollTop > 0; a.scrollTop = 0; return moved; }));   // 超過一頁時真的捲得動
   await shot('10c_主題列表_動漫題');
   await key('Escape'); await key('ArrowUp'); await key(' '); ok('鍵盤：↑ 回題組卡、Space 展開', (await n('.lv-card')) === 10);
   await key('Escape'); await key('Enter'); ok('鍵盤：Enter 開始題組', await is('intro'));
