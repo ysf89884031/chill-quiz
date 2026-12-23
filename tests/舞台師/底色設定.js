@@ -265,6 +265,41 @@ const scanPurple = () => {
     await check('K歌_關卡標題頁');
     await press('ArrowRight', 1500); await press('ArrowRight', 1500);
     await check('K歌_關卡題目頁');
+    // 進度條只有 8px 高，畫面取色（實心 12px 以上）抓不到：用計算後的顏色疊到底色 bg1／bg2 上檢查
+    const bars = await p.evaluate(([b1, b2]) => {
+      const nums = (s) => { const m = s.match(/[\d.]+/g).map(Number), k = s.startsWith('color(') ? 255 : 1; return [m[0] * k, m[1] * k, m[2] * k, m[3] === undefined ? 1 : m[3]]; };
+      const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      const els = [...document.querySelectorAll('.q-progress i')], bad = [];
+      for (const e of els) {
+        const [r, g, b, a] = nums(getComputedStyle(e).backgroundColor);
+        for (const under of [b1, b2]) {
+          const v = [r, g, b].map((x, i) => x * a + hex(under)[i] * (1 - a)), mx = Math.max(...v), d = mx - Math.min(...v); if (d < 15) continue;
+          let h = mx === v[0] ? ((v[1] - v[2]) / d) % 6 : mx === v[1] ? (v[2] - v[0]) / d + 2 : (v[0] - v[1]) / d + 4; h = (h * 60 + 360) % 360;
+          if (h >= 240 && h <= 320) bad.push(`${e.className || '未到'} rgb(${v.map(Math.round)}) 色相 ${Math.round(h)}`);
+        }
+      }
+      return { n: els.length, bad: [...new Set(bad)] };
+    }, [bg1, bg2]);
+    ok(`${label} K 歌進度條疊在底色上沒有紫色`, bars.n > 1 && !bars.bad.length, bars);
+    // 影片遮罩標籤（作品名、字幕）：各主題的淺色強調色疊在遮罩底上，對比都要 ≥ 3:1
+    await p.goto(BASE + 'index.html?preview=anime-319'); await sleep(1500); await press('ArrowRight', 1500);
+    const mask = await p.evaluate(() => {
+      const nums = (s) => { const m = s.match(/[\d.]+/g).map(Number), k = s.startsWith('color(') ? 255 : 1; return [m[0] * k, m[1] * k, m[2] * k]; };
+      const lum = (v) => { const [r, g, b] = v.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const root = document.documentElement, keep = root.style.getPropertyValue('--t-accent'), out = [];
+      const spans = [...document.querySelectorAll('.fig-mask.m-mask span')];
+      for (const [name, t] of [['目前', null], ...Object.entries(window.QUIZ.themes)]) {
+        if (t) root.style.setProperty('--t-accent', t.light.accent);
+        for (const e of spans) {
+          const c = getComputedStyle(e), bg = nums(getComputedStyle(e.parentElement).backgroundColor), op = +c.opacity, fg = nums(c.color).map((x, i) => x * op + bg[i] * (1 - op));
+          const x = lum(fg), y = lum(bg); out.push([name, e.textContent, +((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(2)]);
+        }
+      }
+      root.style.setProperty('--t-accent', keep);
+      return out;
+    });
+    ok(`${label} 影片遮罩標籤對比 ≥ 3:1`, mask.length > 0 && mask.every((m) => m[2] >= 3), { 最低: Math.min(...mask.map((m) => m[2])), 目前: mask.filter((m) => m[0] === '目前') });
+    await p.screenshot({ path: path.join(SHOT, `${label}_遮罩題.png`) });
     lightShots.push([label, ['分組頁', '選題組頁', '題目頁', '結算'].map((n) => path.join(SHOT, `${label}_${n}.png`))]);
     await ctx.close();
   }
