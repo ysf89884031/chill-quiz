@@ -31,16 +31,16 @@ async function enter(p) { await p.keyboard.press('Enter'); await sleep(550); }
 async function newGame(ctx, n, sc, tag) {
   const p = await ctx.newPage(); watch(p, tag);
   await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="start"]');
+  await p.evaluate(() => localStorage.removeItem('chill-free-played'));   // 開場流程改版：打過的關卡會記住
   await p.click('[data-act="start"]');
-  await p.waitForSelector('[data-group="0"]');
-  await p.click('[data-group="0"]'); await sleep(400);
-  await p.keyboard.press('Digit2'); await sleep(500);   // 2＝直接開始（不玩示範關）
   if (!(await waitScreen(p, 'teams'))) throw new Error('沒有進分組畫面');
   await p.click(`[data-count="${n}"]`); await sleep(300);
   for (let i = 0; i < n; i++) { await p.fill(`#team-${i}`, `隊${'ABCDEF'[i]}`); }
   await p.evaluate(() => document.activeElement && document.activeElement.blur());
-  await p.keyboard.press('Enter'); await sleep(600);
-  for (let i = 0; i < 6 && (await scr(p)) !== 'intro'; i++) { await p.keyboard.press('Enter'); await sleep(700); }
+  await p.keyboard.press('Enter'); await sleep(600);   // 進入遊戲 → 選題組或選關卡
+  if (!(await waitScreen(p, 'pick'))) throw new Error('沒有進選題組畫面');
+  await p.click('[data-group="0"]');
+  if (!(await waitScreen(p, 'intro'))) await sleep(1000);
   if ((await scr(p)) !== 'intro') throw new Error('沒有進第 1 關片頭：' + (await scr(p)));
   await p.keyboard.press('q'); await sleep(500);   // 片頭按 Q 回選單
   await p.evaluate((s) => { const g = JSON.parse(localStorage.getItem('chillquiz.game')); g.teams.forEach((t, i) => { t.score = s[i]; }); localStorage.setItem('chillquiz.game', JSON.stringify(g)); }, sc);
@@ -49,7 +49,8 @@ async function newGame(ctx, n, sc, tag) {
   if ((await scr(p)) !== 'menu') throw new Error('續玩後不是選單：' + (await scr(p)));
   return p;
 }
-async function openRound(p, key) { await p.click(`[data-play="round:${key}"]`); await sleep(700); }
+// 打過的關卡在選單按不下去（開場流程改版）；這支測追分規則，要重進同一關時直接解開按鈕
+async function openRound(p, key) { await p.$eval(`[data-play="round:${key}"]`, (b) => { b.disabled = false; b.click(); }); await sleep(700); }
 // 公布→開始第 1 題（追分：Enter 公布、Enter 開始；一般：Enter 開始）
 async function toQ(p) { for (let i = 0; i < 6 && (await scr(p)) !== 'q'; i++) { await enter(p); } return (await scr(p)) === 'q'; }
 const revealed = (p) => p.evaluate(() => document.getElementById('stage').classList.contains('is-revealed'));
@@ -530,7 +531,7 @@ ALL['狀態組合'] = async () => {
   ok('② 已結算後 ⚙ 關掉：不清（紀錄與歷史都在）', g.chase && g.chase.settled === true && g.history.some((h) => h.chase), { chase: !!g.chase, h: g.history.length });
   await setOpt(p, true);
   await p.click('[data-act="pickedit"]'); await sleep(500);
-  await p.click('[data-group="1"]'); await sleep(900);
+  await p.click('[data-group="1"]'); await waitScreen(p, 'intro'); await p.keyboard.press('q'); await sleep(700);
   g = await saved(p);
   ok('② 換題組：已結算的追分紀錄與歷史留著（Z 仍可撤回）、總分保留、本場已追分', g.chase && g.chase.settled === true && g.history.some((h) => h.chase) && g.chaseDone === true && g.group !== 'g01' && JSON.stringify(await scores(p)) === '[30,16,15,15]', { chase: !!g.chase, h: g.history.length, grp: g.group, done: g.chaseDone, sc: await scores(p) });
   await p.keyboard.press('z'); await sleep(400);
@@ -574,7 +575,7 @@ ALL['一場一次'] = async () => {
   const plan = { 0: 1, 1: 1, 2: 1, 3: 1, 4: 2, 5: 2, 6: 2, 7: 3, 8: 3, 9: 3 };   // B4、C3、D3 → 16、15、15
   const play = async (p, key) => { await openRound(p, key); await enter(p); await toQ(p); const m = []; for (let q = 0; q < 10; q++) m[q] = ['Digit' + (plan[q] + 1)]; await playAll(p, m); };
   const playSettle = async (p, key) => { await play(p, key); await toSettle(p); await enter(p); };
-  const switchTo = async (p, idx) => { await p.click('[data-act="pickedit"]'); await sleep(500); await p.click(`[data-group="${idx}"]`); await sleep(900); };
+  const switchTo = async (p, idx) => { await p.click('[data-act="pickedit"]'); await sleep(500); await p.click(`[data-group="${idx}"]`); await waitScreen(p, 'intro'); await p.keyboard.press('q'); await sleep(700); };   // 換題組＝開始那個題組，再回它的關卡選單
   const plain = async (p) => (await p.$('.chase-intro')) === null && /系列關卡/.test(await txt(p, '.round-intro'));
   const done = async (p) => (await saved(p)).chaseDone;
   const S = '[30,16,15,15]';

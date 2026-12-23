@@ -1,0 +1,168 @@
+// 開場流程改版（2026-12-23）：開始 → 分組與組名（手機自動分組／手動組數、試玩示範關、歸零）→ 選題組或選關卡（展開頁、主題列表頁、已玩過、重置）→ 關卡標題頁 → 直接進第 1 題
+// 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &（投影的手機 QR code 要靠它）
+// 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/開場流程改版.js   （BASE 換網址；截圖 SHOT，不寫進 inbox/）
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const BASE = process.env.BASE || 'http://localhost:8800/';
+const SHOT = process.env.SHOT || '/tmp/claude-0/s/216404801403/scratchpad/pickimpl';
+fs.mkdirSync(SHOT, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const results = [], errors = [];
+const ok = (name, cond, extra) => { results.push(!!cond); console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); };
+const watch = (p, tag) => {
+  p.on('console', (m) => { if (m.type() === 'error' && !/favicon|Failed to load resource.*404|ERR_ABORTED/.test(m.text() + m.location().url)) errors.push(`[${tag}] ${m.text()}`); });
+  p.on('pageerror', (e) => errors.push(`[${tag}] pageerror ${e.message}`));
+};
+async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return true; await sleep(100); } return false; }
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
+  const mk = async (w, h, tag) => { const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' }); const p = await c.newPage(); watch(p, tag); return p; };
+  const p = await mk(1920, 1080, '投影');
+  const shot = async (n, pg = p) => { await sleep(900); await pg.screenshot({ path: path.join(SHOT, n + '.png') }); };
+  const scr = () => p.evaluate(() => document.getElementById('stage').dataset.screen);
+  const is = (s) => until(async () => (await scr()) === s);
+  const G = () => p.evaluate(() => JSON.parse(localStorage.getItem('chillquiz.game')));
+  const n = (sel) => p.locator(sel).count();
+  const text = (sel) => p.evaluate((s) => (document.querySelector(s) || {}).innerText || '', sel);
+  const key = async (k, ms = 500) => { await p.keyboard.press(k); await sleep(ms); };
+
+  await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="start"]'); await sleep(1500);
+  await shot('01_開始頁');
+  await p.click('[data-act="start"]');
+  ok('開始 → 分組與組名', await is('teams'));
+  ok('沒有手機：顯示手動選組數 2～6', (await n('[data-count]')) === 5);
+  ok('三顆按鈕：全部隨機取名／試玩示範關／進入遊戲', (await p.$$eval('.ps-actions .btn', (e) => e.map((x) => x.textContent).join())) === '全部隨機取名,試玩示範關,進入遊戲');
+  ok('分組頁有 QR code', await until(async () => (await n('#join-box .qr svg')) === 1));
+  await p.click('[data-count="3"]'); ok('手動選 3 組', (await G()).teams.length === 3);
+  await shot('02_分組_沒有手機');
+  await key('ArrowLeft'); ok('分組頁上一頁 → 開始頁', (await scr()) === 'title');
+  await p.click('[data-act="start"]'); await is('teams');
+
+  const phones = [];
+  for (let i = 0; i < 3; i++) {
+    const ph = await mk(390, 844, '組' + (i + 1)); phones.push(ph); await ph.goto(BASE + 'team.html');
+    await ph.waitForSelector(`[data-t="${i}"]`); await ph.click(`[data-t="${i}"]`); await sleep(500);
+  }
+  ok('3 支手機 → 自動 3 組、沒有手動組數', await until(async () => (await G()).teams.length === 3 && (await n('.team-phone')) === 3) && (await n('[data-count]')) === 0);
+  await shot('03_分組_3支手機');
+  for (let i = 3; i < 6; i++) {
+    const ph = await mk(390, 844, '組' + (i + 1)); phones.push(ph); await ph.goto(BASE + 'team.html');
+    await ph.waitForSelector(`[data-t="${i}"]`); await ph.click(`[data-t="${i}"]`); await sleep(500);
+  }
+  ok('6 支手機 → 6 組', await until(async () => (await G()).teams.length === 6));
+  await shot('03b_分組_6支手機');
+  const ph7 = await mk(390, 844, '組7'); await ph7.goto(BASE + 'team.html'); await ph7.waitForSelector('[data-t="0"]'); await sleep(800);
+  ok('第 7 支手機：最多只有 6 組可選', (await ph7.locator('[data-t]').count()) === 6);
+  await ph7.context().close();
+  for (const ph of phones.slice(3)) await ph.context().close();
+  ok('手機斷線後組數跟著減回 3 組', await until(async () => (await G()).teams.length === 3, 15000));
+  for (const ph of phones.slice(0, 3)) await ph.context().close();
+  ok('手機全部離線 → 回到手動選組數', await until(async () => (await n('[data-count]')) === 5, 15000));
+
+  /* 示範關 */
+  await p.click('[data-act="demo"]'); ok('試玩示範關', await is('intro'));
+  await key('ArrowRight'); ok('示範關第 1 題', await is('q'));
+  await key('Digit1'); ok('示範關照常計分', (await G()).teams[0].score > 0, (await G()).teams.map((t) => t.score));
+  for (let i = 0; i < 80 && (await scr()) !== 'pick'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 350); }
+  ok('示範關結束 → 選題組或選關卡', (await scr()) === 'pick');
+  ok('示範關結束後分數歸零', (await G()).teams.every((t) => t.score === 0));
+  await shot('04_示範關結束_分數歸零');
+  await key('c'); await sleep(2500);
+
+  /* 選題組或選關卡 */
+  ok('上排 5 張題組卡、下排 5 張主題卡', (await n('.pc-group')) === 5 && (await n('.pc-cat')) === 5);
+  ok('沒有舊的「各類型關卡」', (await n('.quick-card')) === 0 && !/各類型關卡/.test(await text('#screen')));
+  await shot('05_選題組或選關卡');
+  await key('Escape'); ok('選題組頁上一頁 → 分組', (await scr()) === 'teams');
+  await p.click('[data-act="teamsdone"]'); await is('pick');
+  await p.click('[data-expand="0"]');
+  ok('展開 → 新頁列出 10 關', (await n('.lv-card')) === 10);
+  await shot('06_題組展開頁');
+  await key('ArrowLeft'); ok('展開頁 ← 返回', (await n('.pc-group')) === 5);
+  await p.click('[data-expand="0"]'); await key('Escape'); ok('展開頁 Esc 返回', (await n('.pc-group')) === 5);
+  await p.click('[data-expand="0"]');
+  const third = await p.locator('.lv-card').nth(2).getAttribute('data-from');
+  await p.click(`[data-from="${third}"]`); ok('點第 3 關 → 標題頁', await is('intro'));
+  const info = await p.evaluate((k) => { const r = window.QUIZ.findRound(k); return { desc: r.desc, name: window.QUIZ.roundTitle(r) }; }, third);
+  ok('標題頁：第 3／10 關', /第 3／10 關/.test(await text('.intro-kicker')));
+  ok('主標題＝desc、副標題＝name', (await text('.intro-name')) === info.desc && (await text('.intro-tag')) === info.name, info);
+  ok('沒有「作答方式」，有題數、加分、倒數', !/作答方式|選擇題|問答題/.test(await text('.intro-rules')) && (await n('.intro-mode')) === 0 && /共 \d+ 題/.test(await text('.intro-rules')) && /答對/.test(await text('.intro-rules')) && /倒數|不倒數/.test(await text('.intro-rules')));
+  await shot('07_關卡標題頁');
+  await key('ArrowRight', 900); ok('標題頁下一步直接進第 1 題（沒有說明頁）', (await scr()) === 'q', await scr());
+  await key('Digit1');
+  for (let i = 0; i < 80 && (await scr()) !== 'result'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 300); }
+  ok('打完第 3 關 → 結算，下一關是第 4 關', /開始第 4 關/.test(await text('#screen')));
+  await key('o'); ok('⚙ 設定裡有「重新分組」', (await n('[data-act="regroup"]')) === 1);
+  await shot('08_設定面板_重新分組');
+  await key('Escape');
+  await key('q'); ok('結算按 Q → 題組關卡選單', (await scr()) === 'menu');
+  ok('選單：打完的關卡按不下去、沒有重新分組鈕', (await n(`.round-card[data-play="round:${third}"]:disabled`)) === 1 && (await n('#screen [data-act="teams"]')) === 0);
+  await p.click('[data-act="pickedit"]'); await is('pick');
+  await p.click('[data-expand="0"]');
+  ok('展開頁：已玩過變灰、按不下去', (await n(`.lv-card[data-from="${third}"]:disabled`)) === 1);
+  await shot('09_題組展開頁_已玩過');
+  await key('Escape');
+
+  /* 主題 */
+  const cats = await p.$$eval('[data-cat]', (e) => e.map((x) => x.dataset.cat));
+  ok('5 個主題', cats.join() === '知識題,動漫題,影視題,音樂題,系列關卡', cats);
+  await p.click('[data-cat="系列關卡"]');
+  const series = await p.$$eval('.lv-card', (e) => e.map((x) => x.innerText));
+  ok('系列關卡列表只寫「系列關卡」、不露作品名', series.length > 0 && series.every((t) => t.includes('系列關卡')) && !/航海王|甄嬛|火影|鍊金|柯南|鬼滅/.test(series.join()));
+  await shot('10_主題列表_系列關卡');
+  await key('ArrowLeft');
+  for (const [c, file] of [['知識題', '10b_主題列表_知識題'], ['動漫題', '10c_主題列表_動漫題'], ['音樂題', '10d_主題列表_音樂題']]) { await p.click(`[data-cat="${c}"]`); await shot(file); await key('Escape'); }
+  await p.click('[data-cat="影視題"]');
+  const film = await p.locator('.lv-card').first().getAttribute('data-single');
+  const teamsBefore = (await G()).teams.map((t) => t.name + t.score).join();
+  await p.click(`[data-single="${film}"]`); ok('單玩一關 → 標題頁', await is('intro'));
+  ok('單玩一關沿用組別與分數', (await G()).teams.map((t) => t.name + t.score).join() === teamsBefore);
+  await key('ArrowRight', 900); await key('Digit2');
+  for (let i = 0; i < 80 && (await scr()) !== 'result'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 300); }
+  ok('單玩一關照常計分', (await G()).teams[1].score > 0);
+  await shot('11_單玩一關_結算');
+  await key('ArrowRight'); ok('單玩結算下一步 → 選題組或選關卡', (await scr()) === 'pick');
+  ok('影視題進度 1／3', /已玩 1／3/.test(await p.locator('.pc-cat').nth(2).innerText()));
+  await p.click('[data-cat="影視題"]'); ok('主題列表：已玩過變灰', (await n('.lv-card:disabled')) === 1); await shot('12_主題列表_已玩過');
+  await key('Escape');
+  for (let k = 0; k < 2; k++) { await p.click('[data-random="影視題"]'); await is('intro'); await key('ArrowRight', 900); for (let i = 0; i < 80 && (await scr()) !== 'result'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 300); } await key('ArrowRight'); }
+  ok('隨機開始只抽沒玩過的；全部玩過後按鈕不能按', (await n('[data-random="影視題"]:disabled')) === 1 && /已玩 3／3/.test(await p.locator('.pc-cat').nth(2).innerText()));
+  await shot('13_隨機開始變灰');
+  await p.click('[data-cat="影視題"]'); await p.click('[data-reset="theme"]'); await sleep(300);
+  ok('列表頁重置本主題', (await n('.lv-card:disabled')) === 0);
+  await key('Escape');
+  await p.click('[data-group="0"]'); ok('開始遊戲 → 第 1 關標題頁', await is('intro') && /第 1／10 關/.test(await text('.intro-kicker')));
+  await key('q'); await p.keyboard.press('o'); await sleep(300);
+  await p.click('[data-act="regroup"]'); ok('重新分組 → 分組頁', await is('teams'));
+  await p.click('[data-act="teamsdone"]'); ok('有分數時要按兩次才歸零', (await scr()) === 'teams');
+  await p.click('[data-act="teamsdone"]'); ok('第二下 → 歸零並到選題組', await is('pick') && (await G()).teams.every((t) => t.score === 0));
+
+  /* 鍵盤：方向鍵移動、Space 展開、Enter 開始 */
+  await key('ArrowRight'); await key('ArrowDown');
+  ok('鍵盤：→ ↓ 移到第 2 張主題卡', (await p.locator('.pc.on h2').textContent()) === '動漫題');
+  await key(' '); ok('鍵盤：Space 開啟關卡列表（26 關、不超出畫面）', (await n('.lv-card')) === 26 && await p.evaluate(() => { const a = document.querySelector('.lv-scroll'); return a.scrollHeight <= a.clientHeight + 1; }));
+  await shot('10c_主題列表_動漫題');
+  await key('Escape'); await key('ArrowUp'); await key(' '); ok('鍵盤：↑ 回題組卡、Space 展開', (await n('.lv-card')) === 10);
+  await key('Escape'); await key('Enter'); ok('鍵盤：Enter 開始題組', await is('intro'));
+  await key('q'); ok('題組中按 Q → 關卡選單', (await scr()) === 'menu');
+  await p.click('[data-act="pickedit"]'); await is('pick');
+
+  /* 主持人手機 */
+  const h = await mk(390, 844, '主持人'); await h.goto(BASE + 'presenter.html'); await sleep(1200);
+  await shot('14_主持人_選題組', h);
+  await h.click('[data-pv="cat"][data-id="知識題"]'); ok('主持人：主題關卡清單', (await h.locator('[data-single]').count()) === 13); await h.click('[data-pv="home"]');
+  await h.click('[data-pv="group"][data-id="1"]'); ok('主持人：題組 10 關', (await h.locator('[data-gfrom]').count()) === 10); await h.click('[data-pv="home"]');
+  await h.click('[data-random="知識題"]'); ok('主持人：隨機開始主題', await is('intro'));
+  await p.keyboard.press('q'); await is('pick'); await sleep(500);
+  await h.click('[data-group="0"]'); ok('主持人：開始題組', await is('intro'));
+  await p.keyboard.press('q'); await sleep(500); await p.click('[data-act="pickedit"]'); await is('pick'); await sleep(500);
+  await h.click('[data-cmd="prev"]'); ok('主持人：回分組', await is('teams')); await sleep(600);
+  await shot('15_主持人_分組', h);
+  await h.click('[data-cmd="teamDemo"]'); ok('主持人：試玩示範關', await is('intro'));
+
+  await browser.close();
+  console.log(errors.length ? 'ERRORS\n' + errors.join('\n') : 'no errors');
+  console.log(`通過 ${results.filter(Boolean).length}　失敗 ${results.filter((x) => !x).length}`);
+  process.exit(results.every(Boolean) && !errors.length ? 0 : 1);
+})().catch((e) => { console.error('CRASH', e); process.exit(1); });

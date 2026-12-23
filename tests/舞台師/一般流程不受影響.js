@@ -1,5 +1,5 @@
 // 確認新規格（示範關預覽）沒有影響一般流程與版型展示頁：
-//   1. 一般流程（不帶 preview 參數）：標題 → 選題組 → 示範關第 1 題，全程沒有載入 samples/demo/demo.js、#stage 沒有 spec2 class、
+//   1. 一般流程（不帶 preview 參數）：標題 → 分組 → 試玩示範關第 1 題，全程沒有載入 samples/demo/demo.js、#stage 沒有 spec2 class、
 //      標頭仍是舊格式（Q01 / 09、怎麼答在標頭裡）；
 //   2. 版型展示頁（templates.html）A、E（含公布）各截一張，和「改前」截圖（inbox/產出/2026-12-09_浮誇舞台師_畫面盤點/截圖/）逐像素比對。
 // 用法：先 python3 -m http.server 8765，再 NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/一般流程不受影響.js
@@ -37,8 +37,7 @@ const diff = (a, b) => {
   res.一般流程.push(await st());
   await page.click('[data-act="start"]'); await wait(1200);
   res.一般流程.push(await st());
-  await page.keyboard.press('Enter'); await wait(1000);                   // 開啟題組
-  await page.click('[data-act="demoyes"]'); await wait(1000);              // 播放示範關
+  await page.click('[data-act="demo"]'); await wait(1000);                 // 分組頁「試玩示範關」
   for (let i = 0; i < 20 && (await st()).screen !== 'q'; i++) { await page.keyboard.press('ArrowRight'); await wait(1200); }
   await wait(1500);
   const q1 = await page.evaluate(() => ({ screen: document.getElementById('stage').dataset.screen, no: (document.querySelector('.q-no') || {}).textContent, 有怎麼答在標頭: !!document.querySelector('.q-head .q-how'), 有不計分標籤: !!document.querySelector('.q-head .q-free'), 領域顯示: !!document.querySelector('.q-head .q-cat'), howline: !!document.querySelector('.q-howline'), 題目字級: document.querySelector('#qbody .q-text') ? getComputedStyle(document.querySelector('#qbody .q-text')).fontSize : null, spec2: document.getElementById('stage').classList.contains('spec2') }));

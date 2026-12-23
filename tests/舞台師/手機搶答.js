@@ -41,17 +41,8 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await host.goto(BASE + 'presenter.html'); await sleep(800);
   ok('主持人手機：開始頁有「進入遊戲」', /進入遊戲/.test(await txt(host, '#host')));
   await shot(host, '主持人01_開始頁');
-  await host.click('[data-cmd="next"]'); await until(async () => (await scr(proj)) === 'pick');
-  ok('主持人按「進入遊戲」→ 投影到選題組', (await scr(proj)) === 'pick');
-  await shot(host, '主持人02_選題組');
-  await host.click('[data-pv="themes"]'); await sleep(300); await shot(host, '主持人03_選主題');
-  const themeBtn = await host.$('[data-theme]'); const themeName = await themeBtn.getAttribute('data-theme'); await themeBtn.click(); await sleep(300);
-  await shot(host, '主持人04_選關卡');
-  ok('選擇關卡 → 主題 → 關卡 清單有內容', (await host.$$('[data-qround]')).length > 0, themeName);
-  await host.click('[data-pv="themes"]'); await host.click('[data-pv="groups"]'); await sleep(200);
-  await host.click('[data-group="0"]'); await sleep(500);
-  await host.click('[data-cmd="demoChoice"][data-arg="direct"]'); await until(async () => (await scr(proj)) === 'teams');
-  ok('主持人選題組 → 直接開始 → 投影分組畫面', (await scr(proj)) === 'teams');
+  await host.click('[data-cmd="next"]'); await until(async () => (await scr(proj)) === 'teams');
+  ok('主持人按「進入遊戲」→ 投影到分組畫面', (await scr(proj)) === 'teams');
   await sleep(500);
   ok('投影分組畫面有 QR code', await proj.evaluate(() => !!document.querySelector('#join-box .qr svg')));
   await shot(proj, '投影01_分組畫面QR');
@@ -74,7 +65,13 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   for (let i = 0; i < 4; i++) await host.fill(`.tn-in[data-ti="${i}"]`, names[i]);
   await host.evaluate(() => document.activeElement && document.activeElement.blur()); await sleep(600);
   await shot(phones[0], '組手機01_等待');
-  await host.click('[data-cmd="next"]');
+  await host.click('[data-cmd="next"]'); await until(async () => (await scr(proj)) === 'pick');
+  ok('分組頁「進入遊戲」→ 選題組或選關卡', (await scr(proj)) === 'pick');
+  await sleep(500); await shot(host, '主持人02_選題組');
+  await host.click('[data-pv="cat"][data-id="知識題"]'); await sleep(300); await shot(host, '主持人04_選關卡');
+  ok('主題「選擇關卡」清單有內容', (await host.$$('[data-single]')).length > 0);
+  await host.click('[data-pv="home"]'); await sleep(200);
+  await host.click('[data-group="0"]');
   for (let i = 0; i < 8 && (await scr(proj)) !== 'intro'; i++) { await sleep(700); if ((await scr(proj)) === 'loading') await host.click('[data-cmd="next"]').catch(() => {}); }
   ok('進到關卡片頭', (await scr(proj)) === 'intro', await scr(proj));
   await proj.keyboard.press('q'); await sleep(600);

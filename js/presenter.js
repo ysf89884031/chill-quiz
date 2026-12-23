@@ -7,7 +7,7 @@
   const $ = (s) => document.querySelector(s);
   const esc = Q.esc, pad = Q.pad;
   let S = null, got = false;
-  const SCREEN = { title: '開始頁', pick: '選題組', gap: '過場卡', teams: '分組與連線', loading: '素材預載', menu: '選關卡', intro: '關卡片頭', material: '素材', setend: '素材小結', chaseend: '追分結算', q: '答題中', result: '關卡結算', rest: '休息卡', ranking: '最終排名', gallery: '版型展示' };
+  const SCREEN = { title: '開始頁', pick: '選題組或選關卡', gap: '過場卡', teams: '分組與連線', loading: '素材預載', menu: '選關卡', intro: '關卡片頭', material: '素材', setend: '素材小結', chaseend: '追分結算', q: '答題中', result: '關卡結算', rest: '休息卡', ranking: '最終排名', gallery: '版型展示' };
 
   let net = 'local';
   const showNet = () => { const el = $('#net'); el.textContent = net === 'online' ? '●' : net === 'offline' ? '● 重新連線中…' : ''; el.className = 'net ' + net; };
@@ -42,7 +42,7 @@
     <button type="button" id="btn-more"><i>⚙</i>更多</button></div>`;
   function accept(note) { const m = /\s*也接受[:：]\s*(.+?)\s*$/.exec(note || ''); return m ? m[1].replace(/[。．.]$/, '') : ''; }
 
-  let pv = { v: 'groups', theme: '' };   // 選題組頁的內層：groups 題組｜themes 選主題｜rounds 選關卡
+  let pv = { v: 'home', id: '' };   // 選題組或選關卡頁的內層：home｜group 題組的關卡｜cat 主題的關卡
   let lastScreen = '';
 
   function render() {
@@ -51,7 +51,7 @@
     $('#where').textContent = where;
     $('#black-ind').hidden = !S.blackout;
     document.body.dataset.screen = S.screen;
-    if (S.screen !== lastScreen) { lastScreen = S.screen; if (S.screen !== 'pick') pv = { v: 'groups', theme: '' }; window.scrollTo(0, 0); $('#host').scrollTop = 0; setMore(false); }
+    if (S.screen !== lastScreen) { lastScreen = S.screen; if (S.screen !== 'pick') pv = { v: 'home', id: '' }; window.scrollTo(0, 0); $('#host').scrollTop = 0; setMore(false); }
     const h = S.q ? pageQ(q, b) : pageOther(b);
     const changed = setHTML($('#host'), h);
     if (S.screen === 'teams') $('#host').querySelectorAll('.tn-in').forEach((inp) => { const t = S.teams[+inp.dataset.ti]; if (t && document.activeElement !== inp && !inp._dirty) inp.value = t.name; });
@@ -147,7 +147,7 @@
   }
 
   /* ---------- 其他頁面 ---------- */
-  const roundBtn = (r, k) => hb(`${r.done ? 'gray' : 'blue'}${r.next ? ' nextr' : ''} rnd`, `data-play="${esc(r.key)}"`, `關卡 ${r.no || k + 1}${r.music ? ' 🎵' : ''}`, `${esc(r.name)}${r.done ? '｜✓' : ''}`);
+  const roundBtn = (r, k) => hb(`${r.done ? 'gray' : 'blue'}${r.next ? ' nextr' : ''} rnd`, `data-play="${esc(r.key)}"${r.done ? ' disabled' : ''}`, `關卡 ${r.no || k + 1}${r.music ? ' 🎵' : ''}`, `${esc(r.name)}${r.done ? '｜✓' : ''}`);
   function pageOther(b) {
     const s = S.screen;
     if (s === 'title') return `<div class="center-col">${hb('blue huge', 'data-cmd="next"', '進入遊戲', '翻頁器「下一頁」也可以')}${S.canResume ? hb('gray big2', 'data-cmd="resume"', '繼續上次的比賽', '回到上次停下來的地方') : ''}</div>`;
@@ -171,32 +171,32 @@
   const moreBtn = () => `<div class="small one"><button type="button" id="btn-more"><i>⚙</i>更多</button></div>`;
 
   function pagePick() {
-    if (S.ask) return `${note(esc(S.ask.name), '')}<div class="ask-demo"><h3>要先玩示範關嗎？</h3><p>示範關 ${S.ask.n} 題，先熟悉作答方式（不算在 ${S.ask.k} 關裡）</p>${hb('purple tall2', 'data-cmd="demoChoice" data-arg="demo"', '▶ 播放示範關', '示範完接著玩第 1 關')}${hb('blue tall2', 'data-cmd="demoChoice" data-arg="direct"', '直接開始', '從第 1 關開始')}${hb('gray', 'data-cmd="askCancel"', '取消')}</div>`;
-    const back = S.pickFrom === 'menu' ? hb('gray s', 'data-cmd="pickBack"', '← 回到選單') : '';
-    if (pv.v === 'themes') {
-      const rs = S.quickRounds || [], by = {}; rs.forEach((r) => { (by[r.themeName] = by[r.themeName] || []).push(r); });
-      return `<div class="list">${Object.keys(by).map((k) => hb('blue', `data-theme="${esc(k)}"`, esc(k), `${by[k].length} 關`)).join('')}</div><div class="grow"></div>${hb('gray s', 'data-pv="groups"', '← 回選題組')}`;
-    }
-    if (pv.v === 'rounds') {
-      const rs = (S.quickRounds || []).filter((r) => r.themeName === pv.theme);
-      return `<div class="lab">${esc(pv.theme)}：灰色＝已玩過，點一下就開始玩（不分組、不計分）</div><div class="grid2">${rs.map((r, k) => hb(`${r.done ? 'gray' : 'blue'} rnd`, `data-qround="${esc(r.key)}"`, `關卡 ${k + 1}`, esc(r.name))).join('')}</div><div class="grow"></div>${hb('gray s', 'data-pv="themes"', '← 回選主題')}`;
-    }
-    const gs = S.groups || [];
-    return `<div class="list">${gs.map((g) => hb(`blue${g.i === S.pickSel ? ' nextr' : ''}`, `data-group="${g.i}"`, `▶ ${esc(g.name)}`, g.desc ? esc(g.desc) : '')).join('')}</div>
-      <div class="lab">或不照題組，直接玩單一關卡</div>${hb('violet', 'data-pv="themes"', '選擇關卡')}<div class="grow"></div>${back}${preloadLine()}`;
+    const levels = (list, attr) => `<div class="grid2">${list.map((r, k) => hb(`${r.done ? 'gray' : 'blue'} rnd`, `${attr(r)}${r.done ? ' disabled' : ''}`, `關卡 ${k + 1}${r.music ? ' 🎵' : ''}`, `${esc(r.name)}${r.done ? '｜已玩過' : r.desc ? `｜${esc(r.desc)}` : ''}`)).join('')}</div>`;
+    const back = `<div class="grow"></div>${hb('gray s', 'data-pv="home"', '← 返回')}`;
+    const gs = S.groups || [], cats = S.cats || [];
+    const g = pv.v === 'group' && gs[+pv.id], c = pv.v === 'cat' && cats.find((x) => x.name === pv.id);
+    if (g) return `<div class="lab">${esc(g.name)}：點一關從那一關開始</div>${levels(g.rounds, (r) => `data-gfrom="${esc(r.key)}" data-gi="${g.i}"`)}${back}`;
+    if (c) return `<div class="lab">${esc(c.name)}：點一關就開始（灰色＝已玩過）</div>${levels(c.rounds, (r) => `data-single="${esc(r.key)}"`)}${back}`;
+    const pair = (title, sub, a, z) => `<div class="pkrow"><div class="pkt"><b>${title}</b><small>${sub}</small></div><div class="grid2">${a}${z}</div></div>`;
+    return `<div class="list">${gs.map((x) => pair(esc(x.name), esc(x.outline),
+        hb('blue s', `data-group="${x.i}"${x.rounds.every((r) => r.done) ? ' disabled' : ''}`, '▶ 開始遊戲'), hb('gray s', `data-pv="group" data-id="${x.i}"`, '展開'))).join('')}</div>
+      <div class="lab">單玩一關</div><div class="list">${cats.map((x) => pair(esc(x.name), `已玩 ${x.n - x.left}／${x.n}`,
+        hb('violet s', `data-random="${esc(x.name)}"${x.left ? '' : ' disabled'}`, '🎲 隨機開始'), hb('gray s', `data-pv="cat" data-id="${esc(x.name)}"`, '選擇關卡'))).join('')}</div>
+      ${hb('gray s', 'data-cmd="prev"', '← 回分組')}${preloadLine()}${moreBtn()}`;
   }
   function pageTeams(b) {
     const n = S.teams.length, conn = b.conn || [];
-    return `${box('投影幕正在秀 QR code，各組掃描加入')}
-      <div class="count-row">${[2, 3, 4, 5, 6].map((k) => `<button type="button" class="${k === n ? 'on' : ''}" data-tcount="${k}">${k} 組</button>`).join('')}</div>
+    return `${box(S.phoneTeams ? `已連線 ${S.phoneTeams} 支手機，自動分成 ${n} 組` : '投影幕正在秀 QR code，各組掃描加入')}
+      ${S.phoneTeams ? '' : `<div class="count-row">${[2, 3, 4, 5, 6].map((k) => `<button type="button" class="${k === n ? 'on' : ''}" data-tcount="${k}">${k} 組</button>`).join('')}</div>`}
       <div class="list tn-list">${S.teams.map((t, i) => `<div class="tn" style="${tcolor(t)}"><input class="tn-in" data-ti="${i}" maxlength="10" aria-label="第 ${i + 1} 組組名" enterkeyhint="done"><span class="cs ${conn[i] ? 'ok' : ''}">${conn[i] ? '✓ 已連線' : '等待中…'}</span><button type="button" data-trand="${i}">🎲</button></div>`).join('')}</div>
-      <div class="grid2">${hb('gray s', 'data-cmd="teamRandAll"', '🎲 全部隨機取名')}${hb('gray s', 'data-cmd="showQR"', S.qrOn ? '▦ 收起 QR' : '▦ 秀大 QR')}</div>${preloadLine()}
-      <div class="grow"></div>${hb('blue tall2', 'data-cmd="next"', '開始', `${n} 組`)}`;
+      <div class="grid2">${hb('gray s', 'data-cmd="teamRandAll"', '🎲 全部隨機取名')}${S.demoOK ? hb('purple s', 'data-cmd="teamDemo"', '試玩示範關') : ''}</div>
+      ${hb('gray s', 'data-cmd="showQR"', S.qrOn ? '▦ 收起 QR' : '▦ 秀大 QR')}${preloadLine()}
+      <div class="grow"></div>${hb('blue tall2', 'data-cmd="next"', '進入遊戲', `${n} 組｜分數從 0 開始`)}`;
   }
   function pageMenu() {
     const rs = S.rounds || [];
     if (!rs.length) return `<div class="list">${S.themes.map((t) => hb('blue', `data-play="${t.key}"`, esc(t.name))).join('')}</div>`;
-    return `<div class="lab">${S.group ? `<b>${esc(S.group.name)}</b>｜` : ''}照順序玩，也可以點任一關直接開始（灰色＝已玩）</div><div class="grid2">${rs.map(roundBtn).join('')}</div><div class="grow"></div>${hb('gray s', 'data-cmd="pickEdit"', '← 換題組')}${moreBtn()}`;
+    return `<div class="lab">${S.group ? `<b>${esc(S.group.name)}</b>｜` : ''}照順序玩，也可以點任一關直接開始（灰色＝已玩）</div><div class="grid2">${rs.map(roundBtn).join('')}</div><div class="grow"></div>${hb('gray s', 'data-cmd="pickEdit"', '← 選題組或選關卡')}${moreBtn()}`;
   }
   function rankRows() {
     const order = S.teams.map((t, i) => ({ t, i })).sort((a, b) => b.t.score - a.t.score);
@@ -211,7 +211,7 @@
     else { const g = S.gain || S.teams.map(() => 0); rows = S.teams.map((t, i) => ({ t, g: g[i] })).sort((a, b) => b.g - a.g).map((r) => `<div class="li" style="${tcolor(r.t)}">${esc(r.t.name)} <span>本關 ${r.g > 0 ? '+' : ''}${r.g}｜總分 ${r.t.score}</span></div>`).join(''); }
     const hl = e && e.hl && e.hl.length ? `<div class="box hl">${e.hl.map((x) => `<div>${x.icon} ${x.label ? esc(x.label) + '：' : ''}${esc(x.text)}</div>`).join('')}</div>` : '';
     let main;
-    if (S.quick) main = hb('blue tall2', 'data-cmd="quickHome"', '回到開始畫面 →', '選題組或其他類型') + hb('gray s', `data-quick-again="${esc(S.quick)}"`, '🎲 再玩一關', esc(S.quick));
+    if (S.quick) { const c = (S.cats || []).find((x) => x.name === S.quick); main = hb('blue tall2', 'data-cmd="quickHome"', '回選題組或選關卡 →') + (c && c.left ? hb('gray s', `data-random="${esc(S.quick)}"`, '🎲 再隨機一關', esc(S.quick)) : ''); }
     else if (e) { const nx = e.next; main = nx ? hb('blue tall2', 'data-cmd="next"', `下一關：第 ${nx.no} 關 →`, `${esc(nx.name)}｜${esc(nx.mode)}`) : hb('blue tall2', 'data-cmd="next"', '🏆 揭曉最終排名 →', `${e.total} 關全部完成`); }
     else main = hb('blue tall2', 'data-cmd="next"', '回到選單 →', '接著玩下一關');
     return `${rest ? '<p class="demo-note">☕ 投影正在顯示休息卡</p>' : ''}${hl}<div class="list">${rows}</div><div class="grow"></div>${main}<div class="grid2">${hb('gray s', 'data-cmd="scores"', '投影排名')}${e ? hb('gray s', 'data-cmd="rest"', rest ? '↩ 回到結算' : '☕ 休息一下') : hb('gray s', 'data-cmd="menu"', '回選關卡')}</div>${e ? hb('gray s', 'data-cmd="menu"', '回選關卡') : ''}`;
@@ -303,7 +303,7 @@
   /* ---------- 確認對話框（回選單、最終排名） ---------- */
   let cfAct = null;
   const ASK = {
-    menu: () => (['q', 'intro', 'gap', 'material', 'setend'].includes(S && S.screen) ? (S.quick ? { t: '回到開始畫面？', p: '快速玩不計分，回到選題組的畫面。', ok: '回到開始畫面' } : { t: '回到選單？', p: S.round && S.round.demo ? '已加的分數會保留。' : '這一關已經加的分數會保留。', ok: '回到選單' }) : null),
+    menu: () => (['q', 'intro', 'gap', 'material', 'setend'].includes(S && S.screen) ? { t: '回到選單？', p: S.round && S.round.demo ? '示範關的分數會歸零。' : '這一關已經加的分數會保留。', ok: '回到選單' } : null),
     ranking: () => ({ t: '進入最終排名？', p: '投影會切到最終排名，從最後一名開始揭曉。', ok: '進入最終排名' })
   };
   function ask(kind) {
@@ -334,10 +334,10 @@
     if (d.guard != null && b.dataset.cmd === 'next') { if (Date.now() - revealAt < 800) return; revealAt = Date.now(); }
     if (d.mode) return send('display', { mode: d.mode });
     if (d.swatch) return send('display', { custom: d.swatch });
-    if (d.pv) { pv = { v: d.pv, theme: '' }; return render(); }
-    if (d.theme) { pv = { v: 'rounds', theme: d.theme }; return render(); }
-    if (d.qround) return send('quickRound', d.qround);
-    if (d.quickAgain) return send('quick', d.quickAgain);
+    if (d.pv) { pv = { v: d.pv, id: d.id || '' }; $('#host').scrollTop = 0; return render(); }
+    if (d.gfrom) return send('groupFrom', { i: +d.gi, key: d.gfrom });
+    if (d.single) return send('single', d.single);
+    if (d.random) return send('random', d.random);
     if (d.ask) return ask(d.ask);
     if (d.cmd) { if (b.closest('#sheet') && !['undo', 'scores', 'sound', 'blackout', 'scorebar', 'timerPause', 'showQR'].includes(d.cmd)) setMore(false); return send(d.cmd, d.arg); }
     if (d.score != null) return send('score', { team: +d.score, sign: +d.sign });
