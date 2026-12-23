@@ -1,7 +1,7 @@
 /* 各組手機（team.html）：一律直拿。搶答＝圓形紅色大按鈕上一個大「搶」字；選擇題＝由上到下直排四格，只寫 A／B／C／D */
-/* 第 5 組（與第 5 個選項）的顏色跟投影一致：淺色系用原色 */
+/* 第 5 組（與第 5 個選項）的顏色跟投影一致：淺色系用淺底看得清楚的顏色 */
 :root { --team5: #E2E8F0; --opt5: #d6489a; }
-:root[data-tone="light"] { --team5: #C77DFF; --opt5: #8e5de8; }
+:root[data-tone="light"] { --team5: #5F7FA6; --opt5: #c2337f; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 body { background: #0b1a33; color: #fff; font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; overflow: hidden; -webkit-text-size-adjust: 100%; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }

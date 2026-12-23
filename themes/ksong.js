@@ -19,13 +19,13 @@ QUIZ.registerTheme(/*THEME*/{
     "wrong": "#FF7D8C"
   },
   "light": {
-    "bg1": "#FBF5FF",
-    "bg2": "#EEDCFF",
+    "bg1": "#FFF5F9",
+    "bg2": "#FFDDEB",
     "glow": "#F59ACB",
     "accent": "#B0156E",
-    "ice": "#5A2AA0",
-    "text": "#1E0E33",
-    "muted": "#6E5A8C",
+    "ice": "#0B5FA8",
+    "text": "#2E0E1C",
+    "muted": "#7A4C60",
     "card": "rgba(255,255,255,0.82)",
     "cardLine": "rgba(176,21,110,0.25)",
     "correct": "#0B8A4C",

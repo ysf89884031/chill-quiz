@@ -1,4 +1,4 @@
-// 底色設定（2026-12-23 老大）：⚙ 設定選 甲深海藍（預設）／乙深夜炭黑／丙深青綠，整場活動同一個底色；畫面上不再有紫色；重新整理還記得
+// 底色設定（2026-12-23 老大）：⚙ 設定選 甲深海藍（預設）／乙深夜炭黑／丙深青綠，整場活動同一個底色；畫面上不再有紫色；重新整理還記得；淺色模式用同色系淺色
 // 前置：python3 -I -m http.server 8790 &
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/底色設定.js   （BASE 換網址；截圖 SHOT，不寫進儲存庫）
 const { chromium } = require('playwright');
@@ -53,6 +53,7 @@ const scanPurple = () => {
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
   const overview = [];
+  const lightShots = [];
   for (const [key, [label, bg1, bg2]] of Object.entries(BD)) {
     const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, serviceWorkers: 'block' });
     const p = await ctx.newPage(); watch(p, label);
@@ -121,33 +122,90 @@ const scanPurple = () => {
     await ctx.close();
   }
 
-  // 淺色模式不受底色影響：第 5 組、第 5 張題組卡、音樂題卡、冷知識標籤等的實際顏色＝改版前（2ed6541）的值
-  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, serviceWorkers: 'block' });
-  const p = await ctx.newPage(); watch(p, '淺色');
-  const css = (sel, prop) => p.evaluate(([s, k]) => { const e = document.querySelector(s); return e ? getComputedStyle(e)[k] : '(找不到)'; }, [sel, prop]);
-  const eq = async (name, sel, prop, want) => { const got = await css(sel, prop); ok(`淺色模式 ${name}`, got.includes(want), { 實際: got, 改版前: want }); };
-  const PURPLE = 'rgb(199, 125, 255)', PURPLE70 = 'color(srgb 0.780392 0.490196 1 / 0.7)', INK = 'rgb(18, 14, 36)';
-  await p.goto(BASE + 'index.html'); await p.evaluate(() => window.QUIZ.setDisplay({ mode: 'light', backdrop: 'teal' })); await p.reload(); await p.waitForSelector('[data-act="start"]'); await sleep(1200);
-  ok('淺色模式維持原本淺色背景', (await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--t-bg1').trim().toUpperCase())) === '#F4F2FB');
-  await eq('開始頁冷知識標籤外框是原色', '.title-rounds span:first-child', 'borderTopColor', 'color(srgb 0.419608 0.294118 1 / 0.7)');
-  await p.click('[data-act="start"]'); await sleep(600); await p.click('[data-count="6"]'); await sleep(900);
-  await eq('分組頁第 5 組外框', '.team-card:nth-of-type(5)', 'borderTopColor', PURPLE70);
-  await eq('分組頁第 5 組號碼方塊', '.team-card:nth-of-type(5) .team-no', 'backgroundColor', PURPLE);
-  await eq('分組頁號碼字色', '.team-card:nth-of-type(5) .team-no', 'color', INK);
-  await p.screenshot({ path: path.join(SHOT, '淺色_分組頁.png') });
-  await p.click('[data-act="teamsdone"]'); await sleep(3000);
-  await eq('第 5 張題組卡外框', '.pc-group:nth-of-type(5)', 'borderTopColor', PURPLE70);
-  await eq('音樂題卡外框', '.pc-cat:has([data-cat="音樂題"])', 'borderTopColor', PURPLE70);
-  await eq('音樂題卡底', '.pc-cat:has([data-cat="音樂題"])', 'backgroundImage', 'color(srgb 0.780392 0.490196 1 / 0.28)');
-  await p.screenshot({ path: path.join(SHOT, '淺色_選題組頁.png') });
-  // 當場切回深色再切淺色：同一個畫面的顏色跟著換
-  await p.evaluate(() => window.QUIZ.setDisplay({ mode: 'dark' })); await p.reload(); await p.waitForSelector('[data-act="backgame"]'); await p.click('[data-act="backgame"]'); await sleep(1500);
-  await eq('切回深色：第 5 張題組卡是銀白', '.pc-group:nth-of-type(5)', 'borderTopColor', 'color(srgb 0.886275 0.909804 0.941177 / 0.7)');
-  await p.keyboard.press('v'); await sleep(400); await p.click('[data-mode="light"]'); await sleep(900);
-  await eq('投影調整當場切淺色：第 5 張題組卡回原色', '.pc-group:nth-of-type(5)', 'borderTopColor', PURPLE70);
-  await p.click('[data-act="closedock"]'); await p.keyboard.press('o'); await sleep(500);
-  ok('淺色模式：設定面板提示改回深色才看得到', /改回深色才看得到/.test(await p.locator('.bd-row').innerText()));
-  await ctx.close();
+  // 淺色模式跟著底色走、沒有紫色（老大 2026-12-23）
+  const hx = (h) => `rgb(${rgb(h).join(', ')})`;
+  const pc = (h, a) => `color(srgb ${rgb(h).map((v) => +(v / 255).toPrecision(6)).join(' ')} / ${a})`;
+  const LIGHT = { navy: ['淺藍', '#F2F7FF', '#DCEBFF', '#0A1A36', '#2F7BD0'], charcoal: ['淺灰白', '#F6F7F9', '#E6E9EE', '#14181F', '#4A6A8C'], teal: ['淺青綠', '#F0FAF8', '#D6F0EB', '#06302C', '#14908A'] };
+  const T5 = '#5F7FA6', MUSIC = '#3FA34D', OPT5 = '#c2337f', INK = '#0A1424';
+  for (const [key, [label, bg1, bg2, text, cold]] of Object.entries(LIGHT)) {
+    const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, serviceWorkers: 'block' });
+    const p = await ctx.newPage(); watch(p, label);
+    const css = (sel, prop) => p.evaluate(([s, k]) => { const e = document.querySelector(s); return e ? getComputedStyle(e)[k] : '(找不到)'; }, [sel, prop]);
+    const eq = async (name, sel, prop, want) => { const got = await css(sel, prop); ok(`${label} ${name}`, got.includes(want), got.includes(want) ? undefined : { 實際: got, 應為: want }); };
+    const root = (v) => p.evaluate((k) => getComputedStyle(document.documentElement).getPropertyValue(k).trim().toUpperCase(), v);
+    const press = async (k, w = 700) => { await p.keyboard.press(k); await sleep(w); };
+    const click = async (s, w = 700) => { await p.click(s); await sleep(w); };
+    const scr = () => p.evaluate(() => document.getElementById('stage').dataset.screen);
+    const check = async (name) => {
+      const bad = await p.evaluate(scanPurple);
+      ok(`${label} ${name}沒有紫色`, !bad.length, bad.length ? bad : undefined);
+      ok(`${label} ${name}背景是淺色`, (await root('--t-bg1')) === bg1 && (await root('--t-bg2')) === bg2 && (await root('--t-text')) === text, [await root('--t-bg1'), await root('--t-bg2'), await root('--t-text')]);
+      await p.screenshot({ path: path.join(SHOT, `${label}_${name}.png`) });
+    };
+    await p.goto(BASE + 'index.html');
+    await p.evaluate((k) => { window.QUIZ.setDisplay({ mode: 'light', backdrop: k }); window.QUIZ.save('settings', { global: { set: { optionCount: 6 } } }); }, key);
+    await p.reload(); await p.waitForSelector('[data-act="start"]'); await sleep(1200);
+    await eq('開始頁冷知識標籤外框', '.title-rounds span:first-child', 'borderTopColor', pc(cold, 0.7));
+    await check('開始頁');
+    ok(`${label} 大標題漸層沒有粉紅（粉紅接藍會變紫）`, (await root('--t-logo3')) === '#0E8F5A');
+    await press('o');
+    await check('設定面板');
+    ok(`${label} 設定面板提示改了`, !/改回深色/.test(await p.locator('.bd-row').innerText()));
+    ok(`${label} 底色按鈕色塊是淺色`, (await p.$$eval('[data-backdrop]', (e) => e.map((x) => x.style.getPropertyValue('--a')).join())) === Object.values(LIGHT).map((v) => v[1]).join());
+    await click('[data-act="closeov"]');
+    await click('[data-act="start"]'); await click('[data-count="6"]', 1000);
+    await eq('第 5 組號碼方塊', '.team-card:nth-of-type(5) .team-no', 'backgroundColor', hx(T5));
+    await eq('號碼字色', '.team-card:nth-of-type(5) .team-no', 'color', hx(INK));
+    await check('分組頁');
+    await click('[data-act="teamsdone"]', 3000);
+    await eq('第 5 張題組卡外框', '.pc-group:nth-of-type(5)', 'borderTopColor', pc(T5, 0.7));
+    await eq('音樂題卡外框', '.pc-cat:has([data-cat="音樂題"])', 'borderTopColor', pc(MUSIC, 0.7));
+    await check('選題組頁');
+    for (let i = 0; i < 5; i++) {
+      await click(`[data-expand="${i}"]`);
+      if (await p.$('.lv-card[data-from="coldChoice1"]')) break;
+      await press('Escape');
+    }
+    await click('.lv-card[data-from="coldChoice1"]', 1200);
+    await check('關卡標題頁');
+    await press('ArrowRight', 2000); await press('ArrowRight', 2000);
+    await eq('第 5 個選項', '.q-body.type-choice .opts .opt:nth-child(5)', 'backgroundColor', hx(OPT5));
+    await check('題目頁');
+    await press('Digit5');
+    const revealed = () => p.evaluate(() => document.getElementById('stage').classList.contains('is-revealed'));
+    for (let i = 0; i < 6 && !(await revealed()); i++) { await press('Shift+T', 200); await press('ArrowRight', 900); }
+    ok(`${label} 走到公布答案`, await revealed());
+    await check('公布');
+    await press('s', 1000); await check('排名覆蓋層'); await press('s');
+    await press('c', 900); await check('計分板'); await press('c');
+    for (let i = 0; i < 80 && (await scr()) !== 'result'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await press('ArrowRight', 300); }
+    ok(`${label} 打到結算`, (await scr()) === 'result', await scr());
+    await sleep(2500); await check('結算');
+    await press('v'); await check('投影調整'); await click('[data-act="closedock"]');
+    await press('q', 900); await click('[data-act="pickedit"]', 900); await click('[data-act="ranking"]', 2000); await check('最終排名');
+    // 手機頁：主持人、各組
+    const h = await ctx.newPage(); watch(h, label + ' 主持人'); await h.setViewportSize({ width: 390, height: 844 });
+    await h.goto(BASE + 'presenter.html'); await sleep(1500);
+    const hb = await h.evaluate(scanPurple);
+    ok(`${label} 手機主持人頁沒有紫色、第 5 組是藍灰`, !hb.length && (await h.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--team5').trim())) === T5, hb.length ? hb : undefined);
+    await h.screenshot({ path: path.join(SHOT, `${label}_主持人.png`) });
+    const tp = await ctx.newPage(); watch(tp, label + ' 各組'); await tp.setViewportSize({ width: 390, height: 844 });
+    await tp.goto(BASE + 'team.html'); await sleep(1200);
+    await tp.evaluate(() => { document.documentElement.dataset.tone = 'light'; });
+    ok(`${label} 各組手機頁第 5 組、第 5 個選項顏色`, await tp.evaluate(([a, b]) => { const c = getComputedStyle(document.documentElement); return c.getPropertyValue('--team5').trim() === a && c.getPropertyValue('--opt5').trim() === b; }, [T5, OPT5]));
+    const tb = await tp.evaluate(scanPurple);
+    ok(`${label} 各組手機頁沒有紫色`, !tb.length, tb.length ? tb : undefined);
+    await tp.screenshot({ path: path.join(SHOT, `${label}_各組.png`) });
+    lightShots.push([label, ['分組頁', '選題組頁', '題目頁', '結算'].map((n) => path.join(SHOT, `${label}_${n}.png`))]);
+    await ctx.close();
+  }
+
+  // 淺色總覽圖：每種一排（分組頁、選題組頁、題目頁、結算）
+  const lo = await (await browser.newContext({ viewport: { width: 1920, height: 400 } })).newPage();
+  const uri = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('base64');
+  await lo.setContent(`<body style="margin:0;background:#333;color:#fff;font:700 28px 'Noto Sans CJK TC',sans-serif;padding:10px">${lightShots.map(([l, fsx]) => `<div style="margin:12px 0 6px">${l}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${fsx.map((f) => `<img style="width:100%" src="${uri(f)}">`).join('')}</div>`).join('')}</body>`);
+  await sleep(1000);
+  await lo.screenshot({ path: path.join(SHOT, '淺色總覽.jpg'), type: 'jpeg', quality: 90, fullPage: true });
 
   // 總覽圖：左到右 甲乙丙，上排選題組頁、下排題目頁
   const o = await (await browser.newContext({ viewport: { width: 1920, height: 760 } })).newPage();

@@ -4,12 +4,15 @@
   const Q = window.QUIZ;
 
   Q.DISPLAY_DEFAULT = { mode: 'dark', bright: 0, fs: 100, margin: 0, decor: true, custom: '#1E2A4A', backdrop: 'navy' };
-  // 整場活動的底色（老大 2026-12-23：背景顏色整場一樣，在 ⚙ 設定選）：深色模式下蓋過各主題自己的 bg1／bg2／背景光暈；淺色、高對比、自訂顏色模式不受影響
+  // 整場活動的底色（老大 2026-12-23：背景顏色整場一樣，在 ⚙ 設定選）：深色模式下蓋過各主題自己的 bg1／bg2／背景光暈；淺色模式用同色系的 light 組（蓋過主題的背景與文字色，老大 2026-12-23：淺色也不要紫色）；高對比、自訂顏色模式不受影響
   // panel／line／muted 給設定面板與手機主持人頁
   Q.BACKDROPS = {
-    navy: { name: '深海藍', bg1: '#061631', bg2: '#0B3C7A', glow: '#1E8BFF', accent: '#9FD0FF', muted: '#A7BCDD', panel: '#10264A', line: '#2A4A7C', cardLine: 'rgba(160,200,255,0.24)' },
-    charcoal: { name: '深夜炭黑', bg1: '#0E1116', bg2: '#252C36', glow: '#4A6A8C', accent: '#A8D4F0', muted: '#AAB4C2', panel: '#1A2029', line: '#3A4453', cardLine: 'rgba(190,210,230,0.22)' },
-    teal: { name: '深青綠', bg1: '#04201F', bg2: '#0B4A47', glow: '#1FB5A8', accent: '#8FF0DF', muted: '#A3C6C2', panel: '#0B302E', line: '#1F5A56', cardLine: 'rgba(160,235,220,0.22)' }
+    navy: { name: '深海藍', bg1: '#061631', bg2: '#0B3C7A', glow: '#1E8BFF', accent: '#9FD0FF', muted: '#A7BCDD', panel: '#10264A', line: '#2A4A7C', cardLine: 'rgba(160,200,255,0.24)',
+      light: { bg1: '#F2F7FF', bg2: '#DCEBFF', glow: '#9CC4FF', accent: '#0B5CAD', text: '#0A1A36', muted: '#425578', cardLine: 'rgba(11,92,173,0.24)', logo1: '#1D4ED8', snow: '#5B8FD0', coldGlow: '#2F7BD0' } },
+    charcoal: { name: '深夜炭黑', bg1: '#0E1116', bg2: '#252C36', glow: '#4A6A8C', accent: '#A8D4F0', muted: '#AAB4C2', panel: '#1A2029', line: '#3A4453', cardLine: 'rgba(190,210,230,0.22)',
+      light: { bg1: '#F6F7F9', bg2: '#E6E9EE', glow: '#B9C4D4', accent: '#2F4A66', text: '#14181F', muted: '#475063', cardLine: 'rgba(47,74,102,0.24)', logo1: '#2F5C8A', snow: '#7C8CA3', coldGlow: '#4A6A8C' } },
+    teal: { name: '深青綠', bg1: '#04201F', bg2: '#0B4A47', glow: '#1FB5A8', accent: '#8FF0DF', muted: '#A3C6C2', panel: '#0B302E', line: '#1F5A56', cardLine: 'rgba(160,235,220,0.22)',
+      light: { bg1: '#F0FAF8', bg2: '#D6F0EB', glow: '#8FD8CC', accent: '#0B6E66', text: '#06302C', muted: '#355F5A', cardLine: 'rgba(11,110,102,0.24)', logo1: '#0B7A70', snow: '#4FA99D', coldGlow: '#14908A' } }
   };
   Q.backdrop = (d) => Q.BACKDROPS[(d || Q.getDisplay()).backdrop] || Q.BACKDROPS.navy;
   // 自訂顏色只能選這幾個（2026-12-02 老大：拿掉任意選色器）。文字用白字或深字，看哪個對比高；
@@ -21,7 +24,7 @@
   // 共用外框（標題、分組、選單、排名）的配色
   const SHELL = {
     dark: { bg1: '#061631', bg2: '#0B3C7A', glow: '#1E8BFF', accent: '#9FD0FF', ice: '#8FE6FF', text: '#F4F8FF', muted: '#A7BCDD', card: 'rgba(255,255,255,0.06)', cardLine: 'rgba(160,200,255,0.24)', correct: '#4FE3A6', wrong: '#FF7D93' },
-    light: { bg1: '#F4F2FB', bg2: '#DCD6F5', glow: '#B9ADF2', accent: '#4E3BC2', ice: '#0B6F96', text: '#17132E', muted: '#5B5578', card: 'rgba(255,255,255,0.78)', cardLine: 'rgba(80,60,180,0.22)', correct: '#0E8F5A', wrong: '#C8324F' }
+    light: { bg1: '#F2F7FF', bg2: '#DCEBFF', glow: '#9CC4FF', accent: '#0B5CAD', ice: '#0B6F96', text: '#0A1A36', muted: '#425578', card: 'rgba(255,255,255,0.78)', cardLine: 'rgba(11,92,173,0.24)', correct: '#0E8F5A', wrong: '#C8324F' }
   };
   // 依深淺系決定、主題不覆蓋的值（2026-12-02 配色檢查）：
   // plate＝品牌標誌底盤（一律白色系）、plateLine＝底盤外圈細框（淺色系用 --t-line）、
@@ -34,7 +37,7 @@
   // 依明暗模式補上的顏色（難度標籤、雪花、標題漸層）
   const EXTRA = {
     dark: { l1: '#7BE8B2', l2: '#FFC46B', l3: '#FF8BA0', snow: '#FFFFFF', logo1: '#5FA8FF', logo2: '#8FE6FF', logo3: '#C4F5D4', logo4: '#FFC46B', ...TONE.dark },
-    light: { l1: '#0E7F4E', l2: '#A65E00', l3: '#BF2846', snow: '#7A6BD9', logo1: '#5A3FD6', logo2: '#0B7FA8', logo3: '#D2397A', logo4: '#C77700', ...TONE.light }
+    light: { l1: '#0E7F4E', l2: '#A65E00', l3: '#BF2846', snow: '#5B8FD0', logo1: '#1D4ED8', logo2: '#0B7FA8', logo3: '#0E8F5A', logo4: '#C77700', ...TONE.light }
   };
   const CONTRAST = { bg1: '#000000', bg2: '#000000', glow: '#000000', accent: '#FFFFFF', ice: '#FFE14D', text: '#FFFFFF', muted: '#E6E6E6', card: 'rgba(255,255,255,0.10)', cardLine: '#FFFFFF', correct: '#39FF88', wrong: '#FF5C7A',
     l1: '#39FF88', l2: '#FFE14D', l3: '#FF5C7A', snow: '#FFFFFF', logo1: '#FFFFFF', logo2: '#FFE14D', logo3: '#FFFFFF', logo4: '#FFE14D',
@@ -97,6 +100,14 @@
       const bd = Q.backdrop(d);
       p.bg1 = bd.bg1; p.bg2 = bd.bg2; p.bgGlow = bd.glow;
       if (!theme) { p.glow = bd.glow; p.accent = bd.accent; p.muted = bd.muted; p.cardLine = bd.cardLine; }
+    }
+    // 淺色模式：背景與文字跟著所選底色的淺色版；主題的強調色保留，只有原本偏紫的（冷知識、K 歌之王的次強調色）換成底色的強調色
+    if (d.mode === 'light') {
+      const l = Q.backdrop(d).light;
+      ['bg1', 'bg2', 'glow', 'text', 'muted', 'logo1', 'snow'].forEach((k) => { p[k] = l[k]; });
+      p.bgGlow = l.glow;
+      if (!theme || theme.key === 'cold') { p.accent = l.accent; p.cardLine = l.cardLine; }
+      if (theme && theme.key === 'ksong') p.ice = l.accent;
     }
     if (d.mode === 'custom') {
       p.bg1 = d.custom;

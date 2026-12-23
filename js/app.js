@@ -9,7 +9,7 @@
   Q.setupTopics(); // 專題（依標籤跨主題收題目）
   const TEAM_COLORS = ['#FF6B6B', '#FFB443', '#3DD6C6', '#5B8CFF', 'var(--team5)', '#8BE36B'];   // var(--…)：深淺色不同，定義在 css（app、team、presenter）
   const realColor = (c) => (c.startsWith('var(') ? getComputedStyle(document.documentElement).getPropertyValue(c.slice(4, -1)).trim() : c);   // canvas 不吃 var()
-  const themeGlow = (t) => (t.key === 'cold' ? `var(--glow-cold, ${t.colors.glow})` : t.colors.glow);   // 冷知識原本的紫色只留給淺色系
+  const themeGlow = (t) => (t.key === 'cold' ? `var(--glow-cold, ${t.colors.glow})` : t.colors.glow);   // 冷知識在淺色系改用所選底色的光暈（--glow-cold 由 applyTheme 寫入）
   const GENERIC_NAMES = ['答題特攻隊', '一題都不能錯', '搶答快手', '腦力全開', '分數收割機', '佛系答題', '神隊友', '冠軍預定', '靈感大爆發', '亂猜也會中'];
 
   /* ---------- 狀態 ---------- */
@@ -704,6 +704,8 @@
     Object.keys(Q.PALETTE_VARS).forEach((k) => root.style.setProperty(Q.PALETTE_VARS[k], pal[k]));
     stage.dataset.theme = t ? t.key : '';
     root.dataset.tone = pal.tone;
+    if (pal.tone === 'light') root.style.setProperty('--glow-cold', Q.backdrop(disp).light.coldGlow);
+    else root.style.removeProperty('--glow-cold');
     stage.dataset.decor = (t && t.decor && disp.decor && disp.mode !== 'contrast') ? t.decor : '';
     stage.dataset.mode = disp.mode;
     Q.sound.theme(t);
@@ -2201,7 +2203,7 @@
           <label class="scope">套用範圍 <select id="scope" data-act="scope"><option value="global" ${isG ? 'selected' : ''}>全域預設</option>${Q.themeList().map((t) => `<option value="${t.key}" ${scope === t.key ? 'selected' : ''}>主題：${esc(t.name)}</option>`).join('')}</select></label>
           ${['pick', 'menu', 'result', 'rest'].includes(G.screen) && !PREVIEW && !GALLERY ? '<button type="button" class="btn small ghost" data-act="regroup">重新分組</button>' : ''}
           <button type="button" class="btn small ghost" data-act="closeov">完成</button></header>
-        <div class="bd-row"><b>底色</b>${Object.entries(Q.BACKDROPS).map(([k, b]) => `<button type="button" class="${disp.backdrop === k ? 'on' : ''}" aria-pressed="${disp.backdrop === k}" data-backdrop="${k}" style="--a:${b.bg1};--b:${b.bg2}"><i></i>${b.name}</button>`).join('')}<small>整場活動所有畫面同一個底色${disp.mode === 'dark' ? '' : `（目前背景模式是${Q.MODES.find(([k]) => k === disp.mode)[1]}，改回深色才看得到）`}</small></div>
+        <div class="bd-row"><b>底色</b>${Object.entries(Q.BACKDROPS).map(([k, b]) => `<button type="button" class="${disp.backdrop === k ? 'on' : ''}" aria-pressed="${disp.backdrop === k}" data-backdrop="${k}" style="--a:${Q.displayTone(disp) === 'light' ? b.light.bg1 : b.bg1};--b:${Q.displayTone(disp) === 'light' ? b.light.bg2 : b.bg2}"><i></i>${b.name}</button>`).join('')}<small>整場活動所有畫面同一個底色${disp.mode === 'dark' ? '' : disp.mode === 'light' ? '（淺色模式用同色系的淺色）' : `（目前背景模式是${Q.MODES.find(([k]) => k === disp.mode)[1]}，不套用底色）`}</small></div>
         <div class="set-grid">${secs}</div>
         <div class="ov-foot">
           <span class="muted">設定會自動儲存在這台電腦的瀏覽器</span>

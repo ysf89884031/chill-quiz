@@ -16,9 +16,9 @@
   --f-tc: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", "Heiti TC", sans-serif;
   --f-display: "CQ Display", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
 }
-/* 深淺色不同的共用顏色（<html data-tone> 由 js/app.js applyTheme 寫入）：淺色系一律用改版前的原色；--glow-cold 只在淺色系定義，深色系用主題檔的顏色 */
+/* 深淺色不同的共用顏色（<html data-tone> 由 js/app.js applyTheme 寫入）：淺色系不用紫色（老大 2026-12-23）；--glow-cold 只在淺色系由 js/app.js 寫入，深色系用主題檔的顏色 */
 :root { --team5: #E2E8F0; --cat-music: #8BE36B; --cat-other: #E2E8F0; --opt5: #d6489a; --ink: #0A1424; --on-light: #121A28; --on-light-sub: #475569; --on-dark-sub: #E1EAF5; }
-:root[data-tone="light"] { --team5: #C77DFF; --cat-music: #C77DFF; --cat-other: #8BE36B; --glow-cold: #6B4BFF; --opt5: #8e5de8; --ink: #120E24; --on-light: #1B1626; --on-light-sub: #5B5470; --on-dark-sub: #E6E1F5; }
+:root[data-tone="light"] { --team5: #5F7FA6; --cat-music: #3FA34D; --cat-other: #5F7FA6; --opt5: #c2337f; }
 :root[data-tone="light"] .v-cover { background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--t-accent) 22%, var(--t-bg1)), var(--t-bg1) 75%); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
