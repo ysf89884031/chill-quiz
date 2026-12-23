@@ -160,8 +160,12 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   await p.evaluate(() => localStorage.setItem('chill-free-played', JSON.stringify(['coldOpen1', 'animeOpen7', 'logo1'])));
   await p.click('[data-cat="知識題"]');
   const know = await p.$$eval('.lv-card', (e) => e.map((x) => ({ k: x.dataset.single, t: x.querySelector('b').textContent.trim(), off: x.disabled })));
-  const want = ['coldOpen1', 'free-logo2'];   // 命題員 12-23 改名後：coldOpen1 本身玩過；free-logo2 與 logo1 題目重疊過半。free-coldCopen1 名稱不同、只重疊 2 題，不算同一關
-  ok('題組版玩過 → 單玩同名／重疊關卡變灰', know.some((x) => x.off) && want.every((k) => (know.find((x) => x.k === k) || {}).off) && !know.find((x) => x.k === 'free-coldCopen1').off, know.filter((x) => x.off));
+  /* 預期照目前資料算（命題員常改名，不寫死）：玩過的關卡本身、同名關卡、題目重疊過半的關卡都要變灰；其他要能按 */
+  const exp = await p.evaluate(() => { const Q = window.QUIZ, all = Q.rounds.concat(Q.freeRounds), played = ['coldOpen1', 'animeOpen7', 'logo1'].map((k) => all.find((r) => r.key === k)).filter(Boolean);
+    const same = (a, b) => a.key === b.key || a.name === b.name || (() => { const ids = new Set(a.ids || []), n = (b.ids || []).filter((x) => ids.has(x)).length; return n > 0 && n * 2 >= Math.min(ids.size, (b.ids || []).length); })();
+    const off = {}; all.forEach((r) => { off[r.key] = played.some((pl) => same(pl, r)); }); return off; });
+  const bad = know.filter((x) => x.off !== exp[x.k]);
+  ok('題組版玩過 → 單玩同名／重疊關卡變灰', know.some((x) => x.off) && know.some((x) => !x.off) && bad.length === 0, bad);
   ok('同一關只列一次（名稱不重複）', new Set(know.map((x) => x.t)).size === know.length, uni);
   await shot('10e_主題列表_題組版玩過'); await key('Escape');
   await p.click('[data-cat="動漫題"]');
