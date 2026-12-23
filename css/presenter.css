@@ -1,5 +1,8 @@
 /* 主持人畫面（手機直拿為主；寬螢幕置中）。2026-12-21 F-12 改版：照 inbox/產出/2026-12-21_浮誇舞台師_手機搶答樣本/ 的主持人頁。
    一頁一個大按鈕；念題框撐滿中間、字放大；按鈕縮小、重播暫停加高；最下排 5 個小圖示（上一步｜重播影音｜提示｜背景音樂｜更多）。 */
+/* 第 5 組（與第 5 個選項）的顏色跟投影一致：淺色系用原色 */
+:root { --team5: #E2E8F0; }
+:root[data-tone="light"] { --team5: #C77DFF; }
 :root { --bg: #0b1a33; --panel: #13284d; --line: #2a4478; --text: #fff; --muted: #cfe3ff; --ice: #9ad8ff; --ok: #1fae6a; --bad: #e53950; --warn: #ffd54a; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; }

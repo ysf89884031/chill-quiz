@@ -85,6 +85,7 @@
     const st = $('#st'), tb = $('#team'), hint = $('#hint');
     st.className = 'st' + (online && !stale ? '' : ' off');
     const me = S && S.teams && S.teams[team];
+    if (S && S.tone) document.documentElement.dataset.tone = S.tone;   // 第 5 組、第 5 個選項的顏色跟投影一致
     tb.textContent = me ? me.name : team >= 0 ? `第 ${team + 1} 組` : '請選組別';
     tb.style.background = me ? me.color : '#5b6b8a';
     let body = '', status = online ? (stale ? '投影沒回應' : '已連線') : '重新連線中…', tip = '';

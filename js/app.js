@@ -7,7 +7,9 @@
   const $ = (s, el) => (el || document).querySelector(s);
   const esc = Q.esc, pad = Q.pad;
   Q.setupTopics(); // 專題（依標籤跨主題收題目）
-  const TEAM_COLORS = ['#FF6B6B', '#FFB443', '#3DD6C6', '#5B8CFF', '#E2E8F0', '#8BE36B'];
+  const TEAM_COLORS = ['#FF6B6B', '#FFB443', '#3DD6C6', '#5B8CFF', 'var(--team5)', '#8BE36B'];   // var(--…)：深淺色不同，定義在 css（app、team、presenter）
+  const realColor = (c) => (c.startsWith('var(') ? getComputedStyle(document.documentElement).getPropertyValue(c.slice(4, -1)).trim() : c);   // canvas 不吃 var()
+  const themeGlow = (t) => (t.key === 'cold' ? `var(--glow-cold, ${t.colors.glow})` : t.colors.glow);   // 冷知識原本的紫色只留給淺色系
   const GENERIC_NAMES = ['答題特攻隊', '一題都不能錯', '搶答快手', '腦力全開', '分數收割機', '佛系答題', '神隊友', '冠軍預定', '靈感大爆發', '亂猜也會中'];
 
   /* ---------- 狀態 ---------- */
@@ -425,7 +427,7 @@
     let next = null;
     if (nx) {
       const tk = Q.roundTheme(nx), th = tk && Q.themes[tk], ans = Q.roundAnswer(nx) || 'open';
-      next = { key: 'round:' + nx.key, no: list.indexOf(nx) + 1, name: rTitle(nx), mode: Q.roundModeLabel(nx), kind: ANS_KIND[ans] || '', ans, how: ANS_HOW[ans] || '', n: Q.roundN(nx), music: !!nx.music, theme: tk || '', color: th ? th.colors.glow : '#8FE6FF', cd: cdText(tk) };
+      next = { key: 'round:' + nx.key, no: list.indexOf(nx) + 1, name: rTitle(nx), mode: Q.roundModeLabel(nx), kind: ANS_KIND[ans] || '', ans, how: ANS_HOW[ans] || '', n: Q.roundN(nx), music: !!nx.music, theme: tk || '', color: th ? themeGlow(th) : '#8FE6FF', cd: cdText(tk) };
     }
     const dots = list.map((x) => (r && x.key === r.key ? 'c' : x === nx ? 'n' : roundDone(x) ? 'd' : ''));
     return { demo, last, no, doneN, total: list.length, name: r ? rTitle(r) : '', next, rows, hl, dots };
@@ -701,6 +703,7 @@
     const pal = Q.palette(t, disp);
     Object.keys(Q.PALETTE_VARS).forEach((k) => root.style.setProperty(Q.PALETTE_VARS[k], pal[k]));
     stage.dataset.theme = t ? t.key : '';
+    root.dataset.tone = pal.tone;
     stage.dataset.decor = (t && t.decor && disp.decor && disp.mode !== 'contrast') ? t.decor : '';
     stage.dataset.mode = disp.mode;
     Q.sound.theme(t);
@@ -787,6 +790,7 @@
     if (tk !== toastQ) { clearScoreToasts(); toastQ = tk; }
     if (B && B.key !== (screen === 'q' && G.set ? G.set.ids[G.qi] + '#' + G.qi : '')) buzzEnd();   // 離開這一題：搶答結束
     G.screen = screen;
+    G.teams.forEach((t, i) => { t.color = TEAM_COLORS[i]; });   // 組別顏色照順序固定；舊存檔裡的色碼一併換掉
     stage.dataset.screen = screen;
     stage.classList.remove('portrait');   // 直式照片版型只有題目頁用到，RENDER.q 會再加回去
     stage.classList.toggle('spec2', !!(G.set && G.set.round && G.set.round.spec2));   // 示範關（新規格預覽）才有；一般流程永遠沒有這個 class
@@ -838,7 +842,7 @@
       screenEl.innerHTML = `
         <div class="title-wrap">
           <div class="title-logo"><span class="logo-en">CHILL</span><span class="logo-tc">益智問答</span></div>
-          <div class="title-rounds">${themes.map((t) => `<span style="--c:${t.colors.glow}">${esc(t.name)}</span>`).join('')}</div>
+          <div class="title-rounds">${themes.map((t) => `<span style="--c:${themeGlow(t)}">${esc(t.name)}</span>`).join('')}</div>
           <div class="title-actions">
             <button class="btn big primary" data-act="start" type="button">開始</button>
             ${canBack ? '<button class="btn big ghost" data-act="backgame" type="button">繼續比賽</button>' : ''}
@@ -854,7 +858,7 @@
       applyTheme(null);
       const groups = groupList(), cats = catList();
       const color = (i) => TEAM_COLORS[i % TEAM_COLORS.length];
-      const CAT_COLOR = { 知識題: '#3DD6C6', 動漫題: '#FFB443', 影視題: '#5B8CFF', 音樂題: '#8BE36B', 系列關卡: '#FF6B6B', [CAT_OTHER]: '#E2E8F0' };
+      const CAT_COLOR = { 知識題: '#3DD6C6', 動漫題: '#FFB443', 影視題: '#5B8CFF', 音樂題: 'var(--cat-music)', 系列關卡: '#FF6B6B', [CAT_OTHER]: 'var(--cat-other)' };
       if (G.pickView === 'group' && !groups[G.pickGroup]) G.pickView = 'cards';
       if (G.pickView === 'theme' && !cats.some((c) => c.name === G.pickCat)) G.pickView = 'cards';
       const keys = (list) => `<div class="pick-keys" role="group" aria-label="快速鍵">${list.map((k) => `<button type="button" class="pick-key" data-pk="${k[0]}"><kbd>${k[1]}</kbd><span>${k[2]}</span></button>`).join('')}</div>`;
@@ -978,7 +982,7 @@
       const themeCards = () => `<div class="theme-grid">${themes.map((t) => {
             const all = Q.active(t.key).length, n = Math.min(Q.effective(t.key).set.count, all);
             return `
-            <article class="theme-card" style="--c:${t.colors.glow}">
+            <article class="theme-card" style="--c:${themeGlow(t)}">
               <div class="tc-top"><h2>${esc(t.name)}</h2><p>${esc(t.tagline || '')}</p></div>
               <div class="tc-meta"><span>題庫 ${all} 題</span><span>本次 ${n} 題</span>${G.pending[t.key] ? `<span>題組 #${G.pending[t.key].seed}</span>` : ''}</div>
               <div class="tc-act">
@@ -995,7 +999,7 @@
       if (has) {
         const card = (r, i) => {
           const t = Q.themes[Q.roundTheme(r)], done = roundDone(r), isNext = nx === r;
-          return `<button type="button" class="round-card${done ? ' done' : ''}${r.music ? ' music' : ''}${isNext ? ' next' : ''}" data-play="round:${esc(r.key)}"${done ? ' disabled' : ''} style="--c:${t ? t.colors.glow : '#8FE6FF'}">
+          return `<button type="button" class="round-card${done ? ' done' : ''}${r.music ? ' music' : ''}${isNext ? ' next' : ''}" data-play="round:${esc(r.key)}"${done ? ' disabled' : ''} style="--c:${t ? themeGlow(t) : '#8FE6FF'}">
             <span class="pk-no">${i + 1}</span>
             <span class="rc-no">第 ${i + 1} 關${r.music ? ' 🎵' : ''}</span>
             <span class="rc-name">${esc(rTitle(r))}</span>
@@ -1905,7 +1909,7 @@
   function confetti() {
     const cv = $('#confetti'); if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const g = cv.getContext('2d');
-    const ps = Array.from({ length: 220 }, () => ({ x: 960 + (Math.random() - 0.5) * 300, y: 420, vx: (Math.random() - 0.5) * 26, vy: -Math.random() * 26 - 6, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3, c: TEAM_COLORS[Math.floor(Math.random() * 6)], w: 10 + Math.random() * 12 }));
+    const ps = Array.from({ length: 220 }, () => ({ x: 960 + (Math.random() - 0.5) * 300, y: 420, vx: (Math.random() - 0.5) * 26, vy: -Math.random() * 26 - 6, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3, c: realColor(TEAM_COLORS[Math.floor(Math.random() * 6)]), w: 10 + Math.random() * 12 }));
     let f = 0;
     (function loop() {
       g.clearRect(0, 0, 1920, 1080);
@@ -2687,7 +2691,7 @@
   function buzzState() {
     const b = B && buzzHere() ? B : null, r = b && b.result;
     const teams = phoneTeams();
-    return { from: 'buzz', type: 'state', n: teams.length, teams, now: nowMs(),
+    return { from: 'buzz', type: 'state', tone: Q.displayTone(), n: teams.length, teams, now: nowMs(),
       bid: b ? b.id : '', kind: b ? b.kind : '', phase: b ? b.phase : 'idle', endAt: b ? b.endAt : 0, pickEnd: b ? b.pickEnd : 0, ansEnd: b ? b.ansEnd : 0,
       order: b ? b.order : [], cur: b ? b.cur : 0, list: b ? b.list.map((x) => ({ team: x.team, d: x.d })) : [], wrong: b ? b.wrong : [],
       win: r && r.win != null ? r.win : null, right: r && r.right != null ? r.right : null, winners: r && r.winners ? r.winners : null,

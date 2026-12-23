@@ -49,6 +49,7 @@
   function applyBackdrop() {
     if (!S.display) return;
     const bd = Q.backdrop(S.display), st = document.documentElement.style;
+    document.documentElement.dataset.tone = Q.displayTone(S.display);
     st.setProperty('--bg', bd.bg1); st.setProperty('--panel', bd.panel); st.setProperty('--line', bd.line);
   }
   function render() {

@@ -121,12 +121,31 @@ const scanPurple = () => {
     await ctx.close();
   }
 
-  // 淺色模式不受底色影響
+  // 淺色模式不受底色影響：第 5 組、第 5 張題組卡、音樂題卡、冷知識標籤等的實際顏色＝改版前（2ed6541）的值
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, serviceWorkers: 'block' });
   const p = await ctx.newPage(); watch(p, '淺色');
+  const css = (sel, prop) => p.evaluate(([s, k]) => { const e = document.querySelector(s); return e ? getComputedStyle(e)[k] : '(找不到)'; }, [sel, prop]);
+  const eq = async (name, sel, prop, want) => { const got = await css(sel, prop); ok(`淺色模式 ${name}`, got.includes(want), { 實際: got, 改版前: want }); };
+  const PURPLE = 'rgb(199, 125, 255)', PURPLE70 = 'color(srgb 0.780392 0.490196 1 / 0.7)', INK = 'rgb(18, 14, 36)';
   await p.goto(BASE + 'index.html'); await p.evaluate(() => window.QUIZ.setDisplay({ mode: 'light', backdrop: 'teal' })); await p.reload(); await p.waitForSelector('[data-act="start"]'); await sleep(1200);
   ok('淺色模式維持原本淺色背景', (await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--t-bg1').trim().toUpperCase())) === '#F4F2FB');
-  await p.keyboard.press('o'); await sleep(500);
+  await eq('開始頁冷知識標籤外框是原色', '.title-rounds span:first-child', 'borderTopColor', 'color(srgb 0.419608 0.294118 1 / 0.7)');
+  await p.click('[data-act="start"]'); await sleep(600); await p.click('[data-count="6"]'); await sleep(900);
+  await eq('分組頁第 5 組外框', '.team-card:nth-of-type(5)', 'borderTopColor', PURPLE70);
+  await eq('分組頁第 5 組號碼方塊', '.team-card:nth-of-type(5) .team-no', 'backgroundColor', PURPLE);
+  await eq('分組頁號碼字色', '.team-card:nth-of-type(5) .team-no', 'color', INK);
+  await p.screenshot({ path: path.join(SHOT, '淺色_分組頁.png') });
+  await p.click('[data-act="teamsdone"]'); await sleep(3000);
+  await eq('第 5 張題組卡外框', '.pc-group:nth-of-type(5)', 'borderTopColor', PURPLE70);
+  await eq('音樂題卡外框', '.pc-cat:has([data-cat="音樂題"])', 'borderTopColor', PURPLE70);
+  await eq('音樂題卡底', '.pc-cat:has([data-cat="音樂題"])', 'backgroundImage', 'color(srgb 0.780392 0.490196 1 / 0.28)');
+  await p.screenshot({ path: path.join(SHOT, '淺色_選題組頁.png') });
+  // 當場切回深色再切淺色：同一個畫面的顏色跟著換
+  await p.evaluate(() => window.QUIZ.setDisplay({ mode: 'dark' })); await p.reload(); await p.waitForSelector('[data-act="backgame"]'); await p.click('[data-act="backgame"]'); await sleep(1500);
+  await eq('切回深色：第 5 張題組卡是銀白', '.pc-group:nth-of-type(5)', 'borderTopColor', 'color(srgb 0.886275 0.909804 0.941177 / 0.7)');
+  await p.keyboard.press('v'); await sleep(400); await p.click('[data-mode="light"]'); await sleep(900);
+  await eq('投影調整當場切淺色：第 5 張題組卡回原色', '.pc-group:nth-of-type(5)', 'borderTopColor', PURPLE70);
+  await p.click('[data-act="closedock"]'); await p.keyboard.press('o'); await sleep(500);
   ok('淺色模式：設定面板提示改回深色才看得到', /改回深色才看得到/.test(await p.locator('.bd-row').innerText()));
   await ctx.close();
 
