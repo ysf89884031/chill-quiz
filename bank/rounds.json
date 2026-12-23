@@ -555,6 +555,105 @@
    }
   },
   {
+   "key": "NA2",
+   "family": "NA",
+   "name": "系列關卡：火影忍者 中忍考試篇",
+   "desc": "聽主題曲猜作品，接著 9 題環環相扣",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": true,
+   "type": "mixed",
+   "topic": "火影忍者",
+   "slot": "main",
+   "series": true,
+   "ids": [
+    "anime-350",
+    "anime-351",
+    "anime-352",
+    "anime-353",
+    "anime-354",
+    "anime-355",
+    "anime-356",
+    "anime-357",
+    "anime-358",
+    "anime-359"
+   ]
+  },
+  {
+   "key": "OPMF",
+   "family": "OP",
+   "name": "系列關卡：航海王 頂上戰爭篇",
+   "desc": "聽主題曲猜作品，接著 9 題環環相扣",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": true,
+   "type": "mixed",
+   "topic": "航海王",
+   "slot": "main",
+   "series": true,
+   "ids": [
+    "anime-360",
+    "anime-361",
+    "anime-362",
+    "anime-363",
+    "anime-364",
+    "anime-365",
+    "anime-366",
+    "anime-367",
+    "anime-368",
+    "anime-369"
+   ]
+  },
+  {
+   "key": "HP4",
+   "family": "HP",
+   "name": "系列關卡：哈利波特 火盃的考驗",
+   "desc": "看劇照猜集數，接著 9 題環環相扣",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "topic": "哈利波特",
+   "slot": "main",
+   "series": true,
+   "ids": [
+    "anime-370",
+    "anime-371",
+    "anime-372",
+    "anime-373",
+    "anime-374",
+    "anime-375",
+    "anime-376",
+    "anime-377",
+    "anime-378",
+    "anime-379"
+   ]
+  },
+  {
    "key": "coldChoice1",
    "family": "coldChoice1",
    "name": "冷知識選擇題 1",
