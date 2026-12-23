@@ -19,7 +19,23 @@
 /* 深淺色不同的共用顏色（<html data-tone> 由 js/app.js applyTheme 寫入）：淺色系不用紫色（老大 2026-12-23）；--glow-cold 只在淺色系由 js/app.js 寫入，深色系用主題檔的顏色 */
 :root { --team5: #E2E8F0; --cat-music: #8BE36B; --cat-other: #E2E8F0; --opt5: #d6489a; --ink: #0A1424; --on-light: #121A28; --on-light-sub: #475569; --on-dark-sub: #E1EAF5; }
 :root[data-tone="light"] { --team5: #5F7FA6; --cat-music: #3FA34D; --cat-other: #5F7FA6; --opt5: #c2337f; }
-:root[data-tone="light"] .v-cover { background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--t-accent) 22%, var(--t-bg1)), var(--t-bg1) 75%); }
+:root[data-tone="light"] .v-cover { background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--t-accent) 22%, var(--g-base, var(--t-bg1))), var(--t-bg1) 75%); }
+/* 淺色系的 K 歌之王：主色是桃紅，跟藍色系的 ice／底色混在一起中間會變紫，漸層一律用同一個桃紅的深淺（--g-a／--g-end／--g-base 只在這裡定義，其他情況用後面的原值） */
+:root[data-tone="light"] #stage[data-theme="ksong"] { --g-a: color-mix(in srgb, var(--t-accent) 60%, #fff); --g-end: #000; --g-base: #fff; }
+/* 還沒播放的波形長條改用不透明的淡桃紅（半透明桃紅疊在淺藍底上偏紫） */
+:root[data-tone="light"] #stage[data-theme="ksong"] .g-eq:not(.se-eq) i { opacity: 1; background: linear-gradient(color-mix(in srgb, var(--t-accent) 30%, #fff), color-mix(in srgb, var(--t-accent) 50%, #fff)); }
+:root[data-tone="light"] #stage[data-theme="ksong"] .playing .g-eq:not(.se-eq) i { background: linear-gradient(var(--g-a), var(--t-accent)); }
+/* 還沒播放的波形長條改用不透明的淡桃紅（半透明桃紅疊在淺藍底上偏紫） */
+:root[data-tone="light"] #stage[data-theme="ksong"] .g-eq:not(.se-eq) i { opacity: 1; background: linear-gradient(color-mix(in srgb, var(--t-accent) 30%, #fff), color-mix(in srgb, var(--t-accent) 50%, #fff)); }
+:root[data-tone="light"] #stage[data-theme="ksong"] .playing .g-eq:not(.se-eq) i { background: linear-gradient(var(--g-a), var(--t-accent)); }
+:root[data-tone="light"] #stage[data-theme="ksong"] .tr-bg { stroke: color-mix(in srgb, var(--t-muted) 28%, transparent); }
+/* 淺色系正解選項的脈動光暈只用自己的顏色（原本在綠與選項色之間變化，桃紅那格中途會變灰紫） */
+:root[data-tone="light"] .q-body.type-choice .opt.right { animation-name: glow-oc; }
+@keyframes glow-oc { 50% { box-shadow: 0 0 0 14px rgba(255, 255, 255, .6), 0 0 120px 0 var(--oc); } }
+/* 淺色系第 5 個選項（桃紅）答對時用實色外框：往外暈開的桃紅光疊在淺藍底上是紫色 */
+:root[data-tone="light"] .q-body.type-choice .opts .opt.right:nth-child(5) { box-shadow: 0 0 0 8px #fff, 0 0 0 16px var(--oc); animation-name: none; }
+/* 淺色系公布後變淡的選項轉灰（理由同深色：紅、桃紅半透明加上藍色底與答對選項的藍光暈，看起來是紫色） */
+:root[data-tone="light"] .q-body.type-choice .opts .opt.dim { filter: grayscale(1); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
 body { font-family: var(--f-tc); color: var(--t-text); -webkit-font-smoothing: antialiased; }
@@ -421,7 +437,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .playing .g-disc { animation: spin 4s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .g-eq { display: flex; align-items: center; gap: 10px; height: 200px; }
-.g-eq i { width: 16px; height: 24px; border-radius: 8px; background: linear-gradient(var(--t-ice), var(--t-accent)); opacity: .5; }
+.g-eq i { width: 16px; height: 24px; border-radius: 8px; background: linear-gradient(var(--g-a, var(--t-ice)), var(--t-accent)); opacity: .5; }
 .playing .g-eq i { opacity: 1; animation: eq .9s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -73ms); }
 @keyframes eq { 0% { height: 20px; } 50% { height: 170px; } 100% { height: 60px; } }
 .g-status { position: absolute; margin: 0; left: 0; right: 0; bottom: 0; text-align: center; font-size: 26px; color: var(--t-muted); }
@@ -976,11 +992,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .series-eq::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: 0; height: 70%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--t-glow) 55%, transparent), transparent 70%); filter: blur(10px); transition: opacity .4s ease; }
 .series-eq::after { content: ''; position: absolute; left: 3%; right: 3%; bottom: 14px; height: 4px; border-radius: 2px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--t-ice), var(--t-accent), var(--t-ice), transparent); box-shadow: 0 0 24px var(--t-glow); opacity: .85; }
+  background: linear-gradient(90deg, transparent, var(--g-a, var(--t-ice)), var(--t-accent), var(--g-a, var(--t-ice)), transparent); box-shadow: 0 0 24px var(--t-glow); opacity: .85; }
 .seq-bars { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 12px; height: 100%; width: 100%; }
 .seq-bars i { flex: 0 1 22px; height: calc(100% * var(--h)); border-radius: 11px 11px 4px 4px; transform-origin: 50% 100%; transform: scaleY(.2);
-  background: linear-gradient(to top, var(--t-accent), var(--t-ice) 70%, color-mix(in srgb, var(--t-ice) 40%, var(--t-text)));
-  box-shadow: 0 0 22px -4px var(--t-glow), 0 0 6px -1px var(--t-ice);
+  background: linear-gradient(to top, var(--t-accent), var(--g-a, var(--t-ice)) 70%, color-mix(in srgb, var(--g-a, var(--t-ice)) 40%, var(--g-end, var(--t-text))));
+  box-shadow: 0 0 22px -4px var(--t-glow), 0 0 6px -1px var(--g-a, var(--t-ice));
   animation: seq-a var(--d) ease-in-out var(--w) infinite alternate; will-change: transform; transition: background .4s ease, opacity .4s ease, box-shadow .4s ease; }
 .seq-bars i:nth-child(3n+2) { animation-name: seq-b; }
 .seq-bars i:nth-child(3n) { animation-name: seq-c; }

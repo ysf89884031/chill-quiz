@@ -47,6 +47,24 @@ const scanPurple = () => {
       for (const p of props) test(String(s[p]), `${el.tagName.toLowerCase()}.${el.getAttribute('class') || ''}${pseudo || ''} ${p}`);
     }
   }
+  // 淺色系：漸層相鄰兩色中間取 9 點（桃紅接藍的中段會混出紫色，只看端點抓不到）。深色系的 K 歌之王漸層本來就有這個現象，另案回報，不在這裡擋
+  if (document.documentElement.dataset.tone === 'light') {
+    const colors = (g) => [...g.matchAll(/rgba?\(([^)]+)\)|color\(srgb ([^)]+)\)/g)].map((m) => { const v = (m[1] || m[2]).split(/[ ,/]+/).filter(Boolean).map(Number), k = m[1] ? 1 : 255; return [v[0] * k, v[1] * k, v[2] * k, v[3] === undefined ? 1 : v[3]]; });
+    document.querySelectorAll('#stage *').forEach((e) => {
+      if (!e.getClientRects().length) return;
+      for (const ps of [null, '::before', '::after']) {
+        const cs = getComputedStyle(e, ps); if ((ps && cs.content === 'none') || !cs.backgroundImage.includes('gradient')) continue;
+        for (const g of cs.backgroundImage.split(/(?=(?:repeating-)?(?:linear|radial|conic)-gradient\()/)) {
+          const c = colors(g);
+          for (let i = 0; i + 1 < c.length; i++) for (let k = 1; k < 10; k++) {
+            const t = k / 10, a = c[i][3] + (c[i + 1][3] - c[i][3]) * t; if (a < 0.05) continue;
+            const v = [0, 1, 2].map((n) => Math.round((c[i][n] * c[i][3] * (1 - t) + c[i + 1][n] * c[i + 1][3] * t) / a));
+            test(`rgba(${v.join(', ')}, ${a.toFixed(2)})`, `漸層中段 ${e.className || e.tagName}${ps || ''}`);
+          }
+        }
+      }
+    });
+  }
   return [...bad].slice(0, 12);
 };
 
@@ -123,6 +141,28 @@ const scanPurple = () => {
   }
 
   // 淺色模式跟著底色走、沒有紫色（老大 2026-12-23）
+  // 實際畫面取色：半透明、光暈、濾鏡疊出來的紫只有截圖看得到。圖片與影片先藏起來；每 4px 取平均，上下左右都是紫（實心 12px 以上）才算，細框的反鋸齒邊不算
+  const an = await (await browser.newContext()).newPage();
+  const pixelPurple = async (pg) => {
+    const hide = await pg.addStyleTag({ content: 'img,video,canvas,iframe{visibility:hidden!important}' });
+    const buf = await pg.screenshot(); await hide.evaluate((e) => e.remove());
+    return an.evaluate(async (u) => {
+      const im = new Image(); im.src = u; await im.decode();
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      const D = g.getImageData(0, 0, c.width, c.height).data, W = Math.floor(c.width / 4), H = Math.floor(c.height / 4), hit = new Uint8Array(W * H), col = [];
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const v = [0, 0, 0];
+        for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const o = ((y * 4 + j) * c.width + x * 4 + i) * 4; for (let n = 0; n < 3; n++) v[n] += D[o + n] / 16; }
+        const [r, gg, b] = v, mx = Math.max(r, gg, b), d = mx - Math.min(r, gg, b); if (d < 30) continue;
+        let h = mx === r ? ((gg - b) / d) % 6 : mx === gg ? (b - r) / d + 2 : (r - gg) / d + 4; h = (h * 60 + 360) % 360;
+        if (h >= 250 && h <= 300) { hit[y * W + x] = 1; col[y * W + x] = v.map(Math.round).join(); }
+      }
+      const out = [];
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x; if (hit[k] && hit[k - 1] && hit[k + 1] && hit[k - W] && hit[k + W]) out.push(`${x * 4},${y * 4} rgb(${col[k]})`); }
+      return out.length ? { 點數: out.length, 例: out.slice(0, 4) } : null;
+    }, 'data:image/png;base64,' + buf.toString('base64'));
+  };
   const hx = (h) => `rgb(${rgb(h).join(', ')})`;
   const pc = (h, a) => `color(srgb ${rgb(h).map((v) => +(v / 255).toPrecision(6)).join(' ')} / ${a})`;
   const LIGHT = { navy: ['淺藍', '#F2F7FF', '#DCEBFF', '#0A1A36', '#2F7BD0'], charcoal: ['淺灰白', '#F6F7F9', '#E6E9EE', '#14181F', '#4A6A8C'], teal: ['淺青綠', '#F0FAF8', '#D6F0EB', '#06302C', '#14908A'] };
@@ -139,6 +179,8 @@ const scanPurple = () => {
     const check = async (name) => {
       const bad = await p.evaluate(scanPurple);
       ok(`${label} ${name}沒有紫色`, !bad.length, bad.length ? bad : undefined);
+      const px = await pixelPurple(p);
+      ok(`${label} ${name}畫面取色沒有紫色`, !px, px || undefined);
       ok(`${label} ${name}背景是淺色`, (await root('--t-bg1')) === bg1 && (await root('--t-bg2')) === bg2 && (await root('--t-text')) === text, [await root('--t-bg1'), await root('--t-bg2'), await root('--t-text')]);
       await p.screenshot({ path: path.join(SHOT, `${label}_${name}.png`) });
     };
@@ -196,6 +238,34 @@ const scanPurple = () => {
     const tb = await tp.evaluate(scanPurple);
     ok(`${label} 各組手機頁沒有紫色`, !tb.length, tb.length ? tb : undefined);
     await tp.screenshot({ path: path.join(SHOT, `${label}_各組.png`) });
+    // 各主題的題目頁與公布頁（含 K 歌之王的波形長條、歌詞填空、空耳）
+    const ids = await p.evaluate(() => {
+      const seen = {}, out = [];
+      for (const [k, list] of Object.entries(window.QUIZ.bank)) {
+        if (k.startsWith('topic:')) continue;
+        for (const q of list) { const key = [k, q.type, q.play, q.template || ''].join('|'); if (q.status !== 'off' && !seen[key]) { seen[key] = 1; out.push([q.id, k]); } }
+      }
+      return out;
+    });
+    const themes = new Set();
+    for (const [id, th] of ids) {
+      await p.goto(BASE + 'index.html?preview=' + id); await sleep(1300);
+      const first = !themes.has(th); themes.add(th);
+      for (const stage of ['題目', '播放', '公布']) {
+        if (stage === '播放') await press('ArrowRight', 900);
+        if (stage === '公布') { for (let i = 0; i < 6 && !(await revealed()); i++) { await press('Shift+T', 200); await press('ArrowRight', 500); } await sleep(1200); }
+        const bad = await p.evaluate(scanPurple), px = await pixelPurple(p);
+        if (bad.length || px) { ok(`${label} ${id} ${stage}頁沒有紫色`, false, { bad, px }); await p.screenshot({ path: path.join(SHOT, `紫_${label}_${id}_${stage}.png`) }); }
+        else ok(`${label} ${id} ${stage}頁沒有紫色`, true);
+        if (first && th === 'ksong' && stage !== '題目') await p.screenshot({ path: path.join(SHOT, `${label}_K歌_${stage}.png`) });
+      }
+    }
+    // K 歌之王關卡（系列波形長條）：歌詞填空第 1 關
+    await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="backgame"]'); await click('[data-act="backgame"]', 1500);
+    await click('[data-cat="音樂題"]'); await click('.lv-card[data-single="zhLyrics1"]', 1500);
+    await check('K歌_關卡標題頁');
+    await press('ArrowRight', 1500); await press('ArrowRight', 1500);
+    await check('K歌_關卡題目頁');
     lightShots.push([label, ['分組頁', '選題組頁', '題目頁', '結算'].map((n) => path.join(SHOT, `${label}_${n}.png`))]);
     await ctx.close();
   }
