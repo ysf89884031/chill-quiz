@@ -1,7 +1,7 @@
 // F-12 手機搶答第二版實測（老大 2026-12-22）：投影（1920×1080）＋主持人手機＋4 個各組手機（390×844），透過連線程式真的互傳。
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &   （埠 8800）
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/手機搶答_第二版.js
-// 做法：只在測試瀏覽器裡把關卡 who1 的題目換成每種各一題（不改 bank/）；是非題題庫目前全部停用，測試時打開 cold-034。
+// 做法：只在測試瀏覽器裡把關卡 who2 的題目換成每種各一題（不改 bank/）；是非題題庫目前全部停用，測試時打開 cold-034。（12-23：who1 已被命題員拆掉，改用 who2）
 // 截圖（deviceScaleFactor 1）存 SHOT（預設 /tmp/claude-0/s/515022688786/scratchpad/f12v2/）
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -23,7 +23,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
   const mk = async (w, h, tag) => {
     const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block' });
-    await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank/rounds.json'), 'utf8')); d.rounds.find((x) => x.key === 'who1').ids = IDS; r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
+    await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank/rounds.json'), 'utf8')); d.rounds.find((x) => x.key === 'who2').ids = IDS; r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
     await c.route('**/bank/cold.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'bank/cold.js'), 'utf8').replace(/("id": "cold-034".*?)"status": "off"/, '$1"status": "on"') }));
     await c.route((u) => decodeURIComponent(u.pathname).endsWith('素材/M-0061.jpg'), (r) => r.fulfill({ contentType: 'image/svg+xml', body: PORTRAIT }));
     const p = await c.newPage();
@@ -66,7 +66,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await host.click('[data-group="0"]');
   for (let i = 0; i < 10 && (await scr()) !== 'intro'; i++) { await sleep(700); }   // 預載頁會自動前進，不用按
   await proj.keyboard.press('q'); await sleep(600);
-  await host.click('[data-play="round:who1"]'); await until(async () => (await scr()) === 'intro');
+  await host.click('[data-play="round:who2"]'); await until(async () => (await scr()) === 'intro');
   await host.keyboard.press('PageDown'); await until(async () => (await scr()) === 'q');
   await sleep(600);
 
