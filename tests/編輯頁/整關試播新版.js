@@ -75,10 +75,11 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   ok(!usedAny, '散題沒有出現在任何關卡');
   ok(!(await p.evaluate(() => [...document.querySelectorAll('#live-list [data-lq]')].some((x) => ED.itemOfQid(x.dataset.lq) && ED.itemOfQid(x.dataset.lq).raw && ED.itemOfQid(x.dataset.lq).raw.status === 'off'))), '散題不含停用的題目');
   await p.evaluate(() => document.querySelector('#live-list .sec-h[data-sec="loose"]').click()); await p.waitForTimeout(200);
-  // 猜人物顯示
-  await p.fill('#lv-search', '猜人物'); await p.waitForTimeout(300);
-  const who = await texts('#live-list [data-lr] .lb'); ok(who.length >= 3 && who.every((t) => /^猜人物 \d/.test(t)), '「我是誰 N」顯示成「猜人物 N」', who);
-  ok((await p.evaluate(() => ED.rounds.find((r) => r.key === 'who1').name)) === '我是誰 1', '資料沒改');
+  // 猜人物顯示：只有資料裡還有「我是誰 N」的關卡才檢查（12-23 命題員已拆 who1、who3，who2 改名）
+  if (await p.evaluate(() => ED.rounds.some((r) => /^我是誰 \d/.test(r.name)))) {
+    await p.fill('#lv-search', '猜人物'); await p.waitForTimeout(300);
+    const who = await texts('#live-list [data-lr] .lb'); ok(who.length >= 1 && who.every((t) => /^猜人物 \d/.test(t)), '「我是誰 N」顯示成「猜人物 N」', who);
+  }
   await p.fill('#lv-search', ''); await p.waitForTimeout(200);
 
   /* ---- 點關卡：右欄頁面清單（一般關卡） ---- */
@@ -133,7 +134,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await shot('2_關卡頁_系列');
   // 有圖片素材的關卡：猜人物
   await openSec('c:動畫');
-  await p.click('#live-list [data-lr="who1"]'); await p.waitForTimeout(5000);
+  await p.click('#live-list [data-lr="who2"]'); await p.waitForTimeout(5000);
   const wrows = await p.$$eval('#lv-pages .pgrow', (a) => a.map((x) => ({ t: x.querySelector('.pt').textContent, m: [...x.querySelectorAll('.pm')].map((m) => m.textContent) })));
   ok(wrows.some((r) => r.m.some((m) => /^圖片：/.test(m)) && /題目：/.test(r.t)), '猜人物：圖片素材寫在題目行第二行（圖片：主體）', wrows.slice(0, 4));
   ok(!wrows.some((r) => /M-\d{4}|\.jpg|\.png/.test(r.t + r.m.join())), '猜人物：沒有編號、沒有檔名');
@@ -154,10 +155,11 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.click('#close');
 
   /* ---- 未審查題目 ---- */
+  const PB = await p.evaluate(async () => { const r = await fetch('bank/pending.json', { cache: 'no-store' }); const j = await r.json(); const it = j.items || [].concat(...Object.values(j.batches || {})); const names = []; it.forEach((q) => { const b = q.batch || '未分類'; if (!names.includes(b)) names.push(b); }); return { names, n: it.length, first: names[0] || '', firstN: it.filter((q) => (q.batch || '未分類') === names[0]).length }; });
   await p.click('#live-lbar [data-lmode="unrev"]'); await p.waitForTimeout(2500);
-  const ub = await texts('#live-list .sec-h'); ok(ub.map((h) => h.replace(/^[▸▾]\s*/, '').replace(/\s+\d+\s*題$/, '')).join() === '冷知識,學校知識,2027新年', '未審查題目第一層：照 bank/pending.json 的 batch（冷知識、學校知識、2027新年）', ub);
+  const ub = await texts('#live-list .sec-h'); ok(ub.map((h) => h.replace(/^[▸▾]\s*/, '').replace(/\s+\d+\s*題$/, '')).join() === PB.names.join(), '未審查題目第一層：照 bank/pending.json 的 batch', [ub, PB.names]);
   ok(ub.every((h) => /\d+ 題$/.test(h)), '每組右側「N 題」');
-  const total = ub.reduce((n, h) => n + +/(\d+) 題$/.exec(h)[1], 0); ok(total === 95, '未審查題目共 95 題（命題員 12-21 冷知識 40＋學校知識 40＋2027 新年 15）', total);
+  const total = ub.reduce((n, h) => n + +/(\d+) 題$/.exec(h)[1], 0); ok(total === PB.n, '未審查題目總數＝bank/pending.json 題數', [total, PB.n]);
   ok((await p.$$eval('#live-list [data-uq]', (a) => a.length)) > 0, '展開組第二層是題目');
   ok(!!(await p.$('#live-stage .uq-pv')), '中欄顯示題目預覽');
   const acts = await texts('#live-side [data-uact]'); ok(acts.join() === '送審查,不採用', '右欄兩大按鈕：送審查、不採用', acts);
@@ -176,7 +178,9 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const grp0 = await texts('.mdd-box .mdd-g'); ok(grp0.join() === '圖片,音樂' || grp0.join() === '圖片,音樂,影片', '下拉分類：圖片／音樂（／影片）', grp0);
   const imgCnt = await p.evaluate(() => ED.items.filter((x) => x.mat && ED.stateOf(x).state === '已核准').length);
   const optN = await p.$$eval('.mdd-box .mdd-o:not(.clear)', (a) => a.length);
-  ok(optN === imgCnt + (await p.evaluate(() => ED.items.filter((x) => x.music && ED.stateOf(x).state === '已核准').length)), '只列已核准的素材', [optN, imgCnt]);
+  const musCnt = await p.evaluate(() => ED.items.filter((x) => x.music && ED.stateOf(x).state === '已核准').length);
+  const vidCnt = await p.evaluate(() => ED.items.filter((x) => x.vid).reduce((n, x) => n + ((x.orig && x.orig.segments) || []).filter((g) => g.state === '已核准').length, 0));
+  ok(optN === imgCnt + musCnt + vidCnt, '只列已核准的素材（圖片＋音樂＋影片片段）', [optN, imgCnt, musCnt, vidCnt]);
   ok(!(await p.$$eval('.mdd-box .mdd-o', (a) => a.some((x) => /M-\d{4}/.test(x.textContent)))), '下拉不顯示編號');
   ok(!!(await p.$('.mdd-box .mdd-o.clear')), '有「不使用素材」可清除');
   await p.fill('.mdd-q', '周杰倫'); await p.waitForTimeout(300);
@@ -205,8 +209,8 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const qb = l2.find((l) => l.id === ids[1]); ok(qb && qb.action === '不採用' && Object.keys(qb).join() === 'id,action', '匯出：不採用一行', qb);
   await p.click('#close');
   // 搜尋（未審查）
-  await p.fill('#lv-search', '2027'); await p.waitForTimeout(300);
-  ok((await p.$$eval('#live-list [data-uq]', (a) => a.length)) >= 15, '未審查搜尋：批次名稱符合時列出該批全部題目');
+  await p.fill('#lv-search', PB.first); await p.waitForTimeout(300);
+  ok((await p.$$eval('#live-list [data-uq]', (a) => a.length)) >= PB.firstN, '未審查搜尋：批次名稱符合時列出該批全部題目', [PB.first, PB.firstN]);
   await p.fill('#lv-search', '');
   // 重新整理後草稿還在
   await p.reload(); await p.waitForTimeout(3500);
