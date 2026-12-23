@@ -22,17 +22,17 @@
  "groups": [
   {
    "key": "g01",
-   "name": "中二之魂 1",
-   "desc": "熱血動漫一路燒到底，中間用知識題和華語歌喘口氣",
+   "name": "綜合大亂鬥",
+   "desc": "知識、影視、動漫、歌曲輪番上陣，什麼都考一點",
    "rounds": [
     "demo",
-    "coldChoice2",
+    "coldChoice1",
     "hardChoice1",
     "who1",
     "filmChoice1",
-    "work3_2",
+    "animeOpen1",
     "NA",
-    "animeOP",
+    "logo1",
     "animeChoice1",
     "zhLyrics1",
     "zhSongName1"
@@ -41,56 +41,56 @@
   },
   {
    "key": "g02",
-   "name": "中二之魂 2",
-   "desc": "動漫迷的第二戰場：認人物、看 LOGO，最後用歌曲收尾",
+   "name": "中二之魂",
+   "desc": "動漫迷的主場，角色、劇情、片頭曲一路燒到最後",
    "rounds": [
     "demo",
-    "coldChoice1",
-    "hardChoice1",
-    "logo1",
-    "filmChoice1",
+    "coldChoice2",
+    "animeChoice2",
+    "animeOP",
+    "animeChoice5",
     "who2",
     "OP",
-    "work4_1",
+    "animeOpen3",
     "animeChoice3",
-    "zhTheme1",
-    "zhSinger1"
+    "jpTheme1",
+    "zhMondegreen1"
    ],
    "chase": 6
   },
   {
    "key": "g03",
-   "name": "闔家歡樂 1",
-   "desc": "電影、動畫、品牌全都來，最後聽空耳猜歌名笑翻全場",
+   "name": "闔家歡樂",
+   "desc": "老少咸宜的常識、電影與老歌，全家都能一起搶答",
    "rounds": [
     "demo",
     "coldChoice1",
-    "hardChoice1",
+    "school2",
     "who3",
-    "animeChoice4",
-    "filmOpen2",
-    "KN",
+    "newyear1",
     "logo1",
-    "filmChoice1",
-    "zhMondegreen1",
-    "zhSongName2"
+    "ZH",
+    "coldOpen2",
+    "animeChoice4",
+    "classic1",
+    "zhTheme1"
    ],
    "chase": 6
   },
   {
    "key": "g04",
-   "name": "闔家歡樂 2",
-   "desc": "從動漫到影視，再用台語金曲與老歌喚醒長輩的回憶",
+   "name": "音樂派對",
+   "desc": "前奏一響就開唱，華語、西洋、經典老歌聽到底",
    "rounds": [
     "demo",
     "coldChoice2",
-    "hardChoice1",
-    "who1",
-    "animeChoice2",
-    "filmOpen1",
-    "FMA",
-    "logo1",
-    "filmChoice1",
+    "zhSinger1",
+    "zhSongName2",
+    "western1",
+    "jay1",
+    "KN",
+    "zhLyrics2",
+    "filmTheme1",
     "zhSinger2",
     "classic1"
    ],
@@ -98,20 +98,20 @@
   },
   {
    "key": "g05",
-   "name": "闔家歡樂 3",
-   "desc": "影視、品牌、西洋歌和猜歌手，爸媽和年輕人一起搶答",
+   "name": "知識王",
+   "desc": "冷知識、數理史地、生活安全與品牌，比誰知道得多",
    "rounds": [
     "demo",
-    "coldChoice2",
+    "coldChoice1",
     "hardChoice1",
-    "who3",
-    "animeChoice5",
-    "filmOpen1",
-    "ZH",
     "logo1",
-    "filmChoice1",
-    "western1",
-    "zhSinger3"
+    "school1",
+    "coldOpen3",
+    "FMA",
+    "coldOpen1",
+    "safety1",
+    "zhSinger3",
+    "zhSongName1"
    ],
    "chase": 6
   }
@@ -1657,6 +1657,151 @@
     "anime-095",
     "anime-097",
     "anime-096"
+   ]
+  },
+  {
+   "key": "safety1",
+   "family": "safety1",
+   "name": "生活安全常識｜選擇題 1",
+   "desc": "保命技能點滿了嗎？",
+   "category": "知識題",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "slot": "main",
+   "topic": "生活安全",
+   "ids": [
+    "cold-087",
+    "cold-102",
+    "cold-086",
+    "cold-096",
+    "cold-097",
+    "cold-098",
+    "cold-091",
+    "cold-109",
+    "cold-106",
+    "cold-089"
+   ]
+  },
+  {
+   "key": "safety2",
+   "family": "safety2",
+   "name": "生活安全常識｜選擇題 2",
+   "desc": "平常沒事，出事有用",
+   "category": "知識題",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "slot": "main",
+   "topic": "生活安全",
+   "ids": [
+    "cold-093",
+    "cold-111",
+    "cold-094",
+    "cold-101",
+    "cold-099",
+    "cold-100",
+    "cold-095",
+    "cold-104",
+    "cold-088",
+    "cold-092"
+   ]
+  },
+  {
+   "key": "school1",
+   "family": "school1",
+   "name": "學校知識・國小到高中｜選擇題 1",
+   "desc": "你確定你畢業了？",
+   "category": "知識題",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "slot": "main",
+   "topic": "學校知識",
+   "ids": [
+    "cold-115",
+    "cold-127",
+    "cold-141",
+    "cold-124",
+    "cold-147",
+    "cold-134",
+    "cold-118",
+    "cold-137",
+    "cold-145",
+    "cold-130"
+   ]
+  },
+  {
+   "key": "school2",
+   "family": "school2",
+   "name": "學校知識・國小到高中｜選擇題 2",
+   "desc": "以前到底怎麼考過的",
+   "category": "知識題",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "slot": "main",
+   "topic": "學校知識",
+   "ids": [
+    "cold-116",
+    "cold-126",
+    "cold-143",
+    "cold-125",
+    "cold-149",
+    "cold-135",
+    "cold-152",
+    "cold-139",
+    "cold-146",
+    "cold-128"
+   ]
+  },
+  {
+   "key": "newyear1",
+   "family": "newyear1",
+   "name": "冷知識・2027 新年｜選擇題",
+   "desc": "迎接 2027",
+   "category": "知識題",
+   "mode": "所有人答",
+   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "choice",
+   "slot": "main",
+   "topic": "2027新年",
+   "ids": [
+    "cold-154",
+    "cold-156",
+    "cold-162",
+    "cold-161",
+    "cold-155",
+    "cold-163",
+    "cold-158",
+    "cold-157",
+    "cold-159",
+    "cold-160"
    ]
   },
   {
