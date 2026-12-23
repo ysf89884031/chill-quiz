@@ -210,7 +210,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await shot(proj, '投影07_選擇題_配色');
   await shot(host, '主持人11_念題_選擇題');
   const optBg = await proj.evaluate(() => [...document.querySelectorAll('.opt')].map((o) => getComputedStyle(o).backgroundColor));
-  ok('選擇題選項配色 A 紅、B 藍、C 綠、D 橘', optBg.join('|') === 'rgb(229, 57, 80)|rgb(47, 143, 255)|rgb(31, 174, 106)|rgb(243, 156, 18)', optBg);
+  ok('選擇題選項同一組顏色（老大 2026-12-23：跟底色同一個風格，不再各一色）', optBg.length === 4 && new Set(optBg).size === 1, optBg);
   const ansLetter = async () => (await txt(host, '.box.gold b')).trim()[0];
   const scC0 = await scores(proj);
   endAt = await startCount();

@@ -12,7 +12,10 @@
     charcoal: { name: '深夜炭黑', bg1: '#0E1116', bg2: '#252C36', glow: '#4A6A8C', accent: '#A8D4F0', muted: '#AAB4C2', panel: '#1A2029', line: '#3A4453', cardLine: 'rgba(190,210,230,0.22)',
       light: { bg1: '#F6F7F9', bg2: '#E6E9EE', glow: '#B9C4D4', accent: '#2F4A66', text: '#14181F', muted: '#475063', cardLine: 'rgba(47,74,102,0.24)', logo1: '#2F5C8A', snow: '#7C8CA3', coldGlow: '#4A6A8C' } },
     teal: { name: '深青綠', bg1: '#04201F', bg2: '#0B4A47', glow: '#1FB5A8', accent: '#8FF0DF', muted: '#A3C6C2', panel: '#0B302E', line: '#1F5A56', cardLine: 'rgba(160,235,220,0.22)',
-      light: { bg1: '#F0FAF8', bg2: '#D6F0EB', glow: '#8FD8CC', accent: '#0B6E66', text: '#06302C', muted: '#355F5A', cardLine: 'rgba(11,110,102,0.24)', logo1: '#0B7A70', snow: '#4FA99D', coldGlow: '#14908A' } }
+      light: { bg1: '#F0FAF8', bg2: '#D6F0EB', glow: '#8FD8CC', accent: '#0B6E66', text: '#06302C', muted: '#355F5A', cardLine: 'rgba(11,110,102,0.24)', logo1: '#0B7A70', snow: '#4FA99D', coldGlow: '#14908A' } },
+    // 沙色（老大 2026-12-23：浅咖啡色、沙色卡其色那種）：淺色＝暖淺米，深色＝深咖啡；correct 只在淺色底覆蓋（原本的綠在較深的米色上太淡）
+    sand: { name: '沙色', bg1: '#1A120B', bg2: '#3E2C1C', glow: '#B9782F', accent: '#E8CFA6', muted: '#C9B59A', panel: '#2A1E13', line: '#5A432B', cardLine: 'rgba(232,207,166,0.22)',
+      light: { bg1: '#F5EEE2', bg2: '#E8DAC1', glow: '#E3C48E', accent: '#6B4A26', text: '#24180C', muted: '#6B553C', cardLine: 'rgba(107,74,38,0.26)', logo1: '#8A5A2B', snow: '#B08F5E', coldGlow: '#A87434', correct: '#0B7A4C' } }
   };
   Q.backdrop = (d) => Q.BACKDROPS[(d || Q.getDisplay()).backdrop] || Q.BACKDROPS.navy;
   // 自訂顏色只能選這幾個（2026-12-02 老大：拿掉任意選色器）。文字用白字或深字，看哪個對比高；
@@ -90,7 +93,7 @@
   // 回傳這個主題在目前投影模式下的完整配色
   Q.palette = (theme, d) => {
     d = d || Q.getDisplay();
-    if (d.mode === 'contrast') return Object.assign({ tone: 'contrast', bgGlow: CONTRAST.glow }, CONTRAST);
+    if (d.mode === 'contrast') return Object.assign({ tone: 'contrast', bgGlow: CONTRAST.glow }, CONTRAST, optionColors({ tone: 'contrast' }, d));
     const base = Q.displayTone(d);
     const themePal = theme ? (base === 'light' ? theme.light : theme.colors) : null;
     const p = Object.assign({}, EXTRA[base], SHELL[base], themePal || {}, (theme && theme.extra && theme.extra[base]) || {});
@@ -106,6 +109,7 @@
       const l = Q.backdrop(d).light;
       ['bg1', 'bg2', 'glow', 'text', 'muted', 'logo1', 'snow'].forEach((k) => { p[k] = l[k]; });
       p.bgGlow = l.glow;
+      if (l.correct) p.correct = l.correct;
       if (!theme || theme.key === 'cold') { p.accent = l.accent; p.cardLine = l.cardLine; }
       if (theme && theme.key === 'ksong') p.ice = l.accent;
     }
@@ -123,10 +127,24 @@
       p.hintOp = '1';
     }
     p.tone = base;
+    Object.assign(p, optionColors(p, d));
     return p;
   };
+  // 選擇題選項格（老大 2026-12-23：不要各選項各一色，跟底色同一個風格；靠字母與位置分辨）。
+  // optBg 格子底、optLine 框、optKey 字母標籤底、optKeyText 標籤字、optMarkText 公布時綠色標籤上的字；顏色只跟底色走，不跟主題
+  function optionColors(p, d) {
+    if (p.tone === 'contrast') return { optBg: '#000000', optLine: '#FFFFFF', optKey: '#FFFFFF', optKeyText: '#000000', optMarkText: '#000000' };
+    if (d.mode === 'custom') {
+      const light = p.tone === 'light';
+      return { optBg: mix(d.custom, light ? '#FFFFFF' : p.text, light ? 0.6 : 0.1), optLine: mix(d.custom, p.text, 0.45), optKey: mix(d.custom, p.text, 0.85), optKeyText: d.custom, optMarkText: light ? '#FFFFFF' : '#0C2A1D' };
+    }
+    const bd = Q.backdrop(d);
+    if (p.tone === 'light') return { optBg: mix('#FFFFFF', bd.light.glow, 0.16), optLine: mix('#FFFFFF', bd.light.accent, 0.55), optKey: bd.light.accent, optKeyText: '#FFFFFF', optMarkText: '#FFFFFF' };
+    return { optBg: mix(bd.bg2, '#FFFFFF', 0.08), optLine: mix(bd.bg2, bd.accent, 0.55), optKey: bd.accent, optKeyText: bd.bg1, optMarkText: '#0C2A1D' };
+  }
 
   Q.PALETTE_VARS = { bg1: '--t-bg1', bg2: '--t-bg2', glow: '--t-glow', bgGlow: '--t-bg-glow', accent: '--t-accent', ice: '--t-ice', text: '--t-text', muted: '--t-muted', card: '--t-card', cardLine: '--t-line', correct: '--t-ok', wrong: '--t-bad', l1: '--t-l1', l2: '--t-l2', l3: '--t-l3', snow: '--t-snow', logo1: '--t-logo1', logo2: '--t-logo2', logo3: '--t-logo3', logo4: '--t-logo4',
-    plate: '--t-plate', plateLine: '--t-plate-line', team: '--t-team', hintOp: '--t-hint-op', glass: '--t-glass', lyricShadow: '--t-lyric-shadow', champ: '--t-champ' };
+    plate: '--t-plate', plateLine: '--t-plate-line', team: '--t-team', hintOp: '--t-hint-op', glass: '--t-glass', lyricShadow: '--t-lyric-shadow', champ: '--t-champ',
+    optBg: '--t-opt-bg', optLine: '--t-opt-line', optKey: '--t-opt-key', optKeyText: '--t-opt-key-text', optMarkText: '--t-opt-mark-text' };
   Q.MODES = [['dark', '深色'], ['light', '淺色'], ['contrast', '高對比'], ['custom', '自訂顏色']];
 })();

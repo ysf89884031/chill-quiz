@@ -13,7 +13,7 @@ const watch = (p, tag) => {
   p.on('console', (m) => { if (m.type() === 'error' && !/favicon|Failed to load resource|ERR_ABORTED|WebSocket/.test(m.text() + m.location().url)) errors.push(`[${tag}] ${m.text()}`); });
   p.on('pageerror', (e) => errors.push(`[${tag}] pageerror ${e.message}`));
 };
-const BD = { navy: ['甲_深海藍', '#061631', '#0B3C7A'], charcoal: ['乙_深夜炭黑', '#0E1116', '#252C36'], teal: ['丙_深青綠', '#04201F', '#0B4A47'] };
+const BD = { navy: ['甲_深海藍', '#061631', '#0B3C7A'], charcoal: ['乙_深夜炭黑', '#0E1116', '#252C36'], teal: ['丙_深青綠', '#04201F', '#0B4A47'], sand: ['丁_沙色', '#1A120B', '#3E2C1C'] };
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 
 // 紫色＝色相 240～320 度、彩度明顯（比規定的 250～300 寬，靛紫也抓）。掃所有看得到的元素（含 ::before／::after）和 :root 的主題變數
@@ -97,7 +97,7 @@ const scanPurple = () => {
     await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="start"]'); await sleep(1500);
     if (key === 'navy') ok('沒選過是甲（深海藍）', await p.evaluate(() => window.QUIZ.getDisplay().backdrop) === 'navy');
     await press('o');
-    ok(`${label} ⚙ 設定有三種底色`, (await p.$$eval('[data-backdrop]', (e) => e.map((x) => x.textContent).join())) === '深海藍,深夜炭黑,深青綠');
+    ok(`${label} ⚙ 設定有四種底色`, (await p.$$eval('[data-backdrop]', (e) => e.map((x) => x.textContent).join())) === '深海藍,深夜炭黑,深青綠,沙色');
     await click(`[data-backdrop="${key}"]`, 900);
     ok(`${label} 點了馬上換、按鈕亮起`, (await p.getAttribute(`[data-backdrop="${key}"]`, 'aria-pressed')) === 'true' && (await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--t-bg1').trim())) === bg1);
     await check('設定面板', '設定面板');
@@ -165,8 +165,8 @@ const scanPurple = () => {
   };
   const hx = (h) => `rgb(${rgb(h).join(', ')})`;
   const pc = (h, a) => `color(srgb ${rgb(h).map((v) => +(v / 255).toPrecision(6)).join(' ')} / ${a})`;
-  const LIGHT = { navy: ['淺藍', '#F2F7FF', '#DCEBFF', '#0A1A36', '#2F7BD0'], charcoal: ['淺灰白', '#F6F7F9', '#E6E9EE', '#14181F', '#4A6A8C'], teal: ['淺青綠', '#F0FAF8', '#D6F0EB', '#06302C', '#14908A'] };
-  const T5 = '#5F7FA6', MUSIC = '#3FA34D', OPT5 = '#c2337f', INK = '#0A1424';
+  const LIGHT = { navy: ['淺藍', '#F2F7FF', '#DCEBFF', '#0A1A36', '#2F7BD0'], charcoal: ['淺灰白', '#F6F7F9', '#E6E9EE', '#14181F', '#4A6A8C'], teal: ['淺青綠', '#F0FAF8', '#D6F0EB', '#06302C', '#14908A'], sand: ['淺沙色', '#F5EEE2', '#E8DAC1', '#24180C', '#A87434'] };
+  const T5 = '#5F7FA6', MUSIC = '#3FA34D', OPT5 = '#c2337f' /* 只剩各組手機頁用 */, INK = '#0A1424';
   for (const [key, [label, bg1, bg2, text, cold]] of Object.entries(LIGHT)) {
     const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, serviceWorkers: 'block' });
     const p = await ctx.newPage(); watch(p, label);
@@ -211,7 +211,6 @@ const scanPurple = () => {
     await click('.lv-card[data-from="coldChoice1"]', 1200);
     await check('關卡標題頁');
     await press('ArrowRight', 2000); await press('ArrowRight', 2000);
-    await eq('第 5 個選項', '.q-body.type-choice .opts .opt:nth-child(5)', 'backgroundColor', hx(OPT5));
     await check('題目頁');
     await press('Digit5');
     const revealed = () => p.evaluate(() => document.getElementById('stage').classList.contains('is-revealed'));
@@ -277,10 +276,39 @@ const scanPurple = () => {
   await sleep(1000);
   await lo.screenshot({ path: path.join(SHOT, '淺色總覽.jpg'), type: 'jpeg', quality: 90, fullPage: true });
 
-  // 總覽圖：左到右 甲乙丙，上排選題組頁、下排題目頁
+  // 選擇題選項（老大 2026-12-23：不要各選項各一色，跟底色同一個風格）：六格同一組顏色、字母標籤對比 ≥ 4.5、公布時正解轉綠；另查高對比與自訂顏色
+  for (const d of [...['dark', 'light'].flatMap((mode) => Object.keys(BD).map((backdrop) => ({ mode, backdrop }))), { mode: 'contrast' }, { mode: 'custom', custom: '#4A1620' }, { mode: 'custom', custom: '#F5EFE0' }]) {
+    const tag = `選項 ${d.mode} ${d.backdrop || d.custom || ''}`;
+    const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, serviceWorkers: 'block' });
+    const p = await ctx.newPage(); watch(p, tag);
+    await p.goto(BASE + 'index.html');
+    await p.evaluate((v) => { window.QUIZ.setDisplay(v); window.QUIZ.save('settings', { global: { set: { optionCount: 6 } } }); }, d);
+    await p.goto(BASE + 'index.html?preview=cold-012'); await sleep(1500); await p.keyboard.press('ArrowRight'); await sleep(1800);
+    const look = () => p.evaluate(() => {
+      const rgba = (s) => { const m = s.match(/[\d.]+/g).map(Number), k = s.startsWith('color(') ? 255 : 1; return [m[0] * k, m[1] * k, m[2] * k]; };
+      const lum = (s) => { const [r, g, b] = rgba(s).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+      return [...document.querySelectorAll('.q-body.type-choice .opts .opt')].map((o) => {
+        const s = getComputedStyle(o), k = getComputedStyle(o.querySelector('.opt-key'));
+        return { right: o.classList.contains('right'), style: [s.backgroundColor, s.borderTopColor, k.backgroundColor, k.color].join('|'), bg: s.backgroundColor, key: cr(k.color, k.backgroundColor), text: cr(s.color, s.backgroundColor), border: s.borderTopColor };
+      });
+    });
+    let o = await look();
+    ok(`${tag}：${o.length} 格同一組顏色`, o.length >= 4 && new Set(o.map((x) => x.style)).size === 1, o.map((x) => x.style).slice(0, 2));
+    ok(`${tag}：字母標籤與選項字對比 ≥ 4.5`, o.every((x) => x.key >= 4.5 && x.text >= 4.5), o.map((x) => [+x.key.toFixed(1), +x.text.toFixed(1)])[0]);
+    if (d.mode === 'light' || d.mode === 'dark') { const bad = await p.evaluate(scanPurple); ok(`${tag}：題目頁沒有紫色`, !bad.length, bad.length ? bad : undefined); }
+    for (let i = 0; i < 6 && !(await p.evaluate(() => document.getElementById('stage').classList.contains('is-revealed'))); i++) { await p.keyboard.press('Shift+T'); await p.keyboard.press('ArrowRight'); await sleep(900); }
+    await sleep(4000); o = await look();
+    const r = o.find((x) => x.right), rest = o.filter((x) => !x.right);
+    ok(`${tag}：公布時正解和其他格不同、字仍看得清楚`, !!r && rest.every((x) => x.bg !== r.bg && x.border !== r.border) && r.text >= 4.5 && r.key >= 4.5, r && { bg: r.bg, key: +r.key.toFixed(1), text: +r.text.toFixed(1) });
+    if (d.mode === 'light') { const px = await pixelPurple(p); ok(`${tag}：公布頁畫面取色沒有紫色`, !px, px || undefined); }
+    await ctx.close();
+  }
+
+  // 總覽圖：左到右 甲乙丙丁，上排選題組頁、下排題目頁
   const o = await (await browser.newContext({ viewport: { width: 1920, height: 760 } })).newPage();
   const src = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('base64');
-  await o.setContent(`<body style="margin:0;background:#fff;font:700 28px sans-serif;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px">${overview.map(([l]) => `<div>${l.replace('_', ' ')}</div>`).join('')}${overview.map((v) => `<img style="width:100%" src="${src(v[1])}">`).join('')}${overview.map((v) => `<img style="width:100%" src="${src(v[2])}">`).join('')}</body>`);
+  await o.setContent(`<body style="margin:0;background:#fff;font:700 28px sans-serif;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px">${overview.map(([l]) => `<div>${l.replace('_', ' ')}</div>`).join('')}${overview.map((v) => `<img style="width:100%" src="${src(v[1])}">`).join('')}${overview.map((v) => `<img style="width:100%" src="${src(v[2])}">`).join('')}</body>`);
   await sleep(500);
   await o.screenshot({ path: path.join(SHOT, '總覽.jpg'), type: 'jpeg', quality: 90, fullPage: true });
 

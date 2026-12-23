@@ -720,6 +720,7 @@
     root.style.setProperty('--shade-color', b < 0 ? '#000' : '#fff');
     root.style.setProperty('--shade-op', String(Math.min(0.8, Math.abs(b) / 100)));
     const bd = Q.backdrop(disp);
+    root.dataset.bd = disp.backdrop;
     ['bg1', 'panel', 'accent', 'muted'].forEach((k) => root.style.setProperty('--bd-' + k, bd[k]));
     root.style.setProperty('--bd-line', bd.cardLine);
     const m = Math.max(0, Math.min(12, +disp.margin || 0)) / 100;

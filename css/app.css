@@ -17,24 +17,16 @@
   --f-display: "CQ Display", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
 }
 /* 深淺色不同的共用顏色（<html data-tone> 由 js/app.js applyTheme 寫入）：淺色系不用紫色（老大 2026-12-23）；--glow-cold 只在淺色系由 js/app.js 寫入，深色系用主題檔的顏色 */
-:root { --team5: #E2E8F0; --cat-music: #8BE36B; --cat-other: #E2E8F0; --opt5: #d6489a; --ink: #0A1424; --on-light: #121A28; --on-light-sub: #475569; --on-dark-sub: #E1EAF5; }
-:root[data-tone="light"] { --team5: #5F7FA6; --cat-music: #3FA34D; --cat-other: #5F7FA6; --opt5: #c2337f; }
+:root { --team5: #E2E8F0; --cat-music: #8BE36B; --cat-other: #E2E8F0; --ink: #0A1424; --on-light: #121A28; --on-light-sub: #475569; --on-dark-sub: #E1EAF5; }
+:root[data-tone="light"] { --team5: #5F7FA6; --cat-music: #3FA34D; --cat-other: #5F7FA6; }
 :root[data-tone="light"] .v-cover { background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--t-accent) 22%, var(--g-base, var(--t-bg1))), var(--t-bg1) 75%); }
 /* 淺色系的 K 歌之王：主色是桃紅，跟藍色系的 ice／底色混在一起中間會變紫，漸層一律用同一個桃紅的深淺（--g-a／--g-end／--g-base 只在這裡定義，其他情況用後面的原值） */
 :root[data-tone="light"] #stage[data-theme="ksong"] { --g-a: color-mix(in srgb, var(--t-accent) 60%, #fff); --g-end: #000; --g-base: #fff; }
 /* 還沒播放的波形長條改用不透明的淡桃紅（半透明桃紅疊在淺藍底上偏紫） */
 :root[data-tone="light"] #stage[data-theme="ksong"] .g-eq:not(.se-eq) i { opacity: 1; background: linear-gradient(color-mix(in srgb, var(--t-accent) 30%, #fff), color-mix(in srgb, var(--t-accent) 50%, #fff)); }
 :root[data-tone="light"] #stage[data-theme="ksong"] .playing .g-eq:not(.se-eq) i { background: linear-gradient(var(--g-a), var(--t-accent)); }
-/* 還沒播放的波形長條改用不透明的淡桃紅（半透明桃紅疊在淺藍底上偏紫） */
-:root[data-tone="light"] #stage[data-theme="ksong"] .g-eq:not(.se-eq) i { opacity: 1; background: linear-gradient(color-mix(in srgb, var(--t-accent) 30%, #fff), color-mix(in srgb, var(--t-accent) 50%, #fff)); }
-:root[data-tone="light"] #stage[data-theme="ksong"] .playing .g-eq:not(.se-eq) i { background: linear-gradient(var(--g-a), var(--t-accent)); }
 :root[data-tone="light"] #stage[data-theme="ksong"] .tr-bg { stroke: color-mix(in srgb, var(--t-muted) 28%, transparent); }
-/* 淺色系正解選項的脈動光暈只用自己的顏色（原本在綠與選項色之間變化，桃紅那格中途會變灰紫） */
-:root[data-tone="light"] .q-body.type-choice .opt.right { animation-name: glow-oc; }
-@keyframes glow-oc { 50% { box-shadow: 0 0 0 14px rgba(255, 255, 255, .6), 0 0 120px 0 var(--oc); } }
-/* 淺色系第 5 個選項（桃紅）答對時用實色外框：往外暈開的桃紅光疊在淺藍底上是紫色 */
-:root[data-tone="light"] .q-body.type-choice .opts .opt.right:nth-child(5) { box-shadow: 0 0 0 8px #fff, 0 0 0 16px var(--oc); animation-name: none; }
-/* 淺色系公布後變淡的選項轉灰（理由同深色：紅、桃紅半透明加上藍色底與答對選項的藍光暈，看起來是紫色） */
+/* 淺色系公布後變淡的選項轉灰（理由同深色：半透明的選項疊在底色上容易偏紫） */
 :root[data-tone="light"] .q-body.type-choice .opts .opt.dim { filter: grayscale(1); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
@@ -1248,18 +1240,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .q-body.pt > .rv { inset: auto; left: 48px; right: 48px; top: 214px; bottom: calc(28px - (var(--pt-sb) - var(--pt-sb0))); }
 
 /* ===== F-12 手機搶答 ===== */
-/* 選擇題選項配色：A 紅、B 藍、C 綠、D 橘（所有選擇題；老大 2026-12-21），第 5、6 個選項用桃紅、青 */
-.q-body.type-choice .opts .opt:nth-child(1) { --oc: #e53950; }
-.q-body.type-choice .opts .opt:nth-child(2) { --oc: #2f8fff; }
-.q-body.type-choice .opts .opt:nth-child(3) { --oc: #1fae6a; }
-.q-body.type-choice .opts .opt:nth-child(4) { --oc: #f39c12; }
-.q-body.type-choice .opts .opt:nth-child(5) { --oc: var(--opt5); }
-.q-body.type-choice .opts .opt:nth-child(6) { --oc: #12a5b8; }
-.q-body.type-choice .opt { background: var(--oc); border-color: color-mix(in srgb, var(--oc) 60%, #fff); color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, .28); box-shadow: inset 0 -10px 0 rgba(0, 0, 0, .25); }
-.q-body.type-choice .opt .opt-key { background: rgba(255, 255, 255, .95); color: var(--oc); border-color: transparent; text-shadow: none; }
-.q-body.type-choice .opt.right { background: var(--oc); border-color: #fff; box-shadow: 0 0 0 8px rgba(255, 255, 255, .85), 0 0 90px 8px var(--oc); }
-.q-body.type-choice .opt.right .opt-key { background: #fff; color: var(--oc); }
-.q-body.type-choice .opt.right .opt-mark { background: #fff; color: var(--oc); }
+/* 選擇題選項（老大 2026-12-23：不要各選項各一色，跟底色同一個風格）：顏色由 js/display.js optionColors 依底色寫入 --t-opt-*，選項靠字母 A～F 與位置分辨；公布時正解轉綠 */
+.q-body.type-choice .opt { background: var(--t-opt-bg); border-color: var(--t-opt-line); color: var(--t-text); box-shadow: inset 0 -8px 0 color-mix(in srgb, var(--t-opt-line) 45%, transparent); }
+.q-body.type-choice .opt .opt-key { background: var(--t-opt-key); color: var(--t-opt-key-text); border-color: transparent; }
+.q-body.type-choice .opt.right { background: color-mix(in srgb, var(--t-ok) 26%, var(--t-opt-bg)); border-color: var(--t-ok); box-shadow: 0 0 0 8px var(--t-ok), 0 0 70px 8px color-mix(in srgb, var(--t-ok) 55%, transparent); }
+.q-body.type-choice .opt.right .opt-key, .q-body.type-choice .opt.right .opt-mark { background: var(--t-ok); color: var(--t-opt-mark-text); }
+/* 淺色系的綠標籤調深一點，白字對比才到 4.5 */
+:root[data-tone="light"] .q-body.type-choice .opt.right .opt-key, :root[data-tone="light"] .q-body.type-choice .opt.right .opt-mark { background: color-mix(in srgb, var(--t-ok) 86%, #000); }
 .q-body.type-choice .opt.img-opt .opt-cap { text-shadow: none; }
 
 /* 搶答圖層 */
@@ -1429,5 +1416,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bd-row small { color: var(--t-muted); font-size: 18px; }
 /* 深色模式的彩色卡片：底用中性深灰混主題色（主題色半透明直接疊在藍底上，紅、粉紅看起來會變紫色）；其他背景模式照舊半透明 */
 #stage[data-mode="dark"] { --card-base: #171B22; --card-top: #1D222B; }
+/* 沙色底（深咖啡）：卡片底改暖灰，藍灰色疊在咖啡色上會顯得冷、髒 */
+:root[data-bd="sand"] #stage[data-mode="dark"] { --card-base: #1F1A15; --card-top: #2A221B; }
+/* 沙色深色的 K 歌之王：同淺色的做法，漸層只用桃紅深淺（另外三組深色維持原樣） */
+:root[data-bd="sand"][data-tone="dark"] #stage[data-theme="ksong"] { --g-a: color-mix(in srgb, var(--t-accent) 55%, #fff); --g-end: #fff; }
 /* 公布後變淡的選項轉灰：紅色選項半透明疊在藍底上看起來是紫色 */
 #stage[data-mode="dark"] .q-body.type-choice .opts .opt.dim { filter: grayscale(1); }
