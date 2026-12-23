@@ -1630,8 +1630,9 @@
   {
    "key": "zhSinger1",
    "family": "zhSinger1",
-   "name": "華語猜歌手 1",
-   "desc": "聽歌猜歌手（90、2000、2010 年後華語）",
+   "name": "華語歌曲・猜歌手｜問答題 1",
+   "desc": "這個聲音太熟了",
+   "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1658,8 +1659,9 @@
   {
    "key": "zhSinger2",
    "family": "zhSinger2",
-   "name": "華語猜歌手 2",
-   "desc": "聽歌猜歌手（90、2000、2010 年後華語）",
+   "name": "華語歌曲・猜歌手｜問答題 2",
+   "desc": "誰的聲音出賣了他？",
+   "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1686,8 +1688,9 @@
   {
    "key": "zhSinger3",
    "family": "zhSinger3",
-   "name": "華語猜歌手 3",
-   "desc": "聽歌猜歌手（90、2000、2010 年後華語）",
+   "name": "華語歌曲・猜歌手｜問答題 3",
+   "desc": "耳朵比眼睛還厲害",
+   "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1714,8 +1717,9 @@
   {
    "key": "zhSongName1",
    "family": "zhSongName1",
-   "name": "華語猜歌名 1",
-   "desc": "聽歌猜歌名（90、2000、2010 年後華語）",
+   "name": "華語歌曲・猜歌名｜問答題 1",
+   "desc": "前奏一響就知道",
+   "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1742,8 +1746,9 @@
   {
    "key": "zhSongName2",
    "family": "zhSongName2",
-   "name": "華語猜歌名 2",
-   "desc": "聽歌猜歌名（90、2000、2010 年後華語）",
+   "name": "華語歌曲・猜歌名｜問答題 2",
+   "desc": "會唱不代表叫得出來",
+   "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1770,8 +1775,9 @@
   {
    "key": "zhLyrics1",
    "family": "zhLyrics1",
-   "name": "華語歌詞填空 1",
-   "desc": "聽歌填出空格的歌詞（90、2000、2010 年後華語）",
+   "name": "華語歌曲・歌詞填空｜問答題 1",
+   "desc": "別在這裡忘詞啊！",
+   "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1798,8 +1804,9 @@
   {
    "key": "zhMondegreen1",
    "family": "zhMondegreen1",
-   "name": "華語空耳 1",
-   "desc": "看空耳歌詞猜歌（2000、2010 年後華語）",
+   "name": "華語歌曲・空耳｜問答題",
+   "desc": "原來我唱錯這麼多年",
+   "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1826,8 +1833,9 @@
   {
    "key": "classic1",
    "family": "classic1",
-   "name": "經典老歌",
-   "desc": "台語金曲與 80 年代經典（先猜歌手、再猜歌名）",
+   "name": "經典老歌・台語金曲與 80 年代｜問答題",
+   "desc": "一不小心暴露年齡",
+   "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1854,8 +1862,9 @@
   {
    "key": "western1",
    "family": "western1",
-   "name": "西洋流行",
-   "desc": "聽歌猜歌名或歌手（英文歌）",
+   "name": "西洋流行・英文歌｜問答題",
+   "desc": "那些年亂唱的英文歌",
+   "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1882,8 +1891,9 @@
   {
    "key": "zhTheme1",
    "family": "zhTheme1",
-   "name": "華語影視主題曲",
-   "desc": "聽主題曲猜作品（年代打亂）",
+   "name": "主題曲・華語影視｜問答題",
+   "desc": "音樂一響，畫面就來",
+   "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1910,8 +1920,9 @@
   {
    "key": "jay1",
    "family": "jay1",
-   "name": "周杰倫專場",
-   "desc": "周杰倫的歌：猜歌名、歌詞填空、空耳",
+   "name": "周杰倫專場｜問答題",
+   "desc": "哎唷，不錯喔！",
+   "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1938,8 +1949,9 @@
   {
    "key": "jpTheme1",
    "family": "jpTheme1",
-   "name": "日本動漫主題曲",
-   "desc": "聽主題曲猜動漫作品",
+   "name": "主題曲・日本動漫｜問答題",
+   "desc": "那些年沒跳過的片頭",
+   "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1966,8 +1978,9 @@
   {
    "key": "filmTheme1",
    "family": "filmTheme1",
-   "name": "外語電影主題曲",
-   "desc": "聽主題曲猜電影",
+   "name": "主題曲・外語電影｜問答題",
+   "desc": "這首歌自帶畫面",
+   "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -1994,8 +2007,9 @@
   {
    "key": "zhLyrics2",
    "family": "zhLyrics2",
-   "name": "華語歌詞填空 2",
-   "desc": "聽歌填出空格的歌詞（90、2000、2010 年後華語）",
+   "name": "華語歌曲・歌詞填空｜問答題 2",
+   "desc": "唱到這裡突然失憶",
+   "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2024,8 +2038,9 @@
   {
    "key": "free-coldCchoice1",
    "family": "free-coldCchoice",
-   "name": "冷知識選擇題 1",
-   "desc": "生活裡的「原來如此」",
+   "name": "冷知識・生活常識｜選擇題 1",
+   "desc": "你以為你知道？",
+   "category": "知識題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2052,8 +2067,9 @@
   {
    "key": "free-coldCchoice2",
    "family": "free-coldCchoice",
-   "name": "冷知識選擇題 2",
-   "desc": "生活裡的「原來如此」",
+   "name": "冷知識・生活常識｜選擇題 2",
+   "desc": "這也能長知識！",
+   "category": "知識題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2080,8 +2096,9 @@
   {
    "key": "free-hardCchoice1",
    "family": "free-hardCchoice",
-   "name": "硬知識選擇題 1",
-   "desc": "數學、物理、地理、歷史的真本事",
+   "name": "學校知識・數理史地｜選擇題",
+   "desc": "學霸請就位",
+   "category": "知識題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2112,8 +2129,9 @@
   {
    "key": "free-safety1",
    "family": "free-safety",
-   "name": "生活安全常識 1",
-   "desc": "關鍵時刻救自己一命",
+   "name": "生活安全常識｜選擇題 1",
+   "desc": "保命技能點滿了嗎？",
+   "category": "知識題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2140,8 +2158,9 @@
   {
    "key": "free-safety2",
    "family": "free-safety",
-   "name": "生活安全常識 2",
-   "desc": "關鍵時刻救自己一命",
+   "name": "生活安全常識｜選擇題 2",
+   "desc": "平常沒事，出事有用",
+   "category": "知識題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2168,8 +2187,9 @@
   {
    "key": "free-school1",
    "family": "free-school",
-   "name": "重返課堂 1",
-   "desc": "國小到高中，你還記得多少？",
+   "name": "學校知識・國小到高中｜選擇題 1",
+   "desc": "你確定你畢業了？",
+   "category": "知識題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2196,8 +2216,9 @@
   {
    "key": "free-school2",
    "family": "free-school",
-   "name": "重返課堂 2",
-   "desc": "國小到高中，你還記得多少？",
+   "name": "學校知識・國小到高中｜選擇題 2",
+   "desc": "以前到底怎麼考過的",
+   "category": "知識題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2224,8 +2245,9 @@
   {
    "key": "free-newyear1",
    "family": "free-newyear",
-   "name": "2027 新年",
-   "desc": "迎接 2027，新的一年你知道多少？",
+   "name": "冷知識・2027 新年｜選擇題",
+   "desc": "迎接 2027",
+   "category": "知識題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2252,8 +2274,9 @@
   {
    "key": "free-coldCopen1",
    "family": "free-coldCopen",
-   "name": "冷知識問答 1",
-   "desc": "生活裡的「原來如此」",
+   "name": "冷知識・生活常識｜問答題 1",
+   "desc": "活到今天才知道",
+   "category": "知識題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2280,8 +2303,9 @@
   {
    "key": "free-coldCopen2",
    "family": "free-coldCopen",
-   "name": "冷知識問答 2",
-   "desc": "生活裡的「原來如此」",
+   "name": "冷知識・生活常識｜問答題 2",
+   "desc": "原來是這樣喔",
+   "category": "知識題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2308,8 +2332,9 @@
   {
    "key": "free-coldCopen3",
    "family": "free-coldCopen",
-   "name": "冷知識問答 3",
-   "desc": "生活裡的「原來如此」",
+   "name": "冷知識・生活常識｜問答題 3",
+   "desc": "說出來沒人信",
+   "category": "知識題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2336,8 +2361,9 @@
   {
    "key": "free-logo1",
    "family": "free-logo",
-   "name": "猜 LOGO 1",
-   "desc": "看標誌猜品牌",
+   "name": "品牌・看標誌猜品牌｜問答題 1",
+   "desc": "天天看到還叫不出來？",
+   "category": "知識題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2364,8 +2390,9 @@
   {
    "key": "free-logo2",
    "family": "free-logo",
-   "name": "猜 LOGO 2",
-   "desc": "看標誌猜品牌",
+   "name": "品牌・看標誌猜品牌｜問答題 2",
+   "desc": "看過不等於認識",
+   "category": "知識題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2392,8 +2419,9 @@
   {
    "key": "free-who1",
    "family": "free-who",
-   "name": "我是誰 1",
-   "desc": "看圖猜人物（真人與動畫角色）",
+   "name": "看圖猜人物（真人和動畫角色）｜問答題 1",
+   "desc": "這張臉好熟啊！",
+   "category": "影視題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2420,8 +2448,9 @@
   {
    "key": "free-who2",
    "family": "free-who",
-   "name": "我是誰 2",
-   "desc": "看圖猜人物（真人與動畫角色）",
+   "name": "看圖猜人物（真人和動畫角色）｜問答題 2",
+   "desc": "等等，我認識這位",
+   "category": "影視題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2448,8 +2477,9 @@
   {
    "key": "free-who3",
    "family": "free-who",
-   "name": "我是誰 3",
-   "desc": "看圖猜人物（真人與動畫角色）",
+   "name": "看圖猜人物（真人和動畫角色）｜問答題 3",
+   "desc": "名字就在嘴邊",
+   "category": "影視題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2476,8 +2506,9 @@
   {
    "key": "free-who4",
    "family": "free-who",
-   "name": "我是誰 4",
-   "desc": "看圖猜人物（真人與動畫角色）",
+   "name": "看圖猜人物（真人和動畫角色）｜問答題 4",
+   "desc": "好像在哪見過",
+   "category": "影視題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2504,8 +2535,9 @@
   {
    "key": "free-who5",
    "family": "free-who",
-   "name": "我是誰 5",
-   "desc": "看圖猜人物（真人與動畫角色）",
+   "name": "看圖猜人物（真人和動畫角色）｜問答題 5",
+   "desc": "一眼認出來算你強",
+   "category": "影視題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2532,8 +2564,9 @@
   {
    "key": "free-work進擊的巨人choice1",
    "family": "free-work進擊的巨人choice",
-   "name": "進擊的巨人（選擇題） 1",
-   "desc": "進擊的巨人：角色、招式、劇情",
+   "name": "動漫・進擊的巨人｜選擇題",
+   "desc": "獻出你的心臟！",
+   "category": "動漫題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2564,8 +2597,9 @@
   {
    "key": "free-work關於我轉生變成史萊姆這檔事choice1",
    "family": "free-work關於我轉生變成史萊姆這檔事choice",
-   "name": "關於我轉生變成史萊姆這檔事（選擇題） 1",
-   "desc": "關於我轉生變成史萊姆這檔事：角色、招式、劇情",
+   "name": "動漫・轉生史萊姆｜選擇題",
+   "desc": "你的信仰值有多高？",
+   "category": "動漫題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2596,8 +2630,9 @@
   {
    "key": "free-animechoice1",
    "family": "free-animechoice",
-   "name": "動漫選擇題 1",
-   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "name": "動漫・熱門作品｜選擇題 1",
+   "desc": "追番也是一種實力",
+   "category": "動漫題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2628,8 +2663,9 @@
   {
    "key": "free-animechoice2",
    "family": "free-animechoice",
-   "name": "動漫選擇題 2",
-   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "name": "動漫・熱門作品｜選擇題 2",
+   "desc": "這些年沒白追吧？",
+   "category": "動漫題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2660,8 +2696,9 @@
   {
    "key": "free-animechoice3",
    "family": "free-animechoice",
-   "name": "動漫選擇題 3",
-   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "name": "動漫・熱門作品｜選擇題 3",
+   "desc": "動漫魂覺醒",
+   "category": "動漫題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2692,8 +2729,9 @@
   {
    "key": "free-animechoice4",
    "family": "free-animechoice",
-   "name": "動漫選擇題 4",
-   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "name": "動漫・熱門作品｜選擇題 4",
+   "desc": "中二之魂燃起來",
+   "category": "動漫題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2724,8 +2762,9 @@
   {
    "key": "free-animechoice5",
    "family": "free-animechoice",
-   "name": "動漫選擇題 5",
-   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "name": "動漫・熱門作品｜選擇題 5",
+   "desc": "熬夜追番的成果",
+   "category": "動漫題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2756,8 +2795,9 @@
   {
    "key": "free-filmchoice1",
    "family": "free-filmchoice",
-   "name": "影視作品選擇題 1",
-   "desc": "周星馳、哈利波特、甄嬛傳、漫威",
+   "name": "影視・熱門作品｜選擇題",
+   "desc": "這些年沒白看吧？",
+   "category": "影視題",
    "mode": "所有人答",
    "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
@@ -2784,8 +2824,9 @@
   {
    "key": "free-work鋼之鍊金術師open1",
    "family": "free-work鋼之鍊金術師open",
-   "name": "鋼之鍊金術師（問答） 1",
-   "desc": "鋼之鍊金術師：角色、招式、劇情",
+   "name": "動漫・鋼之鍊金術師｜問答題 1",
+   "desc": "這次不准跳過片頭",
+   "category": "動漫題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2816,8 +2857,9 @@
   {
    "key": "free-work鋼之鍊金術師open2",
    "family": "free-work鋼之鍊金術師open",
-   "name": "鋼之鍊金術師（問答） 2",
-   "desc": "鋼之鍊金術師：角色、招式、劇情",
+   "name": "動漫・鋼之鍊金術師｜問答題 2",
+   "desc": "等價交換的時間到",
+   "category": "動漫題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2848,8 +2890,9 @@
   {
    "key": "free-work進擊的巨人open1",
    "family": "free-work進擊的巨人open",
-   "name": "進擊的巨人（問答） 1",
-   "desc": "進擊的巨人：角色、招式、劇情",
+   "name": "動漫・進擊的巨人｜問答題",
+   "desc": "真愛粉的試煉",
+   "category": "動漫題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2880,8 +2923,9 @@
   {
    "key": "free-work美食獵人open1",
    "family": "free-work美食獵人open",
-   "name": "美食獵人（問答） 1",
-   "desc": "美食獵人：角色、招式、劇情",
+   "name": "動漫・美食獵人｜問答題",
+   "desc": "肚子開始餓了",
+   "category": "動漫題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2912,8 +2956,9 @@
   {
    "key": "free-animeopen1",
    "family": "free-animeopen",
-   "name": "動漫問答 1",
-   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "name": "動漫・熱門作品｜問答題 1",
+   "desc": "二次元的期中考",
+   "category": "動漫題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2944,8 +2989,9 @@
   {
    "key": "free-animeopen2",
    "family": "free-animeopen",
-   "name": "動漫問答 2",
-   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "name": "動漫・熱門作品｜問答題 2",
+   "desc": "資深宅宅集合",
+   "category": "動漫題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -2976,8 +3022,9 @@
   {
    "key": "free-animeopen3",
    "family": "free-animeopen",
-   "name": "動漫問答 3",
-   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "name": "動漫・熱門作品｜問答題 3",
+   "desc": "你的漫畫沒白看",
+   "category": "動漫題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -3008,8 +3055,9 @@
   {
    "key": "free-animeopen4",
    "family": "free-animeopen",
-   "name": "動漫問答 4",
-   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "name": "動漫・熱門作品｜問答題 4",
+   "desc": "宅力大考驗",
+   "category": "動漫題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -3040,8 +3088,9 @@
   {
    "key": "free-animeopen5",
    "family": "free-animeopen",
-   "name": "動漫問答 5",
-   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "name": "動漫・熱門作品｜問答題 5",
+   "desc": "補番進度報告",
+   "category": "動漫題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -3072,8 +3121,9 @@
   {
    "key": "free-animeopen6",
    "family": "free-animeopen",
-   "name": "動漫問答 6",
-   "desc": "熱門動漫作品：角色、台詞、劇情、招式",
+   "name": "動漫・熱門作品｜問答題 6",
+   "desc": "動漫雷達開啟中",
+   "category": "動漫題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -3104,8 +3154,9 @@
   {
    "key": "free-filmopen1",
    "family": "free-filmopen",
-   "name": "影視作品問答 1",
-   "desc": "周星馳、哈利波特、甄嬛傳、漫威",
+   "name": "影視・熱門作品｜問答題 1",
+   "desc": "影視迷的期末考",
+   "category": "影視題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -3132,8 +3183,9 @@
   {
    "key": "free-filmopen2",
    "family": "free-filmopen",
-   "name": "影視作品問答 2",
-   "desc": "周星馳、哈利波特、甄嬛傳、漫威",
+   "name": "影視・熱門作品｜問答題 2",
+   "desc": "你到底重看了幾遍？",
+   "category": "影視題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
    "scoring": {
@@ -3160,8 +3212,9 @@
   {
    "key": "free-animeperson1",
    "family": "free-animeperson",
-   "name": "看圖猜動漫人物 1",
-   "desc": "看動漫角色圖猜人物（每關作品不重複）",
+   "name": "動漫・看圖猜角色｜問答題 1",
+   "desc": "本命出現了嗎？",
+   "category": "動漫題",
    "topic": "猜人物",
    "ids": [
     "pic-050-person1",
@@ -3188,8 +3241,9 @@
   {
    "key": "free-animeperson2",
    "family": "free-animeperson",
-   "name": "看圖猜動漫人物 2",
-   "desc": "看動漫角色圖猜人物（每關作品不重複）",
+   "name": "動漫・看圖猜角色｜問答題 2",
+   "desc": "臉都給你看了",
+   "category": "動漫題",
    "topic": "猜人物",
    "ids": [
     "pic-053-person1",
@@ -3216,8 +3270,9 @@
   {
    "key": "free-animeperson3",
    "family": "free-animeperson",
-   "name": "看圖猜動漫人物 3",
-   "desc": "看動漫角色圖猜人物（每關作品不重複）",
+   "name": "動漫・看圖猜角色｜問答題 3",
+   "desc": "這位是哪路大神？",
+   "category": "動漫題",
    "topic": "猜人物",
    "ids": [
     "pic-026-person1",
@@ -3244,8 +3299,9 @@
   {
    "key": "free-animework1",
    "family": "free-animework",
-   "name": "看圖猜動漫作品 1",
-   "desc": "看動漫角色圖猜作品",
+   "name": "動漫・看圖猜作品｜問答題",
+   "desc": "這畫風我認得！",
+   "category": "動漫題",
    "topic": "猜作品",
    "ids": [
     "pic-003-work",
