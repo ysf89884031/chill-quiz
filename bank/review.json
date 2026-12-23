@@ -2,17 +2,7 @@
  "approved": {},
  "locked": {},
  "materials": {
-  "M-0035": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
   "M-0036": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0046": {
    "date": "2026-12-18",
    "solo": true,
    "illus": false
@@ -37,46 +27,6 @@
    "solo": true,
    "illus": false
   },
-  "M-0029": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0087": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0088": {
-   "date": "2026-12-18",
-   "solo": false,
-   "illus": true
-  },
-  "M-0011": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0024": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0019": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0047": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0053": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
   "M-0054": {
    "date": "2026-12-18",
    "solo": true,
@@ -87,22 +37,7 @@
    "solo": true,
    "illus": false
   },
-  "M-0056": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
   "M-0001": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0059": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0002": {
    "date": "2026-12-18",
    "solo": true,
    "illus": false
@@ -122,27 +57,12 @@
    "solo": true,
    "illus": false
   },
-  "M-0048": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0050": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
   "M-0051": {
    "date": "2026-12-18",
    "solo": true,
    "illus": false
   },
   "M-0052": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0057": {
    "date": "2026-12-18",
    "solo": true,
    "illus": false
@@ -182,11 +102,6 @@
    "solo": true,
    "illus": false
   },
-  "M-0004": {
-   "date": "2026-12-18",
-   "solo": false,
-   "illus": true
-  },
   "M-0007": {
    "date": "2026-12-18",
    "solo": false,
@@ -198,11 +113,6 @@
    "illus": true
   },
   "M-0018": {
-   "date": "2026-12-18",
-   "solo": false,
-   "illus": true
-  },
-  "M-0027": {
    "date": "2026-12-18",
    "solo": false,
    "illus": true
@@ -223,16 +133,6 @@
    "illus": false
   },
   "M-0063": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0084": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0085": {
    "date": "2026-12-18",
    "solo": true,
    "illus": false
