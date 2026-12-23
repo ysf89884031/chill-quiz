@@ -64,7 +64,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await host.evaluate(() => document.activeElement && document.activeElement.blur()); await sleep(600);
   await host.click('[data-cmd="next"]'); await until(async () => (await scr()) === 'pick'); await sleep(500);   // 分組頁「進入遊戲」→ 選題組
   await host.click('[data-group="0"]');
-  for (let i = 0; i < 10 && (await scr()) !== 'intro'; i++) { await sleep(700); if ((await scr()) === 'loading') await host.click('[data-cmd="next"]').catch(() => {}); }
+  for (let i = 0; i < 10 && (await scr()) !== 'intro'; i++) { await sleep(700); }   // 預載頁會自動前進，不用按
   await proj.keyboard.press('q'); await sleep(600);
   await host.click('[data-play="round:who1"]'); await until(async () => (await scr()) === 'intro');
   await host.keyboard.press('PageDown'); await until(async () => (await scr()) === 'q');

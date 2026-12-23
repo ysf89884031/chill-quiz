@@ -369,7 +369,7 @@
     return r.type === 'choice' ? 'choice' : r.type === 'mixed' ? 'mixed' : /全員|所有人/.test(r.mode || '') ? 'choice' : 'open';
   };
   Q.roundType = (r) => (r && ['choice', 'open', 'mixed'].includes(r.type) ? r.type : Q.roundAnswer(r));
-  Q.roundModeLabel = (r) => (!r ? '' : r.demo ? '示範，不計分' : Q.ANSWER_LABEL[Q.roundAnswer(r)] || '');
+  Q.roundModeLabel = (r) => (!r ? '' : r.demo ? '示範，練習計分' : Q.ANSWER_LABEL[Q.roundAnswer(r)] || '');
   Q.roundTopic = (r) => (r ? String(r.topic || r.family || r.key) : '');
   Q.roundSlot = (r) => {
     if (!r) return '';

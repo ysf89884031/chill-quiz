@@ -72,7 +72,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   ok('主題「選擇關卡」清單有內容', (await host.$$('[data-single]')).length > 0);
   await host.click('[data-pv="home"]'); await sleep(200);
   await host.click('[data-group="0"]');
-  for (let i = 0; i < 8 && (await scr(proj)) !== 'intro'; i++) { await sleep(700); if ((await scr(proj)) === 'loading') await host.click('[data-cmd="next"]').catch(() => {}); }
+  for (let i = 0; i < 8 && (await scr(proj)) !== 'intro'; i++) { await sleep(700); }   // 預載頁會自動前進，不用按
   ok('進到關卡片頭', (await scr(proj)) === 'intro', await scr(proj));
   await proj.keyboard.press('q'); await sleep(600);
   ok('回到選單', (await scr(proj)) === 'menu');
