@@ -1,3 +1,4 @@
+// 2026-12-24 封存：品牌卡 answerImage 的「產品圖派生列」（?img=2），已被 2026-12-19 素材卡「題目／答案兩張同頁顯示」取代；新測試 tests/編輯頁/圖片新版.js
 // 圖片編輯頁新版：產品圖派生列（品牌卡 answerImage）實測
 // 用法：python3 -m http.server 8772 後，NODE_PATH=$(npm root -g) node tests/舞台師/產品圖列.js
 // 輸出（截圖與報告）：inbox/產出/2026-12-14_浮誇舞台師_F14修正/

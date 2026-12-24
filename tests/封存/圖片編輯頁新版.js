@@ -1,3 +1,4 @@
+// 2026-12-24 封存：舊圖片編輯頁（素材卡 element 的提問、展示方式、標籤、核准），已被 2026-12-19 素材卡圖片分頁取代；新測試 tests/編輯頁/圖片新版.js
 // 圖片編輯頁新版（?img=2，js/editor-image2.js）實測：全卡掃描、狀態組合、名稱同步、截圖、舊畫面與其他分頁沒變
 // 用法：在專案根目錄開網站 python3 -m http.server 8772，再
 //   NODE_PATH=$(npm root -g) node tests/舞台師/圖片編輯頁新版.js [scan|combo|name|shots|old|all]（不給＝all）

@@ -13,7 +13,8 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const shot = async (n) => { if (OUT) await p.screenshot({ path: `${OUT}/${n}.png` }); };
   await p.click('[data-tab="image"]'); await p.waitForTimeout(1200);
   const tab = await p.$eval('[data-tab="image"]', (e) => e.innerText.replace(/\s+/g, ''));
-  ok(/圖片.*119.*未審查\d+/.test(tab) || /圖片.*11\d.*未審查/.test(tab), '分頁文字', tab);
+  const cntTab = await p.evaluate(() => { const m = ED.items.filter((x) => x.mat); return [m.length, m.filter((x) => ED.stateOf(x).state === '未審查').length]; });
+  ok(cntTab[0] > 0 && tab === `圖片${cntTab[0]}・未審查${cntTab[1]}`, '分頁文字（張數、未審查數和素材卡資料相同）', [tab, cntTab]);
   const heads = await p.$$eval('#list .sec-h:not(.i2k) .nm', (a) => a.map((x) => x.textContent));
   ok(heads.slice(0, 3).join() === '未審查,已核准,不採用', '左欄三組', heads);
   ok(!(await p.$eval('#lbar', (e) => e.innerText.trim())), '左欄上方沒有雜項');

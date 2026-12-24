@@ -22,6 +22,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
     mk(v[1], [{ start: 1, end: 9, state: '已核准', subject: '乙一', date: '2026-12-20' }, { start: 12, end: 18, state: '已核准', subject: '乙二' }], '作品乙');
     mk(v[2], [{ start: 1, end: 5, state: '不採用', subject: '丙一' }], '作品丙');
     mk(v[3], [{ start: 0, end: 10 }, { start: 12, end: 20 }, { start: 25, end: 35 }], '作品丁');
+    v.slice(4).forEach((x) => mk(x, [{ start: 1, end: 5, state: '未審查', subject: '其他' }], '其他作品')); // 第 5 部起也固定成未審查，不受實際審查進度影響
     ED.close(); ED.draft = {}; ED.store.set('chill-editor-sections', {}); ED.renderTabs(); ED.renderList();
     return v.slice(0, 4).map((x) => x.uid);
   });

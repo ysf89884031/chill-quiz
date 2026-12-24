@@ -25,7 +25,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   // 整關試播與系列關卡入口
   const live = await p.$('#mtabs [data-view="live"]');
   ok(!!live, '整關試播分頁存在');
-  if (live) { await live.click(); await p.waitForTimeout(1000); ok(((await p.$eval('#list', (e) => e.innerText)) || '').trim().length > 0, '整關試播左欄有內容'); }
+  if (live) { await live.click(); await p.waitForTimeout(1000); ok(((await p.$eval('#live-list', (e) => e.innerText)) || '').trim().length > 0, '整關試播左欄有內容'); }
   await p.click('#mtabs [data-view="edit"]').catch(() => {}); await p.waitForTimeout(600);
   // 匯出：改一個標籤欄位（草稿），按儲存看得到【編輯結果】，再清掉草稿
   ok(!(await p.$('[data-tab="text"]')), '素材編輯沒有文字分頁');

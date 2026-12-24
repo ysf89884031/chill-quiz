@@ -102,7 +102,7 @@
   function draw() {
     const cv = $('#cv'); if (!cv) return;
     cv.querySelectorAll('.box, .zstep').forEach((n) => n.remove());
-    const b = zbox || boxOf(), zr = $('#zratio'); if (zr) zr.hidden = !boxOf();
+    const b = zbox || boxOf(), zr = $('#zratio'); if (zr) zr.hidden = !boxOf() || !!pvEl; // 預覽中不給按（按了畫面看不到改了什麼）
     if (!boxOf()) return;
     const img = $('#cv img');
     if (img && img.naturalWidth) ED.zoom.drawSteps(cv, b, img.naturalWidth / img.naturalHeight, 2);
@@ -154,7 +154,7 @@
 
   /* ---------- 預覽出題畫面：跟投影一樣的大圖，按一下切下一張，三張循環 ---------- */
   let pvEl = null, pvStep = 0;
-  function closePv() { if (pvEl) { pvEl.remove(); pvEl = null; } }
+  function closePv() { if (pvEl) { pvEl.remove(); pvEl = null; } const zr = $('#zratio'); if (zr && it) zr.hidden = !boxOf(); }
   const STEP_NM = { zoom0: '放大起點', zoom1: '縮小一段', mos0: '最模糊', mos1: '清楚一點', full: '全圖' };
   function pvFrames() {
     const eff = effectOf(), b = boxOf();
@@ -170,6 +170,7 @@
     pvEl = document.createElement('div'); pvEl.id = 'i3pv';
     pvEl.innerHTML = '<div class="bar"><b class="stp" id="i3s"></b><span class="hint" id="i3h"></span><button type="button" class="x" id="i3x">✕ 回到編輯</button></div><div class="frame" id="i3f"></div><span class="n" id="i3n"></span>';
     stg.appendChild(pvEl);
+    const zr = $('#zratio'); if (zr) zr.hidden = true;
     $('#i3x').onclick = (e) => { e.stopPropagation(); closePv(); };
     pvEl.onclick = () => { pvStep = (pvStep + 1) % pvFrames().length; pvDraw(); };
     pvDraw();

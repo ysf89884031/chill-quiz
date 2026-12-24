@@ -1,12 +1,12 @@
 // 素材卡改版（投影端）實測：出題卡用 mid 指向 bank/materials.json 的素材卡、一般題目用 {"mid"} 當插圖。
 // 不動題庫：攔截網路請求，在真的 bank/materials.json 後面加幾張假素材卡，並在 bank/pic.js、bank/anime.js 後面加幾張測試用的卡與題目。
 // 檢查：①真實資料：每張出題卡都找得到素材卡、展開的題目都有圖、沒有已取消的展示方式；加測試卡後真實題目一題不少 ②新出題卡讀素材卡的圖與特效框 ③不採用／未核准／只允許插圖的素材不出題
-// ④一張照片一種特效（老大 2026-12-19）：素材卡有 zoom＝放大縮小、有 mosaic＝馬賽克（3 張）、都沒有＝全圖；出題卡 shows 只決定出不出 ⑤一般題目 {"mid"} 顯示素材卡的圖 ⑥單題預覽能開新卡的題目。截圖存 inbox/產出/2026-12-19_浮誇舞台師_素材卡改版/截圖/
-// 用法：python3 -m http.server 8765 &；NODE_PATH=$(npm root -g) node tests/舞台師/素材卡改版.js
+// ④一張照片一種特效（老大 2026-12-19）：素材卡有 zoom＝放大縮小、有 mosaic＝馬賽克（3 張）、都沒有＝全圖；出題卡 shows 只決定出不出 ⑤一般題目 {"mid"} 顯示素材卡的圖 ⑥單題預覽能開新卡的題目。截圖預設存系統暫存資料夾（OUT=資料夾 可改）
+// 用法：python3 -m http.server 8765 &；NODE_PATH=$(npm root -g) node tests/編輯頁/素材卡改版.js（測的是投影端 index.html；2026-12-24 由 tests/舞台師/ 移來）
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const SHOT = path.join(ROOT, 'inbox', '產出', '2026-12-19_浮誇舞台師_素材卡改版', '截圖');
+const SHOT = process.env.OUT || path.join(require('os').tmpdir(), '素材卡改版截圖');
 fs.mkdirSync(SHOT, { recursive: true });
 const BASE = `http://localhost:${process.env.PORT || 8765}/`;   // PORT 可換埠（同時有別的測試在跑時）
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -69,7 +69,8 @@ const ids = () => window.QUIZ.loadRounds().then(() => [...new Set(Object.values(
     const qs = [...new Map(Object.values(Q.bank).flat().filter((q) => q.element).map((q) => [q.id, q])).values()];
     qs.forEach((q) => (q.effects || []).forEach((e) => fs0.add(e)));
     return { cards: els.length, noMat: els.filter((e) => e.mid && !Q.matOf(e.mid)).map((e) => e.id), qs: qs.length,
-      noImg: qs.filter((q) => !Q.blk(q.question).image).map((q) => q.id), fx: [...fs0],
+      noImg: qs.filter((q) => !(q.type === 'fill' ? q.image : Q.blk(q.question).image)).map((q) => q.id),
+      fillId: (qs.find((q) => q.type === 'fill' && q.image) || {}).id, fx: [...fs0],
       badIllus: [...new Set(Object.values(Q.bank).flat().filter((q) => !q.element && [q.question, q.answer].concat(q.wrong || []).some((b) => b && b.mid && !((Q.matOf(b.mid) || {}).state === '已核准' && (Q.matOf(b.mid) || {}).illus))).map((q) => q.id))] };
   });
   ok('真實資料：每張出題卡都找得到素材卡', real.cards > 0 && real.noMat.length === 0, { cards: real.cards, noMat: real.noMat.slice(0, 5) });
@@ -77,6 +78,12 @@ const ids = () => window.QUIZ.loadRounds().then(() => [...new Set(Object.values(
   ok('真實資料：題庫裡沒有引用不能當插圖素材的一般題目', real.badIllus.length === 0, real.badIllus);
   ok('真實資料：只有全圖（swap／猜台詞 mask）、馬賽克、放大縮小', real.fx.every((e) => ['swap', 'mask', 'mosaic', 'zoom'].includes(e)), real.fx);
   await ctx.close();
+  if (real.fillId) { // 台詞題實際開單題預覽，確認圖片真的載入並顯示
+    ({ ctx, p } = await open(browser, false, `index.html?preview=${real.fillId}`));
+    const im = await p.evaluate(() => [...document.querySelectorAll('#qbody img')].map((i) => [i.naturalWidth, i.getBoundingClientRect().width]));
+    ok(`真實資料：台詞題 ${real.fillId} 畫面上有圖`, im.some(([n, w]) => n > 0 && w > 100), im);
+    await ctx.close();
+  }
   ({ ctx, p } = await open(browser, true));
   const withM = await p.evaluate(ids);
   const added = withM.filter((x) => !base.includes(x)), lost = base.filter((x) => !withM.includes(x));

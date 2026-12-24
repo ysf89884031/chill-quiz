@@ -1,10 +1,20 @@
 // 影片片段暫停點（pause）：右欄可填、可設為目前播放位置、可清除；超出片段會夾回範圍；匯出 "pause"（老大 12-22）
 const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..', '..');
 const BASE = process.env.BASE || 'http://localhost:8000/';
 let pass = 0, fail = 0; const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail++; console.log('FAIL', m, x === undefined ? '' : JSON.stringify(x)); } };
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1600, height: 1000 } });
   const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
+  // python3 -m http.server 不支援 Range，影片不能跳秒；這裡攔下影片請求自己回 206，任何靜態伺服器都能跑
+  await p.route('**/*.mp4*', (r) => {
+    const f = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname));
+    if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+    const buf = fs.readFileSync(f), m = /bytes=(\d*)-(\d*)/.exec(r.request().headers().range || '');
+    const a = m && m[1] ? +m[1] : 0, z = m && m[2] ? +m[2] : buf.length - 1;
+    return r.fulfill({ status: m ? 206 : 200, headers: Object.assign({ 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes' }, m ? { 'Content-Range': `bytes ${a}-${z}/${buf.length}` } : {}), body: buf.subarray(a, z + 1) });
+  });
   await p.goto(BASE + 'editor.html'); await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} }); await p.reload();
   await p.waitForTimeout(2500);
   await p.click('#tabs [data-tab="video"]'); await p.waitForTimeout(1200);

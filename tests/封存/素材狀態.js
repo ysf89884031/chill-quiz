@@ -1,3 +1,4 @@
+// 2026-12-24 封存：舊素材卡（element）的核准勾選與「使用狀態」右欄，已被 2026-12-19 素材卡（bank/materials.json）的送審查／不採用取代；新測試 tests/編輯頁/圖片新版.js
 // F-14 圖片素材核准與使用狀態：實測
 // 用法：python3 -m http.server 8765 &  然後  NODE_PATH=$(npm root -g) node tests/舞台師/素材狀態.js
 // 輸出（截圖與報告）：inbox/產出/2026-12-14_浮誇舞台師_F14修正/

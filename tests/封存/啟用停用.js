@@ -1,3 +1,4 @@
+// 2026-12-24 封存：圖片分頁「核准兩勾選＝啟用／停用」與文字分頁啟用按鈕，已被 2026-12-19 素材卡狀態（未審查／已核准／不採用）取代；新測試 tests/編輯頁/圖片新版.js
 // 圖片分頁：核准兩勾選＝啟用／停用 實測（2026-12-18 v2：老大「都沒選就是停用」；動過勾選才算）
 // 用法：python3 -m http.server 8791 後，PORT=8791 NODE_PATH=$(npm root -g) node tests/編輯頁/啟用停用.js
 const { chromium } = require('playwright');

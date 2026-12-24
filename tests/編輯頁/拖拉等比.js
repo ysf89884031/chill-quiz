@@ -1,10 +1,10 @@
 // 放大起點框拖拉改大小固定原圖比例（寬%＝高%）、移動不受影響、不出圖邊；外框標籤不互壓不被切（2026-12-18）。用法：
 //   python3 -m http.server 8765 &   然後   NODE_PATH=$(npm root -g) node tests/編輯頁/拖拉等比.js
-// 只動瀏覽器記憶體；截圖存 inbox/產出/2026-12-18_編輯頁狂人_放大拉遠同步/。
+// 只動瀏覽器記憶體；截圖預設存系統暫存資料夾（OUT_DIR 可改）。2026-12-24：改成從目前的素材卡（ED.items 的 mat）動態挑對象。
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8765/';
-const OUT = process.env.OUT_DIR || path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-18_編輯頁狂人_放大拉遠同步');
+const OUT = process.env.OUT_DIR || path.join(require('os').tmpdir(), '拖拉等比');
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x))); if (!c) bad++; };
@@ -16,17 +16,19 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   await p.goto(BASE + 'editor.html'); await p.waitForFunction(() => window.ED && ED.items && ED.items.length > 100 && ED.zoom, null, { timeout: 60000 }); await sleep(1500);
   await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
   await p.click('#tabs [data-tab=image]'); await sleep(800);
-  const open = async (id) => { await p.evaluate((id) => ED.open(ED.items.find((x) => x.id === id).uid), id); await p.waitForSelector('#cv[data-ready="1"] img', { timeout: 10000 }); await sleep(500); };
-  const ensure = async () => { if (!(await p.$('#cv .box.zoomb'))) { await p.evaluate(() => { const b = [...document.querySelectorAll('[data-show]')].find((x) => x.dataset.show === '放大拉遠' && !x.disabled); if (b) b.click(); }); await sleep(600); } return !!(await p.$('#cv .box.zoomb')); };
+  const open = async (uid) => { await p.evaluate((u) => ED.open(u), uid); await p.waitForSelector('#cv[data-ready="1"] img', { timeout: 10000 }); await sleep(500); };
+  const ensure = async () => !!(await p.$('#cv .box.zoomb'));
   const box = () => p.evaluate(() => { const d = document.querySelector('#cv .box.zoomb'); return ['left', 'top', 'width', 'height'].map((k) => parseFloat(d.style[k])); });
   const rect = () => p.evaluate(() => { const c = document.querySelector('#cv').getBoundingClientRect(), d = document.querySelector('#cv .box.zoomb').getBoundingClientRect(); return { c: { x: c.x, y: c.y, w: c.width, h: c.height }, d: { x: d.x, y: d.y, w: d.width, h: d.height } }; });
-  // 把框直接設成指定值（寫進儲存，模擬舊資料或貼邊）
-  const setBox = async (id, bx) => { await p.evaluate(({ id, bx }) => { const it = ED.items.find((x) => x.id === id); const st = ED.draft[it.uid] || (ED.draft[it.uid] = {}); void st; }, { id, bx }); };
-  void setBox;
-  const put = async (bx) => { await p.evaluate((bx) => { const d = document.querySelector('#cv .box.zoomb'); d.dispatchEvent(new Event('x')); window.__setZb && window.__setZb(bx); }, bx); };
-  void put;
-  // 1. 傑諾斯 pic-037：先「改成原圖比例」成為預設，再拖角落、拖邊、方向鍵
-  await open('pic-037'); ok('pic-037 有框', await ensure());
+  // 1. 挑一張起點框離圖邊有空間（拉大、拉小都不會被圖邊擋住）的放大縮小素材卡；沒有就只在記憶體把第一張的框置中
+  const main = await p.evaluate(() => {
+    const z = ED.items.filter((x) => x.mat && x.orig.effect === '放大縮小' && x.orig.zoom);
+    let c = z.find((x) => { const [bx, by, w, h] = x.orig.zoom; return bx >= 8 && by >= 8 && bx + w <= 85 && by + h <= 85 && w >= 14 && w <= 45 && h >= 14 && h <= 45; });
+    if (!c) { c = z[0]; c.orig.zoom = [30, 30, 30, 30]; }
+    return c.uid;
+  });
+  // 先「改成原圖比例」成為基準，再拖角落、拖邊、方向鍵
+  await open(main); ok(main + ' 有框', await ensure());
   await p.click('#zratio'); await sleep(400);
   let bx = await box();
   ok('改成原圖比例後寬%＝高%', Math.abs(bx[2] - bx[3]) < 0.6, bx);
@@ -69,10 +71,10 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
   const b7 = await box();
   ok('Shift＋↓：等比放大', Math.abs(b7[2] - b7[3]) <= 0.5 && b7[2] > b6[2], { b6, b7 });
   // 舊資料：非原圖比例的框照原樣顯示，按鈕轉換
-  const legacy = await p.evaluate(() => { const it = ED.items.find((x) => x.id === 'pic-037'); return JSON.stringify(ED.zoom.ratioBox([10, 20, 30, 40], 1.5)); });
+  const legacy = await p.evaluate(() => JSON.stringify(ED.zoom.ratioBox([10, 20, 30, 40], 1.5)));
   console.log('ratioBox 範例', legacy);
   // 2. 標籤不互壓、不被切：所有有框的卡（預設、貼四邊、按原圖比例）
-  const ids = await p.evaluate(() => ED.items.filter((x) => x.tab === 'image' && x.element && x.raw.mid && JSON.stringify(x.raw.shows || '').includes('放大拉遠')).map((x) => x.id));
+  const ids = await p.evaluate(() => ED.items.filter((x) => x.mat && x.orig.effect === '放大縮小' && x.orig.zoom).map((x) => x.uid));
   console.log('放大拉遠卡數', ids.length);
   const chk = () => p.evaluate(() => {
     const cv = document.querySelector('#cv'), cr = cv.getBoundingClientRect(), out = [];
@@ -87,14 +89,13 @@ let bad = 0; const ok = (n, c, x) => { console.log((c ? 'PASS ' : 'FAIL ') + n +
     await open(id); if (!(await ensure())) continue; n++;
     const bad1 = async (tag) => { const o = await chk(); if (o.length) issues.push(`${id} ${tag}：${o.join('、')}`); };
     await bad1('預設');
-    const side = Math.sqrt(box.length ? 1 : 1); void side;
     const cur = await box(), sd = Math.max(4, Math.sqrt(cur[2] * cur[3]));
     for (const [tag, bx] of [['貼左上', [0, 0, sd, sd]], ['貼右上', [100 - sd, 0, sd, sd]], ['貼左下', [0, 100 - sd, sd, sd]], ['貼右下', [100 - sd, 100 - sd, sd, sd]], ['小框', [48, 48, 4, 4]], ['大框', [10, 10, 80, 80]]]) { await setZb(bx); await bad1(tag); }
     await open(id); await ensure(); await p.click('#zratio'); await sleep(300); await bad1('按原圖比例');
   }
+  ok('有放大縮小的素材卡可檢查', n > 0 && n === ids.length, [n, ids.length]);
   ok(`${n} 張有框的卡：預設、貼四邊、小框／大框、按原圖比例後標籤都不互壓、不被圖邊切`, issues.length === 0, issues.slice(0, 12));
-  await open('pic-037'); await ensure(); await p.screenshot({ path: path.join(OUT, '傑諾斯_pic-037_拖拉後.png') });
-  await open('pic-038'); await ensure(); await p.screenshot({ path: path.join(OUT, '龍捲_pic-038.png') });
+  await open(main); await ensure(); await p.screenshot({ path: path.join(OUT, '拖拉後.png') });
   ok('console 無錯誤', errs.length === 0, errs);
   await b.close(); console.log(bad ? `失敗 ${bad} 項` : '全部通過'); process.exit(bad ? 1 : 0);
 })();
