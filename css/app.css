@@ -97,7 +97,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes shimmer { to { background-position: 100% 0; } }
 .logo-tc { font-weight: 900; font-size: 128px; letter-spacing: .16em; margin-top: 12px; }
 .title-rounds { display: flex; gap: 16px; }
-.title-rounds span { font-size: 30px; font-weight: 700; padding: 8px 26px; border-radius: 12px; background: color-mix(in srgb, var(--c) 30%, var(--card-base)); border: 2px solid color-mix(in srgb, var(--c) 70%, transparent); }
+.title-rounds small { display: block; font-size: 20px; font-weight: 500; opacity: .85; }
+.title-rounds button { font: inherit; color: inherit; cursor: pointer; font-size: 30px; font-weight: 700; padding: 8px 26px; border-radius: 12px; background: color-mix(in srgb, var(--c) 30%, var(--card-base)); border: 2px solid color-mix(in srgb, var(--c) 70%, transparent); }
 .title-actions { display: flex; gap: 24px; }
 .title-sub { margin: 0; font-size: 24px; color: var(--t-muted); }
 .corner-info { position: absolute; right: 48px; bottom: 32px; font-size: 20px; color: var(--t-muted); }

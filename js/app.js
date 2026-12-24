@@ -13,7 +13,7 @@
   const GENERIC_NAMES = ['答題特攻隊', '一題都不能錯', '搶答快手', '腦力全開', '分數收割機', '佛系答題', '神隊友', '冠軍預定', '靈感大爆發', '亂猜也會中'];
 
   /* ---------- 狀態 ---------- */
-  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, roundRank: null, endKey: '', endLines: null, rankStep: 0, history: [], chase: null, chaseDone: false, started: false, regroup: null, pending: {}, roundPicks: {}, picked: [], demoDone: false, group: '', groupName: '', groupDesc: '', groupRounds: [], auto: null, pickView: 'cards', pickSel: 0, pickGroup: 0, pickCat: '', listSel: 0, startKey: '', quick: '', sid: Date.now().toString(36) });   // pickView＝cards｜group（題組展開頁）｜theme（主題關卡列表頁）；quick＝單玩一關時的主題名稱
+  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, roundRank: null, endKey: '', endLines: null, rankStep: 0, history: [], chase: null, chaseDone: false, started: false, regroup: null, pending: {}, roundPicks: {}, picked: [], demoDone: false, group: '', groupName: '', groupDesc: '', groupRounds: [], auto: null, pickView: 'cards', pickSel: 0, pickGroup: 0, pickCat: '', listSel: 0, startKey: '', startCat: '', quick: '', sid: Date.now().toString(36) });   // pickView＝cards｜group（題組展開頁）｜theme（主題關卡列表頁）；quick＝單玩一關時的主題名稱
   let G = fresh();
   const saved = Q.load('game', null);
   let settings = Q.getSettings();
@@ -475,6 +475,8 @@
      玩過紀錄（題組、單玩合成一套）：localStorage 'chill-free-played'（關卡 key 陣列）；打完一關才記；只有按「重置」才會清。題目完全相同的關卡一起算玩過。 */
   const CATS = ['知識題', '動漫題', '影視題', '音樂題', '系列關卡'];
   const CAT_OTHER = '其他';
+  // 分類色（開始頁色卡、選題組或選關卡頁共用）
+  const CAT_COLOR = { 知識題: '#3DD6C6', 動漫題: '#FFB443', 影視題: '#5B8CFF', 音樂題: 'var(--cat-music)', 系列關卡: '#FF6B6B', [CAT_OTHER]: 'var(--cat-other)' };
   const KNOW_TOPICS = ['冷知識', '硬知識', '品牌', '生活安全', '學校知識', '2027新年'];
   const ANIME_TOPICS = ['動漫', '猜人物', '猜作品'];
   const WORK_FALLBACK = ['進擊的巨人', '鋼之鍊金術師', '關於我轉生變成史萊姆這檔事', '美食獵人'];
@@ -597,11 +599,16 @@
   }
   // 開始頁「繼續比賽」：回到選題組或選關卡（組別、分數照舊）
   const ongoing = () => (G.started ? G : saved && saved.started && saved.teams && saved.teams.length ? saved : null);
-  function continueGame() {
+  function continueGame(cat) {
     const s = ongoing(); if (!s) return;
     if (s !== G) G = Object.assign(fresh(), s);
     G.set = null; G.quick = ''; G.pickView = 'cards'; G.regroup = null; Q.sound.unlock();
-    Q.loadRounds().then(() => show('pick'));
+    Q.loadRounds().then(() => (cat ? openList('theme', cat) : show('pick')));
+  }
+  // 開始頁分類色卡：有進行中的比賽＝直接到該分類的關卡頁；沒有＝先分組，按「進入遊戲」後到該分類的關卡頁
+  function titleCat(name) {
+    if (ongoing()) return continueGame(name);
+    startFlow(); G.startCat = name;
   }
   function pickEdit() { G.pickView = 'cards'; G.quick = ''; show('pick'); }
   const listItems = () => [...screenEl.querySelectorAll('.lv-card:not(:disabled)')];
@@ -805,7 +812,7 @@
     }
     RENDER[screen]();
     bgmSync();
-    renderExit(); setSync(); renderScorebar(); chaseRender(); renderHints(); persist(); broadcast();
+    renderExit(); setSync(); renderScorebar(); chaseRender(); renderHints(); persist(); broadcast(); buzzSend();
     if (updInit) { renderUpd(); pollUpd(); }   // 新版本下載小標籤（定義在「控制方式小標籤」後面）
   }
 
@@ -841,11 +848,10 @@
       applyTheme(null);
       const canBack = !!ongoing();
       const canResume = saved && saved.teams && saved.teams.length && !['title', ...(saved.started ? ['pick', 'teams'] : [])].includes(saved.screen);
-      const themes = Q.themeList();
       screenEl.innerHTML = `
         <div class="title-wrap">
           <div class="title-logo"><span class="logo-en">CHILL</span><span class="logo-tc">益智問答</span></div>
-          <div class="title-rounds">${themes.map((t) => `<span style="--c:${themeGlow(t)}">${esc(t.name)}</span>`).join('')}</div>
+          <div class="title-rounds">${catList().filter((c) => CATS.includes(c.name)).map((c) => `<button type="button" data-titlecat="${c.name}" style="--c:${CAT_COLOR[c.name]}">${c.name}<small>${c.rounds.length} 關</small></button>`).join('')}</div>
           <div class="title-actions">
             <button class="btn big primary" data-act="start" type="button">開始</button>
             ${canBack ? '<button class="btn big ghost" data-act="backgame" type="button">繼續比賽</button>' : ''}
@@ -861,7 +867,6 @@
       applyTheme(null);
       const groups = groupList(), cats = catList();
       const color = (i) => TEAM_COLORS[i % TEAM_COLORS.length];
-      const CAT_COLOR = { 知識題: '#3DD6C6', 動漫題: '#FFB443', 影視題: '#5B8CFF', 音樂題: 'var(--cat-music)', 系列關卡: '#FF6B6B', [CAT_OTHER]: 'var(--cat-other)' };
       if (G.pickView === 'group' && !groups[G.pickGroup]) G.pickView = 'cards';
       if (G.pickView === 'theme' && !cats.some((c) => c.name === G.pickCat)) G.pickView = 'cards';
       const keys = (list) => `<div class="pick-keys" role="group" aria-label="快速鍵">${list.map((k) => `<button type="button" class="pick-key" data-pk="${k[0]}"><kbd>${k[1]}</kbd><span>${k[2]}</span></button>`).join('')}</div>`;
@@ -1173,6 +1178,7 @@
       if (carryHand) Q.carryVid = carryHand.v;
       Q.types[q.type].mount(body, q, qctx);
       Q.carryVid = null;
+      if (!ptRedraw && chaseLive() && connTeams().length) flash('追分關不用手機搶答');   // 有手機連線時，說明這關不搶答
       carryLand();
       if (sb && sb.bgm && G.qi === sb.start && !bgmLate(sb)) {   // 系列第 1 題（主題曲就是題目）：放在題目文字下方
         const qt = body.querySelector('.q-text');
@@ -1614,6 +1620,8 @@
     Q.sound.play('whoosh');
     G.set = null; G.quick = ''; G.pickView = 'cards'; G.pickSel = 0; G.demoDone = false;
     if (!groupList().length && !catList().length) return show('menu');   // 讀不到關卡時的備援
+    const cat = G.startCat; G.startCat = '';   // 開始頁點分類色卡進來的
+    if (cat && catList().some((c) => c.name === cat)) return openList('theme', cat);
     show('pick');
   }
   // 分組頁「試玩示範關」（開始比賽前才有）：照常計分，按「進入遊戲」時歸零
@@ -2524,7 +2532,7 @@
   }
   function buzzStart() {
     const q = curQ(); if (!q) return;
-    if (!buzzOn()) { flash('沒有手機連線，照原本方式操作'); return; }
+    if (!buzzOn()) { flash(chaseOn() && connTeams().length ? '追分關不用手機搶答' : '沒有手機連線，照原本方式操作'); return; }
     const p = planFor(q);
     if (G.step >= p.reveal) { flash('答案已經公布'); return; }
     if (G.step < buzzReady(q, p)) { const pv = G.step; G.step++; return applyStep(pv); }
@@ -2705,6 +2713,7 @@
       bid: b ? b.id : '', kind: b ? b.kind : '', phase: b ? b.phase : 'idle', endAt: b ? b.endAt : 0, pickEnd: b ? b.pickEnd : 0, ansEnd: b ? b.ansEnd : 0,
       order: b ? b.order : [], cur: b ? b.cur : 0, list: b ? b.list.map((x) => ({ team: x.team, d: x.d })) : [], wrong: b ? b.wrong : [],
       win: r && r.win != null ? r.win : null, right: r && r.right != null ? r.right : null, winners: r && r.winners ? r.winners : null,
+      chase: chaseOn() && ['intro', 'q', 'gap', 'material', 'setend', 'chaseend'].includes(G.screen),
       pen: b && b.pen ? b.pen : [], noPen: !!(b && b.noPen), openAt: b && b.openAt ? b.openAt : 0, tf: !!(b && b.kind === 'choice' && curQ() && curQ().type === 'truefalse'),
       opts: b && b.kind === 'choice' && curQ() ? Q.types[curQ().type].options(curQ(), ctxFor(curQ())).length : 0 };
   }
@@ -3205,6 +3214,7 @@
     if (d.expand != null) return openList('group', d.expand);
     if (d.cat) return openList('theme', d.cat);
     if (d.random) return randomStart(d.random);
+    if (d.titlecat) return titleCat(d.titlecat);
     if (d.from) return startGroup(G.pickGroup, d.from);
     if (d.single) return startSingle(d.single);
     if (d.reset) {
@@ -3416,7 +3426,11 @@
   Q.sound.config(settings.global.sound);
   Q.mediaVolume(settings.global.sound.enabled ? settings.global.sound.volume : 0);
   applyDisplay(); renderCtl();
-  Q.loadRounds().then(() => { if (!PREVIEW && !GALLERY && (G.screen === 'menu' || G.screen === 'pick') && !overlay) show(G.screen); else broadcast(); });
+  Q.loadRounds().then(() => {
+    if (!PREVIEW && !GALLERY && (G.screen === 'menu' || G.screen === 'pick') && !overlay) return show(G.screen);
+    if (!PREVIEW && !GALLERY && G.screen === 'title') RENDER.title();   // 關卡讀完才算得出分類色卡
+    broadcast();
+  });
   if (PREVIEW) startPreview();
   else if (GALLERY) {
     G.teams = ['#FF6B6B', '#FFB443', '#3DD6C6', '#5B8CFF'].map((color, i) => ({ name: `第 ${i + 1} 組`, color, score: 0 }));

@@ -100,7 +100,9 @@
       const t = mainNow(), ph = S.phase;
       // 有「搶」的畫面一律用這個版型：按鈕固定在上面同一個位置，說明文字放在下面的固定區域（不推動按鈕）
       const qiang = (on, head, line) => `<div class="qb"><button type="button" class="btnR${on ? '' : ' off'}" ${on ? 'id="big"' : 'disabled'}>搶</button><div class="qbt">${head ? `<div class="big1">${head}</div>` : ''}${line ? `<div class="sub">${line}</div>` : ''}</div></div>`;
-      if (S.kind === 'open' && ['arm', 'open', 'hold', 'ans', 'stuck'].includes(ph)) {
+      if (S.chase) {   // 追分關不用手機搶答（舊格式沒有這欄＝false）
+        status = '追分關'; body = '<div class="mid"><div class="big1">本關不用<br>手機作答</div><div class="sub">請看投影</div></div>';
+      } else if (S.kind === 'open' && ['arm', 'open', 'hold', 'ans', 'stuck'].includes(ph)) {
         const locked = S.wrong.includes(team), pos = S.order.indexOf(team), cur = S.order[S.cur];
         if (mine.buzzed && pos < 0 && ph === 'open' && nowT() - (mine.sent || 0) > 1500) mine.buzzed = false;   // 沒被收到（例如剛好重新開放）：可以再按
         const answering = ph === 'ans' && S.teams[cur] ? `${esc(S.teams[cur].name)} 回答中` : '';

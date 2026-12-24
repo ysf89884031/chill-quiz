@@ -187,7 +187,7 @@ const scanPurple = () => {
     await p.goto(BASE + 'index.html');
     await p.evaluate((k) => { window.QUIZ.setDisplay({ mode: 'light', backdrop: k }); window.QUIZ.save('settings', { global: { set: { optionCount: 6 } } }); }, key);
     await p.reload(); await p.waitForSelector('[data-act="start"]'); await sleep(1200);
-    await eq('開始頁冷知識標籤外框', '.title-rounds span:first-child', 'borderTopColor', pc(cold, 0.7));
+    await eq('開始頁冷知識標籤外框', '.title-rounds button:first-child', 'borderTopColor', pc('#3DD6C6', 0.7));   // 開始頁色卡＝分類色（第一張知識題）
     await check('開始頁');
     ok(`${label} 大標題漸層沒有粉紅（粉紅接藍會變紫）`, (await root('--t-logo3')) === '#0E8F5A');
     await press('o');
