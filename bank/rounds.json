@@ -3096,16 +3096,16 @@
    "category": "影視題",
    "topic": "猜台詞",
    "ids": [
-    "pic-105-quote",
-    "pic-122-quote",
-    "pic-112-quote",
-    "pic-123-quote",
+    "pic-126-quote",
     "pic-119-quote",
-    "pic-125-quote",
+    "pic-112-quote",
     "pic-117-quote",
+    "pic-125-quote",
+    "pic-123-quote",
+    "pic-122-quote",
     "pic-116-quote",
-    "pic-121-quote",
-    "pic-126-quote"
+    "pic-105-quote",
+    "pic-121-quote"
    ],
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
