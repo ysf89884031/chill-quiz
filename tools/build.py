@@ -609,6 +609,23 @@ def expand_element(el):
         if effects:
             common = dict(type='fill', image=mat.get('image', ''), quote=qt['text'], segments=split_quote(qt['text']), before=qt.get('before', ''), after=qt.get('after', ''), effects=effects, focusBox=focus)
             long = quote_len(qt['text']) > 10
+            # 兩階段提示（老大 2026-12-24，舞台師轉）：hint＝第二階段露出的開頭字、hintBefore＝第二階段顯示的前一句，二選一；
+            # 有其中一個時整句全空格（mode 'all'），不走 fill、blanks，hints 設 0
+            stage = {}
+            qwhere = f"出題卡 {el.get('id')} quote"
+            has_h, has_hb = bool(str(qt.get('hint') or '').strip()), bool(str(qt.get('hintBefore') or '').strip())
+            if has_h and has_hb:
+                errors.append(f'{qwhere}：hint 和 hintBefore 只能二選一')
+            elif has_h:
+                if not isinstance(qt['hint'], str) or not str(qt['text']).startswith(qt['hint']) or qt['hint'] == qt['text']:
+                    errors.append(f'{qwhere}：quote.hint 要是台詞開頭')
+                else:
+                    stage = {'stageHint': qt['hint']}
+            elif has_hb:
+                if not isinstance(qt['hintBefore'], str):
+                    errors.append(f'{qwhere}：quote.hintBefore 要是文字')
+                else:
+                    stage = {'stageBefore': qt['hintBefore']}
             bl = qt.get('blanks') if isinstance(qt.get('blanks'), str) else ''
             if 'blanks' in qt and qt['blanks'] is not None:
                 where = f"出題卡 {el.get('id')} quote.blanks"
@@ -623,7 +640,10 @@ def expand_element(el):
                         errors.append(f'{where}：［ ］沒有成對'); bl = ''
                     elif re.sub(r'[［］]', '', bl) != qt['text']:
                         warnings.append(f'{where}：拿掉［ ］後跟 quote.text 不一樣（畫面以 blanks 為準），檢查有沒有打錯字')
-            if bl:
+            if stage:
+                out.append(dict(base('quote', '猜台詞'), **common, mode='all', hints=0, **stage,
+                                ask=qt.get('ask') or ('全文背誦：這一幕的經典台詞是？' if long else '這一幕的經典台詞是？'), note=join(work, qt.get('original'), qt.get('note'))))
+            elif bl:
                 plain = re.sub(r'[［］]', '', bl)
                 out.append(dict(base('quote', '猜台詞'), **dict(common, quote=plain, segments=split_quote(plain)),
                                 question=re.sub(r'［([^］]+)］', r'{\1}', bl), ask=qt.get('ask') or '空格裡的台詞是什麼？', title=el.get('work', ''), note=join(work, qt.get('original'), qt.get('note'))))
