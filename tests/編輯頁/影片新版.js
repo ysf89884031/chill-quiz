@@ -1,5 +1,5 @@
 // 影片分頁新版（2026-12-21，讀 bank/videos.json）：左欄三組與「未審查 N 段」膠囊、搜尋、右欄順序（沒有領域、沒有遮罩）、
-// 點片段卡切換右欄、內容欄寫入並匯出、送審查後跳下一段、新增與刪除片段匯出、舊格式可讀、已核准改欄位自動退回未審查；OUT=資料夾 會順便截圖
+// 點片段卡切換右欄、內容欄寫入並匯出、送審查後跳下一段、新增與刪除片段匯出、舊格式可讀、已核准改欄位自動退回未審查並自動送審查；OUT=資料夾 會順便截圖
 // 執行：背景 python3 -m http.server <埠>，PORT=<埠> BASE=http://localhost:<埠>/ NODE_PATH=$(npm root -g) node tests/編輯頁/影片新版.js
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || `http://localhost:${process.env.PORT || 8765}/`;
@@ -74,7 +74,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   ok(ex.lines.some((l) => l.sid === uA.slice(4) + '-01' && l.subject === '改過的內容' && !('action' in l)), '匯出：一段一行、改過的欄位', ex.out);
   ok(ex.lines.some((l) => l.mid === uA.slice(4) && l.work === '作品甲改' && !('sid' in l)), '匯出：作品另一行');
   // 作品改了，同一部已核准的段全部退回（甲二）
-  ok(ex.lines.some((l) => l.sid === uA.slice(4) + '-02' && l.action === '回未審'), '改整部共用欄位，該部已核准的段退回未審', ex.out);
+  ok(ex.lines.some((l) => l.sid === uA.slice(4) + '-02' && l.action === '送審查'), '改整部共用欄位，該部已核准的段退回未審並自動送審', ex.out);
   // 新增、刪除片段
   await p.click('#m-add'); await p.waitForTimeout(200);
   const newSid = await p.evaluate(() => ED.state.segments[ED.state.segments.length - 1].sid); ok(newSid === uA.slice(4) + '-03', '新增段 sid＝mid-下一號', newSid);
@@ -115,7 +115,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.click('#segs .srow[data-i="1"] [data-mv="1"]'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => ED.state.segments[1].state === '未審查'), '改起訖也退回未審');
   ex = await exportLines();
-  ok(ex.lines.some((l) => l.sid.endsWith('-01') && l.subject === '乙一改' && l.action === '回未審') && ex.lines.some((l) => l.sid.endsWith('-02') && 'start' in l && l.action === '回未審'), '匯出：回未審', ex.out);
+  ok(ex.lines.some((l) => l.sid.endsWith('-01') && l.subject === '乙一改' && l.action === '送審查') && ex.lines.some((l) => l.sid.endsWith('-02') && 'start' in l && l.action === '送審查'), '匯出：自動送審查', ex.out);
   ok(!errs.length, 'console 沒有錯誤', errs);
   await p.evaluate(() => { ED.draft = {}; ED.saveDraft && ED.saveDraft(true); });
   await b.close(); console.log(`結果：${pass} 通過、${fail} 失敗`); process.exit(fail ? 1 : 0);

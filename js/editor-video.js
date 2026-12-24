@@ -296,7 +296,7 @@
 
   /* ================= 自動退回與匯出 ================= */
   const core = (g) => ({ start: g.start, end: g.end, pause: g.pause == null ? null : g.pause, subject: String(g.subject || '').trim() });
-  // 已核准的段，自己的起訖、內容有改，或整部共用的作品、補充說明有改，就退回未審查；回傳是否有退回
+  // 已核准的段，自己的起訖、內容有改，或整部共用的作品、補充說明有改，就退回未審查並自動送審查（老大 12-24）；回傳是否有退回
   ED.vidAutoBack = (item, s) => {
     const o = item.orig, bySid = {}; (o.segments || []).forEach((g) => { bySid[g.sid] = g; });
     const shared = (s.work || '') !== (o.work || '') || (s.note || '') !== (o.note || '');
@@ -304,7 +304,7 @@
     (s.segments || []).forEach((g) => {
       if (stOfSeg(g) !== '已核准') return;
       const b = bySid[g.sid];
-      if (shared || !b || JSON.stringify(core(g)) !== JSON.stringify(core(b))) { g.state = '未審查'; delete g.submit; hit = true; }
+      if (shared || !b || JSON.stringify(core(g)) !== JSON.stringify(core(b))) { g.state = '未審查'; g.submit = true; hit = true; }
     });
     return hit;
   };

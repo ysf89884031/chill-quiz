@@ -18,6 +18,8 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const heads = await p.$$eval('#list .sec-h:not(.i2k) .nm', (a) => a.map((x) => x.textContent));
   ok(heads.slice(0, 3).join() === '未審查,已核准,不採用', '左欄三組', heads);
   ok(!(await p.$eval('#lbar', (e) => e.innerText.trim())), '左欄上方沒有雜項');
+  // 實際資料可能已經沒有未審查的圖片（12-24 全部審完）：只在測試畫面裡借 3 張當未審查，不改資料
+  await p.evaluate(() => { const m = ED.items.filter((x) => x.mat && x !== ED.cur); if (m.filter((x) => ED.stateOf(x).state === '未審查').length < 3) { m.filter((x) => x.orig.state !== '未審查').slice(0, 3).forEach((x) => { x.orig.state = '未審查'; delete x.orig.sent; }); ED.renderList(); } });
   const un0 = await p.evaluate(() => ED.items.filter((x) => x.mat && ED.stateOf(x).state === '未審查').length);
   await shot('1_整頁_未審查展開');
   if (!(await p.$('#list .sec-h.i2k'))) { await p.click('#list .sec-h[data-sec="img3:已核准"]'); await p.waitForTimeout(300); }
@@ -93,17 +95,17 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   ok(hits.length === 1, '搜尋框找得到素材編號', hits);
   await p.fill('#lq', ''); await p.waitForTimeout(200);
 
-  // 已核准改欄位 → 自動退回未審查、匯出回未審（老大 12-21）
+  // 已核准改欄位 → 自動退回未審查並自動送審查（老大 12-21 退回；12-24 改成自動送審）
   await p.evaluate(() => { ED.draft = {}; const x = ED.items.find((q) => q.mat); x.orig.state = '已核准'; delete x.orig.sent; ED.open(x.uid); });
   await p.waitForTimeout(600);
   ok((await p.$$eval('#side .i3st button', (a) => a.map((x) => x.textContent))).join() === '回未審,不採用', '已核准兩鈕（改前）');
   await p.fill('#side [data-txt="note"]', '自動退回測試'); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => ED.state.state === '未審查' && !ED.state.submit), '改欄位後狀態自動變未審查（不自動送審）');
+  ok(await p.evaluate(() => ED.state.state === '未審查' && ED.state.submit === true), '改欄位後狀態自動變未審查並自動送審');
   ok((await p.$$eval('#side .i3st button', (a) => a.map((x) => x.textContent))).join() === '送審查,不採用', '右欄動作按鈕變成未審查那組');
   ok((await p.$eval('#side [data-txt="note"]', (e) => e === document.activeElement || e.value)) , '輸入中的欄位沒被重畫掉');
   await p.click('#copy'); await p.waitForTimeout(400);
   const outB = await p.$eval('#out', (e) => e.value); await p.click('#close').catch(() => {});
-  ok(/"action":"回未審"/.test(outB) && /自動退回測試/.test(outB), '匯出 action 回未審', outB);
+  ok(/"action":"送審查"/.test(outB) && /自動退回測試/.test(outB), '匯出 action 送審查', outB);
   await p.evaluate(() => { ED.draft = {}; ED.saveDraft && ED.saveDraft(true); });
   await b.close(); console.log(`結果：${pass} 通過、${fail} 失敗`); process.exit(fail ? 1 : 0);
 })();

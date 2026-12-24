@@ -824,13 +824,13 @@
   }
   // 有改動時呼叫：比較原始值，更新草稿、清單與暫存提示
   ED.stateOf = (it) => (it === ED.cur && ED.state ? ED.state : Object.assign(clone(it.orig), clone(ED.draft[it.uid] || {})));
-  // 已核准的素材只要有任何改動，就自動退回未審查（老大 12-21）；回傳 true＝這次有退回，要刷新右欄動作列
+  // 已核准的素材只要有任何改動，就自動退回未審查（老大 12-21）並自動標成已送審（老大 12-24：改成自動送審查）；回傳 true＝這次有退回，要刷新右欄動作列
   ED.autoBack = (it, st) => {
     if (it.vid) return ED.vidAutoBack ? ED.vidAutoBack(it, st) : false;
     if (!(it.mat || it.music) || st.state !== '已核准') return false;
     const d = diffOf(it, st); delete d.state; delete d.submit;
     if (!Object.keys(d).length) return false;
-    st.state = '未審查'; delete st.submit; return true;
+    st.state = '未審查'; st.submit = true; return true;
   };
   const commit = (it, st) => {
     const back = ED.autoBack(it, st);
