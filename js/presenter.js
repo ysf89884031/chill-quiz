@@ -71,7 +71,8 @@
     document.querySelectorAll('#host .qbox').forEach((el) => {
       const t = el.firstElementChild; if (!t) return;
       let f = 64; t.style.fontSize = f + 'px';
-      while (f > 22 && (t.scrollHeight > el.clientHeight - 24)) { f -= 2; t.style.fontSize = f + 'px'; }
+      const min = innerHeight <= 760 ? 16 : 22;   // 矮螢幕：字再小一點也要整題看得到
+      while (f > min && (t.scrollHeight > el.clientHeight - 24)) { f -= 2; t.style.fontSize = f + 'px'; }
     });
   }
   addEventListener('resize', fitTexts);
@@ -97,7 +98,7 @@
     const optsVisible = q.options && q.options.length && q.step >= (q.ready || 0);
     const optText = optsVisible ? q.options.map((o) => `${o.key} ${esc(o.text)}`).join('<br>') : '';
     const ans = q.answer ? accept(q.note) : '';
-    const answerBox = `<div class="box gold"><span class="cap">正確答案（只有主持人看得到）</span><b>${esc(q.answer)}</b>${ans ? `<span class="acc">也接受：${esc(ans)}</span>` : ''}</div>`;
+    const answerBox = `<div class="box gold"><span class="cap">${noBuzz ? '正確答案｜追分關不用手機搶答' : '正確答案（只有主持人看得到）'}</span><b>${esc(q.answer)}</b>${ans ? `<span class="acc">也接受：${esc(ans)}</span>` : ''}</div>`;
     const choice = !!(q.options && q.options.length);
     // 念題框：選擇題選項出現後，下面一起列出選項
     const qbox = `<div class="box qbox"><div><b>念題：</b>${esc(q.question)}${optsVisible ? `<div class="opts-l">${optText}</div>` : ''}</div></div>`;
@@ -143,7 +144,7 @@
     } else {
       // 沒有手機連線：原本的主持方式（下一步＝公布答案，組別卡手動加分）
       const media = q.media ? `<div class="grid2">${hb('gray tall2', 'data-cmd="mediaPlay"', q.rvName != null ? '↻ 重播畫面' : q.chorus ? '↻ 副歌重播' : '↻ 重播')}${hb('gray tall2', 'data-cmd="stopMedia"', '■ 停止')}</div>` : '';
-      h = `${noBuzz ? box('追分關不用手機搶答', 'center') : ''}${answerBox}${qbox}${media}${hb('blue tall', `data-cmd="${nx != null ? 'next' : 'reveal'}"`, nx != null ? `下一步：${esc(nx)}` : q.orig ? '下一步：公布答案' : '公布答案', `答對 ${q.chase ? '記 1 題' : `+${q.points}`}｜翻頁器「下一頁」也可以`)}${S.canScore ? scoreCards() : ''}`;
+      h = `${answerBox}${qbox}${media}${hb('blue tall', `data-cmd="${nx != null ? 'next' : 'reveal'}"`, nx != null ? `下一步：${esc(nx)}` : q.orig ? '下一步：公布答案' : '公布答案', `答對 ${q.chase ? '記 1 題' : `+${q.points}`}｜翻頁器「下一頁」也可以`)}${S.canScore ? scoreCards() : ''}`;
     }
     return h + SMALL(q);
   }

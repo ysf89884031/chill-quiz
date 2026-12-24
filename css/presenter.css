@@ -119,3 +119,28 @@ input { font: inherit; }
 .pkrow .hb { min-height: 54px; font-size: 22px; border-radius: 16px; }
 .hb.purple.s { font-size: 22px; }
 .host > .list, .host > .lab, .host > .grid2 { flex: none; }
+/* 矮螢幕（375×667 這類小手機、瀏覽器工具列吃掉高度）：答案框、按鈕、組別卡、下排圖示縮小，念題與選項、追分組別卡第一屏看得完 */
+@media (max-height: 760px) {
+  .bar { height: 42px; font-size: 20px; }
+  .bar .st { font-size: 15px; }
+  .host { gap: 7px; padding-bottom: max(7px, env(safe-area-inset-bottom, 0)); }
+  .box { padding: 8px 12px; font-size: 19px; border-radius: 14px; }
+  .box.gold { border-width: 2px; padding: 5px 12px; line-height: 1.25; }
+  .box.gold .cap { font-size: 13px; }
+  .box.gold b { font-size: 20px; }
+  .box.gold .acc { font-size: 13px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .box.qbox { padding: 6px 12px; min-height: 90px; }
+  .opts-l { margin-top: 4px; line-height: 1.35; }
+  .cur { padding: 8px; border-radius: 16px; } .cur .l { font-size: 15px; } .cur .n { font-size: 28px; }
+  .hb { min-height: 52px; font-size: 26px; border-radius: 16px; padding: 4px 10px; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .25); }
+  .hb small { font-size: 13px; }
+  .hb.tall { height: 78px; } .hb.tall2 { height: 62px; font-size: 22px; }
+  .hb.grow { min-height: 70px; }
+  .small button { height: 46px; font-size: 12px; } .small button i { font-size: 17px; }
+  .tcards { gap: 6px; }
+  .tcard { border-radius: 12px; }
+  .tcard .tc-main { min-height: 34px; font-size: 15px; padding: 4px 4px 0; line-height: 1.2; }
+  .tcard .tc-main small { display: inline; font-size: 11px; margin-left: 3px; }
+  .tcard > b { font-size: 18px; padding: 0 6px 3px; white-space: nowrap; align-self: center; }
+  .tcard .tc-minus { font-size: 15px; padding: 0 8px; min-height: 30px; white-space: nowrap; }
+}

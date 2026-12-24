@@ -19,6 +19,18 @@ const watch = (p, tag) => {
 async function until(fn, ms = 8000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return true; await sleep(80); } return false; }
 const CATS = ['知識題', '動漫題', '影視題', '音樂題', '系列關卡'];
 
+// 375×667 裁切量測：念題框被裁掉幾 px、整頁要往下捲幾 px（公布前的念題／倒數／追分頁都要 0）
+const measureSmall = (p) => p.evaluate(() => {
+  const h = document.getElementById('host'), q = h.querySelector('.qbox'), t = q && q.firstElementChild, s = h.querySelector('.small');
+  const cs = q && getComputedStyle(q);
+  return {
+    裁切: t ? Math.max(0, t.scrollHeight - Math.floor(q.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom))) : 0,
+    要捲: Math.max(0, h.scrollHeight - h.clientHeight),
+    工具列切掉: s ? Math.max(0, Math.ceil(s.getBoundingClientRect().bottom - innerHeight)) : 0,
+    答案框: !!(h.querySelector('.box.gold b') && h.querySelector('.box.gold b').getBoundingClientRect().height > 0),
+  };
+});
+
 // 追分關：第 1 個題組；一般選擇題關：同題組裡的選擇題關（照 rounds.json 現在的內容挑）
 const chase = lib.chaseAt(0);
 const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !== chase.key)
@@ -51,6 +63,10 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
   await host.goto(BASE + 'presenter.html'); await sleep(800);
   const phones = [];
   for (let i = 0; i < 3; i++) { const p = await mk(390, 844, '組' + (i + 1)); await p.goto(BASE + 'team.html'); await p.waitForSelector(`[data-t="${i}"]`); await p.click(`[data-t="${i}"]`); phones.push(p); await sleep(500); }
+  const tiny = await mk(375, 667, '小主持人');
+  await tiny.goto(BASE + 'presenter.html');
+  const small = { n: 0, chase: 0, bad: [] };
+  const fit = async (where) => { await sleep(150); const m = await measureSmall(tiny); small.n++; if (m.裁切 || m.要捲 || m.工具列切掉 || !m.答案框) small.bad.push([...where, m]); return m; };
   ok('3 支組手機連上並對時', await until(async () => (await Promise.all(phones.map((p) => p.evaluate(() => window.__team.offset !== null)))).every(Boolean)));
   await proj.click('[data-act="teamsdone"]');
   ok('分組後按「進入遊戲」→ 直接到動漫題的選關卡頁', await is('pick') && /動漫題/.test(await txt(proj, '#screen h1, #screen h2')), await txt(proj, '#screen h1, #screen h2'));
@@ -110,6 +126,7 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
     if ((await scr()) === 'q') {
       const qi = (await G()).qi;
       await sleep(250);
+      if (!(await revealed())) { small.chase++; await fit([chase.key, qi + 1, '追分']); if (qi === 1) await shot(tiny, '小手機_NA第2題'); }
       if (!(await goldNow())) missing.push([qi, await revealed(), await txt(host, '#host')]);
       if (!(await phoneTxt()).every((t) => /本關不用 ?手機作答/.test(t))) phoneBad.push([qi, await phoneTxt()]);
       if (!(await revealed())) { if (!/追分關不用手機搶答/.test(await txt(host, '#host'))) noNote.push(qi); await host.keyboard.press('Shift+T'); await sleep(150); }
@@ -133,7 +150,7 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
   if ((await scr()) !== 'menu') { await proj.keyboard.press('q'); await sleep(900); }
   await host.evaluate(() => { window.__log = []; });
   let total = 0, picksOk = 0; const miss = [], seen = { 念題: 0, 倒數: 0, 作答中: 0, 公布: 0 };
-  const rounds = choiceKeys.slice(0, 2);
+  const rounds = choiceKeys;   // 第 1 題組全部的選擇題關
   for (const key of rounds) {
     if ((await scr()) !== 'menu') { await proj.keyboard.press('q'); await sleep(900); }
     await host.click(`[data-play="round:${key}"]`);
@@ -144,12 +161,13 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
       const check = async (stage) => { seen[stage]++; if (!(await goldNow())) miss.push([key, qi + 1, stage, await txt(host, '#host')]); };
       await until(async () => new RegExp(`^第 ${qi + 1} 題`).test(await txt(host, '#where')));
       await sleep(250);
-      await check('念題');
-      for (let i = 0; i < 3 && !(await host.$('[data-cmd="buzzStart"]')); i++) { await host.keyboard.press('PageDown'); await sleep(500); await check('念題'); }
+      await check('念題'); await fit([key, qi + 1, '念題']);
+      for (let i = 0; i < 3 && !(await host.$('[data-cmd="buzzStart"]')); i++) { await host.keyboard.press('PageDown'); await sleep(500); await check('念題'); await fit([key, qi + 1, '念題（選項）']); }
       const sc0 = (await G()).teams.map((t) => t.score);
       await host.click('[data-cmd="buzzStart"]');
       await until(async () => /倒數 3/.test(await txt(host, '#host')), 2000);
-      await check('倒數');
+      await check('倒數'); await fit([key, qi + 1, '倒數']);
+      if (key === 'filmChoice1' && qi === 9) await shot(tiny, '小手機_filmChoice1第10題倒數');
       // 組手機的選項一可以按就檢查（以前就是這一刻主持人頁還停在倒數頁、沒有答案框）
       await phones[0].waitForSelector('.s4 [data-k]:not([disabled])', { timeout: 6000 });
       await check('作答中');
@@ -173,6 +191,8 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
   ok('每個步驟（念題／倒數／作答中／公布）主持人答案框都在', !miss.length, { 檢查: seen, 缺: miss.length, 例: miss.slice(0, 3) });
   const bad = log.filter((x) => !x.gold);
   ok('主持人頁每一次重畫都有答案框', log.length > total * 3 && !bad.length, { 重畫次數: log.length, 缺: bad.length, 例: bad.slice(0, 3) });
+
+  ok(`375×667：念題／倒數／追分頁裁切、要捲、工具列被切都是 0 px（追分 ${small.chase} 題）`, small.chase >= 8 && small.n > 100 && !small.bad.length, { 量測次數: small.n, 有問題: small.bad.length, 例: small.bad.slice(0, 5) });
 
   /* ---------- 4. 沒有手機連線：原本文字、原本流程 ---------- */
   for (const p of phones) await p.context().close();
