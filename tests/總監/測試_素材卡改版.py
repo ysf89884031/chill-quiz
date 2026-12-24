@@ -115,6 +115,7 @@ cases = [
     ('imgType 舊寫法 真人', dict(mat=m(0, imgType='真人')), False, 'imgType 只能是'),
     ('kind 錯', dict(mat=m(0, kind='動物')), False, 'kind 只能是'),
     ('kind 物品可以（老大 12-21 看圖猜物品）', dict(mat=m(0, kind='物品')), True, None),
+    ('kind 台詞可以（老大 12-24）', dict(mat=m(0, kind='台詞')), True, None),
     ('domain 錯', dict(mat=m(0, domain='動漫')), False, 'domain 只能是'),
     ('有 work（作品）可以', dict(mat=m(0, work='咒術迴戰')), True, None),
     ('work 不是文字', dict(mat=m(0, work=['咒術迴戰'])), False, 'work（作品）要是文字'),
