@@ -412,6 +412,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .has-img .f-card .q-note { margin: 0; font-size: calc(24px * var(--fs) * var(--fk, 1)); }
 .has-img .kicker-chip { font-size: calc(26px * var(--fs) * var(--fk, 1)); padding: 4px 20px; }
 .has-img .blank { position: relative; }
+/* 兩階段提示的猜台詞（老大 2026-12-24）：一字一格；提示 2 填開頭字或在格子上方顯示前一句 */
+.has-img.staged .lyric { font-size: calc(64px * var(--fs) * var(--fk, 1)); line-height: 1.6; }
+.has-img.staged.long .lyric { font-size: calc(48px * var(--fs) * var(--fk, 1)); }
+.sb i { display: inline-block; min-width: 1.18em; box-sizing: border-box; padding: 0 .04em; height: 1.28em; margin: 0 .06em; border: .07em solid var(--t-accent); border-radius: .18em; vertical-align: -.28em; text-align: center; line-height: 1.14em; font-style: normal; background: color-mix(in srgb, var(--t-accent) 12%, transparent); }
+.sb b { display: inline-block; opacity: 0; transform: scale(.4); color: var(--t-ice); }
+.sb i.hint b { opacity: 1; transform: none; color: var(--t-accent); }
+.revealed .sb i { border-color: var(--t-ok); }
+.revealed .sb b { animation: chIn .45s cubic-bezier(.3,1.6,.5,1) forwards; animation-delay: var(--d); }
+.staged:not(.revealed) .ctx:not(.stage-before), .staged:not(.st2) .stage-before { display: none; }
+.has-img.staged .stage-before { font-size: calc(34px * var(--fs) * var(--fk, 1)); opacity: 1; }
 .blank .bn { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: .42em; font-style: normal; font-size: .4em; line-height: 1.2; font-weight: 900;
   color: var(--t-ice); letter-spacing: .06em; white-space: nowrap; text-shadow: none; transition: opacity .3s; }
 .revealed .blank .bn { opacity: 0; }

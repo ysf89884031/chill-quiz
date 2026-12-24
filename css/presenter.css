@@ -143,4 +143,7 @@ input { font: inherit; }
   .tcard .tc-main small { display: inline; font-size: 11px; margin-left: 3px; }
   .tcard > b { font-size: 18px; padding: 0 6px 3px; white-space: nowrap; align-self: center; }
   .tcard .tc-minus { font-size: 15px; padding: 0 8px; min-height: 30px; white-space: nowrap; }
+  /* 兩階段提示的猜台詞（老大 2026-12-24）：念題字縮小、給提示／答對／答錯按鈕比一般的大一點；其餘照上面的精簡版面 */
+  .host:has(.sg-mark) .qbox { font-size: 26px; }
+  .host:has(.sg-mark) .hb.tall, .host:has(.sg-mark) .hb.tall2 { height: 78px; font-size: 28px; }
 }

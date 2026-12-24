@@ -127,7 +127,15 @@
         const common = { type: 'fill', image: el.image, quote: qt.text, segments: Q.splitQuote(qt.text), before: qt.before || '', after: qt.after || '', effects, focusBox: subject };
         // quote.blanks：老大指定的空格（全形［ ］框起來），照這些空格出題，不隨機挖空、不額外露字
         const bl = typeof qt.blanks === 'string' && /［[^］]+］/.test(qt.blanks) ? qt.blanks : '';
-        if (bl) out.push(Object.assign(base('quote', '猜台詞'), common, { quote: bl.replace(/［|］/g, ''), segments: Q.splitQuote(bl.replace(/［|］/g, '')),
+        // 兩階段提示（老大 2026-12-24；和 tools/build.py 相同）：quote.hint（台詞開頭幾個字）／hintBefore（前一句）二選一，
+        // 有時整句全空格（mode all）、hints 0，不走 fill、blanks
+        const has = (v) => !!String(v || '').trim(), hH = has(qt.hint), hB = has(qt.hintBefore);
+        const stage = hH && !hB && typeof qt.hint === 'string' && String(qt.text).startsWith(qt.hint) && qt.hint !== qt.text ? { stageHint: qt.hint }
+          : hB && !hH && typeof qt.hintBefore === 'string' ? { stageBefore: qt.hintBefore } : null;
+        if (stage) out.push(Object.assign(base('quote', '猜台詞'), common, stage, { mode: 'all', hints: 0,
+          // 出題卡的 ask 若引用了前一句，提示 1 就會露出來 → 改用預設問句（前一句留到提示 2）
+          ask: (qt.ask && !(stage.stageBefore && qt.ask.includes(stage.stageBefore)) ? qt.ask : '') || (Q.quoteLen(qt.text) > 10 ? '全文背誦：這一幕的經典台詞是？' : '這一幕的經典台詞是？'), note: join(work, qt.original, qt.note) }));
+        else if (bl) out.push(Object.assign(base('quote', '猜台詞'), common, { quote: bl.replace(/［|］/g, ''), segments: Q.splitQuote(bl.replace(/［|］/g, '')),
           question: bl.replace(/［([^］]+)］/g, '{$1}'), ask: qt.ask || '空格裡的台詞是什麼？', title: el.work || '', note: join(work, qt.original, qt.note) }));
         else if (qt.fill) out.push(Object.assign(base('quote', '台詞填空', '猜台詞'), common, { mode: 'pick', ask: qt.ask || '台詞填空', title: el.work || '', note: join(qt.original, qt.note) }));
         else out.push(Object.assign(base('quote', '猜台詞'), common, { mode: 'all', hints: Q.quoteLen(qt.text) > 10 ? 2 : 0,

@@ -1554,6 +1554,8 @@
     if (G.screen === 'setend') { G.step = planFor(curQ()).reveal; return show('q'); }
     if (G.screen === 'q' || G.screen === 'gap' || G.screen === 'material') {
       if (PREVIEW_Q) { if (G.step > 0) { G.step--; show('q'); } return; }
+      // 兩階段提示的猜台詞：← 一階一階退回（公布 → 提示 2 → 提示 1 → 只有圖片），退到底才回上一題
+      if (G.screen === 'q' && G.step > 0 && Q.isStaged(curQ())) { const pv = G.step; G.step--; return applyStep(pv); }
       if (G.screen === 'q' && matFirst(G.qi)) return show('material');
       if (G.screen !== 'gap' && needsGap(G.qi)) return show('gap');
       if (G.qi > 0) { G.qi--; if (matLast(G.qi)) return show('setend'); const q = curQ(); G.step = planFor(q).reveal; return show('q'); }
@@ -1653,6 +1655,8 @@
     G.history.push({ team, delta });
     Q.sound.play(delta > 0 ? 'plus' : 'minus');
     endRefresh(); renderScorebar(team, delta); persist(); broadcast();
+    // 兩階段提示的猜台詞、沒有手機搶答：替某組加分＝有人答對 → 直接公布（手機搶答時由「答對」公布）
+    if (sign > 0 && G.screen === 'q' && Q.isStaged(q) && !buzzOn() && G.step < planFor(q).reveal) buzzReveal();
   }
   function undo() {
     const h = G.history.pop();
@@ -1943,7 +1947,8 @@
     if (el) el.classList.remove('bz-time', 'bz-hide');
     // 手機搶答時不跑題目倒數；倒數圈先留著位置（看不見），作答倒數時才顯示，題目列高度不會變
     if (q && buzzOn()) { if (el) { el.hidden = false; el.classList.remove('urgent'); el.classList.add('bz-hide'); } T.total = 0; return; }
-    if (!e.enabled || !q) { if (el) el.hidden = true; T.total = 0; return; }
+    // 兩階段提示的猜台詞沒有手機時不倒數（老大 2026-12-24）：提示由主持人按到公布為止
+    if (!e.enabled || !q || Q.isStaged(q)) { if (el) el.hidden = true; T.total = 0; return; }
     T.total = +e.seconds[q.level] || 20; T.left = T.total; T.lastSec = null;
     if (el) el.hidden = false;
     drawTimer();
@@ -2509,10 +2514,12 @@
   const BZ_CD = 3000, BZ_PICK = 5000, BZ_ANS = 5000, BZ_WAIT = 1000, BZ_HOLD = 2000, BZ_GRACE = 350;
   const BZ_ARM = 1500, BZ_SAMEWAIT = 200, BZ_FAST = 1, BZ_GUARD = 800;   // 開放搶答：素材最多等多久、同時按收齊、幾秒內按答錯要扣分、剛開放時擋翻頁器連按
   let dismissed = '';   // 主持人按了「取消搶答」的題目：不再自動開放
-  const isRace = (q) => !!q && q.type === 'open' && ['G', 'E', 'H'].includes(Q.types.open.template(q));
+  // 兩階段提示的猜台詞（fill.js）比照看圖題 E：圖片一出現就開放搶答
+  const raceTpl = (q) => (Q.isStaged(q) ? 'E' : Q.types.open.template(q));
+  const isRace = (q) => !!q && (Q.isStaged(q) || (q.type === 'open' && ['G', 'E', 'H'].includes(Q.types.open.template(q))));
   const kindOf = (q) => (!q ? 'rush' : q.type === 'choice' || q.type === 'truefalse' ? 'choice' : isRace(q) ? 'open' : 'rush');
   // 手機搶答從第幾步開始：有圖片的台詞填空要先顯示空格字卡（第 1 步）
-  const buzzReady = (q, p) => (q && q.type === 'fill' && q.image ? Math.max(1, p.ready) : p.ready);
+  const buzzReady = (q, p) => (q && q.type === 'fill' && q.image && !Q.isStaged(q) ? Math.max(1, p.ready) : p.ready);
   const teamName = (i) => (G.teams[i] ? G.teams[i].name : '');
   const teamColor = (i) => (G.teams[i] ? G.teams[i].color : '#999');
   // 主持人按「下一步」：回傳 true＝這一下被搶答吃掉了
@@ -2556,7 +2563,7 @@
   const newId = () => Math.random().toString(36).slice(2, 8);
 
   /* ---- 開放搶答（聽音 G／看圖 E／影片 H） ---- */
-  const mediaEl = () => { const body = $('#qbody'), q = curQ(); if (!body || !q) return null; const t = Q.types.open.template(q); return t === 'G' ? body._audio || null : t === 'H' ? body.querySelector('.h-frame video') : null; };
+  const mediaEl = () => { const body = $('#qbody'), q = curQ(); if (!body || !q) return null; const t = raceTpl(q); return t === 'G' ? body._audio || null : t === 'H' ? body.querySelector('.h-frame video') : null; };
   function mediaPause() {
     const m = mediaEl(); if (!m || m.paused || m.ended) return;
     m.pause(); B.paused = true;
@@ -2588,7 +2595,7 @@
     if (!B || B.id !== id || B.phase !== 'arm') return;
     const q = curQ(), body = $('#qbody'); if (!q || !body || !buzzHere()) return;
     let ready = false;
-    if (Q.types.open.template(q) === 'E') { const f = body.querySelector('.fig'), im = f && f.querySelector('.fig-img'); ready = !!(f && f._g && im && im.complete); }
+    if (raceTpl(q) === 'E') { const f = body.querySelector('.fig'), im = f && f.querySelector('.fig-img'); ready = !!(f && f._g && im && im.complete); }
     else { const m = mediaEl(); ready = !!m && !m.paused && m.currentTime > (+Q.blk(q.question).start || 0) + 0.001; }
     if (!ready && nowMs() - B.start < BZ_ARM) return setTimeout(() => raceArm(id), 25);
     B.phase = 'open'; B.openAt = nowMs(); Q.sound.play('timeUp'); buzzDraw(); buzzSend(); broadcast();
@@ -2661,7 +2668,7 @@
     buzzReveal();
     if (B && B.kind === 'open') {   // 公布：有答案素材（答案頁聲音／影片、副歌）就播它的；沒有就接著播原素材
       const q = curQ(), a = Q.blk(q.answer);
-      const t = Q.types.open.template(q), own = (t === 'G' && (a.audio || chorusOf(q))) || (t === 'H' && a.video) || Q.revealVid(q);
+      const t = raceTpl(q), own = (t === 'G' && (a.audio || chorusOf(q))) || (t === 'H' && a.video) || Q.revealVid(q);
       if (own) B.paused = false; else mediaResume();
     }
     buzzDraw(); buzzSend(); broadcast();
@@ -2989,7 +2996,7 @@
     if (q) {
       const ty = Q.types[q.type], ctx = ctxFor(q), p = ty.plan(q, ctx);
       const mi = round() ? modeInfo(q, round()) : null;
-      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(seriesSecret() && G.step < p.reveal ? [] : q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.playName || q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, orig: p.orig || 0, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), points: points(q), chase: chaseLive() };
+      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(seriesSecret() && G.step < p.reveal ? [] : q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.playName || q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, orig: p.orig || 0, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), stage: ty.stage ? ty.stage(q, G.step) : null, points: points(q), chase: chaseLive() };
       const ts = tipState(); qInfo.tipLeft = ts ? ts.left : 0; qInfo.tipUsed = tipN;
       if (ts) {
         const nx = ts.steps[tipN], shown = ts.steps.slice(0, tipN).filter((x) => x.text);
