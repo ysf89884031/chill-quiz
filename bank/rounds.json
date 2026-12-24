@@ -2904,7 +2904,6 @@
    "topic": "影視",
    "free": true,
    "ids": [
-    "anime-110",
     "anime-044",
     "anime-049",
     "anime-098",
@@ -3097,16 +3096,16 @@
    "category": "影視題",
    "topic": "猜台詞",
    "ids": [
-    "pic-105-quote",
-    "pic-122-quote",
-    "pic-112-quote",
-    "pic-123-quote",
+    "pic-126-quote",
     "pic-119-quote",
-    "pic-125-quote",
+    "pic-112-quote",
     "pic-117-quote",
+    "pic-125-quote",
+    "pic-123-quote",
     "pic-116-quote",
     "pic-121-quote",
-    "pic-126-quote"
+    "pic-122-quote",
+    "pic-105-quote"
    ],
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
@@ -3121,7 +3120,7 @@
   {
    "key": "free-stephen1",
    "family": "free-quote",
-   "name": "影視・周星馳電影｜問答題 1",
+   "name": "影視・周星馳經典台詞｜問答題",
    "desc": "我是周星馳的影迷",
    "category": "影視題",
    "topic": "周星馳",
@@ -3135,22 +3134,22 @@
    "type": "open",
    "free": true,
    "ids": [
-    "pic-067-work",
-    "pic-068-quote",
-    "pic-071-work",
-    "pic-069-quote",
-    "pic-072-work",
-    "pic-070-quote",
-    "pic-073-work",
+    "pic-028-quote",
+    "pic-075-quote",
+    "pic-076-quote",
+    "pic-111-quote",
+    "pic-006-quote",
+    "pic-067-item",
+    "anime-347",
+    "anime-346",
     "anime-345",
-    "pic-074-work",
-    "pic-081-work"
+    "anime-110"
    ]
   },
   {
    "key": "free-stephen2",
    "family": "free-quote",
-   "name": "影視・周星馳電影｜問答題 2",
+   "name": "影視・周星馳看劇照猜電影｜問答題",
    "desc": "無厘頭也是一種藝術",
    "category": "影視題",
    "topic": "周星馳",
@@ -3164,16 +3163,16 @@
    "type": "open",
    "free": true,
    "ids": [
-    "pic-075-quote",
+    "pic-068-work",
+    "pic-071-work",
+    "pic-072-work",
+    "pic-073-work",
+    "pic-074-work",
     "pic-077-work",
-    "pic-111-quote",
     "pic-078-work",
-    "anime-347",
     "pic-079-work",
     "pic-080-work",
-    "pic-005-quote",
-    "pic-006-quote",
-    "pic-008-work"
+    "pic-081-work"
    ]
   }
  ]
