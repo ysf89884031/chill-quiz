@@ -863,8 +863,8 @@
   {
    "key": "who2",
    "family": "who2",
-   "name": "動漫・看圖猜角色｜問答題 5",
-   "desc": "這角色超眼熟",
+   "name": "動漫・看圖猜角色｜問答題 4",
+   "desc": "名字就在嘴邊",
    "category": "動漫題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
@@ -878,15 +878,15 @@
    "slot": "main",
    "ids": [
     "pic-051-person1",
-    "pic-055-person1",
-    "pic-062-person1",
-    "pic-039-person1",
-    "pic-001-person1",
     "pic-044-person1",
-    "pic-047-person1",
-    "pic-045-person1",
-    "pic-031-person1",
-    "pic-042-person1"
+    "pic-062-person1",
+    "pic-018-person1",
+    "pic-065-person1",
+    "pic-056-person1",
+    "pic-038-person1",
+    "pic-029-person1",
+    "pic-102-person1",
+    "pic-027-person1"
    ]
   },
   {
@@ -2420,16 +2420,16 @@
    "topic": "猜人物",
    "free": true,
    "ids": [
-    "pic-012-person1",
-    "pic-020-person1",
-    "pic-046-person1",
-    "pic-039-person1",
-    "pic-034-person1",
-    "pic-026-person1",
-    "pic-042-person1",
-    "pic-002-person1",
+    "pic-051-person1",
     "pic-044-person1",
-    "pic-045-person1"
+    "pic-062-person1",
+    "pic-018-person1",
+    "pic-065-person1",
+    "pic-056-person1",
+    "pic-038-person1",
+    "pic-029-person1",
+    "pic-102-person1",
+    "pic-027-person1"
    ]
   },
   {
@@ -2958,8 +2958,8 @@
     "pic-099-person1",
     "pic-012-person1",
     "pic-002-person1",
-    "pic-032-person1",
     "pic-031-person1",
+    "pic-032-person1",
     "pic-104-person1"
    ],
    "mode": "搶答",
@@ -2981,15 +2981,15 @@
    "topic": "猜人物",
    "ids": [
     "pic-053-person1",
-    "pic-030-person1",
     "pic-054-person1",
     "pic-049-person1",
     "pic-100-person1",
     "pic-103-person1",
     "pic-084-person1",
     "pic-013-person1",
+    "pic-020-person1",
     "pic-098-person1",
-    "pic-020-person1"
+    "pic-045-person1"
    ],
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
