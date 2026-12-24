@@ -79,6 +79,12 @@
   const span = () => dur || Math.max(1, ...segs().map((g) => +g.end || 0));
   const pct = (t) => (t / span()) * 100;
   const tOfX = (x) => { const r = $('#tl').getBoundingClientRect(); return Math.max(0, Math.min(span(), ((x - r.left) / r.width) * span())); };
+  // 舊草稿偵測（12-24）：草稿裡「資料沒有的片段」編號一定比資料現有最大號大（nextSid 的規則）；不是的話＝草稿是在資料更新前存的（例如偏執素材控刪掉 01、02、改成 03～05 之後，瀏覽器還留著舊的 01、02），片段部分作廢
+  ED.vidStale = (item, d) => {
+    if (!d || !Array.isArray(d.segments)) return false;
+    const os = (item.orig && item.orig.segments) || [], has = new Set(os.map((g) => g.sid)), mx = Math.max(0, ...os.map((g) => sidNo(g.sid)));
+    return d.segments.some((g) => !has.has(g.sid) && sidNo(g.sid) <= mx);
+  };
   function nextSid() {
     const m = Math.max(memo[it.uid] || 0, ...(it.orig.segments || []).map((g) => sidNo(g.sid)), ...segs().map((g) => sidNo(g.sid)));
     memo[it.uid] = m + 1; return `${it.id}-${String(m + 1).padStart(2, '0')}`;
@@ -90,6 +96,11 @@
       if (!item.vid) { usingOld = true; it = null; return OLD.open(item, state); }
       usingOld = false; stopAll(); lastT = 0;
       if (lastUid !== item.uid) { const sd = $('#side'); if (sd) sd.scrollTop = 0; }
+      let staleNote = false;
+      if (ED.vidStale(item, ED.draft[item.uid])) { // 舊草稿的片段丟掉，其他欄位（作品、補充說明）保留
+        const d = ED.draft[item.uid]; delete d.segments; if (!Object.keys(d).length) delete ED.draft[item.uid]; ED.saveDraft(true);
+        state.segments = JSON.parse(JSON.stringify(item.orig.segments || [])); staleNote = true;
+      }
       lastUid = item.uid; it = item; st = state; st.segments = st.segments || [];
       sel = wantSel != null && wantSel < st.segments.length ? wantSel : st.segments.length ? 0 : -1; wantSel = null; dur = 0;
       $('#ctl').innerHTML = ''; setHead();
@@ -107,6 +118,7 @@
       const uid = it.uid;
       $('#m-revert').onclick = () => { delete ED.draft[uid]; ED.saveDraft(); ED.open(uid); };
       side(); draw(); cards();
+      if (staleNote) setTimeout(() => { const g = $('#stage'); if (!g || g.querySelector('.vstale')) return; const n = document.createElement('p'); n.className = 'tip vstale'; n.textContent = '這部影片的片段資料已經更新過，瀏覽器裡較舊的片段草稿已清掉（作品、補充說明的修改保留）。請重新確認片段。'; g.prepend(n); }, 50);
     },
     leave() {
       if (usingOld) { usingOld = false; return OLD.leave(); }
@@ -298,6 +310,7 @@
   };
   // 匯出：回傳這部影片要寫進【編輯結果】的每一行（物件）
   ED.vidExport = (item, d) => {
+    if (ED.vidStale(item, d)) { d = Object.assign({}, d); delete d.segments; } // 舊草稿的片段不匯出
     const o = item.orig, s = Object.assign({}, o, d), out = [], bySid = {}, seen = {};
     (o.segments || []).forEach((g) => { bySid[g.sid] = g; });
     (s.segments || []).forEach((g) => {
