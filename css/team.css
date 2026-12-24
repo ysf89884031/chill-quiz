@@ -1,4 +1,4 @@
-/* 各組手機（team.html）：一律直拿。搶答＝圓形紅色大按鈕上一個大「搶」字；選擇題＝由上到下直排四格，只寫 A／B／C／D */
+/* 各組手機（team.html）：一律直拿。搶答＝圓形紅色大按鈕上一個大「搶」字；選擇題＝2～4 個選項由上到下直排，5、6 個排兩欄三列，只寫 A～F */
 /* 第 5 組（與第 5 個選項）的顏色跟投影一致：淺色系用淺底看得清楚的顏色 */
 :root { --team5: #E2E8F0; --opt5: #d6489a; }
 :root[data-tone="light"] { --team5: #5F7FA6; --opt5: #c2337f; }
@@ -26,8 +26,8 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .btnR { width: var(--d, 330px); height: var(--d, 330px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff6b7d, #d01530 60%, #8e0618); box-shadow: 0 18px 0 #6d0514, 0 30px 60px rgba(0, 0, 0, .6); display: flex; align-items: center; justify-content: center; font-size: calc(var(--d, 330px) * .576); font-weight: 900; line-height: 1; }
 .btnR:active:not(.off) { transform: translateY(14px); box-shadow: 0 4px 0 #6d0514, 0 10px 30px rgba(0, 0, 0, .6); }
 .btnR.off { filter: grayscale(1) brightness(.6); box-shadow: 0 6px 0 #333; }
-.s4 { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(4, 1fr); gap: 12px; padding: 0 12px 14px; }
-.k { border-radius: 26px; display: flex; align-items: center; justify-content: center; font-size: 110px; font-weight: 900; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, .25); }
+.s4 { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0 12px 14px; }
+.k { border-radius: 26px; display: flex; align-items: center; justify-content: center; font-size: 110px; line-height: 1; min-height: 0; font-weight: 900; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, .25); }
 .k:active:not(:disabled) { filter: brightness(1.2); transform: scale(.98); }
 .k.dim { opacity: .25; }
 .k.pick { box-shadow: 0 0 0 7px #fff; font-size: 120px; }
@@ -38,6 +38,8 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .join h1 { font-size: 36px; text-align: center; padding: 8px 0; }
 .join button { border-radius: 22px; min-height: 92px; font-size: 38px; font-weight: 900; color: #0A1424; background: var(--c, #5b6b8a); box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .2); }
 .join button small { display: block; font-size: 20px; font-weight: 500; }
-.s4.tf2 { grid-template-rows: repeat(2, 1fr); }
+.s4.tf2 { grid-template-rows: repeat(2, minmax(0, 1fr)); }
 .s4.tf2 .k { font-size: 84px; }
 .s4.tf2 .k.pick { font-size: 92px; }
+.s4.g2 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.s4.g2 .k:last-child:nth-child(odd) { grid-column: 1 / -1; }

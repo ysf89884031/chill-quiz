@@ -104,9 +104,10 @@ function expectRange(box, r, hints, n) {
 
   // 3. 馬賽克題：起點→清楚一點→原圖→解答＝按 3 次
   {
-    const q = await (async () => { const { ctx, p } = await open('pic-058-person1', '&effect=mosaic'); const o = { p, ctx }; return o; })();
+    const mid = (list.find((x) => x.id === 'pic-058-person1') || picks[0]).id;   // 那張素材被撤下時換一題人物題
+    const q = await (async () => { const { ctx, p } = await open(mid, '&effect=mosaic'); const o = { p, ctx }; return o; })();
     let n = 0; while (!(await revealed(q.p)) && n < 8) { await q.p.keyboard.press('ArrowRight'); await sleep(900); n++; }
-    ok('馬賽克題（pic-058-person1）按 3 次揭曉', n === 3, n);
+    ok('馬賽克題（' + mid + '）按 3 次揭曉', n === 3, n);
     await q.ctx.close();
   }
   ok('console 沒有錯誤', errors.length === 0, errors);

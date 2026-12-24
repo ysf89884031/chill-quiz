@@ -16,10 +16,16 @@ const errors = [];
 
 let browser;
 const IMG = (n) => `assets/img/__t/${n}.jpg`;
+// IMG_DIR 沒有測試圖時，現場畫一張同比例的圖（p34＝3:4、p916＝9:16、land＝16:9）
+const fixture = (n) => { const [w, h] = /land/.test(n) ? [1600, 900] : /916/.test(n) ? [900, 1600] : [900, 1200]; return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#357"/><circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(w, h) / 3}" fill="#fc9"/></svg>`; };
+const serveImg = (r) => {
+  const f = path.join(IMG_DIR, new URL(r.request().url()).pathname.split('/').pop());
+  return r.fulfill(fs.existsSync(f) ? { path: f, contentType: 'image/jpeg' } : { contentType: 'image/svg+xml', body: fixture(path.basename(f, '.jpg')) });
+};
 async function open(id, draft, opt) {
   opt = opt || {};
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
-  await ctx.route('**/assets/img/__t/*', (r) => { const f = path.join(IMG_DIR, decodeURIComponent(new URL(r.request().url()).pathname.split('/').pop())); fs.existsSync(f) ? r.fulfill({ path: f, contentType: 'image/jpeg' }) : r.fulfill({ status: 404, body: '' }); });
+  await ctx.route('**/assets/img/__t/*', serveImg);
   await ctx.addInitScript((d) => { localStorage.setItem('chill-editor-draft-v2', JSON.stringify(d)); }, { [id]: draft });
   await ctx.addInitScript(() => { localStorage.setItem('chillquiz.settings', JSON.stringify({ global: { display: { showKeys: true } } })); });   // 按鍵提示預設隱藏（2026-12-24），這支要量提示列位置
   const p = await ctx.newPage();
@@ -263,7 +269,7 @@ const TEXTS = {
   // ---------- 7. 其他尺寸視窗（縮放後仍成立）----------
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
-    await ctx.route('**/assets/img/__t/*', (r) => r.fulfill({ path: path.join(IMG_DIR, new URL(r.request().url()).pathname.split('/').pop()), contentType: 'image/jpeg' }));
+    await ctx.route('**/assets/img/__t/*', serveImg);
     await ctx.addInitScript((d) => { localStorage.setItem('chill-editor-draft-v2', JSON.stringify(d)); }, { 'anime-330': { question: { image: IMG('p34'), text: '《火影》第四次忍界大戰的起因是什麼？' } } });
     const p = await ctx.newPage(); await p.goto(BASE + 'index.html?preview=anime-330'); await sleep(2600); await key(p, 'ArrowRight', 1500);
     const m = await p.evaluate(measure);

@@ -1,9 +1,12 @@
-// F-20 第 6 關追分（追分核心）實測：用真的題組 g01（第 6 關是系列關卡「NA」）從開場選題組開始，
+// F-20 第 6 關追分（追分核心）實測：用真的題組 rounds.json 第 1 個題組（第 6 關是系列關卡）從開場選題組開始，
 // 用程式設定各組分數到各種局面，跑到第 6 關、走完 10 題，驗證公布畫面、搶答擋住、結算數字、確認後總分、復原、重新整理、⚙ 關閉、沒有 chase 的情況，
 // 同時開主持人手機頁（presenter.html，手機尺寸）測確認卡與結算鈕；截圖存系統暫存資料夾（環境變數 SHOT 可改），網址用 BASE 或 PORT 改
 // 用法：python3 -m http.server 8765 &；NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/第6關追分.js [場景名稱…]（不指定就全跑）
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
+const lib = require('./選關');
+// 三個題組的追分關：照 rounds.json 現在的排法挑，不寫死關卡 key
+const [A, B, C] = [0, 1, 2].map(lib.chaseAt);
 const SHOT = process.env.SHOT || path.join(require('os').tmpdir(), 'chill-chase-shots');
 fs.mkdirSync(SHOT, { recursive: true });
 const BASE = process.env.BASE || `http://localhost:${process.env.PORT || 8765}/`;
@@ -27,7 +30,7 @@ const shot = (p, name) => p.screenshot({ path: path.join(SHOT, name + '.png') })
 async function waitScreen(p, want, ms = 8000) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if ((await scr(p)) === want) return true; await sleep(120); } return false; }
 async function enter(p) { await p.keyboard.press('Enter'); await sleep(550); }
 
-// 從標題開始：選題組 g01 → 直接開始（不玩示範關）→ 分 n 組 → 第 1 關片頭 → 回選單 → 用程式把各組分數設成 sc → 重新整理後「繼續上次的比賽」→ 選單
+// 從標題開始：選第 1 個題組 → 直接開始（不玩示範關）→ 分 n 組 → 第 1 關片頭 → 回選單 → 用程式把各組分數設成 sc → 重新整理後「繼續上次的比賽」→ 選單
 async function newGame(ctx, n, sc, tag) {
   const p = await ctx.newPage(); watch(p, tag);
   await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="start"]');
@@ -127,7 +130,7 @@ ALL['公式'] = async () => {
 // ---------- 一般：分數接近 → 照一般系列關卡 ----------
 ALL['接近'] = async () => {
   const ctx = await newCtx(); const p = await newGame(ctx, 4, [16, 15, 15, 14], '接近');
-  await openRound(p, 'NA');
+  await openRound(p, A.key);
   ok('分數接近：第 6 關是一般系列片頭（沒有追分公布畫面）', (await p.$('.chase-intro')) === null && /系列關卡/.test(await txt(p, '.round-intro')), await txt(p, '.round-intro'));
   const hp = await ctx.newPage(); watch(hp, '接近-手機'); await hp.setViewportSize({ width: 390, height: 844 }); await hp.goto(BASE + 'presenter.html'); await sleep(900);
   const card = await txt(hp, '#host');
@@ -144,7 +147,7 @@ ALL['接近'] = async () => {
 // ---------- 多組：30,10,10,10（獎池 15）＋中途重新整理＋觀戰擋住＋同題只能一組＋手機 ----------
 ALL['斷崖'] = async () => {
   const ctx = await newCtx(); const p = await newGame(ctx, 4, [30, 10, 10, 10], '斷崖');
-  await openRound(p, 'NA');
+  await openRound(p, A.key);
   ok('進第 6 關：先停在追分準備畫面（還沒公布上場組）', (await p.$('.chase-intro.is-wait')) !== null && /追分關卡/.test(await txt(p, '.chase-intro')), await txt(p, '.chase-intro'));
   await shot(p, '0_公布前準備畫面');
   // 手機確認卡
@@ -162,9 +165,9 @@ ALL['斷崖'] = async () => {
   await hp.click('#host .hb.tall[data-cmd="next"]'); await sleep(900);
   const ann = await txt(p, '.chase-intro');
   ok('公布畫面（多組）：標題、獎池 15、每題約 1.5 分、上場 3 組、觀戰 1 組', /追分關卡/.test(ann) && /15/.test(ann) && /1\.5/.test(ann) && /隊B/.test(ann) && /隊C/.test(ann) && /隊D/.test(ann) && /觀戰：\s*隊A/.test(ann), ann);
-  ok('公布畫面不露出作品名與題目', !/火影|鳴人|忍者|NARUTO|疾風/.test(await p.evaluate(() => document.body.innerText)), null);
+  ok('公布畫面不露出作品名與題目', !new RegExp(A.title + '|火影|鳴人|忍者|NARUTO|疾風').test(await p.evaluate(() => document.body.innerText)), null);
   await shot(p, '1_公布畫面_多組');
-  ok('手機頁（公布後、開始前）也沒有出現作品名', !/火影|鳴人|忍者|NARUTO|疾風/.test(await hp.evaluate(() => document.body.innerText)), null);
+  ok('手機頁（公布後、開始前）也沒有出現作品名', !new RegExp(A.title + '|火影|鳴人|忍者|NARUTO|疾風').test(await hp.evaluate(() => document.body.innerText)), null);
   const hcard = await txt(hp, '#host');
   ok('手機：公布後大鈕變「開始第 1 題」', /開始第 1 題/.test(await txt(hp, '#host')), hcard);
   await hp.click('#host .hb.tall[data-cmd="next"]'); await sleep(900);
@@ -242,7 +245,7 @@ ALL['斷崖'] = async () => {
 // ---------- 兩強兩弱 22,22,8,8（獎池 10.5）：各 5 題 → 13、13 ----------
 ALL['兩強兩弱'] = async () => {
   const ctx = await newCtx(); const p = await newGame(ctx, 4, [22, 22, 8, 8], '兩強兩弱');
-  await openRound(p, 'NA'); await enter(p);
+  await openRound(p, A.key); await enter(p);
   const ann = await txt(p, '.chase-intro');
   ok('公布畫面：獎池 10.5、每題約 1.05、隊C 隊D 上場、觀戰隊A 隊B', /10\.5/.test(ann) && /1\.05/.test(ann) && /隊C/.test(ann) && /隊D/.test(ann) && /觀戰：\s*隊A.*隊B/.test(ann), ann);
   await toQ(p);
@@ -260,7 +263,7 @@ ALL['兩強兩弱'] = async () => {
 // ---------- 墊底同分 20,18,11,11（獎池 5.25）：各 5 題 → 14 ----------
 ALL['墊底同分'] = async () => {
   const ctx = await newCtx(); const p = await newGame(ctx, 4, [20, 18, 11, 11], '墊底同分');
-  await openRound(p, 'NA'); await enter(p);
+  await openRound(p, A.key); await enter(p);
   const ann = await txt(p, '.chase-intro');
   ok('公布畫面：獎池 5.25', /獎池/.test(ann) && /5\.25/.test(ann) && /隊C/.test(ann) && /隊D/.test(ann), ann);
   await toQ(p);
@@ -278,7 +281,7 @@ ALL['墊底同分'] = async () => {
 // ---------- 三組上場 30,20,12,8（獎池 16.5，含第二名）：3、4、3 題 ----------
 ALL['三組上場'] = async () => {
   const ctx = await newCtx(); const p = await newGame(ctx, 4, [30, 20, 12, 8], '三組上場');
-  await openRound(p, 'NA'); await enter(p);
+  await openRound(p, A.key); await enter(p);
   const ann = await txt(p, '.chase-intro');
   ok('公布畫面：獎池 16.5、每題約 1.65、三組上場', /16\.5/.test(ann) && /1\.65/.test(ann) && /隊B/.test(ann) && /隊C/.test(ann) && /隊D/.test(ann), ann);
   await toQ(p);
@@ -298,7 +301,7 @@ ALL['三組上場'] = async () => {
 // ---------- 一組上場 20,18,17,5：全對（搶 2 分大逆轉）＋ Shift 取消 ＋ 復原 ----------
 ALL['一組全對'] = async () => {
   const ctx = await newCtx(); const p = await newGame(ctx, 4, [20, 18, 17, 5], '一組全對');
-  await openRound(p, 'NA');
+  await openRound(p, A.key);
   const hp = await ctx.newPage(); watch(hp, '一組-手機'); await hp.setViewportSize({ width: 390, height: 844 }); await hp.goto(BASE + 'presenter.html'); await sleep(900);
   const card = await txt(hp, '#host');
   ok('手機確認卡（一組）：5 題 +6、8 題 +12、全對 +12 並搶 2 分、追到 17', /答對 5 題 \+6/.test(card) && /8 題 \+12/.test(card) && /全對 \+12/.test(card) && /搶 2 分/.test(card) && /17/.test(card), card);
@@ -353,7 +356,7 @@ ALL['一組全對'] = async () => {
 // ---------- 一組上場：只答對 5 題 → 一半（11）；3 組 20,18,5 → 追到 18、full 13 ----------
 ALL['一組半'] = async () => {
   const ctx = await newCtx(); const p = await newGame(ctx, 4, [20, 18, 17, 5], '一組半');
-  await openRound(p, 'NA'); await enter(p); await toQ(p);
+  await openRound(p, A.key); await enter(p); await toQ(p);
   const marks = []; for (let q = 0; q < 10; q++) marks[q] = q % 2 === 0 ? ['Digit4'] : [];   // 5 題
   await playAll(p, marks);
   await toSettle(p);
@@ -365,7 +368,7 @@ ALL['一組半'] = async () => {
   await ctx.close();
   // 3 組
   const ctx3 = await newCtx(); const q = await newGame(ctx3, 3, [20, 18, 5], '三隊');
-  await openRound(q, 'NA'); await enter(q);
+  await openRound(q, A.key); await enter(q);
   const a3 = await txt(q, '.chase-intro');
   ok('3 組 20,18,5：追到 18（差 13）；5 題 +7、8 題 +13', /18/.test(a3) && /答對 5 題 \+7/.test(a3) && /答對 8 題 \+13/.test(a3) && /全部答對 \+13/.test(a3) && /觀戰：\s*隊A.*隊B/.test(a3), a3);
   await shot(q, '1_公布畫面_三組追上一名');
@@ -382,7 +385,7 @@ ALL['不啟動'] = async () => {
   await p.screenshot({ path: path.join(SHOT, '設定_第6關追分開關.png') });
   await p.evaluate(() => { const c = [...document.querySelectorAll('.set-sec')].find((x) => /第 6 關追分/.test(x.innerText)); c.querySelector('input[type=checkbox]').click(); });
   await sleep(300); await p.keyboard.press('Escape'); await sleep(300);
-  await openRound(p, 'NA');
+  await openRound(p, A.key);
   ok('開關關掉：第 6 關完全照一般系列關卡（一般片頭、沒有進度列）', (await p.$('.chase-intro')) === null && /系列關卡/.test(await txt(p, '.round-intro')) && !(await txt(p, '#chasebar')));
   await toQ(p); await reveal(p);
   const b = await scores(p); await p.keyboard.press('Digit2'); await sleep(400);
@@ -390,7 +393,7 @@ ALL['不啟動'] = async () => {
   await ctx.close();
   // (b) 不追分，照一般玩（N 鍵）
   ctx = await newCtx(); p = await newGame(ctx, 4, [30, 10, 10, 10], '不追分');
-  await openRound(p, 'NA');
+  await openRound(p, A.key);
   ok('追分準備畫面提示列預設隱藏（2026-12-24）', (await txt(p, '#hints')) === '');
   await p.keyboard.press('h'); await sleep(300);
   ok('追分準備畫面提示列寫「N 不追分」', /N 不追分/.test(await txt(p, '#hints')), await txt(p, '#hints'));
@@ -403,7 +406,7 @@ ALL['不啟動'] = async () => {
   await ctx.close();
   // (c) 手機按「不追分」
   ctx = await newCtx(); p = await newGame(ctx, 4, [30, 10, 10, 10], '手機不追分');
-  await openRound(p, 'NA');
+  await openRound(p, A.key);
   const hp = await ctx.newPage(); watch(hp, '不追分-手機'); await hp.setViewportSize({ width: 390, height: 844 }); await hp.goto(BASE + 'presenter.html'); await sleep(900);
   await hp.click('#btn-more'); await sleep(300); await hp.click('#btn-chase'); await sleep(800);
   ok('手機按「不追分，照一般玩」：投影改一般系列片頭', (await p.$('.chase-intro')) === null && /已選擇不追分/.test(await txt(hp, '#host')));
@@ -414,12 +417,12 @@ ALL['不啟動'] = async () => {
   ok('示範關預覽（?preview=round:DEMO）：不啟動追分（沒有進度列、片頭正常）', (await p.$('.chase-intro')) === null && !(await txt(p, '#chasebar')) && (await scr(p)) === 'intro');
   await ctx.close();
   ctx = await newCtx(); p = await ctx.newPage(); watch(p, '整關試播');
-  await p.goto(BASE + 'index.html?preview=round:NA'); await sleep(1500);
-  ok('整關試播（?preview=round:NA）：不啟動追分、一般系列片頭', (await p.$('.chase-intro')) === null && /系列關卡/.test(await txt(p, '.round-intro')), await txt(p, '.round-intro'));
+  await p.goto(BASE + 'index.html?preview=round:' + A.key); await sleep(1500);
+  ok('整關試播（?preview=round:第 6 關）：不啟動追分、一般系列片頭', (await p.$('.chase-intro')) === null && /系列關卡/.test(await txt(p, '.round-intro')), await txt(p, '.round-intro'));
   await ctx.close();
-  // 一般關卡計分不受影響：第 1 關（coldChoice2）按數字鍵照題目分數加總分
+  // 一般關卡計分不受影響：第 1 關按數字鍵照題目分數加總分
   ctx = await newCtx(); p = await newGame(ctx, 4, [30, 10, 10, 10], '一般關卡');
-  await openRound(p, 'coldChoice2'); await enter(p); await toQ(p); await reveal(p);
+  await openRound(p, A.first); await enter(p); await toQ(p); await reveal(p);
   const b3 = await scores(p); await p.keyboard.press('Digit2'); await sleep(400); await p.keyboard.press('Shift+Digit3'); await sleep(400);
   const a3 = await scores(p);
   ok('一般關卡：數字鍵加分、Shift+數字扣分照舊，沒有進度列', a3[1] > b3[1] && a3[2] < b3[2] && !(await txt(p, '#chasebar')) && (await p.$('.chase-intro')) === null, { b3, a3 });
@@ -434,12 +437,12 @@ ALL['回選單'] = async () => {
   const res = async (p) => ((await saved(p)).chase || {}).res;
   const cntOf = (r) => (r || []).filter((x) => x >= 0).length;
   let ctx = await newCtx(); let p = await newGame(ctx, 4, [30, 12, 11, 10], '回選單');
-  await openRound(p, 'NA'); await enter(p); await toQ(p);
+  await openRound(p, A.key); await enter(p); await toQ(p);
   for (const k of ['Digit2', 'Digit3', 'Digit4']) { await reveal(p); await p.keyboard.press(k); await sleep(250); if (k !== 'Digit4') await nextQ(p); }
   ok('前 3 題記了 T2、T3、T4', cntOf(await res(p)) === 3, await res(p));
   await toMenu(p);
   ok('按兩次 Q 回到選單', (await scr(p)) === 'menu');
-  await openRound(p, 'NA');
+  await openRound(p, A.key);
   let g = await saved(p);
   ok('再進同一關：沿用追分紀錄（已公布、res 仍 3 題、獎池 15）', g.chase.pub === true && cntOf(g.chase.res) === 3 && g.chase.poolQ === 60 && g.chase.kind === 'on', g.chase);
   await toQ(p);
@@ -456,7 +459,7 @@ ALL['回選單'] = async () => {
   ok('確認後總分 30、18、16、15', JSON.stringify(await scores(p)) === '[30,18,16,15]', await scores(p));
   // 結算後回選單再進：不會再加一次
   await p.keyboard.press('q'); await sleep(600);
-  await openRound(p, 'NA');
+  await openRound(p, A.key);
   ok('結算後再進：不能再追分（一般片頭、結算狀態保留）', (await p.$('.chase-intro')) === null && (await saved(p)).chase.settled === true);
   await toQ(p);
   for (let qi = 0; qi < 10; qi++) { await reveal(p); if (qi < 9) await nextQ(p); }
@@ -465,17 +468,17 @@ ALL['回選單'] = async () => {
   await ctx.close();
   // 開新比賽：追分與 history 全新
   ctx = await newCtx(); p = await newGame(ctx, 4, [30, 12, 11, 10], '回選單-A');
-  await openRound(p, 'NA'); await enter(p); await toQ(p); await reveal(p); await p.keyboard.press('Digit2'); await sleep(250);
+  await openRound(p, A.key); await enter(p); await toQ(p); await reveal(p); await p.keyboard.press('Digit2'); await sleep(250);
   await p.close();
   p = await newGame(ctx, 4, [30, 12, 11, 10], '回選單-新比賽');
   g = await saved(p);
   ok('開新比賽：追分狀態與歷史紀錄都是空的', !g.chase && g.history.length === 0, { chase: g.chase, h: g.history.length });
-  await openRound(p, 'NA'); await enter(p); await toQ(p); await reveal(p); await p.keyboard.press('Digit3'); await sleep(250);
+  await openRound(p, A.key); await enter(p); await toQ(p); await reveal(p); await p.keyboard.press('Digit3'); await sleep(250);
   await p.keyboard.press('z'); await sleep(300);
   ok('新比賽按 Z 只撤回新紀錄', cntOf(await res(p)) === 0, await res(p));
   // 按 N 不追分：移除逐題紀錄
   await p.keyboard.press('Digit3'); await sleep(250);
-  await toMenu(p); await openRound(p, 'NA');
+  await toMenu(p); await openRound(p, A.key);
   await p.keyboard.press('n'); await sleep(600);
   g = await saved(p);
   ok('按 N 不追分：G.history 裡的追分紀錄一起移除', g.chase.kind === 'off' && !g.history.some((h) => h.cq || h.chase), g.history);
@@ -484,12 +487,12 @@ ALL['回選單'] = async () => {
   await ctx.close();
   // ⚙ 關掉：已記的題數不加分、紀錄清掉
   ctx = await newCtx(); p = await newGame(ctx, 4, [30, 12, 11, 10], '回選單-設定關');
-  await openRound(p, 'NA'); await enter(p); await toQ(p); await reveal(p); await p.keyboard.press('Digit2'); await sleep(250);
+  await openRound(p, A.key); await enter(p); await toQ(p); await reveal(p); await p.keyboard.press('Digit2'); await sleep(250);
   await toMenu(p);
   await p.keyboard.press('o'); await sleep(500);
   await p.evaluate(() => { const c = [...document.querySelectorAll('.set-sec')].find((x) => /第 6 關追分/.test(x.innerText)); c.querySelector('input[type=checkbox]').click(); });
   await sleep(300); await p.keyboard.press('Escape'); await sleep(300);
-  await openRound(p, 'NA');
+  await openRound(p, A.key);
   g = await saved(p);
   ok('⚙ 關掉後再進：照一般玩、追分狀態與歷史清掉、總分沒加', !g.chase && g.history.length === 0 && JSON.stringify(await scores(p)) === '[30,12,11,10]' && (await p.$('.chase-intro')) === null, { chase: g.chase, h: g.history.length });
   await ctx.close();
@@ -501,7 +504,7 @@ ALL['狀態組合'] = async () => {
   const cntOf = (r) => (r || []).filter((x) => x >= 0).length;
   const plan = { 0: 1, 1: 1, 2: 1, 3: 1, 4: 2, 5: 2, 6: 2, 7: 3, 8: 3, 9: 3 };   // B4、C3、D3 → 16、15、15
   const playSettle = async (p) => {   // 從選單進第 6 關、公布、走完 10 題、結算確認
-    await openRound(p, 'NA'); await enter(p); await toQ(p);
+    await openRound(p, A.key); await enter(p); await toQ(p);
     const marks = []; for (let q = 0; q < 10; q++) marks[q] = ['Digit' + (plan[q] + 1)];
     await playAll(p, marks); await toSettle(p); await enter(p);
   };
@@ -519,7 +522,7 @@ ALL['狀態組合'] = async () => {
   ok('① 其他關按數字鍵：照一般加分', sOther[1] > 16, sOther);
   await p.keyboard.press('z'); await sleep(400);
   ok('① 在其他關按 Z：先撤回其他關的分數（16、15、15 仍在，追分仍是已結算）', JSON.stringify(await scores(p)) === '[30,16,15,15]' && (await saved(p)).chase.settled === true, await scores(p));
-  await toMenu(p); await openRound(p, 'NA');
+  await toMenu(p); await openRound(p, A.key);
   let g = await saved(p);
   ok('① 回選單再點第 6 關：沒有追分公布畫面、不重算（獎池仍 15、仍是已結算）', (await p.$('.chase-intro')) === null && g.chase.settled === true && g.chase.poolQ === 60 && JSON.stringify(g.chase.s0) === '[30,10,10,10]', { settled: g.chase.settled, poolQ: g.chase.poolQ, s0: g.chase.s0 });
   await p.keyboard.press('z'); await sleep(500);
@@ -534,15 +537,15 @@ ALL['狀態組合'] = async () => {
   ok('② 已結算後 ⚙ 關掉：不清（紀錄與歷史都在）', g.chase && g.chase.settled === true && g.history.some((h) => h.chase), { chase: !!g.chase, h: g.history.length });
   await setOpt(p, true);
   await p.click('[data-act="pickedit"]'); await sleep(500);
-  await p.click('[data-group="1"]'); await waitScreen(p, 'intro'); await p.keyboard.press('q'); await sleep(700);
+  await p.click(`[data-group="${B.group}"]`); await waitScreen(p, 'intro'); await p.keyboard.press('q'); await sleep(700);
   g = await saved(p);
-  ok('② 換題組：已結算的追分紀錄與歷史留著（Z 仍可撤回）、總分保留、本場已追分', g.chase && g.chase.settled === true && g.history.some((h) => h.chase) && g.chaseDone === true && g.group !== 'g01' && JSON.stringify(await scores(p)) === '[30,16,15,15]', { chase: !!g.chase, h: g.history.length, grp: g.group, done: g.chaseDone, sc: await scores(p) });
+  ok('② 換題組：已結算的追分紀錄與歷史留著（Z 仍可撤回）、總分保留、本場已追分', g.chase && g.chase.settled === true && g.history.some((h) => h.chase) && g.chaseDone === true && g.group !== A.groupKey && JSON.stringify(await scores(p)) === '[30,16,15,15]', { chase: !!g.chase, h: g.history.length, grp: g.group, done: g.chaseDone, sc: await scores(p) });
   await p.keyboard.press('z'); await sleep(400);
   ok('② 換題組後按 Z：撤回整關追分（回 30、10、10、10）、本場回到可追分', JSON.stringify(await scores(p)) === '[30,10,10,10]' && (await saved(p)).chaseDone === false, { sc: await scores(p), f: await flashTxt(p) });
   await ctx.close();
   // ③ 審查重現 3：追分進行中 ⚙ 關掉（用 O 開，預設是主題範圍也要看得到）→ 進度列消失、紀錄清掉、Z 不動、照一般玩
   ctx = await newCtx(); p = await newGame(ctx, 4, [30, 10, 10, 10], '狀態組合-3');
-  await openRound(p, 'NA'); await enter(p); await toQ(p); await reveal(p); await p.keyboard.press('Digit2'); await sleep(300);
+  await openRound(p, A.key); await enter(p); await toQ(p); await reveal(p); await p.keyboard.press('Digit2'); await sleep(300);
   ok('③ 進行中有進度列、記了 1 題', /隊B 答對 1 題/.test(await txt(p, '#chasebar')));
   await p.keyboard.press('o'); await sleep(500);
   const scope = await p.evaluate(() => document.getElementById('scope').value);
@@ -559,11 +562,11 @@ ALL['狀態組合'] = async () => {
   await ctx.close();
   // ④ 其他組合：未公布時 N；進行中離開進別關（不清）再回；重新整理；已確認後進第 6 關只能一般玩
   ctx = await newCtx(); p = await newGame(ctx, 4, [30, 10, 10, 10], '狀態組合-4');
-  await openRound(p, 'NA'); await toMenu(p); g = await saved(p);
+  await openRound(p, A.key); await toMenu(p); g = await saved(p);
   ok('④ 未公布就回選單：紀錄保留（未公布）', g.chase && g.chase.pub === false && g.chase.kind === 'on');
-  await openRound(p, 'coldChoice2'); await toMenu(p); g = await saved(p);
-  ok('④ 進別關再回選單：追分紀錄不清', g.chase && g.chase.kind === 'on' && g.chase.key === 'NA');
-  await openRound(p, 'NA'); await enter(p); await toQ(p); await reveal(p); await p.keyboard.press('Digit2'); await sleep(300);
+  await openRound(p, A.first); await toMenu(p); g = await saved(p);
+  ok('④ 進別關再回選單：追分紀錄不清', g.chase && g.chase.kind === 'on' && g.chase.key === A.key);
+  await openRound(p, A.key); await enter(p); await toQ(p); await reveal(p); await p.keyboard.press('Digit2'); await sleep(300);
   await p.reload(); await p.waitForSelector('[data-act="resume"]'); await p.click('[data-act="resume"]'); await sleep(800);
   g = await saved(p);
   ok('④ 重新整理：進度與紀錄恢復', (await scr(p)) === 'q' && cntOf(g.chase.res) === 1 && /隊B 答對 1 題/.test(await txt(p, '#chasebar')));
@@ -582,24 +585,24 @@ ALL['一場一次'] = async () => {
   const plain = async (p) => (await p.$('.chase-intro')) === null && /系列關卡/.test(await txt(p, '.round-intro'));
   const done = async (p) => (await saved(p)).chaseDone;
   const S = '[30,16,15,15]';
-  // A：確認 → 換題組選回 g01 → 第 6 關照一般玩
+  // A：確認 → 換題組選回第 1 個題組 → 第 6 關照一般玩
   let ctx = await newCtx(); let p = await newGame(ctx, 4, [30, 10, 10, 10], '一場一次-A');
   ok('A 開局：本場還沒追分', (await done(p)) === false);
-  await playSettle(p, 'NA');
+  await playSettle(p, A.key);
   ok('A 確認：30,16,15,15、chaseDone = true', JSON.stringify(await scores(p)) === S && (await done(p)) === true, await scores(p));
   await p.keyboard.press('q'); await sleep(600);
-  await switchTo(p, 0);
+  await switchTo(p, A.group);
   let g = await saved(p);
-  ok('A 換題組選回 g01：已結算紀錄與歷史留著、總分不變', g.group === 'g01' && g.chase && g.chase.settled === true && g.history.some((h) => h.chase) && JSON.stringify(await scores(p)) === S, { grp: g.group, sc: await scores(p) });
-  await openRound(p, 'NA');
+  ok('A 換題組選回第 1 個題組：已結算紀錄與歷史留著、總分不變', g.group === A.groupKey && g.chase && g.chase.settled === true && g.history.some((h) => h.chase) && JSON.stringify(await scores(p)) === S, { grp: g.group, sc: await scores(p) });
+  await openRound(p, A.key);
   ok('A 再進第 6 關：不出追分畫面、照一般系列片頭', await plain(p), await txt(p, '.round-intro'));
   await toMenu(p);
-  // B：換到 g03 走第 6 關（KN）也不追分
-  await switchTo(p, 2);
+  // B：換到 第 3 個題組走第 6 關也不追分
+  await switchTo(p, C.group);
   g = await saved(p);
-  ok('B 換到 g03：chaseDone 仍 true', g.group === 'g03' && g.chaseDone === true);
-  await openRound(p, 'KN');
-  ok('B g03 第 6 關（KN）：不追分、照一般玩', await plain(p), await txt(p, '.round-intro'));
+  ok('B 換到第 3 個題組：chaseDone 仍 true', g.group === C.groupKey && g.chaseDone === true);
+  await openRound(p, C.key);
+  ok('B 第 3 個題組第 6 關：不追分、照一般玩', await plain(p), await txt(p, '.round-intro'));
   await toMenu(p);
   // C：換題組後按 Z，依 history 順序撤回整關；再確認只加一次；之後仍不能追
   await p.keyboard.press('z'); await sleep(500);
@@ -608,41 +611,41 @@ ALL['一場一次'] = async () => {
   await ctx.close();
   // C2：沒換題組，在結算畫面後 Z 撤回 → 回結算畫面再確認 → 只加一次、之後不能再追
   ctx = await newCtx(); p = await newGame(ctx, 4, [30, 10, 10, 10], '一場一次-C2');
-  await playSettle(p, 'NA');
+  await playSettle(p, A.key);
   await p.keyboard.press('z'); await sleep(600);
   ok('C2 結算後 Z：回追分結算畫面、30,10,10,10、chaseDone = false', (await scr(p)) === 'chaseend' && JSON.stringify(await scores(p)) === '[30,10,10,10]' && (await done(p)) === false, { s: await scr(p), sc: await scores(p) });
   await p.keyboard.press('Enter'); await sleep(900);
   ok('C2 再確認：只加一次 30,16,15,15、chaseDone = true', JSON.stringify(await scores(p)) === S && (await done(p)) === true, await scores(p));
   await p.keyboard.press('Enter'); await sleep(500);
-  await toMenu(p); await openRound(p, 'NA');
+  await toMenu(p); await openRound(p, A.key);
   ok('C2 再進第 6 關：仍不能追分、總分仍 30,16,15,15', await plain(p) && JSON.stringify(await scores(p)) === S, await scores(p));
   // E：重新整理後仍有效
   await p.reload(); await p.waitForSelector('[data-act="resume"]'); await p.click('[data-act="resume"]'); await sleep(800);
   ok('E 重新整理後 chaseDone 仍 true', (await done(p)) === true);
-  await toMenu(p); await openRound(p, 'NA');
+  await toMenu(p); await openRound(p, A.key);
   ok('E 重新整理後進第 6 關：不追分', await plain(p));
   await ctx.close();
-  // D：還沒確認就換題組 → 紀錄清掉；g03 第 6 關用新分數正常追分
+  // D：還沒確認就換題組 → 紀錄清掉；第 3 個題組第 6 關用新分數正常追分
   ctx = await newCtx(); p = await newGame(ctx, 4, [30, 10, 10, 10], '一場一次-D');
-  await openRound(p, 'NA'); await enter(p); await toQ(p); await reveal(p); await p.keyboard.press('Digit2'); await sleep(300);
+  await openRound(p, A.key); await enter(p); await toQ(p); await reveal(p); await p.keyboard.press('Digit2'); await sleep(300);
   await toMenu(p);
   await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('chillquiz.game')); g.teams.forEach((t, i) => { t.score = [30, 12, 11, 10][i]; }); localStorage.setItem('chillquiz.game', JSON.stringify(g)); });
   await p.reload(); await p.waitForSelector('[data-act="resume"]'); await p.click('[data-act="resume"]'); await sleep(800);
-  await switchTo(p, 2);
+  await switchTo(p, C.group);
   g = await saved(p);
   ok('D 沒確認就換題組：追分紀錄與歷史清掉、chaseDone = false', !g.chase && g.history.length === 0 && g.chaseDone === false, { chase: !!g.chase, h: g.history.length });
-  await openRound(p, 'KN');
+  await openRound(p, C.key);
   g = await saved(p);
-  ok('D g03 第 6 關：照新分數 30,12,11,10 正常追分', (await p.$('.chase-intro')) !== null && g.chase.kind === 'on' && g.chase.grp === 'g03' && JSON.stringify(g.chase.s0) === '[30,12,11,10]', { k: g.chase && g.chase.kind, s0: g.chase && g.chase.s0 });
+  ok('D 第 3 個題組第 6 關：照新分數 30,12,11,10 正常追分', (await p.$('.chase-intro')) !== null && g.chase.kind === 'on' && g.chase.grp === C.groupKey && JSON.stringify(g.chase.s0) === '[30,12,11,10]', { k: g.chase && g.chase.kind, s0: g.chase && g.chase.s0 });
   await ctx.close();
   // F：開新比賽後可再追分
   ctx = await newCtx(); p = await newGame(ctx, 4, [30, 10, 10, 10], '一場一次-F1');
-  await playSettle(p, 'NA');
+  await playSettle(p, A.key);
   ok('F 第一場確認過：chaseDone = true', (await done(p)) === true);
   await p.close();
   p = await newGame(ctx, 4, [30, 10, 10, 10], '一場一次-F2');
   ok('F 開新比賽：chaseDone = false', (await done(p)) === false);
-  await openRound(p, 'NA');
+  await openRound(p, A.key);
   ok('F 新比賽第 6 關：正常追分', (await p.$('.chase-intro')) !== null);
   await ctx.close();
 };

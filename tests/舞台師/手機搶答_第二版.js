@@ -1,19 +1,23 @@
 // F-12 手機搶答第二版實測（老大 2026-12-22）：投影（1920×1080）＋主持人手機＋4 個各組手機（390×844），透過連線程式真的互傳。
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &   （埠 8800）
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/手機搶答_第二版.js
-// 做法：只在測試瀏覽器裡把關卡 who2 的題目換成每種各一題（不改 bank/）；是非題題庫目前全部停用，測試時打開 cold-034。（12-23：who1 已被命題員拆掉，改用 who2）
+// 做法：只在測試瀏覽器裡把一個文字問答關卡的題目換成每種各一題（不改 bank/）；是非題題庫目前全部停用，測試時打開 cold-034。
 // 截圖（deviceScaleFactor 1）存 SHOT（預設 /tmp/claude-0/s/515022688786/scratchpad/f12v2/）
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8800/';
 const SHOT = process.env.SHOT || '/tmp/claude-0/s/515022688786/scratchpad/f12v2';
 const ROOT = path.join(__dirname, '..', '..');
+// 借用一個文字問答關卡來放測試題（照 rounds.json 現在的內容挑，不寫死關卡 key）
+const sel = require('./選關').pick('文字問答'), HOST_KEY = sel.keys[0];
 fs.mkdirSync(SHOT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [], errors = [];
 const ok = (name, cond, extra) => { results.push(!!cond); console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); };
-const IDS = ['cold-005', 'cold-034', 'cold-048', 'ksong-494', 'pic-068-quote', 'pic-018-quote', 'anime-313', 'ksong-004', 'pic-060-person1', 'anime-319', 'pic-059-person1'];
-// 第 11 題：直式照片版型（把那張素材圖換成測試用的直式 SVG）
+// [偏好題號, 種類]：偏好的題目素材被撤下時，自動換同種類的另一題（見 選關.js resolve）
+const WANT = [['cold-005'], ['cold-034'], ['cold-048'], ['ksong-494'], ['pic-068-quote', '台詞'], ['pic-018-quote', '圖片台詞'], ['anime-313'], ['ksong-004'], ['pic-060-person1', '看圖放大'], ['anime-319'], ['pic-059-person1', '看圖']];
+let IDS = [], PIMG = '';
+// 第 11 題：直式照片版型（把那題的素材圖換成測試用的直式 SVG）
 const PORTRAIT = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200"><rect width="900" height="1200" fill="#357"/><circle cx="450" cy="500" r="260" fill="#fc9"/></svg>';
 const shot = async (p, n) => { if (/投影/.test(n)) await sleep(900); await p.screenshot({ path: path.join(SHOT, n + '.png') }); };   // 投影等動畫走完
 const txt = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, sel);
@@ -21,11 +25,13 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
 
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
+  const got0 = await require('./選關').resolve(browser, BASE, WANT);
+  IDS = got0.map((x) => x.id); PIMG = got0[10].image; console.log('測試題', IDS.join(' '), '直式圖換在', PIMG);
   const mk = async (w, h, tag) => {
     const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block' });
-    await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank/rounds.json'), 'utf8')); d.rounds.find((x) => x.key === 'who2').ids = IDS; r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
+    await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank/rounds.json'), 'utf8')); d.rounds.find((x) => x.key === HOST_KEY).ids = IDS; r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
     await c.route('**/bank/cold.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'bank/cold.js'), 'utf8').replace(/("id": "cold-034".*?)"status": "off"/, '$1"status": "on"') }));
-    await c.route((u) => decodeURIComponent(u.pathname).endsWith('素材/M-0061.jpg'), (r) => r.fulfill({ contentType: 'image/svg+xml', body: PORTRAIT }));
+    await c.route((u) => decodeURIComponent(u.pathname).endsWith(PIMG), (r) => r.fulfill({ contentType: 'image/svg+xml', body: PORTRAIT }));
     const p = await c.newPage();
     p.on('console', (m) => { if (m.type() === 'error' && !/favicon|Failed to load resource.*404|ERR_ABORTED/.test(m.text() + m.location().url)) errors.push(`[${tag}] ${m.text()}`); });
     p.on('pageerror', (e) => errors.push(`[${tag}] pageerror ${e.message}`));
@@ -63,10 +69,10 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   for (let i = 0; i < 4; i++) await host.fill(`.tn-in[data-ti="${i}"]`, names[i]);
   await host.evaluate(() => document.activeElement && document.activeElement.blur()); await sleep(600);
   await host.click('[data-cmd="next"]'); await until(async () => (await scr()) === 'pick'); await sleep(500);   // 分組頁「進入遊戲」→ 選題組
-  await host.click('[data-group="0"]');
+  await host.click(`[data-group="${sel.group}"]`);
   for (let i = 0; i < 10 && (await scr()) !== 'intro'; i++) { await sleep(700); }   // 預載頁會自動前進，不用按
   await proj.keyboard.press('q'); await sleep(600);
-  await host.click('[data-play="round:who2"]'); await until(async () => (await scr()) === 'intro');
+  await host.click(`[data-play="round:${HOST_KEY}"]`); await until(async () => (await scr()) === 'intro');
   await host.keyboard.press('PageDown'); await until(async () => (await scr()) === 'q');
   await sleep(600);
 
