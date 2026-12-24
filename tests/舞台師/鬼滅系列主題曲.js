@@ -34,11 +34,11 @@ const state = () => {
   while (steps < 8) {
     s = await p.evaluate(state);
     if (s.revealed) break;
-    if (s.playing.some((x) => x.f === 'KMY_gurenge.mp3')) { chipPre = await p.evaluate(() => (document.querySelector('.bgm-chip .mc-state') || {}).textContent || ''); sawQ = true; qText = s.text; ok('題目階段：只有一個聲音在播（題目片段）', s.playing.length === 1, s); ok('題目階段：片段從 0.9 秒附近開始', s.playing[0].t >= 0.8 && s.playing[0].t < 6, s); }
+    if (s.playing.some((x) => x.f === 'KMY_gurenge.mp3')) { chipPre = await p.evaluate(() => [...document.querySelectorAll('.bgm-chip')].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim()).join()); sawQ = true; qText = s.text; ok('題目階段：只有一個聲音在播（題目片段）', s.playing.length === 1, s); ok('題目階段：片段從 0.9 秒附近開始', s.playing[0].t >= 0.8 && s.playing[0].t < 6, s); }
     await p.keyboard.press('ArrowRight'); await sleep(1500); steps++;
   }
   ok('題目階段有播到空耳片段', sawQ);
-  ok('公布前主題曲卡寫「公布時播」，不寫「第 2 題起」（老大 12-22）', chipPre === '公布時播', chipPre);
+  ok('公布前不出現歌曲卡（老大 2026-12-24：投影只留「♪ 歌名」，公布前沒有歌名可放）', chipPre === '', chipPre);
   ok('題目畫面有空耳歌詞', /豬油骨拿來滷/.test(qText), qText);
   ok('題目畫面沒有日文原文', !/強くなれる/.test(qText), qText);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });

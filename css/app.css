@@ -1426,3 +1426,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 :root[data-bd="sand"][data-tone="dark"] #stage[data-theme="ksong"] { --g-a: color-mix(in srgb, var(--t-accent) 55%, #fff); --g-end: #fff; }
 /* 公布後變淡的選項轉灰：紅色選項半透明疊在藍底上看起來是紫色 */
 #stage[data-mode="dark"] .q-body.type-choice .opts .opt.dim { filter: grayscale(1); }
+
+/* ---------- 投影畫面拿掉多餘元素（老大 2026-12-24） ---------- */
+/* 按鍵提示、按鍵列、左上「‹ 選單」、結算底部按鈕：預設隱藏，按 H（或 ⚙ 設定）顯示；用 visibility 保留位置，切換時版面不跳。示範關新規格的「上一頁」（.s2）照舊 */
+#stage:not(.show-keys) .keyhint, #stage:not(.show-keys) .pick-keys, #stage:not(.show-keys) .ea-foot, #stage:not(.show-keys) .exit-btn:not(.s2) { visibility: hidden; }
+.ctl-mode[data-mode="single"] { display: none; }   /* 左下角「單螢幕」；雙螢幕、手機控制照舊 */
+#stage.is-revealed .qs .timer { visibility: hidden; }   /* 公布後收起倒數圈 */
+.bgm-chip.now-playing { gap: 12px; padding: 8px 20px 8px 10px; }
+.bgm-chip.now-playing .mc-thumb { width: 56px; height: 48px; }
+.bgm-chip.now-playing .mc-thumb.k-audio i { font-size: 34px; }
+.bgm-chip.now-playing .mc-cap { max-width: 520px; font-size: 24px; }
+.bgm-chip.now-playing[hidden] { display: none; }
+.v-cover b { max-width: 92%; font-size: 60px; text-wrap: balance; word-break: keep-all; }   /* 只在標點換行，不把詞拆開 */

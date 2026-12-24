@@ -476,7 +476,7 @@
     set: { count: 10, optionCount: 4, mix: { 1: 50, 2: 30, 3: 20 }, excludeUsed: true, sortByLevel: true },
     sound: { enabled: true, volume: 0.7 },
     dual: { enabled: false },
-    display: { hints: true, scorebar: 'hide' },
+    display: { showKeys: false, scorebar: 'hide' },
     chase: { enabled: true }                    // 第 6 關追分（F-20）：關掉＝完全照一般系列關卡玩
   };
   Q.THEME_SECTIONS = ['countdown', 'reveal', 'scoring', 'set'];   // 可依主題自訂的區塊

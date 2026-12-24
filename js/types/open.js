@@ -434,7 +434,7 @@
         el.innerHTML = `
           <div class="br${(q.bleed || []).length ? ' bleed' : ''}">
             <div class="br-light"></div><div class="br-ped"></div><div class="br-side"></div>
-            <div class="br-q"><p class="kicker-chip">${esc(q.ask || '猜品牌')}</p><h2>${words(b.text || '')}</h2></div>
+            <div class="br-q">${q.ask && q.ask !== '猜品牌' ? `<p class="kicker-chip">${esc(q.ask)}</p>` : ''}<h2>${words(b.text || '')}</h2></div>
             <div class="br-ans"><small>答案</small><b>${words(m[1])}</b>${m[2] ? `<b class="en">${esc(m[2])}</b>` : ''}${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
             <div class="br-logo"><div class="e-stage"><div class="e-frame fx-${eff}">${Q.figHTML(b.image, q.regions, figOpts(q, eff))}</div></div></div>
             ${a.image ? `<div class="br-prod${(q.bleed || []).map((x) => ' bl-' + x).join('')}"><img src="${esc(Q.url(a.image))}" alt="" draggable="false"></div>` : ''}
@@ -503,7 +503,7 @@
           <div class="g-stage j-top">
             <div class="g-disc"><span>♪</span></div>
             <div class="g-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
-            <p class="g-status">按下一步開始播放</p>
+            <p class="g-status"></p>
           </div>
           ${songOf(q) ? `<p class="j-song"><span>♪</span>${esc(songOf(q))}</p>` : ''}
           <h2 class="q-text sm center">${esc(b.text || '')}</h2>
@@ -516,7 +516,7 @@
           <div class="g-stage">
             <div class="g-disc"><span>♪</span></div>
             <div class="g-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
-            <p class="g-status">按下一步開始播放</p>
+            <p class="g-status"></p>
           </div>
           <h2 class="q-text sm center">${esc(b.text || '')}</h2>
           ${ansCard(q, 'g-ans')}`;

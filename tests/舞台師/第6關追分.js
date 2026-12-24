@@ -391,7 +391,10 @@ ALL['不啟動'] = async () => {
   // (b) 不追分，照一般玩（N 鍵）
   ctx = await newCtx(); p = await newGame(ctx, 4, [30, 10, 10, 10], '不追分');
   await openRound(p, 'NA');
+  ok('追分準備畫面提示列預設隱藏（2026-12-24）', (await txt(p, '#hints')) === '');
+  await p.keyboard.press('h'); await sleep(300);
   ok('追分準備畫面提示列寫「N 不追分」', /N 不追分/.test(await txt(p, '#hints')), await txt(p, '#hints'));
+  await p.keyboard.press('h'); await sleep(300);
   await p.keyboard.press('n'); await sleep(700);
   ok('按 N：不追分，改一般系列片頭', (await p.$('.chase-intro')) === null && /系列關卡/.test(await txt(p, '.round-intro')));
   await toQ(p); await reveal(p);

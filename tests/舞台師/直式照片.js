@@ -21,6 +21,7 @@ async function open(id, draft, opt) {
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, serviceWorkers: 'block' });
   await ctx.route('**/assets/img/__t/*', (r) => { const f = path.join(IMG_DIR, decodeURIComponent(new URL(r.request().url()).pathname.split('/').pop())); fs.existsSync(f) ? r.fulfill({ path: f, contentType: 'image/jpeg' }) : r.fulfill({ status: 404, body: '' }); });
   await ctx.addInitScript((d) => { localStorage.setItem('chill-editor-draft-v2', JSON.stringify(d)); }, { [id]: draft });
+  await ctx.addInitScript(() => { localStorage.setItem('chillquiz.settings', JSON.stringify({ global: { display: { showKeys: true } } })); });   // 按鍵提示預設隱藏（2026-12-24），這支要量提示列位置
   const p = await ctx.newPage();
   p.on('console', (m) => { if (m.type() === 'error' && !/api\/info|favicon|Failed to load resource.*404/.test(m.text() + m.location().url)) errors.push(`[${id}] ${m.text()}`); });
   p.on('pageerror', (e) => errors.push(`[${id}] pageerror ${e.message}`));
