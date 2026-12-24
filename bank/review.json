@@ -107,35 +107,10 @@
    "solo": false,
    "illus": true
   },
-  "M-0008": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": true
-  },
   "M-0018": {
    "date": "2026-12-18",
    "solo": false,
    "illus": true
-  },
-  "M-0060": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0061": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0062": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
-  },
-  "M-0063": {
-   "date": "2026-12-18",
-   "solo": true,
-   "illus": false
   }
  }
 }
