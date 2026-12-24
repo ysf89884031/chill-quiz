@@ -2,11 +2,13 @@
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &   （埠 8800；本機連線不需要密碼）
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/手機搶答.js
 // 截圖（deviceScaleFactor 1）存 SHOT（預設 /tmp/claude-0/s/515022688786/scratchpad/f12shots/，可用環境變數 SHOT 改）
-// 搶答關用文字問答（animeOpen1；原本的 work3_2 已在 12-23 搬進系列關卡時移除）：看圖題第二版改成開放搶答，另測於 手機搶答_第二版.js
+// 流程：開始 → 分組 → 選題組（開始遊戲）→ 按 q 回關卡選單 → 點關卡；搶答關用文字問答（看圖題是開放搶答，另測於 手機搶答_第二版.js）
 // 測：搶答題（排序、太早按、0.03 秒同時、分數低先答、答錯換下一名、答對加分、全錯沒人得分、之後才按加進左側、沒人搶）
 //     選擇題（改選、5 秒到鎖住、自動公布加分、鎖住後的選擇不算）、真實按下的對時誤差、翻頁器鍵、沒有手機時原本流程
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
+// 題組與兩種關卡照 rounds.json 現在的內容挑（搶答關＝純文字問答、選擇題關），不寫死關卡 key
+const sel = require('./選關').pick('文字問答', '選擇題');
 const BASE = process.env.BASE || 'http://localhost:8800/';
 const SHOT = process.env.SHOT || '/tmp/claude-0/s/515022688786/scratchpad/f12shots';
 fs.mkdirSync(SHOT, { recursive: true });
@@ -71,7 +73,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await host.click('[data-pv="cat"][data-id="知識題"]'); await sleep(300); await shot(host, '主持人04_選關卡');
   ok('主題「選擇關卡」清單有內容', (await host.$$('[data-single]')).length > 0);
   await host.click('[data-pv="home"]'); await sleep(200);
-  await host.click('[data-group="0"]');
+  await host.click(`[data-group="${sel.group}"]`);
   for (let i = 0; i < 8 && (await scr(proj)) !== 'intro'; i++) { await sleep(700); }   // 預載頁會自動前進，不用按
   ok('進到關卡片頭', (await scr(proj)) === 'intro', await scr(proj));
   await proj.keyboard.press('q'); await sleep(600);
@@ -81,7 +83,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   const playRound = async (key) => { await host.click(`[data-play="round:${key}"]`); await until(async () => (await scr(proj)) === 'intro'); for (let i = 0; i < 6 && (await scr(proj)) !== 'q'; i++) { await host.keyboard.press('PageDown'); await sleep(700); } return (await scr(proj)) === 'q'; };
   const keys = await host.$$eval('[data-play]', (e) => e.map((x) => x.dataset.play));
   console.log('關卡', keys.join(' '));
-  const openKey = process.env.OPEN || 'round:animeOpen1', choiceKey = process.env.CHOICE || 'round:coldChoice2';
+  const openKey = process.env.OPEN || 'round:' + sel.keys[0], choiceKey = process.env.CHOICE || 'round:' + sel.keys[1];
   ok('選單有 ' + openKey + '／' + choiceKey, keys.includes(openKey) && keys.includes(choiceKey), keys);
   ok('進搶答關第 1 題', await playRound(openKey.replace('round:', '')));
   await shot(proj, '投影02_搶答題_題目');

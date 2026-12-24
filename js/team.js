@@ -128,9 +128,9 @@
       } else if (S.kind === 'choice' && ['cd', 'pick'].includes(ph)) {
         const open = t >= S.endAt && t < S.pickEnd, left = Math.max(0, Math.ceil((S.pickEnd - t) / 1000)), locked = t >= S.pickEnd;
         status = !open && !locked ? '倒數中…等一下才能選' : locked ? (mine.pick >= 0 ? `已鎖定 ${L[mine.pick]}` : '時間到，沒有選') : mine.pick >= 0 ? `剩 ${left} 秒　還可以改` : `選擇題　剩 ${left} 秒`;
-        const n = S.tf ? 2 : 4;
+        const n = S.tf ? 2 : Math.min(6, S.opts || 4);   // 照這一題實際的選項數（4 個以下直排；5、6 個排兩欄）
         if (S.tf && mine.pick >= 0) status = status.replace(`已鎖定 ${L[mine.pick]}`, `已鎖定 ${TF[mine.pick]}`);
-        body = `<div class="s4${S.tf ? ' tf2' : ''}">${Array.from({ length: n }, (_, k) => `<button type="button" class="k c${S.tf ? (k ? 'A' : 'C') : L[k]}${mine.pick >= 0 && mine.pick !== k ? ' dim' : ''}${mine.pick === k ? ' pick' : ''}${!open ? ' wait' : ''}" data-k="${k}" ${open ? '' : 'disabled'}>${S.tf ? TF[k] : L[k]}</button>`).join('')}</div>`;
+        body = `<div class="s4${S.tf ? ' tf2' : n > 4 ? ' g2' : ''}">${Array.from({ length: n }, (_, k) => `<button type="button" class="k c${S.tf ? (k ? 'A' : 'C') : L[k]}${mine.pick >= 0 && mine.pick !== k ? ' dim' : ''}${mine.pick === k ? ' pick' : ''}${!open ? ' wait' : ''}" data-k="${k}" ${open ? '' : 'disabled'}>${S.tf ? TF[k] : L[k]}</button>`).join('')}</div>`;
         tip = open ? '5 秒內可以改，以最後選的為準' : locked ? '' : '倒數結束才能選';
       } else {
         let line = '看投影幕上的題目<br>倒數 3、2、1 結束後才能按';

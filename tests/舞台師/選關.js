@@ -1,0 +1,61 @@
+// 測試共用：依條件從 bank/rounds.json 挑關卡與題組（不寫死關卡 key，資料重排後不會壞）
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..', '..');
+const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank/rounds.json'), 'utf8'));
+const Q = {};   // 題號 → 題目
+for (const f of fs.readdirSync(path.join(ROOT, 'bank'))) {
+  if (!f.endsWith('.js')) continue;
+  const m = /addQuestions\([^,]+,\s*\/\*BANK\*\/([\s\S]*?)\/\*END\*\//.exec(fs.readFileSync(path.join(ROOT, 'bank', f), 'utf8'));
+  if (m) for (const q of JSON.parse(m[1])) Q[q.id] = q;
+}
+const round = (key) => data.rounds.find((r) => r.key === key);
+const all = (r, f) => !r.series && r.ids.every((id) => Q[id] && Q[id].status !== 'off' && f(Q[id]));
+const plain = (v) => !v || typeof v !== 'object' || !(v.image || v.audio || v.video || v.anim);
+const KINDS = {
+  選擇題: (r) => all(r, (q) => q.type === 'choice' && plain(q.question) && q.wrong.every(plain)),
+  文字問答: (r) => all(r, (q) => q.type === 'open' && plain(q.question)),   // 手機走「倒數 3、2、1」搶答
+};
+// 第一個同時含指定種類關卡的題組 → { group: 題組序號, keys: [關卡 key…] }
+function pick(...kinds) {
+  for (let i = 0; i < data.groups.length; i++) {
+    const rs = data.groups[i].rounds.map(round).filter((r) => r && !r.demo);
+    const keys = kinds.map((k) => (rs.find(KINDS[k]) || {}).key);
+    if (keys.every(Boolean)) return { group: i, keys };
+  }
+  throw new Error('rounds.json 裡沒有同時含「' + kinds.join('、') + '」關卡的題組');
+}
+// 第 i 個題組的追分關（題組的 chase＝第幾關，示範關不算）→ { group, groupKey, key, title: 作品名, first: 第 1 關 key }
+function chaseAt(i) {
+  const g = data.groups[i], keys = g ? g.rounds.filter((k) => k !== 'demo') : [], r = g && round(keys[(g.chase || 0) - 1]);
+  if (!r || !r.series) throw new Error('rounds.json 第 ' + (i + 1) + ' 個題組的追分關不是系列關卡');
+  return { group: i, groupKey: g.key, key: r.key, title: r.name.replace(/^系列關卡：/, '').split(' ')[0], first: keys[0] };
+}
+// 要放進測試關卡的題目：素材被撤下（未審查）的題目畫面上不存在，所以先開一次網頁確認。
+// wants：[[偏好題號, 種類?]…]；偏好題號還在（也符合種類）就用它，否則從 rounds.json 出現過的題號找同種類的另一題。回傳 [{ id, image }]
+async function resolve(browser, base, wants) {
+  const ctx = await browser.newContext({ serviceWorkers: 'block' }), p = await ctx.newPage();
+  await p.goto(base + 'index.html'); await p.waitForSelector('[data-act="start"]');
+  const cand = [...new Set((data.rounds.concat(data.freeRounds || [], [data.demo || { ids: [] }])).flatMap((r) => r.ids))];
+  p.on('console', (m) => { if (/台詞填空可用/.test(m.text())) console.log(m.text()); });
+  const out = await p.evaluate(([wants, cand]) => {
+    const Q = window.QUIZ, used = new Set(), img = (q) => q.image || (q.question || {}).image || '';
+    const is = (q, kind) => {
+      const t = Q.types[q.type].template(q);
+      return kind === '台詞' ? q.type === 'fill' && t === 'F' && !img(q) : kind === '圖片台詞' ? q.type === 'fill' && t === 'F' && !!img(q) : kind === '看圖' ? q.type === 'open' && t === 'E' && !!img(q)
+        : kind === '看圖放大' ? is(q, '看圖') && Q.types.open.plan(q, { flow: 'direct', opts: Q.types.open.build(q, 4, () => 0) }).reveal > 1 : true;
+    };
+    return wants.map(([id, kind]) => {
+      const ok = (i) => { const q = Q.findQ(i); return !!q && !used.has(i) && is(q, kind); };
+      const other = () => cand.find((i) => ok(i) && !wants.some((w) => w[0] === i));
+      let hit = ok(id) ? id : other();
+      if (!hit && kind === '台詞') { kind = '圖片台詞'; hit = other(); if (hit) console.log('沒有不帶圖的台詞填空可用，改用帶圖的'); }
+      if (!hit) return { id: null, want: id, kind };
+      used.add(hit); return { id: hit, image: img(Q.findQ(hit)) };
+    });
+  }, [wants, cand]);
+  await ctx.close();
+  const miss = out.filter((x) => !x.id);
+  if (miss.length) throw new Error('找不到可用的測試題：' + miss.map((x) => x.kind + '（原本 ' + x.want + '）').join('、'));
+  return out;
+}
+module.exports = { resolve, data, questions: Q, pick, chaseAt, round };
