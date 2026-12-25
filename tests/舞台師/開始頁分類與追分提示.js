@@ -54,7 +54,7 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
   await sleep(1200);
   const cards = await proj.$$eval('[data-titlecat]', (e) => e.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
   ok('開始頁色卡＝5 分類（依序）', cards.map((c) => c.split(' ')[0]).join() === CATS.join(), cards);
-  ok('每張卡有關卡數（大於 0）', cards.every((c) => /\s[1-9]\d* 關$/.test(c)));
+  ok('每張卡有關卡數（大於 0）', cards.every((c) => /剩 \d+／[1-9]\d* 關$/.test(c)));
   await shot(proj, '改後_開始頁');
   await proj.click('[data-titlecat="動漫題"]');
   ok('沒有進行中的比賽：點卡片先到分組頁', await is('teams'));

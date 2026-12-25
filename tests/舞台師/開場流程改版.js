@@ -2,6 +2,7 @@
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &（投影的手機 QR code 要靠它）
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/開場流程改版.js   （BASE 換網址；截圖 SHOT，不寫進 inbox/）
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const fs = require('fs'), path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8800/';
 const SHOT = process.env.SHOT || '/tmp/claude-0/s/216404801403/scratchpad/pickimpl';
@@ -131,15 +132,15 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   ok('單玩一關照常計分', (await G()).teams[1].score > 0);
   await shot('11_單玩一關_結算');
   await key('ArrowRight'); ok('單玩結算下一步 → 選題組或選關卡', (await scr()) === 'pick');
-  const filmN = +(/已玩 \d+／(\d+)/.exec(await p.locator('.pc-cat').nth(2).innerText()) || [])[1];   // 關卡數照目前資料（命題員 12-23 重分類後影視題不只 3 關）
-  ok('影視題進度 已玩 1～2／全部（前面題組測試可能已玩過 1 關影視題）', new RegExp(`已玩 [12]／${filmN}`).test(await p.locator('.pc-cat').nth(2).innerText()), filmN);
+  const filmN = +(/剩 \d+／(\d+)/.exec(await p.locator('.pc-cat').nth(2).innerText()) || [])[1];   // 關卡數照目前資料（命題員 12-23 重分類後影視題不只 3 關）
+  ok('影視題進度 剩「全部減 1～2」／全部（前面題組測試可能已玩過 1 關影視題）', new RegExp(`剩 (${filmN - 1}|${filmN - 2})／${filmN}`).test(await p.locator('.pc-cat').nth(2).innerText()), filmN);
   await p.click('[data-cat="影視題"]'); ok('主題列表：剛玩的那關變灰', (await n(`.lv-card[data-single="${film}"]:disabled`)) === 1); await shot('12_主題列表_已玩過');
   await key('Escape');
   /* 先把影視題標成只剩 2 關沒玩，再隨機開始 2 次 */
   await p.click('[data-cat="影視題"]'); const filmKeys = await p.$$eval('.lv-card:not([disabled])', (e) => e.map((x) => x.dataset.single)); await key('Escape');
-  await p.evaluate((ks) => { const had = JSON.parse(localStorage.getItem('chill-free-played') || '[]'); localStorage.setItem('chill-free-played', JSON.stringify(had.concat(ks))); }, filmKeys.slice(2)); await p.click('[data-cat="影視題"]'); await key('Escape');   // 重畫選關卡頁（玩過紀錄每次畫面都重讀）
+  await require('./選關').setPlayed(p, filmKeys.slice(2)); await p.click('[data-cat="影視題"]'); await key('Escape');   // 重畫選關卡頁（玩過紀錄每次畫面都重讀）
   for (let k = 0; k < 2; k++) { await p.click('[data-random="影視題"]'); await is('intro'); await key('ArrowRight', 900); for (let i = 0; i < 80 && (await scr()) !== 'result'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 300); } await key('ArrowRight'); }
-  ok('隨機開始只抽沒玩過的；全部玩過後按鈕不能按', (await n('[data-random="影視題"]:disabled')) === 1 && new RegExp(`已玩 ${filmN}／${filmN}`).test(await p.locator('.pc-cat').nth(2).innerText()));
+  ok('隨機開始只抽沒玩過的；全部玩過後按鈕不能按', (await n('[data-random="影視題"]:disabled')) === 1 && new RegExp(`剩 0／${filmN}`).test(await p.locator('.pc-cat').nth(2).innerText()));
   await shot('13_隨機開始變灰');
   await p.click('[data-cat="影視題"]'); await p.click('[data-reset="theme"]'); await sleep(300);
   ok('列表頁重置本主題', (await n('.lv-card:disabled')) === 0);
@@ -157,7 +158,7 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
 
   /* 同一關合一：名稱相同或題目重疊一半以上 */
   const uni = await p.evaluate(() => { const Q = window.QUIZ; return { open1: Q.rounds.find((r) => r.key === 'coldOpen1').name }; });
-  await p.evaluate(() => localStorage.setItem('chill-free-played', JSON.stringify(['coldOpen1', 'animeOpen7', 'logo1'])));
+  await require('./選關').setPlayed(p, ['coldOpen1', 'animeOpen7', 'logo1'], true);
   await p.click('[data-cat="知識題"]');
   const know = await p.$$eval('.lv-card', (e) => e.map((x) => ({ k: x.dataset.single, t: x.querySelector('b').textContent.trim(), off: x.disabled })));
   /* 預期照目前資料算（命題員常改名，不寫死）：玩過的關卡本身、同名關卡、題目重疊過半的關卡都要變灰；其他要能按 */
@@ -172,7 +173,7 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   ok('題組專用關卡也列出（animeOpen7）且已玩過', (await n('.lv-card[data-single="animeOpen7"]:disabled')) === 1);
   const anime = await n('.lv-card'); await key('Escape');
   ok('進度條分母跟列表一致', new RegExp(`／${anime}`).test(await p.locator('.pc-cat').nth(1).innerText()), anime);
-  await p.evaluate(() => localStorage.removeItem('chill-free-played'));
+  await require('./選關').setPlayed(p, [], true);
 
   /* 鍵盤：方向鍵移動、Space 展開、Enter 開始 */
   await key('Digit1'); await key('ArrowRight'); await key('ArrowDown');

@@ -128,7 +128,7 @@ const ok = (name, cond, extra) => { results.push(!!cond); console.log((cond ? 'P
   await playNA();
   ok('14 題組中途：寫題組名稱＋「本關完成」，沒有「系列」', (await text('.set-end .intro-kicker')) === '綜合大亂鬥' && (await text('.se-title b')) === '本關完成' && !/系列/.test(await text('.set-end')), await text('.set-end'));
   await shot('14_題組中小結');
-  await p.evaluate(() => { const Q = window.QUIZ, g = Q.groups[0]; localStorage.setItem('chill-free-played', JSON.stringify(g.rounds.filter((k) => k !== 'demo' && k !== 'NA'))); });
+  await require('./選關').setPlayed(p, await p.evaluate(() => window.QUIZ.groups[0].rounds.filter((k) => k !== 'demo' && k !== 'NA')), true);
   await playNA();
   ok('14 題組最後一關：題組名稱＋「題組完成」', (await text('.set-end .intro-kicker')) === '綜合大亂鬥' && (await text('.se-title b')) === '題組完成', await text('.set-end'));
   await shot('14_題組完成');

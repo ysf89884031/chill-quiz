@@ -34,7 +34,7 @@ async function enter(p) { await p.keyboard.press('Enter'); await sleep(550); }
 async function newGame(ctx, n, sc, tag) {
   const p = await ctx.newPage(); watch(p, tag);
   await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="start"]'); await lib.opened(p);
-  await p.evaluate(() => localStorage.removeItem('chill-free-played'));   // 開場流程改版：打過的關卡會記住
+  await lib.setPlayed(p, [], true);   // 打過的關卡會記在團存檔：清掉
   await p.click('[data-act="start"]');
   if (!(await waitScreen(p, 'teams'))) throw new Error('沒有進分組畫面');
   await p.click(`[data-count="${n}"]`); await sleep(300);

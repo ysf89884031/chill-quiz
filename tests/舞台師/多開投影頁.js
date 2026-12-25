@@ -31,7 +31,7 @@ async function until(fn, ms = 8000, step = 60) { const t0 = Date.now(); while (D
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
   const mk = (w, h) => browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block' });
   const pc = await mk(1920, 1080);   // 「電腦上的同一個瀏覽器」
-  const open = async (ctx, tag, base = BASE) => { const p = await ctx.newPage(); watch(p, tag); await p.goto(base + 'index.html'); await p.waitForSelector('[data-act="start"]', { state: 'attached' }); return p; };
+  const open = async (ctx, tag, base = BASE) => { const p = await ctx.newPage(); watch(p, tag); await p.goto(base + 'index.html'); await p.waitForSelector('#stage[data-screen="saves"] .sv-wrap, [data-act="start"]', { state: 'attached' }); return p; };
   let proj = await open(pc, '投影');
   await opened(proj);
   const kind = (p) => p.evaluate(() => { const g = document.getElementById('guard'); return g && !g.hidden ? g.dataset.kind : ''; });
@@ -99,7 +99,7 @@ async function until(fn, ms = 8000, step = 60) { const t0 = Date.now(); while (D
   for (const k of ['Enter', 'PageDown', 'ArrowRight', 'q', '1']) await second.keyboard.press(k);
   await second.mouse.click(960, 200);
   await sleep(600);
-  ok('停用中的頁面：按鍵、點擊都沒作用', (await scr(second)) === 'title' && (await scr(proj)) === before.screen && (await saved(proj)) === before.save);
+  ok('停用中的頁面：按鍵、點擊都沒作用', (await scr(second)) === 'saves' && (await scr(proj)) === before.screen && (await saved(proj)) === before.save);
   await proj.bringToFront();
   ok('多開中：倒數照常，4 支手機收到', await startCount());
   await allPick('多開中的選擇題');
@@ -225,11 +225,14 @@ async function until(fn, ms = 8000, step = 60) { const t0 = Date.now(); while (D
   /* ---------- 重新整理後完全不碰電腦：組手機不斷線、主持人手機按「繼續上次的比賽」就能回到比賽 ---------- */
   const phoneOnly = async (tag) => {
     ok(`${tag}：進第 1 題`, await playRound(sel.keys[1]));
-    await proj.reload(); await proj.waitForSelector('[data-act="resume"]', { state: 'attached' });
+    await proj.evaluate(() => localStorage.setItem('chillquiz.testnopick', '1'));   // 重新整理後停在選存檔，用主持人手機點
+    await proj.reload(); await proj.waitForSelector('#stage[data-screen="saves"] .sv', { state: 'attached' });
     const dropped = [];
     for (let i = 0; i < 14; i++) { await sleep(800); (await Promise.all(phones.map((p) => (p.isClosed() ? '' : txt(p, '#st'))))).forEach((s, k) => { if (/重新連線|投影沒回應/.test(s)) dropped.push(k + 1 + s); }); }
     ok(`${tag}：重新整理後組手機不出現投影沒回應`, !dropped.length, dropped.slice(0, 4));
-    ok(`${tag}：主持人手機出現「繼續上次的比賽」、存檔還是比賽中`, !!(await host.$('[data-cmd="resume"]')) && JSON.parse(await saved(proj)).screen === 'q', await txt(host, '#host'));
+    ok(`${tag}：主持人手機看到選存檔、存檔還是比賽中`, !!(await host.$('[data-save]')) && JSON.parse(await saved(proj)).screen === 'q', await txt(host, '#host'));
+    await host.click('.hb[data-save]'); await until(async () => !!(await host.$('[data-cmd="resume"]')), 5000);
+    ok(`${tag}：選完存檔出現「繼續上次的比賽」`, !!(await host.$('[data-cmd="resume"]')) && JSON.parse(await saved(proj)).screen === 'q', await txt(host, '#host'));
     await host.click('[data-cmd="resume"]');
     ok(`${tag}：只用主持人手機就回到比賽`, await until(async () => (await scr(proj)) === 'q' && !(await guard(proj)), 5000), await scr(proj));
   };
@@ -253,7 +256,7 @@ async function until(fn, ms = 8000, step = 60) { const t0 = Date.now(); while (D
     await sleep(3800); await press();   // 新頁若只待命，這時會收到指令
     await sleep(Math.max(1500, busyMs - 2000));
     const g2 = JSON.parse(await saved(proj));
-    ok(`${tag}：新頁改提醒、沒接手`, (await kind(np)) === 'busy' && (await scr(np)) === 'title', [await kind(np), await scr(np)]);
+    ok(`${tag}：新頁改提醒、沒接手`, (await kind(np)) === 'busy' && (await scr(np)) === 'saves', [await kind(np), await scr(np)]);
     ok(`${tag}：原投影照常（執行了下一題、存檔是比賽中）`, !(await guard(proj)) && /第 2 題/.test(await txt(host, '#where')) && g2.screen === 'q' && g2.qi === 1, [await txt(host, '#where'), g2.screen, g2.qi]);
     await np.close(); await sleep(500);
   }
@@ -279,22 +282,26 @@ async function until(fn, ms = 8000, step = 60) { const t0 = Date.now(); while (D
   for (const p of phones) await p.close();
   await sleep(8000);
   await phoneOnly('沒有組手機');
-  await proj.reload(); await proj.waitForSelector('[data-act="resume"]', { state: 'attached' }); await opened(proj); await sleep(1500);
+  await proj.reload(); await proj.waitForSelector('#stage[data-screen="saves"] .sv', { state: 'attached' }); await opened(proj); await sleep(1500);
   ok('沒有任何動作前：只待命、存檔不動', (await proj.evaluate(() => document.getElementById('stage').dataset.role)) === 'waiting' && JSON.parse(await saved(proj)).screen === 'q');
 
   /* ---------- 確認中 → 待命 → 第一下才當主控 ---------- */
   await proj.close();
+  lib.autoSave = 'seed';   // 以下看「還沒做任何動作」的頁面：存檔建好但不自動選，第一個動作＝點存檔
+  const use = (p) => p.click('button[data-sv^="use:"]');
   const fresh = await mk(1920, 1080);
   const t0 = Date.now(), a = await open(fresh, '閒置甲');
   await sleep(800);
   ok('確認中：顯示「確認中…」、不寫存檔、按了沒作用', (await roleOf(a)) === 'probe' && /確認中/.test(await a.evaluate(() => getComputedStyle(document.getElementById('stage'), '::after').content)) && (await saved(a)) === null, await roleOf(a));
   await shot(a, '11_確認中');
-  await a.keyboard.press('Enter'); await a.click('[data-act="start"]'); await sleep(300);
-  ok('確認中按 Enter／開始：畫面不動', (await scr(a)) === 'title');
+  await a.keyboard.press('Enter'); await use(a); await sleep(300);
+  ok('確認中按 Enter／點存檔：畫面不動', (await scr(a)) === 'saves');
   await opened(a);
   ok('至少等 3 秒才能按', Date.now() - t0 >= 3000, Date.now() - t0);
   await sleep(1500);
   ok('待命中：不寫存檔', (await roleOf(a)) === 'waiting' && (await saved(a)) === null);
+  await use(a); await until(async () => (await scr(a)) === 'title', 4000); await sleep(300);
+  ok('待命中點存檔：才當主控', (await roleOf(a)) === 'main');
   await a.click('[data-act="start"]'); await until(async () => (await scr(a)) === 'teams', 4000);
   ok('待命中按按鈕：才當主控、寫存檔、執行動作', (await roleOf(a)) === 'main' && (await scr(a)) === 'teams' && !!(await saved(a)));
   await a.close();
@@ -303,21 +310,21 @@ async function until(fn, ms = 8000, step = 60) { const t0 = Date.now(); while (D
   const two = await mk(1920, 1080), b1 = await open(two, '閒置乙'); await opened(b1); await b1.keyboard.press('ArrowLeft'); await sleep(900);
   const b2 = await open(two, '閒置丙'); await opened(b2);
   ok('原本那頁停在開始頁：新頁是待命、兩頁都沒有提醒', (await roleOf(b2)) === 'waiting' && !(await guard(b1)) && !(await guard(b2)));
-  await b2.keyboard.press('Enter'); await until(async () => (await scr(b2)) === 'teams', 4000); await sleep(400);
+  await b2.keyboard.press('Enter'); await until(async () => (await scr(b2)) === 'title', 4000); await b2.keyboard.press('Enter'); await until(async () => (await scr(b2)) === 'teams', 4000); await sleep(400);
   ok('新頁按第一下：新頁當主控、原本那頁停用', (await roleOf(b2)) === 'main' && /已改用另一個投影頁/.test(await guard(b1)), [await roleOf(b2), await guard(b1)]);
   await b1.close(); await b2.close();
 
   // 待命中，另一頁開始比賽 → 改成提醒，什麼都不寫
   const three = await mk(1920, 1080), c1 = await open(three, '閒置丁'), c2 = await open(three, '閒置戊');
   await opened(c1); await opened(c2);
-  await c1.keyboard.press('Enter'); await until(async () => (await scr(c1)) === 'teams', 4000); await sleep(600);
+  await c1.keyboard.press('Enter'); await until(async () => (await scr(c1)) === 'title', 4000); await c1.keyboard.press('Enter'); await until(async () => (await scr(c1)) === 'teams', 4000); await sleep(600);
   const gameC = await saved(c1);
   ok('待命中收到別頁回應 → 提醒畫面、存檔不被改', (await kind(c2)) === 'busy' && (await saved(c2)) === gameC, await kind(c2));
   await c1.close(); await c2.close();
 
   // 原頁忙很久（同一瀏覽器）：鎖查得到，新頁直接停在提醒
   const four = await mk(1920, 1080), d1 = await open(four, '原頁'); await opened(d1);
-  await d1.keyboard.press('Enter'); await until(async () => (await scr(d1)) === 'teams', 4000); await sleep(400);
+  await d1.keyboard.press('Enter'); await until(async () => (await scr(d1)) === 'title', 4000); await d1.keyboard.press('Enter'); await until(async () => (await scr(d1)) === 'teams', 4000); await sleep(400);
   d1.evaluate(() => { const end = performance.now() + 7000; while (performance.now() < end); }).catch(() => {});
   const d2 = await open(four, '原頁忙 7 秒時開'); await sleep(1000);
   ok('原頁忙著（還沒回應）：新頁 1 秒內就停在提醒', (await kind(d2)) === 'busy', await kind(d2));
@@ -326,12 +333,13 @@ async function until(fn, ms = 8000, step = 60) { const t0 = Date.now(); while (D
   await d1.close(); await d2.close();
 
   /* ---------- 沒有連線程式（一般網頁）：同一瀏覽器也擋得住 ---------- */
+  lib.autoSave = true;
   const srv = cp.spawn('python3', ['-I', '-m', 'http.server', String(STATIC_PORT), '--directory', path.join(__dirname, '..', '..')], { stdio: 'ignore' });
   try {
     await sleep(1200);
     const web = await mk(1920, 1080), base = `http://localhost:${STATIC_PORT}/`;
     const w1 = await open(web, '網頁版甲', base); await opened(w1);
-    await w1.keyboard.press('Enter'); await until(async () => (await scr(w1)) === 'teams', 4000);
+    await w1.keyboard.press('Enter'); await until(async () => (await scr(w1)) === 'title', 4000); await w1.keyboard.press('Enter'); await until(async () => (await scr(w1)) === 'teams', 4000);
     const w2 = await open(web, '網頁版乙', base); await sleep(2000);
     ok('沒有連線程式時，比賽中多開分頁也只顯示提醒', !(await guard(w1)) && /已有投影頁在進行比賽/.test(await guard(w2)), await guard(w2));
     await w1.close(); await w2.close();

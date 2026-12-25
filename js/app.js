@@ -3001,10 +3001,14 @@
   function announce() { if (role === 'main') guardPost('here', { busy: busy() }); }
   // 比賽中的主控頁持有這把鎖（shared：新舊主控交接時不用排隊）。主執行緒忙不過來時鎖還在，別頁照樣查得到
   const LOCK = 'chill-busy';
-  let held = null;
+  let held = null, wasBusy = false;
   function syncLock() {
-    if (PREVIEW || GALLERY || !navigator.locks) return;
+    if (PREVIEW || GALLERY) return;
     const want = role === 'main' && busy();
+    // 主控從「選存檔／開始頁」進到比賽：告訴其他待命中的頁面（第一個動作通常只是選存檔，那時還沒有比賽）
+    const started = want && !wasBusy; wasBusy = want;
+    if (started) setTimeout(announce, 0);
+    if (!navigator.locks) return;
     if (want && !held) {
       const t = held = {};
       navigator.locks.request(LOCK, { mode: 'shared' }, () => new Promise((res) => { t.release = res; if (t.done) res(); })).catch(() => {});

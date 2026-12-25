@@ -2,6 +2,7 @@
 // 前置：python3 -I -m http.server 8790 &
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/底色設定.js   （BASE 換網址；截圖 SHOT，不寫進儲存庫）
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const fs = require('fs'), path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8790/';
 const SHOT = process.env.SHOT || '/tmp/claude-0/s/181997920070/scratchpad/bgimpl';
