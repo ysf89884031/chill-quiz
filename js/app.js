@@ -1818,16 +1818,17 @@
       <div class="ce-act"><button type="button" class="btn small ghost" data-act="endprev">← 回最後一題</button><button type="button" class="btn primary ce-ok" data-act="chaseok">確認加分 →（Enter）</button></div>
     </div>`;
   }
-  // 追分進度列（投影上方）：每個上場組答對題數與預估分數；一組上場畫成刻度條（5／8／10 題）
+  // 追分進度列（投影上方）：每個上場組答對題數與預估分數（組名一行、題數分數一行，5 組上場也排得下）；一組上場畫成刻度條（5／8／10 題）
   function chaseBarHTML(v) {
     const lit = (c, k) => (c >= k ? ' on' : '');
+    const long = (name) => ([...name].length > 7 ? ' class="long"' : '');   // 8～10 個字的組名縮小，不截字
     if (v.solo) {
       const u = v.up[0], pct = Math.min(100, u.c / v.n * 100);
       const tick = (k, txt) => `<i class="cb-tick${lit(u.c, k)}" style="left:${k / v.n * 100}%"><em>${k} 題</em><small>${txt}</small></i>`;
-      return `<div class="cb-solo" style="--c:${u.color}"><span class="cb-who"><b>${esc(u.name)}</b><small>答對 <em>${u.c}</em> 題　<strong>${u.est ? `+${u.est}` : ''}</strong></small></span>
+      return `<div class="cb-solo" style="--c:${u.color}"><span class="cb-who"><b${long(u.name)}>${esc(u.name)}</b><small>答對 <em>${u.c}</em> 題　<strong>${u.est ? `+${u.est}` : ''}</strong></small></span>
         <div class="cb-scale"><span class="cb-fill" style="width:${pct}%"></span>${tick(5, `+${v.half}`)}${tick(8, `+${v.full}`)}${tick(v.n, `+${v.full + v.steal}`)}</div></div>`;
     }
-    return `<div class="cb-multi">${v.up.map((u) => `<span class="cb-chip" data-i="${u.i}" style="--c:${u.color}"><b>${esc(u.name)}</b><small>答對 <em>${u.c}</em> 題</small><strong>約 +${u.est}</strong></span>`).join('')}<span class="cb-pool">獎池 ${fmtN(v.pool)}</span></div>`;
+    return `<div class="cb-multi">${v.up.map((u) => `<span class="cb-chip" data-i="${u.i}" style="--c:${u.color}"><b${long(u.name)}>${esc(u.name)}</b><span class="cb-line"><small>答對 <em>${u.c}</em> 題</small><strong>約 +${u.est}</strong></span></span>`).join('')}<span class="cb-pool"><small>獎池</small> <b>${fmtN(v.pool)}</b></span></div>`;
   }
   let chaseBarKey = '';
   function chaseRender(bumpTeam) {
