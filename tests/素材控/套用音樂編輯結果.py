@@ -2,7 +2,7 @@
 # 套用音樂【編輯結果】：用法 python3 -I apply.py <貼回檔> <music.json> [--write]
 import json, sys
 P, M = sys.argv[1], sys.argv[2]; WRITE = '--write' in sys.argv
-TODAY = "2026-12-22"
+TODAY = "2026-12-25"
 rows = [json.loads(l) for l in open(P, encoding='utf-8') if l.strip()]
 d = json.load(open(M, encoding='utf-8')); by = {m['mid']: m for m in d}
 def norm_singer(s):
