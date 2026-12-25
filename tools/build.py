@@ -155,6 +155,31 @@ def check_truefalse(where, q):
         errors.append(f'{where}：是非題的 answer 要填 true（對）或 false（錯）')
 
 
+
+def check_order(where, q):
+    """排順序（浮誇舞台師 12-26，老大 12-25 核准開工）：order 照正確順序寫 4 個不重複文字；只支援文字題"""
+    od = q.get('order')
+    if not (isinstance(od, list) and len(od) == 4 and all(isinstance(x, str) and x.strip() for x in od)):
+        errors.append(f'{where}：排順序的 order 要剛好 4 個非空白的文字（照正確順序寫）')
+    elif len({x.strip() for x in od}) != 4:
+        errors.append(f'{where}：排順序的 order 4 個選項不能重複')
+    lb = q.get('orderLabel')
+    if lb is not None and not (isinstance(lb, list) and len(lb) == 4 and all(isinstance(x, str) for x in lb)):
+        errors.append(f'{where}：orderLabel 有寫的話要剛好 4 個文字，和 order 一一對應')
+    if 'hint' in q and not isinstance(q['hint'], str):
+        errors.append(f'{where}：hint 要是文字')
+    for k in ('answer', 'wrong'):
+        if k in q:
+            errors.append(f'{where}：排順序題不寫 {k}（正確順序就是 order 的順序）')
+    qb = q.get('question')
+    if isinstance(qb, dict):
+        if [k for k in MEDIA_KEYS + ('mid', 'mids') if k in qb]:
+            errors.append(f'{where}：排順序題的題目只能是文字，不能放圖片、影片、聲音、動畫')
+        elif not str(qb.get('text', '')).strip():
+            errors.append(f'{where}：排順序題的題目要有文字')
+    elif not (isinstance(qb, str) and qb.strip()):
+        errors.append(f'{where}：排順序題的題目要有文字')
+
 EFFECTS = ('zoom', 'pan', 'mosaic', 'silhouette', 'swap', 'rotate', 'mosaic-rotate', 'tiles')
 
 
@@ -223,8 +248,8 @@ def check_fill(where, q):
         errors.append(f'{where}：填空題要用 {{大括號}} 標出空格')
 
 
-CHECKERS = {'choice': check_choice, 'truefalse': check_truefalse, 'open': check_open, 'fill': check_fill}
-TEMPLATES = {'choice': 'ABC', 'open': 'DEGHJ', 'fill': 'F', 'truefalse': 'I'}
+CHECKERS = {'choice': check_choice, 'truefalse': check_truefalse, 'open': check_open, 'fill': check_fill, 'order': check_order}
+TEMPLATES = {'choice': 'ABC', 'open': 'DEGHJ', 'fill': 'F', 'truefalse': 'I', 'order': 'A'}
 
 
 # 圖片題規格：提問方式 × 展示方式（和 js/core.js 的 Q.ASKS、Q.SHOWS 相同）
@@ -1022,8 +1047,8 @@ def check_sets(banks):
                     warnings.append(f'{w}：影音素材建議 10～20 秒（現在 {en - st:.1f} 秒）')
 
 
-CHASE_TYPES = ('choice', 'truefalse', 'order')   # 追分關可用的題型：所有人一起回答（老大 2026-12-26；order 排順序題型上線後才會出現）
-ROUND_TYPES = {'choice': ('choice',), 'open': ('open', 'fill'), 'mixed': None}
+CHASE_TYPES = ('choice', 'truefalse', 'order')   # 追分關可用的題型：所有人一起回答（老大 2026-12-26）
+ROUND_TYPES = {'choice': ('choice', 'order'), 'open': ('open', 'fill'), 'mixed': None}   # 選擇關卡可放排順序題（所有人一起答）
 ROUND_SLOTS = ('demo', 'warmup', 'main', 'music')
 
 
