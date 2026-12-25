@@ -504,7 +504,7 @@
   }
   // 單玩清單：系列、歌曲類、各類型關卡，再加上沒有同一關的題組專用關卡（同一關只列一次）
   function singlePool() {
-    const usable = (r) => !r.demo && Q.roundTheme(r) && Q.roundN(r);
+    const usable = (r) => !r.demo && !r.hidden && Q.roundTheme(r) && Q.roundN(r);   // hidden：素材還沒補齊的關卡先不列（rounds.json，命題員 2026-12-25）
     const list = Q.rounds.filter((r) => Q.isSeries(r) || r.music || r.topic === '動畫片頭').concat(Q.freeRounds).filter(usable);
     Q.rounds.filter(usable).forEach((r) => { if (!list.some((o) => sameRound(o, r))) list.push(r); });
     return list;
