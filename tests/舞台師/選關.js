@@ -24,11 +24,11 @@ function pick(...kinds) {
   }
   throw new Error('rounds.json 裡沒有同時含「' + kinds.join('、') + '」關卡的題組');
 }
-// 第 i 個題組的追分關（題組的 chase＝第幾關，示範關不算）→ { group, groupKey, key, title: 作品名, first: 第 1 關 key }
+// 第 i 個題組的追分關（題組的 chase＝第幾關，示範關不算；系列或一般關卡都行）→ { group, groupKey, key, series, title: 關卡名（系列＝作品名）, first: 第 1 關 key }
 function chaseAt(i) {
   const g = data.groups[i], keys = g ? g.rounds.filter((k) => k !== 'demo') : [], r = g && round(keys[(g.chase || 0) - 1]);
-  if (!r || !r.series) throw new Error('rounds.json 第 ' + (i + 1) + ' 個題組的追分關不是系列關卡');
-  return { group: i, groupKey: g.key, key: r.key, title: r.name.replace(/^系列關卡：/, '').split(' ')[0], first: keys[0] };
+  if (!r) throw new Error('rounds.json 第 ' + (i + 1) + ' 個題組沒有指定追分關');
+  return { group: i, groupKey: g.key, key: r.key, series: !!r.series, title: r.name.replace(/^系列關卡：/, '').split(' ')[0], first: keys[0] };
 }
 // 要放進測試關卡的題目：素材被撤下（未審查）的題目畫面上不存在，所以先開一次網頁確認。
 // wants：[[偏好題號, 種類?]…]；偏好題號還在（也符合種類）就用它，否則從 rounds.json 出現過的題號找同種類的另一題。回傳 [{ id, image }]

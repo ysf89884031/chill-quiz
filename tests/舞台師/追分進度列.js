@@ -1,5 +1,5 @@
 // S-6（全面實測第 7、21 項）追分關最上方進度列：5 組上場時不超出畫面、不跟題目列右上的主題曲按鈕重疊、字放大。
-// 投影（1920×1080）＋6 個組手機（透過連線程式），三個題組的追分關各 10 題（公布前、公布後各量一次）＋一組上場的刻度條。
+// 投影（1920×1080）＋6 個組手機（透過連線程式），三個題組的追分關各 10 題（公布前、公布後各量一次）＋一組上場。
 // 另量：題目畫面往下讓了之後，題目內容不壓到下方進度條、不跟題目列重疊。
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/追分進度列.js
@@ -21,7 +21,7 @@ const measure = (p) => p.evaluate(() => {
   const R = (e) => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   const seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && R(e).width > 4;
   const bar = document.getElementById('chasebar');
-  const items = [...bar.querySelectorAll('.cb-chip, .cb-pool, .cb-who, .cb-tick')], rs = items.map(R);
+  const items = [...bar.querySelectorAll('.cb-chip, .cb-goal')], rs = items.map(R);
   const head = [...document.querySelectorAll('.q-head > *, .exit-btn')].filter((e) => !e.classList.contains('grow') && seen(e));
   const px = (s) => { const e = bar.querySelector(s); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
   const headBottom = Math.max(...[...document.querySelectorAll('.q-head > *')].filter((e) => !e.classList.contains('grow') && seen(e)).map((e) => R(e).bottom));
@@ -29,14 +29,14 @@ const measure = (p) => p.evaluate(() => {
   const content = [...document.querySelectorAll('#qbody .q-text, #qbody .opt, #qbody .flip, #qbody figure, #qbody img, #qbody video, #qbody .e-frame, #qbody .h-frame, #qbody .f-frame, #qbody .q-note, #qbody .g-disc, #qbody .series-eq')]
     .filter((e) => seen(e) && !e.parentElement.closest('.e-frame, .h-frame, .f-frame, .opt, .pt-fig'));
   return {
-    chips: bar.querySelectorAll('.cb-chip').length, names: [...bar.querySelectorAll('.cb-chip b, .cb-who b')].map((e) => e.textContent),
+    chips: bar.querySelectorAll('.cb-chip').length, names: [...bar.querySelectorAll('.cb-chip b')].map((e) => e.textContent),
     out: rs.filter((r) => r.left < 0 || r.right > 1920 || r.top < 0 || r.bottom > 1080).length,
-    overlap: rs.filter((a, i) => !items[i].classList.contains('cb-tick') && rs.some((b, j) => j > i && !items[j].classList.contains('cb-tick') && hit(a, b))).length,
-    cut: [...bar.querySelectorAll('b, .cb-line, .cb-who small')].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
+    overlap: rs.filter((a, i) => rs.some((b, j) => j > i && hit(a, b))).length,
+    cut: [...bar.querySelectorAll('b, .cb-line')].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
     onHead: head.filter((h) => rs.some((r) => hit(r, R(h)))).map((h) => h.className),
     underProg: prog ? content.filter((e) => R(e).bottom > R(prog).top + 1).map((e) => e.className || e.tagName) : [],
     underHead: content.filter((e) => R(e).top < headBottom - 2 && R(e).left < 1000).map((e) => e.className || e.tagName),
-    font: { 組名: px('.cb-chip b') || px('.cb-who b'), 答對題: px('small'), 題數: px('em'), 分數: px('strong') },
+    font: { 組名: px('.cb-chip b'), 答對題: px('small'), 題數: px('em'), 分數: px('strong') },
     text: bar.innerText.replace(/\s+/g, ' '),
   };
 });
@@ -74,7 +74,7 @@ const measure = (p) => p.evaluate(() => {
     const bad = []; let font = null, last = null, count = 0;
     const check = (g, where) => {
       count++; font = g.font; last = g;
-      const good = (up > 1 ? g.chips === up : g.names.length === 1) && !g.out && !g.overlap && !g.cut && !g.onHead.length && !g.underProg.length && !g.underHead.length;
+      const good = g.chips === up && /目標 \d/.test(g.text) && !g.out && !g.overlap && !g.cut && !g.onHead.length && !g.underProg.length && !g.underHead.length;
       ok(`${tag} ${where}`, good);
       if (!good) bad.push({ where, chips: g.chips, out: g.out, overlap: g.overlap, cut: g.cut, onHead: g.onHead, underProg: g.underProg, underHead: g.underHead });
     };

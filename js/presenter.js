@@ -237,17 +237,16 @@
   const chaseWatch = (c) => (c.watch.length ? `<p class="hint">觀戰：${c.watch.map((u) => `<b style="color:${u.color}">${esc(u.name)}</b>（${u.score} 分）`).join('、')}</p>` : '');
   function viewChase() {
     const c = S.chase;
-    if (c.kind === 'near') return note('分數接近，照一般系列關卡玩', '沒有組別跟第一名差超過 5 分，這關不追分');
-    if (c.kind === 'off') return note('已選擇不追分', '這關照一般系列關卡玩');
-    const per = c.solo ? `追到 ${c.target} 分（差 ${c.full} 分）` : `獎池 ${c.pool} 分｜每答對 1 題約 ${c.per} 分`;
-    const rows = c.up.map((u) => `<div class="li" style="--c:${u.color}">${u.i + 1}　${esc(u.name)} <span>${u.score} 分｜${c.solo ? `答對 5 題 +${c.half}｜8 題 +${c.full}｜全對 +${c.full} 並從第一名搶 ${c.steal} 分` : `答對 1 題約 +${c.per} 分`}</span></div>`).join('');
+    if (c.kind === 'near') return note('分數接近，照一般關卡玩', '沒有組別跟第一名差超過 5 分，這關不追分');
+    if (c.kind === 'off') return note('已選擇不追分', '這關照一般關卡玩');
+    const per = `目標 ${c.target} 分｜${c.why}｜關卡結束一次加分，小數無條件捨去`;
+    const rows = c.up.map((u) => `<div class="li" style="--c:${u.color}">${u.i + 1}　${esc(u.name)} <span>${u.score} 分｜全對可到 ${c.reach} 分</span></div>`).join('');
     return `${note(`第 6 關追分｜${c.pub ? '已公布，按下面開始第 1 題' : '上場組如下，確認後按「公布」'}`, per)}<div class="list">${rows}</div>${chaseWatch(c)}`;
   }
   function viewChaseEnd() {
     const c = S.chase, d = c.deltas || [];
-    const rows = S.teams.map((t, i) => ({ t, i, u: c.up.find((x) => x.i === i), d: d[i] || 0 })).filter((x) => x.u || x.d).sort((a, b) => (b.u ? 1 : 0) - (a.u ? 1 : 0) || a.i - b.i);
-    const steal = c.solo && c.up[0].c >= c.n;
-    return `${note(steal ? `🔥 全部答對！從第一名搶 ${c.steal} 分` : '追分結算', '按「確認加分」才會寫進總分；↶ 可以一次復原整關追分')}<div class="list">${rows.map((x) => `<div class="li" style="${tcolor(x.t)}">${esc(x.t.name)} <span>${x.d > 0 ? '+' : ''}${x.d}｜${x.u ? `答對 ${x.u.c} 題｜` : '被搶分｜'}${x.t.score} → ${x.t.score + x.d}</span></div>`).join('')}</div>`;
+    const rows = c.up.map((u) => ({ t: S.teams[u.i], u, d: d[u.i] || 0 }));
+    return `${note('追分結算', `加分＝（目標 ${c.target} − 開場分數）× 答對題數 ÷ ${c.n}，小數無條件捨去｜按「確認加分」才會寫進總分；↶ 可以一次復原整關追分`)}<div class="list">${rows.map((x) => `<div class="li" style="${tcolor(x.t)}">${esc(x.t.name)} <span>答對 ${x.u.c} 題 → ${x.d > 0 ? '+' : ''}${x.d} 分｜${x.t.score} → ${x.t.score + x.d}</span></div>`).join('')}</div>`;
   }
 
   /* ---------- ⚙ 更多（很少用的功能） ---------- */
@@ -260,7 +259,7 @@
     const tg = (id, on) => $(id).classList.toggle('on', !!on);
     setHTML($('#adj'), S.teams.map((t, i) => `<div class="adjr" style="${tcolor(t)}"><span>${esc(t.name)}<small>總分 ${t.score}</small></span><button type="button" data-score="${i}" data-sign="-1">−</button><button type="button" data-score="${i}" data-sign="1">＋</button></div>`).join(''));
     const u = $('#btn-undo'), l = S.last && S.teams[S.last.team];
-    u.disabled = !S.canUndo; u.textContent = S.canUndo && l ? `↶ 復原 ${l.name} ${S.last.delta > 0 ? '+' : ''}${S.last.delta || ''}` : '↶ 復原';
+    u.disabled = !S.canUndo; u.textContent = S.canUndo && l ? `↶ 復原 ${l.name} ${S.last.cq ? (S.last.delta > 0 ? '答對' : '取消答對') : `${S.last.delta > 0 ? '+' : ''}${S.last.delta || ''}`}` : '↶ 復原';
     tg('#btn-black', S.blackout); $('#btn-black').textContent = `⬛ 黑畫面：${S.blackout ? '開' : '關'}`;
     tg('#btn-scores', S.scoresFull); tg('#btn-sb', S.scorebar); tg('#btn-qr', S.qrOn);
     $('#btn-snd').textContent = S.sound !== false ? '🔊 音效：開' : '🔇 音效：關';
