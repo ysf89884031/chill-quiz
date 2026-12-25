@@ -133,10 +133,10 @@
   "topic": "示範",
   "slot": "demo",
   "ids": [
-   "cold-032",
+   "cold-133",
    "anime-125",
    "anime-103",
-   "pic-038-person1",
+   "pic-003-person1",
    "pic-024-person1",
    "brand-017-brand",
    "ksong-547",
@@ -233,7 +233,8 @@
     "anime-341",
     "anime-342"
    ],
-   "override": {}
+   "override": {},
+   "hidden": true
   },
   {
    "key": "ZH",
@@ -498,7 +499,6 @@
     "anime-325",
     "anime-326",
     "anime-327",
-    "anime-348",
     "anime-328"
    ],
    "override": {
@@ -552,7 +552,8 @@
       "a": "play"
      }
     }
-   }
+   },
+   "hidden": true
   },
   {
    "key": "NA2",
@@ -585,7 +586,8 @@
     "anime-357",
     "anime-358",
     "anime-359"
-   ]
+   ],
+   "hidden": true
   },
   {
    "key": "OPMF",
@@ -618,7 +620,8 @@
     "anime-367",
     "anime-368",
     "anime-369"
-   ]
+   ],
+   "hidden": true
   },
   {
    "key": "HP4",
@@ -651,7 +654,8 @@
     "anime-377",
     "anime-378",
     "anime-379"
-   ]
+   ],
+   "hidden": true
   },
   {
    "key": "coldChoice1",
@@ -1430,9 +1434,9 @@
    "ids": [
     "cold-087",
     "cold-102",
-    "cold-086",
+    "cold-105",
     "cold-096",
-    "cold-097",
+    "cold-090",
     "cold-098",
     "cold-091",
     "cold-109",
@@ -2074,9 +2078,9 @@
    "ids": [
     "cold-087",
     "cold-102",
-    "cold-086",
+    "cold-105",
     "cold-096",
-    "cold-097",
+    "cold-090",
     "cold-098",
     "cold-091",
     "cold-109",
