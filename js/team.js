@@ -148,7 +148,7 @@
         if (ph === 'done') {
           head = '這題結束了';
           if (S.kind === 'choice') { const r = S.right, got = S.winners && S.winners.includes(team); head = mine.pick < 0 ? '這題沒有作答' : got ? '答對了！' : '答錯了'; line = r != null ? `正確答案是 ${S.tf ? TF[r] : L[r]}` : ''; }
-          else if (S.win === team) { head = '答對了！'; line = '加分囉'; }
+          else if (S.win === team) { head = '答對了！'; line = S.locked ? '這題已計分' : '加分囉'; }
           else if (S.win >= 0 && S.teams[S.win]) { head = `${S.teams[S.win].name} 答對`; line = '等下一題'; }
           else { head = '這題沒有人答對'; line = '等下一題'; }
         }

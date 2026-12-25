@@ -98,7 +98,7 @@
     const optsVisible = q.options && q.options.length && q.step >= (q.ready || 0);
     const optText = optsVisible ? q.options.map((o) => `${o.key} ${esc(o.text)}`).join('<br>') : '';
     const ans = q.answer ? accept(q.note) : '';
-    const answerBox = `<div class="box gold${q.stage ? ' sg-mark' : ''}"><span class="cap">${noBuzz ? '正確答案｜追分關不用手機搶答' : '正確答案（只有主持人看得到）'}</span><b>${esc(q.answer)}</b>${ans ? `<span class="acc">也接受：${esc(ans)}</span>` : ''}</div>`;
+    const answerBox = `<div class="box gold${q.stage ? ' sg-mark' : ''}"><span class="cap">${noBuzz ? '正確答案｜追分關不用手機搶答' : '正確答案（只有主持人看得到）'}</span><b>${esc(q.answer)}</b>${ans ? `<span class="acc">也接受：${esc(ans)}</span>` : ''}${q.counted ? '<span class="acc counted">這題已計分，分數不再變動</span>' : ''}</div>`;
     const choice = !!(q.options && q.options.length);
     // 念題框：選擇題選項出現後，下面一起列出選項
     const qbox = `<div class="box qbox"><div><b>念題：</b>${esc(q.question)}${optsVisible ? `<div class="opts-l">${optText}</div>` : ''}</div></div>`;
@@ -161,7 +161,7 @@
       const names = (r.winners || []).map((i) => esc(S.teams[i].name)).join('、');
       return box(`<b>答對的組：</b>${names || '沒有人答對'}`, 'center');
     }
-    return box(r.win >= 0 ? `<b>${esc(S.teams[r.win].name)}</b> 答對，已加分` : staged ? '沒人答對，這題沒有人得分' : '全部答錯，這題沒有人得分', 'center');
+    return box(r.win >= 0 ? `<b>${esc(S.teams[r.win].name)}</b> 答對${S.q && S.q.counted ? '' : '，已加分'}` : staged ? '沒人答對，這題沒有人得分' : '全部答錯，這題沒有人得分', 'center');
   }
 
   /* ---------- 其他頁面 ---------- */
@@ -357,7 +357,7 @@
     if (d.random) return send('random', d.random);
     if (d.ask) return ask(d.ask);
     if (d.cmd) { if (b.closest('#sheet') && !['undo', 'scores', 'sound', 'blackout', 'scorebar', 'timerPause', 'showQR'].includes(d.cmd)) setMore(false); return send(d.cmd, d.arg); }
-    if (d.score != null) return send('score', { team: +d.score, sign: +d.sign });
+    if (d.score != null) return send('score', { team: +d.score, sign: +d.sign, manual: !!b.closest('#adj') });   // ⚙ 手動改分：重出的已計分題也可以加
     if (d.play) return send('play', d.play);
     if (d.group != null) return send('group', +d.group);
     if (d.tcount) return send('teamCount', +d.tcount);

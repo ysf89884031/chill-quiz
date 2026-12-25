@@ -543,6 +543,7 @@
   .lv-st { margin-left: 6px; font-size: 13px; color: var(--ok-ink); font-weight: 700; }
   .lv-frame { position: relative; aspect-ratio: 16 / 9; width: min(100%, calc((100vh - 190px) * 16 / 9)); background: #000; border-radius: 10px; overflow: hidden; outline: 1px solid var(--line); flex: none; }
   .lv-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .lv-frame.jumping::after { content: '跳頁中…'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #1e2633; color: #dfe7f2; font-size: 28px; letter-spacing: .1em; }   /* 點頁面清單快轉時蓋住途經的頁（老大 12-25） */
   .lv-frame:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; outline: 0; }
   .item.lvr { padding-left: 30px; }
   .item.lvr .op { flex: none; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 0 6px; background: var(--c-focus); color: #1F2A37; }

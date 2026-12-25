@@ -30,6 +30,7 @@ input { font: inherit; }
 .box.gold .cap { display: block; color: var(--warn); font-size: 18px; }
 .box.gold b { display: block; color: #fff; font-size: 30px; line-height: 1.25; }
 .box.gold .acc { display: block; font-size: 17px; color: var(--muted); font-weight: 500; }
+.box.gold .acc.counted { color: inherit; font-weight: 800; }
 .qbox { flex: 1; min-height: 120px; display: flex; align-items: center; font-size: 46px; font-weight: 700; line-height: 1.35; overflow: hidden; }
 .qbox > div { width: 100%; }
 .qbox b { color: var(--ice); font-size: inherit; }

@@ -17,7 +17,7 @@
   if (!window.ED) return;
   const { $, esc } = ED;
   const KEYR = 'chill-editor-live-round', KEYM = 'chill-editor-live-mode';
-  const L = { mode: 'group', sel: null, key: '', pv: '', ids: [], pages: [], pgi: -1, cur: -1, screen: '', revealed: false, timer: 0, hookT: 0, open: {}, view: 'edit', last: null, loadN: 0, q: '', setObj: null, goTok: 0, uq: '', ddOpen: null, pend: null, pendP: null, locked: null, lockP: null };
+  const L = { mode: 'group', sel: null, key: '', pv: '', ids: [], pages: [], pgi: -1, cur: -1, screen: '', revealed: false, timer: 0, hookT: 0, open: {}, view: 'edit', last: null, loadN: 0, q: '', setObj: null, goTok: 0, jump: -1, uq: '', ddOpen: null, pend: null, pendP: null, locked: null, lockP: null };
   const MODES = [['group', '題組'], ['round', '關卡'], ['unrev', '未審查題目']];
   const SCREEN = { intro: '標題頁', q: '題目', gap: '說明頁', material: '素材頁', setend: '小結頁', result: '結算', title: '開始中', menu: '選單' };
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* 無痕模式 */ } return null; };
@@ -298,7 +298,7 @@
 
   /* ---------- 中欄：整關試播 ---------- */
   function stopLive() {
-    clearInterval(L.timer); clearInterval(L.hookT); L.timer = L.hookT = 0; L.goTok++;
+    clearInterval(L.timer); clearInterval(L.hookT); L.timer = L.hookT = 0; L.goTok++; L.jump = -1;
     const f = $('#lv-if');
     if (f) { try { f.contentWindow.QUIZ.stopMedia(); } catch (e) { /* 略過 */ } f.src = 'about:blank'; }
   }
@@ -316,6 +316,7 @@
   function loadFrame() {
     const r = roundByKey(L.pv), f = $('#lv-if'); if (!r || !f) return;
     clearInterval(L.timer); clearInterval(L.hookT);
+    L.goTok++; L.jump = -1; const fr0 = $('#lv-frame'); if (fr0) fr0.classList.remove('jumping');   // 重來：停掉進行中的跳頁
     const n = ++L.loadN; L.cur = -1; L.pgi = -1; L.screen = ''; L.revealed = false; L.setObj = null; showStatus();
     f.src = `index.html?preview=${encodeURIComponent('round:' + r.key)}&t=${Date.now()}`;
     L.hookT = setInterval(() => {
@@ -374,17 +375,38 @@
     return -1;
   }
   const send = (a) => { const f = $('#lv-if'); if (f && f.contentWindow) { f.contentWindow.postMessage({ chillPreview: a }, location.origin); try { f.focus(); } catch (er) { /* 略過 */ } } };
-  // 跳到右欄點的那一頁：一步一步送下一步／上一步，直到畫面對上（倒數鎖住公布答案等情況做不到時，停在該題）
+  // 換頁前先停掉 iframe 裡正在播的聲音、影片（系列 carry 要接著播的影片由 stopMedia 自己保留；老大 12-25：切換題目或關卡，素材全部停掉）
+  const stopFrameMedia = () => { try { const w = $('#lv-if').contentWindow; w.QUIZ.stopMedia(); } catch (e) { /* 略過 */ } };
+  // 跳頁途中禁止 iframe 播放：途經的頁不出聲，到目標頁的最後一步才放行（老大 12-25：點第 5 題時 5 首片頭曲同時播）
+  function blockPlay(on) {
+    let w; try { w = $('#lv-if').contentWindow; if (!w || !w.HTMLMediaElement) return; } catch (e) { return; }
+    const P = w.HTMLMediaElement.prototype;
+    if (!P.__edPlay) { P.__edPlay = P.play; P.play = function () { return w.__edBlock ? Promise.resolve() : P.__edPlay.apply(this, arguments); }; }
+    w.__edBlock = !!on;
+  }
+  // 跳到右欄點的那一頁：途經的頁靜音快轉（一步一步送下一步／上一步），最後一步才正常播；倒數鎖住公布答案等情況做不到時，停在該題
   async function goPage(target) {
-    const tok = ++L.goTok;
-    for (let n = 0; n < 90 && tok === L.goTok; n++) {
-      poll();
-      if (L.pgi === target) return;
-      if (L.pgi < 0) { await sleep(200); continue; }
-      if (target === 0) { send('reset'); await sleep(350); continue; }
-      send(L.pgi < target ? 'next' : 'prev');
-      await sleep(330);
-    }
+    const tok = ++L.goTok; let freed = false;
+    const cover = (on) => { const fr = $('#lv-frame'); if (fr) fr.classList.toggle('jumping', on); };
+    L.jump = target; markPage(); cover(true);
+    try {
+      for (let n = 0; n < 90 && tok === L.goTok; n++) {
+        poll();
+        if (L.pgi === target) return;
+        if (L.pgi < 0) { await sleep(200); continue; }
+        if (target === 0) { stopFrameMedia(); blockPlay(false); send('reset'); await sleep(350); continue; }
+        // 從哪一頁開始正常播：目標的前一頁；目標是「公布答案」時，從同一題的題目頁開始（題目的歌、影片照原本接到公布）
+        if (!freed) {
+          const fwd = L.pgi < target, P = L.pages, tq = P[target - 1];
+          const free = !fwd ? target + 1 : P[target] && P[target].ty === 'a' && tq && tq.ty === 'q' && tq.n === P[target].n ? target - 2 : target - 1;
+          if (fwd ? L.pgi < free : L.pgi > free) { stopFrameMedia(); blockPlay(true); }
+          else { blockPlay(true); await sleep(250); stopFrameMedia(); blockPlay(false); freed = true; }   // 快轉結束：等途經頁排好的播放落空、停掉殘留的聲音，之後正常播
+          if (tok !== L.goTok) return;
+        }
+        send(L.pgi < target ? 'next' : 'prev');
+        await sleep(330);
+      }
+    } finally { if (tok === L.goTok) { blockPlay(false); L.jump = -1; cover(false); markPage(); } }
   }
   $('#live-stage').addEventListener('click', (e) => {
     const b = e.target.closest('[data-lv]'); if (!b) return;
@@ -393,6 +415,7 @@
     const fr = $('#lv-frame');
     if (a === 'fs') { if (fr && fr.requestFullscreen) fr.requestFullscreen().catch(() => {}); try { f.focus(); } catch (er) { /* 略過 */ } return; }
     if (a === 'fsplay') { if (fr && fr.requestFullscreen) fr.requestFullscreen().catch(() => {}); loadFrame(); return; }
+    if (a === 'next' || a === 'prev' || a === 'reset') { L.goTok++; blockPlay(false); L.jump = -1; if (fr) fr.classList.remove('jumping'); markPage(); }   // 手動一步一步播照投影端原本的做法（公布答案時歌可能要接著播）
     send(a);
   });
   document.addEventListener('fullscreenchange', () => { const f = $('#lv-if'); if (f) { try { f.focus(); } catch (e) { /* 略過 */ } } });
@@ -467,7 +490,7 @@
   }
   function markPage() {
     const box = $('#lv-pages'); if (!box) return;
-    box.querySelectorAll('.pgrow').forEach((b) => b.classList.toggle('on', +b.dataset.pg === L.pgi));
+    box.querySelectorAll('.pgrow').forEach((b) => b.classList.toggle('on', +b.dataset.pg === (L.jump >= 0 ? L.jump : L.pgi)));   // 快轉中反白直接停在點的那一行
     const on = box.querySelector('.pgrow.on'); if (on && !box.matches(':hover')) { const r = on.getBoundingClientRect(), s = $('#live-side').getBoundingClientRect(); if (r.top < s.top || r.bottom > s.bottom) on.scrollIntoView({ block: 'nearest' }); }
   }
   const actBtns = (cur, hasConfirm, a) => `<div class="i3row lvact"><span class="i3l">動作</span><div class="i3b"><div class="choice i3st"><button type="button" class="act-submit${a === '確認' ? ' on' : ''}" data-act="確認">確認</button><button type="button" class="act-back${a === '回未審' ? ' on' : ''}" data-act="回未審">回未審</button></div><small class="tip" id="lv-cur">目前：${esc(cur)}</small></div></div>`;
