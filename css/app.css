@@ -685,7 +685,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .blackout { position: fixed; inset: 0; background: #000; z-index: 100; }
 
 /* 設定、預覽、投影調整：控制介面固定用深色，不受投影模式影響 */
-.overlay, .dock, .flash, .scores-full {
+.overlay, .dock, .flash, .scores-full, .guard {
   --t-text: #F4F8FF; --t-muted: var(--bd-muted); --t-line: var(--bd-line); --t-card: rgba(255,255,255,0.07);
   --t-bg1: var(--bd-bg1); --t-accent: var(--bd-accent); --t-ice: #8FE6FF; --t-ok: #4FE3A6; --t-bad: #FF7D93; --t-l2: #FFC46B; color: var(--t-text);
 }
@@ -1458,3 +1458,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .bgm-chip.now-playing .mc-cap { max-width: 520px; font-size: 24px; }
 .bgm-chip.now-playing[hidden] { display: none; }
 .v-cover b { max-width: 92%; font-size: 60px; text-wrap: balance; word-break: keep-all; }   /* 只在標點換行，不把詞拆開 */
+
+/* ---------- 多開投影頁：停用中的那一頁（2026-12-25 實測 S-3） ---------- */
+.guard { position: absolute; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--bd-bg1); text-align: center; }
+.guard[hidden] { display: none; }
+.guard-box h2 { margin: 0 0 24px; font-size: 76px; }
+.guard-box p { margin: 0 0 56px; font-size: 40px; line-height: 1.6; }
+.guard-actions { display: flex; gap: 32px; justify-content: center; }

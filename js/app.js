@@ -32,7 +32,9 @@
   const PREVIEW_ROUND = PREVIEW && PREVIEW.startsWith('round:') ? PREVIEW.slice(6) : '';   // 整關試播的關卡 key
   const PREVIEW_Q = !!PREVIEW && !PREVIEW_ROUND;   // 單題預覽
   let galleryFlow = null;
-  const persist = () => { if (!GALLERY && !PREVIEW) Q.save('game', G); };
+  // 這一頁能不能當投影頁：probe 剛開、還在問有沒有別頁｜main 主控｜standby 已有別的投影頁（規則在下面「多開投影頁」）；預覽、版型展示不參加
+  let role = PREVIEW || GALLERY ? 'main' : 'probe';
+  const persist = () => { if (!GALLERY && !PREVIEW && role === 'main') Q.save('game', G); };
   const theme = () => (G.set ? Q.themes[G.set.theme] : null);
   const eff = () => Q.effective(G.set ? G.set.theme : null);
   // 出題中的題目：系列關卡（rounds.json series）會套用 override，回傳複本（原題不動）
@@ -2459,21 +2461,105 @@
       </div>`;
   }
 
-  const bus = Q.channel((m) => {
+  let relayOnline = false;
+  const link = Q.channel((m) => {
     if (!m) return;
+    if (m.from === 'guard') return guardMsg(m);
     if (m.from === 'server' && m.type === 'peers') {
       const before = phones; phones = m.phones;
+      if (role !== 'main') return;
       if (phones > before) { flash('手機主持人已連線'); Q.sound.play('plus'); }
       else if (phones < before) flash('手機主持人已中斷連線');
       renderHints(); renderPhone(); renderCtl();
       if (G.screen === 'title' || G.screen === 'menu') show(G.screen);
       return;
     }
+    if (role !== 'main') return;   // 不是主控的投影頁：手機的訊息一律不理
     if (m.from === 'team') return buzzMsg(m);
     if (m.from !== 'presenter') return;
     if (m.cmd === 'hello' || m.cmd === 'ping') { presenterSeen = Date.now(); renderCtl(); if (m.cmd === 'hello') broadcast(); return; }
     handle(m.cmd, m.arg);
-  }, (st) => { if (st === 'online' && (G.screen === 'title' || G.screen === 'menu')) show(G.screen); });
+  }, (st) => {
+    relayOnline = st === 'online';
+    if (st !== 'online') return;
+    if (role === 'main' && !PREVIEW && !GALLERY) setTimeout(announce, 0);   // 轉傳重新連上：跟別的投影頁對一下誰是主控
+    if (G.screen === 'title' || G.screen === 'menu') show(G.screen);
+  });
+  // 只有主控的投影頁可以對外送訊息
+  const bus = { post: (m) => { if (role === 'main') link.post(m); } };
+  /* ---------- 多開投影頁（2026-12-25 實測 S-3）----------
+     同時只能有一個投影頁主控（手機、存檔都認它）。新開的頁面先問一聲：已有頁面在進行比賽 → 新頁停用、只顯示提醒，
+     按兩次才能「改用這一頁接手」（原本那頁交出比賽狀態後停用）。原本那頁只停在開始頁、沒有比賽 → 讓給新開的。
+     訊息 from:'guard'：who 有人嗎｜here 我是主控｜take 我要接手｜handover 交出比賽狀態。同一瀏覽器走 BroadcastChannel，不同瀏覽器靠連線程式轉傳。 */
+  const GID = Math.random().toString(36).slice(2, 8), BORN = Date.now();
+  let taking = 0;   // 正在接手：等原本那頁交出狀態的計時器
+  const busy = () => G.screen !== 'title' || !!G.started;
+  const guardPost = (type, more) => link.post(Object.assign({ from: 'guard', type, id: GID, born: BORN }, more));
+  function announce() { if (role === 'main') guardPost('here', { busy: busy() }); }
+  function guardMsg(m) {
+    if (PREVIEW || GALLERY || m.id === GID) return;
+    if (m.type === 'who') { if (busy()) announce(); return; }
+    if (m.type === 'here') {
+      if (role === 'probe') { if (m.busy) toStandby(); return; }
+      if (role !== 'main') return;
+      // 兩頁都以為自己是主控：有比賽的贏；都有比賽＝先開的贏；都沒有＝後開的贏
+      const older = m.born < BORN || (m.born === BORN && m.id < GID);
+      if (m.busy !== busy() ? m.busy : busy() ? older : !older) return toStandby(true);
+      // 對方可能因為這一頁一時沒回應而先當了主控（送過畫面、寫過存檔）：叫它讓開，並把畫面和存檔補回來
+      announce(); persist(); broadcast(); buzzSend();
+      return;
+    }
+    if (m.type === 'take') { if (role === 'main') { guardPost('handover', { to: m.id, state: G }); toStandby(true); } return; }
+    if (m.type === 'handover' && m.to === GID && taking) finishTake(m.state);
+  }
+  function becomeMain() {
+    role = 'main'; guardPanel(null);
+    persist(); broadcast(); buzzSend(); announce();
+    if (G.screen === 'title') applyUpdate();
+  }
+  // 停用這一頁：停掉倒數、聲音、搶答，蓋上提醒
+  function toStandby(wasMain) {
+    if (role === 'standby') return;
+    role = 'standby';
+    if (carryT) { clearTimeout(carryT); carryT = 0; }
+    T.running = false; cancelAnimationFrame(T.raf);
+    chorusStop($('#qbody')); Q.stopMedia(); bgmStop();
+    B = null; buzzDraw();
+    guardPanel(wasMain ? 'moved' : 'busy');
+  }
+  function takeOver() {
+    if (taking) return;
+    guardPost('take');
+    taking = setTimeout(() => finishTake(null), 800);   // 原本那頁已經關掉：用這台電腦最後存的比賽
+  }
+  function finishTake(state) {
+    clearTimeout(taking); taking = 0;
+    const s = state || Q.load('game', null);
+    settings = Q.getSettings();
+    role = 'main'; guardPanel(null);
+    if (s && s.teams && s.teams.length && (s.started || s.screen !== 'title')) resumeGame(s); else show(G.screen);
+    announce();
+  }
+  const guardEl = document.createElement('div'); guardEl.id = 'guard'; guardEl.className = 'guard'; guardEl.hidden = true; stage.appendChild(guardEl);
+  function guardPanel(kind, asking) {
+    guardEl.hidden = !kind; if (!kind) return;
+    guardEl.dataset.kind = kind;
+    guardEl.innerHTML = `<div class="guard-box" role="alertdialog">
+      <h2>${asking ? '確定改用這一頁？' : kind === 'moved' ? '已改用另一個投影頁' : '已有投影頁在進行比賽'}</h2>
+      <p>${asking ? '原本那一頁會停用，手機改連到這一頁。<br>倒數或搶答到一半的題目要重新開始。' : '請關掉這一頁。'}</p>
+      <div class="guard-actions">${asking
+        ? '<button type="button" class="btn big primary" data-gd="yes">確定接手</button><button type="button" class="btn big ghost" data-gd="no">取消</button>'
+        : '<button type="button" class="btn big ghost" data-gd="ask">改用這一頁接手</button>'}</div></div>`;
+  }
+  // 停用中的頁面：鍵盤、滑鼠都不作用（只剩提醒上的按鈕）
+  ['keydown', 'click', 'input', 'change'].forEach((type) => window.addEventListener(type, (e) => {
+    if (role !== 'standby') return;
+    e.stopPropagation();
+    const b = type === 'click' && e.target.closest('[data-gd]'); if (!b) return;
+    Q.sound.unlock();
+    if (b.dataset.gd === 'yes') { b.disabled = true; takeOver(); } else guardPanel(guardEl.dataset.kind, b.dataset.gd === 'ask');
+  }, true));
+
   /* ---------- F-12 手機搶答（排名規則在 js/buzz.js；各組手機是 team.html；規則全文：docs/交接/浮誇舞台師.md「F-12 手機搶答」） ----------
      時間一律用這個視窗的 performance.now()（毫秒）。各組手機自己量按下的時間，用對時結果換算成這個時鐘，所以網路延遲不影響名次。
      搶答題：倒數 3、2、1（B.endAt 結束）→ 各組按（每組只記第一次）→ 所有連線的組都按完或倒數結束後 1 秒 → 名次畫面停 2 秒 → 縮到右側，第 1 名回答 5 秒
@@ -2693,6 +2779,7 @@
   }
   // 每 100 毫秒：推進階段、更新大數字
   function buzzTick() {
+    if (role === 'standby') return;
     if (B && !buzzHere()) buzzEnd();
     if (dismissed && dismissed !== bkey()) dismissed = '';
     raceAuto();
@@ -3192,9 +3279,9 @@
       renderScorebar(); persist(); broadcast();
     }
   }
-  function resumeGame() {
-    G = Object.assign(fresh(), saved); Q.sound.unlock();
-    if (saved.started === undefined) G.started = !['title', 'teams'].includes(saved.screen);   // 舊版存檔
+  function resumeGame(s = saved) {
+    G = Object.assign(fresh(), s); Q.sound.unlock();
+    if (s.started === undefined) G.started = !['title', 'teams'].includes(s.screen);   // 舊版存檔
     // 舊版存檔（多選題組）：把當時選的題組接在示範關後面
     G.pickView = G.pickView || 'cards';
     if (!(G.groupRounds && G.groupRounds.length) && G.picked && G.picked.length) { G.groupRounds = ['demo'].concat(G.picked); G.group = 'old'; G.groupName = '上次選的關卡'; }
@@ -3369,7 +3456,7 @@
   let swReg = null, reloading = false;
   function applyUpdate(force) {
     if (!swReg || !swReg.waiting) return;
-    if (!force && G.screen !== 'title') return;
+    if (!force && (G.screen !== 'title' || role !== 'main')) return;   // 換版本會讓所有分頁重新整理：只有主控的投影頁可以自動套用
     swReg.waiting.postMessage({ type: 'skipWaiting' });
   }
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
@@ -3496,4 +3583,15 @@
     Promise.all(mediaList().map(Q.preloadOne)).then(() => {});
     show('gallery');
   } else show('title');
+  // 問有沒有別的投影頁：同一瀏覽器馬上有回應；不同瀏覽器要等轉傳接通（最多等 4 秒）。0.5 秒沒人回＝這一頁當主控
+  if (role === 'probe') {
+    const t0 = Date.now();
+    guardPost('who');
+    (function wait() {
+      if (role !== 'probe') return;
+      if (!(Q.relayKnown && (!Q.relay || relayOnline)) && Date.now() - t0 < 4000) return setTimeout(wait, 50);
+      guardPost('who');
+      setTimeout(() => { if (role === 'probe') becomeMain(); }, 500);
+    })();
+  }
 })();
