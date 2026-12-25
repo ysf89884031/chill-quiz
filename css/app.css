@@ -1320,7 +1320,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #stage.bz-open .sb-toasts { justify-content: flex-end; bottom: 86px; }
 .bz-picks { position: absolute; display: flex; justify-content: flex-end; gap: 8px; }
 .bz-picks span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 16px; border-radius: 999px; background: var(--c); color: var(--ink); font-size: 30px; font-weight: 900; line-height: 42px; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .45); }
+.bz-picks[data-fit] { flex-wrap: wrap; gap: 4px 8px; }
+.bz-picks.sm { gap: 2px 6px; }
+.bz-picks.sm span { padding: 0 10px; font-size: 26px; line-height: 34px; }
 .bz-picks.num { gap: 4px; }
+.bz-picks.num.sm span { padding: 0 4px; font-size: 24px; min-width: 30px; }
 .bz-picks.num span { flex: none; min-width: 34px; padding: 0 6px; text-align: center; }
 .bz-picks.side { flex-direction: column; justify-content: center; align-items: flex-end; transform: translateY(-50%); gap: 10px; }
 .bz-picks.side[data-opt="1"] { align-items: flex-start; }

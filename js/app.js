@@ -2946,6 +2946,7 @@
     }
     if (bzEl._k === key) return;
     bzEl._k = key; bzEl.innerHTML = html;
+    if (key.startsWith('picks:')) fitPicks();
   }
 
   /* ---- 選擇題、是非題公布：每個選項旁列出選它的組（另外蓋一層，不受選項變淡、縮放影響） ---- */
@@ -2958,21 +2959,68 @@
       if (!teams.length) return '';
       const r = o.getBoundingClientRect(), x = (r.left - sr.left) / k, y = (r.top - sr.top) / k, w = r.width / k, h = r.height / k;
       const img = o.classList.contains('img-opt'), stack = !!o.closest('.stack');
-      let pos, room = 1e4;
+      let pos, fit = '';
       if (tf) pos = `${i === 0 ? `right:${Math.round(1920 - x + 36)}px` : `left:${Math.round(x + w + 36)}px`};top:${Math.round(y + h / 2)}px`;
       else {
         let left = x + 120, right = x + w - 20, top = y - 24;
         if (img) { left = x + 92; right = x + w - 6; top = y - 22; }   // 圖片選項：讓開左上角的 A／B／C
         else if (stack) {   // 直排選項上下很擠：放在選項裡面、字的右邊
           const rg = document.createRange(); rg.selectNodeContents(o.querySelector('.opt-txt'));
-          left = Math.max(...[...rg.getClientRects()].map((c) => (c.right - sr.left) / k)) + 14; right = x + w - (o.classList.contains('right') ? 104 : 16); top = y + h / 2 - 24;
+          left = Math.max(...[...rg.getClientRects()].map((c) => (c.right - sr.left) / k)) + 14; right = x + w - (o.classList.contains('right') ? 130 : 16); top = y + h / 2 - 24;
         }
-        room = right - left;
-        pos = `left:${Math.round(left)}px;top:${Math.round(top)}px;width:${Math.round(Math.max(60, room))}px`;
+        pos = `left:${Math.round(left)}px;top:${Math.round(top)}px;width:${Math.round(Math.max(60, right - left))}px`;
+        // 組名放不下時 fitPicks 用：選項框、放寬後可用的左緣
+        fit = ` data-fit="${stack ? 'stack' : img ? 'img' : 'edge'}" data-box="${[x, y, w, h].map(Math.round).join()}" data-wide="${Math.round(stack ? left : x + 12)}"`;
       }
-      const num = room / teams.length < 150;   // 位置不夠寫組名 → 只寫組號（和計分板的號碼、顏色一樣）
-      return `<div class="bz-picks${tf ? ' side' : ''}${num ? ' num' : ''}" data-opt="${i}" style="${pos}">${teams.map((t) => `<span style="--c:${teamColor(t)}" title="${esc(teamName(t))}">${num ? t + 1 : esc(teamName(t))}</span>`).join('')}</div>`;
+      return `<div class="bz-picks${tf ? ' side' : ''}" data-opt="${i}" style="${pos}"${fit}>${teams.map((t) => `<span style="--c:${teamColor(t)}" data-n="${t + 1}" title="${esc(teamName(t))}">${esc(teamName(t))}</span>`).join('')}</div>`;
     }).join('');
+  }
+  /* 組名要整個看得到（全面實測 S-5：3 組以上同選項時被截成 3 個字）。依序試：原位置一排 → 往左放寬一排 → 兩排 → 兩排縮字；
+     都放不下（組名很長又很多組、直排選項右邊空位很窄）才只寫組號。
+     兩排往上長，碰到上面的題目、圖片、上一排選項的字就往下壓；圖片選項改疊在圖片下緣（最多三排） */
+  function fitPicks() {
+    const els = [...bzEl.querySelectorAll('.bz-picks[data-fit]')]; if (!els.length) return;
+    const body = $('#qbody'), sr = stage.getBoundingClientRect(), k = sr.width / 1920 || 1;
+    const opts = [...body.querySelectorAll('.opt')].map((o) => o.getBoundingClientRect());
+    const inOpt = (b) => { const cx = (b.l + b.r) / 2 * k + sr.left, cy = (b.t + b.b) / 2 * k + sr.top; return opts.some((r) => cx > r.left && cx < r.right && cy > r.top && cy < r.bottom); };
+    const inner = [...body.querySelectorAll('.opt-key, .opt-txt')].flatMap((e) => {
+      const rg = document.createRange(); rg.selectNodeContents(e);
+      return (e.classList.contains('opt-key') ? [e.getBoundingClientRect()] : [...rg.getClientRects()]).map((r) => ({ l: (r.left - sr.left) / k, t: (r.top - sr.top) / k, r: (r.right - sr.left) / k, b: (r.bottom - sr.top) / k }));
+    });
+    const above = contentBoxes(body).filter((b) => !inOpt(b)).concat(inner);
+    els.forEach((el) => {
+      const [x, y, w, h] = el.dataset.box.split(',').map(Number), stack = el.dataset.fit === 'stack', img = el.dataset.fit === 'img';
+      const narrow = [parseFloat(el.style.left), parseFloat(el.style.width)], wideL = +el.dataset.wide;   // 右緣不變、左緣往左放寬（直排選項不放寬：左邊是選項文字）
+      const wide = [wideL, narrow[0] + narrow[1] - wideL];
+      const spans = [...el.children], rowCount = () => new Set(spans.map((s) => s.offsetTop)).size;
+      const tryFit = ([l, wd], rows, small) => {
+        el.style.left = l + 'px'; el.style.width = wd + 'px'; el.classList.toggle('sm', small);
+        return rowCount() <= rows && spans.every((s) => s.scrollWidth <= s.clientWidth + 1) && (!stack || el.offsetHeight <= h + 8);
+      };
+      const num = () => { el.classList.remove('sm'); el.classList.add('num'); spans.forEach((s) => { s.textContent = s.dataset.n; }); };
+      if (img) {   // 圖片選項很窄：一排放不下就改疊在圖片下緣（往上長，不擋 A／B／C、✓ 和題目）
+        if (tryFit(narrow, 1, false)) return;
+        const box = [x + 8, w - 16];
+        if (!(tryFit(box, 2, false) || tryFit(box, 3, true))) num();
+        el.style.justifyContent = 'center';
+        const pic = body.querySelectorAll('.opt')[+el.dataset.opt].querySelector('.opt-txt').getBoundingClientRect();
+        el.style.top = Math.round((pic.bottom - sr.top) / k - el.offsetHeight - 6) + 'px';
+        return;
+      }
+      if (!(tryFit(narrow, 1, false) || tryFit(wide, 1, false) || tryFit(wide, 2, false) || tryFit(wide, 2, true))) num();
+      let H = el.offsetHeight;
+      if (stack && H > h && el.classList.contains('num')) { el.classList.add('sm'); H = el.offsetHeight; }
+      if (stack) { el.style.top = Math.round(y + h / 2 - H / 2) + 'px'; return; }
+      if (rowCount() < 2) return;
+      const l = parseFloat(el.style.left), r = l + parseFloat(el.style.width);
+      const limit = Math.max(0, ...above.filter((b) => b.b <= y + 8 && b.r > l && b.l < r).map((b) => b.b + 4));
+      if (!el.classList.contains('num') && y + 50 - H < limit) { el.classList.add('sm'); H = el.offsetHeight; }   // 上面就是題目：縮字讓兩排矮一點
+      el.style.top = Math.round(Math.max(y + 24 - H, limit)) + 'px';
+      // 往下壓超過選項上緣 50px：只有沒蓋到這個選項自己的 A／B、答案字、✓ 時才可以
+      const own = [...body.querySelectorAll('.opt')][+el.dataset.opt], hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom - 8 * k && b.top + 8 * k < a.bottom;
+      const mine = [...own.querySelectorAll('.opt-key, .opt-txt, .opt-mark')].flatMap((e) => { const rg = document.createRange(); rg.selectNodeContents(e); return e.classList.contains('opt-txt') ? [...rg.getClientRects()] : [e.getBoundingClientRect()]; });
+      if (parseFloat(el.style.top) + H > y + 50 && spans.some((s) => mine.some((b) => hit(s.getBoundingClientRect(), b)))) el.style.top = Math.round(y + 50 - H) + 'px';
+    });
   }
 
   /* ---- 加入用的 QR code（分組畫面右上角；手機主持人「再秀 QR」用大的） ---- */
