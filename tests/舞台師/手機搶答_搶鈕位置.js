@@ -3,6 +3,7 @@
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/手機搶答_搶鈕位置.js
 // 截圖（deviceScaleFactor 1）存 SHOT：390×844 每個狀態一張＋總覽.jpg
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const SHOT = process.env.SHOT || '/tmp/claude-0/s/515022688786/scratchpad/qbtn';

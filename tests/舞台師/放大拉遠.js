@@ -2,6 +2,7 @@
 // 用法：python3 -m http.server 8765 &；NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/放大拉遠.js
 // 環境變數 PT_SHOT_PREFIX：截圖檔名前綴（對照舊版用，例如「舊版_」）；PT_BASE：網址（預設 http://localhost:8765/）；PT_ONLY_SHOT=1 只拍圖不驗證
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const fs = require('fs'), path = require('path');
 const BASE = process.env.PT_BASE || 'http://localhost:8765/';
 const PFX = process.env.PT_SHOT_PREFIX || '';

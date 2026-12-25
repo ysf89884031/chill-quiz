@@ -1466,3 +1466,57 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .guard-box p { margin: 0 0 56px; font-size: 40px; line-height: 1.6; }
 .guard-actions { display: flex; gap: 32px; justify-content: center; }
 #stage[data-role="probe"]::after { content: '確認中…'; position: absolute; left: 0; right: 0; bottom: 28px; z-index: 5; text-align: center; font-size: 28px; color: var(--t-muted); pointer-events: none; }
+
+/* ---------- 團存檔（F-09）：選存檔畫面、目前存檔列、題組標籤 ---------- */
+#stage[data-screen="saves"] .screen { inset: 0; padding-bottom: 64px; }
+.sv-wrap { margin: auto; display: grid; justify-items: center; gap: 30px; width: 100%; text-align: center; }
+.sv-wrap h1 { margin: 0; font-size: 76px; font-weight: 900; }
+.sv-sub { margin: 8px 0 0; font-size: 28px; color: var(--t-muted); }
+.sv-where { margin: 0; font-size: 20px; color: var(--t-muted); }
+.sv-grid { display: grid; grid-template-columns: repeat(auto-fit, 400px); justify-content: center; gap: 28px; width: 100%; text-align: left; }
+.sv-grid.many { max-height: 650px; overflow-y: auto; padding: 8px 0; }
+.sv { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 14px; height: 480px; padding: 32px; border-radius: 28px; cursor: pointer; min-width: 0; background: linear-gradient(150deg, var(--card-top, var(--t-card)), color-mix(in srgb, var(--c) 30%, var(--card-base))); border: 3px solid color-mix(in srgb, var(--c) 70%, transparent); }
+.sv.on { border-color: var(--c); box-shadow: 0 0 0 7px color-mix(in srgb, var(--c) 45%, transparent); }
+.sv h2 { margin: 0; font-size: 56px; font-weight: 900; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv h2.long { font-size: 36px; white-space: normal; word-break: break-all; }
+.sv .when { font-size: 24px; color: var(--t-muted); }
+.sv .left { font-size: 30px; font-weight: 700; }
+.sv .left b { font-size: 92px; font-weight: 900; color: var(--c); margin: 0 8px; font-family: var(--f-display); }
+.sv .bar { align-self: end; display: grid; gap: 8px; font-size: 22px; }
+.sv .bar em { font-style: normal; font-weight: 900; font-size: 24px; color: var(--t-l2); }
+.sv .bar i { display: block; height: 14px; border-radius: 9px; background: var(--t-line); overflow: hidden; }
+.sv .bar u { display: block; height: 100%; background: var(--c); }
+.sv .btn { font-size: 28px; padding: 12px; }
+button.sv.new { grid-template-rows: auto auto; place-content: center; justify-items: center; text-align: center; font: inherit; color: inherit; background: transparent; border: 4px dashed var(--t-line); --c: var(--t-text); }
+button.sv.new b { font-size: 140px; line-height: 1; font-weight: 300; }
+button.sv.new span { font-size: 42px; font-weight: 900; }
+.sv-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+.sv-foot .btn:not(.big) { font-size: 26px; padding: 12px 34px; }
+.sv-box { display: grid; gap: 28px; justify-items: center; width: 1100px; max-width: 100%; padding: 56px; border-radius: 32px; background: var(--t-card); border: 2px solid var(--t-line); }
+.sv-input { width: 100%; box-sizing: border-box; font: inherit; font-size: 76px; font-weight: 900; text-align: center; padding: 22px; border-radius: 22px; color: var(--t-text); border: 4px solid var(--t-accent); background: color-mix(in srgb, var(--t-bg1) 70%, transparent); }
+.sv-rows { display: grid; gap: 14px; width: 1400px; max-width: 100%; max-height: 560px; overflow-y: auto; }
+.sv-row { display: grid; grid-template-columns: minmax(0, 1fr) 430px 130px 220px 220px; align-items: center; gap: 18px; padding: 16px 28px; border-radius: 20px; background: var(--t-card); border: 2px solid var(--t-line); text-align: left; }
+.sv-row b { font-size: 38px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sv-row span { font-size: 22px; color: var(--t-muted); }
+.sv-row .btn { padding: 10px 0; font-size: 24px; }
+.sv-row .btn.arm { border-color: #FF6B6B; background: #FF6B6B; color: #14101a; }
+
+.sv-head { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 24px; white-space: nowrap; padding: 10px 14px 10px 36px; border-radius: 999px; background: var(--t-card); border: 2px solid var(--t-line); font-size: 30px; }
+.sv-head b { font-size: 42px; font-weight: 900; color: var(--t-l2); max-width: 560px; overflow: hidden; text-overflow: ellipsis; }
+.sv-head span { color: var(--t-muted); font-size: 24px; }
+.sv-head .btn.small { font-size: 24px; padding: 8px 24px; }
+.sv-head.inline { position: static; transform: none; gap: 16px; font-size: 24px; padding: 4px 6px 4px 22px; }
+.sv-head.inline b { font-size: 30px; max-width: 340px; }
+.sv-head.inline .btn.small { font-size: 20px; padding: 6px 20px; }
+.title-rounds small { white-space: nowrap; }
+
+.pc-tag { justify-self: start; align-self: flex-start; width: fit-content; font-size: 18px; font-weight: 800; padding: 3px 12px; border-radius: 99px; border: 1px solid var(--t-line); color: var(--t-muted); }
+.pc-tag.new { background: var(--t-l2); border-color: var(--t-l2); color: var(--t-bg1); }
+.pc.full { filter: grayscale(1); opacity: .45; }
+.lv-done { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-done.sub { background: var(--t-l2); border-color: var(--t-l2); color: var(--t-bg1); }
+.lv-was { opacity: .75; }
+.sv-alert { display: flex; align-items: center; justify-content: center; gap: 26px; padding: 10px 14px 10px 34px; border-radius: 999px; background: var(--t-card); border: 3px solid var(--t-l2); font-size: 30px; justify-self: center; align-self: center; }
+.sv-alert b { font-size: 36px; font-weight: 900; }
+.sv-alert span { color: var(--t-muted); font-size: 22px; }
+.sv-alert .btn { font-size: 26px; padding: 8px 30px; }

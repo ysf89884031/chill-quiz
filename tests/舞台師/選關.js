@@ -1,5 +1,29 @@
 // 測試共用：依條件從 bank/rounds.json 挑關卡與題組（不寫死關卡 key，資料重排後不會壞）
 const fs = require('fs'), path = require('path');
+/* 團存檔（2026-12-25）：投影頁開啟後要先選存檔。require 本檔的測試，每個瀏覽器分身自動建一個空的測試存檔並在開頁時選它
+   （要自己操作選存檔畫面的測試：require 後設 lib.autoSave = false）。存檔寫進 localStorage，id 記在 chillquiz.testsave。 */
+function SEED() {
+  try {
+    let id = localStorage.getItem('chillquiz.testsave');
+    if (!id) { id = 't' + Math.random().toString(36).slice(2, 8); localStorage.setItem('chillquiz.testsave', id); }
+    const d = JSON.parse(localStorage.getItem('chillquiz.saves') || 'null') || { v: 1, saves: [], tomb: {}, undo: null, last: '' };
+    if (!d.saves.some((s) => s.id === id)) { d.saves.push({ id, name: '測試團' + id.slice(1, 4), nameAt: '', gen: 0, created: new Date().toISOString(), last: '', rounds: {}, qs: {}, assets: {} }); localStorage.setItem('chillquiz.saves', JSON.stringify(d)); }
+    const tick = () => {
+      const st = document.getElementById('stage');
+      if (st && st.dataset.screen === 'saves' && /waiting|main/.test(st.dataset.role)) { const b = st.querySelector(`button[data-sv="use:${id}"]`); if (b) return b.click(); }
+      if (st && st.dataset.screen && !['saves', 'title'].includes(st.dataset.screen)) return;
+      setTimeout(tick, 60);
+    };
+    tick();
+  } catch (e) { /* 非網頁 */ }
+}
+const { chromium } = require('playwright');
+const launch = chromium.launch.bind(chromium);
+chromium.launch = async (...a) => {
+  const b = await launch(...a), newContext = b.newContext.bind(b);
+  b.newContext = async (...o) => { const c = await newContext(...o); if (module.exports.autoSave !== false) await c.addInitScript(SEED); return c; };
+  return b;
+};
 const ROOT = path.join(__dirname, '..', '..');
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank/rounds.json'), 'utf8'));
 const Q = {};   // 題號 → 題目
@@ -62,4 +86,4 @@ async function resolve(browser, base, wants) {
 const opened = (p) => p.waitForSelector('#stage[data-role="waiting"], #stage[data-role="main"]', { state: 'attached', timeout: 20000 });
 // 停用中的頁面按兩次接手
 async function takeOver(p) { await p.click('[data-gd="ask"]'); await p.click('[data-gd="yes"]'); await p.waitForSelector('#stage[data-role="main"]', { state: 'attached' }); }
-module.exports = { opened, takeOver, resolve, data, questions: Q, pick, chaseAt, round };
+module.exports = { autoSave: true, opened, takeOver, resolve, data, questions: Q, pick, chaseAt, round };

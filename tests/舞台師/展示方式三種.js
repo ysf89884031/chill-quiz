@@ -4,6 +4,7 @@
 // ③猜台詞只允許全圖、馬賽克。（2026-12-19 素材卡改版後：真實卡的展示方式改由素材卡決定，畫面檢查改在 tests/舞台師/素材卡改版.js、樣本頁.js）
 // 用法：python3 -m http.server 8765 &；NODE_PATH=$(npm root -g) node tests/舞台師/展示方式三種.js
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const path = require('path');
 const SHOT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-19_浮誇舞台師_展示方式三種', '截圖');
 const BASE = `http://localhost:${process.env.PORT || 8765}/`;

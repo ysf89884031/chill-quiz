@@ -7,7 +7,7 @@
   const $ = (s) => document.querySelector(s);
   const esc = Q.esc, pad = Q.pad;
   let S = null, got = false;
-  const SCREEN = { title: '開始頁', pick: '選題組或選關卡', gap: '過場卡', teams: '分組與連線', loading: '素材預載', menu: '選關卡', intro: '關卡片頭', material: '素材', setend: '素材小結', chaseend: '追分結算', q: '答題中', result: '關卡結算', rest: '休息卡', ranking: '最終排名', gallery: '版型展示' };
+  const SCREEN = { title: '開始頁', pick: '選題組或選關卡', gap: '過場卡', teams: '分組與連線', saves: '選擇存檔', loading: '素材預載', menu: '選關卡', intro: '關卡片頭', material: '素材', setend: '素材小結', chaseend: '追分結算', q: '答題中', result: '關卡結算', rest: '休息卡', ranking: '最終排名', gallery: '版型展示' };
 
   let net = 'local';
   const showNet = () => { const el = $('#net'); el.textContent = net === 'online' ? '●' : net === 'offline' ? '● 重新連線中…' : ''; el.className = 'net ' + net; };
@@ -59,7 +59,7 @@
     $('#where').textContent = where;
     $('#black-ind').hidden = !S.blackout;
     document.body.dataset.screen = S.screen;
-    if (S.screen !== lastScreen) { lastScreen = S.screen; if (S.screen !== 'pick') pv = { v: 'home', id: '' }; window.scrollTo(0, 0); $('#host').scrollTop = 0; setMore(false); }
+    if (S.screen !== lastScreen) { lastScreen = S.screen; if (S.screen !== 'pick') pv = { v: 'home', id: '' }; sv = { v: 'list', id: '', armed: '' }; window.scrollTo(0, 0); $('#host').scrollTop = 0; setMore(false); }
     const h = S.q ? pageQ(q, b) : pageOther(b);
     const changed = setHTML($('#host'), h);
     if (S.screen === 'teams') $('#host').querySelectorAll('.tn-in').forEach((inp) => { const t = S.teams[+inp.dataset.ti]; if (t && document.activeElement !== inp && !inp._dirty) inp.value = t.name; });
@@ -164,11 +164,58 @@
     return box(r.win >= 0 ? `<b>${esc(S.teams[r.win].name)}</b> 答對${S.q && S.q.counted ? '' : '，已加分'}` : staged ? '沒人答對，這題沒有人得分' : '全部答錯，這題沒有人得分', 'center');
   }
 
+  /* ---------- 團存檔（F-09）：選存檔、新增（手機打字命名）、換存檔；⋯＝改名、清紀錄、刪除（按兩次）。匯出、匯入在電腦做 ---------- */
+  let sv = { v: 'list', id: '', armed: '' };
+  const saveBar = () => (S.save ? `<div class="svbar"><span>目前存檔　<b>${esc(S.save.name)}</b></span><button type="button" data-cmd="saveSwitch">換存檔</button></div>` : '');
+  function pageSaves() {
+    const d = S.saves || { list: [] }, one = d.list.find((s) => s.id === sv.id);
+    const back = `<div class="grow"></div>${hb('gray s', 'data-sv="list"', '← 返回')}`;
+    if (sv.v === 'new' || (sv.v === 'rename' && one)) {
+      return `<div class="lab">${one ? '改成什麼名字？' : '這群人叫什麼名字？'}</div>
+        <input class="sv-name" id="sv-name" maxlength="16" autocomplete="off" enterkeyhint="done" aria-label="存檔名稱" value="${one ? esc(one.name) : ''}">
+        ${hb('blue tall', 'data-sv="ok"', one ? '儲存' : '建立並開始', one ? '' : '新存檔從 0 開始，所有關卡都可以玩')}${back}`;
+    }
+    if (sv.v === 'one' && one) {
+      const del = sv.armed === 'delete', clr = sv.armed === 'clear';
+      return `<div class="lab">${esc(one.name)}：${one.last === "還沒玩過" ? one.last : `上次玩 ${one.last}`}${one.left == null ? '' : `｜玩過 ${one.played} 關`}</div>
+        ${hb('blue tall2', `data-save="${esc(one.id)}"`, '用這個存檔')}
+        ${hb('gray tall2', 'data-sv="rename"', '改名')}
+        ${hb(clr ? 'red tall2' : 'gray tall2', 'data-sv="clear"', clr ? '再按一次清掉紀錄' : '清紀錄', '清之前自動備份，可以復原一次')}
+        ${hb(del ? 'red tall2' : 'gray tall2', 'data-sv="delete"', del ? '再按一次刪除' : '刪除', '刪之前自動備份，可以復原一次')}${back}`;
+    }
+    const row = (s) => `<div class="svm">${hb(s.id === d.current || (!d.current && d.list[d.sel] === s) ? 'blue' : 'gray', `data-save="${esc(s.id)}"`, esc(s.name), s.left == null ? '讀取中…' : `${s.last === "還沒玩過" ? s.last : `上次玩 ${s.last}`}｜玩過 ${s.played} 關<br>還有 ${s.left} 關沒玩${s.warn ? `<br>⚠ ${s.warn}` : ''}`)}<button type="button" class="hb gray more" data-sv="one" data-id="${esc(s.id)}" aria-label="管理 ${esc(s.name)}">⋯</button></div>`;
+    const u = d.undo;
+    return `<div class="lab">這次是哪一群人？（投影幕同步顯示）</div>
+      <div class="list">${d.list.map(row).join('')}</div>
+      ${hb('purple tall2', 'data-sv="new"', '＋ 新增存檔', '用手機打字輸入名稱')}
+      ${u ? hb('gray s', 'data-cmd="saveUndo"', `↶ 復原${u.type === 'delete' ? '刪除' : '清紀錄'}「${esc(u.name)}」`) : ''}
+      ${d.back ? hb('gray s', 'data-cmd="saveBack"', '← 返回') : ''}
+      <p class="hint">匯出／匯入存檔請在電腦上操作</p>${moreBtn()}`;
+  }
+  function savesTap(b) {
+    const k = b.dataset.sv;
+    if (k === 'ok') {
+      const name = (($('#sv-name') || {}).value || '').trim();
+      if (!name) return toast('請輸入名稱');
+      if (sv.v === 'rename') { send('saveRename', { id: sv.id, name }); sv = { v: 'list', id: '', armed: '' }; } else send('saveNew', { name });
+      return render();
+    }
+    if (k === 'clear' || k === 'delete') {
+      if (sv.armed !== k) { sv.armed = k; return render(); }
+      send(k === 'clear' ? 'saveClear' : 'saveDelete', { id: sv.id });
+      sv = { v: 'list', id: '', armed: '' }; return render();
+    }
+    sv = k === 'one' ? { v: 'one', id: b.dataset.id, armed: '' } : k === 'rename' ? { v: 'rename', id: sv.id, armed: '' } : { v: k, id: '', armed: '' };
+    render(); window.scrollTo(0, 0); $('#host').scrollTop = 0;
+    const inp = $('#sv-name'); if (inp) inp.focus();
+  }
+
   /* ---------- 其他頁面 ---------- */
   const roundBtn = (r, k) => hb(`${r.done ? 'gray' : 'blue'}${r.next ? ' nextr' : ''} rnd`, `data-play="${esc(r.key)}"${r.done ? ' disabled' : ''}`, `關卡 ${r.no || k + 1}${r.music ? ' 🎵' : ''}`, `${esc(r.name)}${r.done ? '｜✓' : ''}`);
   function pageOther(b) {
     const s = S.screen;
-    if (s === 'title') return `<div class="center-col">${hb('blue huge', 'data-cmd="next"', '進入遊戲', '翻頁器「下一頁」也可以')}${S.canBack ? hb('gray big2', 'data-cmd="backGame"', '繼續比賽', '回到選題組或選關卡') : ''}${S.canResume ? hb('gray big2', 'data-cmd="resume"', '繼續上次的比賽', '回到上次停下來的地方') : ''}</div>`;
+    if (s === 'saves') return pageSaves();
+    if (s === 'title') return `${saveBar()}<div class="center-col">${hb('blue huge', 'data-cmd="next"', '進入遊戲', '翻頁器「下一頁」也可以')}${S.canBack ? hb('gray big2', 'data-cmd="backGame"', '繼續比賽', '回到選題組或選關卡') : ''}${S.canResume ? hb('gray big2', 'data-cmd="resume"', '繼續上次的比賽', '回到上次停下來的地方') : ''}</div>`;
     if (s === 'pick') return pagePick();
     if (s === 'teams') return pageTeams(b);
     if (s === 'loading') return `${preloadLine()}<p class="hint">載入完成會自動進入下一步</p><div class="grow"></div>${hb('blue tall', 'data-cmd="next"', '直接開始 →')}`;
@@ -189,16 +236,20 @@
   const moreBtn = () => `<div class="small one"><button type="button" id="btn-more"><i>⚙</i>更多</button></div>`;
 
   function pagePick() {
-    const levels = (list, attr) => `<div class="grid2">${list.map((r, k) => hb(`${r.done ? 'gray' : 'blue'} rnd`, `${attr(r)}${r.done ? ' disabled' : ''}`, `關卡 ${k + 1}${r.music ? ' 🎵' : ''}`, `${esc(r.name)}${r.done ? '｜已玩過' : r.desc ? `｜${esc(r.desc)}` : ''}`)).join('')}</div>`;
+    const levels = (list, attr) => `<div class="grid2">${list.map((r, k) => hb(`${r.done ? 'gray' : 'blue'} rnd`, `${attr(r)}${r.done ? ' disabled' : ''}`, `關卡 ${k + 1}${r.music ? ' 🎵' : ''}`, `${esc(r.name)}${r.tag ? `｜${esc(r.tag)}` : ''}${!r.done && r.desc ? `｜${esc(r.desc)}` : ''}`)).join('')}</div>`;
     const back = `<div class="grow"></div>${hb('gray s', 'data-pv="home"', '← 返回')}`;
     const gs = S.groups || [], cats = S.cats || [];
     const g = pv.v === 'group' && gs[+pv.id], c = pv.v === 'cat' && cats.find((x) => x.name === pv.id);
-    if (g) return `<div class="lab">${esc(g.name)}：點一關從那一關開始</div>${levels(g.rounds, (r) => `data-gfrom="${esc(r.key)}" data-gi="${g.i}"`)}${back}`;
-    if (c) return `<div class="lab">${esc(c.name)}：點一關就開始（灰色＝已玩過）</div>${levels(c.rounds, (r) => `data-single="${esc(r.key)}"`)}${back}`;
+    const who = S.save ? S.save.name : '';
+    const doneText = (r) => (r.done ? `${who}玩過` : r.again || S.replaying ? '重玩' : r.sub ? '遞補' : '');
+    const marked = (r) => Object.assign({}, r, { tag: doneText(r) });
+    if (g) return `<div class="lab">${esc(g.name)}：點一關從那一關開始</div>${levels(g.rounds.map(marked), (r) => `data-gfrom="${esc(r.key)}" data-gi="${g.i}"`)}${back}`;
+    if (c) return `<div class="lab">${esc(c.name)}：點一關就開始（灰色＝玩過）</div>${levels(c.rounds.map(marked), (r) => `data-single="${esc(r.key)}"`)}${back}`;
     const pair = (title, sub, a, z) => `<div class="pkrow"><div class="pkt"><b>${title}</b><small>${sub}</small></div><div class="grid2">${a}${z}</div></div>`;
-    return `<div class="list">${gs.map((x) => pair(esc(x.name), esc(x.outline),
-        hb('blue s', `data-group="${x.i}"${x.rounds.every((r) => r.done) ? ' disabled' : ''}`, '▶ 開始遊戲'), hb('gray s', `data-pv="group" data-id="${x.i}"`, '展開'))).join('')}</div>
-      <div class="lab">單玩一關</div><div class="list">${cats.map((x) => pair(esc(x.name), `已玩 ${x.n - x.left}／${x.n}`,
+    const spent = S.spent ? `${note('這團全部玩過了', '紀錄不會自動清掉')}${hb('purple s', 'data-cmd="replayOld"', '重玩最久以前玩過的')}` : S.replaying ? note('重玩中', '依上次玩的日期，由舊到新遞補') : '';
+    return `${saveBar()}${spent}<div class="list">${gs.map((x) => pair(esc(x.name), `${x.tag ? `<em>${esc(x.tag)}</em>　` : ''}${esc(x.outline)}`,
+        hb('blue s', `data-group="${x.i}"${x.full ? ' disabled' : ''}`, '▶ 開始遊戲'), hb('gray s', `data-pv="group" data-id="${x.i}"${x.full ? ' disabled' : ''}`, '展開'))).join('')}</div>
+      <div class="lab">單玩一關</div><div class="list">${cats.map((x) => pair(esc(x.name), `剩 ${x.left}／${x.n} 關`,
         hb('violet s', `data-random="${esc(x.name)}"${x.left ? '' : ' disabled'}`, '🎲 隨機開始'), hb('gray s', `data-pv="cat" data-id="${esc(x.name)}"`, '選擇關卡'))).join('')}</div>
       ${S.started ? '' : hb('gray s', 'data-cmd="prev"', '← 回分組')}${preloadLine()}${moreBtn()}`;
   }
@@ -317,6 +368,7 @@
     }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.ti != null) e.target.blur(); }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.target.id === 'sv-name') { const b = document.querySelector('#host [data-sv="ok"]'); if (b) b.click(); } });
 
   /* ---------- 確認對話框（回選單、最終排名） ---------- */
   let cfAct = null;
@@ -352,6 +404,8 @@
     if (d.guard != null && b.dataset.cmd === 'next') { if (Date.now() - revealAt < 800) return; revealAt = Date.now(); }
     if (d.mode) return send('display', { mode: d.mode });
     if (d.swatch) return send('display', { custom: d.swatch });
+    if (d.sv) return savesTap(b);
+    if (d.save) return send('saveSelect', { id: d.save });
     if (d.pv) { pv = { v: d.pv, id: d.id || '' }; $('#host').scrollTop = 0; return render(); }
     if (d.gfrom) return send('groupFrom', { i: +d.gi, key: d.gfrom });
     if (d.single) return send('single', d.single);

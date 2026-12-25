@@ -4,6 +4,7 @@
 //   NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/規格量測.js demo       量示範關預覽（新規格）每一題
 //   NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/規格量測.js demo-old   同一批題目、關掉新規格（比對用）
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const BASE = 'http://localhost:8765/';
 const demo = /^demo/.test(process.argv[2] || '');
 const old = process.argv[2] === 'demo-old';   // demo-old：把示範關的 spec2 關掉（還是同一批題目），用來比對新舊規格的圖片框高度

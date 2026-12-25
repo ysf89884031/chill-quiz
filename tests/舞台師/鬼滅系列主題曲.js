@@ -2,6 +2,7 @@
 // 公布時主題曲 KMY_gurenge.mp3 從頭整首播、循環（override music {"a":"play"}）。
 // 用法：python3 -I tests/舞台師/range_server.py 8765 &；NODE_PATH=$(npm root -g) node tests/舞台師/鬼滅系列主題曲.js（PORT 可換埠）
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const BASE = `http://localhost:${process.env.PORT || 8765}/`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;

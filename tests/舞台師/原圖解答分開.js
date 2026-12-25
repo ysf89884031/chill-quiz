@@ -3,6 +3,7 @@
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &   （埠 8800）
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/原圖解答分開.js　（截圖目錄 SHOT 可改）
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const fs = require('fs'), path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8800/';
 const SHOT = process.env.SHOT || path.join(require('os').tmpdir(), 'chill-origstep');

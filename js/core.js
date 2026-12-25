@@ -337,8 +337,8 @@
      抽到的題目維持 rounds.json 原本的順序（由易到難）。抽好的題號由 app.js 存在比賽狀態（G.roundPicks），重新整理／續玩不變。
      沒寫 pick 的題組照舊：全部題目都出。 */
   Q.roundLimit = (r) => { const n = Math.floor(+(r && r.pick)); return n > 0 ? n : 0; };
-  Q.roundPick = (r, seed) => {
-    const qs = Q.roundQs(r), lim = Q.roundLimit(r);
+  Q.roundPick = (r, seed, pool) => {   // pool：只從這些題目抽（團存檔避開玩過的），不給＝整關
+    const qs = pool || Q.roundQs(r), lim = Q.roundLimit(r);
     if (!lim || Q.isSeries(r)) return qs.map((q) => q.id);   // 系列關卡整關照順序出，不抽題
     const rnd = Q.rng(seed || Math.floor(Math.random() * 1e9)), got = new Set(), groups = new Set();
     let k = 0;
@@ -458,9 +458,9 @@
   Q.roundSet = (r, ids) => {
     const theme = Q.roundTheme(r); if (!theme) return null;
     const ok = new Set(Q.roundQs(r).map((q) => q.id));
-    if (Q.isSeries(r)) {   // 系列關卡：照 ids 的順序、全部題目，套用 override
+    if (Q.isSeries(r)) {   // 系列關卡：照 ids 的順序、全部題目（團存檔跳過玩過的題目時只出傳入的那些），套用 override
       const sr = { key: r.key, over: r.override || {}, mat: Q.seriesMat(r) };
-      const set = Q.setFromIds(theme, Q.roundQs(r).map((q) => q.id), sr);
+      const set = Q.setFromIds(theme, Q.roundQs(r).map((q) => q.id).filter((id) => !ids || ids.includes(id)), sr);
       set.round = { key: r.key, name: r.name, desc: r.desc || '', mode: r.mode || '', modeText: r.modeText || '', scoring: r.scoring || { fixed: 1 }, music: !!r.music, family: r.family || r.key, demo: !!r.demo, series: true, spec2: !!r.spec2 };
       return set;
     }

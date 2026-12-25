@@ -148,3 +148,14 @@ input { font: inherit; }
   .host:has(.sg-mark) .qbox { font-size: 26px; }
   .host:has(.sg-mark) .hb.tall, .host:has(.sg-mark) .hb.tall2 { height: 78px; font-size: 28px; }
 }
+
+/* 團存檔（F-09） */
+.svbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; background: var(--panel); border-radius: 16px; padding: 8px 8px 8px 14px; font-size: 16px; color: var(--muted); }
+.svbar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.svbar b { font-size: 22px; color: #ffd54a; }
+.svbar button { flex: none; background: #33415c; border-radius: 12px; font-size: 18px; font-weight: 900; padding: 8px 16px; }
+.svm { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; flex: none; }
+.svm .hb { align-items: flex-start; text-align: left; padding: 10px 18px 16px; }
+.svm .hb.more { align-items: center; text-align: center; padding: 8px 0 14px; }
+.sv-name { flex: none; width: 100%; box-sizing: border-box; font: inherit; font-size: 32px; font-weight: 900; text-align: center; padding: 16px 10px; border-radius: 18px; border: 3px solid var(--ice); background: var(--panel); color: inherit; }
+.pkrow .pkt em { font-style: normal; font-size: 15px; font-weight: 700; color: #ffd54a; }

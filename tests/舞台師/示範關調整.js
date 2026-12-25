@@ -2,6 +2,7 @@
 // 用法：python3 -m http.server 8765 &；NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/示範關調整.js
 // 輸出：inbox/產出/2026-12-17_浮誇舞台師_示範關調整/（截圖、結果.json）
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const fs = require('fs'), path = require('path');
 const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-17_浮誇舞台師_示範關調整');
 const SHOT = path.join(OUT, '截圖'); fs.mkdirSync(SHOT, { recursive: true });
