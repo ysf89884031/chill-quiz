@@ -3666,7 +3666,7 @@
       // 重新展開，並照題組歸類（猜人物→猜人物題組）放回
       Q.expandElement(el).forEach((q) => { const k = Q.ROUTE[q.play] && Q.ROUTE[q.play] !== key ? Q.ROUTE[q.play] : key; (Q.bank[k] = Q.bank[k] || []).push(Object.assign({ level: 1, status: 'on' }, q)); });
     });
-    for (const key in Q.bank) Q.bank[key].forEach((q) => { const x = d[q.id]; if (x && !q.element) put(q, x, ['regions', 'focusBox', 'answerTextBox', 'effects', 'effect', 'hints', 'level', 'question', 'answer', 'wrong', 'note', 'tip', 'reveal']); });
+    for (const key in Q.bank) Q.bank[key].forEach((q) => { const x = d[q.id]; if (x && !q.element) put(q, x, ['regions', 'focusBox', 'answerTextBox', 'effects', 'effect', 'hints', 'level', 'question', 'answer', 'wrong', 'note', 'tip', 'reveal', 'order', 'orderLabel', 'hint']); });
   }
   // 整關試播：只播 rounds.json 的這一關；編輯頁系列關卡分頁的草稿 "round:<key>": {override: {…整組…}} 取代這關的 override（只在這次試播）
   function startRoundPreview() {
