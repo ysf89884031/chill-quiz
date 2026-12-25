@@ -224,13 +224,19 @@ PARTS['遞補與追分'] = async () => {
   }, g) };
   const last = newest.keys[newest.keys.length - 1];
   await click(p, '[data-act="pickback"]');
-  await seed(p, '遞補團', { rounds: { [g[0]]: '', [g[chase]]: '' } }, false);
-  await p.evaluate((k) => { window.QUIZ.freeRounds.find((r) => r.key === k).added = '2026-12-30'; }, last);
-  await useSave(p, '遞補團'); await toPick(p); await click(p, '[data-expand="0"]');
-  let l = await cards(p);
-  ok('沒玩過的裡面 added 新的優先', l[0].key === last, { got: l[0].key, want: last, list: newest.keys });
-  const s6 = await p.evaluate((k) => window.QUIZ.isSeries(window.QUIZ.findRound(k)), l[chase].key);
-  ok('追分關位置：遞補另一個沒玩過的系列關卡', l[chase].key !== g[chase] && s6 && l[chase].tag === '遞補', l[chase]);
+  const newAdded = async (rounds) => {
+    await seed(p, '遞補團', { rounds }, false);
+    await p.evaluate((k) => { window.QUIZ.freeRounds.find((r) => r.key === k).added = '2026-12-30'; }, last);
+    await useSave(p, '遞補團'); await toPick(p); await click(p, '[data-expand="0"]');
+    return cards(p);
+  };
+  let l = await newAdded({ [g[0]]: '' });
+  ok('一般位置：沒玩過的裡面 added 新的優先', l[0].key === last, { got: l[0].key, want: last, list: newest.keys });
+  l = await newAdded({ [g[0]]: '', [g[chase]]: '' });
+  ok('追分位置先挑：added 新的排到追分關', l[chase].key === last && l[0].key !== last, { chase: l[chase].key, first: l[0].key });
+  const kinds = (k) => p.evaluate((k) => [...new Set(window.QUIZ.roundQs(window.QUIZ.findRound(k)).map((q) => q.type))], k);
+  const together = async (k) => (await kinds(k)).every((t) => ['choice', 'truefalse', 'order'].includes(t));
+  ok('追分關位置：遞補整關「所有人一起回答」的關卡（不限系列、分類）', l[chase].key !== g[chase] && (await together(l[chase].key)) && l[chase].tag === '遞補', [l[chase].key, await kinds(l[chase].key)]);
   ok('十關不重複', new Set(l.map((x) => x.key)).size === 10);
   // 打到第 6 關：遞補後的系列關卡照樣是追分關
   await click(p, `[data-from="${l[chase].key}"]`, 300); await is(p, 'intro', 40000);
@@ -240,11 +246,71 @@ PARTS['遞補與追分'] = async () => {
   if ((await scr(p)) === 'menu') await p.$eval(`[data-play="round:${l[chase].key}"]`, (b) => b.click());
   await sleep(900);
   ok('遞補的第 6 關照追分規則（落後組上場）', /追分關卡/.test(await text(p, '.intro')), await text(p, '.intro'));
+  // 追分關跳過玩過的題目後不到 8 題：照實際題數追分，不換關
+  const sub6 = l[chase].key;
+  const some = await p.evaluate((k) => window.QUIZ.roundQs(window.QUIZ.findRound(k)).slice(0, 4).map((q) => q.id), sub6);
+  await seed(p, '遞補團', { rounds: { [g[0]]: '', [g[chase]]: '' }, qs: some }, false);
+  await useSave(p, '遞補團'); await toPick(p); await click(p, '[data-expand="0"]');
+  l = await cards(p);
+  await click(p, `[data-from="${l[chase].key}"]`, 300); await is(p, 'intro', 40000);
+  await p.keyboard.press('q'); await sleep(600);
+  for (const [k, n] of [['1', 20], ['2', 18], ['3', 16], ['4', 2]]) for (let i = 0; i < n; i++) await p.keyboard.press('Digit' + k);
+  await sleep(500);
+  await p.$eval(`[data-play="round:${l[chase].key}"]`, (b) => b.click()); await sleep(900);
+  let gm = await G(p);
+  ok('追分關剩不到 8 題：照樣追分、題數照實際', gm.chase && gm.chase.kind === 'on' && gm.set.ids.length < 8 && gm.chase.n === gm.set.ids.length, { n: gm.set.ids.length, chase: gm.chase && [gm.chase.kind, gm.chase.n] });
+  // 一起答的關卡全部玩過：拿最久以前玩過的同類關卡
+  const pool = await p.evaluate(() => window.QUIZ.rounds.concat(window.QUIZ.freeRounds).filter((r) => !r.hidden && window.QUIZ.roundQs(r).every((q) => ['choice', 'truefalse', 'order'].includes(q.type))).map((r) => r.key));
+  await seed(p, '遞補團', { rounds: Object.fromEntries(pool.concat(g[chase]).map((k) => [k, '2026-12-20T00:00:00.000Z'])) });
+  await click(p, '[data-expand="0"]');
+  l = await cards(p);
+  ok('沒有沒玩過的同類關卡：重玩最久以前的同類關卡', l[chase].tag === '重玩' && (await together(l[chase].key)), [l[chase].key, l[chase].tag]);
+  await click(p, '[data-act="pickback"]');
   // 整組原本的 10 關都玩過：變灰不能按
   await seed(p, '遞補團', { rounds: Object.fromEntries(g.map((k) => [k, ''])) });
   ok('整組玩過：標籤「全部玩過了」、展開與開始都不能按', /全部玩過了/.test(await text(p, '.pc-group:nth-child(1) .pc-tag')) && await disabled(p, '[data-group="0"]') && await disabled(p, '[data-expand="0"]'));
   await shot(p, 'c2b_整組玩過變灰');
   await c.close();
+};
+
+PARTS['追分關排順序'] = async () => {
+  fresh();
+  const c = await ctx(), p = await open(c);
+  await newSave(p, '排序團');
+  const chaseKey = groupKeys(0)[lib.data.groups[0].chase - 1];
+  // 只在這個分頁裡：把第 1 個題組的第 6 關換成兩題排順序
+  await p.evaluate((key) => {
+    const Q = window.QUIZ, base = { type: 'order', domain: '影視動漫', play: '知識問答', level: 1, tags: [] };
+    Q.bank.cold.push(Object.assign({ id: 'cold-901', question: '由小到大排出順序', order: ['螞蟻', '貓', '馬', '鯨魚'] }, base), Object.assign({ id: 'cold-902', question: '依先後排出順序', order: ['甲', '乙', '丙', '丁'] }, base));
+    const i = Q.rounds.findIndex((r) => r.key === key);
+    Q.rounds[i] = Object.assign({}, Q.rounds[i], { series: false, song: null, override: {}, ids: ['cold-901', 'cold-902'], scoring: { fixed: 1 } });
+  }, chaseKey);
+  const phones = [];
+  await toPick(p);
+  for (let i = 0; i < 4; i++) { const hc = await ctx(390, 844), h = await hc.newPage(); watch(h, '組' + (i + 1)); await h.goto(base() + 'team.html'); await h.waitForSelector(`[data-t="${i}"]`); await h.click(`[data-t="${i}"]`); phones.push(h); }
+  await sleep(1500);
+  await click(p, '[data-group="0"]', 300); await is(p, 'intro', 40000);
+  await p.keyboard.press('q'); await sleep(600);
+  for (const [k, n] of [['1', 20], ['2', 18], ['3', 8], ['4', 2]]) for (let i = 0; i < n; i++) await p.keyboard.press('Digit' + k);
+  await sleep(500);
+  await p.$eval(`[data-play="round:${chaseKey}"]`, (b) => b.click()); await sleep(900);
+  ok('排順序關當追分關：公布畫面寫排順序的作答方式', (await G(p)).chase.kind === 'on' && (await key(p, 'ArrowRight', 900), /排順序：上場組一起作答，全部排對才算/.test(await text(p, '.intro'))), await text(p, '.intro'));
+  await key(p, 'ArrowRight', 1200);
+  await key(p, 'ArrowRight', 800);
+  ok('上場組手機出現排順序按鈕', await until(async () => (await count(phones[2], '[data-od]:not([disabled])')) >= 4 && (await count(phones[3], '[data-od]:not([disabled])')) >= 4));
+  ok('旁觀組手機不能作答', (await count(phones[0], '[data-od]')) === 0 && (await count(phones[1], '[data-od]')) === 0, await text(phones[0], 'body'));
+  const lay = await p.$$eval('#qbody .opt', (l) => l.map((o) => +o.dataset.oi));
+  for (const [i, order] of [[2, [0, 1, 2, 3]], [3, [3, 2, 1, 0]]]) {
+    for (const v of order) await phones[i].locator(`[data-od="${lay.indexOf(v)}"]`).dispatchEvent('pointerdown');
+    await phones[i].locator('[data-od="send"]').dispatchEvent('pointerdown');
+  }
+  ok('時間到公布', await until(async () => p.evaluate(() => document.getElementById('stage').classList.contains('is-revealed')), 40000));
+  await sleep(900);
+  const gm = await G(p);
+  ok('只有全部排對的上場組記答對、總分不變', gm.chase.res[0].join() === '2' && gm.teams.map((t) => t.score).join() === '20,18,8,2', { res: gm.chase.res, s: gm.teams.map((t) => t.score) });
+  ok('結果卡：只有上場組、寫「答對 1 題」、沒有「+0」', (await count(p, '.od-card')) === 2 && /答對 1 題/.test(await text(p, '.od-foot')) && !/\+0/.test(await text(p, '.od-foot')), await text(p, '.od-foot'));
+  ok('上場組手機寫「算答對 1 題」', /算答對 1 題/.test(await text(phones[2], '#body')), await text(phones[2], '#body'));
+  ok('排順序題記進存檔', !!(await saveOf(p, '排序團')).qs['cold-901']);
 };
 
 PARTS['題庫用完'] = async () => {
