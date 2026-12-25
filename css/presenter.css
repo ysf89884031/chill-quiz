@@ -159,3 +159,11 @@ input { font: inherit; }
 .svm .hb.more { align-items: center; text-align: center; padding: 8px 0 14px; }
 .sv-name { flex: none; width: 100%; box-sizing: border-box; font: inherit; font-size: 32px; font-weight: 900; text-align: center; padding: 16px 10px; border-radius: 18px; border: 3px solid var(--ice); background: var(--panel); color: inherit; }
 .pkrow .pkt em { font-style: normal; font-size: 15px; font-weight: 700; color: #ffd54a; }
+
+/* 排順序：各組順序一組一列；沒手機時組別卡多一顆「對 2 個」 */
+.od-rows { display: grid; gap: 6px; margin-top: 8px; text-align: left; }
+.od-rows > div { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.od-rows span { flex: none; max-width: 36%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--c); color: #0A1424; border-radius: 8px; padding: 1px 10px; font-weight: 900; }
+.od-rows em { flex: 1; min-width: 0; font-style: normal; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.od-rows i { flex: none; font-style: normal; white-space: nowrap; }
+.tcard .tc-half { grid-column: 1 / -1; background: rgba(255, 255, 255, .55); font-weight: 900; font-size: 15px; min-height: 36px; white-space: nowrap; }

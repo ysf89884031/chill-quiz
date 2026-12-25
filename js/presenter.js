@@ -89,7 +89,9 @@
     const cnt = (i) => { const u = ch && ch.up.find((x) => x.i === i); return u ? u.c : 0; };
     const watch = (i) => !!(ch && ch.watch.some((x) => x.i === i));
     const P = S.pts || { plus: 1, minus: 1 };
-    return `<div class="tcards n${S.teams.length}">${S.teams.map((t, i) => `<div class="tcard${watch(i) ? ' watch' : ''}" style="${tcolor(t)}"><button type="button" class="tc-main" data-score="${i}" data-sign="1">${esc(t.name)}${watch(i) ? '<small>觀戰</small>' : ''}</button><b>${ch ? (watch(i) ? '' : cnt(i) + '題') : t.score}</b><button type="button" class="tc-minus" data-score="${i}" data-sign="-1">${ch ? '取消' : '−'}</button></div>`).join('')}</div>`;
+    // 排順序公布後：每組多一顆「對 2 個」（拿一半）
+    const half = !ch && S.q && S.q.revealed && S.q.half > 0 ? S.q.half : 0;
+    return `<div class="tcards n${S.teams.length}">${S.teams.map((t, i) => `<div class="tcard${watch(i) ? ' watch' : ''}" style="${tcolor(t)}"><button type="button" class="tc-main" data-score="${i}" data-sign="1">${esc(t.name)}${watch(i) ? '<small>觀戰</small>' : ''}</button><b>${ch ? (watch(i) ? '' : cnt(i) + '題') : t.score}</b><button type="button" class="tc-minus" data-score="${i}" data-sign="-1">${ch ? '取消' : '−'}</button>${half ? `<button type="button" class="tc-half" data-score="${i}" data-sign="1" data-half="1">對 2 個 +${half}</button>` : ''}</div>`).join('')}</div>`;
   }
   function pageQ(q, b) {
     const noBuzz = !!(q.chase && b.on && b.kind !== 'choice');   // 追分關的問答題不用手機搶答：照沒有手機的方式主持（答案、公布、組別卡記題數）。選擇題、是非題照一般手機作答
@@ -125,6 +127,8 @@
       const step = b.kind === 'open' && q.step + 1 < q.reveal ? hb('purple', 'data-cmd="next"', nxLabel('看原圖'), '') : '';
       h = `${answerBox}<div class="cur" style="${tcolor(cur)}"><div class="l">目前回答　順序 ${seq}${sg ? `<br>${esc(sg.now)}` : ''}</div><div class="n">${esc(cur.name)}　${b.ansLeft > 0 ? `剩 ${b.ansLeft} 秒` : '時間到'}</div></div>
         ${hb(sg ? 'green tall2' : 'green grow', 'data-cmd="buzzJudge" data-arg="ok"', `答對 ＋${(S.pts || {}).plus || 1}`, '')}${hb(sg ? 'red tall2' : 'red grow', 'data-cmd="buzzJudge" data-arg="no"', noLabel, b.fast ? '1 秒內按的：答錯扣 1 分' : '')}${step}`;
+    } else if (b.on && b.phase === 'pick' && b.kind === 'order' && b.ord) {
+      h = `${answerBox}${box(`作答中　剩 ${b.ord.left} 秒<br>已送出 ${b.ord.sent}／${b.ord.teams.length} 組${orderList(b.ord)}`, 'center')}${box('時間到自動收齊、公布、加分', 'center')}<div class="grow"></div>${hb('gray tall dis', 'disabled', '下一題', '公布後才會亮')}`;
     } else if (b.on && b.phase === 'pick') {
       h = `${answerBox}<div class="cur"><div class="l">作答中　剩 ${b.left} 秒</div><div class="n">已選 ${(b.picked || []).length}／${b.answering != null ? b.answering : b.conn.filter(Boolean).length} 組</div></div>${box(q.chase ? '5 秒內上場組可以改選<br>時間到自動鎖住、公布<br>記下答對的組' : '5 秒內各組可以改選<br>時間到自動鎖住、公布、加分', 'center')}<div class="grow"></div>${hb('gray tall dis', 'disabled', '下一題', '公布後才會亮')}`;
     } else if (b.on && b.phase !== 'idle') {
@@ -151,12 +155,17 @@
     } else {
       // 沒有手機連線：原本的主持方式（下一步＝公布答案，組別卡手動加分）
       const media = q.media ? `<div class="grid2">${hb('gray tall2', 'data-cmd="mediaPlay"', q.rvName != null ? '↻ 重播畫面' : q.chorus ? '↻ 副歌重播' : '↻ 重播')}${hb('gray tall2', 'data-cmd="stopMedia"', '■ 停止')}</div>` : '';
-      h = `${answerBox}${stageBox()}${qbox}${media}${hb('blue tall', `data-cmd="${nx != null ? 'next' : 'reveal'}"`, nx != null ? nxLabel('') : q.orig ? '下一步：公布答案' : '公布答案', sg ? `有人答對：點下面那組，加 ${q.points} 分並直接公布` : `答對 ${q.chase ? '記 1 題' : `+${q.points}`}｜翻頁器「下一頁」也可以`)}${S.canScore ? scoreCards() : ''}`;
+      h = `${answerBox}${stageBox()}${qbox}${media}${hb('blue tall', `data-cmd="${nx != null ? 'next' : 'reveal'}"`, nx != null ? nxLabel('') : q.orig ? '下一步：公布答案' : '公布答案', sg ? `有人答對：點下面那組，加 ${q.points} 分並直接公布` : `${q.type === 'order' && !q.chase ? `全對 +${q.points}${q.half ? `｜對 2 個 +${q.half}` : ''}` : `答對 ${q.chase ? '記 1 題' : `+${q.points}`}`}｜翻頁器「下一頁」也可以`)}${S.canScore ? scoreCards() : ''}`;
     }
     return h + SMALL(q);
   }
+  // 排順序：各組順序（作答中）或結果（公布後）一組一列
+  function orderList(o) {
+    return `<div class="od-rows">${o.teams.map((t) => `<div><span style="--c:${t.color}">${esc(t.name)}</span><em>${t.seq || (t.res ? '－' : '還沒按')}${t.res ? '' : t.sent ? ' ✓' : t.len === 4 ? '（沒按送出）' : t.len ? '（按到一半）' : ''}</em>${t.res ? `<i>${t.res.label} ${t.res.counted ? '已計分' : o.chase ? '' : '+' + t.res.gain}</i>` : ''}</div>`).join('')}</div>`;
+  }
   function buzzResult(b, staged) {
     const r = b.result; if (!r) return '';
+    if (b.kind === 'order') return b.ord ? box(`<b>各組結果</b>${orderList(b.ord)}`, 'center') : '';
     if (b.kind === 'choice') {
       const names = (r.winners || []).map((i) => esc(S.teams[i].name)).join('、');
       return box(`<b>答對的組：</b>${names || '沒有人答對'}`, 'center');
@@ -411,7 +420,7 @@
     if (d.random) return send('random', d.random);
     if (d.ask) return ask(d.ask);
     if (d.cmd) { if (b.closest('#sheet') && !['undo', 'scores', 'sound', 'blackout', 'scorebar', 'timerPause', 'showQR'].includes(d.cmd)) setMore(false); return send(d.cmd, d.arg); }
-    if (d.score != null) return send('score', { team: +d.score, sign: +d.sign, manual: !!b.closest('#adj') });   // ⚙ 手動改分：重出的已計分題也可以加
+    if (d.score != null) return send('score', { team: +d.score, sign: +d.sign, manual: !!b.closest('#adj'), half: !!d.half });   // ⚙ 手動改分：重出的已計分題也可以加
     if (d.play) return send('play', d.play);
     if (d.group != null) return send('group', +d.group);
     if (d.tcount) return send('teamCount', +d.tcount);

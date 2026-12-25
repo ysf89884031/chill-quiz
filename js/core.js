@@ -367,7 +367,7 @@
      作答方式只有兩種：選擇＝所有人一起回答；問答（open、fill）＝搶答（docs/名詞定義.md）。
      關卡欄位 type（choice｜open｜mixed；mixed＝系列關卡）、topic、slot（warmup｜main｜music）可省略，省略時由題目與舊欄位推算。 */
   Q.ANSWER_LABEL = { choice: '所有人一起回答', open: '搶答', mixed: '所有人一起回答＋搶答' };
-  const ansOf = (q) => (q.type === 'choice' || q.type === 'truefalse' ? 'choice' : 'open');
+  const ansOf = (q) => (q.type === 'choice' || q.type === 'truefalse' || q.type === 'order' ? 'choice' : 'open');
   // 依題目實際的題型：全選擇＝choice、全問答＝open、混合＝mixed
   Q.roundAnswer = (r) => {
     if (!r) return '';
@@ -478,7 +478,7 @@
 
   /* ---------- 預設設定 ---------- */
   Q.DEFAULTS = {
-    countdown: { enabled: true, seconds: { 1: 15, 2: 20, 3: 25 }, autoReveal: false, lockReveal: false, tick: true },
+    countdown: { enabled: true, seconds: { 1: 15, 2: 20, 3: 25, order: 20 }, autoReveal: false, lockReveal: false, tick: true },
     reveal: { flow: 'stagger' },                // direct 題目和選項一起出現｜stagger 先出題目、下一步全部選項一起出現（2026-12-03 老大）｜eliminate 先刪去錯誤選項
     scoring: { mode: 'level', fixed: 1, level: { 1: 1, 2: 2, 3: 3 }, penalty: false, penaltyPoints: 1 },
     set: { count: 10, optionCount: 4, mix: { 1: 50, 2: 30, 3: 20 }, excludeUsed: true, sortByLevel: true },
