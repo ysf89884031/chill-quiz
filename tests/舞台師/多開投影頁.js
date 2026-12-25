@@ -171,7 +171,8 @@ async function until(fn, ms = 8000, step = 60) { const t0 = Date.now(); while (D
   await shot(third, '04_接手二次確認');
   await third.click('[data-gd="no"]');
   ok('取消後回到提醒', /改用這一頁接手/.test(await guard(third)) && !/確定改用/.test(await guard(third)));
-  await proj.keyboard.press('1'); await proj.keyboard.press('1'); await proj.keyboard.press('2'); await sleep(400);   // 先讓分數不是全 0，才看得出有沒有沿用
+  // 這時是重出的已計分題（數字鍵加分不算），用主持人手機 ⚙ 手動改分讓分數不是全 0，才看得出有沒有沿用
+  await host.click('#btn-more'); for (const i of [0, 0, 1]) { await host.click(`#adj [data-score="${i}"][data-sign="1"]`); await sleep(300); } await host.reload(); await sleep(1500);
   const sc0 = await proj.evaluate(() => JSON.parse(localStorage.getItem('chillquiz.game')).teams.map((t) => t.score));
   await third.click('[data-gd="ask"]'); await third.click('[data-gd="yes"]');
   await until(async () => (await scr(third)) === 'q' && !(await guard(third)), 4000);
