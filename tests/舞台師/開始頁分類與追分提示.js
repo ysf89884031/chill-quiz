@@ -106,38 +106,53 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
   /* ---------- 2. 追分關 ---------- */
   await host.click(`[data-play="round:${chase.key}"]`);
   ok('進追分關片頭', await is('intro', 20000));
-  ok('追分公布前：組手機顯示「本關不用手機作答，請看投影」', await until(async () => (await phoneTxt()).every((t) => /本關不用 ?手機作答.*請看投影/.test(t))), await phoneTxt());
+  // 追分分數 30、12、10：隊A 旁觀。選擇題、是非題照一般手機作答（老大 2026-12-26），問答題不用手機
+  ok('追分公布前：組手機照常「等主持人開始」（不先透露誰旁觀）', await until(async () => (await phoneTxt()).every((t) => /等主持人開始/.test(t))), await phoneTxt());
   await host.click('.hb.tall[data-cmd="next"]'); await sleep(900);   // 公布追分
+  ok('公布後：隊A 手機「本關旁觀」', await until(async () => /本關旁觀/.test((await phoneTxt())[0])), await phoneTxt());
   await host.click('.hb.tall[data-cmd="next"]');                     // 開始第 1 題
   for (let i = 0; i < 6 && (await scr()) !== 'q'; i++) { await sleep(700); if ((await scr()) !== 'q') await host.keyboard.press('PageDown'); }
   ok('追分開始第 1 題', await is('q'));
-  ok('投影提示「追分關不用手機搶答」', await until(async () => /追分關不用手機搶答/.test(await txt(proj, '#flash:not([hidden])')), 2000), await txt(proj, '#flash'));
-  await sleep(400);
-  await shot(proj, '追分_投影提示');
-  await shot(phones[0], '追分_組手機');
-  await shot(host, '追分_主持人手機');
-  await sleep(2300);
-  await cmd('buzzStart');
-  ok('追分關送「開始搶答」：提示「追分關不用手機搶答」，不是「沒有手機連線」', await until(async () => (await txt(proj, '#flash:not([hidden])')) === '追分關不用手機搶答', 2000), await txt(proj, '#flash'));
-  ok('追分關主持人頁：有說明、沒有「開始倒數」鈕', /追分關不用手機搶答/.test(await txt(host, '#host')) && !(await host.$('[data-cmd="buzzStart"]')));
+  const isAll = async () => { const g = await G(); return ['choice', 'truefalse'].includes(lib.questions[g.set.ids[g.qi]].type); };
 
-  let asked = 0, missing = [], noNote = [], phoneBad = [], marked = -1;
+  let asked = 0, missing = [], noNote = [], phoneBad = [], marked = -1, opens = 0, choices = 0, choiceBad = [], tried = false, seenQ = -1;
   for (let i = 0; i < 90 && !['chaseend', 'result'].includes(await scr()); i++) {
     if ((await scr()) === 'q') {
-      const qi = (await G()).qi;
+      const qi = (await G()).qi, all = await isAll();
       await sleep(250);
-      if (!(await revealed())) { small.chase++; await fit([chase.key, qi + 1, '追分']); if (qi === 1) await shot(tiny, '小手機_NA第2題'); }
-      if (!(await goldNow())) missing.push([qi, await revealed(), await txt(host, '#host')]);
-      if (!(await phoneTxt()).every((t) => /本關不用 ?手機作答/.test(t))) phoneBad.push([qi, await phoneTxt()]);
-      if (!(await revealed())) { if (!/追分關不用手機搶答/.test(await txt(host, '#host'))) noNote.push(qi); await host.keyboard.press('Shift+T'); await sleep(150); }
+      const rev = await revealed();
+      if (!rev && seenQ !== qi) {
+        seenQ = qi; all ? choices++ : opens++;
+        if (!all && !tried) {   // 第一個問答題：提示與指令
+          tried = true;
+          ok('投影提示「追分關不用手機搶答」', await until(async () => /追分關不用手機搶答/.test(await txt(proj, '#flash:not([hidden])')), 2000), await txt(proj, '#flash'));
+          await shot(proj, '追分_投影提示'); await shot(phones[1], '追分_組手機'); await shot(host, '追分_主持人手機');
+          await sleep(2300);
+          await cmd('buzzStart');
+          ok('追分關問答題送「開始搶答」：提示「追分關不用手機搶答」', await until(async () => (await txt(proj, '#flash:not([hidden])')) === '追分關不用手機搶答', 2000), await txt(proj, '#flash'));
+          ok('追分關問答題主持人頁：有說明、沒有「開始倒數」鈕', /追分關不用手機搶答/.test(await txt(host, '#host')) && !(await host.$('[data-cmd="buzzStart"]')));
+        }
+      }
+      if (!rev) { small.chase++; await fit([chase.key, qi + 1, '追分']); if (qi === 1) await shot(tiny, '小手機_NA第2題'); }
+      if (!(await goldNow())) missing.push([qi, rev, await txt(host, '#host')]);
+      const pt = await phoneTxt();
+      if (!/本關旁觀/.test(pt[0]) || (!all && !pt.slice(1).every((t) => /本關不用 ?手機作答/.test(t))) || (all && pt.slice(1).some((t) => /本關不用 ?手機作答/.test(t)))) phoneBad.push([qi, all, pt]);
+      if (!rev && all) {
+        for (let j = 0; j < 8 && !(await host.$('[data-cmd="buzzStart"]')) && !(await revealed()); j++) { await host.keyboard.press('PageDown'); await sleep(600); }
+        if (await host.$('[data-cmd="buzzStart"]')) await host.click('[data-cmd="buzzStart"]'); else choiceBad.push(qi);
+        if (!(await until(revealed, 14000))) choiceBad.push(qi);
+        continue;
+      }
+      if (!rev) { if (!/追分關不用手機搶答/.test(await txt(host, '#host'))) noNote.push(qi); await host.keyboard.press('Shift+T'); await sleep(150); }
       else if (marked !== qi) { marked = qi; asked++; await host.click('.tcard:nth-child(2) .tc-main'); await sleep(300); ok(`追分第 ${qi + 1} 題公布後：手機主持人可按組別卡記題數`, /題/.test(await txt(host, '.tcard:nth-child(2)'))); }
     }
     await host.keyboard.press('PageDown'); await sleep(650);
   }
   ok('追分走到結算', (await scr()) === 'chaseend', await scr());
   ok('追分每題：主持人「正確答案」框都在', asked > 1 && !missing.length, { 題數: asked, 缺: missing.slice(0, 4) });
-  ok('追分每題作答中：主持人頁都有「追分關不用手機搶答」', !noNote.length, noNote);
-  ok('追分每題：組手機一直顯示「本關不用手機作答」', !phoneBad.length, phoneBad.slice(0, 3));
+  ok('追分問答題作答中：主持人頁都有「追分關不用手機搶答」', opens > 0 && !noNote.length, { opens, noNote });
+  ok('追分選擇題：主持人可開始倒數、時間到自動公布', choices > 0 && !choiceBad.length, { choices, choiceBad });
+  ok('追分每題組手機：隊A 旁觀；問答題「本關不用手機作答」、選擇題照常作答', !phoneBad.length, phoneBad.slice(0, 3));
   await shot(proj, '追分_結算');
   const before = (await G()).teams.map((t) => t.score);
   await host.click('.hb.tall[data-cmd="next"]'); await sleep(1500);

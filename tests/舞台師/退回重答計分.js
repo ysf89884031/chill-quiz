@@ -276,7 +276,7 @@ ALL['追分關'] = async () => {
     await s.proj.reload(); await s.proj.waitForSelector('[data-act="resume"]'); await lib.opened(s.proj); await sleep(900);
     await s.proj.click('[data-act="resume"]'); await sleep(900);
     await s.round(chase.key);
-    const res = async () => (await s.G()).chase.res.slice(0, 3).join();
+    const res = async () => (await s.G()).chase.res.slice(0, 3).map((a) => (a.length ? a.join('+') : -1)).join();   // 每題答對的組（-1＝沒人）
     await reveal(s); await s.key('2'); await s.next(); await reveal(s);   // 第 1 題第 2 組，第 2 題沒人
     ok('追分第 1 次照常記答對', (await res()) === '1,-1,-1', await res());
     await toIntroAndOn(s);
