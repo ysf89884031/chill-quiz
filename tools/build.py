@@ -155,6 +155,31 @@ def check_truefalse(where, q):
         errors.append(f'{where}：是非題的 answer 要填 true（對）或 false（錯）')
 
 
+
+def check_order(where, q):
+    """排順序（浮誇舞台師 12-26，老大 12-25 核准開工）：order 照正確順序寫 4 個不重複文字；只支援文字題"""
+    od = q.get('order')
+    if not (isinstance(od, list) and len(od) == 4 and all(isinstance(x, str) and x.strip() for x in od)):
+        errors.append(f'{where}：排順序的 order 要剛好 4 個非空白的文字（照正確順序寫）')
+    elif len({x.strip() for x in od}) != 4:
+        errors.append(f'{where}：排順序的 order 4 個選項不能重複')
+    lb = q.get('orderLabel')
+    if lb is not None and not (isinstance(lb, list) and len(lb) == 4 and all(isinstance(x, str) for x in lb)):
+        errors.append(f'{where}：orderLabel 有寫的話要剛好 4 個文字，和 order 一一對應')
+    if 'hint' in q and not isinstance(q['hint'], str):
+        errors.append(f'{where}：hint 要是文字')
+    for k in ('answer', 'wrong'):
+        if k in q:
+            errors.append(f'{where}：排順序題不寫 {k}（正確順序就是 order 的順序）')
+    qb = q.get('question')
+    if isinstance(qb, dict):
+        if [k for k in MEDIA_KEYS + ('mid', 'mids') if k in qb]:
+            errors.append(f'{where}：排順序題的題目只能是文字，不能放圖片、影片、聲音、動畫')
+        elif not str(qb.get('text', '')).strip():
+            errors.append(f'{where}：排順序題的題目要有文字')
+    elif not (isinstance(qb, str) and qb.strip()):
+        errors.append(f'{where}：排順序題的題目要有文字')
+
 EFFECTS = ('zoom', 'pan', 'mosaic', 'silhouette', 'swap', 'rotate', 'mosaic-rotate', 'tiles')
 
 
@@ -223,8 +248,8 @@ def check_fill(where, q):
         errors.append(f'{where}：填空題要用 {{大括號}} 標出空格')
 
 
-CHECKERS = {'choice': check_choice, 'truefalse': check_truefalse, 'open': check_open, 'fill': check_fill}
-TEMPLATES = {'choice': 'ABC', 'open': 'DEGHJ', 'fill': 'F', 'truefalse': 'I'}
+CHECKERS = {'choice': check_choice, 'truefalse': check_truefalse, 'open': check_open, 'fill': check_fill, 'order': check_order}
+TEMPLATES = {'choice': 'ABC', 'open': 'DEGHJ', 'fill': 'F', 'truefalse': 'I', 'order': 'A'}
 
 
 # 圖片題規格：提問方式 × 展示方式（和 js/core.js 的 Q.ASKS、Q.SHOWS 相同）
@@ -1022,7 +1047,8 @@ def check_sets(banks):
                     warnings.append(f'{w}：影音素材建議 10～20 秒（現在 {en - st:.1f} 秒）')
 
 
-ROUND_TYPES = {'choice': ('choice',), 'open': ('open', 'fill'), 'mixed': None}
+CHASE_TYPES = ('choice', 'truefalse', 'order')   # 追分關可用的題型：所有人一起回答（老大 2026-12-26）
+ROUND_TYPES = {'choice': ('choice', 'order'), 'open': ('open', 'fill'), 'mixed': None}   # 選擇關卡可放排順序題（所有人一起答）
 ROUND_SLOTS = ('demo', 'warmup', 'main', 'music')
 
 
@@ -1097,14 +1123,25 @@ def check_rounds(banks):
         if miss:
             errors.append(f'{gw}：找不到關卡 {"、".join(miss)}')
             continue
-        if 'chase' in g:   # F-20（老大 2026-12-18）：第幾關啟動追分，示範關不算，即 rounds[chase]，必須是系列關卡
+        if 'chase' in g:   # F-20（老大 2026-12-18）：第幾關啟動追分，示範關不算，即 rounds[chase]
+            # 老大 2026-12-26：不用系列關卡當追分關；追分關只能放「所有人一起回答」的題型（選擇、是非、排順序），保證公平
             ch = g['chase']
             if type(ch) is not int or not 1 <= ch <= 10:
                 errors.append(f'{gw}：chase 要是 1～10 的整數（第幾關啟動追分，示範關不算），目前是 {ch!r}')
             elif ch >= len(keys):
                 errors.append(f'{gw}：chase {ch} 超過題組的關卡數')
-            elif not rmap[keys[ch]].get('series'):
-                errors.append(f'{gw}：chase {ch} 指到的第 {ch} 關「{keys[ch]}」不是系列關卡（series: true）')
+            else:
+                cr = rmap[keys[ch]]
+                cov = cr.get('override') or {}
+                bad = []
+                for i in cr.get('ids', []):
+                    ov = cov.get(i) if isinstance(cov.get(i), dict) else {}
+                    t = ov.get('type') or qall.get(i, {}).get('type')
+                    if t not in CHASE_TYPES:
+                        bad.append(f'{i}（{t}）')
+                if bad:
+                    errors.append(f'{gw}：chase {ch} 指到的第 {ch} 關「{keys[ch]}」是追分關，只能放所有人一起回答的題型（選擇、是非、排順序），'
+                                  f'這些題不是：{"、".join(bad[:5])}{" 等" if len(bad) > 5 else ""}')
         if len(keys) != 11:   # 2026-12-03 老大定案：示範關＋10 個正式關卡（示範關不佔名額）
             warnings.append(f'{gw}：題組應為示範關＋10 個正式關卡（共 11 個），目前 {len(keys)} 個')
         if keys and keys[0] != 'demo':
