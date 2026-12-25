@@ -28,7 +28,7 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   const text = (sel) => p.evaluate((s) => (document.querySelector(s) || {}).innerText || '', sel);
   const key = async (k, ms = 500) => { await p.keyboard.press(k); await sleep(ms); };
 
-  await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="start"]'); await sleep(1500);
+  await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="start"]'); await require('./選關').opened(p); await sleep(1500);
   await shot('01_開始頁');
   await p.click('[data-act="start"]');
   ok('開始 → 分組與組名', await is('teams'));
@@ -149,7 +149,7 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   const kept = (await G()).teams.map((t) => t.score).join();
   await p.click('[data-act="regroup"]'); ok('重新分組 → 分組頁', await is('teams'));
   await p.click('[data-act="backgame"]'); ok('回到比賽不歸零', await is('pick') && (await G()).teams.map((t) => t.score).join() === kept, kept);
-  await p.reload(); await p.waitForSelector('[data-act="backgame"]'); await shot('13b_開始頁_繼續比賽');
+  await p.reload(); await p.waitForSelector('[data-act="backgame"]'); await require('./選關').opened(p); await shot('13b_開始頁_繼續比賽');
   await p.click('[data-act="backgame"]'); ok('開始頁「繼續比賽」→ 選題組頁、分數照舊', await is('pick') && (await G()).teams.map((t) => t.score).join() === kept);
   await p.keyboard.press('o'); await sleep(300); await p.click('[data-act="regroup"]'); await is('teams');
   await p.click('[data-act="teamsdone"]'); ok('進行中有分數時要按兩次才歸零', (await scr()) === 'teams');
@@ -201,7 +201,7 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   await shot('15_主持人_分組', h);
   await h.click('[data-cmd="backGame"]'); ok('主持人：回到比賽', await is('pick'));
   await p.click('[data-act="pickback"]');
-  await p.goto(BASE + 'index.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForSelector('[data-act="start"]');
+  await p.goto(BASE + 'index.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForSelector('[data-act="start"]'); await require('./選關').opened(p);
   await p.click('[data-act="start"]'); await is('teams'); await sleep(1200);
   await h.click('[data-cmd="teamDemo"]'); ok('主持人：試玩示範關', await is('intro'));
   await sleep(1000);

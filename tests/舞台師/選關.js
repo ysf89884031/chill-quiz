@@ -58,4 +58,8 @@ async function resolve(browser, base, wants) {
   if (miss.length) throw new Error('找不到可用的測試題：' + miss.map((x) => x.kind + '（原本 ' + x.want + '）').join('、'));
   return out;
 }
-module.exports = { resolve, data, questions: Q, pick, chaseAt, round };
+// 投影頁開啟後先等約 3 秒看有沒有別的投影頁（等待中不收任何操作），接著待命／主控
+const opened = (p) => p.waitForSelector('#stage[data-role="waiting"], #stage[data-role="main"]', { state: 'attached', timeout: 20000 });
+// 停用中的頁面按兩次接手
+async function takeOver(p) { await p.click('[data-gd="ask"]'); await p.click('[data-gd="yes"]'); await p.waitForSelector('#stage[data-role="main"]', { state: 'attached' }); }
+module.exports = { opened, takeOver, resolve, data, questions: Q, pick, chaseAt, round };

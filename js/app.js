@@ -16,6 +16,9 @@
   const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, roundRank: null, endKey: '', endLines: null, rankStep: 0, history: [], chase: null, chaseDone: false, started: false, regroup: null, pending: {}, roundPicks: {}, picked: [], demoDone: false, group: '', groupName: '', groupDesc: '', groupRounds: [], auto: null, pickView: 'cards', pickSel: 0, pickGroup: 0, pickCat: '', listSel: 0, startKey: '', startCat: '', quick: '', sid: Date.now().toString(36) });   // pickView＝cards｜group（題組展開頁）｜theme（主題關卡列表頁）；quick＝單玩一關時的主題名稱
   let G = fresh();
   const saved = Q.load('game', null);
+  const liveGame = (s) => !!(s && s.teams && s.teams.length && (s.started || s.screen !== 'title'));   // 存檔裡有進行中的比賽
+  // 續玩用哪一份：待命中的頁面不寫存檔，存檔裡若有比賽就是最新的（可能在這頁開啟後又打了幾題）
+  const latest = () => { const s = Q.load('game', null); return liveGame(s) ? s : saved; };
   let settings = Q.getSettings();
   let blackout = false, scoresFull = false, overlay = null, sbForce = false;
   let tipN = 0, tipOut = []; // 本題已用的提示次數、提示刪去的選項
@@ -32,8 +35,10 @@
   const PREVIEW_ROUND = PREVIEW && PREVIEW.startsWith('round:') ? PREVIEW.slice(6) : '';   // 整關試播的關卡 key
   const PREVIEW_Q = !!PREVIEW && !PREVIEW_ROUND;   // 單題預覽
   let galleryFlow = null;
-  // 這一頁能不能當投影頁：probe 剛開、還在問有沒有別頁｜main 主控｜standby 已有別的投影頁（規則在下面「多開投影頁」）；預覽、版型展示不參加
+  // 這一頁能不能當投影頁：probe 剛開、在等別頁回應｜waiting 待命（沒人回應，等第一個動作）｜main 主控｜standby 停用（規則在下面「多開投影頁」）；預覽、版型展示不參加
   let role = PREVIEW || GALLERY ? 'main' : 'probe';
+  const setRole = (r) => { role = r; const el = document.getElementById('stage'); if (el) el.dataset.role = r; };
+  setRole(role);
   const persist = () => { if (!GALLERY && !PREVIEW && role === 'main') Q.save('game', G); };
   const theme = () => (G.set ? Q.themes[G.set.theme] : null);
   const eff = () => Q.effective(G.set ? G.set.theme : null);
@@ -600,7 +605,7 @@
     show('pick');
   }
   // 開始頁「繼續比賽」：回到選題組或選關卡（組別、分數照舊）
-  const ongoing = () => (G.started ? G : saved && saved.started && saved.teams && saved.teams.length ? saved : null);
+  const ongoing = () => { if (G.started) return G; const s = latest(); return s && s.started && s.teams && s.teams.length ? s : null; };
   function continueGame(cat) {
     const s = ongoing(); if (!s) return;
     if (s !== G) G = Object.assign(fresh(), s);
@@ -814,7 +819,7 @@
     }
     RENDER[screen]();
     bgmSync();
-    renderExit(); setSync(); renderScorebar(); chaseRender(); renderHints(); persist(); broadcast(); buzzSend();
+    renderExit(); setSync(); renderScorebar(); chaseRender(); renderHints(); persist(); broadcast(); buzzSend(); syncLock();
     if (updInit) { renderUpd(); pollUpd(); }   // 新版本下載小標籤（定義在「控制方式小標籤」後面）
   }
 
@@ -2467,17 +2472,22 @@
     if (m.from === 'guard') return guardMsg(m);
     if (m.from === 'server' && m.type === 'peers') {
       const before = phones; phones = m.phones;
-      if (role !== 'main') return;
+      if (role === 'probe' || role === 'standby') return;
       if (phones > before) { flash('手機主持人已連線'); Q.sound.play('plus'); }
       else if (phones < before) flash('手機主持人已中斷連線');
       renderHints(); renderPhone(); renderCtl();
       if (G.screen === 'title' || G.screen === 'menu') show(G.screen);
       return;
     }
-    if (role !== 'main') return;   // 不是主控的投影頁：手機的訊息一律不理
-    if (m.from === 'team') return buzzMsg(m);
+    if (role === 'probe' || role === 'standby') return;   // 確認中、停用中：手機的訊息一律不理
+    if (m.from === 'team') {
+      if (role === 'main' || m.type === 'sync') return buzzMsg(m);   // 待命中：對時照常回
+      if (m.type === 'hello' || m.type === 'ping') firstAction(() => buzzMsg(m));   // 組手機報到＝第一個動作
+      return;
+    }
     if (m.from !== 'presenter') return;
     if (m.cmd === 'hello' || m.cmd === 'ping') { presenterSeen = Date.now(); renderCtl(); if (m.cmd === 'hello') broadcast(); return; }
+    if (role === 'waiting') return firstAction(() => handle(m.cmd, m.arg), true);   // 主持人手機按任何指令＝第一個動作
     handle(m.cmd, m.arg);
   }, (st) => {
     relayOnline = st === 'online';
@@ -2485,47 +2495,81 @@
     if (role === 'main' && !PREVIEW && !GALLERY) setTimeout(announce, 0);   // 轉傳重新連上：跟別的投影頁對一下誰是主控
     if (G.screen === 'title' || G.screen === 'menu') show(G.screen);
   });
-  // 只有主控的投影頁可以對外送訊息
-  const bus = { post: (m) => { if (role === 'main') link.post(m); } };
+  // 只有主控、待命（已確認沒有別頁回應）的投影頁可以對外送訊息；存檔只有主控能寫
+  const bus = { post: (m) => { if (role === 'main' || role === 'waiting') link.post(m); } };
   /* ---------- 多開投影頁（2026-12-25 實測 S-3）----------
-     同時只能有一個投影頁主控（手機、存檔都認它）。新開的頁面先問一聲：已有頁面在進行比賽 → 新頁停用、只顯示提醒，
-     按兩次才能「改用這一頁接手」（原本那頁交出比賽狀態後停用）。原本那頁只停在開始頁、沒有比賽 → 讓給新開的。
+     同時只能有一個投影頁主控（手機、存檔都認它）。只有主控寫存檔。
+     - 怎麼知道別頁在比賽：(1) 比賽中的主控頁持有瀏覽器鎖 chill-busy，卡住多久都查得到，關掉或重新整理就自動放開（同一瀏覽器）；
+       (2) 問一聲，比賽中的主控頁回應（不同瀏覽器靠連線程式轉傳）。
+     - 新開（含重新整理）：先等 3 秒。有 → 停在提醒畫面，不收任何手機指令，按兩次「改用這一頁接手」。
+     - 沒有 → 待命：開始頁照舊，把畫面送給手機、回對時，但不寫存檔。第一個動作（這一頁按按鈕或按鍵、主持人手機任何指令、組手機報到）
+       才當主控：當下再查一次，有別頁在比賽就改提醒、不執行。
      訊息 from:'guard'：who 有人嗎｜here 我是主控｜take 我要接手｜handover 交出比賽狀態。同一瀏覽器走 BroadcastChannel，不同瀏覽器靠連線程式轉傳。 */
   const GID = Math.random().toString(36).slice(2, 8), BORN = Date.now();
   let taking = 0;   // 正在接手：等原本那頁交出狀態的計時器
+  let pending = null;   // 待命中有了第一個動作：正在問有沒有別頁 { user: 人按的那一下（只留第一下）, rest: 組手機報到 }
   const busy = () => G.screen !== 'title' || !!G.started;
+  const PROBE_WAIT = 3000, ASK_WAIT = 400;
   const guardPost = (type, more) => link.post(Object.assign({ from: 'guard', type, id: GID, born: BORN }, more));
   function announce() { if (role === 'main') guardPost('here', { busy: busy() }); }
+  // 比賽中的主控頁持有這把鎖（shared：新舊主控交接時不用排隊）。主執行緒忙不過來時鎖還在，別頁照樣查得到
+  const LOCK = 'chill-busy';
+  let held = null;
+  function syncLock() {
+    if (PREVIEW || GALLERY || !navigator.locks) return;
+    const want = role === 'main' && busy();
+    if (want && !held) {
+      const t = held = {};
+      navigator.locks.request(LOCK, { mode: 'shared' }, () => new Promise((res) => { t.release = res; if (t.done) res(); })).catch(() => {});
+    } else if (!want && held) { held.done = true; if (held.release) held.release(); held = null; }
+  }
+  const othersBusy = () => (navigator.locks ? navigator.locks.query().then((q) => q.held.some((l) => l.name === LOCK), () => false) : Promise.resolve(false));
   function guardMsg(m) {
     if (PREVIEW || GALLERY || m.id === GID) return;
-    if (m.type === 'who') { if (busy()) announce(); return; }
+    // 有人在問：比賽中的主控回應，順便把手機畫面和存檔補回來（問的那頁可能先送過開始頁給手機）
+    if (m.type === 'who') { if (role === 'main' && busy()) { announce(); persist(); broadcast(); buzzSend(); } return; }
     if (m.type === 'here') {
-      if (role === 'probe') { if (m.busy) toStandby(); return; }
+      if (role === 'probe' || role === 'waiting') { if (m.busy) toStandby('busy'); return; }
       if (role !== 'main') return;
       // 兩頁都以為自己是主控：有比賽的贏；都有比賽＝先開的贏；都沒有＝後開的贏
       const older = m.born < BORN || (m.born === BORN && m.id < GID);
-      if (m.busy !== busy() ? m.busy : busy() ? older : !older) return toStandby(true);
+      if (m.busy !== busy() ? m.busy : busy() ? older : !older) return toStandby('moved');
       // 對方可能因為這一頁一時沒回應而先當了主控（送過畫面、寫過存檔）：叫它讓開，並把畫面和存檔補回來
       announce(); persist(); broadcast(); buzzSend();
       return;
     }
-    if (m.type === 'take') { if (role === 'main') { guardPost('handover', { to: m.id, state: G }); toStandby(true); } return; }
+    if (m.type === 'take') { if (role === 'main') { guardPost('handover', { to: m.id, state: G }); toStandby('moved'); } return; }
     if (m.type === 'handover' && m.to === GID && taking) finishTake(m.state);
   }
   function becomeMain() {
-    role = 'main'; guardPanel(null);
-    persist(); broadcast(); buzzSend(); announce();
-    if (G.screen === 'title') applyUpdate();
+    setRole('main'); guardPanel(null); syncLock();
+    // 這時還停在開始頁：存檔裡有比賽就先不蓋掉（等動作本身改變比賽時才寫）
+    if (!liveGame(Q.load('game', null))) persist();
+    broadcast(); buzzSend(); announce();
+  }
+  // 待命中的第一個動作：先查有沒有別頁在比賽，沒有才當主控、執行
+  function firstAction(run, byUser) {
+    const add = () => { if (!byUser) pending.rest.push(run); else if (!pending.user) pending.user = run; };
+    if (pending) return add();
+    pending = { user: null, rest: [] }; add(); guardPost('who');
+    setTimeout(() => othersBusy().then((other) => {
+      const todo = pending; pending = null;
+      if (role !== 'waiting') return;
+      if (other) return toStandby('busy');
+      becomeMain();
+      todo.rest.forEach((f) => f()); if (todo.user) todo.user();
+      setTimeout(announce, 0);   // 做完動作若已開始比賽：讓其他待命中的頁面改成提醒
+    }), ASK_WAIT);
   }
   // 停用這一頁：停掉倒數、聲音、搶答，蓋上提醒
-  function toStandby(wasMain) {
+  function toStandby(kind) {
     if (role === 'standby') return;
-    role = 'standby';
+    setRole('standby'); syncLock();
     if (carryT) { clearTimeout(carryT); carryT = 0; }
     T.running = false; cancelAnimationFrame(T.raf);
     chorusStop($('#qbody')); Q.stopMedia(); bgmStop();
     B = null; buzzDraw();
-    guardPanel(wasMain ? 'moved' : 'busy');
+    guardPanel(kind);
   }
   function takeOver() {
     if (taking) return;
@@ -2536,26 +2580,43 @@
     clearTimeout(taking); taking = 0;
     const s = state || Q.load('game', null);
     settings = Q.getSettings();
-    role = 'main'; guardPanel(null);
-    if (s && s.teams && s.teams.length && (s.started || s.screen !== 'title')) resumeGame(s); else show(G.screen);
+    setRole('main'); guardPanel(null); syncLock();
+    if (liveGame(s)) resumeGame(s); else show(G.screen);
     announce();
   }
   const guardEl = document.createElement('div'); guardEl.id = 'guard'; guardEl.className = 'guard'; guardEl.hidden = true; stage.appendChild(guardEl);
   function guardPanel(kind, asking) {
     guardEl.hidden = !kind; if (!kind) return;
-    guardEl.dataset.kind = kind;
+    guardEl.dataset.kind = kind; guardEl.dataset.asking = asking ? '1' : '';
+    const TITLE = { busy: '已有投影頁在進行比賽', moved: '已改用另一個投影頁' };
     guardEl.innerHTML = `<div class="guard-box" role="alertdialog">
-      <h2>${asking ? '確定改用這一頁？' : kind === 'moved' ? '已改用另一個投影頁' : '已有投影頁在進行比賽'}</h2>
-      <p>${asking ? '原本那一頁會停用，手機改連到這一頁。<br>倒數或搶答到一半的題目要重新開始。' : '請關掉這一頁。'}</p>
+      <h2>${asking ? '確定改用這一頁？' : TITLE[kind]}</h2>
+      <p>${asking ? '其他開著的投影頁會停用，手機改連到這一頁。<br>倒數或搶答到一半的題目要重新開始。' : '請關掉這一頁。'}</p>
       <div class="guard-actions">${asking
         ? '<button type="button" class="btn big primary" data-gd="yes">確定接手</button><button type="button" class="btn big ghost" data-gd="no">取消</button>'
         : '<button type="button" class="btn big ghost" data-gd="ask">改用這一頁接手</button>'}</div></div>`;
   }
-  // 停用中的頁面：鍵盤、滑鼠都不作用（只剩提醒上的按鈕）
+  // 主控以外：probe、停用中一律不作用（停用中只剩提醒上的按鈕）；待命中的第一個按鈕／按鍵先攔下來走 firstAction
+  const MOD_KEYS = ['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'CapsLock'];
   ['keydown', 'click', 'input', 'change'].forEach((type) => window.addEventListener(type, (e) => {
-    if (role !== 'standby') return;
+    if (role === 'main') return;
+    const browserKey = type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey || MOD_KEYS.includes(e.key) || /^F\d/.test(e.key));   // 瀏覽器快捷鍵照常
+    if (role === 'waiting') {
+      if (type === 'keydown' && !browserKey) {
+        e.preventDefault(); e.stopPropagation();
+        const t = e.target, k = { key: e.key, code: e.code, shiftKey: e.shiftKey, bubbles: true, cancelable: true };
+        firstAction(() => (t.isConnected ? t : document.body).dispatchEvent(new KeyboardEvent('keydown', k)), true);
+      } else if (type === 'click') {
+        const t = e.target.closest('button, a'); if (!t) return;   // 點空白處不算
+        e.preventDefault(); e.stopPropagation();
+        const attr = ['data-act', 'data-titlecat'].find((x) => t.hasAttribute(x)), sel = attr && `[${attr}="${t.getAttribute(attr)}"]`;
+        firstAction(() => ((t.isConnected || !sel ? t : document.querySelector(sel)) || t).click(), true);   // 等待中開始頁可能重畫過
+      }
+      return;
+    }
+    if (browserKey) return;
     e.stopPropagation();
-    const b = type === 'click' && e.target.closest('[data-gd]'); if (!b) return;
+    const b = role === 'standby' && type === 'click' && e.target.closest('[data-gd]'); if (!b) return;
     Q.sound.unlock();
     if (b.dataset.gd === 'yes') { b.disabled = true; takeOver(); } else guardPanel(guardEl.dataset.kind, b.dataset.gd === 'ask');
   }, true));
@@ -3279,7 +3340,7 @@
       renderScorebar(); persist(); broadcast();
     }
   }
-  function resumeGame(s = saved) {
+  function resumeGame(s = latest()) {
     G = Object.assign(fresh(), s); Q.sound.unlock();
     if (s.started === undefined) G.started = !['title', 'teams'].includes(s.screen);   // 舊版存檔
     // 舊版存檔（多選題組）：把當時選的題組接在示範關後面
@@ -3456,7 +3517,8 @@
   let swReg = null, reloading = false;
   function applyUpdate(force) {
     if (!swReg || !swReg.waiting) return;
-    if (!force && (G.screen !== 'title' || role !== 'main')) return;   // 換版本會讓所有分頁重新整理：只有主控的投影頁可以自動套用
+    // 換版本會讓所有分頁重新整理：自動套用只限主控頁，或剛開、沒人回應又沒有進行中比賽的待命頁
+    if (!force && (G.screen !== 'title' || !(role === 'main' || (role === 'waiting' && !liveGame(Q.load('game', null)))))) return;
     swReg.waiting.postMessage({ type: 'skipWaiting' });
   }
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
@@ -3583,15 +3645,22 @@
     Promise.all(mediaList().map(Q.preloadOne)).then(() => {});
     show('gallery');
   } else show('title');
-  // 問有沒有別的投影頁：同一瀏覽器馬上有回應；不同瀏覽器要等轉傳接通（最多等 4 秒）。0.5 秒沒人回＝這一頁當主控
+  // 查有沒有別的投影頁在比賽（不同瀏覽器要等轉傳接通，最多等 4 秒），再等 3 秒；沒有就進待命
   if (role === 'probe') {
     const t0 = Date.now();
+    const look = () => othersBusy().then((other) => { if (other && role === 'probe') toStandby('busy'); return other; });
     guardPost('who');
+    setTimeout(look, 300);   // 重新整理時，舊頁的鎖要一點時間才放開
     (function wait() {
-      if (role !== 'probe') return;
       if (!(Q.relayKnown && (!Q.relay || relayOnline)) && Date.now() - t0 < 4000) return setTimeout(wait, 50);
-      guardPost('who');
-      setTimeout(() => { if (role === 'probe') becomeMain(); }, 500);
+      guardPost('who');   // 轉傳接通後再問一次
+      if (role !== 'probe') return;
+      setTimeout(() => look().then(() => {
+        if (role !== 'probe') return;
+        setRole('waiting');
+        broadcast(); buzzSend();   // 手機拿到開始頁才有按鈕可以按
+        if (G.screen === 'title') applyUpdate();
+      }), PROBE_WAIT);
     })();
   }
 })();

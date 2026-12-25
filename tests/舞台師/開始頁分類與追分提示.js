@@ -50,7 +50,7 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
   const cmd = (c) => proj.evaluate((c) => { const bc = new BroadcastChannel('chillquiz'); bc.postMessage({ from: 'presenter', cmd: c, _id: 't' + Math.random() }); bc.close(); }, c);
 
   /* ---------- 1. 開始頁分類色卡 ---------- */
-  await proj.goto(BASE + 'index.html'); await proj.waitForSelector('[data-titlecat]');
+  await proj.goto(BASE + 'index.html'); await proj.waitForSelector('[data-titlecat]'); await lib.opened(proj);
   await sleep(1200);
   const cards = await proj.$$eval('[data-titlecat]', (e) => e.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
   ok('開始頁色卡＝5 分類（依序）', cards.map((c) => c.split(' ')[0]).join() === CATS.join(), cards);
@@ -73,7 +73,7 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
   const catCount = +cards[1].match(/(\d+) 關/)[1];
   ok('選關卡頁的關卡數和色卡一致', (await proj.$$('.lv-card')).length === catCount, [(await proj.$$('.lv-card')).length, catCount]);
   await shot(proj, '色卡_動漫題選關卡頁');
-  await proj.reload(); await proj.waitForSelector('[data-titlecat]');
+  await proj.reload(); await proj.waitForSelector('[data-titlecat]'); await lib.opened(proj);
   await proj.click('[data-titlecat="音樂題"]');
   ok('有進行中的比賽：點卡片直接到音樂題選關卡頁（不重新分組）', await is('pick') && /音樂題/.test(await txt(proj, '#screen h1, #screen h2')) && (await G()).teams.length === 3);
   await proj.keyboard.press('Escape'); await sleep(600);
@@ -83,7 +83,7 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
   ok('進題組第 1 關片頭', await is('intro', 20000));
   await proj.keyboard.press('q'); await sleep(600);
   await proj.evaluate(() => { const g = JSON.parse(localStorage.getItem('chillquiz.game')); g.teams.forEach((t, i) => { t.score = [30, 12, 10][i]; }); localStorage.setItem('chillquiz.game', JSON.stringify(g)); });
-  await proj.reload(); await proj.waitForSelector('[data-act="resume"]'); await proj.click('[data-act="resume"]');
+  await proj.reload(); await proj.waitForSelector('[data-act="resume"]'); await lib.opened(proj); await proj.click('[data-act="resume"]');
   ok('續玩回到關卡選單', await is('menu'));
   // 投影重新整理後時鐘歸零，組手機也重開一次重新對時
   for (const p of phones) { await p.reload(); await until(() => p.evaluate(() => window.__team.offset !== null)); }

@@ -1465,3 +1465,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .guard-box h2 { margin: 0 0 24px; font-size: 76px; }
 .guard-box p { margin: 0 0 56px; font-size: 40px; line-height: 1.6; }
 .guard-actions { display: flex; gap: 32px; justify-content: center; }
+#stage[data-role="probe"]::after { content: '確認中…'; position: absolute; left: 0; right: 0; bottom: 28px; z-index: 5; text-align: center; font-size: 28px; color: var(--t-muted); pointer-events: none; }

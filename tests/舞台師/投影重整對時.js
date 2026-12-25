@@ -61,7 +61,7 @@ async function until(fn, ms = 8000, step = 60) { const t0 = Date.now(); while (D
   };
   const nextQuestion = async () => { await host.keyboard.press('PageDown'); await sleep(900); };
   const reload = async (tag) => {
-    await proj.reload(); await proj.waitForSelector('[data-act="resume"]');
+    await proj.reload(); await proj.waitForSelector('[data-act="resume"]'); await require('./選關').opened(proj);
     await proj.click('[data-act="resume"]'); await until(async () => (await scr(proj)) === 'q');
     const t0 = Date.now(), synced = await until(inSync, 6000);
     ok(`${tag}：重新整理並續玩後，4 支手機在 6 秒內重新對好時間`, synced, { 花費毫秒: Date.now() - t0, 時差誤差毫秒: await drift() });

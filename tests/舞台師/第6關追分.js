@@ -33,7 +33,7 @@ async function enter(p) { await p.keyboard.press('Enter'); await sleep(550); }
 // 從標題開始：選第 1 個題組 → 直接開始（不玩示範關）→ 分 n 組 → 第 1 關片頭 → 回選單 → 用程式把各組分數設成 sc → 重新整理後「繼續上次的比賽」→ 選單
 async function newGame(ctx, n, sc, tag) {
   const p = await ctx.newPage(); watch(p, tag);
-  await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="start"]');
+  await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="start"]'); await lib.opened(p);
   await p.evaluate(() => localStorage.removeItem('chill-free-played'));   // 開場流程改版：打過的關卡會記住
   await p.click('[data-act="start"]');
   if (!(await waitScreen(p, 'teams'))) throw new Error('沒有進分組畫面');
@@ -47,7 +47,7 @@ async function newGame(ctx, n, sc, tag) {
   if ((await scr(p)) !== 'intro') throw new Error('沒有進第 1 關片頭：' + (await scr(p)));
   await p.keyboard.press('q'); await sleep(500);   // 片頭按 Q 回選單
   await p.evaluate((s) => { const g = JSON.parse(localStorage.getItem('chillquiz.game')); g.teams.forEach((t, i) => { t.score = s[i]; }); localStorage.setItem('chillquiz.game', JSON.stringify(g)); }, sc);
-  await p.reload(); await p.waitForSelector('[data-act="resume"]');
+  await p.reload(); await p.waitForSelector('[data-act="resume"]'); await lib.opened(p);
   await p.click('[data-act="resume"]'); await sleep(600);
   if ((await scr(p)) !== 'menu') throw new Error('續玩後不是選單：' + (await scr(p)));
   return p;
@@ -202,7 +202,7 @@ ALL['斷崖'] = async () => {
   ok('手機點觀戰組：投影提示「這組本關觀戰」', /這組本關觀戰/.test(await flashTxt(p)));
   // 重新整理：追分狀態恢復（第 3 題前）
   await nextQ(p);
-  await p.reload(); await p.waitForSelector('[data-act="resume"]'); await p.click('[data-act="resume"]'); await sleep(900);
+  await p.reload(); await p.waitForSelector('[data-act="resume"]'); await lib.opened(p); await p.click('[data-act="resume"]'); await sleep(900);
   ok('重新整理後續玩：回到第 3 題、進度列保留（隊B 1 題、隊C 1 題）', (await scr(p)) === 'q' && /Q03/.test(await qno(p)) && /隊B 答對 1 題/.test(await txt(p, '#chasebar')) && /隊C 答對 1 題/.test(await txt(p, '#chasebar')), { q: await qno(p), bar: await txt(p, '#chasebar') });
   const g = await saved(p);
   ok('存檔裡有追分狀態（上場組、獎池、各題答對的組）', g.chase && g.chase.kind === 'on' && g.chase.poolQ === 60 && JSON.stringify(g.chase.up) === '[1,2,3]' && g.chase.res[0] === 1 && g.chase.res[1] === 2, g.chase);
@@ -567,7 +567,7 @@ ALL['狀態組合'] = async () => {
   await openRound(p, A.first); await toMenu(p); g = await saved(p);
   ok('④ 進別關再回選單：追分紀錄不清', g.chase && g.chase.kind === 'on' && g.chase.key === A.key);
   await openRound(p, A.key); await enter(p); await toQ(p); await reveal(p); await p.keyboard.press('Digit2'); await sleep(300);
-  await p.reload(); await p.waitForSelector('[data-act="resume"]'); await p.click('[data-act="resume"]'); await sleep(800);
+  await p.reload(); await p.waitForSelector('[data-act="resume"]'); await lib.opened(p); await p.click('[data-act="resume"]'); await sleep(800);
   g = await saved(p);
   ok('④ 重新整理：進度與紀錄恢復', (await scr(p)) === 'q' && cntOf(g.chase.res) === 1 && /隊B 答對 1 題/.test(await txt(p, '#chasebar')));
   await p.keyboard.press('ArrowLeft'); await sleep(500);
@@ -620,7 +620,7 @@ ALL['一場一次'] = async () => {
   await toMenu(p); await openRound(p, A.key);
   ok('C2 再進第 6 關：仍不能追分、總分仍 30,16,15,15', await plain(p) && JSON.stringify(await scores(p)) === S, await scores(p));
   // E：重新整理後仍有效
-  await p.reload(); await p.waitForSelector('[data-act="resume"]'); await p.click('[data-act="resume"]'); await sleep(800);
+  await p.reload(); await p.waitForSelector('[data-act="resume"]'); await lib.opened(p); await p.click('[data-act="resume"]'); await sleep(800);
   ok('E 重新整理後 chaseDone 仍 true', (await done(p)) === true);
   await toMenu(p); await openRound(p, A.key);
   ok('E 重新整理後進第 6 關：不追分', await plain(p));
@@ -630,7 +630,7 @@ ALL['一場一次'] = async () => {
   await openRound(p, A.key); await enter(p); await toQ(p); await reveal(p); await p.keyboard.press('Digit2'); await sleep(300);
   await toMenu(p);
   await p.evaluate(() => { const g = JSON.parse(localStorage.getItem('chillquiz.game')); g.teams.forEach((t, i) => { t.score = [30, 12, 11, 10][i]; }); localStorage.setItem('chillquiz.game', JSON.stringify(g)); });
-  await p.reload(); await p.waitForSelector('[data-act="resume"]'); await p.click('[data-act="resume"]'); await sleep(800);
+  await p.reload(); await p.waitForSelector('[data-act="resume"]'); await lib.opened(p); await p.click('[data-act="resume"]'); await sleep(800);
   await switchTo(p, C.group);
   g = await saved(p);
   ok('D 沒確認就換題組：追分紀錄與歷史清掉、chaseDone = false', !g.chase && g.history.length === 0 && g.chaseDone === false, { chase: !!g.chase, h: g.history.length });

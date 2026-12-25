@@ -38,7 +38,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   const names = ['紅隊', '橘隊', '綠隊', '藍隊'];
 
   /* ---------- 準備：進到第 1 關 ---------- */
-  await proj.goto(BASE + 'index.html'); await proj.waitForSelector('[data-act="start"]');
+  await proj.goto(BASE + 'index.html'); await proj.waitForSelector('[data-act="start"]'); await require('./選關').opened(proj);
   await sleep(500);
   await host.goto(BASE + 'presenter.html'); await sleep(800);
   ok('主持人手機：開始頁有「進入遊戲」', /進入遊戲/.test(await txt(host, '#host')));

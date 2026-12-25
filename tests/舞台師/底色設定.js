@@ -94,7 +94,7 @@ const scanPurple = () => {
       ok(`${label} ${name}：沒有紫色`, !bad.length, bad.length ? bad : undefined);
     };
 
-    await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="start"]'); await sleep(1500);
+    await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="start"]'); await require('./選關').opened(p); await sleep(1500);
     if (key === 'navy') ok('沒選過是甲（深海藍）', await p.evaluate(() => window.QUIZ.getDisplay().backdrop) === 'navy');
     await press('o');
     ok(`${label} ⚙ 設定有四種底色`, (await p.$$eval('[data-backdrop]', (e) => e.map((x) => x.textContent).join())) === '深海藍,深夜炭黑,深青綠,沙色');
@@ -102,7 +102,7 @@ const scanPurple = () => {
     ok(`${label} 點了馬上換、按鈕亮起`, (await p.getAttribute(`[data-backdrop="${key}"]`, 'aria-pressed')) === 'true' && (await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--t-bg1').trim())) === bg1);
     await check('設定面板', '設定面板');
     await click('[data-act="closeov"]');
-    await p.reload(); await p.waitForSelector('[data-act="start"]'); await sleep(1500);
+    await p.reload(); await p.waitForSelector('[data-act="start"]'); await require('./選關').opened(p); await sleep(1500);
     ok(`${label} 重新整理後還記得`, await p.evaluate(() => window.QUIZ.getDisplay().backdrop) === key);
     await check('開始頁', '開始頁');
     await click('[data-act="start"]'); await click('[data-count="6"]'); await check('分組頁（6 組）', '分組頁');
@@ -127,7 +127,7 @@ const scanPurple = () => {
       await click(`[data-cat="${cat}"]`); await click('.lv-card[data-single]:not([disabled])', 1200);
       await press('ArrowRight', 1500);
       await check(`${cat}題目頁`, key === 'navy' ? `題目頁_${cat}` : '');
-      await p.reload(); await p.waitForSelector('[data-act="backgame"]'); await click('[data-act="backgame"]', 1000);
+      await p.reload(); await p.waitForSelector('[data-act="backgame"]'); await require('./選關').opened(p); await click('[data-act="backgame"]', 1000);
     }
     // 手機主持人頁跟著同一個底色
     const h = await ctx.newPage(); watch(h, label + ' 主持人'); await h.setViewportSize({ width: 390, height: 844 });
@@ -186,7 +186,7 @@ const scanPurple = () => {
     };
     await p.goto(BASE + 'index.html');
     await p.evaluate((k) => { window.QUIZ.setDisplay({ mode: 'light', backdrop: k }); window.QUIZ.save('settings', { global: { set: { optionCount: 6 } } }); }, key);
-    await p.reload(); await p.waitForSelector('[data-act="start"]'); await sleep(1200);
+    await p.reload(); await p.waitForSelector('[data-act="start"]'); await require('./選關').opened(p); await sleep(1200);
     await eq('開始頁冷知識標籤外框', '.title-rounds button:first-child', 'borderTopColor', pc('#3DD6C6', 0.7));   // 開始頁色卡＝分類色（第一張知識題）
     await check('開始頁');
     ok(`${label} 大標題漸層沒有粉紅（粉紅接藍會變紫）`, (await root('--t-logo3')) === '#0E8F5A');
@@ -260,7 +260,7 @@ const scanPurple = () => {
       }
     }
     // K 歌之王關卡（系列波形長條）：歌詞填空第 1 關
-    await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="backgame"]'); await click('[data-act="backgame"]', 1500);
+    await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="backgame"]'); await require('./選關').opened(p); await click('[data-act="backgame"]', 1500);
     await click('[data-cat="音樂題"]'); await click('.lv-card[data-single="zhLyrics1"]', 1500);
     await check('K歌_關卡標題頁');
     await press('ArrowRight', 1500); await press('ArrowRight', 1500);
