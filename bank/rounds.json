@@ -575,6 +575,12 @@
    "topic": "火影忍者",
    "slot": "main",
    "series": true,
+   "song": {
+    "audio": "assets/audio/series/NA_haruka_kanata.mp3",
+    "caption": "〈遙か彼方〉",
+    "loop": true,
+    "bgm": true
+   },
    "ids": [
     "anime-350",
     "anime-351",
@@ -609,6 +615,12 @@
    "topic": "航海王",
    "slot": "main",
    "series": true,
+   "song": {
+    "audio": "assets/audio/series/OP_one_day.mp3",
+    "caption": "〈One Day〉",
+    "loop": true,
+    "bgm": true
+   },
    "ids": [
     "anime-360",
     "anime-361",
