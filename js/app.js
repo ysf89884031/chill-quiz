@@ -267,7 +267,7 @@
     const a = BGM.el; if (!a) return;
     clearTimeout(BGM.resumeT);
     Object.assign(BGM, { el: null, key: '', slot: '', want: null, off: false, man: '', ducked: false });
-    if (a.paused) { clearInterval(a._fade); return; }
+    if (a.paused || a.readyState < 3 || !a.currentTime) { clearInterval(a._fade); a.pause(); return; }   // 還沒真的出聲（載入中）就直接停，不淡出
     bgmFade(a, 0, 900, () => { a.pause(); a.removeAttribute('src'); try { a.load(); } catch (e) {} });
   }
   function bgmSync() {
@@ -1114,7 +1114,8 @@
           <p class="ps-foot keyhint">${sb ? `接下來 ${sb.n} 題都跟這個素材有關，答題時可以按 R 重播｜` : ''}看完按 → 進入第 1 題${k === 'video' || k === 'audio' ? '｜L 重播' : ''}</p>
         </div>`;
       Q.sound.play('whoosh');
-      setTimeout(() => { if (G.screen === 'material') matPlay($('.mat-body'), m); }, 450);
+      const box = $('.mat-body');
+      setTimeout(() => { if (box.isConnected) matPlay(box, m); }, 450);   // 期間換過頁就不播
     },
 
     setend() {
@@ -1428,7 +1429,7 @@
     if (!h) return;
     h.v._carryKeep = false;
     const box = $('#qbody .carry-media');
-    if (!box || !box.contains(h.v)) { try { h.v.pause(); } catch (e) {} return; }
+    if (!box || !box.contains(h.v)) { Q.halt(h.v); return; }
     const qs = $('.qs'); if (qs && h.rect) qs.classList.add('carry-in');
     if (!h.rect) return;
     const nr = box.getBoundingClientRect(), k = box.offsetWidth ? nr.width / box.offsetWidth : 1;
@@ -1483,7 +1484,7 @@
   function chorusStop(body) {
     if (!body || !body._chorus) return;
     body._chorusSeq = (body._chorusSeq || 0) + 1;
-    try { body._chorus.pause(); } catch (e) {}
+    Q.halt(body._chorus);
     body.classList.remove('chorus-on');
   }
   // L 鍵／手機 🎵 卡：公布後有副歌就重播副歌，否則照題型原本的重播

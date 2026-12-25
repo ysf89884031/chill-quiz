@@ -134,6 +134,8 @@
   // 播放一段（影片元素或聲音），結束時呼叫 onEnd
   // 同一個元素換播另一段：先拿掉上一段的停點（否則舊的停點會把新的一段提早停掉）
   Q.segOff = (el) => { if (el && el._segOff) { const f = el._segOff; el._segOff = null; f(); } };
+  // 停掉就是停掉：除了 pause，也要拿掉「載好後開播」的等待（只 pause 的話，還在載入的那段載好後照樣播出來，換頁後就疊在下一題上）
+  Q.halt = (el) => { if (!el) return; Q.segOff(el); try { el.pause(); } catch (e) {} };
   Q.playSeg = (el, start, end, onEnd) => {
     if (!el) return;
     Q.segOff(el);
@@ -180,9 +182,9 @@
   Q.audioFor = (src) => { const a = new Audio(Q.url(src)); a.preload = 'auto'; players.add(a); watch(a); return a; };
   Q.stopMedia = (root) => {
     (root || document).querySelectorAll('.rv').forEach((o) => { clearTimeout(o._t); o._seq = (o._seq || 0) + 1; o.classList.remove('on'); if (o.parentNode) o.parentNode.classList.remove('rv-playing'); });
-    players.forEach((m) => { if (m._carryKeep) return; if (!root || !m.isConnected || root.contains(m)) { try { m.pause(); } catch (e) {} } });   // _carryKeep：換題時要接著播的影片（系列 carry）
+    players.forEach((m) => { if (m._carryKeep) return; if (!root || !m.isConnected || root.contains(m)) Q.halt(m); });   // _carryKeep：換題時要接著播的影片（系列 carry）
     players.forEach((m) => { if (!m.isConnected) players.delete(m); });
-    if (root) root.querySelectorAll('video').forEach((v) => { if (!v._carryKeep) { try { v.pause(); } catch (e) {} } });
+    if (root) root.querySelectorAll('video').forEach((v) => { if (!v._carryKeep) Q.halt(v); });
   };
 
   /* ---------- 公布答案時放大播放另一支影片（2026-12-02 老大選：公布後自動放大播） ----------
@@ -214,8 +216,8 @@
     const r = Q.revealVid(q); if (!r || !el) return false;
     const o = rvEl(el, r), v = o.querySelector('video');
     clearTimeout(o._t);
-    el.querySelectorAll('video').forEach((x) => { if (x !== v && !x.loop) { try { x.pause(); } catch (e) {} } });
-    if (el._audio) { try { el._audio.pause(); } catch (e) {} }   // 聽音題（G）：題目聲音先停，換揭曉影片
+    el.querySelectorAll('video').forEach((x) => { if (x !== v && !x.loop) Q.halt(x); });
+    Q.halt(el._audio);   // 聽音題（G）：題目聲音先停，換揭曉影片
     el.classList.remove('playing');
     const go = () => {
       o.classList.add('on'); el.classList.add('rv-playing');
@@ -228,7 +230,7 @@
   Q.rvStop = (el) => {
     const o = el && el.querySelector(':scope > .rv'); if (!o) return;
     clearTimeout(o._t); o._seq = (o._seq || 0) + 1; o.classList.remove('on'); el.classList.remove('rv-playing');
-    const v = o.querySelector('video'); try { v.pause(); } catch (e) {}
+    Q.halt(o.querySelector('video'));
   };
   Q.rvOn = (el) => !!(el && el.querySelector(':scope > .rv.on'));
 
