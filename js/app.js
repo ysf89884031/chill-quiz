@@ -2545,6 +2545,7 @@
     if (G.step < buzzReady(q, p)) { const pv = G.step; G.step++; return applyStep(pv); }
     if (buzzHere() && B.phase !== 'done') return;
     if (isRace(q)) { dismissed = ''; return raceStart(); }
+    const ty = Q.types[q.type]; if (ty.beforeBuzz) ty.beforeBuzz($('#qbody'), q);   // 歌詞填空：歌還沒唱到停點就先停歌、顯示空格
     const t = nowMs();
     B = { id: newId(), key: bkey(), kind: kindOf(q), phase: 'cd', start: t, endAt: t + BZ_CD, pickEnd: t + BZ_CD + BZ_PICK,
       presses: {}, picks: {}, rnd: {}, order: [], list: [], cur: 0, ansEnd: 0, rankAt: 0, last: 4, sec: -1, shown: {}, wrong: [], result: null };

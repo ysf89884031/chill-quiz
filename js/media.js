@@ -138,7 +138,7 @@
     if (!el) return;
     Q.segOff(el);
     const s = +start || 0, e = end === '' || end == null ? null : +end;
-    const off = () => { el.removeEventListener('timeupdate', tick); el.removeEventListener('ended', done); if (el._segOff === off) el._segOff = null; };
+    const off = () => { el.removeEventListener('timeupdate', tick); el.removeEventListener('ended', done); el.removeEventListener('loadedmetadata', go); if (el._segOff === off) el._segOff = null; };   // 聲音還沒載好就被停：載好後也不再開播
     const done = () => { el.pause(); off(); onEnd && onEnd(); };
     const tick = () => { if (e != null && el.currentTime >= e) done(); };
     el.addEventListener('timeupdate', tick);

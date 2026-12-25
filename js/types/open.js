@@ -306,6 +306,15 @@
     });
   }
 
+  // 有手機時主持人在歌唱到停點前就按「開始倒數」：直接停歌、顯示歌詞空格（和唱到停點停下的畫面一樣）
+  function cutJ(el) {
+    const au = el._audio;
+    if (el.classList.contains('j-show') && (!au || au.paused)) return;
+    if (au) { Q.segOff(au); au.pause(); }
+    el.classList.remove('playing'); el.classList.add('ended', 'j-show');
+    const s = el.querySelector('.g-status'); if (s) s.textContent = '已停在空格前｜按 L 重播';
+  }
+
   function stopJ(el) {
     if (el._jt) { el._jt(); el._jt = null; }
     Q.stopMedia(el); if (el._audio) { Q.segOff(el._audio); try { el._audio.pause(); } catch (e) {} }
@@ -642,6 +651,7 @@
       if (t === 'E' && effectOf(q, ctx) === 'pan') return '畫面在主題範圍內移動中，下一步拉遠並公布答案';
       return '題目已顯示，下一步公布答案';
     },
+    beforeBuzz(el, q) { if (this.template(q) === 'J') cutJ(el); },
     leave(el) { if (el._jt) { el._jt(); el._jt = null; } const f = el.querySelector('.fig'); if (f) Q.figStop(f); Q.stopMedia(el); [el._audio, el._ansAudio].forEach((a) => { if (a) { try { a.pause(); } catch (e) {} } }); },
     replay(el, q) {
       if (el.classList.contains('revealed') && Q.rvPlay(el, q, 0)) return;
