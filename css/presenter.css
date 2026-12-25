@@ -148,3 +148,10 @@ input { font: inherit; }
   .host:has(.sg-mark) .qbox { font-size: 26px; }
   .host:has(.sg-mark) .hb.tall, .host:has(.sg-mark) .hb.tall2 { height: 78px; font-size: 28px; }
 }
+/* 排順序：各組順序一組一列；沒手機時組別卡多一顆「對 2 個」 */
+.od-rows { display: grid; gap: 6px; margin-top: 8px; text-align: left; }
+.od-rows > div { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.od-rows span { flex: none; max-width: 36%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--c); color: #0A1424; border-radius: 8px; padding: 1px 10px; font-weight: 900; }
+.od-rows em { flex: 1; min-width: 0; font-style: normal; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.od-rows i { flex: none; font-style: normal; white-space: nowrap; }
+.tcard .tc-half { grid-column: 1 / -1; background: rgba(255, 255, 255, .55); font-weight: 900; font-size: 15px; min-height: 36px; white-space: nowrap; }

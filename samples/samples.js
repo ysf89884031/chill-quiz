@@ -37,7 +37,8 @@ QUIZ.addQuestions("sample", /*BANK*/[
   {"id": "sample-034", "set": "sample-series", "setIndex": 10, "type": "open", "level": 3, "domain": "音樂", "play": "知識問答", "question": "表示「每分鐘幾拍」的英文縮寫是什麼？", "answer": "BPM", "note": "Beats Per Minute"},
   {"id": "sample-037", "type": "open", "level": 1, "domain": "影視動漫", "play": "猜作品", "tags": ["#火影忍者"], "question": {"image": "samples/media/el-naruto.jpg", "text": "這是哪一部動畫？"}, "answer": "火影忍者", "reveal": {"video": "samples/media/h-naruto.mp4", "start": 0, "end": 7, "text": "火影忍者 片頭"}, "note": "看片猜作品：公布後約 1 秒放大播放答案頁片段（正式題目放 OP 10～15 秒）"},
   {"id": "sample-038", "type": "open", "level": 1, "domain": "影視動漫", "play": "看片猜作品", "tags": ["#火影忍者"], "question": {"video": "samples/media/h-naruto.mp4", "start": 0, "end": 4, "text": "這是哪一部動畫？"}, "regions": [{"name": "片名", "kind": "作品名", "box": [64, 6, 32, 14]}], "answer": "火影忍者", "reveal": {"video": "samples/media/h-naruto.mp4", "start": 0, "end": 7, "text": "火影忍者 片頭"}, "note": "影片上的作品名用遮罩蓋住，公布時露出"},
-  {"id": "sample-039", "type": "open", "level": 1, "domain": "音樂", "play": "猜歌名", "tags": ["#童謠"], "question": {"audio": "samples/media/g-twinkle.mp3", "start": 0, "end": 3.3, "text": "聽前半段，猜歌名"}, "answer": {"audio": "samples/media/g-twinkle.mp3", "start": 3.3, "end": 6.7, "text": "小星星"}, "note": "題目／答案成對：公布時播答案片段"}
+  {"id": "sample-039", "type": "open", "level": 1, "domain": "音樂", "play": "猜歌名", "tags": ["#童謠"], "question": {"audio": "samples/media/g-twinkle.mp3", "start": 0, "end": 3.3, "text": "聽前半段，猜歌名"}, "answer": {"audio": "samples/media/g-twinkle.mp3", "start": 3.3, "end": 6.7, "text": "小星星"}, "note": "題目／答案成對：公布時播答案片段"},
+  {"id": "sample-040", "type": "order", "level": 2, "domain": "影視動漫", "play": "知識問答", "tags": ["#鬼滅之刃"], "question": "這四部動畫，依開播先後排出順序", "order": ["原子小金剛", "機動戰士鋼彈", "七龍珠", "鬼滅之刃"], "orderLabel": ["1963", "1979", "1986", "2019"], "hint": "最早的先按"}
 ]/*END*/);
 
 QUIZ.GALLERY_LIST = [
@@ -51,6 +52,7 @@ QUIZ.GALLERY_LIST = [
   { tpl: 'G', name: '聽音猜題', desc: '播放聲音片段，公布歌名或答案；題目／答案成對時公布播答案片段', ids: ['sample-015', 'sample-039'] },
   { tpl: 'J', name: '聽歌填空', desc: '播到空格前停下顯示歌詞；公布不重播，答案直接填入（按 L 從頭播）', ids: ['sample-019'] },
   { tpl: 'H', name: '影片題', desc: '播放片段後暫停出題，公布時接著播答案片段', ids: ['sample-016'] },
+  { tpl: 'O', name: '排順序', desc: '4 個選項各組在手機依先後按；公布時亮順位與年份，下方每組一張結果卡（沒手機時主持人點組加分）', ids: ['sample-040'] },
   { tpl: 'I', name: '是非題', desc: '大型 ○／✕，快問快答', ids: ['sample-017', 'sample-018'] },
   { tpl: 'S', name: '素材題組', desc: '先播素材，同一個素材出 5 題（角落可重播），最後是小結過場', ids: ['sample-020', 'sample-021', 'sample-022', 'sample-023', 'sample-024'] },
   { tpl: 'V', name: '看片猜作品', desc: '截圖／音檔／靜音影片出題，搶答作品名稱；公布後播片頭片段', ids: ['sample-037', 'sample-038'] },

@@ -1466,3 +1466,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .guard-box p { margin: 0 0 56px; font-size: 40px; line-height: 1.6; }
 .guard-actions { display: flex; gap: 32px; justify-content: center; }
 #stage[data-role="probe"]::after { content: '確認中…'; position: absolute; left: 0; right: 0; bottom: 28px; z-index: 5; text-align: center; font-size: 28px; color: var(--t-muted); pointer-events: none; }
+
+/* ---------- 排順序（js/types/order.js）：選擇題同款 2×2；公布時左邊亮順位、右邊亮年份等標籤；下方作答區高度固定（公布不跳動） ---------- */
+.q-body.type-order { gap: 40px; }
+.q-body.type-order .od-tag { display: inline-block; margin-left: 24px; padding: 2px 26px; border-radius: 999px; background: var(--t-ice); color: var(--t-bg1); font-size: .56em; font-weight: 900; vertical-align: .18em; white-space: nowrap; }
+.q-body.type-order .opts.od-opts { gap: calc(30px * var(--od-k, 1)) 36px; }
+.q-body.type-order .opt { background: var(--t-opt-bg); border-color: var(--t-opt-line); color: var(--t-text); box-shadow: inset 0 -8px 0 color-mix(in srgb, var(--t-opt-line) 45%, transparent); min-height: calc(150px * var(--od-k, 1)); padding: calc(14px * var(--od-k, 1)) 30px calc(14px * var(--od-k, 1)) 22px; gap: 22px; font-size: calc(48px * var(--fs) * var(--od-k, 1)); }
+.q-body.type-order .opt-key { background: var(--t-opt-key); color: var(--t-opt-key-text); border-color: transparent; width: calc(80px * var(--od-k, 1)); height: calc(80px * var(--od-k, 1)); font-size: calc(48px * var(--od-k, 1)); }
+.q-body.type-order .opt-txt { overflow-wrap: anywhere; }
+/* 順位圓：公布前佔位放在右邊（看不見），公布時移到最左邊：文字可用寬度不變，不會重新換行 */
+.od-no { order: 3; flex: none; width: calc(96px * var(--od-k, 1)); height: calc(96px * var(--od-k, 1)); visibility: hidden; border-radius: 50%; display: grid; place-items: center; background: var(--t-ok); color: #0C2A1D; border: 5px solid #fff; font-family: var(--f-display); font-weight: 900; font-size: calc(60px * var(--od-k, 1)); line-height: 1; }
+.od-no i { font-style: normal; }
+.revealed .od-no { order: 0; visibility: visible; animation: odPop .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes odPop { from { transform: scale(.3); opacity: 0; } }
+.od-label { order: 4; flex: none; max-width: 270px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; visibility: hidden; font-family: var(--f-display); font-weight: 800; font-size: calc(42px * var(--od-k, 1)); color: var(--t-ice); }
+.revealed .od-label { visibility: visible; }
+.od-foot { flex: none; height: calc(184px * var(--od-k, 1)); display: flex; flex-direction: column; justify-content: center; gap: calc(18px * var(--od-k, 1)); }
+.od-ask { margin: 0; font-size: calc(34px * var(--fs) * var(--od-k, 1)); font-weight: 700; color: var(--t-ice); }
+.od-ask.solo { text-align: center; }
+.od-chips { display: flex; justify-content: center; gap: 24px; font-size: calc(40px * var(--od-k, 1)); font-weight: 700; }
+.od-chips span { display: flex; gap: 8px; min-width: 0; white-space: nowrap; padding: calc(10px * var(--od-k, 1)) 28px; border-radius: 16px; background: color-mix(in srgb, var(--t-bg1) 85%, #fff 8%); border: 2px solid color-mix(in srgb, var(--c) 60%, transparent); }
+.od-chips em { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.od-chips.many { gap: 16px; font-size: calc(32px * var(--od-k, 1)); }
+.od-chips.many span { padding: calc(8px * var(--od-k, 1)) 16px; }
+.od-chips span.ok { background: var(--c); color: var(--ink); border-color: var(--c); }
+.od-cards { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 330px)); justify-content: center; gap: 16px; height: 100%; }
+.od-card { display: flex; flex-direction: column; min-width: 0; border-radius: 18px; border: 3px solid var(--c); background: var(--t-opt-bg); overflow: hidden; text-align: center; animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
+.od-card b { flex: none; background: var(--c); color: var(--ink); font-size: calc(32px * var(--od-k, 1)); font-weight: 900; line-height: 1.5; padding: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.od-card b.long { font-size: calc(25px * var(--od-k, 1)); line-height: 1.92; }
+.od-chip4 { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.od-chip4 i { flex: none; width: calc(54px * var(--od-k, 1)); height: calc(54px * var(--od-k, 1)); border-radius: 12px; display: grid; place-items: center; font-style: normal; font-family: var(--f-display); font-weight: 900; font-size: calc(34px * var(--od-k, 1)); background: color-mix(in srgb, var(--t-text) 14%, transparent); color: color-mix(in srgb, var(--t-text) 70%, transparent); }
+.od-chip4 i.hit { background: var(--t-ok); color: #0C2A1D; }
+.od-card p { flex: none; margin: 0; display: flex; justify-content: center; gap: 18px; padding: 0 6px calc(10px * var(--od-k, 1)); font-size: calc(30px * var(--od-k, 1)); font-weight: 900; white-space: nowrap; }
+:root[data-tone="light"] .od-chip4 i.hit, :root[data-tone="light"] .revealed .od-no { background: color-mix(in srgb, var(--t-ok) 86%, #000); color: #fff; }
