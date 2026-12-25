@@ -1022,6 +1022,7 @@ def check_sets(banks):
                     warnings.append(f'{w}：影音素材建議 10～20 秒（現在 {en - st:.1f} 秒）')
 
 
+CHASE_TYPES = ('choice', 'truefalse', 'order')   # 追分關可用的題型：所有人一起回答（老大 2026-12-26；order 排順序題型上線後才會出現）
 ROUND_TYPES = {'choice': ('choice',), 'open': ('open', 'fill'), 'mixed': None}
 ROUND_SLOTS = ('demo', 'warmup', 'main', 'music')
 
@@ -1097,14 +1098,25 @@ def check_rounds(banks):
         if miss:
             errors.append(f'{gw}：找不到關卡 {"、".join(miss)}')
             continue
-        if 'chase' in g:   # F-20（老大 2026-12-18）：第幾關啟動追分，示範關不算，即 rounds[chase]，必須是系列關卡
+        if 'chase' in g:   # F-20（老大 2026-12-18）：第幾關啟動追分，示範關不算，即 rounds[chase]
+            # 老大 2026-12-26：不用系列關卡當追分關；追分關只能放「所有人一起回答」的題型（選擇、是非、排順序），保證公平
             ch = g['chase']
             if type(ch) is not int or not 1 <= ch <= 10:
                 errors.append(f'{gw}：chase 要是 1～10 的整數（第幾關啟動追分，示範關不算），目前是 {ch!r}')
             elif ch >= len(keys):
                 errors.append(f'{gw}：chase {ch} 超過題組的關卡數')
-            elif not rmap[keys[ch]].get('series'):
-                errors.append(f'{gw}：chase {ch} 指到的第 {ch} 關「{keys[ch]}」不是系列關卡（series: true）')
+            else:
+                cr = rmap[keys[ch]]
+                cov = cr.get('override') or {}
+                bad = []
+                for i in cr.get('ids', []):
+                    ov = cov.get(i) if isinstance(cov.get(i), dict) else {}
+                    t = ov.get('type') or qall.get(i, {}).get('type')
+                    if t not in CHASE_TYPES:
+                        bad.append(f'{i}（{t}）')
+                if bad:
+                    errors.append(f'{gw}：chase {ch} 指到的第 {ch} 關「{keys[ch]}」是追分關，只能放所有人一起回答的題型（選擇、是非、排順序），'
+                                  f'這些題不是：{"、".join(bad[:5])}{" 等" if len(bad) > 5 else ""}')
         if len(keys) != 11:   # 2026-12-03 老大定案：示範關＋10 個正式關卡（示範關不佔名額）
             warnings.append(f'{gw}：題組應為示範關＋10 個正式關卡（共 11 個），目前 {len(keys)} 個')
         if keys and keys[0] != 'demo':
