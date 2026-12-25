@@ -1185,7 +1185,7 @@
       if (carryHand) Q.carryVid = carryHand.v;
       Q.types[q.type].mount(body, q, qctx);
       Q.carryVid = null;
-      if (!ptRedraw && chaseLive() && connTeams().length) flash('追分關不用手機搶答');   // 有手機連線時，說明這關不搶答
+      if (!ptRedraw && chaseLive() && !allAnswer(q) && connTeams().length) flash('追分關不用手機搶答');   // 有手機連線時，說明這關不搶答
       carryLand();
       if (sb && sb.bgm && G.qi === sb.start && !bgmLate(sb)) {   // 系列第 1 題（主題曲就是題目）：放在題目文字下方
         const qt = body.querySelector('.q-text');
@@ -1784,7 +1784,7 @@
     if (sign > 0) {
       if (!manual && locked() && !(c.fix && c.fix[qi])) { tellHost(LOCK_MSG); return true; }   // c.fix：取消過紀錄的題可以重記（更正）
       if (has) return err('這題已記答對（Shift+數字可取消）');
-      if (got.length && sq(G.set.ids[qi]).type !== 'choice') return err('這題已有組答對');   // 選擇題：答對的組都加；問答題搶答只有一組
+      if (got.length && !allAnswer(sq(G.set.ids[qi]))) return err('這題已有組答對');   // 所有人一起答的題：答對的組都記；問答題搶答只有一組
       got.push(team); G.history.push({ cq: true, cid: c.id, team, qi, on: true });
       Q.sound.play('plus'); flash(`${t.name} 答對（第 ${qi + 1} 題）`);
     } else {
@@ -1834,7 +1834,7 @@
     if (!v.pub) return `<div class="intro round-intro chase-intro is-wait">${head}<p class="ch-sub">分數落後的組別，這一關有機會追上來！</p><p class="ch-wait">準備公布上場組…</p></div>`;
     const card = (u) => `<div class="ch-team" style="--c:${u.color}"><span class="ch-no">${u.i + 1}</span><b class="ch-name${nameCls(u.name, 6, 9)}">${esc(u.name)}</b><span class="ch-now">目前 <em>${u.score}</em> 分</span><span class="ch-full">全對可到 <em>${v.reach}</em> 分</span></div>`;
     // 作答說明照這關實際的題型寫：全選擇題／全問答題／兩種都有
-    const kinds = G.set.ids.map((id) => sq(id).type === 'choice'), allChoice = kinds.every(Boolean), noChoice = !kinds.some(Boolean);
+    const kinds = G.set.ids.map((id) => allAnswer(sq(id))), allChoice = kinds.every(Boolean), noChoice = !kinds.some(Boolean);
     const how = v.up.length === 1 ? '只有上場組作答｜答錯直接下一題'
       : allChoice ? '選擇題：上場組一起作答，答對的組都算'
         : noChoice ? '搶答：每題只有一組算答對，答錯直接下一題'
@@ -2681,7 +2681,13 @@
     return Array.from({ length: n }, (_, i) => ({ name: G.teams[i] ? G.teams[i].name : `第 ${i + 1} 組`, color: TEAM_COLORS[i] }));
   }
   const bkey = () => (G.set && G.screen === 'q' ? G.set.ids[G.qi] + '#' + G.qi : '');
-  const buzzOn = () => !PREVIEW && !GALLERY && !chaseOn() && connTeams().length > 0;
+  /* 第 6 關追分與手機（老大 2026-12-26）：「所有人一起回答」的題型（選擇題、是非題）跟一般關卡一樣用手機作答，只收上場組、答對自動記；
+     問答題、填空在追分關不用手機搶答（主持人用組別卡記，一題一組）。
+     之後的排順序題（claude/order-game）也是所有人一起答：讓 kindOf 回傳自己的種類並加進 allAnswer，收齊後只把「全部排對」的組交給 recordWinners。 */
+  const allAnswer = (q) => kindOf(q) === 'choice';
+  const chaseNoPhone = () => chaseOn() && !(G.screen === 'q' ? allAnswer(curQ()) : G.set.ids.some((id) => allAnswer(sq(id))));   // 這一刻手機不用作答
+  const chaseWatching = (t) => chaseOn() && !G.chase.up.includes(t);
+  const buzzOn = () => !PREVIEW && !GALLERY && !(chaseOn() && !(G.screen === 'q' && allAnswer(curQ()))) && connTeams().length > 0;
   const buzzHere = () => !!B && B.key === bkey();
   const BZ_CD = 3000, BZ_PICK = 5000, BZ_ANS = 5000, BZ_WAIT = 1000, BZ_HOLD = 2000, BZ_GRACE = 350;
   const BZ_ARM = 1500, BZ_SAMEWAIT = 200, BZ_FAST = 1, BZ_GUARD = 800;   // 開放搶答：素材最多等多久、同時按收齊、幾秒內按答錯要扣分、剛開放時擋翻頁器連按
@@ -2711,7 +2717,7 @@
   }
   function buzzStart() {
     const q = curQ(); if (!q) return;
-    if (!buzzOn()) { flash(chaseOn() && connTeams().length ? '追分關不用手機搶答' : '沒有手機連線，照原本方式操作'); return; }
+    if (!buzzOn()) { flash(chaseNoPhone() && connTeams().length ? '追分關不用手機搶答' : '沒有手機連線，照原本方式操作'); return; }
     const p = planFor(q);
     if (G.step >= p.reveal) { flash('答案已經公布'); return; }
     if (G.step < buzzReady(q, p)) { const pv = G.step; G.step++; return applyStep(pv); }
@@ -2829,6 +2835,7 @@
   function buzzPick(m) {
     if (!buzzHere() || B.kind !== 'choice' || !['cd', 'pick'].includes(B.phase)) return;
     const t = +m.team, k = +m.k; if (!G.teams[t] || !(k >= 0 && k < 6)) return;
+    if (chaseWatching(t)) return;   // 追分關旁觀組：選了不收
     const at = Math.min(+m.at || nowMs(), nowMs());
     if (at < B.endAt - 30 || at > B.pickEnd) return;                  // 倒數結束前、5 秒結束後的不算
     const old = B.picks[t]; if (old && old.at > at) return;
@@ -2856,10 +2863,19 @@
     if (B.cur >= B.order.length) { flash('全部答錯，這題沒有人得分'); return buzzFinish({ win: -1 }); }
     B.ansEnd = nowMs() + BZ_ANS; buzzDraw(); buzzSend(); broadcast();
   }
+  // 所有人一起答的題收齊後記分；追分關只記上場組的答對（已手動記過的不重複）。
+  // 已計分的題重出：手機自動記一律不算（S-4）；取消過紀錄的題要更正，由主持人手動點組別卡
+  function recordWinners(winners) {
+    const c = chaseOn() ? G.chase : null;
+    const list = c ? winners.filter((t) => c.up.includes(t) && !c.res[G.qi].includes(t)) : winners;
+    if (c && locked()) { if (list.length) tellHost(LOCK_MSG); return; }
+    list.forEach((t) => score(t, 1));
+    if (c && list.length) flash(`${list.map(teamName).join('、')} 答對（第 ${G.qi + 1} 題）`);
+  }
   function buzzFinalChoice() {
     const q = curQ(), right = Q.types[q.type].options(q, ctxFor(q)).findIndex((o) => o.right), winners = [];
     Object.keys(B.picks).map(Number).sort((a, b) => a - b).forEach((t) => { if (B.picks[t].k === right) winners.push(t); });
-    winners.forEach((t) => score(t, 1));
+    recordWinners(winners);
     buzzFinish({ right, winners, picks: Object.fromEntries(Object.keys(B.picks).map((t) => [t, B.picks[t].k])) });
   }
   // 每 100 毫秒：推進階段、更新大數字
@@ -2896,7 +2912,8 @@
       bid: b ? b.id : '', kind: b ? b.kind : '', phase: b ? b.phase : 'idle', endAt: b ? b.endAt : 0, pickEnd: b ? b.pickEnd : 0, ansEnd: b ? b.ansEnd : 0,
       order: b ? b.order : [], cur: b ? b.cur : 0, list: b ? b.list.map((x) => ({ team: x.team, d: x.d })) : [], wrong: b ? b.wrong : [],
       win: r && r.win != null ? r.win : null, right: r && r.right != null ? r.right : null, winners: r && r.winners ? r.winners : null,
-      chase: chaseOn() && ['intro', 'q', 'gap', 'material', 'setend', 'chaseend'].includes(G.screen), locked: locked(),
+      chase: chaseNoPhone() && ['intro', 'q', 'gap', 'material', 'setend', 'chaseend'].includes(G.screen), locked: locked(),
+      watch: chaseLive() && ['intro', 'q', 'gap', 'material', 'setend', 'chaseend'].includes(G.screen) ? G.teams.map((_, i) => i).filter(chaseWatching) : [],   // 公布前不告訴手機誰旁觀
       pen: b && b.pen ? b.pen : [], noPen: !!(b && b.noPen), openAt: b && b.openAt ? b.openAt : 0, tf: !!(b && b.kind === 'choice' && curQ() && curQ().type === 'truefalse'),
       opts: b && b.kind === 'choice' && curQ() ? Q.types[curQ().type].options(curQ(), ctxFor(curQ())).length : 0 };
   }
@@ -2904,7 +2921,7 @@
   // 手機主持人看的資訊
   function buzzInfo() {
     const c = connTeams(), b = B && buzzHere() ? B : null, t = nowMs(), q = G.screen === 'q' ? curQ() : null;
-    const info = { on: c.length > 0, conn: G.teams.map((_, i) => c.includes(i)), phase: b ? b.phase : 'idle', kind: b ? b.kind : kindOf(q) };
+    const info = { on: c.length > 0, answering: c.filter((i) => !chaseWatching(i)).length, conn: G.teams.map((_, i) => c.includes(i)), phase: b ? b.phase : 'idle', kind: b ? b.kind : kindOf(q) };
     if (b) {
       info.order = b.order.map((i, k) => ({ team: i, name: teamName(i), color: teamColor(i), d: b.presses[i] ? b.presses[i].d : 0, wrong: b.wrong.includes(i), now: k === b.cur && b.phase === 'ans' }));
       info.cur = b.cur; info.presses = Object.keys(b.presses).length;
@@ -3114,7 +3131,7 @@
     } else if (ph === 'pick') {
       const c = connTeams();
       const many = G.teams.length > 4;   // 5、6 組：「已作答」改打勾，全部排在一行
-      const chips = G.teams.map((tm, i) => ({ tm, i })).filter((x) => c.includes(x.i) || b.picks[x.i]).map((x) => `<span class="${b.picks[x.i] ? 'ok' : ''}${many ? ' many' : ''}" style="--c:${x.tm.color}" data-n="${x.i + 1}"><em>${esc(x.tm.name)}</em>${b.picks[x.i] ? (many ? ' ✓' : ' 已作答') : ''}</span>`).join('');
+      const chips = G.teams.map((tm, i) => ({ tm, i })).filter((x) => !chaseWatching(x.i) && (c.includes(x.i) || b.picks[x.i])).map((x) => `<span class="${b.picks[x.i] ? 'ok' : ''}${many ? ' many' : ''}" style="--c:${x.tm.color}" data-n="${x.i + 1}"><em>${esc(x.tm.name)}</em>${b.picks[x.i] ? (many ? ' ✓' : ' 已作答') : ''}</span>`).join('');
       key = 'pick:' + chips; html = `<div class="bz-status">${chips}</div>`;
     }
     if (bzEl._k === key) return;

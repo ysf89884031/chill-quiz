@@ -82,7 +82,7 @@ const measure = (p) => p.evaluate(() => {
     for (let qi = 0; qi < n; qi++) {
       await sleep(900);
       check(await measure(proj), `第 ${qi + 1} 題公布前`);
-      for (let i = 0; i < 8 && !(await revealed()); i++) await press('Enter');
+      for (let i = 0; i < 24 && !(await revealed()); i++) await press('Enter');   // 選擇題有手機時：第一下開始倒數，等自動公布
       await press(up > 1 ? '2' : '6', 1400);
       check(await measure(proj), `第 ${qi + 1} 題公布後`);
       if (qi === 4) { await proj.screenshot({ path: path.join(SHOT, `${c + 1}-${up}組上場-公布後.png`) }); await press('h'); check(await measure(proj), `第 ${qi + 1} 題按 H 顯示選單鈕`); await press('h'); }
