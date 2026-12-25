@@ -2713,10 +2713,12 @@
   }
   setInterval(buzzTick, 100);
   // 各組手機看的狀態（時間都是這個視窗的 performance.now）
+  // BOOT：這次載入的代號。投影頁重新整理後時鐘從 0 起算，各組手機看到代號換了就丟掉舊的對時樣本、馬上重新對時
+  const BOOT = Math.random().toString(36).slice(2, 8);
   function buzzState() {
     const b = B && buzzHere() ? B : null, r = b && b.result;
     const teams = phoneTeams();
-    return { from: 'buzz', type: 'state', tone: Q.displayTone(), n: teams.length, teams, now: nowMs(),
+    return { from: 'buzz', type: 'state', boot: BOOT, tone: Q.displayTone(), n: teams.length, teams, now: nowMs(),
       bid: b ? b.id : '', kind: b ? b.kind : '', phase: b ? b.phase : 'idle', endAt: b ? b.endAt : 0, pickEnd: b ? b.pickEnd : 0, ansEnd: b ? b.ansEnd : 0,
       order: b ? b.order : [], cur: b ? b.cur : 0, list: b ? b.list.map((x) => ({ team: x.team, d: x.d })) : [], wrong: b ? b.wrong : [],
       win: r && r.win != null ? r.win : null, right: r && r.right != null ? r.right : null, winners: r && r.winners ? r.winners : null,
@@ -2745,7 +2747,7 @@
   }
   function buzzMsg(m) {
     const i = +m.team;
-    if (m.type === 'sync') { bus.post({ from: 'buzz', type: 'syncr', cid: m.cid, id: m.id, t0: m.t0, t1: nowMs() }); return; }
+    if (m.type === 'sync') { bus.post({ from: 'buzz', type: 'syncr', boot: BOOT, cid: m.cid, id: m.id, t0: m.t0, t1: nowMs() }); return; }
     if (m.type === 'hello' || m.type === 'ping') {
       if (G.teams[i] || (G.screen === 'teams' && Number.isInteger(i) && i >= 0 && i < 6)) {
         const isNew = !conn[i] || nowMs() - conn[i].last >= 7000 || conn[i].cid !== m.cid;

@@ -11,6 +11,7 @@
   let team = (() => { const v = parseInt(qs.get('team') || ls.get('chill.team') || '', 10); return v >= 0 && v < 6 ? v : -1; })();
   let S = null, lastRx = 0, offset = null, ws = null, fails = 0, picking = false;
   let mine = { bid: '', buzzed: false, at: 0, pick: -1 };
+  let boot = '';                            // 投影頁這次載入的代號（換了＝投影重新整理過，時鐘重新起算）
   const samples = [];                       // 對時：最近幾次 { rtt, off }（off＝投影時鐘 − 本機時鐘）
   const nowT = () => performance.now();
   const mainNow = () => nowT() + (offset || 0);
@@ -42,8 +43,15 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) nudge(); });
   addEventListener('online', nudge); addEventListener('pageshow', nudge);
 
+  // 投影重開：舊樣本是舊時鐘量的，全部丟掉（不能只靠「往返最短」慢慢輪掉），馬上重新對時
+  function checkBoot(b) {
+    if (!b || b === boot) return;
+    const old = boot; boot = b;
+    if (old) { samples.length = 0; offset = null; burst(); }
+  }
   function onMsg(m) {
     lastRx = nowT();
+    checkBoot(m.boot);
     if (m.type === 'syncr') {
       if (m.cid !== cid) return;
       const t2 = nowT(), rtt = t2 - m.t0;
