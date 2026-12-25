@@ -58,7 +58,7 @@ const measure = (p) => p.evaluate(() => {
   for (let c = 0; c < cases.length; c++) {
     const [gi, sc, up] = cases[c], tg = lib.chaseAt(gi), tag = `題組 ${gi + 1}「${tg.title}」${up} 組上場`;
     // 每種情況開一場新比賽（組手機會自己重新連上）：分組 → 進題組第 1 關片頭 → 回選單 → 改分數 → 重新整理續玩 → 開追分關
-    await proj.goto(BASE + 'index.html'); await proj.evaluate(() => localStorage.clear()); await proj.reload(); await proj.waitForSelector('[data-act="start"]');
+    await proj.goto(BASE + 'index.html'); await proj.evaluate(() => localStorage.clear()); await proj.reload(); await proj.waitForSelector('[data-act="start"]'); await lib.opened(proj);
     await proj.click('[data-act="start"]'); await until(async () => (await scr()) === 'teams'); await sleep(500);
     if (!phones.length) for (let i = 0; i < 6; i++) { const p = await mk(390, 844, '組' + (i + 1)); await p.goto(BASE + 'team.html'); phones.push(p); await p.waitForSelector(`[data-t="${i}"]`); await p.click(`[data-t="${i}"]`); await sleep(500); }
     await until(async () => (await proj.$$('.team-input')).length === 6, 12000); await sleep(1500);
@@ -67,7 +67,7 @@ const measure = (p) => p.evaluate(() => {
     await press('Enter'); await until(async () => (await scr()) === 'pick');
     await proj.click(`[data-group="${gi}"]`); await until(async () => (await scr()) === 'intro', 20000); await press('q'); await until(async () => (await scr()) === 'menu');
     await proj.evaluate((s) => { const g = JSON.parse(localStorage.getItem('chillquiz.game')); g.teams.forEach((t, i) => { t.score = s[i]; }); localStorage.setItem('chillquiz.game', JSON.stringify(g)); }, sc);
-    await proj.reload(); await proj.waitForSelector('[data-act="resume"]'); await proj.click('[data-act="resume"]'); await sleep(2500);
+    await proj.reload(); await proj.waitForSelector('[data-act="resume"]'); await lib.opened(proj); await proj.click('[data-act="resume"]'); await sleep(2500);
     await proj.$eval(`[data-play="round:${tg.key}"]`, (b) => { b.disabled = false; b.click(); }); await sleep(1000);
     for (let i = 0; i < 8 && (await scr()) !== 'q'; i++) await press('Enter', 900);
     if ((await scr()) !== 'q') { ok(tag + '：進到追分題目', false, await scr()); continue; }
