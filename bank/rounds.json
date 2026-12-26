@@ -54,7 +54,7 @@
     "animeOpen3",
     "animeChoice3",
     "jpTheme1",
-    "zhMondegreen1"
+    "zhSongName2"
    ],
    "chase": 6
   },
@@ -140,7 +140,7 @@
    "pic-024-person1",
    "brand-017-brand",
    "ksong-547",
-   "ksong-472"
+   "ksong-349"
   ]
  },
  "rounds": [
@@ -1773,7 +1773,9 @@
     "ksong-473",
     "ksong-469",
     "ksong-470"
-   ]
+   ],
+   "hidden": true,
+   "hiddenNote": "老大 2026-12-26：1/1 活動空耳題全部隱藏，不出現在題組與關卡"
   },
   {
    "key": "classic1",
