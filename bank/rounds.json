@@ -28,7 +28,7 @@
     "demo",
     "coldChoice1",
     "anime1",
-    "hardChoice1",
+    "coldMix1",
     "anime2",
     "logo1",
     "school1",
@@ -66,9 +66,9 @@
     "demo",
     "coldChoice1",
     "anime5",
-    "coldOpen2",
+    "coldMix2",
     "anime6",
-    "coldOpen3",
+    "schoolMix1",
     "newyear1",
     "mClassic3",
     "ZH",
@@ -85,7 +85,7 @@
     "demo",
     "coldChoice2",
     "anime7",
-    "school2",
+    "schoolMix2",
     "anime8",
     "m2000s2",
     "safety2",
@@ -103,12 +103,12 @@
    "rounds": [
     "demo",
     "coldChoice1",
-    "hardChoice1",
-    "coldOpen1",
+    "schoolMix3",
+    "coldMix4",
     "anime9",
     "logo1",
     "safety1",
-    "mClassic2",
+    "schoolMix4",
     "FMA",
     "m2010s1",
     "mClassic3"
@@ -730,100 +730,14 @@
    ]
   },
   {
-   "key": "coldOpen1",
-   "family": "coldOpen1",
-   "name": "冷知識・生活常識｜問答題 1",
-   "desc": "活到今天才知道",
+   "key": "coldMix1",
+   "family": "coldMix1",
+   "name": "冷知識・生活常識 1",
+   "desc": "原來是這樣！",
+   "topic": "冷知識",
    "category": "知識題",
    "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "冷知識",
-   "slot": "main",
-   "ids": [
-    "cold-048",
-    "cold-010",
-    "cold-072",
-    "cold-073",
-    "cold-074",
-    "cold-050",
-    "cold-054",
-    "cold-059",
-    "cold-056",
-    "cold-052"
-   ]
-  },
-  {
-   "key": "coldOpen2",
-   "family": "coldOpen2",
-   "name": "冷知識・生活常識｜問答題 2",
-   "desc": "原來是這樣喔",
-   "category": "知識題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "冷知識",
-   "slot": "main",
-   "ids": [
-    "cold-061",
-    "cold-071",
-    "cold-062",
-    "cold-002",
-    "cold-003",
-    "cold-051",
-    "cold-057",
-    "cold-077",
-    "cold-053",
-    "cold-019"
-   ]
-  },
-  {
-   "key": "coldOpen3",
-   "family": "coldOpen3",
-   "name": "冷知識・生活常識｜問答題 3",
-   "desc": "說出來沒人信",
-   "category": "知識題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "冷知識",
-   "slot": "main",
-   "ids": [
-    "cold-049",
-    "cold-007",
-    "cold-021",
-    "cold-063",
-    "cold-070",
-    "cold-001",
-    "cold-065",
-    "cold-081",
-    "cold-075",
-    "cold-082"
-   ]
-  },
-  {
-   "key": "hardChoice1",
-   "family": "hardChoice1",
-   "name": "學校知識・數理史地｜選擇題",
-   "desc": "學霸請就位",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
     "level": {
      "1": 1,
@@ -833,20 +747,283 @@
     "penalty": 0
    },
    "music": false,
-   "type": "choice",
-   "topic": "硬知識",
+   "type": "mixed",
    "slot": "main",
    "ids": [
+    "cold-007",
+    "cold-003",
+    "cold-063",
     "cold-168",
-    "cold-027",
-    "cold-038",
-    "cold-026",
-    "cold-033",
-    "cold-037",
-    "cold-042",
+    "cold-021",
+    "cold-086",
+    "cold-077",
+    "cold-075",
+    "cold-020",
+    "cold-060"
+   ]
+  },
+  {
+   "key": "coldMix2",
+   "family": "coldMix2",
+   "name": "冷知識・生活常識 2",
+   "desc": "原來是這樣！",
+   "topic": "冷知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "cold-070",
+    "cold-072",
+    "cold-009",
+    "cold-050",
+    "cold-097",
+    "cold-048",
+    "cold-065",
+    "cold-076",
+    "cold-053",
+    "cold-085"
+   ]
+  },
+  {
+   "key": "coldMix3",
+   "family": "coldMix3",
+   "name": "冷知識・生活常識 3",
+   "desc": "原來是這樣！",
+   "topic": "冷知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "cold-061",
+    "cold-001",
+    "cold-049",
+    "cold-051",
+    "cold-170",
+    "cold-074",
+    "cold-052",
+    "cold-067",
+    "cold-107",
+    "cold-084"
+   ]
+  },
+  {
+   "key": "coldMix4",
+   "family": "coldMix4",
+   "name": "冷知識・生活常識 4",
+   "desc": "原來是這樣！",
+   "topic": "冷知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "cold-073",
+    "cold-002",
+    "cold-062",
+    "cold-010",
+    "cold-008",
+    "cold-071",
+    "cold-103",
+    "cold-064",
+    "cold-082",
+    "cold-068"
+   ]
+  },
+  {
+   "key": "schoolMix1",
+   "family": "schoolMix1",
+   "name": "學校知識・數理史地 1",
+   "desc": "課本裡的真本事",
+   "topic": "學校知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "cold-151",
+    "cold-142",
+    "cold-132",
+    "cold-123",
+    "cold-039",
+    "cold-125",
+    "cold-140",
+    "cold-120",
     "cold-041",
-    "cold-043",
     "cold-029"
+   ]
+  },
+  {
+   "key": "schoolMix2",
+   "family": "schoolMix2",
+   "name": "學校知識・數理史地 2",
+   "desc": "課本裡的真本事",
+   "topic": "學校知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "cold-144",
+    "cold-035",
+    "cold-121",
+    "cold-143",
+    "cold-131",
+    "cold-033",
+    "cold-146",
+    "cold-045",
+    "cold-128",
+    "cold-042"
+   ]
+  },
+  {
+   "key": "schoolMix3",
+   "family": "schoolMix3",
+   "name": "學校知識・數理史地 3",
+   "desc": "課本裡的真本事",
+   "topic": "學校知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "cold-138",
+    "cold-036",
+    "cold-031",
+    "cold-152",
+    "cold-117",
+    "cold-135",
+    "cold-129",
+    "cold-044",
+    "cold-139",
+    "cold-043"
+   ]
+  },
+  {
+   "key": "schoolMix4",
+   "family": "schoolMix4",
+   "name": "學校知識・數理史地 4",
+   "desc": "課本裡的真本事",
+   "topic": "學校知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "cold-122",
+    "cold-150",
+    "cold-025",
+    "cold-149",
+    "cold-126",
+    "cold-037",
+    "cold-027",
+    "cold-026",
+    "cold-047",
+    "cold-028"
+   ]
+  },
+  {
+   "key": "schoolMix5",
+   "family": "schoolMix5",
+   "name": "學校知識・數理史地 5",
+   "desc": "課本裡的真本事",
+   "topic": "學校知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "cold-119",
+    "cold-137",
+    "cold-116",
+    "cold-148",
+    "cold-153",
+    "cold-136",
+    "cold-046",
+    "cold-038",
+    "cold-040",
+    "cold-030"
    ]
   },
   {
@@ -2013,35 +2190,6 @@
     "cold-169",
     "cold-145",
     "cold-130"
-   ]
-  },
-  {
-   "key": "school2",
-   "family": "school2",
-   "name": "學校知識・國小到高中｜選擇題 2",
-   "desc": "以前到底怎麼考過的",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "slot": "main",
-   "topic": "學校知識",
-   "ids": [
-    "cold-116",
-    "cold-126",
-    "cold-143",
-    "cold-125",
-    "cold-149",
-    "cold-135",
-    "cold-170",
-    "cold-139",
-    "cold-146",
-    "cold-128"
    ]
   },
   {
