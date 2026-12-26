@@ -20,7 +20,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   p.on('pageerror', (e) => errs.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error' && !/api\/info|404|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await p.goto(BASE + 'editor.html'); await p.evaluate(() => localStorage.clear());
-  await p.goto(BASE + 'editor.html?open=' + ID); await p.waitForTimeout(3000);
+  await p.goto(BASE + 'editor.html?open=' + ID); await p.waitForTimeout(3000); await p.waitForSelector('#list .item .lb', { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(500);
   // 左欄
   const labels = () => p.$$eval('#list .item .lb', (a) => a.map((x) => x.textContent));
   ok((await labels()).includes('原子小金剛 → 機動戰士鋼彈 → 七龍珠 → 鬼滅之刃'), '清單摘要顯示正確順序', (await labels()).slice(0, 5));
