@@ -62,7 +62,7 @@
       html = `<div class="od-cards" style="--n:${info.rows.length}">${info.rows.map((r) => {
         const s = score(r.items);
         const chips = [0, 1, 2, 3].map((p) => (r.items ? `<i class="${s.hit[p] ? 'hit' : ''}">${L[o.indexOf(r.items[p])]}</i>` : '<i>–</i>')).join('');
-        return `<div class="od-card${s.n === 4 ? ' full' : ''}" style="--c:${r.color}"><b class="${[...String(r.name)].length > 6 ? 'long' : ''}">${esc(r.name)}</b><div class="od-chip4">${chips}</div><p><span>${label(s.n)}</span><span>${r.counted ? '已計分' : '+' + r.gain}</span></p></div>`;
+        return `<div class="od-card${s.n === 4 ? ' full' : ''}" style="--c:${r.color}"><b class="${[...String(r.name)].length > 6 ? 'long' : ''}">${esc(r.name)}</b><div class="od-chip4">${chips}</div><p><span>${label(s.n)}</span><span>${r.counted ? '已計分' : r.chase ? (s.n === 4 ? '記 1 題' : '') : '+' + r.gain}</span></p></div>`;
       }).join('')}</div>`;
     }
     if (box._h !== html) { box._h = html; box.innerHTML = html; }

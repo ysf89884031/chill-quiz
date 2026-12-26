@@ -174,6 +174,8 @@ WORKS = {r['key']: {t for i in r['ids'] if i in QID for t in QID[i].get('tags', 
 # 排法（2026-12-03 老大定案）：示範關 → 第 1 關冷知識選擇（warmup）→ 第 2 關硬知識選擇（固定）→ 第 3 關圖片題（我是誰或猜 LOGO）
 # → 第 4～8 關隨機 → 第 9～10 關音樂；每個題組一定有 1 個系列關卡（各系列輪流，不重複）；不再限制同作品同場。
 POS = ['warmup', 'hard', 'image'] + ['main'] * 5 + ['music'] * 2
+CHASE = 6   # F-20 追分關：題組第 6 關（示範關不算）
+ALL_ANSWER = ('choice', 'truefalse', 'order')   # 所有人一起回答的作答方式（老大 12-26：「限定用所有人一起回答的题型」）
 def make_groups(n=5):
     by = {k: [r for r in R if r['slot'] == k] for k in ('warmup', 'main', 'music')}
     by['hard'] = [r for r in by['main'] if r['key'].startswith('hardChoice')]
@@ -190,10 +192,12 @@ def make_groups(n=5):
         best, best_got = None, -1
         for _ in range(3000):
             seq = [DEMO]
-            for pos in POS:
+            for pi, pos in enumerate(POS):
                 has_series = any(x.get('series') for x in seq)
                 c = [r for r in by[pos] if r not in seq and fits(seq[-1], r, pos)
                      and not (r.get('series') and (has_series or use[r['key']]))]   # 一場剛好 1 個系列關卡，各系列不重複
+                if pi + 1 == CHASE:   # 追分關（老大 12-26）：只放所有人一起答的題型，不放系列關卡
+                    c = [r for r in c if r['type'] in ALL_ANSWER and not r.get('series')]
                 if not c: break
                 cats = [cat(x) for x in seq]
                 # 系列關卡與動畫片頭大考驗：還沒排進任何題組的優先（每個至少出現一次）
@@ -210,7 +214,7 @@ def make_groups(n=5):
         for r in best[1:]: use[r['key']] += 1
         names = [r['name'] for r in best[2:9]]
         groups.append({'key': f'g{len(groups) + 1:02d}', 'name': f'題組 {len(groups) + 1}', 'desc': '、'.join(x.split(' ')[0] for x in names[:4]) + '…',
-                       'rounds': [r['key'] for r in best], 'chase': 6})   # F-20：第 6 關（示範關不算）啟動追分，老大 12-18
+                       'rounds': [r['key'] for r in best], 'chase': CHASE})   # F-20：第 6 關（示範關不算）啟動追分，老大 12-18；12-26 起只放所有人一起答的關卡
     return groups
 GROUPS = make_groups()
 out = {'說明': '關卡與題組（docs/名詞定義.md）。每個 round 是一個關卡（10 題，type：choice＝所有人答、open＝搶答、mixed＝系列關卡依題目）；slot 決定能排在題組的哪一段；groups 是預先排好的題組（一場活動＝示範關＋10 個正式關卡，開場選一個）；program 是題組的固定排法（沒有 groups 時當自動排的備援），相鄰兩關 topic、type 不同。同一張圖、同一首歌在所有關卡之間只出現一次。由 tools/make_rounds.py 產生，命題員維護，tools/build.py 檢查。',

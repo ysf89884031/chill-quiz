@@ -129,7 +129,9 @@
       const t = mainNow(), ph = S.phase;
       // 有「搶」的畫面一律用這個版型：按鈕固定在上面同一個位置，說明文字放在下面的固定區域（不推動按鈕）
       const qiang = (on, head, line) => `<div class="qb"><button type="button" class="btnR${on ? '' : ' off'}" ${on ? 'id="big"' : 'disabled'}>搶</button><div class="qbt">${head ? `<div class="big1">${head}</div>` : ''}${line ? `<div class="sub">${line}</div>` : ''}</div></div>`;
-      if (S.chase) {   // 追分關不用手機搶答（舊格式沒有這欄＝false）
+      if (S.watch && S.watch.includes(team)) {   // 追分關旁觀組：不能作答
+        status = '旁觀'; body = '<div class="mid"><div class="big1">本關旁觀</div><div class="sub">這一關由落後的組追分<br>請看投影</div></div>';
+      } else if (S.chase) {   // 追分關的問答題不用手機搶答（舊格式沒有這欄＝false）
         status = '追分關'; body = '<div class="mid"><div class="big1">本關不用<br>手機作答</div><div class="sub">請看投影</div></div>';
       } else if (S.kind === 'open' && ['arm', 'open', 'hold', 'ans', 'stuck'].includes(ph)) {
         const locked = S.wrong.includes(team), pos = S.order.indexOf(team), cur = S.order[S.cur];
@@ -172,7 +174,7 @@
         const od = S.od, row = od.rows.find((x) => x.t === team) || { seq: null, n: -1, gain: 0 };
         const head = row.n === 4 ? '全對！' : row.n < 0 ? '沒送出' : `對 ${row.n} 個`;
         status = '這題結束了';
-        body = `<div class="od-done res"><div class="big1">${head}　${row.counted ? '' : '+' + row.gain}</div>${row.counted ? '<div class="sub">這題已計分，分數不再變動</div>' : ''}${row.seq ? row.seq.map((k, p) => orderRow(p, k, od.items[k], od.answer[p] === k ? 'ok' : 'no')).join('') : ''}<div class="sub">正確順序<br><b>${od.answer.map((k) => L[k]).join(' → ')}</b></div></div>`;
+        body = `<div class="od-done res"><div class="big1">${head}　${row.counted ? '' : row.chase ? (row.n === 4 ? '記 1 題' : '') : '+' + row.gain}</div>${row.counted ? '<div class="sub">這題已計分，分數不再變動</div>' : ''}${row.seq ? row.seq.map((k, p) => orderRow(p, k, od.items[k], od.answer[p] === k ? 'ok' : 'no')).join('') : ''}<div class="sub">正確順序<br><b>${od.answer.map((k) => L[k]).join(' → ')}</b></div></div>`;
       } else if (S.kind === 'choice' && ph === 'pick') {
         const open = t >= S.endAt && t < S.pickEnd, left = Math.max(0, Math.ceil((S.pickEnd - t) / 1000)), locked = t >= S.pickEnd;
         status = !open && !locked ? '準備…' : locked ? (mine.pick >= 0 ? `已鎖定 ${L[mine.pick]}` : '時間到，沒有選') : mine.pick >= 0 ? `剩 ${left} 秒　還可以改` : `選擇題　剩 ${left} 秒`;

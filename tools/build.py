@@ -1156,7 +1156,9 @@ def check_rounds(banks):
                 continue
             if n == 1:   # 第 1 關冷知識選擇 → 第 2 關硬知識選擇：老大指定的固定順序，不比相鄰
                 continue
-            same = [w for w, f in (('主題', 'topic'), ('作答方式', 'type')) if ra.get(f) and ra.get(f) == rb.get(f)]
+            # 兩關都是混合作答（mixed）就不比作答方式，只比主題（中二命題員 2026-12-26 提出：關卡打散重組後大多是 mixed）
+            fields = (('主題', 'topic'),) if ra.get('type') == rb.get('type') == 'mixed' else (('主題', 'topic'), ('作答方式', 'type'))
+            same = [w for w, f in fields if ra.get(f) and ra.get(f) == rb.get(f)]
             if same:
                 warnings.append(f'{gw}：相鄰的 {a}、{b} {"、".join(same)}相同')
         seen = {}
