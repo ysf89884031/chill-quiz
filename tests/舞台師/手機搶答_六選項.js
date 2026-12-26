@@ -73,7 +73,7 @@ async function until(fn, ms = 8000) { const t0 = Date.now(); while (Date.now() -
     ok(`—— 第 ${n + 1} 題（${q.id}，${tag}）`, new RegExp(`第 ${n + 1} 題`).test(await where()), await where());
     if (!(await host.$('[data-cmd="buzzStart"]'))) { await host.click('[data-cmd="next"]'); await sleep(1200); }
     await host.click('[data-cmd="buzzStart"]');
-    await until(async () => (await st()).phase === 'cd');
+    await until(async () => (await st()).phase === 'pick');
     ok(`${tag}：投影送給手機的選項數＝${count}`, (await st()).opts === count, (await st()).opts);
     const endAt = (await st()).endAt;
     await until(async () => (await phones[0].evaluate(() => performance.now() + window.__team.offset)) > endAt + 150);
@@ -100,7 +100,7 @@ async function until(fn, ms = 8000) { const t0 = Date.now(); while (Date.now() -
     await sleep(400);
     for (let i = 0; i < 2; i++) ok(`${tag}：點 ${tf ? want[picks[i]] : 'ABCDEF'[picks[i]]} 後手機標示已選`, (await phones[i].evaluate(() => [window.__team.mine.pick, +(document.querySelector('.k.pick') || { dataset: {} }).dataset.k])).join() === `${picks[i]},${picks[i]}`);
     if (count === 6) await phones[0].screenshot({ path: path.join(SHOT, '手機_6選項_選了F.png') });
-    await until(revealed, 9000); await sleep(1500);
+    await until(revealed, 11000); await sleep(1500);
     const chips = await proj.evaluate(() => [...document.querySelectorAll('.bz-picks')].map((e) => ({ opt: +e.dataset.opt, names: [...e.children].map((c) => c.textContent) })));
     const exp = {}; picks.forEach((k, i) => { (exp[k] = exp[k] || []).push(names[i]); });
     ok(`${tag}：投影收到的是正確的選項（選項旁列出的組）`, chips.length === Object.keys(exp).length && chips.every((c) => c.names.join() === (exp[c.opt] || []).join()), { 期待: exp, 實際: chips });

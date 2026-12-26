@@ -84,7 +84,10 @@ const TQ = [
     for (let i = 0; i < 12 && (await scr()) !== 'intro'; i++) await sleep(700);
     await proj.keyboard.press('q'); await sleep(600);
     await host.click(`[data-play="round:${KEY}"]`); await until(async () => (await scr()) === 'intro');
-    ok('關卡片頭寫「倒數 20 秒」', /20 秒/.test(await txt(proj, '.intro-rules')), await txt(proj, '.intro-rules'));
+    ok('關卡片頭計分說明寫固定分數', /全對 \+2，對 2 個 \+1/.test(await txt(proj, '.intro-score')), await txt(proj, '.intro-score'));
+    ok('關卡片頭寫「倒數 10 秒」（預設）', /10 秒/.test(await txt(proj, '.intro-rules')), await txt(proj, '.intro-rules'));
+    // 手機長流程（按到一半、重整手機、量版面）10 秒做不完：有手機那段改用 ⚙ 設定成 20 秒；預設 10 秒在 提早收卷.js 驗
+    if (n) await proj.evaluate(() => localStorage.setItem('chillquiz.settings', JSON.stringify({ global: { countdown: { seconds: { order: 20 } } } })));
     await host.keyboard.press('PageDown'); await until(async () => (await scr()) === 'q'); await sleep(1500);
   }
   const countdown = async () => { await host.click('[data-cmd="buzzStart"]'); await until(async () => (await phase()) === 'pick', 6000); await sleep(150); };
@@ -129,9 +132,9 @@ const TQ = [
   await until(revealed, 22000, 200); await sleep(1200);
   ok('時間到自動公布', await revealed());
   const sc = await scores();
-  ok('計分：全對 3、對 2 個 1（3 分的一半捨去）、按滿沒送出照算、按到一半與沒按 0', sc.join() === '3,1,0,0,3,0', sc);
+  ok('計分：全對固定 2（困難題也是）、對 2 個 1、按滿沒送出照算、按到一半與沒按 0', sc.join() === '2,1,0,0,2,0', sc);
   const cards = await proj.$$eval('.od-card', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ')));
-  ok('公布：6 張卡（全對 +3／對 2 個 +1／沒送出 +0／對 0 個 +0／全對 +3／沒送出 +0）', cards.length === 6 && /全對 \+3/.test(cards[0]) && /對 2 個 \+1/.test(cards[1]) && /沒送出 \+0/.test(cards[2]) && /對 0 個 \+0/.test(cards[3]) && /全對 \+3/.test(cards[4]) && /沒送出 \+0/.test(cards[5]), cards);
+  ok('公布：6 張卡（全對 +2／對 2 個 +1／沒送出 +0／對 0 個 +0／全對 +2／沒送出 +0）', cards.length === 6 && /全對 \+2/.test(cards[0]) && /對 2 個 \+1/.test(cards[1]) && /沒送出 \+0/.test(cards[2]) && /對 0 個 \+0/.test(cards[3]) && /全對 \+2/.test(cards[4]) && /沒送出 \+0/.test(cards[5]), cards);
   ok('公布：順位大數字與年份出現', (await proj.$$eval('.od-no', (l) => l.every((e) => getComputedStyle(e).visibility === 'visible'))) && /1963/.test(await txt(proj, '.od-opts')));
   const after = await geo();
   const moved = before.map((v, i) => [v, after[i]]).filter(([a, b]) => { const x = a.split(',').map(Number), y = b.split(',').map(Number); return x.some((n, j) => Math.abs(n - y[j]) > 8); });
@@ -141,14 +144,14 @@ const TQ = [
   ok('組手機結果：對 2 個 +1、正確順序', /對 2 個　?\s*\+1/.test(await txt(phones[1], '#body')) && /正確順序/.test(await txt(phones[1], '#body')), await txt(phones[1], '#body'));
   ok('組手機結果：沒按滿＝沒送出 +0', /沒送出　?\s*\+0/.test(await txt(phones[2], '#body')));
   await shot(host, '主持人_2_公布');
-  ok('主持人公布頁：各組結果', /全對 \+3/.test(await txt(host, '#host')) && /對 2 個 \+1/.test(await txt(host, '#host')));
+  ok('主持人公布頁：各組結果', /全對 \+2/.test(await txt(host, '#host')) && /對 2 個 \+1/.test(await txt(host, '#host')));
   await proj.keyboard.press('c'); await sleep(1200); await fitCheck('公布＋計分板'); await shot(proj, '投影_3_公布_計分板'); await proj.keyboard.press('c'); await sleep(700);
   // ↶ 復原（一次一組）
   await proj.keyboard.press('z'); await sleep(500);
-  ok('↶ 復原：最後加分的那組（紫）扣回', (await scores()).join() === '3,1,0,0,0,0', await scores());
+  ok('↶ 復原：最後加分的那組（紫）扣回', (await scores()).join() === '2,1,0,0,0,0', await scores());
   // 投影重新整理後續玩：分數與結果卡都在
   await proj.reload(); await sleep(4500); await host.click('[data-cmd="resume"]'); await until(async () => (await scr()) === 'q'); await sleep(1500);
-  ok('投影重整續玩：分數在、結果卡還在', (await scores()).join() === '3,1,0,0,0,0' && (await proj.locator('.od-card').count()) === 6, [await scores(), await proj.locator('.od-card').count()]);
+  ok('投影重整續玩：分數在、結果卡還在', (await scores()).join() === '2,1,0,0,0,0' && (await proj.locator('.od-card').count()) === 6, [await scores(), await proj.locator('.od-card').count()]);
   ok('重整後打亂順序不變', (await layout()).join() === lay1.join(), [lay1, await layout()]);
   // S-4：退回重出不再計分
   await proj.keyboard.press('ArrowLeft'); await sleep(900); await proj.keyboard.press('ArrowRight'); await until(async () => (await scr()) === 'q'); await sleep(2000);
@@ -156,7 +159,7 @@ const TQ = [
   await countdown(); await tap(0, [0, 1, 2, 3], true); await tap(2, [0, 1, 2, 3], true); await sleep(500);
   ok('重出時主持人有「這題已計分」', /這題已計分/.test(await txt(host, '#host')));
   await until(revealed, 22000, 200); await sleep(1200);
-  ok('重出公布：分數不動、卡片與手機寫已計分', (await scores()).join() === '3,1,0,0,0,0' && /全對 已計分/.test(await txt(proj, '.od-cards')) && /已計分/.test(await txt(phones[0], '#body')), [await scores(), await txt(proj, '.od-cards')]);
+  ok('重出公布：分數不動、卡片與手機寫已計分', (await scores()).join() === '2,1,0,0,0,0' && /全對 已計分/.test(await txt(proj, '.od-cards')) && /已計分/.test(await txt(phones[0], '#body')), [await scores(), await txt(proj, '.od-cards')]);
 
   /* 第 2 題：長選項、兩行題目、有說明；投影中途重整 */
   await sleep(900); await host.keyboard.press('PageDown'); await sleep(1800);
@@ -175,32 +178,41 @@ const TQ = [
   await until(revealed, 22000, 200); await sleep(1300);
   await fitCheck('長選項 公布＋說明'); await shot(proj, '投影_5_長選項_公布'); await shot(phones[4], '組手機_6_結果_375x667'); await phoneFit(4, '結果（小手機）');
   await proj.keyboard.press('c'); await sleep(1200); await fitCheck('長選項 公布＋計分板'); await proj.keyboard.press('c'); await sleep(600);
-  ok('計分：6 組（粉紅按滿沒送出，時間到算送出）', (await scores()).join() === '6,2,3,1,3,1', await scores());
+  ok('計分：6 組（粉紅按滿沒送出，時間到算送出）', (await scores()).join() === '4,2,2,1,2,1', await scores());
 
-  /* 第 3 題：簡單題 1 分，一半捨去＝0；沒有 orderLabel、hint */
+  /* 第 3 題：簡單題照樣固定分數（全對 2、對 2 個 1、對 1 個 0）；沒有 orderLabel、hint */
   await sleep(900); await host.keyboard.press('PageDown'); await sleep(1800);
   ok('沒有 hint、orderLabel 也正常', /各組在手機依先後按 4 個選項$/.test((await txt(proj, '.od-ask')).trim()) && !(await proj.locator('.od-label').count()), await txt(proj, '.od-ask'));
   const s0 = await scores();
-  await countdown(); await tap(0, [0, 1, 3, 2], true); await tap(1, [0, 1, 2, 3], true);
-  await until(revealed, 22000, 200); await sleep(1200);
-  ok('1 分題：對 2 個 +0、全對 +1', (await scores()).join() === s0.map((v, i) => v + (i === 1 ? 1 : 0)).join() && /對 2 個 \+0/.test(await txt(proj, '.od-cards')), [s0, await scores()]);
+  // 紅：對 2 個；橘：全對；綠：對 1 個；藍：對 0 個
+  await countdown(); await tap(0, [0, 1, 3, 2], true); await tap(1, [0, 1, 2, 3], true); await tap(2, [0, 2, 3, 1], true); await tap(3, [1, 0, 3, 2], true);
+  await tap(4, [3, 2, 1, 0], true); await tap(5, [3, 2], false); await sleep(900);
+  ok('5 組送出、1 組按到一半：不提早公布', !(await revealed()));
+  await tap(5, [1, 0], true);
+  const early = await until(revealed, 2500, 100), leftSec = await phones[0].evaluate(() => (window.__team.state.pickEnd - window.__team.state.now) / 1000);
+  ok('6 組都送出：不等倒數立刻公布', early && leftSec > 5, leftSec);
+  await sleep(1200);
+  const c3 = await txt(proj, '.od-cards');
+  ok('簡單題：對 2 個 +1、全對 +2、對 1 個 +0、對 0 個 +0', (await scores()).join() === s0.map((v, i) => v + ([1, 2, 0, 0][i] || 0)).join() && /對 2 個 \+1/.test(c3) && /全對 \+2/.test(c3) && /對 1 個 \+0/.test(c3) && /對 0 個 \+0/.test(c3), [s0, await scores(), c3]);
+  ok('組手機結果：對 1 個 +0', /對 1 個　?\s*\+0/.test(await txt(phones[2], '#body')), await txt(phones[2], '#body'));
+  await shot(proj, '投影_7_公布_全對_對2_對1'); await shot(phones[1], '組手機_7_結果_全對'); await shot(phones[0], '組手機_7_結果_對2個'); await shot(phones[2], '組手機_7_結果_對1個');
   for (const p of phones.concat(proj, host)) await p.context().close();
 
   /* ================= 沒有手機 ================= */
   await start(0);
-  ok('沒手機：投影寫「排出正確順序」、倒數 20 秒在跑', /排出正確順序（最早的先按）/.test(await txt(proj, '#qbody')) && +(await txt(proj, '#tr-num')) <= 20 && +(await txt(proj, '#tr-num')) >= 14, await txt(proj, '#tr-num'));
+  ok('沒手機：投影寫「排出正確順序」、倒數 10 秒在跑', /排出正確順序（最早的先按）/.test(await txt(proj, '#qbody')) && +(await txt(proj, '#tr-num')) <= 10 && +(await txt(proj, '#tr-num')) >= 5, await txt(proj, '#tr-num'));
   ok('公布前沒有「對 2 個」鈕', !(await host.locator('[data-half]').count()));
   await host.click('[data-cmd="reveal"], [data-cmd="next"]'); await until(revealed); await sleep(1000);
   ok('沒手機公布：順位亮、沒有結果卡', (await proj.locator('.od-card').count()) === 0 && await revealed());
   await host.locator('.tc-main[data-score="0"]').click(); await sleep(300);
   await host.locator('[data-half][data-score="1"]').click(); await sleep(400);
-  ok('主持人點組：全對 +3、對 2 個 +1', (await scores()).join() === '3,1,0,0', await scores());
+  ok('主持人點組：全對 +2、對 2 個 +1（鈕上寫「對 2 個 +1」）', /對 2 個 \+1/.test(await txt(host, '#host')) && (await scores()).join() === '2,1,0,0', await scores());
   await shot(host, '主持人_3_沒手機公布'); await shot(proj, '投影_6_沒手機公布');
   await host.setViewportSize({ width: 375, height: 667 }); await sleep(600);
   ok('375×667 主持人：沒有水平捲動', await host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await host.setViewportSize({ width: 390, height: 844 });
   await proj.keyboard.press('z'); await sleep(500);
-  ok('↶ 復原半分', (await scores()).join() === '3,0,0,0', await scores());
+  ok('↶ 復原對 2 個的 1 分', (await scores()).join() === '2,0,0,0', await scores());
 
   ok('沒有程式錯誤', !errors.length, errors.slice(0, 8));
   await browser.close();

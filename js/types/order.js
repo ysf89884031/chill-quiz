@@ -17,11 +17,13 @@
   // 正確順序用畫面上的字母寫：「B → D → A → C」
   const answerKeys = (q, ctx) => { const o = optsOf(q, ctx); return [0, 1, 2, 3].map((p) => L[o.indexOf(p)]); };
 
-  /* 計分：items＝這組依序選的 order 編號（沒按滿傳 null）。全對＝pts；剛好 2 個位置對＝一半（無條件捨去）；其他 0 */
-  function score(items, pts) {
+  /* 計分（老大 2026-12-26：「对四个加两分，对两个加一分。只对一个跟没有对就是零分。」）
+     固定分數，不分難度、不看關卡的 scoring。items＝這組依序選的 order 編號（沒按滿傳 null）。4 個位置全對 2 分；剛好對 2 個 1 分；對 1 個、0 個、沒送出 0 分 */
+  const FULL = 2, PART = 1;
+  function score(items) {
     const hit = items && items.length === 4 ? items.map((v, p) => v === p) : null;
     const n = hit ? hit.filter(Boolean).length : -1;
-    return { n, hit, gain: n === 4 ? pts : n === 2 ? Math.floor(pts / 2) : 0 };
+    return { n, hit, gain: n === 4 ? FULL : n === 2 ? PART : 0 };
   }
   const label = (n) => (n < 0 ? '沒送出' : n === 4 ? '全對' : `對 ${n} 個`);
 
@@ -58,7 +60,7 @@
     } else if (info.rows && info.rows.length) {
       const o = optsOf(q, ctx);
       html = `<div class="od-cards" style="--n:${info.rows.length}">${info.rows.map((r) => {
-        const s = score(r.items, 0);
+        const s = score(r.items);
         const chips = [0, 1, 2, 3].map((p) => (r.items ? `<i class="${s.hit[p] ? 'hit' : ''}">${L[o.indexOf(r.items[p])]}</i>` : '<i>–</i>')).join('');
         return `<div class="od-card${s.n === 4 ? ' full' : ''}" style="--c:${r.color}"><b class="${[...String(r.name)].length > 6 ? 'long' : ''}">${esc(r.name)}</b><div class="od-chip4">${chips}</div><p><span>${label(s.n)}</span><span>${r.counted ? '已計分' : '+' + r.gain}</span></p></div>`;
       }).join('')}</div>`;
@@ -96,6 +98,8 @@
       return revealed && (prev == null || prev < 1) && n !== prev ? 'reveal' : null;
     },
     foot,
+    full: FULL,
+    part: PART,
     score,
     label,
     keys: answerKeys,

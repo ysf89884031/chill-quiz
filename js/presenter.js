@@ -89,7 +89,7 @@
     const cnt = (i) => { const u = ch && ch.up.find((x) => x.i === i); return u ? u.c : 0; };
     const watch = (i) => !!(ch && ch.watch.some((x) => x.i === i));
     const P = S.pts || { plus: 1, minus: 1 };
-    // 排順序公布後：每組多一顆「對 2 個」（拿一半）
+    // 排順序公布後：每組多一顆「對 2 個」
     const half = !ch && S.q && S.q.revealed && S.q.half > 0 ? S.q.half : 0;
     return `<div class="tcards n${S.teams.length}">${S.teams.map((t, i) => `<div class="tcard${watch(i) ? ' watch' : ''}" style="${tcolor(t)}"><button type="button" class="tc-main" data-score="${i}" data-sign="1">${esc(t.name)}${watch(i) ? '<small>觀戰</small>' : ''}</button><b>${ch ? (watch(i) ? '' : cnt(i) + '題') : t.score}</b><button type="button" class="tc-minus" data-score="${i}" data-sign="-1">${ch ? '取消' : '−'}</button>${half ? `<button type="button" class="tc-half" data-score="${i}" data-sign="1" data-half="1">對 2 個 +${half}</button>` : ''}</div>`).join('')}</div>`;
   }
@@ -128,9 +128,9 @@
       h = `${answerBox}<div class="cur" style="${tcolor(cur)}"><div class="l">目前回答　順序 ${seq}${sg ? `<br>${esc(sg.now)}` : ''}</div><div class="n">${esc(cur.name)}　${b.ansLeft > 0 ? `剩 ${b.ansLeft} 秒` : '時間到'}</div></div>
         ${hb(sg ? 'green tall2' : 'green grow', 'data-cmd="buzzJudge" data-arg="ok"', `答對 ＋${(S.pts || {}).plus || 1}`, '')}${hb(sg ? 'red tall2' : 'red grow', 'data-cmd="buzzJudge" data-arg="no"', noLabel, b.fast ? '1 秒內按的：答錯扣 1 分' : '')}${step}`;
     } else if (b.on && b.phase === 'pick' && b.kind === 'order' && b.ord) {
-      h = `${answerBox}${box(`作答中　剩 ${b.ord.left} 秒<br>已送出 ${b.ord.sent}／${b.ord.teams.length} 組${orderList(b.ord)}`, 'center')}${box('時間到自動收齊、公布、加分', 'center')}<div class="grow"></div>${hb('gray tall dis', 'disabled', '下一題', '公布後才會亮')}`;
+      h = `${answerBox}${box(`作答中　剩 ${b.ord.left} 秒<br>已送出 ${b.ord.sent}／${b.ord.teams.length} 組${orderList(b.ord)}`, 'center')}${box('全部送出就公布<br>時間到自動收齊、公布、加分', 'center')}<div class="grow"></div>${hb('gray tall dis', 'disabled', '下一題', '公布後才會亮')}`;
     } else if (b.on && b.phase === 'pick') {
-      h = `${answerBox}<div class="cur"><div class="l">作答中　剩 ${b.left} 秒</div><div class="n">已選 ${(b.picked || []).length}／${b.conn.filter(Boolean).length} 組</div></div>${box('5 秒內各組可以改選<br>時間到自動鎖住、公布、加分', 'center')}<div class="grow"></div>${hb('gray tall dis', 'disabled', '下一題', '公布後才會亮')}`;
+      h = `${answerBox}<div class="cur"><div class="l">作答中　剩 ${b.left} 秒</div><div class="n">已選 ${(b.picked || []).length}／${b.conn.filter(Boolean).length} 組</div></div>${box(`${b.total} 秒內各組可以改選<br>全部組都選了就提早公布<br>時間到自動鎖住、公布、加分`, 'center')}<div class="grow"></div>${hb('gray tall dis', 'disabled', '下一題', '公布後才會亮')}`;
     } else if (b.on && b.phase !== 'idle') {
       const lab = { cd: '倒數 3、2、1…', wait: '倒數結束，等各組按下…', rank: '名次出爐，準備回答…' }[b.phase] || '搶答進行中';
       h = `${answerBox}${qbox}${box(lab, 'center')}${hb('gray', 'data-cmd="buzzCancel"', '取消搶答', '回到題目，可以重新倒數')}`;
@@ -150,7 +150,7 @@
         // 搶答取消（沒人搶）後已經走過起點：翻頁器「下一頁」改成往下一步，手機也給一顆同樣的按鈕
         const on = !!q.orig && q.step > (q.ready || 0);
         const step = on ? hb('purple tall', 'data-cmd="next"', `下一步：${esc(nx || '公布答案')}`, '翻頁器「下一頁」也可以') : '';
-        h = `${answerBox}${qbox}${media}${step}${hb('blue tall', 'data-cmd="buzzStart"', '開始倒數', on ? '' : choice ? '選項念完再按；翻頁器「下一頁」也可以' : q.template === 'J' ? '歌還沒停就按：直接停歌、顯示空格' : q.media ? '播完再按開始倒數；翻頁器也可以' : '翻頁器「下一頁」也可以')}`;
+        h = `${answerBox}${qbox}${media}${step}${hb('blue tall', 'data-cmd="buzzStart"', b.kind === 'choice' || b.kind === 'order' ? '開始作答' : '開始倒數', on ? '' : choice ? '選項念完再按；翻頁器「下一頁」也可以' : q.template === 'J' ? '歌還沒停就按：直接停歌、顯示空格' : q.media ? '播完再按開始倒數；翻頁器也可以' : '翻頁器「下一頁」也可以')}`;
       }
     } else {
       // 沒有手機連線：原本的主持方式（下一步＝公布答案，組別卡手動加分）

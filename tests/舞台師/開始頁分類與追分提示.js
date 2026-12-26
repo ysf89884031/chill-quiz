@@ -149,7 +149,7 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
   await proj.keyboard.press('q'); await sleep(900);
   if ((await scr()) !== 'menu') { await proj.keyboard.press('q'); await sleep(900); }
   await host.evaluate(() => { window.__log = []; });
-  let total = 0, picksOk = 0; const miss = [], seen = { 念題: 0, 倒數: 0, 作答中: 0, 公布: 0 };
+  let total = 0, picksOk = 0; const miss = [], seen = { 念題: 0, 作答中: 0, 公布: 0 };
   const rounds = choiceKeys;   // 第 1 題組全部的選擇題關
   for (const key of rounds) {
     if ((await scr()) !== 'menu') { await proj.keyboard.press('q'); await sleep(900); }
@@ -165,9 +165,9 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
       for (let i = 0; i < 3 && !(await host.$('[data-cmd="buzzStart"]')); i++) { await host.keyboard.press('PageDown'); await sleep(500); await check('念題'); await fit([key, qi + 1, '念題（選項）']); }
       const sc0 = (await G()).teams.map((t) => t.score);
       await host.click('[data-cmd="buzzStart"]');
-      await until(async () => /倒數 3/.test(await txt(host, '#host')), 2000);
-      await check('倒數'); await fit([key, qi + 1, '倒數']);
-      if (key === 'filmChoice1' && qi === 9) await shot(tiny, '小手機_filmChoice1第10題倒數');
+      await until(async () => /作答中/.test(await txt(host, '#host')), 2000);   // 選擇題沒有 3、2、1
+      await check('作答中'); await fit([key, qi + 1, '作答中']);
+      if (key === 'filmChoice1' && qi === 9) await shot(tiny, '小手機_filmChoice1第10題作答中');
       // 組手機的選項一可以按就檢查（以前就是這一刻主持人頁還停在倒數頁、沒有答案框）
       await phones[0].waitForSelector('.s4 [data-k]:not([disabled])', { timeout: 6000 });
       await check('作答中');
@@ -177,7 +177,7 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
       await until(async () => /已選 2／3/.test(await txt(host, '#host')), 3000);
       await check('作答中');
       if (key === rounds[0] && qi === 0) await shot(host, '選擇題_主持人作答中');
-      await until(revealed, 8000); await sleep(400);
+      await until(revealed, 11000); await sleep(400);
       await check('公布');
       const sc1 = (await G()).teams.map((t) => t.score);
       if (k >= 0 && sc1[0] > sc0[0] && sc1[1] === sc0[1] && sc1[2] === sc0[2]) picksOk++;
@@ -187,8 +187,8 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
     await host.click('.hb.tall[data-guard]'); await sleep(900);
   }
   const log = await host.evaluate(() => window.__log);
-  ok(`一般選擇題 ${total} 題：手機搶答照常（3 秒倒數 → 手機作答 → 自動公布、只有答對的加分）`, total >= 10 && picksOk === total, { total, picksOk });
-  ok('每個步驟（念題／倒數／作答中／公布）主持人答案框都在', !miss.length, { 檢查: seen, 缺: miss.length, 例: miss.slice(0, 3) });
+  ok(`一般選擇題 ${total} 題：手機搶答照常（開始作答 → 手機作答 → 自動公布、只有答對的加分）`, total >= 10 && picksOk === total, { total, picksOk });
+  ok('每個步驟（念題／作答中／公布）主持人答案框都在', !miss.length, { 檢查: seen, 缺: miss.length, 例: miss.slice(0, 3) });
   const bad = log.filter((x) => !x.gold);
   ok('主持人頁每一次重畫都有答案框', log.length > total * 3 && !bad.length, { 重畫次數: log.length, 缺: bad.length, 例: bad.slice(0, 3) });
 

@@ -112,7 +112,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   async function pickQ(n, tag, picks) {
     const s0 = await scores();
     if (!(await host.$('[data-cmd="buzzStart"]'))) { ok(`${tag}題：「顯示選項」和「開始倒數」分開按`, /顯示選項/.test(await hostTxt())); await host.click('[data-cmd="next"]'); await sleep(900); }
-    await host.click('[data-cmd="buzzStart"]'); await waitPhase('cd', 3000);
+    await host.click('[data-cmd="buzzStart"]'); await waitPhase('pick', 3000);
     const endAt = (await st(0)).endAt;
     await waitTo(endAt + 200);
     if (tag === '是非') { ok('是非題：各組手機是兩格（○ 對／✕ 錯）', (await phones[0].$$('.k')).length === 2 && /○ 對/.test(await txt(phones[0], '#body')), await txt(phones[0], '#body')); }
@@ -120,13 +120,16 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
     const right = tag === '是非' ? (/○/.test(ans) ? 0 : 1) : 'ABCD'.indexOf(ans[0]);
     const n2 = tag === '是非' ? 2 : 4;
     const ch = picks.map((p) => (p == null ? null : p === 'r' ? right : (right + 1) % n2));
-    for (let i = 0; i < 4; i++) if (ch[i] != null) await phones[i].evaluate(([k]) => window.__team.pickAt(k, performance.now() + window.__team.offset), [ch[i]]);
+    const pick1 = (i) => phones[i].evaluate(([k]) => window.__team.pickAt(k, performance.now() + window.__team.offset), [ch[i]]);
+    const hold = ch.every((k) => k != null) ? 3 : -1;   // 每組都要選時，最後一組等量完版面再選（全部選完就提早公布）
+    for (let i = 0; i < 4; i++) if (ch[i] != null && i !== hold) await pick1(i);
     await sleep(300);
     await sbCheck2('.bz-status', `${tag}題作答中`, `${n}${tag}_投影_計分板_作答中`);
     await shot(phones[0], `${n}${tag}_組手機_作答中`);
-    await until(revealed, 7000); await sleep(1500);
+    if (hold >= 0) await pick1(hold);
+    await until(revealed, 11000); await sleep(1500);
     const s1 = await scores(), got = s1.map((v, i) => v - s0[i]);
-    ok(`${tag}題：5 秒到自動公布，答對的組各 +1`, got.every((g, i) => g === (ch[i] === right ? 1 : 0)), got);
+    ok(`${tag}題：自動公布（全部選完或 8／5 秒到），答對的組各 +1`, got.every((g, i) => g === (ch[i] === right ? 1 : 0)), got);
     const chips = await proj.evaluate(() => [...document.querySelectorAll('.bz-picks')].map((e) => ({ opt: +e.dataset.opt, names: [...e.children].map((c) => c.textContent) })));
     const want = {}; ch.forEach((k, i) => { if (k != null) (want[k] = want[k] || []).push(names[i]); });
     ok(`${tag}題：投影每個選項旁列出選它的組`, chips.length === Object.keys(want).length && chips.every((c) => c.names.join() === (want[c.opt] || []).join()), chips);

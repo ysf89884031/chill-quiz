@@ -94,7 +94,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
 
   const st = (i) => phones[i].evaluate(() => window.__team.state);
   const startCount = async () => { for (let i = 0; i < 4 && !(await host.$('[data-cmd="buzzStart"]')); i++) { await host.keyboard.press('PageDown'); await sleep(700); }   // 影音題要先按一下播放
-    await host.click('[data-cmd="buzzStart"]'); await until(async () => (await st(0)).phase === 'cd', 3000); return (await st(0)).endAt; };
+    await host.click('[data-cmd="buzzStart"]'); await until(async () => ['cd', 'pick'].includes((await st(0)).phase), 3000); return (await st(0)).endAt; };   // 搶答＝cd（3、2、1）；選擇題直接 pick
   const waitTo = async (t) => { for (;;) { const n = await phones[0].evaluate(() => performance.now() + window.__team.offset); if (n >= t) return; await sleep(Math.min(40, t - n)); } };   // 等到「投影時鐘」的 t（時間戳不能是未來）
   const pressAll = async (endAt, ds) => { await waitTo(endAt + Math.max(...ds.filter((d) => d != null)) * 1000 + 15); return Promise.all(ds.map((d, i) => d == null ? null : phones[i].evaluate(([a]) => window.__team.pressAt(a), [endAt + d * 1000]))); };
   const rowsOf = () => proj.evaluate(() => [...document.querySelectorAll('.bz-row')].map((r) => ({ n: r.querySelector('.bz-name').firstChild.textContent, t: r.querySelector('.bz-t').textContent, early: r.classList.contains('early'), win: r.classList.contains('win') })));
@@ -216,7 +216,9 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   const ansLetter = async () => (await txt(host, '.box.gold b')).trim()[0];
   const scC0 = await scores(proj);
   endAt = await startCount();
-  await sleep(3200);
+  const s1st = await st(0);
+  ok('選擇題按「開始作答」：沒有 3、2、1，直接進 8 秒作答', s1st.phase === 'pick' && s1st.pickEnd - s1st.endAt === 8000 && !(await proj.$('#bz-cdn')), [s1st.phase, s1st.pickEnd - s1st.endAt]);
+  ok('按開始後各組手機立刻可以按', await until(async () => (await phones[0].$$('.k:not([disabled])')).length >= 2, 1000));
   const L = 'ABCD';
   await shot(phones[0], '組手機05_選擇題');
   const right = await (async () => { await sleep(0); return null; })();
@@ -224,7 +226,6 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   const ans = await ansLetter(); const ri = L.indexOf(ans); const wi = (ri + 1) % 4;
   ok('主持人頁作答中顯示正確答案', ri >= 0, ans);
   const pk = async (i, k, d) => { await waitTo(endAt + d * 1000); return phones[i].evaluate(([k, a]) => window.__team.pickAt(k, a), [k, endAt + d * 1000]); };
-  await sleep(Math.max(0, endAt + 500 - (await proj.evaluate(() => performance.now()))));
   await pk(0, wi, 0.6); await pk(1, wi, 1.0); await pk(0, ri, 1.5); await pk(2, ri, 2.0); await pk(0, wi, 2.2); await pk(0, ri, 3.0);   // 紅隊多次改選最後選對；橘選錯；綠選對
   await sleep(1500);
   await shot(phones[0], '組手機06_已選可改');
@@ -232,11 +233,13 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await shot(host, '主持人12_選擇題作答中');
   ok('作答中：投影顯示「已作答」的組', /紅隊 已作答/.test(await txt(proj, '.bz-status')) && !/藍隊 已作答/.test(await txt(proj, '.bz-status')), await txt(proj, '.bz-status'));
   ok('作答中不提早公布', !(await revealed(proj)));
-  await until(async () => (await revealed(proj)), 6000);
-  await pk(3, ri, 5.2).catch(() => {});                                                       // 藍隊：5 秒到之後才選（不算）
+  await until(async () => (await revealed(proj)), 9000, 40);
+  const late = (await proj.evaluate(() => performance.now())) - endAt;
+  ok('有組沒選：等滿 8 秒才收齊', late >= 7950 && late < 9500, Math.round(late));
+  await pk(3, ri, 8.2).catch(() => {});                                                       // 藍隊：8 秒到之後才選（不算）
   await sleep(600);
   const scC = await scores(proj);
-  ok('5 秒到自動公布、答對的紅（最後改成對）與綠各 +1，橘（錯）、藍（沒選）不加', scC[0] === scC0[0] + 1 && scC[2] === scC0[2] + 1 && scC[1] === scC0[1] && scC[3] === scC0[3], { 前: scC0, 後: scC });
+  ok('8 秒到自動公布、答對的紅（最後改成對）與綠各 +1，橘（錯）、藍（沒選）不加', scC[0] === scC0[0] + 1 && scC[2] === scC0[2] + 1 && scC[1] === scC0[1] && scC[3] === scC0[3], { 前: scC0, 後: scC });
   await shot(proj, '投影09_選擇題公布');
   await shot(phones[0], '組手機07_選擇題結果');
   await shot(host, '主持人13_選擇題公布後');

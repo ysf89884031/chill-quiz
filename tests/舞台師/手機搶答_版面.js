@@ -175,17 +175,19 @@ let checks = 0, fails = 0;
     } else {
       if (!(await host.$('[data-cmd="buzzStart"]'))) { await host.click('[data-cmd="next"]'); await sleep(1300); }
       await sleep(900); const base = await geo();
-      await host.click('[data-cmd="buzzStart"]'); await waitPhase('cd', 3000); await sleep(200);
+      await host.click('[data-cmd="buzzStart"]'); await waitPhase(type === 'choice' ? 'pick' : 'cd', 3000); await sleep(200);
       const endAt = (await st()).endAt;
-      await audit(`${label}_倒數`);
+      if (type !== 'choice') await audit(`${label}_倒數`);   // 選擇題沒有 3、2、1
       await until(async () => (await now()) > endAt + 150, 5000);
       if (type === 'choice') {
         const nOpt = id === 'cold-034' ? 2 : 4;
-        for (let i = 0; i < N; i++) await phones[i].evaluate(([v]) => window.__team.pickAt(v, performance.now() + window.__team.offset), [i < 3 ? 0 : (i - 2) % nOpt]);
+        const pick1 = (i) => phones[i].evaluate(([v]) => window.__team.pickAt(v, performance.now() + window.__team.offset), [i < 3 ? 0 : (i - 2) % nOpt]);
+        for (let i = 0; i < N - 1; i++) await pick1(i);   // 最後一組晚點選：全部選完就會提早公布
         await sleep(200);
         await same(`${label}_作答中`, base);
         await audit(`${label}_作答中`);
-        await until(revealed, 7000); await sleep(1800);
+        await pick1(N - 1);
+        await until(revealed, 11000); await sleep(1800);
         if (await proj.evaluate(() => !!document.querySelector('#qbody > .rv.on'))) await sleep(8000);
         await audit(`${label}_公布組名`);
       } else {

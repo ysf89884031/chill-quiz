@@ -51,7 +51,7 @@ async function until(fn, ms = 8000, step = 60) { const t0 = Date.now(); while (D
   const startCount = async () => {
     for (let i = 0; i < 4 && !(await host.$('[data-cmd="buzzStart"]')); i++) { await host.keyboard.press('PageDown'); await sleep(700); }
     await host.click('[data-cmd="buzzStart"]');
-    return until(async () => (await Promise.all(phones.map(stOf))).every((s) => s.phase === 'cd'), 3000);
+    return until(async () => (await Promise.all(phones.map(stOf))).every((s) => ['cd', 'pick'].includes(s.phase)), 3000);
   };
   // 重新整理前先把第 1 題打完到公布（選擇題時間到自動公布；搶答題沒人按、倒數完按下一步＝公布）
   const finishFirst = async (tag, rush) => {
@@ -79,13 +79,17 @@ async function until(fn, ms = 8000, step = 60) { const t0 = Date.now(); while (D
     const open = await until(async () => (await Promise.all(phones.map((p) => p.$$('button.k:not([disabled])')))).every((b) => b.length >= 2), 5000);
     ok('選擇題：倒數後 4 支手機的選項都按得到', open, await Promise.all(phones.map((p) => txt(p, '#st'))));
     await shot(phones[0], '01_選擇題_組手機可作答');
-    if (open) await Promise.all(phones.map((p, i) => p.locator(`button.k[data-k="${i % 2}"]`).dispatchEvent('pointerdown')));
+    const pick = (p, i) => p.locator(`button.k[data-k="${i % 2}"]`).dispatchEvent('pointerdown');
+    if (open) await Promise.all(phones.slice(0, 3).map(pick));   // 第 4 組晚點選：4 組都選了就提早公布
     await sleep(600);
     await shot(proj, '02_選擇題_投影已作答');
     const done = await proj.evaluate(() => document.querySelectorAll('.bz-status span.ok').length);
-    ok('選擇題：投影收到 4 組作答', done === 4, done);
+    ok('選擇題：投影收到前 3 組作答', done === 3, done);
+    if (open) await pick(phones[3], 3);
     const picks = await until(async () => (await proj.evaluate(() => document.querySelectorAll('.bz-picks span').length)) === 4, 9000);
     ok('選擇題：公布時 4 組的選擇都列在選項旁', picks);
+    const rest = await phones[0].evaluate(() => (window.__team.state.pickEnd - window.__team.state.now) / 1000);
+    ok('選擇題：4 組都選了就提早公布', rest > 0, rest);
     await shot(proj, '03_選擇題_公布');
   };
   /* ---------- 搶答題 ---------- */
