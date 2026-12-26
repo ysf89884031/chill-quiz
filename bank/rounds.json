@@ -89,7 +89,7 @@
     "western1",
     "KN",
     "safety2",
-    "jay1",
+    "zhSinger2",
     "filmTheme1",
     "zhLyrics2",
     "classic1"
@@ -1867,6 +1867,7 @@
   {
    "key": "jay1",
    "family": "jay1",
+   "hidden": true,
    "name": "周杰倫專場｜問答題",
    "desc": "哎唷，不錯喔！",
    "category": "音樂題",
