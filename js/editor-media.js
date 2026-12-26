@@ -28,7 +28,9 @@
     if (sts.some((s) => (s.tags || []).some((t) => works.includes(t)))) return '猜主題曲';
     if (all.some((s) => s.pause != null) || g.some((x) => x.raw && x.raw.pause != null)) return '歌詞填空';
     const q = segs.find((s) => natOf(s, segs) === '題目'), a = segs.find((s) => natOf(s, segs) === '答案');
-    if (q && a && partOf(a, g[0]) === '副歌') { const qp = partOf(q, g[0]); if (qp === '中間') return '猜歌手'; if (qp === '前奏') return '猜歌名'; }
+    // 老大 2026-12-26（出題偏好.md 第四節）：猜歌名＝題目前奏／主歌（或中間）＋答案副歌；猜歌手＝只有一段副歌、公布不另播
+    if (q && a && partOf(a, g[0]) === '副歌') { const qp = partOf(q, g[0]); if (['前奏', '主歌', '中間'].includes(qp)) return '猜歌名'; }
+    if (q && !a && partOf(q, g[0]) === '副歌') return '猜歌手';
     return '素材';
   }
   // 名稱三段：存過的（第一個音檔的 name）優先，沒有就從答案、作品標籤、片段推；第三段空白＝自動
@@ -152,7 +154,7 @@
         if (!segs[0].nature || segs[0].nature === '素材') { segs[0].nature = '題目'; ED.toast('第 1 段改成「題目」，新片段是「答案」'); }
         nat = segs[0].nature === '答案' ? '題目' : '答案';
       } else if (segs.length > 1) nat = !cnt('題目') ? '題目' : cnt('題目') > cnt('答案') ? '答案' : '素材';
-      const part = type === '猜歌名' ? (nat === '答案' ? '副歌' : '前奏') : type === '猜歌手' ? (nat === '答案' ? '副歌' : nat === '題目' ? '中間' : '前奏') : '前奏';
+      const part = type === '猜歌名' ? (nat === '答案' ? '副歌' : '前奏') : type === '猜歌手' ? '副歌' : '前奏';   // 猜歌手只播一段副歌（老大 12-26）
       s.part = part; s.level = (PARTS.find((p) => p[0] === part) || [])[1]; s.nature = nat; s.plays = TYPE_PLAY[type] ? [TYPE_PLAY[type]] : [];
     }
     st.segments.push(s); sel = st.segments.length - 1; ED.changed(); draw(); side();
