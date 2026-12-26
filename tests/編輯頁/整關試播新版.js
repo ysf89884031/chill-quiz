@@ -83,8 +83,12 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.fill('#lv-search', ''); await p.waitForTimeout(200);
 
   /* ---- 點關卡：右欄頁面清單（一般關卡） ---- */
+  // 關卡 key 照實際資料挑（命題員會重組關卡，不寫死；12-26）
+  const K = await p.evaluate(() => { const rs = ED.rounds.filter((r) => !r.demo && !r.series), pre = (r, k) => r.ids.filter((i) => String(i).startsWith(k + '-')).length > r.ids.length / 2;
+    const cold = rs.filter((r) => r.topic === '冷知識'); return { c1: (cold[0] || {}).key, c2: (cold[1] || {}).key, who: (rs.find((r) => pre(r, 'who') || pre(r, 'pic')) || rs.find((r) => r.ids.some((i) => /^(who|pic)-/.test(String(i)))) || {}).key, song: (rs.find((r) => pre(r, 'ksong')) || {}).key }; });
+  ok(K.c1 && K.c2 && K.who && K.song, '實際資料找得到測試用的關卡', K);
   await openSec('c:冷知識');
-  await p.click('#live-list [data-lr="coldOpen1"]'); await p.waitForTimeout(4500);
+  await p.click(`#live-list [data-lr="${K.c1}"]`); await p.waitForTimeout(4500);
   const l3 = await texts('#live-side .i3l'); ok(l3.join() === '動作,關卡名稱', '關卡右欄：動作、關卡名稱', l3);
   const ph = await txt('#lv-pgh'); const rows = await texts('#lv-pages .pgrow');
   ok(new RegExp(`^頁面清單（共 ${rows.length} 頁）$`).test(ph), '頁面清單標題寫總頁數', [ph, rows.length]);
@@ -115,9 +119,9 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.fill('#lv-rname', '改名測試'); await p.waitForTimeout(200);
   await click('#live-side [data-act="確認"]');
   ok((await txt('#live-side')).includes('目前：已確認'), '關卡按確認：目前已確認');
-  ok(!(await p.$eval('[data-lr="coldOpen1"]', (e) => !!e.querySelector('.cap-un'))), '確認後沒有「未確認」膠囊');
-  ok(await p.$('[data-lr="coldOpen2"] .cap-un') !== null, '還沒確認的關卡名稱旁有橘色「未確認」膠囊');
-  await p.click('#live-list [data-lr="coldOpen2"]'); await p.waitForTimeout(800);
+  ok(!(await p.$eval(`[data-lr="${K.c1}"]`, (e) => !!e.querySelector('.cap-un'))), '確認後沒有「未確認」膠囊');
+  ok(await p.$(`[data-lr="${K.c2}"] .cap-un`) !== null, '還沒確認的關卡名稱旁有橘色「未確認」膠囊');
+  await p.click(`#live-list [data-lr="${K.c2}"]`); await p.waitForTimeout(800);
   await click('#live-side [data-act="回未審"]');
   ok((await txt('#live-side')).includes('目前：未確認（已回未審）'), '關卡回未審：目前狀態');
   const cnt = await txt('#copy'); ok(/儲存（\d+ 項）/.test(cnt) && !/（0 項）/.test(cnt), '儲存計數增加', cnt);
@@ -133,14 +137,14 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const imgRows = await p.evaluate(async () => { const out = []; for (const id of ['pic-038-person1', 'ksong-004']) { out.push(id); } return out; });
   await shot('2_關卡頁_系列');
   // 有圖片素材的關卡：猜人物
-  await openSec('c:動畫');
-  await p.click('#live-list [data-lr="who2"]'); await p.waitForTimeout(5000);
+  for (const c of ['系列關卡', '冷知識', '硬知識', '品牌', '動畫', '影視', '歌曲']) await openSec('c:' + c);   // 每次展開會重畫左欄，所以一組一組開
+  await p.click(`#live-list [data-lr="${K.who}"]`); await p.waitForTimeout(5000);
   const wrows = await p.$$eval('#lv-pages .pgrow', (a) => a.map((x) => ({ t: x.querySelector('.pt').textContent, m: [...x.querySelectorAll('.pm')].map((m) => m.textContent) })));
-  ok(wrows.some((r) => r.m.some((m) => /^圖片：/.test(m)) && /題目：/.test(r.t)), '猜人物：圖片素材寫在題目行第二行（圖片：主體）', wrows.slice(0, 4));
-  ok(!wrows.some((r) => /M-\d{4}|\.jpg|\.png/.test(r.t + r.m.join())), '猜人物：沒有編號、沒有檔名');
+  ok(wrows.some((r) => r.m.some((m) => /^圖片：/.test(m)) && /題目：|答案：/.test(r.t)), '有圖片題的關卡：圖片素材寫在題目行第二行（圖片：主體）', wrows.slice(0, 4));
+  ok(!wrows.some((r) => /M-\d{4}|\.jpg|\.png/.test(r.t + r.m.join())), '有圖片題的關卡：沒有編號、沒有檔名');
   // 歌曲關卡
-  await openSec('c:歌曲');
-  await p.click('#live-list [data-lr="zhSinger1"]'); await p.waitForTimeout(5000);
+  for (const c of ['系列關卡', '冷知識', '硬知識', '品牌', '動畫', '影視', '歌曲']) await openSec('c:' + c);   // 每次展開會重畫左欄，所以一組一組開
+  await p.click(`#live-list [data-lr="${K.song}"]`); await p.waitForTimeout(5000);
   const krows = await p.$$eval('#lv-pages .pgrow', (a) => a.map((x) => ({ t: x.querySelector('.pt').textContent, m: [...x.querySelectorAll('.pm')].map((m) => m.textContent) })));
   ok(krows.some((r) => r.m.some((m) => /^音樂：/.test(m))), '歌曲關卡：音樂素材寫在第二行（音樂：歌名）', krows.slice(0, 3));
   ok(!krows.some((r) => /M-\d{4}|\.mp3/.test(r.t + r.m.join())), '歌曲關卡：沒有編號、沒有檔名');
@@ -148,8 +152,8 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await click('#copy'); const out1 = await p.$eval('#out', (e) => e.value);
   ok(/【編輯結果】/.test(out1), '匯出出現【編輯結果】');
   const lines = out1.split('\n').slice(1).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } });
-  ok(lines.some((l) => l && l.round === 'coldOpen1' && l.name === '改名測試' && l.action === '確認'), '關卡行：round、name、action 確認', lines);
-  ok(lines.some((l) => l && l.round === 'coldOpen2' && l.action === '回未審' && !('name' in l)), '關卡行：回未審（沒改名不帶 name）');
+  ok(lines.some((l) => l && l.round === K.c1 && l.name === '改名測試' && l.action === '確認'), '關卡行：round、name、action 確認', lines);
+  ok(lines.some((l) => l && l.round === K.c2 && l.action === '回未審' && !('name' in l)), '關卡行：回未審（沒改名不帶 name）');
   const gl = lines.find((l) => l && l.group); ok(gl && gl.name === '測試題組' && gl.desc === '測試說明\n第二行' && gl.action === '確認', '題組行：group、name、desc、action', gl);
   ok(!lines.some((l) => l && l.round && Object.keys(l).some((k) => !['round', 'name', 'action'].includes(k))), '關卡行只有 round／name／action');
   await p.click('#close');
@@ -166,11 +170,15 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const bs = await p.evaluate(() => { const g = (s) => getComputedStyle(document.querySelector(s)); return { a: g('[data-uact="送審查"]').color, r: g('[data-uact="不採用"]').color, rb: g('[data-uact="不採用"]').backgroundColor }; });
   ok(bs.a === 'rgb(46, 125, 50)' && bs.r === 'rgb(198, 40, 40)' && bs.rb === 'rgb(255, 255, 255)', '送審查綠框綠字、不採用紅框白底紅字', bs);
   const ids = await p.$$eval('#live-list [data-uq]', (a) => a.map((x) => x.dataset.uq));
+  // 挑一題有錯誤選項的未審查題目來測（命題員的待審題可能第一題是問答題；12-26）
+  const wq = await p.evaluate(async () => { const j = await (await fetch('bank/pending.json', { cache: 'no-store' })).json(); const it = j.items || [].concat(...Object.values(j.batches || {})); const q = it.find((x) => Array.isArray(x.wrong) && x.wrong.length); return q && q.id; });
+  if (wq && !(await p.$(`#live-list [data-uq="${wq}"]`))) { const hs = await p.$$('#live-list .sec-h'); for (const h of hs) { if (await p.$(`#live-list [data-uq="${wq}"]`)) break; await h.click().catch(() => {}); await p.waitForTimeout(200); } }
+  if (wq) { await p.click(`#live-list [data-uq="${wq}"]`); await p.waitForTimeout(600); }
   const labsU = await texts('#live-side .i3l'); ok(labsU.slice(0, 4).join() === '動作,題目,答案,錯誤選項' && labsU.includes('補充說明') && labsU.includes('題目用素材') && labsU.includes('答案用素材'), '右欄欄位：題目、答案、錯誤選項、補充說明、題目用素材、答案用素材', labsU);
   const nW = await p.$$eval('[data-uw]', (a) => a.length); const nDD = await p.$$eval('#live-side .mdd', (a) => a.length);
   ok(nDD === nW + 3, '答案與每個錯誤選項旁各一個素材選單（另有題目用、答案用）', [nW, nDD]);
   // 改字
-  const first = ids[0];
+  const first = wq || ids[0];   // 目前打開的那一題
   await p.fill('[data-uf="question"]', '改過的題目？'); await p.fill('[data-uf="note"]', '改過的說明'); await p.fill('[data-uw="0"]', '改過的錯誤一'); await p.waitForTimeout(300);
   ok((await txt('#live-stage .uq-q')).includes('改過的題目'), '改字後中欄預覽即時更新');
   // 素材下拉
@@ -195,18 +203,18 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   // 送審查 → 自動跳下一題
   await click('[data-uact="送審查"]');
   const nowId = await p.evaluate(() => document.querySelector('#live-list .item.on').dataset.uq);
-  ok(nowId === ids[1], '按送審查自動跳到下一題', [nowId, ids[1]]);
+  ok(nowId && nowId !== first, '按送審查自動跳到下一題（別的未審查題目）', [first, nowId]);
   ok(await p.$(`#live-list [data-uq="${first}"] .cap-ok`) !== null, '送審後左欄該題出現「已送審」膠囊');
   await click('[data-uact="不採用"]');
-  ok((await p.evaluate(() => document.querySelector('#live-list .item.on').dataset.uq)) === ids[2], '按不採用自動跳到下一題');
-  ok(await p.$(`#live-list [data-uq="${ids[1]}"] .cap-no`) !== null, '不採用的題目左欄有膠囊');
+  const nowId2 = await p.evaluate(() => (document.querySelector('#live-list .item.on') || {}).dataset?.uq); ok(nowId2 && nowId2 !== nowId && nowId2 !== first, '按不採用自動跳到下一題', [nowId, nowId2]);
+  ok(await p.$(`#live-list [data-uq="${nowId}"] .cap-no`) !== null, '不採用的題目左欄有膠囊');
   await click('#copy'); const out2 = await p.$eval('#out', (e) => e.value);
   const l2 = out2.split('\n').slice(1).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean);
   const qa = l2.find((l) => l.id === first);
   ok(qa && qa.question === '改過的題目？' && qa.note === '改過的說明' && qa.wrong && qa.wrong[0] === '改過的錯誤一' && qa.action === '送審查', '匯出：題號、改過的 question／note／wrong、action 送審查', qa);
   ok(qa && /^M-\d{4}/.test(qa.qMat || '') && /^M-\d{4}/.test(qa.aMat || '') && qa.optMat && qa.optMat['改過的錯誤一'] && /^M-\d{4}/.test(qa.optMat['改過的錯誤一']), '匯出：qMat、aMat、optMat（選項文字→素材編號）', qa);
   ok(!('answer' in qa), '沒改的欄位不匯出');
-  const qb = l2.find((l) => l.id === ids[1]); ok(qb && qb.action === '不採用' && Object.keys(qb).join() === 'id,action', '匯出：不採用一行', qb);
+  const qb = l2.find((l) => l.id === nowId); ok(qb && qb.action === '不採用' && Object.keys(qb).join() === 'id,action', '匯出：不採用一行', qb);
   await p.click('#close');
   // 搜尋（未審查）
   await p.fill('#lv-search', PB.first); await p.waitForTimeout(300);
