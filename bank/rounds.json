@@ -522,8 +522,8 @@
   {
    "key": "KMY",
    "family": "KMY",
-   "name": "系列關卡：鬼滅之刃",
-   "desc": "聽空耳猜作品",
+   "name": "系列關卡：鬼滅之刃 立志篇",
+   "desc": "聽主題曲猜作品，接著 8 題環環相扣",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -546,7 +546,15 @@
     "bgm": true
    },
    "ids": [
-    "anime-343"
+    "anime-343",
+    "anime-461",
+    "anime-462",
+    "anime-463",
+    "anime-464",
+    "anime-465",
+    "anime-466",
+    "anime-467",
+    "anime-468"
    ],
    "override": {
     "anime-343": {
@@ -555,6 +563,124 @@
      }
     }
    },
+   "hidden": true
+  },
+  {
+   "key": "KMY2",
+   "family": "KMY",
+   "name": "系列關卡：鬼滅之刃 無限列車篇",
+   "desc": "聽主題曲猜作品，接著 8 題環環相扣",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": true,
+   "type": "mixed",
+   "slot": "main",
+   "series": true,
+   "topic": "鬼滅之刃",
+   "song": {
+    "audio": "assets/audio/series/KMY_gurenge.mp3",
+    "caption": "〈紅蓮華〉",
+    "loop": true,
+    "bgm": true
+   },
+   "ids": [
+    "anime-469",
+    "anime-470",
+    "anime-471",
+    "anime-472",
+    "anime-473",
+    "anime-474",
+    "anime-475",
+    "anime-476",
+    "anime-477"
+   ],
+   "hidden": true
+  },
+  {
+   "key": "NA3",
+   "family": "NA",
+   "name": "系列關卡：火影忍者 自來也篇",
+   "desc": "聽主題曲猜作品，接著 8 題環環相扣",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": true,
+   "type": "mixed",
+   "slot": "main",
+   "series": true,
+   "topic": "火影忍者疾風傳",
+   "song": {
+    "audio": "assets/audio/series/NA_silhouette.mp3",
+    "caption": "Silhouette",
+    "loop": true,
+    "bgm": true
+   },
+   "ids": [
+    "anime-478",
+    "anime-496",
+    "anime-479",
+    "anime-480",
+    "anime-481",
+    "anime-482",
+    "anime-483",
+    "anime-484",
+    "anime-485"
+   ],
+   "hidden": true
+  },
+  {
+   "key": "KN2",
+   "family": "KN",
+   "name": "系列關卡：名偵探柯南 黑衣組織篇",
+   "desc": "聽聲音猜人物，接著 9 題環環相扣",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": true,
+   "type": "mixed",
+   "slot": "main",
+   "series": true,
+   "topic": "名偵探柯南",
+   "song": {
+    "audio": "assets/audio/series/S04_conan_main_theme.mp3",
+    "caption": "名偵探柯南主題曲",
+    "loop": true,
+    "bgm": true
+   },
+   "ids": [
+    "anime-486",
+    "anime-487",
+    "anime-488",
+    "anime-489",
+    "anime-490",
+    "anime-491",
+    "anime-492",
+    "anime-493",
+    "anime-494",
+    "anime-495"
+   ],
    "hidden": true
   },
   {
