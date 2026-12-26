@@ -293,7 +293,7 @@
     $('#live-bar').innerHTML = '';
     $('#live-stage').innerHTML = `<div class="lv-frame" id="lv-frame"><iframe id="lv-if" title="單題預覽" allow="autoplay; fullscreen" src="index.html?preview=${encodeURIComponent(id)}"></iframe></div><p class="tip">單題預覽：這題還沒排進任何關卡。</p>`;
     const it = ED.itemOfQid(id), q = it && it.raw || {};
-    $('#live-side').innerHTML = `<div class="lv-h">這題還沒排進任何關卡</div><div class="i3row"><span class="i3l">題號</span><div class="i3b">${esc(id)}</div></div><div class="i3row"><span class="i3l">題目</span><div class="i3b">${esc(oneLine(tx(q.question)) || (it && it.label) || '')}</div></div><div class="i3row"><span class="i3l">答案</span><div class="i3b">${esc(oneLine(ED.ansText ? ED.ansText(q.answer) : tx(q.answer)))}</div></div><button type="button" class="small" data-edit="${esc(id)}">素材編輯 →</button>`;
+    $('#live-side').innerHTML = `<div class="lv-h">這題還沒排進任何關卡</div><div class="i3row"><span class="i3l">題號</span><div class="i3b">${esc(id)}</div></div><div class="i3row"><span class="i3l">題目</span><div class="i3b">${esc(oneLine(tx(q.question)) || (it && it.label) || '')}</div></div><div class="i3row"><span class="i3l">答案</span><div class="i3b">${esc(oneLine(q.type === 'order' ? ED.orderText(q.order) : ED.ansText ? ED.ansText(q.answer) : tx(q.answer)))}</div></div><button type="button" class="small" data-edit="${esc(id)}">素材編輯 →</button>`;
   }
 
   /* ---------- 中欄：整關試播 ---------- */
@@ -452,7 +452,7 @@
     try { const f = $('#lv-if'), w = f && f.contentWindow; if (w && w.__edSet && w.QUIZ && w.QUIZ.setQ) { const q = w.QUIZ.setQ(w.__edSet, id); if (q) return q; } } catch (e) { /* 略過 */ }
     const it = ED.itemOfQid(id); return it && !it.element && it.raw ? it.raw : null;
   }
-  const MODE_NAME = { choice: '選擇題', open: '問答題', fill: '填空題', truefalse: '是非題' };
+  const MODE_NAME = { choice: '選擇題', open: '問答題', fill: '填空題', truefalse: '是非題', order: '排順序' };
   const setKey = (q) => (q && q.set ? String(q.set) : '');
   // 照 js/app.js 的播放步驟：標題頁 →（說明頁）→（素材頁）→ 每題 題目、答案 →（小結頁）
   function buildPages() {
@@ -474,7 +474,7 @@
       let qm = q ? mediaOf(q.question) : [];
       if (q && q.image && !qm.length) qm = [['圖片', imgName(q.image, true)]];
       if (!qm.length && song && q && q.play === '猜主題曲') qm = [['音樂', song]];
-      const at = q ? (tx(q.answer) || tx(q.quote)) : '';
+      const at = q ? (q.type === 'order' ? ED.orderText(q.order) : tx(q.answer) || tx(q.quote)) : '';
       let am = q ? mediaOf(q.answer) : []; if (q && q.reveal) am = am.concat(mediaOf(q.reveal));
       P.push({ ty: 'q', n: i + 1, t: `第 ${i + 1} 題　題目：${q ? oneLine(tx(q.question) || q.ask || '') || '—' : '（載入中）'}`, m: qm });
       P.push({ ty: 'a', n: i + 1, t: `第 ${i + 1} 題　答案：${q ? oneLine(at) || '—' : '（載入中）'}`, m: am });
