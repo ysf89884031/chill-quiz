@@ -23,7 +23,7 @@
   let blackout = false, scoresFull = false, overlay = null, sbForce = false;
   let tipN = 0, tipOut = []; // 本題已用的提示次數、提示刪去的選項
   let updateReady = false, offline = { text: '檢查離線狀態中…', ok: false };
-  const T = { total: 0, left: 0, running: false, done: false, last: 0, lastSec: null, raf: 0 };
+  const T = { total: 0, left: 0, running: false, wait: false, done: false, last: 0, lastSec: null, raf: 0 };
   let B = null, qrOn = false;   // F-12 手機搶答：B＝目前這題的搶答／作答進度；qrOn＝投影正在秀大 QR code
   const conn = {};               // 各組手機連線：組別序號 → { cid, last }
 
@@ -289,6 +289,7 @@
   }
   // 題目自己的聲音／影片開始播：背景音樂淡出暫停；停止後 0.4 秒接回（有指定 music 的那一面、或主持人手動時不讓位）
   Q.onMediaChange = () => {
+    if (T.wait) setTimeout(() => { if (T.wait && !songPlaying()) timerStart(); });   // 歌停了：開始倒數（歌自然播完時，停點的清理排在這個通知後面，所以晚一拍再看）
     if (!BGM.el) return;
     clearTimeout(BGM.resumeT);
     if (Q.mediaBusy()) { if (!BGM.ducked) { BGM.ducked = true; bgmApply(300); broadcast(); } }
@@ -508,9 +509,17 @@
     if (!rs) p.clear(); else rs.forEach((r) => sameRounds(r).forEach((k) => p.delete(k)));
     playedSet(p);
   }
+  // 沒做完的關卡自動不列進選單（全面實測 S-13）：可出的題不到 8 題；系列關卡第 1 題沒有素材（題目沒附圖、影、音，系列也沒有素材，或第 1 題被停用）
+  const MIN_N = 8;
+  const unfinished = (r) => {
+    if (Q.roundN(r) < MIN_N) return true;
+    if (!Q.isSeries(r)) return false;
+    const f = Q.roundQs(r)[0];
+    return f.id !== r.ids[0] || !(Q.blkMedia(f.question).length || f.image || Q.matKind(Q.setMaterial(f)));
+  };
   // 單玩清單：系列、歌曲類、各類型關卡，再加上沒有同一關的題組專用關卡（同一關只列一次）
   function singlePool() {
-    const usable = (r) => !r.demo && !r.hidden && Q.roundTheme(r) && Q.roundN(r);   // hidden：素材還沒補齊的關卡先不列（rounds.json，命題員 2026-12-25）
+    const usable = (r) => !r.demo && !r.hidden && Q.roundTheme(r) && !unfinished(r);   // hidden：素材還沒補齊的關卡先不列（rounds.json，命題員 2026-12-25）
     const list = Q.rounds.filter((r) => Q.isSeries(r) || r.music || r.topic === '動畫片頭').concat(Q.freeRounds).filter(usable);
     Q.rounds.filter(usable).forEach((r) => { if (!list.some((o) => sameRound(o, r))) list.push(r); });
     return list;
@@ -861,8 +870,8 @@
           <div class="title-rounds">${catList().filter((c) => CATS.includes(c.name)).map((c) => `<button type="button" data-titlecat="${c.name}" style="--c:${CAT_COLOR[c.name]}">${c.name}<small>${c.rounds.length} 關</small></button>`).join('')}</div>
           <div class="title-actions">
             <button class="btn big primary" data-act="start" type="button">開始</button>
-            ${canBack ? '<button class="btn big ghost" data-act="backgame" type="button">繼續比賽</button>' : ''}
-            ${canResume ? '<button class="btn big ghost" data-act="resume" type="button">繼續上次的比賽</button>' : ''}
+            ${canBack ? '<button class="btn big ghost" data-act="backgame" type="button">選下一關（分數保留）</button>' : ''}
+            ${canResume ? '<button class="btn big ghost" data-act="resume" type="button">回到上次停的畫面</button>' : ''}
           </div>
           <p class="title-sub keyhint">按 Enter 開始｜F 全螢幕｜V 投影調整｜O 設定${phoneMode() ? '｜P 手機主持人' : dual() ? '｜P 開啟主持人視窗' : ''}</p>
         </div>
@@ -1196,6 +1205,7 @@
         if (host) { if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.insertAdjacentHTML('beforeend', `<div class="v-cover" aria-hidden="true"><i>🎧</i><b>${esc(Q.blk(q.question).text || '聽聲音猜猜看')}</b></div>`); }
       }
       tipN = 0; tipOut = [];
+      if (G.step === 0 && !ptRedraw) { shownAt = Date.now(); warnedKey = ''; }   // 新的一題
       timerReset(q, false);
       applyStep(null, G.step > 0);
       if (G.step === 0 && !ptRedraw) Q.sound.play('question');
@@ -1534,10 +1544,11 @@
         const q = curQ(), p = planFor(q), e = eff().countdown;
         if (buzzNext(q, p)) return;   // 有手機連線：下一步＝開始倒數（搶答中不能公布）
         if (G.step < p.reveal) {
-          if (G.step + 1 === p.reveal && T.running && e.enabled && e.lockReveal) { flash('倒數中，按 T 暫停或 Shift+T 結束倒數後就能公布答案'); Q.sound.play('error'); return; }
+          if (G.step + 1 === p.reveal && (T.running || T.wait) && e.enabled && e.lockReveal) { flash('倒數中，按 T 暫停或 Shift+T 結束倒數後就能公布答案'); Q.sound.play('error'); return; }
           const prev = G.step; G.step++; return applyStep(prev);
         }
         if (PREVIEW_Q) return;
+        if (noScoreWarn()) return;
         if (matLast(G.qi)) return show('setend');
         const nextQ = () => { G.qi++; G.step = 0; if (!needsGap(G.qi)) Q.sound.play('whoosh'); return enterQ(); };
         if (G.qi < G.set.ids.length - 1) {
@@ -1556,6 +1567,14 @@
       case 'rest': { const nx = nextRoundObj(); if (nx) return startRound('round:' + nx.key); G.rankStep = 0; return show('ranking'); }
       case 'ranking': return rankNext();
     }
+  }
+  // 沒手機（手動加分）時公布後沒幫任何一組加分就按下一步：先提醒一次（全面實測 S-8）。追分關＝沒有記任何組答對
+  let shownAt = 0, warnedKey = '';
+  function noScoreWarn() {
+    if (PREVIEW || GALLERY || !G.teams.length || buzzOn() || locked() || warnedKey === qKey()) return false;
+    const got = chaseLive() ? G.chase.res[G.qi].length > 0 : G.teams.some((_, i) => G.history.reduce((n, h) => n + (h.q === qKey() && h.team === i ? h.delta : 0), 0) > 0);
+    if (got) return false;
+    warnedKey = qKey(); flash('這題沒有人加分，確定的話再按一次下一步'); Q.sound.play('error'); return true;
   }
   function prev() {
     if (carryT) return;   // carry 收起動畫中
@@ -1667,7 +1686,7 @@
       return;
     }
     G.teams[team].score += delta;
-    G.history.push({ team, delta });
+    G.history.push({ team, delta, q: G.screen === 'q' ? qKey() : '' });
     Q.sound.play(delta > 0 ? 'plus' : 'minus');
     endRefresh(); renderScorebar(team, delta); persist(); broadcast();
     // 兩階段提示的猜台詞、沒有手機搶答：替某組加分＝有人答對 → 直接公布（手機搶答時由「答對」公布）
@@ -1974,7 +1993,7 @@
   /* ---------- 倒數 ---------- */
   function timerReset(q, start) {
     const e = eff().countdown;
-    T.running = false; T.done = false; cancelAnimationFrame(T.raf);
+    T.running = false; T.wait = false; T.done = false; cancelAnimationFrame(T.raf);
     const el = $('#timer');
     if (el) el.classList.remove('bz-time', 'bz-hide');
     // 手機搶答時不跑題目倒數；倒數圈先留著位置（看不見），作答倒數時才顯示，題目列高度不會變
@@ -1986,14 +2005,24 @@
     drawTimer();
     if (start) timerStart();
   }
-  function timerStart() {
+  // 題目自己的歌還在播（聽音、歌詞填空、片頭曲影片）：沒手機時倒數等歌停下才開始（全面實測 S-7）。系列關卡循環播的背景音樂不算
+  function songPlaying() {
+    const q = G.screen === 'q' ? curQ() : null, body = $('#qbody'); if (!q || !body) return false;
+    const t = Q.types[q.type].template(q);
+    const m = t === 'G' || t === 'J' ? body._audio : t === 'H' && MUSIC_PLAYS.includes(q.play) ? body.querySelector('.h-frame video') : null;
+    return !!(m && m._segOff);
+  }
+  // now：主持人按 T 要求馬上倒數（不等歌停）
+  function timerStart(now) {
     const e = eff().countdown;
+    T.wait = false;
     if (!e.enabled || !T.total || T.done || buzzOn()) return;
+    if (now !== true && songPlaying()) { T.wait = true; return; }
     T.running = true; T.last = performance.now();
     cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(timerLoop);
     broadcast();
   }
-  function timerStop() { T.running = false; cancelAnimationFrame(T.raf); drawTimer(); broadcast(); }
+  function timerStop() { T.running = false; T.wait = false; cancelAnimationFrame(T.raf); drawTimer(); broadcast(); }
   function timerLoop(now) {
     if (!T.running) return;
     T.left = Math.max(0, T.left - (now - T.last) / 1000); T.last = now;
@@ -2010,7 +2039,7 @@
   // 倒數結束（時間到，或 Shift+T／手機「⏹ 結束倒數」立刻歸零）
   function timeUp() {
     cancelAnimationFrame(T.raf);
-    T.left = 0; T.running = false; T.done = true; drawTimer();
+    T.left = 0; T.running = false; T.wait = false; T.done = true; drawTimer();
     Q.sound.play('timeUp'); stage.classList.add('time-up');
     setTimeout(() => stage.classList.remove('time-up'), 900);
     if (eff().countdown.autoReveal && G.screen === 'q') { const q = curQ(), p = planFor(q); if (G.step < p.reveal) { const pv = G.step; G.step = p.reveal; applyStep(pv); } }
@@ -2031,7 +2060,7 @@
     if (G.screen !== 'q' || !T.total) return;
     if (T.running) { timerStop(); flash('倒數暫停｜按 T 繼續'); return; }
     if (T.done) return timerReset(curQ(), true);
-    timerStart();
+    timerStart(true);
   }
   function timerRestart() { if (G.screen === 'q') timerReset(curQ(), true); }
   // Shift+T＝倒數立刻歸零結束（2026-12-02 老大；手機 ⚙「⏹ 結束倒數」）：倒數中或暫停中都可以
@@ -2722,6 +2751,7 @@
     if (G.step >= p.reveal) { flash('答案已經公布'); return; }
     if (G.step < buzzReady(q, p)) { const pv = G.step; G.step++; return applyStep(pv); }
     if (buzzHere() && B.phase !== 'done') return;
+    if (Date.now() - shownAt < 1000) return;   // 剛換到這一題：1 秒內不接受開始（全面實測 S-9，避免連按衝進作答）
     if (isRace(q)) { dismissed = ''; return raceStart(); }
     const ty = Q.types[q.type]; if (ty.beforeBuzz) ty.beforeBuzz($('#qbody'), q);   // 歌詞填空：歌還沒唱到停點就先停歌、顯示空格
     const t = nowMs();
@@ -3148,7 +3178,7 @@
       const teams = Object.keys(picks).map(Number).filter((t) => picks[t] === i).sort((a, b) => a - b);
       if (!teams.length) return '';
       const r = o.getBoundingClientRect(), x = (r.left - sr.left) / k, y = (r.top - sr.top) / k, w = r.width / k, h = r.height / k;
-      const img = o.classList.contains('img-opt'), stack = !!o.closest('.stack');
+      const img = o.classList.contains('img-opt'), stack = !!o.closest('.stack') && !o.closest('.many');   // 5、6 個兩欄：組名照一般選項放在框上緣
       let pos, fit = '';
       if (tf) pos = `${i === 0 ? `right:${Math.round(1920 - x + 36)}px` : `left:${Math.round(x + w + 36)}px`};top:${Math.round(y + h / 2)}px`;
       else {

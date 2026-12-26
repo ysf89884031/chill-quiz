@@ -58,6 +58,7 @@ async function until(fn, ms = 8000, step = 60) { const t0 = Date.now(); while (D
   };
   const startCount = async () => {
     for (let i = 0; i < 4 && !(await host.$('[data-cmd="buzzStart"]')); i++) { await host.keyboard.press('PageDown'); await sleep(700); }
+    await sleep(400);   // 剛換題 1 秒內不接受開始（S-9）
     await host.click('[data-cmd="buzzStart"]');
     return until(async () => (await Promise.all(phones.map(stOf))).every((s) => s.phase === 'cd'), 3000);
   };

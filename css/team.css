@@ -8,9 +8,9 @@ body { background: #0b1a33; color: #fff; font-family: "Noto Sans TC", "Microsoft
 .app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
 button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; }
 [hidden] { display: none !important; }
-.bar { flex: none; height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 20px; padding-top: env(safe-area-inset-top, 0); font-size: 26px; font-weight: 900; }
-.team { background: #5b6b8a; color: #0A1424; border-radius: 14px; padding: 6px 18px; font-size: 26px; font-weight: 900; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.st { font-size: 20px; color: #9ad8ff; font-weight: 500; text-align: right; }
+.bar { flex: none; height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px; padding-top: env(safe-area-inset-top, 0); font-size: 26px; font-weight: 900; }
+.team { background: #5b6b8a; color: #0A1424; border-radius: 14px; padding: 6px 18px; font-size: 26px; font-weight: 900; flex: none; max-width: 66%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st { min-width: 0; font-size: 18px; line-height: 1.35; color: #9ad8ff; font-weight: 500; text-align: right; text-wrap: balance; }
 .st.off { color: #ff7d93; }
 .body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 18px; padding: 0 24px; }

@@ -175,7 +175,7 @@ async function check(s, id, n, label) {
     } else for (let i = 0; i < 3; i++) await key('ArrowRight');   // 按鍵一路到公布，不被倒數擋住
     await check(s, id, 3, '沒手機');
     if (k === 0) { for (const n of [2, 1, 0]) { await key('ArrowLeft'); await check(s, id, n, '沒手機公布後←'); } await key('ArrowLeft'); ok('沒手機 第 1 題退到底再按 ← 回關卡標題頁', (await s.scr()) === 'intro', await s.scr()); await key('ArrowRight'); await sleep(900); for (let i = 0; i < 3; i++) await key('ArrowRight'); }
-    if (k < ids.length - 1) { await key('ArrowRight'); ok(`沒手機 到第 ${k + 2} 題`, await until(async () => (await s.where()).includes(`第 ${k + 2} 題`), 4000), await s.where()); await sleep(900); }
+    if (k < ids.length - 1) { await key('ArrowRight'); if (!(await until(async () => (await s.where()).includes(`第 ${k + 2} 題`), 700))) await key('ArrowRight');   /* 沒加分換題會先提醒一次（S-8） */ ok(`沒手機 到第 ${k + 2} 題`, await until(async () => (await s.where()).includes(`第 ${k + 2} 題`), 4000), await s.where()); await sleep(900); }
   }
   await s.close();
 

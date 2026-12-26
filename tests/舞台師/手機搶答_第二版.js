@@ -112,6 +112,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   async function pickQ(n, tag, picks) {
     const s0 = await scores();
     if (!(await host.$('[data-cmd="buzzStart"]'))) { ok(`${tag}題：「顯示選項」和「開始倒數」分開按`, /顯示選項/.test(await hostTxt())); await host.click('[data-cmd="next"]'); await sleep(900); }
+    await sleep(400);   // 剛換題 1 秒內不接受開始（S-9）
     await host.click('[data-cmd="buzzStart"]'); await waitPhase('cd', 3000);
     const endAt = (await st(0)).endAt;
     await waitTo(endAt + 200);
@@ -147,6 +148,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   async function cdQ(n, tag, before) {
     if (before) await before();
     const s0 = await scores();
+    await sleep(400);   // 剛換題 1 秒內不接受開始（S-9）
     await host.click('[data-cmd="buzzStart"]'); await waitPhase('cd', 3000);
     ok(`${tag}：有手機時走倒數制（3、2、1）`, (await st(0)).kind === 'rush', (await st(0)).kind);
     const endAt = (await st(0)).endAt;

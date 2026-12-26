@@ -82,6 +82,7 @@ async function session(tag, n) {
   s.backToIntro = async () => { for (let i = 0; i < 8 && (await s.scr()) !== 'intro'; i++) await s.prev(); return (await s.scr()) === 'intro'; };
   s.countdown = async () => {
     for (let i = 0; i < 4 && !(await host.$('[data-cmd="buzzStart"]')); i++) { await host.keyboard.press('PageDown'); await sleep(700); }
+    await sleep(400);   // 剛換題 1 秒內不接受開始（S-9）
     await host.click('[data-cmd="buzzStart"]');
   };
   const ansIdx = async () => 'ABCDEF'.indexOf((await host.evaluate(() => document.querySelector('.box.gold b').innerText)).trim()[0]);

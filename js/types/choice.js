@@ -49,8 +49,11 @@
     while (lines() > 2.3 && fs(qt) > base * 0.72 && n++ < 60) qt.style.fontSize = (fs(qt) - 2) + 'px';
     if (!fits() && parseFloat(getComputedStyle(el).rowGap) > 32) el.style.gap = '32px';
     if (note) Q.fitNote(note, fits, { min: 26, keep: true, noClamp: true });
+    // 圖片在左、5、6 個選項在右：放不下時先縮圖片（高度是圖片撐出來的，縮選項沒有用）
+    const media = el.classList.contains('many') && el.querySelector('.tb-media');
+    if (media) { media.style.maxWidth = ''; let w = media.offsetWidth; while (!fits() && media.offsetHeight > 380) { w -= 24; media.style.maxWidth = w + 'px'; } }
     // 直式照片版型（乙排法）：左側欄比較窄，選項依序縮小（字、鍵、間距一起縮，最小 70%）
-    if (el.classList.contains('pt')) { let k = 1; while (!fits() && k > 0.7) { k = Math.round((k - 0.05) * 100) / 100; el.style.setProperty('--pt-k', k); } }
+    if (el.classList.contains('pt') || el.classList.contains('many')) { let k = 1; while (!fits() && k > 0.65) { k = Math.round((k - 0.05) * 100) / 100; el.style.setProperty('--pt-k', k); } }
     n = 0; while (!fits() && fs(qt) > base * 0.6 && n++ < 60) qt.style.fontSize = (fs(qt) - 2) + 'px';
     if (note) Q.fitNote(note, fits, { min: 22, keep: true });
   }
@@ -109,7 +112,7 @@
       const cv = ctx && ctx.carry;
       const t = cv ? 'B' : this.template(q), opts = optsOf(q, ctx);
       const qb = Q.blk(q.question);
-      const cols = opts.length <= 2 ? 'c2' : opts.length === 3 ? 'c3' : opts.length > 4 ? 'c3' : 'c2';
+      const cols = opts.length <= 2 ? 'c2' : opts.length === 3 ? 'c3' : opts.length > 4 ? 'c3 many' : 'c2';
       const optHTML = (cls) => opts.map((r, k) => `
         <div class="opt ${cls}" data-oi="${r}" style="--d:${k * 70}ms">
           <span class="opt-key">${L[k]}</span>
@@ -118,6 +121,7 @@
           <span class="opt-mark" aria-hidden="true"></span>
         </div>`).join('');
       el.dataset.tpl = t;
+      if (t === 'B' && !cv && opts.length > 4) el.classList.add('many');   // 右側直排 5、6 個：fitChoice 依高度縮小
       if (t === 'B' && ctx && ctx.pt && !cv) {
         // 直式照片（乙排法）：照片靠右從上排到下（絕對定位，css 的 .pt-fig），左側是題目、直排選項、公布說明
         el.classList.add('pt');
@@ -141,7 +145,7 @@
       } else if (t === 'C') {
         el.innerHTML = `
           <h2 class="q-text sm">${esc(qb.text || '')}</h2>
-          <div class="opts imgs ${opts.length > 4 ? 'c3' : opts.length === 3 ? 'c3' : 'c4'}">${optHTML('img-opt')}</div>
+          <div class="opts imgs ${opts.length > 4 ? 'c' + opts.length : opts.length === 3 ? 'c3' : 'c4'}">${optHTML('img-opt')}</div>
           ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}`;
       } else {
         el.innerHTML = `

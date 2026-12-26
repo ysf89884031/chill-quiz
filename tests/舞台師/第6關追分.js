@@ -60,7 +60,9 @@ const revealed = (p) => p.evaluate(() => document.getElementById('stage').classL
 async function reveal(p) { for (let i = 0; i < 10 && !(await revealed(p)); i++) await enter(p); return revealed(p); }
 const isChoice = (p) => p.evaluate(() => !!document.querySelector('.q-body.type-choice'));
 const qno = (p) => p.evaluate(() => (document.querySelector('.q-no') || {}).textContent || '');
-async function nextQ(p) { const a = await qno(p); await p.keyboard.press('Enter'); for (let i = 0; i < 30; i++) { await sleep(150); if ((await scr(p)) !== 'q' || (await qno(p)) !== a) break; } await sleep(250); }
+// 沒手機、這題沒記任何組答對就按下一步：先提醒一次（S-8），再按一次才走
+async function goOn(p) { await p.keyboard.press('Enter'); await sleep(200); if (/沒有人加分/.test(await flashTxt(p))) await p.keyboard.press('Enter'); }
+async function nextQ(p) { const a = await qno(p); await goOn(p); for (let i = 0; i < 30; i++) { await sleep(150); if ((await scr(p)) !== 'q' || (await qno(p)) !== a) break; } await sleep(250); }
 // marks[qi] = 要按的鍵（陣列，依序按）；回傳每題按完後的進度列文字
 async function playAll(p, marks, onQ) {
   const bars = [];
@@ -74,7 +76,7 @@ async function playAll(p, marks, onQ) {
   }
   return bars;
 }
-async function toSettle(p) { await p.keyboard.press('Enter'); await sleep(700); if ((await scr(p)) === 'setend') { await p.keyboard.press('Enter'); await sleep(900); } return scr(p); }
+async function toSettle(p) { await goOn(p); await sleep(700); if ((await scr(p)) === 'setend') { await p.keyboard.press('Enter'); await sleep(900); } return scr(p); }
 
 const ALL = {};
 // ---------- 純計算（核心公式，第五版規則 2026-12-25）：目標分數、上場組、每題分數、無條件捨去 ----------
@@ -451,7 +453,7 @@ ALL['回選單'] = async () => {
   ok('結算後再進：不能再追分（一般片頭、結算狀態保留）', (await p.$('.chase-intro')) === null && (await saved(p)).chase.settled === true);
   await toQ(p);
   for (let qi = 0; qi < 10; qi++) { await reveal(p); if (qi < 9) await nextQ(p); }
-  await p.keyboard.press('Enter'); await sleep(700); if ((await scr(p)) === 'setend') { await p.keyboard.press('Enter'); await sleep(900); }
+  await goOn(p); await sleep(700); if ((await scr(p)) === 'setend') { await p.keyboard.press('Enter'); await sleep(900); }
   ok('走到結算：直接進一般結算、提示已加分、總分不再加', (await scr(p)) === 'result' && JSON.stringify(await scores(p)) === '[30,15,14,13]', { s: await scr(p), sc: await scores(p) });
   await ctx.close();
   // 開新比賽：追分與 history 全新
