@@ -30,7 +30,8 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
 
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
-  const mk = (w, h) => browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block' });
+  // 搶答關會用到第 5 題，題組裡已沒有前 5 題都是純文字問答的關卡：在測試瀏覽器裡把這關換成 10 題純文字問答（不改 bank/）
+  const mk = async (w, h) => { const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block' }); await sel.pin(c); return c; };
   const cp = await mk(1920, 1080), ch = await mk(390, 844);
   const proj = await cp.newPage(); watch(proj, '投影');
   const host = await ch.newPage(); watch(host, '主持人');

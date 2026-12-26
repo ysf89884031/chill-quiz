@@ -6,7 +6,9 @@ const { chromium } = require('playwright');
 const { opened } = require('./選關');
 const BASE = process.env.BASE || `http://localhost:${process.env.PORT || 8765}/`;
 const DELAY = +(process.env.DELAY || 700);
-const ROUNDS = (process.env.ONLY || 'animeOP,zhSongName1,zhLyrics1,filmChoice1,KN,KMY,OP').split(',');
+// 音樂關（2026-12-26 起猜歌名、歌詞填空混在同一關）：照 rounds.json 現況挑，不寫死 key
+const { most } = require('./選關');
+const ROUNDS = (process.env.ONLY || ['animeOP', most('猜歌名'), most('歌詞填空'), 'filmChoice1', 'KN', 'KMY', 'OP'].join()).split(',');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0; const errors = [];
 const ok = (n, c, x) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n + (!c && x !== undefined ? '  ' + JSON.stringify(x) : '')); };

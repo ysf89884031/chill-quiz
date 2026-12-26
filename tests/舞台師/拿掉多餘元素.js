@@ -25,7 +25,7 @@ const ok = (name, cond, extra) => { results.push(!!cond); console.log((cond ? 'P
   const revealed = () => p.evaluate(() => document.getElementById('stage').classList.contains('is-revealed'));
   const reveal = async () => { for (let i = 0; i < 8 && !(await revealed()); i++) { await press('Shift+T', 150); await press('ArrowRight', 700); } await sleep(1500); };
   const until = async (target) => { for (let i = 0; i < 150 && (await scr()) !== target; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await press('ArrowRight', 300); } return (await scr()) === target; };
-  const home = async () => { await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="start"]'); await sleep(700); };
+  const home = async () => { await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="start"]'); await require('./選關').opened(p); await sleep(300); };   // 開頁先等約 3 秒看有沒有別的投影頁，這段不收按鍵
   const toPick = async () => { await home(); if (await p.$('[data-act="backgame"]')) await click('[data-act="backgame"]', 1200); else { await click('[data-act="start"]'); await click('[data-act="teamsdone"]', 2500); } };
   const single = async (cat, key) => { await toPick(); await click(`[data-cat="${cat}"]`); await click(`.lv-card[data-single="${key}"]`, 1500); };
 
@@ -89,7 +89,7 @@ const ok = (name, cond, extra) => { results.push(!!cond); console.log((cond ? 'P
   ok('14 單玩系列小結：沒有「系列」字樣，寫「本關完成」', !/系列/.test(se1) && (await text('.se-title b')) === '本關完成', se1);
   ok('1 小結頁底部提示隱藏', !(await vis('.set-end .ps-foot')));
   // 7 音樂題、11 播放提示
-  await single('音樂題', 'zhSongName1');
+  await single('音樂題', require('./選關').most('猜歌名'));   // 照 rounds.json 現況挑音樂關（舊 zhSongName1 已不在）
   ok('7 音樂題標題頁上方只寫「音樂題」', (await text('.intro-kicker')) === '音樂題', await text('.intro-kicker'));
   await shot('07_音樂標題');
   await press('ArrowRight', 1500);
@@ -112,7 +112,7 @@ const ok = (name, cond, extra) => { results.push(!!cond); console.log((cond ? 'P
   await home(); await p.evaluate(() => localStorage.clear()); await home();
   await click('[data-act="start"]'); await click('[data-act="teamsdone"]', 2500);
   await click('[data-group="0"]', 1200);
-  ok('6 題組裡的標題頁上方仍有關次', /第 1／10 關/.test(await text('.intro-kicker')));
+  ok('6 題組裡的標題頁上方仍有關次', /第 1／10 關/.test(await text('.intro-kicker')), await text('.intro-kicker'));
   ok('12 打到本關結算', await until('result'));
   await sleep(2000);
   ok('12 右上沒有「題組進度」與圓點，上方那行還在', (await p.$('.ea-prog')) === null && /第 1／10 關｜/.test(await text('.ea-top')));

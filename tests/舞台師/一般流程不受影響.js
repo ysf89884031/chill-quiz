@@ -8,8 +8,9 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { opened } = require('./選關');
 
-const BASE = 'http://localhost:8765/';
+const BASE = process.env.BASE || 'http://localhost:' + (process.env.PORT || 8765) + '/';
 const DIR = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-09_浮誇舞台師_畫面盤點');
 const OUT = path.join(DIR, '截圖_一般流程比對');
 fs.mkdirSync(OUT, { recursive: true });
@@ -33,9 +34,9 @@ const diff = (a, b) => {
   const res = { 一般流程: [], 比對: [] };
 
   // 1. 一般流程
-  await page.goto(BASE + 'index.html'); await wait(1500);
+  await page.goto(BASE + 'index.html'); await opened(page); await wait(300);   // 開啟後先等約 3 秒看有沒有別的投影頁，這段不收操作
   res.一般流程.push(await st());
-  await page.click('[data-act="start"]'); await wait(1200);
+  await page.click('[data-act="start"]'); await page.waitForSelector('[data-act="demo"]', { timeout: 8000 });
   res.一般流程.push(await st());
   await page.click('[data-act="demo"]'); await wait(1000);                 // 分組頁「試玩示範關」
   for (let i = 0; i < 20 && (await st()).screen !== 'q'; i++) { await page.keyboard.press('ArrowRight'); await wait(1200); }

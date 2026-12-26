@@ -1,7 +1,7 @@
-// F-20 第 6 關追分（追分核心）實測：用真的題組 rounds.json 第 1 個題組（第 6 關是系列關卡）從開場選題組開始，
+// F-20 第 6 關追分（追分核心）實測：用真的題組 rounds.json 第 1 個題組（追分關照題組的 chase 挑；12-26 起是一般選擇題關，測試瀏覽器裡換成問答、選擇混合題）從開場選題組開始，
 // 用程式設定各組分數到各種局面，跑到第 6 關、走完 10 題，驗證公布畫面、搶答擋住、結算數字、確認後總分、復原、重新整理、⚙ 關閉、沒有 chase 的情況，
 // 同時開主持人手機頁（presenter.html，手機尺寸）測確認卡與結算鈕；截圖存系統暫存資料夾（環境變數 SHOT 可改），網址用 BASE 或 PORT 改
-// 用法：python3 -m http.server 8765 &；NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/第6關追分.js [場景名稱…]（不指定就全跑）
+// 用法：python3 -m http.server 8765 &；（「手機追分」「手機追分排順序」兩個場景要連線程式：PORT=8800 跑整支）NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/第6關追分.js [場景名稱…]（不指定就全跑）
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const lib = require('./選關');
@@ -15,8 +15,18 @@ const ok = (name, cond, extra) => { out.push({ name, pass: !!cond }); console.lo
 const errors = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// 一般片頭（不是追分公布畫面）：系列關卡寫「系列關卡」，一般關卡有「共 N 題」（2026-12-26 起各題組的追分關改成一般選擇題關，不再是系列）
+const normalIntro = (t) => /系列關卡|共 \d+ 題/.test(t);
+// 追分關要有問答題也有選擇題：2026-12-26 起追分關都是純選擇題，測試瀏覽器裡把第 1 個題組的追分關換成別的題組裡問答、選擇混合關卡的題目（不改 bank/）
+const g0ids = new Set(lib.data.groups[0].rounds.flatMap((k) => (lib.round(k) || { ids: [] }).ids));
+const MIX = lib.data.groups.flatMap((g) => g.rounds).map(lib.round).find((r) => { if (!r || r.series || r.ids.some((id) => g0ids.has(id))) return false; const t = r.ids.map((id) => lib.questions[id] && lib.questions[id].status !== 'off' && lib.questions[id].type); return t.every(Boolean) && t.includes('open') && t.includes('choice'); });
+if (!A.series && !MIX) throw new Error('找不到可借用的問答、選擇混合關卡');
 let browser;
-async function newCtx(w = 1920, h = 1080) { return browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: +process.env.DPR || 1, serviceWorkers: 'block' }); }
+async function newCtx(w = 1920, h = 1080) {
+  const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: +process.env.DPR || 1, serviceWorkers: 'block' });
+  if (!A.series) await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'bank/rounds.json'), 'utf8')); d.rounds.find((x) => x.key === A.key).ids = MIX.ids; r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
+  return c;
+}
 function watch(p, tag) {
   p.on('console', (m) => { if (m.type() === 'error' && !/api\/info|favicon|Failed to load resource.*404/.test(m.text() + m.location().url)) errors.push(`[${tag}] ${m.text()}`); });
   p.on('pageerror', (e) => errors.push(`[${tag}] pageerror ${e.message}`));
@@ -138,7 +148,7 @@ ALL['試算畫面'] = async () => {
 ALL['接近'] = async () => {
   const ctx = await newCtx(); const p = await newGame(ctx, 4, [16, 15, 15, 14], '接近');
   await openRound(p, A.key);
-  ok('分數接近：第 6 關是一般系列片頭（沒有追分公布畫面）', (await p.$('.chase-intro')) === null && /系列關卡/.test(await txt(p, '.round-intro')), await txt(p, '.round-intro'));
+  ok('分數接近：第 6 關是一般系列片頭（沒有追分公布畫面）', (await p.$('.chase-intro')) === null && normalIntro(await txt(p, '.round-intro')), await txt(p, '.round-intro'));
   const hp = await ctx.newPage(); watch(hp, '接近-手機'); await hp.setViewportSize({ width: 390, height: 844 }); await hp.goto(BASE + 'presenter.html'); await sleep(900);
   const card = await txt(hp, '#host');
   ok('手機確認卡寫「分數接近，照一般關卡玩」', /分數接近，照一般關卡玩/.test(card), card);
@@ -374,7 +384,7 @@ ALL['不啟動'] = async () => {
   await p.evaluate(() => { const c = [...document.querySelectorAll('.set-sec')].find((x) => /第 6 關追分/.test(x.innerText)); c.querySelector('input[type=checkbox]').click(); });
   await sleep(300); await p.keyboard.press('Escape'); await sleep(300);
   await openRound(p, A.key);
-  ok('開關關掉：第 6 關完全照一般系列關卡（一般片頭、沒有進度列）', (await p.$('.chase-intro')) === null && /系列關卡/.test(await txt(p, '.round-intro')) && !(await txt(p, '#chasebar')));
+  ok('開關關掉：第 6 關完全照一般系列關卡（一般片頭、沒有進度列）', (await p.$('.chase-intro')) === null && normalIntro(await txt(p, '.round-intro')) && !(await txt(p, '#chasebar')));
   await toQ(p); await reveal(p);
   const b = await scores(p); await p.keyboard.press('Digit2'); await sleep(400);
   ok('開關關掉：數字鍵直接加總分', (await scores(p))[1] > b[1], { b, a: await scores(p) });
@@ -387,7 +397,7 @@ ALL['不啟動'] = async () => {
   ok('追分準備畫面提示列寫「N 不追分」', /N 不追分/.test(await txt(p, '#hints')), await txt(p, '#hints'));
   await p.keyboard.press('h'); await sleep(300);
   await p.keyboard.press('n'); await sleep(700);
-  ok('按 N：不追分，改一般系列片頭', (await p.$('.chase-intro')) === null && /系列關卡/.test(await txt(p, '.round-intro')));
+  ok('按 N：不追分，改一般系列片頭', (await p.$('.chase-intro')) === null && normalIntro(await txt(p, '.round-intro')));
   await toQ(p); await reveal(p);
   const b2 = await scores(p); await p.keyboard.press('Digit2'); await sleep(400);
   ok('不追分：數字鍵直接加總分', (await scores(p))[1] > b2[1] && !(await txt(p, '#chasebar')), { b2, a: await scores(p) });
@@ -406,7 +416,7 @@ ALL['不啟動'] = async () => {
   await ctx.close();
   ctx = await newCtx(); p = await ctx.newPage(); watch(p, '整關試播');
   await p.goto(BASE + 'index.html?preview=round:' + A.key); await sleep(1500);
-  ok('整關試播（?preview=round:第 6 關）：不啟動追分、一般系列片頭', (await p.$('.chase-intro')) === null && /系列關卡/.test(await txt(p, '.round-intro')), await txt(p, '.round-intro'));
+  ok('整關試播（?preview=round:第 6 關）：不啟動追分、一般系列片頭', (await p.$('.chase-intro')) === null && normalIntro(await txt(p, '.round-intro')), await txt(p, '.round-intro'));
   await ctx.close();
   // 一般關卡計分不受影響：第 1 關按數字鍵照題目分數加總分
   ctx = await newCtx(); p = await newGame(ctx, 4, [30, 10, 10, 10], '一般關卡');
@@ -570,7 +580,7 @@ ALL['一場一次'] = async () => {
   const play = async (p, key) => { await openRound(p, key); await enter(p); await toQ(p); const m = []; for (let q = 0; q < 10; q++) m[q] = ['Digit' + (plan[q] + 1)]; await playAll(p, m); };
   const playSettle = async (p, key) => { await play(p, key); await toSettle(p); await enter(p); };
   const switchTo = async (p, idx) => { await p.click('[data-act="pickedit"]'); await sleep(500); await p.click(`[data-group="${idx}"]`); await waitScreen(p, 'intro'); await p.keyboard.press('q'); await sleep(700); };   // 換題組＝開始那個題組，再回它的關卡選單
-  const plain = async (p) => (await p.$('.chase-intro')) === null && /系列關卡/.test(await txt(p, '.round-intro'));
+  const plain = async (p) => (await p.$('.chase-intro')) === null && normalIntro(await txt(p, '.round-intro'));
   const done = async (p) => (await saved(p)).chaseDone;
   const S = '[30,14,13,13]';
   // A：確認 → 換題組選回第 1 個題組 → 第 6 關照一般玩

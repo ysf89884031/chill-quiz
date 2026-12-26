@@ -3,6 +3,7 @@
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &   （埠 8800）
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/原圖解答分開.js　（截圖目錄 SHOT 可改）
 const { chromium } = require('playwright');
+const { opened } = require('./選關');
 const fs = require('fs'), path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8800/';
 const SHOT = process.env.SHOT || path.join(require('os').tmpdir(), 'chill-origstep');
@@ -26,7 +27,7 @@ const hostBtns = (h) => h.$$eval('#host .host-in > button, #host > button, #host
   const mk = (w, h) => browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block' });
   const proj = await (await mk(1920, 1080)).newPage(); watch(proj, '投影');
   const host = await (await mk(390, 844)).newPage(); watch(host, '主持人');
-  await proj.goto(BASE + 'index.html'); await proj.waitForSelector('[data-act="start"]'); await sleep(800);
+  await proj.goto(BASE + 'index.html'); await proj.waitForSelector('[data-act="start"]'); await opened(proj); await sleep(300);
   const ids = await proj.evaluate(async () => {
     await window.QUIZ.loadRounds();
     const all = Object.values(window.QUIZ.bank).flat().filter((q) => q.type === 'open' && q.element && q.status !== 'off' && !q.layout);
@@ -38,7 +39,7 @@ const hostBtns = (h) => h.$$eval('#host .host-in > button, #host > button, #host
     await proj.evaluate(([id, eff]) => localStorage.setItem('chillquiz.game', JSON.stringify({ screen: 'q', qi: 0, step: 0,
       teams: [{ name: '紅隊', color: '#E53950', score: 0 }, { name: '藍隊', color: '#2F8FFF', score: 0 }],
       set: { ids: [id, id], theme: 'pic', label: '測試', opts: { [id]: { effect: eff } } } })), [id, eff]);
-    await proj.reload(); await proj.waitForSelector('[data-act="resume"]'); await sleep(600);
+    await proj.reload(); await proj.waitForSelector('[data-act="resume"]'); await opened(proj); await sleep(600);   // 開頁先等約 3 秒看有沒有別的投影頁，這段不收操作
     await proj.click('[data-act="resume"]'); await sleep(2500);
   };
   await host.goto(BASE + 'presenter.html'); await sleep(800);
