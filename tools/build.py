@@ -1350,13 +1350,39 @@ def check_review_format():
         if k == 'materials':
             # 過渡期（編輯頁改版前編輯頁還會寫這欄）：只提醒，核准以 bank/materials.json 為準；編輯頁狂人改版時拿掉
             warnings.append(f'{path}：materials 已在 2026-12-19 搬進 {MATERIALS_PATH}，這裡的資料不再使用（以素材卡的 state、solo、illus 為準），編輯頁改版時拿掉')
-        elif k not in ('approved', 'locked'):
-            errors.append(f'{path}：不能有「{k}」欄位（只允許 approved、locked）')
+        elif k not in ('approved', 'locked', 'approvedRounds'):
+            errors.append(f'{path}：不能有「{k}」欄位（只允許 approved、locked、approvedRounds）')
+    # approvedRounds（老大核准的關卡，2026-12-26 編輯頁狂人提出）：格式問題不受題組重整暫停影響，一律擋
+    ar = data.get('approvedRounds', {})
+    if not isinstance(ar, dict):
+        errors.append(f'{path} approvedRounds：要是物件（key 是關卡 key）')
+        return
+    for k, v in ar.items():
+        where = f'{path} approvedRounds「{k}」'
+        if not isinstance(v, dict):
+            errors.append(f'{where}：要是物件（date、ids）')
+            continue
+        d = v.get('date')
+        ok = isinstance(d, str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', d)
+        if ok:
+            try:
+                datetime.strptime(d, '%Y-%m-%d')
+            except ValueError:
+                ok = False
+        if not ok:
+            errors.append(f'{where}：date 必填，格式 YYYY-MM-DD（目前是 {d!r}）')
+        ids = v.get('ids')
+        if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
+            errors.append(f'{where}：ids 要是題號（文字）清單')
+        extra = set(v) - {'date', 'ids'}
+        if extra:
+            errors.append(f'{where}：只能有 date、ids，多了 {"、".join(sorted(extra))}')
 
 
 def check_review(banks):
     """bank/review.json（老大的審定紀錄，F-13）：檔案可以不存在；存在時
-    只能有 approved、locked 兩個欄位（素材核准 2026-12-19 搬進 bank/materials.json）。approved 的 key 要是題庫存在的題號；
+    只能有 approved、locked、approvedRounds 三個欄位（素材核准 2026-12-19 搬進 bank/materials.json）。
+    approvedRounds（老大核准的關卡，2026-12-26）：key 要是 bank/rounds.json 存在的關卡 key（含示範關），ids 跟現在不同只提醒。approved 的 key 要是題庫存在的題號；
     locked 的 key 要是 bank/rounds.json 存在的關卡 key，其 ids 都要在 approved 內，或所屬素材已核准且允許單獨出題。"""
     path = 'bank/review.json'
     if not os.path.isfile(path):
@@ -1380,12 +1406,23 @@ def check_review(banks):
         if i not in every:
             errors.append(f'{path} approved：題號 {i} 不在題庫裡')
     rkeys = set()
+    rids = {}       # 關卡 key → 現在的 ids（含示範關 demo），給 approvedRounds 比對
     if os.path.isfile('bank/rounds.json'):
         try:
             rd = json.loads(read('bank/rounds.json'))
             rkeys = {r.get('key') for r in rd.get('rounds', []) + rd.get('freeRounds', [])}
+            for r in rd.get('rounds', []) + rd.get('freeRounds', []) + ([rd['demo']] if isinstance(rd.get('demo'), dict) else []):
+                if isinstance(r, dict) and r.get('key'):
+                    rids[r['key']] = r.get('ids')
         except Exception:
             pass        # rounds.json 的格式問題由 check_rounds 回報
+    ar = data.get('approvedRounds', {})
+    for k, v in (ar.items() if isinstance(ar, dict) else []):
+        if k not in rids:
+            errors.append(f'{path} approvedRounds：關卡 {k} 不在 bank/rounds.json')
+        elif isinstance(v, dict) and isinstance(v.get('ids'), list) and all(isinstance(i, str) for i in v['ids']) and v['ids'] != rids[k]:
+            # 關卡改過 → 已自動變回未核准（投影端不顯示），只提醒不擋
+            warnings.append(f'{path} approvedRounds「{k}」：核准時的題目和 bank/rounds.json 現在不一樣，這關已變回未核准，要老大在整關試播重新核准')
     def mat_ok(qid):
         if qid not in every:
             return False

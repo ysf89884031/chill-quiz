@@ -5,19 +5,22 @@
        關卡頁：系列關卡／冷知識／硬知識／品牌／動畫／影視／歌曲／未組成關卡（只放散題＝題庫中沒排進任何關卡的題目）
        未審查題目頁：命題員送來、還沒進題庫的題目（讀 bank/pending.json；沒有這個檔就讀 inbox/產出/2026-12-21_中二命題員_冷知識與學校知識/ 三個檔），照批次（冷知識、硬知識、2027）分組
    - 中欄：按鈕（上一步、下一步、重來、全螢幕、全螢幕整關試播）在投影預覽上方；預覽是 iframe：index.html?preview=round:<關卡 key>
-   - 右欄：題組＝動作（確認／回未審）＋題組名稱＋說明；關卡＝動作＋關卡名稱＋頁面清單（每行一頁，素材寫在第二行，點一行中欄跳到那一頁）；
+   - 右欄：題組＝動作（確認／回未審）＋題組名稱＋說明；關卡＝動作（核准關卡／回未審）＋關卡名稱＋頁面清單（每行一頁，素材寫在第二行，點一行中欄跳到那一頁）；
            未審查題目＝動作（送審查／不採用，按了自動跳下一題）＋可直接改字的欄位＋素材下拉選單
    - 草稿與匯出（js/editor.js resultText 的 'act:' 前綴，值 {line: {…}}，整行原樣匯出）：
-       關卡 act:round:<key>  → {"round": key, "name"?, "action": "確認"｜"回未審"}
+       關卡 act:round:<key>  → {"round": key, "name"?, "action": "核准"｜"回未審", "ids"?: [按核准時 rounds.json 這關的題號]}（只有「核准」帶 ids）
        題組 act:group:<key>  → {"group": key, "name"?, "desc"?, "action": "確認"｜"回未審"}
        題目 act:q:<題號>     → {"id", question?, answer?, wrong?, note?, qMat?, aMat?, optMat?, "action": "送審查"｜"不採用"}（qMat／aMat＝素材編號、optMat＝選項文字→素材編號）
+   - 關卡核准（2026-12-26 老大定案）：bank/review.json 的 approvedRounds：{"<關卡 key>": {"date", "ids"}}（沒有欄位或讀不到＝空的）。
+       已核准＝有這個 key 且 ids 跟 rounds.json 這關現在的 ids 完全一樣（含順序）；有 key 但不一樣＝改過，自動退回未核准。
+       右欄狀態先看草稿動作再看檔案；左欄關卡名稱旁：未核准／需重新核准 膠囊，已核准不顯示。locked 欄位這裡不再讀。
    - 目前播到哪一頁：同源讀 iframe 的畫面（#stage 的 data-screen／is-revealed、.q-progress 的 .cur）；這一場實際出的題號與題目用 iframe 的 QUIZ.roundSet 掛上取得。app.js 完全沒動。 */
 (function () {
   'use strict';
   if (!window.ED) return;
   const { $, esc } = ED;
   const KEYR = 'chill-editor-live-round', KEYM = 'chill-editor-live-mode';
-  const L = { mode: 'group', sel: null, key: '', pv: '', ids: [], pages: [], pgi: -1, cur: -1, screen: '', revealed: false, timer: 0, hookT: 0, open: {}, view: 'edit', last: null, loadN: 0, q: '', setObj: null, goTok: 0, jump: -1, uq: '', ddOpen: null, pend: null, pendP: null, locked: null, lockP: null };
+  const L = { mode: 'group', sel: null, key: '', pv: '', ids: [], pages: [], pgi: -1, cur: -1, screen: '', revealed: false, timer: 0, hookT: 0, open: {}, view: 'edit', last: null, loadN: 0, q: '', setObj: null, goTok: 0, jump: -1, uq: '', ddOpen: null, pend: null, pendP: null, approved: null, apprP: null };
   const MODES = [['group', '題組'], ['round', '關卡'], ['unrev', '未審查題目']];
   const SCREEN = { intro: '標題頁', q: '題目', gap: '說明頁', material: '素材頁', setend: '小結頁', result: '結算', title: '開始中', menu: '選單' };
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* 無痕模式 */ } return null; };
@@ -100,19 +103,34 @@
     ED.saveDraft();
   }
   const roundAct = (k) => (lineOf('round:' + k) || {}).action || '';
-  const confirmed = (k) => { const a = roundAct(k); return a === '確認' || (a !== '回未審' && !!L.locked && L.locked.has(k)); };
-  const stateText = (k) => { const a = roundAct(k); return a === '確認' ? '已確認' : a === '回未審' ? '未確認（已回未審）' : L.locked && L.locked.has(k) ? '已確認' : '未確認'; };
+  const sameIds = (a, b) => Array.isArray(a) && a.length === b.length && a.every((x, i) => x === b[i]);
+  // 檔案裡的核准狀態：'ok' 已核准、'stale' 核准後關卡改過、'' 沒核准過
+  const fileAppr = (r) => { const x = L.approved && L.approved[r.key]; return !x ? '' : sameIds(x.ids, r.ids) ? 'ok' : 'stale'; };
+  // 畫面上的狀態：草稿動作優先（草稿核准的 ids 跟現在不同＝按完之後關卡又改了）
+  function apprState(r) {
+    const a = roundAct(r.key);
+    if (a === '核准') return sameIds(lineOf('round:' + r.key).ids, r.ids) ? 'draft' : 'stale';
+    if (a === '回未審') return '';
+    return fileAppr(r);
+  }
+  const stateText = (r) => {
+    const st = apprState(r);
+    if (st === 'draft') return '已按核准，尚未送出';
+    if (st === 'ok') { const d = L.approved[r.key].date; return d ? `已核准（${d}）` : '已核准'; }
+    return st === 'stale' ? '未核准（核准後關卡改過，請重新試播核准）' : '未核准';
+  };
+  const apprCap = (r) => { const st = apprState(r); return st === 'stale' ? '<b class="cap-re">需重新核准</b>' : st ? '' : '<b class="cap-un">未核准</b>'; };
   const roundName = (r) => (lineOf('round:' + r.key) || {}).name || disp(r.name || r.key);
   const groupName = (g) => (lineOf('group:' + g.key) || {}).name || g.name || g.key;
-  async function loadLocked() {
-    if (L.lockP) return L.lockP;
-    L.lockP = (async () => {
+  async function loadApproved() {
+    if (L.apprP) return L.apprP;
+    L.apprP = (async () => {
       let j = null;
       try { j = await (await fetch('bank/review.json?v=' + Date.now(), { cache: 'no-store' })).json(); } catch (e) { /* 離線或沒有檔案 */ }
-      const lk = j && j.locked;
-      L.locked = new Set(Array.isArray(lk) ? lk : Object.keys(lk || {}));
+      const ap = j && j.approvedRounds;
+      L.approved = ap && typeof ap === 'object' ? ap : {};
     })();
-    return L.lockP;
+    return L.apprP;
   }
 
   /* ---------- 分類 ---------- */
@@ -164,7 +182,7 @@
     $('#live-lbar').innerHTML = `<input id="lv-search" type="search" placeholder="搜尋…" value="${esc(L.q)}" autocomplete="off"><div class="lvmode lv3" id="lv-mode" role="tablist" aria-label="檢視方式">${MODES.map(([k, n]) => `<button type="button" role="tab" data-lmode="${k}" class="${k === L.mode ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   }
   const sec = (id, name, cnt, open, body, on) => `<button type="button" class="sec-h lvs${on ? ' on' : ''}" data-sec="${esc(id)}"><span class="ar">${open ? '▾' : '▸'}</span><span class="nm">${esc(name)}</span><span class="cnt">${cnt}</span></button>${open ? body : ''}`;
-  const roundRow = (r, cnt, g) => `<button type="button" class="item lvr${L.sel && L.sel.t === 'round' && L.sel.k === r.key && (!g || L.sel.g === g) ? ' on' : ''}" data-lr="${esc(r.key)}"${g ? ` data-lg="${esc(g)}"` : ''}><span class="lb">${esc(roundName(r))}</span>${confirmed(r.key) ? '' : '<b class="cap-un">未確認</b>'}${cnt ? `<span class="cnt">${cnt}</span>` : ''}</button>`;
+  const roundRow = (r, cnt, g) => `<button type="button" class="item lvr${L.sel && L.sel.t === 'round' && L.sel.k === r.key && (!g || L.sel.g === g) ? ' on' : ''}" data-lr="${esc(r.key)}"${g ? ` data-lg="${esc(g)}"` : ''}><span class="lb">${esc(roundName(r))}</span>${apprCap(r)}${cnt ? `<span class="cnt">${cnt}</span>` : ''}</button>`;
   const looseRow = (q) => `<button type="button" class="item lvr${L.sel && L.sel.t === 'loose' && L.sel.k === q.id ? ' on' : ''}" data-lq="${esc(q.id)}"><span class="lb">${esc(oneLine(q.text).slice(0, 20))}<small>${esc(q.id)}</small></span></button>`;
   function listGroups(kw) {
     const has = (s) => !kw || String(s).toLowerCase().includes(kw);
@@ -258,7 +276,7 @@
     renderBar(); renderList();
     if (L.mode === 'unrev') { enterUnrev(); return; }
     document.body.classList.remove('lv-unrev');
-    loadLocked().then(() => renderList());
+    loadApproved().then(() => { renderList(); if (L.view === 'live' && L.mode !== 'unrev' && L.sel && L.sel.t === 'round') renderSide(); });
     const key = wantRound || (L.sel && L.sel.t === 'round' && roundByKey(L.sel.k) ? L.sel.k : '') || '';
     if (L.mode === 'group') {
       const g = ED.groups[0];
@@ -493,19 +511,19 @@
     box.querySelectorAll('.pgrow').forEach((b) => b.classList.toggle('on', +b.dataset.pg === (L.jump >= 0 ? L.jump : L.pgi)));   // 快轉中反白直接停在點的那一行
     const on = box.querySelector('.pgrow.on'); if (on && !box.matches(':hover')) { const r = on.getBoundingClientRect(), s = $('#live-side').getBoundingClientRect(); if (r.top < s.top || r.bottom > s.bottom) on.scrollIntoView({ block: 'nearest' }); }
   }
-  const actBtns = (cur, hasConfirm, a) => `<div class="i3row lvact"><span class="i3l">動作</span><div class="i3b"><div class="choice i3st"><button type="button" class="act-submit${a === '確認' ? ' on' : ''}" data-act="確認">確認</button><button type="button" class="act-back${a === '回未審' ? ' on' : ''}" data-act="回未審">回未審</button></div><small class="tip" id="lv-cur">目前：${esc(cur)}</small></div></div>`;
+  const actBtns = (cur, yes, label, a) => `<div class="i3row lvact"><span class="i3l">動作</span><div class="i3b"><div class="choice i3st"><button type="button" class="act-submit${a === yes ? ' on' : ''}" data-act="${yes}">${label}</button><button type="button" class="act-back${a === '回未審' ? ' on' : ''}" data-act="回未審">回未審</button></div><small class="tip" id="lv-cur">目前：${esc(cur)}</small></div></div>`;
   function renderSide() {
     const box = $('#live-side'), s = L.sel; if (!s) { box.innerHTML = ''; return; }
     if (s.t === 'group') {
       const g = ED.groups.find((x) => x.key === s.k), ln = lineOf('group:' + g.key) || {}, a = ln.action || '';
-      box.innerHTML = `${actBtns(a === '確認' ? '已確認' : a === '回未審' ? '未確認（已回未審）' : '未確認', false, a)}
+      box.innerHTML = `${actBtns(a === '確認' ? '已確認' : a === '回未審' ? '未確認（已回未審）' : '未確認', '確認', '確認', a)}
         <div class="i3row"><span class="i3l">題組名稱</span><div class="i3b"><input id="lv-gname" value="${esc(groupName(g))}"></div></div>
         <div class="i3row"><span class="i3l">說明</span><div class="i3b"><textarea id="lv-gdesc" rows="5">${esc(ln.desc != null ? ln.desc : g.desc || '')}</textarea></div></div>`;
       return;
     }
     if (s.t === 'round') {
       const r = roundByKey(s.k), a = roundAct(r.key);
-      box.innerHTML = `${actBtns(stateText(r.key), true, a)}
+      box.innerHTML = `${actBtns(stateText(r), '核准', '核准關卡', apprState(r) === 'stale' && a === '核准' ? '' : a)}
         <div class="i3row"><span class="i3l">關卡名稱</span><div class="i3b"><input id="lv-rname" value="${esc(roundName(r))}"></div></div>
         <div class="lv-pgh" id="lv-pgh">頁面清單</div><div class="pgs" id="lv-pages"></div>`;
       renderPages(); markPage();
@@ -519,7 +537,9 @@
     const b = e.target.closest('.lvact [data-act]');
     if (b && (s.t === 'round' || s.t === 'group')) {
       const key = s.t === 'round' ? 'round:' + s.k : 'group:' + s.k, idk = s.t === 'round' ? 'round' : 'group', act = b.dataset.act;
-      setLine(key, (o) => { o.action = o.action === act ? undefined : act; }, { [idk]: s.k });
+      const ids = act === '核准' ? roundByKey(s.k).ids.slice() : undefined;
+      // 再按一次同一顆＝取消；草稿核准後關卡又改了，再按核准＝換成現在的題號
+      setLine(key, (o) => { const off = o.action === act && (!ids || sameIds(o.ids, ids)); o.action = off ? undefined : act; o.ids = off ? undefined : ids; }, { [idk]: s.k });
       if (s.t === 'round') { renderSide(); renderList(); } else renderSide();
     }
   });

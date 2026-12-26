@@ -1,6 +1,6 @@
 // 整關試播新版（2026-12-21，老大定案）：左欄三種切換（題組｜關卡｜未審查題目）與搜尋、題組頁「N 關」與「未組成題組」、
 // 關卡頁 8 組與「未組成關卡」只放散題、「猜人物」顯示、右欄頁面清單（不寫頁數、素材在第二行、無編號）、點一行中欄跳頁、
-// 確認／回未審匯出、點題組右欄三項、未審查題目送審查自動跳下一題、素材下拉可搜尋並匯出、console 沒有錯誤；OUT=資料夾 會順便截圖
+// 題組確認、關卡核准／回未審匯出、點題組右欄三項、未審查題目送審查自動跳下一題、素材下拉可搜尋並匯出、console 沒有錯誤；OUT=資料夾 會順便截圖
 // 執行：背景 python3 -m http.server <埠>，PORT=<埠> BASE=http://localhost:<埠>/ NODE_PATH=$(npm root -g) node tests/編輯頁/整關試播新版.js
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || `http://localhost:${process.env.PORT || 8765}/`;
@@ -115,15 +115,18 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   ok((await txt('#lv-st')).length >= 0 && /標題頁|載入中/.test(await p.$eval('#lv-st', (e) => e.textContent)), '全螢幕整關試播從第 1 頁（標題頁）開始', await p.$eval('#lv-st', (e) => e.textContent));
   await p.keyboard.press('ArrowRight'); await p.waitForTimeout(1200);
   await p.evaluate(() => document.exitFullscreen && document.fullscreenElement && document.exitFullscreen()); await p.waitForTimeout(500);
-  // 關卡改名、確認、回未審
+  // 關卡改名、核准、回未審
   await p.fill('#lv-rname', '改名測試'); await p.waitForTimeout(200);
-  await click('#live-side [data-act="確認"]');
-  ok((await txt('#live-side')).includes('目前：已確認'), '關卡按確認：目前已確認');
-  ok(!(await p.$eval(`[data-lr="${K.c1}"]`, (e) => !!e.querySelector('.cap-un'))), '確認後沒有「未確認」膠囊');
-  ok(await p.$(`[data-lr="${K.c2}"] .cap-un`) !== null, '還沒確認的關卡名稱旁有橘色「未確認」膠囊');
+  ok((await texts('#live-side [data-act]')).join() === '核准關卡,回未審', '關卡動作兩按鈕');
+  await click('#live-side [data-act="核准"]');
+  ok((await txt('#live-side')).includes('目前：已按核准，尚未送出'), '按核准關卡：目前已按核准，尚未送出');
+  ok(!(await p.$eval(`[data-lr="${K.c1}"]`, (e) => !!e.querySelector('.cap-un, .cap-re'))), '核准後沒有膠囊');
+  // 還沒核准的關卡要有膠囊（真的 review.json 裡已核准的話就不會有，照實際資料判斷）
+  const c2ok = await p.evaluate(async (k) => { const j = await (await fetch('bank/review.json', { cache: 'no-store' })).json(); return !!(j.approvedRounds || {})[k]; }, K.c2);
+  ok(c2ok || await p.$(`[data-lr="${K.c2}"] .cap-un`) !== null, '還沒核准的關卡名稱旁有橘色「未核准」膠囊');
   await p.click(`#live-list [data-lr="${K.c2}"]`); await p.waitForTimeout(800);
   await click('#live-side [data-act="回未審"]');
-  ok((await txt('#live-side')).includes('目前：未確認（已回未審）'), '關卡回未審：目前狀態');
+  ok((await txt('#live-side')).includes('目前：未核准'), '關卡回未審：目前未核准');
   const cnt = await txt('#copy'); ok(/儲存（\d+ 項）/.test(cnt) && !/（0 項）/.test(cnt), '儲存計數增加', cnt);
   /* ---- 系列關卡頁面清單 ---- */
   await openSec('c:系列關卡');
@@ -152,10 +155,11 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await click('#copy'); const out1 = await p.$eval('#out', (e) => e.value);
   ok(/【編輯結果】/.test(out1), '匯出出現【編輯結果】');
   const lines = out1.split('\n').slice(1).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } });
-  ok(lines.some((l) => l && l.round === K.c1 && l.name === '改名測試' && l.action === '確認'), '關卡行：round、name、action 確認', lines);
+  const c1ids = await p.evaluate((k) => ED.rounds.find((r) => r.key === k).ids, K.c1);
+  ok(lines.some((l) => l && l.round === K.c1 && l.name === '改名測試' && l.action === '核准' && JSON.stringify(l.ids) === JSON.stringify(c1ids)), '關卡行：round、name、action 核准、ids', lines);
   ok(lines.some((l) => l && l.round === K.c2 && l.action === '回未審' && !('name' in l)), '關卡行：回未審（沒改名不帶 name）');
   const gl = lines.find((l) => l && l.group); ok(gl && gl.name === '測試題組' && gl.desc === '測試說明\n第二行' && gl.action === '確認', '題組行：group、name、desc、action', gl);
-  ok(!lines.some((l) => l && l.round && Object.keys(l).some((k) => !['round', 'name', 'action'].includes(k))), '關卡行只有 round／name／action');
+  ok(!lines.some((l) => l && l.round && Object.keys(l).some((k) => !['round', 'name', 'action', 'ids'].includes(k))), '關卡行只有 round／name／action／ids');
   await p.click('#close');
 
   /* ---- 未審查題目 ---- */
