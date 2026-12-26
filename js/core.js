@@ -530,7 +530,9 @@
   // settings = { global: {...}, themes: { cold: { countdown: {...} } } }
   Q.getSettings = () => {
     const s = Q.load('settings', {}) || {};
-    return { global: merge(Q.DEFAULTS, s.global || {}), themes: s.themes || {} };
+    const global = merge(Q.DEFAULTS, s.global || {});
+    global.set.optionCount = Math.min(4, +global.set.optionCount || 4);   // 最多 4 個（老大 2026-12-26）；以前存過 5、6 的讀成 4
+    return { global, themes: s.themes || {} };
   };
   Q.setSettings = (s) => Q.save('settings', s);
   Q.effective = (themeKey) => {
@@ -538,6 +540,7 @@
     let e = s.global;
     const o = s.themes[themeKey] || {};
     Q.THEME_SECTIONS.forEach((sec) => { if (o[sec]) e = merge(e, { [sec]: o[sec] }); });
+    if (e.set && e.set.optionCount > 4) e = merge(e, { set: { optionCount: 4 } });
     return e;
   };
 
@@ -721,6 +724,22 @@
      縮到最小仍放不下就限制行數，多的用「…」省略（.note-clamp）。opt.keep：不先還原字級（接著前面的縮字繼續）；opt.noClamp：只縮字不限行數。
      Q.bodyRoom／Q.bodyNeed：題目區（.q-body）可用高度／內容需要的高度。
      Q.watchFit(el, fn)：題目區高度改變（例如按 C 叫出計分板）或字型載入完成時重算；el 離開畫面後自動停止。 */
+  /* 選項文字保持一行、放不下就縮字（老大 2026-12-26：「选项字如果太多的话，不要换行，就缩小字体大小」）。
+     同一組選項用同一個字級（不讓字的大小透露哪個不一樣）；縮到 min 還放不下的那一個才准換行 */
+  Q.fitLines = function (list, min) {
+    const els = [...list]; if (!els.length) return;
+    els.forEach((e) => { e.style.fontSize = ''; e.style.whiteSpace = 'nowrap'; });
+    const seen = els.filter((e) => e.clientWidth > 0); if (!seen.length) return;
+    const over = () => seen.some((e) => e.scrollWidth > e.clientWidth + 1);
+    if (!over()) return;
+    const base = parseFloat(getComputedStyle(seen[0]).fontSize);
+    let fs = Math.max(min, Math.floor(base * Math.min(...seen.map((e) => e.clientWidth / e.scrollWidth))));
+    const set = () => els.forEach((e) => { e.style.fontSize = fs + 'px'; });
+    set();
+    while (fs > min && over()) { fs--; set(); }
+    seen.forEach((e) => { if (e.scrollWidth > e.clientWidth + 1) e.style.whiteSpace = ''; });
+  };
+  Q.OPT_MIN = 28;   // 投影（1920×1080）選項字最小字級
   Q.fitNote = function (note, fits, opt) {
     if (!note) return;
     const min = (opt && opt.min) || 22;

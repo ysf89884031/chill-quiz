@@ -23,7 +23,10 @@
 
   // 選項代號：'a' = 正解，數字 = 第幾個錯誤選項
   const block = (q, ref) => (ref === 'a' ? q.answer : q.wrong[ref]);
-  const optsOf = (q, ctx) => ctx.opts || ['a'].concat(q.wrong.slice(0, 3).map((_, i) => i));
+  const MAX_OPTS = 4;   // 畫面最多 4 個選項：1 對 3 錯（老大 2026-12-26）
+  // 之前存下來的 5、6 個選項（進行中的比賽）也裁成 4 個：保留正解與前 3 個錯誤選項，順序不變
+  const cap = (list) => { if (list.length <= MAX_OPTS) return list; let w = 0; return list.filter((r) => r === 'a' || ++w < MAX_OPTS); };
+  const optsOf = (q, ctx) => cap(ctx.opts || ['a'].concat(q.wrong.slice(0, 3).map((_, i) => i)));
   // 刪去法的順序：依題號固定，最後留下正解和一個錯誤選項
   const elimOrder = (q, ctx) => Q.shuffle(optsOf(q, ctx).filter((r) => r !== 'a'), Q.rng(Q.hash(q.id)));
 
@@ -42,6 +45,8 @@
     qt.style.fontSize = ''; el.style.gap = ''; el.style.removeProperty('--pt-k');
     if (note) { note.style.fontSize = ''; note.style.webkitLineClamp = ''; note.classList.remove('note-clamp'); }
     const fs = (e) => parseFloat(getComputedStyle(e).fontSize);
+    const oneLine = () => { Q.fitLines(el.querySelectorAll('.opts:not(.imgs) .opt-txt'), Q.OPT_MIN); Q.fitLines(el.querySelectorAll('.opt-cap'), 22); };
+    oneLine();
     const room = Q.bodyRoom(el), need = () => Q.bodyNeed(el), fits = () => need() <= room;
     const base = fs(qt), lhr = (parseFloat(getComputedStyle(qt).lineHeight) || base * 1.32) / base;
     const lines = () => qt.offsetHeight / (fs(qt) * lhr);
@@ -53,7 +58,7 @@
     const media = el.classList.contains('many') && el.querySelector('.tb-media');
     if (media) { media.style.maxWidth = ''; let w = media.offsetWidth; while (!fits() && media.offsetHeight > 380) { w -= 24; media.style.maxWidth = w + 'px'; } }
     // 直式照片版型（乙排法）：左側欄比較窄，選項依序縮小（字、鍵、間距一起縮，最小 70%）
-    if (el.classList.contains('pt') || el.classList.contains('many')) { let k = 1; while (!fits() && k > 0.65) { k = Math.round((k - 0.05) * 100) / 100; el.style.setProperty('--pt-k', k); } }
+    if (el.classList.contains('pt') || el.classList.contains('many')) { let k = 1; while (!fits() && k > 0.65) { k = Math.round((k - 0.05) * 100) / 100; el.style.setProperty('--pt-k', k); oneLine(); } }
     n = 0; while (!fits() && fs(qt) > base * 0.6 && n++ < 60) qt.style.fontSize = (fs(qt) - 2) + 'px';
     if (note) Q.fitNote(note, fits, { min: 22, keep: true });
   }
@@ -97,7 +102,7 @@
       return 'A';
     },
     build(q, count, rng) {
-      const n = Math.max(2, Math.min(count || 4, 1 + q.wrong.length, 6));
+      const n = Math.max(2, Math.min(count || 4, 1 + q.wrong.length, MAX_OPTS));
       const wrong = Q.shuffle(q.wrong.map((_, i) => i), rng).slice(0, n - 1);
       return Q.shuffle(['a'].concat(wrong), rng);
     },

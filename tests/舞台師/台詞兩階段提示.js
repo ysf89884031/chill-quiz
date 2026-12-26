@@ -1,4 +1,4 @@
-// 猜台詞兩階段提示（老大 2026-12-24）：只有圖片（開放搶答）→ 提示 1（一字一格）→ 提示 2（開頭字／前一句）→ 公布。
+// 猜台詞兩階段提示（老大 2026-12-24；12-26 作答方式定案：第 1 下只有膠囊、第 2 下蓋章後出圖）：只有圖片（開放搶答）→ 提示 1（一字一格）→ 提示 2（開頭字／前一句）→ 公布。
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &   （埠 8800～8810，看啟動訊息）
 // 用法：PORT=8800 NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/台詞兩階段提示.js   （也可用 BASE=http://localhost:8800/）
 // 截圖（投影 1920×1080、主持人手機 390×844）：設 SHOT=<資料夾> 才存。
@@ -51,7 +51,7 @@ async function session(browser, nPhones, round, tag) {
     const sq = [...body.querySelectorAll('.sb i')], inside = (a, b) => a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
     const cr = box(card), rr = race && seen(race) ? box(race) : null;
     return {
-      rev: st.classList.contains('is-revealed'), card: seen(card), race: !!rr, timer: !!timer && !timer.hidden && seen(timer),
+      rev: st.classList.contains('is-revealed'), card: seen(card), race: st.classList.contains('bz-open'), timer: !!timer && !timer.hidden && seen(timer),
       boxes: seen(card) ? sq.length : 0, filled: sq.map((i) => (seen(i.firstElementChild) ? i.textContent : '')).join(''),
       before: [...body.querySelectorAll('.stage-before')].filter(seen).map((e) => e.textContent).join(''),
       ctx: [...body.querySelectorAll('.ctx:not(.stage-before)')].filter(seen).length, text,
@@ -119,8 +119,16 @@ async function check(s, id, n, label) {
   const judge = async (a) => { await s.click(`[data-cmd="buzzJudge"][data-arg="${a}"]`); };
   const fwd = () => s.click('#host [data-cmd="next"]:not([disabled])');
   const back = () => s.click('#host [data-cmd="prev"]');
+  // 第 2 下：蓋章「開始搶答！」後才出圖
+  const outPic = async (go, label) => {
+    await sleep(600);
+    const v = await s.view(), pic = await s.proj.evaluate(() => !!document.querySelector('.fig-img') && document.querySelector('.fig-img').checkVisibility({ visibilityProperty: true }));
+    ok(`${label}：第 1 下還沒出圖、不能搶`, !pic && !v.race, v);
+    await go(); await sleep(1100);
+  };
   for (let k = 0; k < ids.length; k++) {
     const id = ids[k], tag = String(k + 1).padStart(2, '0') + '_' + id;
+    await outPic(() => fwd(), `手機 ${id}`);
     ok(`手機 ${id}：圖片出現就開放搶答`, await until(async () => (await s.view()).race, 4000));
     await check(s, id, 0, '手機'); await s.shot(tag + '_1只有圖');
     await fwd(); await check(s, id, 1, '手機'); await s.shot(tag + '_2提示1');
@@ -154,6 +162,7 @@ async function check(s, id, n, label) {
   const key = async (k) => { await s.proj.keyboard.press(k); await sleep(450); };
   for (let k = 0; k < ids.length; k++) {
     const id = ids[k];
+    await sleep(600); await key('ArrowRight'); await sleep(900);
     await check(s, id, 0, '沒手機');
     let v = await s.view();
     if (k === 0) { await sleep(2500); v = await s.view(); }
@@ -174,7 +183,7 @@ async function check(s, id, n, label) {
       for (let i = 0; i < 3; i++) await key('ArrowRight');
     } else for (let i = 0; i < 3; i++) await key('ArrowRight');   // 按鍵一路到公布，不被倒數擋住
     await check(s, id, 3, '沒手機');
-    if (k === 0) { for (const n of [2, 1, 0]) { await key('ArrowLeft'); await check(s, id, n, '沒手機公布後←'); } await key('ArrowLeft'); ok('沒手機 第 1 題退到底再按 ← 回關卡標題頁', (await s.scr()) === 'intro', await s.scr()); await key('ArrowRight'); await sleep(900); for (let i = 0; i < 3; i++) await key('ArrowRight'); }
+    if (k === 0) { for (const n of [2, 1, 0]) { await key('ArrowLeft'); await check(s, id, n, '沒手機公布後←'); } await key('ArrowLeft'); ok('沒手機 第 1 題退到底再按 ← 回關卡標題頁', (await s.scr()) === 'intro', await s.scr()); await key('ArrowRight'); await sleep(900); await key('ArrowRight'); await sleep(900); for (let i = 0; i < 3; i++) await key('ArrowRight'); }
     if (k < ids.length - 1) { await key('ArrowRight'); if (!(await until(async () => (await s.where()).includes(`第 ${k + 2} 題`), 700))) await key('ArrowRight');   /* 沒加分換題會先提醒一次（S-8） */ ok(`沒手機 到第 ${k + 2} 題`, await until(async () => (await s.where()).includes(`第 ${k + 2} 題`), 4000), await s.where()); await sleep(900); }
   }
   await s.close();
@@ -186,7 +195,7 @@ async function check(s, id, n, label) {
     let v = await s.view();
     ok(`${label}：只有圖、不自動開放搶答`, !v.card && !v.race && !v.rev, v);
     ok(`${label}：沒有兩階段的格子與提示`, v.boxes === 0 && !/提示 1|給提示 1/.test(await s.hostTxt()), await s.hostTxt());
-    ok(`${label}：倒數圈照舊`, n ? true : v.timer, v);
+    ok(`${label}：台詞是文字搶答、沒有作答倒數圈`, !v.timer, v);
     await s.click('#host [data-cmd="next"]'); v = await s.view();
     ok(`${label}：下一步顯示台詞`, v.card && !v.rev, v);
     if (!n) {

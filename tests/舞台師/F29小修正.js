@@ -39,7 +39,7 @@ async function world(n) {
   };
   // 分組：n 組、5 個字組名
   W.teams = async () => {
-    await proj.goto(BASE + 'index.html'); await proj.evaluate(() => { localStorage.clear(); localStorage.setItem('chillquiz.settings', JSON.stringify({ global: { set: { optionCount: 6 } } })); }); await proj.reload();   // 5、6 個選項要在 ⚙ 把顯示選項數調到 6
+    await proj.goto(BASE + 'index.html'); await proj.evaluate(() => { localStorage.clear(); localStorage.setItem('chillquiz.settings', JSON.stringify({ global: { set: { optionCount: 6 } } })); }); await proj.reload();   // ⚙ 存過 5、6（舊設定）：畫面最多還是 4 個（老大 2026-12-26）
     await proj.waitForSelector('[data-act="start"]'); await lib.opened(proj); await proj.click('[data-act="start"]');
     await until(async () => (await W.scr()) === 'teams'); await sleep(400);
     await proj.click(`[data-count="${n}"]`); await sleep(300);
@@ -55,7 +55,7 @@ async function world(n) {
   };
   W.revealed = () => proj.evaluate(() => document.getElementById('stage').classList.contains('is-revealed'));
   W.reveal = async () => { for (let i = 0; i < 6 && !(await W.revealed()); i++) await W.press('Enter', 700); await sleep(1400); };
-  W.options = async () => { if (await proj.evaluate(() => !!document.querySelector('.opt:not(.in)'))) await W.press('Enter', 900); await sleep(600); };
+  W.options = async () => { if (await proj.evaluate(() => !!document.querySelector('.opt:not(.in), .q-body.opts-off'))) await W.press('Enter', 900); await sleep(600); };
   W.scorebar = async () => { if (await proj.evaluate(() => document.getElementById('stage').dataset.sb !== 'on')) await W.press('c', 900); };
   return W;
 }
@@ -92,6 +92,7 @@ async function layout() {
     await W.open(key); await W.options(); await W.scorebar(); await sleep(600);
     const a = await measure(W.proj);
     await shot(W.proj, name);
+    if (key !== 'f29-904') { const c = await W.proj.evaluate(() => document.querySelectorAll('#qbody .opt').length); ok(`${name}：設 6 也只出 4 個選項`, c === 4, c); }
     await W.reveal(); const b = await measure(W.proj);
     await shot(W.proj, name + '_公布');
     for (const [s, m] of [['題目', a], ['公布', b]]) {
@@ -114,7 +115,7 @@ async function layout() {
 /* ---------- 組名標籤、加分提示（6 組、5～6 個選項） ---------- */
 async function tags() {
   console.log('\n== 組名標籤與加分提示（6 組同選）');
-  const cases = [['版面4_六選項同選B', 'f29-903', 1], ['版面4_六選項同選E', 'f29-903', 4], ['版面4_五選項同選B', 'f29-902', 1], ['版面4_圖片題六選項同選C', 'f29-910', 2], ['版面2_直式照片加分提示', 'f29-907', -1], ['版面1_加分提示', 'f29-901', -1], ['版面4_六圖片同選E', 'f29-906', 4]];
+  const cases = [['版面4_六選項同選B', 'f29-903', 1], ['版面4_六選項同選D', 'f29-903', 3], ['版面4_五選項同選B', 'f29-902', 1], ['版面4_圖片題六選項同選C', 'f29-910', 2], ['版面2_直式照片加分提示', 'f29-907', -1], ['版面1_加分提示', 'f29-901', -1], ['版面4_六圖片同選D', 'f29-906', 3]];
   const W = await world(6); await W.teams(); await W.addPhones(6);
   for (let i = 0; i < 6; i++) await W.proj.fill(`#team-${i}`, NAMES[i]);
   await W.proj.evaluate(() => document.activeElement && document.activeElement.blur()); await W.addHost(); await W.toPick();
@@ -183,23 +184,21 @@ async function flow() {
 }
 
 async function countdown() {
-  console.log('\n== S-7 沒手機：歌停下後才開始倒數');
+  console.log('\n== 沒手機的開始流程（老大 2026-12-26：搶答不倒數；所有人一起答按「開始作答」後才倒數）');
   const W = await world(4); await W.teams(); await W.toPick(); await W.open('f29-911');
-  await W.press('Enter', 200);   // 播放 4 秒
-  await sleep(2500);
-  const during = await num(W.proj);
-  await shot(W.proj, 'S-7_歌播放中');
-  ok('S-7 歌播放中：倒數還是整秒數 15', during === 15, during);
-  await sleep(2300);
-  const after = await num(W.proj);
-  await shot(W.proj, 'S-7_歌停下後');
-  await sleep(1500);
-  const later = await num(W.proj);
-  ok('S-7 歌停下後：才開始倒數，剩下幾乎完整秒數', after != null && after >= 14 && later < after && later >= 12, [after, later]);
-  // 播放中按 ■ 以外：按 T 馬上倒數
-  await W.press('r', 300); await W.press('ArrowLeft', 900); await W.press('Enter', 700); await W.press('t', 1600);
-  const forced = await num(W.proj);
-  ok('S-7 歌播放中按 T：馬上開始倒數', forced != null && forced < 15, forced);
+  await W.press('Enter', 300);
+  ok('聽歌題：第 2 下蓋章「開始搶答！」、還沒播', await W.proj.evaluate(() => (document.querySelector('.stamp b') || {}).textContent === '開始搶答！' && !document.getElementById('qbody').classList.contains('playing')));
+  await sleep(1300);
+  ok('聽歌題：章淡掉後播放、沒有倒數圈', await W.proj.evaluate(() => !document.querySelector('.stamp') && document.getElementById('qbody').classList.contains('playing') && document.getElementById('timer').hidden));
+  await shot(W.proj, '聽歌_播放中');
+  await W.press('q', 300); await W.press('q', 900); if ((await W.scr()) !== 'pick') { await W.teams(); await W.toPick(); }
+  await W.open('f29-901'); await W.options(); await sleep(2500);
+  const waiting = () => W.proj.evaluate(() => { const t = document.getElementById('timer'); return t.classList.contains('bz-hide'); });
+  ok('選擇題：選項出現後沒按開始，倒數圈不出現', await waiting());
+  await W.press('Enter', 1600);
+  const n = await num(W.proj);
+  await shot(W.proj, '選擇題_倒數中');
+  ok('選擇題：按「開始作答」後倒數 8 秒', !(await waiting()) && n >= 6 && n <= 8, n);
   await W.close();
 }
 
@@ -270,8 +269,10 @@ async function mobile() {
     const W = await world(4); await W.teams(); await W.addHost(); await W.addPhones(4); await W.toPick(); await W.open(key);
     for (let i = 0; i < 3 && (await W.host.$('[data-cmd="next"]:not([data-guard])')); i++) { await W.host.click('[data-cmd="next"]'); await sleep(800); }
     await sleep(600);
-    await W.host.click('[data-cmd="buzzStart"]'); await sleep(3600);
+    if (key !== 'f29-904') { const c = await W.host.evaluate(() => document.querySelectorAll('.opts-l .ol').length); ok(`${name}：主持人頁只列 4 個選項`, c === 4, c); }
+    await W.host.click('[data-cmd="buzzStart"]'); await sleep(1200);
     await shot(W.phones[0], name + '_組手機');
+    if (key !== 'f29-904') { const c = await W.phones[0].evaluate(() => document.querySelectorAll('.k').length); ok(`${name}：組手機只有 4 顆按鈕`, c === 4, c); }
     for (const [w, h, s] of SIZES) {
       await W.phones[0].setViewportSize({ width: w, height: h }); await sleep(300); if (s) await shot(W.phones[0], name + '_組手機' + s);
       const m = await W.phones[0].evaluate(() => [...document.querySelectorAll('.k')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.height), r.bottom <= innerHeight && r.right <= innerWidth, e.scrollHeight <= e.clientHeight + 1]; }));
@@ -289,13 +290,10 @@ async function mobile() {
     const W = await world(4); await W.teams(); await W.toPick(); await W.open('f29-908'); await W.press('Enter', 1200);
     await shot(W.proj, 'S-10_字數標籤');
     const m = await W.proj.evaluate(() => {
-      const R = (e) => e.getBoundingClientRect(), tag = document.querySelector('.blank .bn'), blank = tag.closest('.blank');
-      const texts = [...document.querySelectorAll('.f-card .lyric .lu')].filter((e) => !e.querySelector('.blank')).map(R);
-      const t = R(tag);
-      // 文字實際墨跡大約是字框中間 72%
-      return { hit: texts.filter((r) => r.top + r.height * 0.14 < t.bottom - 1 && r.bottom - r.height * 0.14 > t.top + 1 && r.left < t.right && t.left < r.right).length, lines: new Set(texts.map((r) => Math.round(r.top / 20))).size, blankBottom: Math.round(R(blank).bottom), tagBottom: Math.round(t.bottom) };
+      const card = document.querySelector('.f-card').getBoundingClientRect(), cs = [...document.querySelectorAll('.blank .ch:not(.pu)')];
+      return { n: cs.length, label: document.querySelectorAll('.blank .bn, .lyric .count').length, out: cs.filter((c) => { const r = c.getBoundingClientRect(); return r.left < card.left - 1 || r.right > card.right + 1 || r.bottom > card.bottom + 1; }).length };
     });
-    ok('S-10 字數標籤：不壓到下一行的字', m.hit === 0, m);
+    ok('填空空格是一個字一個圓圈、不寫「N 字」、不超出字卡', m.n > 0 && !m.label && !m.out, m);
     await W.close();
   }
   // 追分：主持人頁組別卡、上場名單、結算（3／4／6 組）

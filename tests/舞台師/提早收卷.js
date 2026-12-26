@@ -62,7 +62,7 @@ const TQ = [1, 2, 3].map((n) => ({ id: 'cold-90' + n, type: 'choice', level: 1, 
   await proj.evaluate(() => { window.__snd = []; const play = window.QUIZ.sound.play; window.QUIZ.sound.play = (n, a) => { window.__snd.push(n); play(n, a); }; });
   await start();
   const s = await stOf(0);
-  ok('選擇題按開始後立刻可以按：直接 pick、8 秒、沒有 3、2、1', s.phase === 'pick' && s.pickEnd - s.endAt === 8000 && !(await proj.$('#bz-cdn')) && (await phones[0].$$('.k:not([disabled])')).length === 4, [s.phase, s.pickEnd - s.endAt]);
+  ok('選擇題按開始後立刻可以按：直接 pick、8 秒、沒有 3、2、1', s.phase === 'pick' && s.pickEnd - s.cdAt === 8000 && !(await proj.$('#bz-cdn')) && (await phones[0].$$('.k:not([disabled])')).length === 4, [s.phase, s.pickEnd - s.cdAt]);
   const snd = await proj.evaluate(() => window.__snd);
   ok('一開始就響哨、沒有滴答倒數', snd.includes('whistle') && !snd.includes('tick'), snd);
   ok('主持人：寫「全部組都選了就提早公布」', await until(async () => /全部組都選了就提早公布/.test(await txt(host, '#host')), 1500), await txt(host, '#host'));
@@ -98,7 +98,7 @@ const TQ = [1, 2, 3].map((n) => ({ id: 'cold-90' + n, type: 'choice', level: 1, 
   /* 4：是非題 5 秒 */
   await next(); await start('.k', 2);
   const tf = await stOf(0), t4 = Date.now();
-  ok('是非題：直接 pick、5 秒', tf.phase === 'pick' && tf.pickEnd - tf.endAt === 5000 && tf.tf, [tf.phase, tf.pickEnd - tf.endAt]);
+  ok('是非題：直接 pick、5 秒', tf.phase === 'pick' && tf.pickEnd - tf.cdAt === 5000 && tf.tf, [tf.phase, tf.pickEnd - tf.cdAt]);
   await until(revealed, 8000);
   ok('是非題沒人選：5 秒收齊公布', Date.now() - t4 >= 4300 && Date.now() - t4 < 6500, Date.now() - t4);
 
@@ -108,7 +108,8 @@ const TQ = [1, 2, 3].map((n) => ({ id: 'cold-90' + n, type: 'choice', level: 1, 
   await proj.evaluate(() => { window.__snd.length = 0; });
   await start('.od-btn');
   const od = await stOf(0);
-  ok('排順序：直接 pick、10 秒、沒有 3、2、1、響哨', od.phase === 'pick' && od.pickEnd - od.endAt === 10000 && !(await proj.$('#bz-cdn')) && (await proj.evaluate(() => window.__snd.includes('whistle') && !window.__snd.includes('tick'))), [od.phase, od.pickEnd - od.endAt]);
+  ok('排順序：直接 pick、10 秒、沒有 3、2、1、響哨', od.phase === 'pick' && od.pickEnd - od.cdAt === 10000 && !(await proj.$('#bz-cdn')) && (await proj.evaluate(() => window.__snd.includes('whistle') && !window.__snd.includes('tick'))), [od.phase, od.pickEnd - od.cdAt]);
+  await sleep(1200);
   ok('排順序：組手機寫剩 10 秒內、倒數圈 10 以內', /剩 (10|9) 秒/.test(await txt(phones[0], '#st')) && (await left()) <= 10 && (await left()) >= 8, [await txt(phones[0], '#st'), await left()]);
   const t5 = Date.now(); await until(revealed, 14000, 100);
   ok('排順序沒人送出：10 秒收齊公布', Date.now() - t5 >= 8500 && Date.now() - t5 < 11500, Date.now() - t5);

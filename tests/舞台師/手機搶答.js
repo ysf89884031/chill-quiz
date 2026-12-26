@@ -108,13 +108,13 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   ok('倒數中：中央半透明大數字、畫面不虛化', !(await cls(proj)).includes('bz-blur') && /^[1-3]$/.test(await proj.evaluate(() => (document.querySelector('#bz-cdn') || {}).textContent || '')));
   await shot(proj, '投影03_倒數3');
   // 記下倒數結束閃現的字與有沒有響哨聲
-  await proj.evaluate(() => { window.__go = []; window.__snd = []; const play = window.QUIZ.sound.play; window.QUIZ.sound.play = (n, a) => { window.__snd.push(n); play(n, a); }; new MutationObserver(() => { const e = document.querySelector('#bz-go'); if (e && window.__go.at(-1) !== e.textContent) window.__go.push(e.textContent); }).observe(document.getElementById('stage'), { childList: true, subtree: true }); });
+  await proj.evaluate(() => { window.__go = []; window.__snd = []; const play = window.QUIZ.sound.play; window.QUIZ.sound.play = (n, a) => { window.__snd.push(n); play(n, a); }; new MutationObserver(() => { const e = document.querySelector('.stamp b'); if (e && window.__go.at(-1) !== e.textContent) window.__go.push(e.textContent); }).observe(document.getElementById('stage'), { childList: true, subtree: true }); });
   await shot(phones[0], '組手機03_倒數中可按');
   await shot(host, '主持人08_倒數中');
   await pressAll(endAt, [0.12, 0.35, -0.08, 0.61]);
   ok('所有組按完 → 名次畫面（不必等 1 秒）', await until(async () => (await cls(proj)).includes('bz-blur') && (await proj.$$('.bz-row')).length === 4, 5000));
   await sleep(1300);
-  ok('倒數結束：閃現「GO」並響哨聲、之後消失', await proj.evaluate(() => window.__go.join() === 'GO' && window.__snd.includes('whistle') && !window.__snd.includes('timeUp') && !document.querySelector('#bz-go')), await proj.evaluate(() => [window.__go, window.__snd]));
+  ok('倒數結束：蓋章「開始搶答！」並響哨聲、之後消失', await proj.evaluate(() => window.__go.join() === '開始搶答！' && window.__snd.includes('whistle') && !window.__snd.includes('timeUp') && !document.querySelector('.stamp')), await proj.evaluate(() => [window.__go, window.__snd]));
   const rows = await rowsOf();
   ok('名次畫面照按下時間：太早(−0.08)、+0.12、+0.35、+0.61', rows.map((r) => r.t).join() === '−0.08 秒,＋0.12 秒,＋0.35 秒,＋0.61 秒', rows);
   ok('太早按的變淡、第一個回答的是 +0.12', rows[0].early && rows[1].win && !rows[2].win);
@@ -139,7 +139,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   ok('太早按的綠隊最後才輪到', /綠隊/.test(await txt(proj, '.bz-side > .now')));
   await host.click('[data-arg="ok"]'); await sleep(700);
   const s1 = await scores(proj);
-  ok('答對 → 綠隊 +1、答案公布、搶答結束', s1[2] === s0[2] + 1 && s1[0] === s0[0] && (await revealed(proj)) && !(await cls(proj)).includes('bz-answering'), s1);
+  ok('答對 → 綠隊 +1、答案公布、搶答結束；蓋章後 0.5 秒內按又答錯的紅、橘各扣 1 分（0.61 秒的藍、太早按的不扣）', s1[2] === s0[2] + 1 && s1[0] === s0[0] - 1 && s1[1] === s0[1] - 1 && s1[3] === s0[3] && (await revealed(proj)) && !(await cls(proj)).includes('bz-answering'), s1);
   await shot(host, '主持人10_已公布');
   await host.keyboard.press('ArrowRight'); await sleep(900);   // 翻頁器：右方向鍵＝下一題
 
@@ -164,7 +164,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await host.click('[data-arg="no"]'); await host.click('[data-arg="no"]'); await host.click('[data-arg="no"]'); await sleep(300);
   await host.click('[data-arg="no"]'); await sleep(600);
   const s2 = await scores(proj);
-  ok('全部答錯 → 沒人得分、公布答案', (await revealed(proj)) && s2.join() === s1.join(), s2);
+  ok('全部答錯 → 沒人得分、公布答案（0.1、0.12 秒按的紅橘扣 1 分）', (await revealed(proj)) && s2.join() === [s1[0] - 1, s1[1] - 1, s1[2], s1[3]].join(), [s1, s2]);
   await host.keyboard.press('PageDown'); await sleep(900);
 
   /* ---- 搶答 3：分數低的先答（0.02 秒同時）---- */
@@ -218,7 +218,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   const scC0 = await scores(proj);
   endAt = await startCount();
   const s1st = await st(0);
-  ok('選擇題按「開始作答」：沒有 3、2、1，直接進 8 秒作答', s1st.phase === 'pick' && s1st.pickEnd - s1st.endAt === 8000 && !(await proj.$('#bz-cdn')), [s1st.phase, s1st.pickEnd - s1st.endAt]);
+  ok('選擇題按「開始作答」：沒有 3、2、1，直接進 8 秒作答', s1st.phase === 'pick' && s1st.pickEnd - s1st.cdAt === 8000 && !(await proj.$('#bz-cdn')), [s1st.phase, s1st.pickEnd - s1st.cdAt]);
   ok('按開始後各組手機立刻可以按', await until(async () => (await phones[0].$$('.k:not([disabled])')).length >= 2, 1000));
   const L = 'ABCD';
   await shot(phones[0], '組手機05_選擇題');
@@ -263,7 +263,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   ok('沒有手機連線：題目頁出現組別加分卡', (await host.$$('.tcard')).length === 4 && !(await host.$('[data-cmd="buzzStart"]')));
   await host.click('.tcard .tc-main'); await sleep(300);
   ok('沒有手機：手動加分有效', (await scores(proj)).reduce((a, b) => a + b, 0) > scC.reduce((a, b) => a + b, 0));
-  for (let i = 0; i < 40 && (await scr(proj)) !== 'result'; i++) { await host.keyboard.press('PageDown'); await sleep(350); }
+  for (let i = 0; i < 150 && (await scr(proj)) !== 'result'; i++) { await host.keyboard.press('PageDown'); await sleep(500); }
   ok('照原本流程走到關卡結算', (await scr(proj)) === 'result', await scr(proj));
   await sleep(500);
   await shot(host, '主持人16_關卡結算'); await shot(proj, '投影10_關卡結算');

@@ -1,4 +1,4 @@
-// 各組手機的選項按鈕照題目實際選項數：6、5、4 個選項與是非題。投影（1920×1080）＋主持人手機＋4 個各組手機（390×844），透過連線程式真的互傳。
+// 選項最多 4 個（老大 2026-12-26）：⚙ 設 6（存過的舊設定）、題目有 5、6 個錯誤選項，投影、主持人手機、各組手機都只出 4 個；另測是非題。投影（1920×1080）＋主持人手機＋4 個各組手機（390×844），透過連線程式真的互傳。
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &
 // 用法：BASE=http://localhost:8800/ SHOT=截圖目錄 NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/手機搶答_六選項.js
 // 只在測試瀏覽器裡改（不改 bank/、js/）：把一個選擇題關卡換成指定題目、打開停用的是非題、選擇題顯示 6 個選項（⚙ 可設 2～6，預設 4）。
@@ -13,7 +13,7 @@ const usable = Object.values(lib.questions).filter((q) => q.status !== 'off' && 
 const withWrong = (f) => usable.find((q) => q.type === 'choice' && f(q.wrong.length) && q.wrong.every((w) => typeof w === 'string'));
 const tfq = Object.values(lib.questions).find((q) => q.type === 'truefalse');
 // [題目, 手機應該有幾顆按鈕]
-const CASES = [[withWrong((n) => n >= 5), 6], [withWrong((n) => n === 4), 5], [withWrong((n) => n === 3), 4], [tfq, 2]];
+const CASES = [[withWrong((n) => n >= 5), 4], [withWrong((n) => n === 4), 4], [withWrong((n) => n === 3), 4], [tfq, 2]];
 const IDS = CASES.map((c) => c[0].id);
 fs.mkdirSync(SHOT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -747,7 +747,7 @@ ALL['手機追分'] = async () => {
   }, during: async () => {
     ok('上場 3 組只選 2 組：還沒公布', !(await revealed(p)));
     const od = await phones[1].evaluate(() => window.__team.state);
-    ok('追分關選擇題：沒有 3、2、1，作答時間 8 秒（是非 5 秒）', od.phase === 'pick' && od.pickEnd - od.endAt === (od.tf ? 5000 : 8000), [od.phase, od.pickEnd - od.endAt]);
+    ok('追分關選擇題：沒有 3、2、1，作答時間 8 秒（是非 5 秒）', od.phase === 'pick' && od.pickEnd - od.cdAt === (od.tf ? 5000 : 8000), [od.phase, od.pickEnd - od.cdAt]);
     ok('旁觀組手機作答中仍是「本關旁觀」、沒有選項鈕', /本關旁觀/.test(await body(0)) && !(await phones[0].$('[data-k]')), await body(0));
     ok('主持人手機：已選 2／3 組（分母不算旁觀組）', /已選 2／3 組/.test(await txt(hp, '#host')), await txt(hp, '#host'));
     ok('投影「已作答」列沒有旁觀組', await p.evaluate(() => { const t = (document.querySelector('.bz-status') || {}).textContent || ''; return /隊B/.test(t) && !/隊A/.test(t); }));

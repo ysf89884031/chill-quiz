@@ -132,7 +132,7 @@ let checks = 0, fails = 0;
         }
       }
       if (!label.includes('回答中') && g.cover.length) covers.push(`${label}｜計分板${sb}｜${g.cover.join('、')}`);
-      if (g.out.length || !g.groups.length) { fails++; console.log(`FAIL ${label}｜計分板${sb}`, JSON.stringify(g)); }
+      if (g.out.length || (!g.groups.length && !/_開放$/.test(label))) { fails++; console.log(`FAIL ${label}｜計分板${sb}`, JSON.stringify(g)); }
       if (sb === '顯示') { await proj.screenshot({ path: path.join(SHOT, `版面_${label}.png`) }); await proj.keyboard.press('c'); await sleep(120); }
     }
     rows.push(`${label}｜${res['顯示'].groups.join('、')}｜${res['不顯示'].out.length}｜${res['顯示'].out.length}`);

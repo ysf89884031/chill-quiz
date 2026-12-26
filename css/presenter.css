@@ -35,6 +35,7 @@ input { font: inherit; }
 .qbox > div { width: 100%; }
 .qbox b { color: var(--ice); font-size: inherit; }
 .opts-l { margin-top: 10px; font-size: .8em; line-height: 1.5; }
+.opts-l .ol { display: block; overflow: hidden; }
 .cur { background: var(--panel); border-radius: 22px; padding: 14px; text-align: center; border: 3px solid var(--c, transparent); }
 .cur .l { font-size: 18px; color: var(--ice); } .cur .n { font-size: 40px; font-weight: 900; }
 .cur .n span { display: inline-block; white-space: nowrap; margin: 0 .2em; }   /* 一行放不下：秒數整段換到下一行 */

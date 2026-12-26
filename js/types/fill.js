@@ -7,9 +7,10 @@
    4. 素材卡 quote.blanks（指定空格）：core.js 把［ ］換成 {大括號} 放進 question，照寫法 1 顯示，
       不隨機挖空、不額外露字；quote 是整句。
    before／after 是前後文。
+   空格：一個字一個空心圓圈（老大 2026-12-26），不再畫橫線、不標字數。
    有圖片（素材卡的猜台詞，四種寫法都一樣）：圖片放到最大，步驟＝只有圖片 →（下一步）毛玻璃字框疊在圖上
    （regions 的「文字區」／answerTextBox，沒有就放下方置中，最多約圖片高度 45%，字太多自動縮小）
-   →（全文背誦的提示）→ 公布（空格填入）。每個空格下方標字數，公布後隱藏。
+   →（全文背誦的提示）→ 公布（空格填入）。
    regions 的字幕、作品名會被蓋住，公布時露出。
    兩階段提示（老大 2026-12-24）：有圖片的猜台詞題帶 stageHint（台詞開頭幾個字）或 stageBefore（前一句）時，
    步驟＝只有圖片（開放搶答）→ 提示 1（整句一字一格，不顯示前後文）→ 提示 2（開頭字填進格子，或格子上方顯示前一句）→ 公布。 */
@@ -25,10 +26,9 @@
     const i = candidates(q).slice(-1)[0], len = Q.units(q.segments[i].t).length;
     return { blank: i, start: Math.max(0, len - MAX), len: Math.min(len, MAX) };
   };
-  const chars = (text, cls, base) => Q.units(text).map((c, i) => `<span class="ch" data-i="${i}" style="--d:${base + i * 60}ms">${esc(c)}</span>`).join('');
-  // 有圖片的猜台詞：空格下方標字數（「2 字」，公布後隱藏）
-  let withCount = false;
-  const blank = (text, k) => `<span class="blank" data-b="${k}" style="--n:${Q.units(text).length}">${chars(text, '', k * 250)}${withCount ? `<i class="bn">${Q.quoteLen ? Q.quoteLen(text) : Q.units(text).length} 字</i>` : ''}</span>`;
+  // 空格＝一個字一個空心圓圈（老大 2026-12-26，取代橫線與「N 字」小字）；標點照樣顯示、不算圈
+  const chars = (text, base) => Q.units(text).map((c, i) => `<span class="ch${Q.quoteLen(c) ? '' : ' pu'}" data-i="${i}" style="--d:${base + i * 60}ms">${esc(c)}</span>`).join('');
+  const blank = (text, k) => `<span class="blank" data-b="${k}">${chars(text, k * 250)}</span>`;
   // 兩階段提示的猜台詞
   const staged = (q) => !!q && q.type === 'fill' && !!q.image && q.mode === 'all' && !!(q.stageHint || q.stageBefore);
   Q.isStaged = staged;
@@ -132,9 +132,9 @@
     stage(q, n) {
       if (!staged(q)) return null;
       const second = q.stageHint ? '提示 2（開頭字）' : '提示 2（前一句）';
-      return { now: ['只有圖片（還沒給提示）', '提示 1（字數）', second][n] || '已公布答案', next: ['給提示 1（字數）', '給提示 2'][n] || null };
+      return { now: ['圖片還沒出現', '只有圖片（還沒給提示）', '提示 1（字數）', second][n] || '已公布答案', next: ['出圖並開放搶答', '給提示 1（字數）', '給提示 2'][n] || null };
     },
-    plan(q) { if (staged(q)) return { ready: 0, reveal: 3 }; const h = q.mode === 'all' ? q.hints || 0 : 0; return { ready: 0, reveal: lead(q) + h + 1 }; },
+    plan(q) { if (staged(q)) return { ready: 1, reveal: 4 }; const h = q.mode === 'all' ? q.hints || 0 : 0; return { ready: 0, reveal: lead(q) + h + 1 }; },
     mount(el, q, ctx) {
       const ans = answerText(q, ctx);
       const n = Q.quoteLen ? Q.quoteLen(ans) : [...ans].length;
@@ -144,16 +144,14 @@
       el.dataset.tpl = 'F';
       el.classList.toggle('has-img', !!q.image);
       el.classList.toggle('long', long);
-      withCount = !!q.image;
       el.classList.toggle('staged', staged(q));
       const text = `
         ${kicker ? `<p class="kicker-chip"><span>${q.segments ? '❝' : '♪'}</span>${esc(kicker)}${q.mode === 'pick' && q.title ? `<small>｜${esc(q.title)}</small>` : ''}</p>` : ''}
         ${q.before && !(staged(q) && q.stageBefore) ? `<p class="ctx">${esc(q.before)}</p>` : ''}
         ${staged(q) && q.stageBefore ? `<p class="ctx stage-before">前一句：${esc(q.stageBefore)}</p>` : ''}
-        <p class="lyric">${lineHTML(q, ctx)}${q.mode && !q.image ? `<span class="count">（${n} 字）</span>` : ''}</p>
+        <p class="lyric">${lineHTML(q, ctx)}</p>
         ${q.after ? `<p class="ctx">${esc(q.after)}</p>` : ''}
         ${q.note ? `<p class="q-note center">${esc(q.note)}</p>` : ''}`;
-      withCount = false;
       el._fx = fxOf(q, ctx);
       // 猜台詞：整句台詞的前 2 個字一開始就顯示（台詞 6 個字以上才給）
       const pre = (root) => { if (q.mode !== 'all' || n < 6 || staged(q)) return; [...root.querySelectorAll('.blank .ch')].slice(0, 2).forEach((c) => c.classList.add('pre')); };
@@ -176,14 +174,15 @@
       im.src = Q.url(q.image);
     },
     step(el, q, ctx, n, prev) {
-      const p = this.plan(q), revealed = n >= p.reveal, o = lead(q);
+      const p = this.plan(q), revealed = n >= p.reveal, o = lead(q), two = staged(q);
+      const m = two ? Math.max(0, n - 1) : n;   // 兩階段提示：第 0 步還沒出圖（老大 2026-12-26），之後往後挪一步
+      el.classList.toggle('pic-off', two && n < 1 && !revealed);
       el.classList.toggle('revealed', revealed);
-      el.classList.toggle('card-on', revealed || n >= o);   // 有圖片：第 1 步起顯示字框
+      el.classList.toggle('card-on', revealed || m >= o);   // 有圖片：第 1 步起顯示字框
       Q.figReveal(el.querySelector('.fig'), revealed);
-      const two = staged(q);
       if (two) {
-        el.classList.toggle('st2', revealed || n >= 2);
-        const k = !revealed && n >= 2 && q.stageHint ? Q.quoteLen(q.stageHint) : 0;
+        el.classList.toggle('st2', revealed || m >= 2);
+        const k = !revealed && m >= 2 && q.stageHint ? Q.quoteLen(q.stageHint) : 0;
         [...el.querySelectorAll('.sb i')].forEach((c, i) => c.classList.toggle('hint', i < k));
       }
       if (q.image && (two || revealed !== !!el._fitRev)) { el._fitRev = revealed; fitCard(el, el._tb); }   // 公布後多了補充說明（或提示 2 多一行），重新縮字

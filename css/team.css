@@ -49,6 +49,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .od-btn > b { flex: none; min-width: 46px; font-size: 52px; font-weight: 900; line-height: 1; text-align: center; }
 .od-btn > span { flex: 1; min-width: 0; font-size: 24px; font-weight: 900; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .od-btn.lg > span { font-size: min(21px, 5.4vw); }
+.od-btn > span.one { display: block; white-space: nowrap; }
 @media (max-height: 740px) {
   .od { gap: 7px; }
   .od-btn.lg > span { font-size: min(18px, 4.8vw); line-height: 1.2; }
