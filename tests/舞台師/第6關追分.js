@@ -721,7 +721,7 @@ ALL['手機追分'] = async () => {
   ok('公布後：隊A 手機顯示「本關旁觀」，上場三組等開始', /本關旁觀/.test(await body(0)) && (await Promise.all([1, 2, 3].map(body))).every((t) => /等主持人開始/.test(t)), await Promise.all([0, 1, 2, 3].map(body)));
   await toQ(p);
   const cur = () => p.evaluate(() => { const g = JSON.parse(localStorage.getItem('chillquiz.game')); return { qi: g.qi, id: g.set.ids[g.qi], res: g.chase.res[g.qi], all: g.chase.res, sc: g.teams.map((t) => t.score) }; });
-  // 開始倒數 → 等作答開放 → 各組手機按（right＝答對的組、wrong＝答錯的組）→ 等時間到自動收齊公布
+  // 開始作答（沒有 3、2、1）→ 各組手機按（right＝答對的組、wrong＝答錯的組）→ 上場組全選完提早公布，否則時間到收齊公布
   const round = async (right, wrong, opts = {}) => {
     const q = lib.questions[(await cur()).id];
     for (let i = 0; i < 6 && !/倒數 3、2、1…|作答中/.test(await txt(hp, '#host')); i++) { await p.keyboard.press('Enter'); await sleep(700); }
@@ -729,23 +729,32 @@ ALL['手機追分'] = async () => {
     const texts = await p.evaluate(() => [...document.querySelectorAll('#qbody .opt')].map((o) => o.innerText.replace(/\s+/g, '')));
     const k = texts.findIndex((t) => t.includes(String(q.answer).replace(/\s+/g, '')));
     const press = (i, n) => phones[i].locator(`[data-k="${n}"]`).dispatchEvent('pointerdown', {}, { timeout: 5000 });
-    for (const i of right) await press(i, k);
-    for (const i of wrong) await press(i, (k + 1) % texts.length);
-    await sleep(300);
-    if (opts.during) await opts.during();
-    const t1 = Date.now(); while (Date.now() - t1 < 9000 && !(await revealed(p))) await sleep(150);
+    const all = right.map((i) => [i, k]).concat(wrong.map((i) => [i, (k + 1) % texts.length]));
+    const held = opts.during ? all.pop() : null;   // 上場組全選完就提早公布：要量作答中畫面時，最後一組等量完再按
+    for (const [i, n] of all) await press(i, n);
+    await sleep(900);
+    if (opts.during) { await opts.during(); await press(held[0], held[1]); }
+    if (opts.early) await opts.early();
+    const t1 = Date.now(); while (Date.now() - t1 < 11000 && !(await revealed(p))) await sleep(150);
     await sleep(500);
     return k;
   };
   // 第 1 題：B、C 答對、D 答錯；A 沒有按鈕
-  await round([1, 2], [3], { during: async () => {
+  await round([1, 2], [3], { early: async () => {
+    const t = Date.now(); while (Date.now() - t < 2500 && !(await revealed(p))) await sleep(100);
+    const rest = await phones[1].evaluate(() => (window.__team.state.pickEnd - window.__team.state.now) / 1000);
+    ok('上場組都選完就提早公布（旁觀組沒按也不等）', (await revealed(p)) && rest > 2, rest);
+  }, during: async () => {
+    ok('上場 3 組只選 2 組：還沒公布', !(await revealed(p)));
+    const od = await phones[1].evaluate(() => window.__team.state);
+    ok('追分關選擇題：沒有 3、2、1，作答時間 8 秒（是非 5 秒）', od.phase === 'pick' && od.pickEnd - od.endAt === (od.tf ? 5000 : 8000), [od.phase, od.pickEnd - od.endAt]);
     ok('旁觀組手機作答中仍是「本關旁觀」、沒有選項鈕', /本關旁觀/.test(await body(0)) && !(await phones[0].$('[data-k]')), await body(0));
-    ok('主持人手機：已選 3／3 組（旁觀組不算）', /已選 3／3 組/.test(await txt(hp, '#host')), await txt(hp, '#host'));
+    ok('主持人手機：已選 2／3 組（分母不算旁觀組）', /已選 2／3 組/.test(await txt(hp, '#host')), await txt(hp, '#host'));
     ok('投影「已作答」列沒有旁觀組', await p.evaluate(() => { const t = (document.querySelector('.bz-status') || {}).textContent || ''; return /隊B/.test(t) && !/隊A/.test(t); }));
     await Promise.all([shot(hp, 'v3_作答中_主持人手機'), shot(p, 'v3_作答中_投影'), shot(phones[1], 'v3_作答中_上場組手機'), shot(phones[0], 'v3_作答中_旁觀組手機')]);
   } });
   let c = await cur();
-  ok('時間到自動收齊公布：只記答對的上場組（B、C）', (await revealed(p)) && JSON.stringify(c.res) === '[1,2]', c.res);
+  ok('公布：只記答對的上場組（B、C）', (await revealed(p)) && JSON.stringify(c.res) === '[1,2]', c.res);
   ok('總分不變', JSON.stringify(c.sc) === '[36,29,22,13]', c.sc);
   ok('投影提示「隊B、隊C 答對（第 1 題）」', /隊B、隊C 答對（第 1 題）/.test(await flashTxt(p)), await flashTxt(p));
   ok('主持人手機公布頁：答對的組＋組別卡只寫題數', /答對的組：\s*隊B、隊C/.test(await txt(hp, '#host')) && /1題/.test(await txt(hp, '#host .tcards')) && !/\+/.test(await txt(hp, '#host .tcards')), await txt(hp, '#host'));
@@ -795,6 +804,52 @@ ALL['手機追分'] = async () => {
   ok('確認後總分 36、29、23、30', JSON.stringify(await scores(p)) === '[36,29,23,30]', await scores(p));
   for (const x of phoneCtx) await x.close();
   await ctx.close();
+};
+
+// ---------- 有手機的追分關混到排順序題：旁觀組不用等；只有全部排對記 1 題，沒有部分分數 ----------
+ALL['手機追分排順序'] = async () => {
+  const OQ = { id: 'cold-907', type: 'order', level: 2, domain: '科學自然', play: '知識問答', tags: ['#動物'], question: '由小到大排出順序', order: ['螞蟻', '貓', '馬', '鯨魚'] };
+  const data = JSON.parse(JSON.stringify(lib.data)); data.groups[0].rounds[data.groups[0].chase] = CHOICE.key;
+  data.rounds.find((r) => r.key === CHOICE.key).ids[0] = OQ.id;
+  const route = async (c) => {
+    await c.route('**/bank/rounds.json*', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
+    await c.route('**/bank/cold.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, '..', '..', 'bank', 'cold.js'), 'utf8').replace(/\n\]\/\*END\*\//, () => ',\n' + JSON.stringify(OQ) + '\n]/*END*/') }));
+  };
+  const ctx = await newCtx(); await route(ctx);
+  const p = await newGame(ctx, 4, [36, 29, 22, 13], '手機追分排順序');
+  const hp = await ctx.newPage(); watch(hp, '追分排順序-主持人'); await hp.setViewportSize({ width: 390, height: 844 }); await hp.goto(BASE + 'presenter.html'); await sleep(900);
+  const phoneCtx = [], phones = [];
+  for (let i = 0; i < 4; i++) {
+    const c = await newCtx(390, 844); const ph = await c.newPage(); watch(ph, '組' + (i + 1));
+    await ph.goto(BASE + 'team.html'); await ph.waitForSelector(`[data-t="${i}"]`); await ph.click(`[data-t="${i}"]`);
+    phoneCtx[i] = c; phones[i] = ph;
+    const t0 = Date.now(); while (Date.now() - t0 < 8000 && !(await ph.evaluate(() => window.__team && window.__team.offset !== null))) await sleep(150);
+  }
+  await sleep(1200);
+  await openRound(p, CHOICE.key); await sleep(600); await enter(p); await sleep(900); await toQ(p);
+  for (let i = 0; i < 6 && !/作答中/.test(await txt(hp, '#host')); i++) { await p.keyboard.press('Enter'); await sleep(800); }
+  const t0 = Date.now(); while (Date.now() - t0 < 4000 && !(await phones[1].$('.od-btn:not([disabled])'))) await sleep(100);
+  const lay = await p.evaluate(() => [...document.querySelectorAll('#qbody .opt')].map((o) => +o.dataset.oi));
+  const send = async (i, items) => {
+    for (const v of items) await phones[i].locator(`[data-od="${lay.indexOf(v)}"]`).dispatchEvent('pointerdown');
+    await phones[i].locator('[data-od="send"]').dispatchEvent('pointerdown');
+  };
+  ok('追分排順序：旁觀組手機沒有按鈕，投影只列上場 3 組', !(await phones[0].$('[data-od]')) && (await p.$$('.od-chips span')).length === 3, await txt(p, '.od-chips'));
+  await send(1, [0, 1, 2, 3]); await send(2, [0, 1, 3, 2]); await sleep(700);
+  ok('追分排順序：上場 3 組只送 2 組不公布', !(await revealed(p)));
+  await send(3, [0, 1, 2, 3]);
+  const t1 = Date.now(); while (Date.now() - t1 < 2500 && !(await revealed(p))) await sleep(100);
+  ok('追分排順序：上場組都送出就提早公布（旁觀組不等）', (await revealed(p)) && Date.now() - t1 < 2000, Date.now() - t1);
+  await sleep(1200);
+  const g = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('chillquiz.game')); return { res: s.chase.res[0], sc: s.teams.map((t) => t.score) }; });
+  ok('追分排順序：只有全對的組記 1 題、總分不變', JSON.stringify(g.res) === '[1,3]' && JSON.stringify(g.sc) === '[36,29,22,13]', g);
+  const cards = await txt(p, '.od-cards');
+  ok('追分排順序：結果卡寫「記 1 題」、沒有 +分數', /全對 記 1 題/.test(cards) && !/\+/.test(cards), cards);
+  ok('追分排順序：組手機結果沒有 +分數', /全對！\s*記 1 題/.test(await body(1)) && !/\+/.test(await body(2)), [await body(1), await body(2)]);
+  await shot(p, 'v4_追分排順序_投影_公布'); await shot(phones[1], 'v4_追分排順序_組手機_全對');
+  for (const x of phoneCtx) await x.close();
+  await ctx.close();
+  async function body(i) { return txt(phones[i], '#body'); }
 };
 
 (async () => {

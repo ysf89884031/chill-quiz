@@ -21,7 +21,7 @@
   const WANT_TYPE = (n) => (n >= 2 && n <= 4 ? 'choice' : 'open');
   const WANT_LEVEL = (n) => (n <= 4 ? 1 : n <= 7 ? 2 : 3);
   const isOpen = (t) => t === 'open' || t === 'fill';
-  const typeName = (t) => ({ choice: '選擇', open: '問答', fill: '填空', truefalse: '是非' }[t] || t || '（未設定）');
+  const typeName = (t) => ({ choice: '選擇', open: '問答', fill: '填空', truefalse: '是非', order: '排順序' }[t] || t || '（未設定）');
   const MAX_LEN = 25;
   // 主題曲在每一題的狀態（override.music = {q: 題目畫面, a: 答案畫面}，值 play｜low｜mute；和預設相同就不寫）
   const MUSIC = [['play', '播放'], ['low', '小聲'], ['mute', '靜音']];
@@ -40,6 +40,7 @@
   const ansOf = (q) => {
     if (!q) return '';
     if ('answer' in q) return ED.ansText(q.answer);
+    if (q.type === 'order') return ED.orderText(q.order);
     if (q.type === 'fill') return (ED.textOf(q.question).match(/\{([^}]*)\}/g) || []).map((x) => x.slice(1, -1)).join('／');
     return '';
   };

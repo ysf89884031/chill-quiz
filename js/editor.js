@@ -27,7 +27,7 @@
   FIELDS.video = FIELDS.audio;
   // 素材卡的答案資料（作品、人物、台詞、品牌…）
   const EL_KEYS = ['work', 'workNote', 'people', 'quote', 'brand', 'brandAsk', 'brandNote', 'move', 'item', 'place', 'name']; // name＝素材卡名稱「分組｜種類｜主體」（圖片分頁新版 ?img=2，js/editor-image2.js 寫入）
-  const EDIT_KEYS = EL_KEYS.concat(['pending', 'pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'imgType', 'shows', 'asksCustom', 'levels', 'fxBoxes', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover', 'wholeMat', 'nameType', 'nameTitle', 'domain', 'kind', 'subject', 'solo', 'illus', 'state', 'effect', 'zoom', 'submit', 'singer', 'title', 'play', 'year']); // singer／title／play／year＝音樂素材卡（bank/music.json，js/editor-music.js）
+  const EDIT_KEYS = EL_KEYS.concat(['pending', 'pop', 'tip', 'tips', 'answerTextBox', 'remind', 'review', 'imgType', 'shows', 'asksCustom', 'levels', 'fxBoxes', 'effects', 'question', 'answer', 'wrong', 'note', 'tags', 'newTags', 'level', 'status', 'regions', 'focusBox', 'segments', 'cover', 'wholeMat', 'nameType', 'nameTitle', 'domain', 'kind', 'subject', 'solo', 'illus', 'state', 'effect', 'zoom', 'submit', 'singer', 'title', 'play', 'year', 'order', 'orderLabel', 'hint']); // order／orderLabel／hint＝排順序題（type: order）；singer／title／play／year＝音樂素材卡（bank/music.json，js/editor-music.js）
   const LEVELS = [[1, '簡單'], [2, '中等'], [3, '困難']];
   // 圖片類型（素材卡的 imgType）：所有類型都可以複選提問方式（2026-12-02 老大）
   const IMG_TYPES = ['標誌', '真人', '動畫人物', '動畫場景'];
@@ -47,6 +47,9 @@
   ED.isMix = (q, st) => ((st && st.play) || q.play) === '錯棚現場' || /［[^［］]*\|[^［］]*\|[^［］]*］/.test(st && st.question != null ? String(st.question) : textOf(q.question));
   const mediaTab = (b) => (b.audio ? 'audio' : b.video ? 'video' : b.image ? 'image' : 'text');
   // 原始資料的 hide: "mask" 是預設值，一律省略，方便比較
+  // 排順序題的答案摘要：「甲 → 乙 → 丙 → 丁」
+  const orderText = (o) => (Array.isArray(o) ? o.map((x) => String(x).trim()).filter(Boolean).join(' → ') : '');
+  ED.orderText = orderText;
   ED.tidyRegions = (rs) => (rs || []).map((r) => { const o = Object.assign({}, r); if (o.hide === 'mask') delete o.hide; return o; });
   window.QUIZ = {
     registerTheme(t) { ED.themes[t.key] = t; },
@@ -94,7 +97,7 @@
         // 錯棚現場（題目有作品圖）也放在文字分頁：主要編輯的是句子裡的［錯詞|正確詞|出處］
         const b = blockOf(q.question), tab = ED.isMix(q) || (q.type === 'fill' && !b.image) ? 'text' : mediaTab(b);
         const a = typeof q.answer === 'boolean' ? (q.answer ? '對' : '錯') : textOf(q.answer);
-        const it = { uid: q.id, src: 'bank', tab, key, id: q.id, raw: q, label: a || textOf(q.question).slice(0, 18), people: [],
+        const it = { uid: q.id, src: 'bank', tab, key, id: q.id, raw: q, label: a || (q.type === 'order' ? orderText(q.order) : '') || textOf(q.question).slice(0, 18), people: [],
           file: b.image || b.audio || b.video || '', orig: { pending: q.pending || null, tags: q.tags || [], level: q.level || 1, status: q.status || 'on', tip: q.tip || '' } };
         if (tab === 'text') {
           if (typeof q.question === 'string') it.orig.question = q.question;
@@ -102,6 +105,12 @@
           if (typeof q.answer === 'string' || typeof q.answer === 'boolean') it.orig.answer = q.answer;
           if (Array.isArray(q.wrong) && q.wrong.every((w) => typeof w === 'string')) it.orig.wrong = q.wrong.slice();
           it.orig.note = q.note || '';
+          // 排順序題：正確順序、每格標籤、作答說明（沒有 answer／wrong）
+          if (q.type === 'order') {
+            it.orig.order = (q.order || []).slice(); it.orig.hint = q.hint || '';
+            if (Array.isArray(q.orderLabel)) it.orig.orderLabel = q.orderLabel.slice();
+            if (typeof q.question !== 'string') it.orig.question = b.text || '';
+          }
         }
         if (tab === 'image') Object.assign(it.orig, { regions: ED.tidyRegions(q.regions), focusBox: q.focusBox || null, effects: q.effects || null, answerTextBox: q.answerTextBox || null }, 'name' in q ? { name: q.name } : {}); // name：名稱「分組｜種類｜主體」（舊格式題也可以填，js/editor-image.js）
         if (tab === 'audio' || tab === 'video') it.orig.segments = [{ start: +b.start || 0, end: b.end != null ? +b.end : null, play: q.play || '' }];
@@ -396,7 +405,7 @@
     const row = (it, sub, extra) => {
       const st = ED.stateOf(it), on = st.status !== 'off';
       const sw = it.src === 'bank' ? `<span class="sw${on ? ' on' : ''}" data-sw role="switch" aria-checked="${on}" title="${on ? '使用中，點一下停用' : '已停用，點一下重新啟用'}"></span>` : '';
-      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.done ? '<span class="nb done">已出題</span>' : it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}${repOf(it) ? '<span class="rptag">需要修圖</span>' : ''}${cfMarked(it) ? `<span class="pdtag" title="${esc(pendOf(it) || '有待確認的問題')}">待確認</span>` : ''}${on ? '' : '<span class="offtag">停用</span>'}<span class="lb">${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || it.label)}</span>${extra || ''}${ED.matLine ? ED.matLine(it) : ''}</button>`;
+      return `<button type="button" class="item${sub ? ' sub' : ''}${ED.cur === it ? ' on' : ''}${ED.draft[it.uid] ? ' changed' : ''}${on ? '' : ' paused'}" data-uid="${esc(it.uid)}">${sw}<i></i>${it.done ? '<span class="nb done">已出題</span>' : it.src === 'inbox' ? '<span class="nb">新</span>' : `<small>${esc(it.id)}</small>`}${ED.undecided(it) ? `<span class="ab">AI ${ED.undecided(it)}</span>` : ''}${ED.hasRemind(it) ? '<span class="rm">📝</span>' : ''}${repOf(it) ? '<span class="rptag">需要修圖</span>' : ''}${cfMarked(it) ? `<span class="pdtag" title="${esc(pendOf(it) || '有待確認的問題')}">待確認</span>` : ''}${on ? '' : '<span class="offtag">停用</span>'}<span class="lb">${esc((ED.draft[it.uid] && typeof ED.draft[it.uid].answer === 'string' && ED.draft[it.uid].answer) || (ED.draft[it.uid] && orderText(ED.draft[it.uid].order)) || it.label)}</span>${extra || ''}${ED.matLine ? ED.matLine(it) : ''}</button>`;
     };
     // 同主題（同作品、同品牌）的題目收在一起
     const bySubject = (arr) => {
@@ -470,7 +479,7 @@
         return [t(ED.stateOf(it).type || (it.raw || {}).type)];
       };
       pool.forEach((it) => keysOf(it).forEach((k) => (grp[k] = grp[k] || []).push(it)));
-      const ORDER = by === '領域' ? DOMAINS.map((d) => [d, d]) : [['choice', '選擇（所有人一起答）'], ['open', '問答（搶答）']];
+      const ORDER = by === '領域' ? DOMAINS.map((d) => [d, d]) : [['choice', '選擇（所有人一起答）'], ['open', '問答（搶答）'], ['order', '排順序']];
       const known = ORDER.map((x) => x[0]), others = Object.keys(grp).filter((k) => !known.includes(k));
       const otherName = (k) => (!k ? `⚠ 沒有${by}` : by === '作答方式' ? (k === 'truefalse' ? '是非（已停用）' : `其他（${k}）`) : `${k}（不在 9 類）`);
       $('#list').innerHTML = cfSec() + repSec() + `<p class="tip lsum">${by}：${pool.length} 項${by === '作答方式' ? '（填空算問答）' : ''}</p>` +
@@ -817,7 +826,7 @@
   function diffOf(it, st) {
     const a = norm(it, st), b = norm(it, it.orig), d = {};
     Object.keys(a).forEach((k) => { if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) d[k] = a[k]; });
-    const NULLABLE = ['tips', 'shows', 'asksCustom', 'levels', 'fxBoxes', 'answerTextBox', 'effects', 'focusBox', 'workEffect', 'personEffect'];
+    const NULLABLE = ['tips', 'shows', 'asksCustom', 'levels', 'fxBoxes', 'answerTextBox', 'effects', 'focusBox', 'workEffect', 'personEffect', 'orderLabel'];
     Object.keys(b).forEach((k) => { if (!(k in a) && k !== 'newTags') d[k] = Array.isArray(b[k]) && !NULLABLE.includes(k) ? [] : null; });
     if (d.quote && b.quote && b.quote.blanks && !d.quote.blanks) d.quote = Object.assign({}, d.quote, { blanks: null }); // 清空指定空格＝刪除
     return d;
@@ -884,6 +893,11 @@
     const out = [];
     (st.tags || []).forEach((t) => { if (!/^#/.test(t) || BAD_TAG.test(t.slice(1).replace(/^F\.I\.R\./, ''))) out.push(`標籤「${t}」有空白、括號或標點，請拿掉（例如 #玩命關頭3東京甩尾）`); });
     if (it.music) return ED.musProblems ? ED.musProblems(it, st).concat(out) : out;
+    if (Array.isArray(st.order) && it.raw && it.raw.type === 'order') {
+      const od = [0, 1, 2, 3].map((i) => String(st.order[i] || '').trim());
+      if (od.some((x) => !x)) out.push('排順序的「正確順序」4 格都要填');
+      else if (new Set(od).size !== 4) out.push('排順序的「正確順序」4 格不能重複');
+    }
     if (it.tab !== 'audio') return out;
     const ans = (st.answer || '').trim();
     if (it.src === 'inbox' && ans && !/〈.+〉/.test(ans)) out.push('答案格式請寫成「歌手〈歌名〉」，作品寫在後面「（《作品》）」');
@@ -1250,6 +1264,22 @@
     ED.bindChoice(f, 'spop', (v) => { ED.patchItem(song, (s) => { s.pop = v; }); f.querySelectorAll('[data-choice="spop"] button[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); });
   };
 
+  /* ---------- 排順序題（type: order）：右欄的正確順序、每格標籤、作答說明 ---------- */
+  function orderFormHTML(st) {
+    const rows = (k) => [0, 1, 2, 3].map((i) => `<label class="col"><span>第 ${i + 1} 名</span><input data-od="${k}" data-i="${i}" value="${esc((st[k] || [])[i] || '')}"></label>`).join('');
+    return `<div class="ef" id="odf"><h3>正確順序</h3><p class="hint">照正確順序寫，畫面上會打亂成 A～D。</p>${rows('order')}
+      <h3>每格標籤（選填）</h3><p class="hint">例如年份，公布答案時顯示在選項旁。</p>${rows('orderLabel')}
+      <h3>作答說明（選填）</h3><label class="col"><input id="od-hint" aria-label="作答說明" placeholder="例如：最早的先按" value="${esc(st.hint || '')}"></label></div><hr>`;
+  }
+  function bindOrderForm(root, st) {
+    root.querySelectorAll('[data-od]').forEach((n) => n.addEventListener('input', () => {
+      const k = n.dataset.od, a = [...root.querySelectorAll(`[data-od="${k}"]`)].map((x) => x.value.trim());
+      st[k] = k === 'orderLabel' && a.every((x) => !x) ? null : a; // 標籤 4 格全空＝沒有標籤
+      ED.changed();
+    }));
+    const h = $('#od-hint', root); if (h) h.addEventListener('input', () => { st.hint = h.value.trim(); ED.changed(); });
+  }
+
   /* ---------- 文字分頁：題目、答案、錯誤選項、補充說明 ---------- */
   ED.panes.text = {
     open(it, st) {
@@ -1279,7 +1309,8 @@
         if ($('#t-wadd')) $('#t-wadd').onclick = () => { st.wrong = (st.wrong || []).concat(''); draw(); const ins = $('#stage').querySelectorAll('[data-w]'); ins[ins.length - 1].focus(); };
       };
       draw();
-      $('#side').innerHTML = `${ED.statusHTML(it, st)}<div id="review"></div>${ED.basicsHTML(it, st)}<hr><div id="tags"></div>${ED.aiHTML()}`;
+      $('#side').innerHTML = `${ED.statusHTML(it, st)}${q.type === 'order' ? orderFormHTML(st) : ''}<div id="review"></div>${ED.basicsHTML(it, st)}<hr><div id="tags"></div>${ED.aiHTML()}`;
+      if (q.type === 'order') bindOrderForm($('#side'), st);
       ED.bindBasics($('#side'), st);
       ED.review($('#review'), it, st, () => ED.tagEditor($('#tags'), 'text', st));
       ED.tagEditor($('#tags'), 'text', st);
@@ -1572,7 +1603,11 @@
         (st.asksCustom || []).forEach((c) => L.push(`自訂提問「${c.name}」：${c.ask || ''}　答案：${c.answer || '（未填）'}`));
       } else {
         L.push(`題目：${st.question != null ? st.question : textOf(q.question)}`);
-        L.push(`答案：${st.answer != null ? (typeof st.answer === 'boolean' ? (st.answer ? '對' : '錯') : st.answer) : it.label}`);
+        if (q.type === 'order') {
+          L.push(`正確順序：${orderText(st.order)}`);
+          if (st.orderLabel) L.push(`每格標籤：${st.orderLabel.join('、')}`);
+          if (st.hint) L.push(`作答說明：${st.hint}`);
+        } else L.push(`答案：${st.answer != null ? (typeof st.answer === 'boolean' ? (st.answer ? '對' : '錯') : st.answer) : it.label}`);
         if ((st.wrong || []).length) L.push(`錯誤選項：${st.wrong.filter(Boolean).join('、')}`);
       }
       if (it.file) L.push(`圖片／檔案：${it.file}`);
