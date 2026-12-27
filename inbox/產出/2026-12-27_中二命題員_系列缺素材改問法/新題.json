@@ -1,0 +1,420 @@
+[
+ {
+  "id": "S10-01",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#鬼滅之刃",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "聽這首歌，猜是哪部作品？",
+  "answer": "鬼滅之刃",
+  "note": "〔第 1 題｜主題曲 M-0211〈紅蓮華〉〕這是 LiSA 唱的〈紅蓮華〉。也接受：鬼滅、Demon Slayer。",
+  "batch": "系列換題｜鬼滅之刃 整部作品綜合",
+  "sources": [
+   {
+    "url": "https://zh.wikipedia.org/wiki/%E7%B4%85%E8%93%AE%E8%8F%AF",
+    "summary": "〈紅蓮華〉是電視動畫《鬼滅之刃》的片頭曲。"
+   }
+  ]
+ },
+ {
+  "id": "S15-01",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#鋼之鍊金術師",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "「想得到什麼，就得付出同等代價」是哪部作品的鐵則？",
+  "answer": "鋼之鍊金術師",
+  "note": "〔第 1 題｜文字線索〕這就是「等價交換」。也接受：鋼鍊、FMA、鋼之鍊金術師 BROTHERHOOD。",
+  "batch": "系列換題｜鋼之鍊金術師 中央與北方布里格茲篇",
+  "sources": [
+   {
+    "url": "https://zh.wikipedia.org/wiki/%E9%8B%BC%E4%B9%8B%E9%8D%8A%E9%87%91%E8%A1%93%E5%B8%AB",
+    "summary": "「等價交換」指為獲得某種東西必須付出同等代價；愛德把弟弟的靈魂固定在鎧甲上，兄弟踏上尋找賢者之石的旅程。"
+   }
+  ]
+ },
+ {
+  "id": "S15-02",
+  "type": "choice",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#鋼之鍊金術師",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "愛德和姚麟被「暴食」吞進肚子，是哪一篇？",
+  "answer": "中央與北方布里格茲篇",
+  "wrong": [
+   "出發與第五研究所篇",
+   "約定之日篇",
+   "伊修瓦爾殲滅戰篇"
+  ],
+  "note": "〔第 2 題｜文字問法〕這一段兄弟的舞台從中央一路走到北方的布里格茲要塞。",
+  "tip": "大總統身邊的人造人正活躍",
+  "batch": "系列換題｜鋼之鍊金術師 中央與北方布里格茲篇",
+  "sources": [
+   {
+    "url": "https://fma.fandom.com/wiki/Episode_25:_Doorway_of_Darkness",
+    "summary": "愛德醒來身處神秘空間，和姚麟推測兩人在暴食體內。"
+   },
+   {
+    "url": "https://fma.fandom.com/wiki/Edward_Elric",
+    "summary": "愛德的機械鎧在布里格茲換裝升級（篇章後段舞台在布里格茲）。篇名是本專案關卡的分法。"
+   }
+  ]
+ },
+ {
+  "id": "S16-01",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#鋼之鍊金術師",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "哥哥帶著鎧甲裡的弟弟找賢者之石，是哪部作品？",
+  "answer": "鋼之鍊金術師",
+  "note": "〔第 1 題｜文字線索〕弟弟的靈魂固定在鎧甲上。也接受：鋼鍊、FMA。",
+  "batch": "系列換題｜鋼之鍊金術師 約定之日篇",
+  "sources": [
+   {
+    "url": "https://zh.wikipedia.org/wiki/%E9%8B%BC%E4%B9%8B%E9%8D%8A%E9%87%91%E8%A1%93%E5%B8%AB",
+    "summary": "「等價交換」指為獲得某種東西必須付出同等代價；愛德把弟弟的靈魂固定在鎧甲上，兄弟踏上尋找賢者之石的旅程。"
+   }
+  ]
+ },
+ {
+  "id": "S16-02",
+  "type": "choice",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#鋼之鍊金術師",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "全國鍊成陣發動、眾人決戰「父親大人」，是哪一篇？",
+  "answer": "約定之日篇",
+  "wrong": [
+   "出發與第五研究所篇",
+   "中央與北方布里格茲篇",
+   "伊修瓦爾殲滅戰篇"
+  ],
+  "note": "〔第 2 題｜文字問法〕約定之日是故事的最終決戰。",
+  "tip": "故事的最後一段",
+  "batch": "系列換題｜鋼之鍊金術師 約定之日篇",
+  "sources": [
+   {
+    "url": "https://fma.fandom.com/wiki/Promised_Day",
+    "summary": "約定之日是父親大人籌畫數百年的計畫達成之日，需要全國鍊成陣。"
+   }
+  ]
+ },
+ {
+  "id": "S18-01",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "聽這首歌，猜是哪部作品？",
+  "answer": "哈利波特",
+  "note": "〔第 1 題｜主題曲 M-0234〈Hedwig's Theme〉〕作曲是 John Williams，原著作者是 J.K. 羅琳。也接受：Harry Potter。",
+  "batch": "系列換題｜哈利波特 神秘的魔法石",
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Hedwig%27s_Theme",
+    "summary": "Hedwig's Theme 是《哈利波特》電影系列的主題旋律，首見於 2001 年第一集。"
+   }
+  ]
+ },
+ {
+  "id": "S18-02",
+  "type": "choice",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "哈利十一歲生日得知自己是巫師，是哪一集電影？",
+  "answer": "神秘的魔法石",
+  "wrong": [
+   "消失的密室",
+   "阿茲卡班的逃犯",
+   "火盃的考驗"
+  ],
+  "note": "〔第 2 題｜文字問法〕這是系列第一集，2001 年上映。",
+  "tip": "故事的起點",
+  "batch": "系列換題｜哈利波特 神秘的魔法石",
+  "sources": [
+   {
+    "url": "https://harrypotter.fandom.com/wiki/Harry_Potter_and_the_Philosopher%27s_Stone_(film)",
+    "summary": "第一集電影（2001 年 11 月上映）中，哈利十一歲生日的午夜得知自己是巫師。"
+   }
+  ]
+ },
+ {
+  "id": "S19-01",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "聽這首歌，猜是哪部作品？",
+  "answer": "哈利波特",
+  "note": "〔第 1 題｜主題曲 M-0234〈Hedwig's Theme〉〕也接受：Harry Potter。",
+  "batch": "系列換題｜哈利波特 阿茲卡班的逃犯",
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Hedwig%27s_Theme",
+    "summary": "Hedwig's Theme 是《哈利波特》電影系列的主題旋律，首見於 2001 年第一集。"
+   }
+  ]
+ },
+ {
+  "id": "S19-02",
+  "type": "choice",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "催狂魔闖上霍格華茲特快車，是哪一集電影？",
+  "answer": "阿茲卡班的逃犯",
+  "wrong": [
+   "神秘的魔法石",
+   "消失的密室",
+   "火盃的考驗"
+  ],
+  "note": "〔第 2 題｜文字問法〕這是系列第三集，2004 年上映。",
+  "tip": "有逃犯的那一集",
+  "batch": "系列換題｜哈利波特 阿茲卡班的逃犯",
+  "sources": [
+   {
+    "url": "https://harrypotter.fandom.com/wiki/Dementor",
+    "summary": "催狂魔為搜捕天狼星登上霍格華茲特快車，是哈利第一次遇到催狂魔。"
+   },
+   {
+    "url": "https://harrypotter.fandom.com/wiki/Harry_Potter_and_the_Prisoner_of_Azkaban_(film)",
+    "summary": "電影《阿茲卡班的逃犯》2004 年上映。"
+   }
+  ]
+ },
+ {
+  "id": "S21-01",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "哈利不回學校、出發找分靈體，是哪一集電影？",
+  "answer": "死神的聖物",
+  "note": "〔第 1 題｜背景音 M-0234〈Hedwig's Theme〉〕上、下集都算對。也接受：死神的聖物上集、死神的聖物下集、第七集。",
+  "batch": "系列換題｜哈利波特 死神的聖物",
+  "sources": [
+   {
+    "url": "https://harrypotter.fandom.com/wiki/Harry_Potter_and_the_Deathly_Hallows:_Part_1",
+    "summary": "哈利、妙麗、榮恩必須離開學校，去尋找並摧毀分靈體。"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Hedwig%27s_Theme",
+    "summary": "Hedwig's Theme 是《哈利波特》電影系列的主題旋律，首見於 2001 年第一集。"
+   }
+  ]
+ },
+ {
+  "id": "S22-01",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#死神",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "橘髮高中生揮大刀斬「虛」，是哪部作品？",
+  "answer": "死神",
+  "note": "〔第 1 題｜文字線索〕主角是黑崎一護。也接受：BLEACH、BLEACH死神。",
+  "batch": "系列換題｜死神 屍魂界篇",
+  "sources": [
+   {
+    "url": "https://bleach.fandom.com/wiki/Ichigo_Kurosaki",
+    "summary": "一護最顯眼的特徵是橘色刺蝟頭，並與虛作戰。"
+   },
+   {
+    "url": "https://zh.wikipedia.org/wiki/BLEACH",
+    "summary": "黑崎一護是能看見亡魂的高中生，獲得死神力量後用斬魄刀與虛戰鬥。"
+   }
+  ]
+ },
+ {
+  "id": "S22-02",
+  "type": "choice",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#死神",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "一護一行人被當成「旅禍」追捕，是哪一篇？",
+  "answer": "屍魂界篇",
+  "wrong": [
+   "破面篇",
+   "代理死神篇",
+   "完現術篇"
+  ],
+  "note": "〔第 2 題｜文字問法〕屍魂界篇裡，一護一行人闖進死神的世界。",
+  "tip": "死神住的世界",
+  "batch": "系列換題｜死神 屍魂界篇",
+  "sources": [
+   {
+    "url": "https://bleach.fandom.com/wiki/Ryoka",
+    "summary": "旅禍是護廷十三隊對非屍魂界人士（入侵者等）的稱呼，一護一行人是第一批旅禍入侵者。"
+   }
+  ]
+ },
+ {
+  "id": "S23-01",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#死神",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "角色大喊「卍解！」的是哪部作品？",
+  "answer": "死神",
+  "note": "〔第 1 題｜文字線索〕卍解是斬魄刀的第二段解放。也接受：BLEACH、BLEACH死神。",
+  "batch": "系列換題｜死神 破面篇",
+  "sources": [
+   {
+    "url": "https://bleach.fandom.com/wiki/Bankai",
+    "summary": "Bankai（卍解）是《BLEACH》中斬魄刀的最終解放型態。"
+   }
+  ]
+ },
+ {
+  "id": "S23-02",
+  "type": "choice",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#死神",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "十名最強幹部「十刃」登場，是哪一篇？",
+  "answer": "破面篇",
+  "wrong": [
+   "代理死神篇",
+   "屍魂界篇",
+   "千年血戰篇"
+  ],
+  "note": "〔第 2 題｜文字問法〕這一篇的敵人是藍染率領的破面軍團。",
+  "tip": "敵人的面具裂開了",
+  "batch": "系列換題｜死神 破面篇",
+  "sources": [
+   {
+    "url": "https://bleach.fandom.com/wiki/Espada",
+    "summary": "十刃是藍染的破面軍隊中最高階的十名成員。"
+   },
+   {
+    "url": "https://zh.wikipedia.org/wiki/BLEACH",
+    "summary": "十刃是破面中的精英。"
+   }
+  ]
+ },
+ {
+  "id": "S25-01",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#咒術迴戰",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "聽這首歌，猜是哪部作品？",
+  "answer": "咒術迴戰",
+  "note": "〔第 1 題｜主題曲 M-0235〈廻廻奇譚〉〕這是 Eve 唱的〈廻廻奇譚〉。也接受：咒術、JJK。",
+  "batch": "系列換題｜咒術迴戰 澀谷事變篇",
+  "sources": [
+   {
+    "url": "https://ja.wikipedia.org/wiki/%E5%BB%BB%E5%BB%BB%E5%A5%87%E8%AD%9A",
+    "summary": "〈廻廻奇譚〉是《咒術迴戰》動畫第一季第一首片頭曲，Eve 演唱。"
+   },
+   {
+    "url": "https://jujutsu-kaisen.fandom.com/wiki/Kaikai_Kitan",
+    "summary": "Kaikai Kitan：片頭曲第 1 首，2020-10-03 發行。"
+   }
+  ]
+ },
+ {
+  "id": "S25-02",
+  "type": "choice",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#咒術迴戰",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "詛咒師和咒靈在車站設局封印五條悟，是哪一篇？",
+  "answer": "澀谷事變篇",
+  "wrong": [
+   "懷玉·玉折篇",
+   "京都姊妹校交流會篇",
+   "少年院篇"
+  ],
+  "note": "〔第 2 題｜文字問法〕事件地點在澀谷，一般民眾也被困在裡面。",
+  "tip": "和一座車站有關",
+  "batch": "系列換題｜咒術迴戰 澀谷事變篇",
+  "sources": [
+   {
+    "url": "https://jujutsu-kaisen.fandom.com/wiki/Shibuya_Incident_Arc",
+    "summary": "真人與偽夏油等咒靈、詛咒師聯手在澀谷放下帳、行動封印五條悟，民眾受困其中。"
+   }
+  ]
+ }
+]
