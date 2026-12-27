@@ -1066,6 +1066,7 @@ def check_sets(banks):
 # 每關四種作答方式（老大 2026-12-27）：是非、選擇、問答（含填空）、排順序各至少 1 題；只提醒不擋。
 # 同一關（ids 不變）提醒過一次就不再提醒，關卡拆掉重組（ids 改變）才再提醒；紀錄檔由 main() 寫入（衍生檔）。
 ANSWER_KINDS = (('是非', ('truefalse',)), ('選擇', ('choice',)), ('問答', ('open', 'fill')), ('排順序', ('order',)))
+ANSWER_MIX_SKIP_GROUPS = {'g04'}   # 音樂派對題組不提醒作答方式（老大 2026-12-27）
 ANSWER_MIX_LOG = 'tools/作答方式提醒紀錄.json'
 answer_mix_now = None   # check_answer_mix 算出的 {關卡 key: ids 指紋}；None＝這次沒有檢查，不寫紀錄
 ROUND_TYPES = {'choice': ('choice', 'order'), 'open': ('open', 'fill'), 'mixed': None}   # 選擇關卡可放排順序題（所有人一起答）
@@ -1109,7 +1110,10 @@ def check_free_rounds(data, banks):
 
 
 def check_answer_mix(data, qall):
-    """每關四種作答方式各至少 1 題（含示範關、系列關卡）。提醒過的關卡（ids 指紋相同）不再提醒。"""
+    """排進題組的關卡，作答方式各至少 1 題；提醒過的關卡（ids 指紋相同）不再提醒。
+    老大 2026-12-27 晚上：一般關卡四種；系列關卡與音樂關卡只要選擇、排順序、問答（「不用是非題，選擇排序問答，用這三種」
+    「音乐题的话就不要用是非题了」）；只排在「音樂派對」題組（g04）的關卡不提醒（「音乐派对的话……不需要照每个答题方式都有的去组关卡。
+    其他四关就好了」）；沒排進題組的關卡不提醒（中二命題員轉）。"""
     global answer_mix_now
     try:
         done = json.loads(read(ANSWER_MIX_LOG)) if os.path.isfile(ANSWER_MIX_LOG) else {}
@@ -1118,22 +1122,29 @@ def check_answer_mix(data, qall):
     except Exception:
         done = {}
     now = {}
+    in_group = set()   # 排在「音樂派對」以外題組的關卡
+    for g in data.get('groups', []):
+        if isinstance(g, dict) and g.get('key') not in ANSWER_MIX_SKIP_GROUPS and isinstance(g.get('rounds'), list):
+            in_group.update(x for x in g['rounds'] if isinstance(x, str))
     for r in data.get('rounds', []) + ([data['demo']] if isinstance(data.get('demo'), dict) else []):
         k, ids = r.get('key'), r.get('ids') or []
-        if not k or not isinstance(ids, list):
+        if not k or not isinstance(ids, list) or k not in in_group:
             continue
+        three = r.get('series') is True or r.get('music') is True or r.get('domain') == '音樂'
+        kinds = [x for x in ANSWER_KINDS if not (three and x[0] == '是非')]
         ov = r.get('override') or {}
         have = set()
         for i in ids:
             o = ov.get(i) if isinstance(ov.get(i), dict) else {}
             have.add(o.get('type') or qall.get(i, {}).get('type'))
-        miss = [n for n, ts in ANSWER_KINDS if not have & set(ts)]
+        miss = [n for n, ts in kinds if not have & set(ts)]
         if not miss:
             continue
         fp = hashlib.sha1(json.dumps(sorted(ids), ensure_ascii=False).encode('utf-8')).hexdigest()[:12]   # 只換順序不算重組
         now[k] = fp
         if done.get(k) != fp:
-            warnings.append(f"bank/rounds.json「{r.get('name', k)}」：缺 {'、'.join(miss)}（每關四種作答方式各至少 1 題；這關沒重組前只提醒這一次）")
+            rule = '系列與音樂關卡要有選擇、排順序、問答' if three else '每關四種作答方式各至少 1 題'
+            warnings.append(f"bank/rounds.json「{r.get('name', k)}」：缺 {'、'.join(miss)}（{rule}；這關沒重組前只提醒這一次）")
     answer_mix_now = now
 
 
