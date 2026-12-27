@@ -6,7 +6,7 @@
 //   BASE 換網址（或 PORT 換埠）；SHOT 截圖資料夾；OFFSET 時機起始位移（0～3，跑 0 與 2 兩次可讓每題換一種時機）；LIMIT 每關最多幾題
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const { data, questions, round } = require('./選關');
+const { data, questions, round, opened } = require('./選關');
 const BASE = process.env.BASE || `http://localhost:${process.env.PORT || 8800}/`;
 const SHOT = process.env.SHOT || path.join(require('os').tmpdir(), 'chill-s1');
 const OFFSET = +process.env.OFFSET || 0, LIMIT = +process.env.LIMIT || 10;
@@ -15,12 +15,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0; const errors = [];
 const ok = (n, c, x) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== undefined ? '  ' + JSON.stringify(x) : '')); };
 async function until(fn, ms = 6000, step = 50) { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await fn()) return true; await sleep(step); } return false; }
-// 整關都是歌詞填空（有停點）的題組關卡，取前 2 關
+// 題組關卡裡歌詞填空（有停點）題最多的 2 關（2026-12-26 起音樂關各玩法混在同一關）：測試瀏覽器裡把這 2 關只留歌詞填空題（不改 bank/）
+const lyr = (r) => r.ids.filter((id) => questions[id] && questions[id].pause != null && questions[id].status !== 'off');
 const targets = [];
 data.groups.forEach((g, i) => g.rounds.forEach((k) => {
   const r = round(k);
-  if (r && !r.series && !targets.some((t) => t.key === k) && r.ids.every((id) => questions[id] && questions[id].pause != null && questions[id].status !== 'off')) targets.push({ group: i, key: k, name: r.name, ids: r.ids });
+  if (r && !r.series && !targets.some((t) => t.key === k) && lyr(r).length) targets.push({ group: i, key: k, name: r.name, ids: lyr(r) });
 }));
+targets.sort((a, b) => b.ids.length - a.ids.length);
 const TIMINGS = ['播放後0秒', '播放後0.5秒', '停點前1秒', '正常停下後'];
 const WAYS = ['手機按鈕', '翻頁器', '投影→'];
 // 記下頁面上所有聲音（new Audio 不在畫面裡）
@@ -32,6 +34,7 @@ const HOOK = () => { window.__au = []; const A = window.Audio; window.Audio = fu
   const mk = async (w, h, tag) => {
     const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' });
     await c.addInitScript(HOOK);
+    await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'bank/rounds.json'), 'utf8')); for (const t of targets.slice(0, 2)) d.rounds.find((x) => x.key === t.key).ids = t.ids; r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
     const p = await c.newPage();
     p.on('console', (m) => { if (m.type() === 'error' && !/favicon|Failed to load resource.*404|ERR_ABORTED/.test(m.text() + m.location().url)) errors.push(`[${tag}] ${m.text()}`); });
     p.on('pageerror', (e) => errors.push(`[${tag}] pageerror ${e.message}`));
@@ -53,7 +56,7 @@ const HOOK = () => { window.__au = []; const A = window.Audio; window.Audio = fu
         t: b._audio ? +b._audio.currentTime.toFixed(2) : null, status: s ? s.textContent : '', filled: b.classList.contains('j-filled'),
       };
     });
-    await proj.goto(BASE + 'index.html'); await proj.evaluate(() => localStorage.clear()); await proj.reload(); await proj.waitForSelector('[data-act="start"]'); await sleep(500);
+    await proj.goto(BASE + 'index.html'); await proj.evaluate(() => localStorage.clear()); await proj.reload(); await proj.waitForSelector('[data-act="start"]'); await opened(proj); await sleep(300);
     await host.goto(BASE + 'presenter.html'); await sleep(800);
     await host.click('[data-cmd="next"]'); await until(async () => (await scr()) === 'teams'); await sleep(500);
     for (let i = 0; i < 2; i++) { const p = await mk(390, 844, '組' + (i + 1)); await p.goto(BASE + 'team.html'); phones.push(p); await p.waitForSelector(`[data-t="${i}"]`); await p.click(`[data-t="${i}"]`); }

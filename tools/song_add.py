@@ -22,7 +22,7 @@ qs=json.loads(body); byid={q['id']:q for q in qs}
 sj=json.load(open('bank/songs.json'))
 import datetime
 ASK={"猜歌名":"這是哪一首歌？","猜歌手":"這首歌是誰唱的？","猜主題曲":"這是哪部戲的主題曲？"}
-PN={"前奏":"前奏","副歌":"副歌","中間":"中間片段"}
+PN={"前奏":"前奏","副歌":"副歌","中間":"中間片段","主歌":"主歌"}
 WORK={"當":"還珠格格"}
 n=max(int(q['id'].split('-')[1]) for q in qs)
 groups=sorted({v['group'] for v in sj['items'].values()})
@@ -114,17 +114,18 @@ for ed in edits:
     # 2. 決定要出的題（2026-12-18 新規則：題目／答案成對）
     #    猜歌名、猜歌手、猜主題曲：題目片段＝性質「題目」那段（沒有標性質時＝寫了這個玩法的那段），
     #    答案片段＝性質「答案」那段或寫了「X（答案播放）」的那段，公布答案時播；只有答案片段、沒有題目片段的不出題。
+    #    2026-12-26 老大：猜歌手只播一段副歌、猜主題曲只播一段片段（不限副歌），公布都不另播，所以這兩種不放答案片段；只有猜歌名公布時播答案片段（副歌）。
     #    空耳、歌詞填空、倒放猜歌：照舊，每段各一題。
     segs_=[s_ for s_ in ed['segments'] if s_.get('nature')!='素材']  # 素材片段：剪了但不出題、也不當答案
     def blk(s): return {"audio":s['_out'],"start":s['_se']['start'],"end":s['_se']['end']}
     jobs=[]  # (玩法, 題目片段, 答案片段)
-    # 片段都沒寫玩法、只標了題目＋答案時，照自動分配表：題目是中間＋答案是副歌＝猜歌手，題目是前奏＋答案是副歌＝猜歌名
+    # 片段都沒寫玩法、只標了題目＋答案時，照自動分配表：題目是前奏或中間＋答案是副歌＝猜歌名（2026-12-26 老大：猜歌手只用一段副歌、猜主題曲只用一段片段（不限副歌），公布不另播，不再自動分配成猜歌手）
     auto={}  # 自動分配的玩法只用來出題，不寫回片段資料
     if not any(x for s_ in segs_ for x in s_['plays']):
         t0=next((s_ for s_ in segs_ if s_.get('nature')=='題目'),None); a0=next((s_ for s_ in segs_ if s_.get('nature')=='答案'),None)
         if t0 and a0 and a0['part']=='副歌':
-            X0={'中間':'猜歌手','前奏':'猜歌名'}.get(t0['part'])
-            if X0: auto={id(t0):['猜歌名' if (X0=='猜歌手' and duet) else X0]}
+            X0={'中間':'猜歌名','前奏':'猜歌名','主歌':'猜歌名'}.get(t0['part'])
+            if X0: auto={id(t0):[X0]}
     P=lambda s_: auto.get(id(s_),s_['plays'])
     for X in ('猜歌名','猜歌手','猜主題曲'):
         inv=[s for s in segs_ if X in P(s) or X+'（答案播放）' in P(s)]
@@ -133,7 +134,7 @@ for ed in edits:
         tseg=[s for s in segs_ if s.get('nature')=='題目']
         q_=tseg[0] if tseg else next((s for s in inv if X in P(s) and s not in aseg),None)
         if q_ is None: continue
-        a_=next((s for s in aseg if s is not q_),None)
+        a_=next((s for s in aseg if s is not q_),None) if X=='猜歌名' else None
         jobs.append((X,q_,a_))
     for s in segs_:
         for pl in ('空耳（答案播放）','歌詞填空','倒放猜歌'):

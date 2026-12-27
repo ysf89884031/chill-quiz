@@ -33,12 +33,17 @@ const measureSmall = (p) => p.evaluate(() => {
 
 // 追分關：第 1 個題組；一般選擇題關：同題組裡的選擇題關（照 rounds.json 現在的內容挑）
 const chase = lib.chaseAt(0);
+// 2026-12-26 起各題組的追分關都是純選擇題：要測「追分關問答題不用手機搶答」，測試瀏覽器裡把追分關換成同題組裡問答、選擇混合關卡的題目（不改 bank/）
+const mixKey = lib.data.groups[0].rounds.find((k) => { const r = lib.round(k); if (!r || r.series || k === chase.key) return false; const t = r.ids.map((id) => lib.questions[id] && lib.questions[id].status !== 'off' && lib.questions[id].type); return t.every(Boolean) && t.includes('open') && t.includes('choice'); });
+if (!mixKey) throw new Error('第 1 個題組裡沒有問答、選擇混合的關卡');
 const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !== chase.key)
   .filter((k) => { const r = lib.round(k); return !r.series && r.ids.every((id) => lib.questions[id] && lib.questions[id].type === 'choice'); });
 
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
-  const mk = async (w, h, tag) => { const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' }); const p = await c.newPage(); watch(p, tag); return p; };
+  const mk = async (w, h, tag) => { const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' });
+    await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'bank/rounds.json'), 'utf8')); d.rounds.find((x) => x.key === chase.key).ids = d.rounds.find((x) => x.key === mixKey).ids; r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
+    const p = await c.newPage(); watch(p, tag); return p; };
   const proj = await mk(1920, 1080, '投影');
   const shot = (p, n) => p.screenshot({ path: path.join(SHOT, n + '.png') });
   const scr = () => proj.evaluate(() => document.getElementById('stage').dataset.screen);
@@ -207,7 +212,8 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
   const bad = log.filter((x) => !x.gold);
   ok('主持人頁每一次重畫都有答案框', log.length > total * 3 && !bad.length, { 重畫次數: log.length, 缺: bad.length, 例: bad.slice(0, 3) });
 
-  ok(`375×667：念題／倒數／追分頁裁切、要捲、工具列被切都是 0 px（追分 ${small.chase} 題）`, small.chase >= 8 && small.n > 100 && !small.bad.length, { 量測次數: small.n, 有問題: small.bad.length, 例: small.bad.slice(0, 5) });
+  // 量測次數門檻：2026-12-26 起第 1 個題組只剩 1 個純選擇題關，量測從 100 多次降到約 40 次，門檻改 30
+  ok(`375×667：念題／倒數／追分頁裁切、要捲、工具列被切都是 0 px（追分 ${small.chase} 題）`, small.chase >= 8 && small.n >= 30 && !small.bad.length, { 量測次數: small.n, 有問題: small.bad.length, 例: small.bad.slice(0, 5) });
 
   /* ---------- 4. 沒有手機連線：原本文字、原本流程 ---------- */
   for (const p of phones) await p.context().close();

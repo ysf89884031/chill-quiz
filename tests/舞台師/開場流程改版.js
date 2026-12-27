@@ -156,20 +156,23 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   await p.click('[data-act="teamsdone"]'); ok('第二下 → 歸零並到選題組', await is('pick') && (await G()).teams.every((t) => t.score === 0));
 
   /* 同一關合一：名稱相同或題目重疊一半以上 */
-  const uni = await p.evaluate(() => { const Q = window.QUIZ; return { open1: Q.rounds.find((r) => r.key === 'coldOpen1').name }; });
-  await p.evaluate(() => localStorage.setItem('chill-free-played', JSON.stringify(['coldOpen1', 'animeOpen7', 'logo1'])));
+  // 舊的 coldOpen1、animeOpen7 已改名：照 rounds.json 現況挑題組裡第一個冷知識關、第一個動漫關（不寫死）
+  const inG = (pre) => require('./選關').data.groups.flatMap((g) => g.rounds).find((k) => k.startsWith(pre) && !(require('./選關').round(k) || {}).series);
+  const PLAYED = [inG('cold'), inG('anime'), 'logo1'], ANIME = PLAYED[1];
+  const uni = await p.evaluate((k) => { const Q = window.QUIZ; return { open1: Q.rounds.find((r) => r.key === k).name }; }, PLAYED[0]);
+  await p.evaluate((pl) => localStorage.setItem('chill-free-played', JSON.stringify(pl)), PLAYED);
   await p.click('[data-cat="知識題"]');
   const know = await p.$$eval('.lv-card', (e) => e.map((x) => ({ k: x.dataset.single, t: x.querySelector('b').textContent.trim(), off: x.disabled })));
   /* 預期照目前資料算（命題員常改名，不寫死）：玩過的關卡本身、同名關卡、題目重疊過半的關卡都要變灰；其他要能按 */
-  const exp = await p.evaluate(() => { const Q = window.QUIZ, all = Q.rounds.concat(Q.freeRounds), played = ['coldOpen1', 'animeOpen7', 'logo1'].map((k) => all.find((r) => r.key === k)).filter(Boolean);
+  const exp = await p.evaluate((PLAYED) => { const Q = window.QUIZ, all = Q.rounds.concat(Q.freeRounds), played = PLAYED.map((k) => all.find((r) => r.key === k)).filter(Boolean);
     const same = (a, b) => a.key === b.key || a.name === b.name || (() => { const ids = new Set(a.ids || []), n = (b.ids || []).filter((x) => ids.has(x)).length; return n > 0 && n * 2 >= Math.min(ids.size, (b.ids || []).length); })();
-    const off = {}; all.forEach((r) => { off[r.key] = played.some((pl) => same(pl, r)); }); return off; });
+    const off = {}; all.forEach((r) => { off[r.key] = played.some((pl) => same(pl, r)); }); return off; }, PLAYED);
   const bad = know.filter((x) => x.off !== exp[x.k]);
   ok('題組版玩過 → 單玩同名／重疊關卡變灰', know.some((x) => x.off) && know.some((x) => !x.off) && bad.length === 0, bad);
   ok('同一關只列一次（名稱不重複）', new Set(know.map((x) => x.t)).size === know.length, uni);
   await shot('10e_主題列表_題組版玩過'); await key('Escape');
   await p.click('[data-cat="動漫題"]');
-  ok('題組專用關卡也列出（animeOpen7）且已玩過', (await n('.lv-card[data-single="animeOpen7"]:disabled')) === 1);
+  ok(`題組專用關卡也列出（${ANIME}）且已玩過`, (await n(`.lv-card[data-single="${ANIME}"]:disabled`)) === 1);
   const anime = await n('.lv-card'); await key('Escape');
   ok('進度條分母跟列表一致', new RegExp(`／${anime}`).test(await p.locator('.pc-cat').nth(1).innerText()), anime);
   await p.evaluate(() => localStorage.removeItem('chill-free-played'));

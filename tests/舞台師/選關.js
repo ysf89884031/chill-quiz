@@ -10,19 +10,37 @@ for (const f of fs.readdirSync(path.join(ROOT, 'bank'))) {
 }
 const round = (key) => data.rounds.find((r) => r.key === key);
 const all = (r, f) => !r.series && r.ids.every((id) => Q[id] && Q[id].status !== 'off' && f(Q[id]));
+// 前面連續幾題符合條件（2026-12-26：題組裡已沒有整關都是純文字問答的關卡，改成「前 LEAD 題都是」就算；手機搶答.js 會用到第 4 題）
+const LEAD = 4;
+const lead = (r, f) => { if (r.series) return 0; let n = 0; for (const id of r.ids) { if (!Q[id] || Q[id].status === 'off' || !f(Q[id])) break; n++; } return n; };
 const plain = (v) => !v || typeof v !== 'object' || !(v.image || v.audio || v.video || v.anim);
 const KINDS = {
   選擇題: (r) => all(r, (q) => q.type === 'choice' && plain(q.question) && q.wrong.every(plain)),
-  文字問答: (r) => all(r, (q) => q.type === 'open' && plain(q.question)),   // 手機走「倒數 3、2、1」搶答
+  文字問答: (r) => lead(r, (q) => q.type === 'open' && plain(q.question)) >= LEAD,   // 手機走「倒數 3、2、1」搶答
 };
 // 第一個同時含指定種類關卡的題組 → { group: 題組序號, keys: [關卡 key…] }
 function pick(...kinds) {
   for (let i = 0; i < data.groups.length; i++) {
     const rs = data.groups[i].rounds.map(round).filter((r) => r && !r.demo);
     const keys = kinds.map((k) => (rs.find(KINDS[k]) || {}).key);
-    if (keys.every(Boolean)) return { group: i, keys };
+    if (keys.every(Boolean)) return { group: i, keys, pin: (ctx, n) => pin(ctx, keys[kinds.indexOf('文字問答')], n) };
   }
   throw new Error('rounds.json 裡沒有同時含「' + kinds.join('、') + '」關卡的題組');
+}
+// 要用到更多題純文字問答時（例如手機搶答.js 用到第 5 題）：只在測試瀏覽器裡把這個關卡換成 n 題純文字問答（題號取自題組裡的關卡，不改 bank/）
+function pin(ctx, key, n = 10) {
+  if (!key) throw new Error('pin 要先 pick 文字問答');
+  const inG = new Set(data.groups.flatMap((g) => g.rounds)), seen = new Set(), ids = [];
+  for (const r of data.rounds) if (!r.series && inG.has(r.key)) for (const id of r.ids) { const q = Q[id]; if (q && q.status !== 'off' && q.type === 'open' && plain(q.question) && !seen.has(id)) { seen.add(id); ids.push(id); } }
+  if (ids.length < n) throw new Error('題組裡的純文字問答只有 ' + ids.length + ' 題');
+  return ctx.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank/rounds.json'), 'utf8')); d.rounds.find((x) => x.key === key).ids = ids.slice(0, n); r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
+}
+// 題組裡含某玩法（play，例如「猜歌名」「歌詞填空」）題數最多的一般關卡 key（2026-12-26 起音樂關各玩法混在同一關，舊的 zhSongName1、zhLyrics1 已不在）
+function most(play) {
+  const inG = new Set(data.groups.flatMap((g) => g.rounds)), n = (r) => r.ids.filter((i) => Q[i] && Q[i].status !== 'off' && Q[i].play === play).length;
+  const r = data.rounds.filter((x) => !x.series && !x.hidden && inG.has(x.key) && n(x)).sort((a, b) => n(b) - n(a))[0];
+  if (!r) throw new Error('rounds.json 的題組裡沒有含「' + play + '」的關卡');
+  return r.key;
 }
 // 第 i 個題組的追分關（題組的 chase＝第幾關，示範關不算；系列或一般關卡都行）→ { group, groupKey, key, series, title: 關卡名（系列＝作品名）, first: 第 1 關 key }
 function chaseAt(i) {
@@ -62,4 +80,4 @@ async function resolve(browser, base, wants) {
 const opened = (p) => p.waitForSelector('#stage[data-role="waiting"], #stage[data-role="main"]', { state: 'attached', timeout: 20000 });
 // 停用中的頁面按兩次接手
 async function takeOver(p) { await p.click('[data-gd="ask"]'); await p.click('[data-gd="yes"]'); await p.waitForSelector('#stage[data-role="main"]', { state: 'attached' }); }
-module.exports = { opened, takeOver, resolve, data, questions: Q, pick, chaseAt, round };
+module.exports = { opened, takeOver, resolve, data, questions: Q, pick, chaseAt, round, most };

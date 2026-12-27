@@ -259,9 +259,9 @@ const scanPurple = () => {
         if (first && th === 'ksong' && stage !== '題目') await p.screenshot({ path: path.join(SHOT, `${label}_K歌_${stage}.png`) });
       }
     }
-    // K 歌之王關卡（系列波形長條）：歌詞填空第 1 關
+    // K 歌之王關卡（系列波形長條）：歌詞填空題最多的音樂關（照 rounds.json 現況挑）
     await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="backgame"]'); await require('./選關').opened(p); await click('[data-act="backgame"]', 1500);
-    await click('[data-cat="音樂題"]'); await click('.lv-card[data-single="zhLyrics1"]', 1500);
+    await click('[data-cat="音樂題"]'); await click(`.lv-card[data-single="${require('./選關').most('歌詞填空')}"]`, 1500);
     await check('K歌_關卡標題頁');
     await press('ArrowRight', 1500); await press('ArrowRight', 1500);
     await check('K歌_關卡題目頁');

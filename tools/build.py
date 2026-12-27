@@ -66,7 +66,7 @@ def check_media(where, path):
 
 
 DOMAINS = ['生活', '科學自然', '人文歷史', '語文', '社會財經', '品牌', '影視動漫', '音樂', '運動']
-PLAYS = {'圖片': ['猜人物', '猜作品', '猜台詞', '台詞填空', '猜招式', '猜品牌', '猜物品', '猜地點', '自訂提問', '猜LOGO', '真假LOGO', '局部特寫', '童年照', '觀察題', '找不同'], '歌曲／聲音': ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '倒放猜歌', '猜主題曲', '聽音效'], '影片': ['看片猜作品', '猜劇情', '靜音猜台詞', '廣告猜品牌'], '文字': ['錯棚現場', '冷知識', '是非快問', '知識問答', '成語填空', '腦筋急轉彎', '猜燈謎', '數字估算', '排序'], '動畫': ['猜梗出處', '猜情境']}
+PLAYS = {'圖片': ['猜人物', '猜作品', '猜台詞', '台詞填空', '猜招式', '猜品牌', '猜物品', '猜地點', '自訂提問', '猜LOGO', '真假LOGO', '局部特寫', '童年照', '觀察題', '找不同'], '歌曲／聲音': ['猜歌名', '猜歌手', '歌詞填空', '空耳猜歌', '倒放猜歌', '猜主題曲', '聽音效', '兩首歌一起播'], '影片': ['看片猜作品', '猜劇情', '靜音猜台詞', '廣告猜品牌'], '文字': ['錯棚現場', '冷知識', '是非快問', '知識問答', '成語填空', '腦筋急轉彎', '猜燈謎', '數字估算', '排序'], '動畫': ['猜梗出處', '猜情境']}
 PLAY_LIST = [x for v in PLAYS.values() for x in v]
 MEDIA_KEYS = ('image', 'video', 'audio', 'anim')
 
@@ -1047,7 +1047,12 @@ def check_sets(banks):
                     warnings.append(f'{w}：影音素材建議 10～20 秒（現在 {en - st:.1f} 秒）')
 
 
-CHASE_TYPES = ('choice', 'truefalse', 'order')   # 追分關可用的題型：所有人一起回答（老大 2026-12-26）
+
+# 每關四種作答方式（老大 2026-12-27）：是非、選擇、問答（含填空）、排順序各至少 1 題；只提醒不擋。
+# 同一關（ids 不變）提醒過一次就不再提醒，關卡拆掉重組（ids 改變）才再提醒；紀錄檔由 main() 寫入（衍生檔）。
+ANSWER_KINDS = (('是非', ('truefalse',)), ('選擇', ('choice',)), ('問答', ('open', 'fill')), ('排順序', ('order',)))
+ANSWER_MIX_LOG = 'tools/作答方式提醒紀錄.json'
+answer_mix_now = None   # check_answer_mix 算出的 {關卡 key: ids 指紋}；None＝這次沒有檢查，不寫紀錄
 ROUND_TYPES = {'choice': ('choice', 'order'), 'open': ('open', 'fill'), 'mixed': None}   # 選擇關卡可放排順序題（所有人一起答）
 ROUND_SLOTS = ('demo', 'warmup', 'main', 'music')
 
@@ -1088,6 +1093,45 @@ def check_free_rounds(data, banks):
                 errors.append(f'{where}：{r["family"]} 內素材重複（{i}，已在 {prev} 出現）')
 
 
+def check_answer_mix(data, qall):
+    """每關四種作答方式各至少 1 題（含示範關、系列關卡）。提醒過的關卡（ids 指紋相同）不再提醒。"""
+    global answer_mix_now
+    try:
+        done = json.loads(read(ANSWER_MIX_LOG)) if os.path.isfile(ANSWER_MIX_LOG) else {}
+        if not isinstance(done, dict):
+            done = {}
+    except Exception:
+        done = {}
+    now = {}
+    for r in data.get('rounds', []) + ([data['demo']] if isinstance(data.get('demo'), dict) else []):
+        k, ids = r.get('key'), r.get('ids') or []
+        if not k or not isinstance(ids, list):
+            continue
+        ov = r.get('override') or {}
+        have = set()
+        for i in ids:
+            o = ov.get(i) if isinstance(ov.get(i), dict) else {}
+            have.add(o.get('type') or qall.get(i, {}).get('type'))
+        miss = [n for n, ts in ANSWER_KINDS if not have & set(ts)]
+        if not miss:
+            continue
+        fp = hashlib.sha1(json.dumps(sorted(ids), ensure_ascii=False).encode('utf-8')).hexdigest()[:12]   # 只換順序不算重組
+        now[k] = fp
+        if done.get(k) != fp:
+            warnings.append(f"bank/rounds.json「{r.get('name', k)}」：缺 {'、'.join(miss)}（每關四種作答方式各至少 1 題；這關沒重組前只提醒這一次）")
+    answer_mix_now = now
+
+
+def write_answer_mix_log():
+    """把這次缺作答方式的關卡記下來（已補齊或刪掉的關卡會從紀錄移除）"""
+    if answer_mix_now is None:
+        return
+    text = json.dumps(answer_mix_now, ensure_ascii=False, indent=1, sort_keys=True) + '\n'
+    if not os.path.isfile(ANSWER_MIX_LOG) or read(ANSWER_MIX_LOG) != text:
+        with open(ANSWER_MIX_LOG, 'w', encoding='utf-8') as f:
+            f.write(text)
+
+
 def check_rounds(banks):
     """bank/rounds.json：活動題組，題號要存在而且啟用"""
     if not os.path.isfile('bank/rounds.json'):
@@ -1116,6 +1160,7 @@ def check_rounds(banks):
     if data.get('demo'):
         rmap['demo'] = data['demo']
     qall = {q['id']: q for v in banks.values() for q in v}
+    check_answer_mix(data, qall)
     for g in data.get('groups', []):
         gw = f"bank/rounds.json 題組「{g.get('name', g.get('key'))}」"
         keys = g.get('rounds', [])
@@ -1123,25 +1168,12 @@ def check_rounds(banks):
         if miss:
             errors.append(f'{gw}：找不到關卡 {"、".join(miss)}')
             continue
-        if 'chase' in g:   # F-20（老大 2026-12-18）：第幾關啟動追分，示範關不算，即 rounds[chase]
-            # 老大 2026-12-26：不用系列關卡當追分關；追分關只能放「所有人一起回答」的題型（選擇、是非、排順序），保證公平
+        if 'chase' in g:   # 追分改成 ⚙ 設定開關（老大 2026-12-27），chase 標出第幾關（示範關不算）；不再限制作答方式
             ch = g['chase']
             if type(ch) is not int or not 1 <= ch <= 10:
                 errors.append(f'{gw}：chase 要是 1～10 的整數（第幾關啟動追分，示範關不算），目前是 {ch!r}')
             elif ch >= len(keys):
                 errors.append(f'{gw}：chase {ch} 超過題組的關卡數')
-            else:
-                cr = rmap[keys[ch]]
-                cov = cr.get('override') or {}
-                bad = []
-                for i in cr.get('ids', []):
-                    ov = cov.get(i) if isinstance(cov.get(i), dict) else {}
-                    t = ov.get('type') or qall.get(i, {}).get('type')
-                    if t not in CHASE_TYPES:
-                        bad.append(f'{i}（{t}）')
-                if bad:
-                    errors.append(f'{gw}：chase {ch} 指到的第 {ch} 關「{keys[ch]}」是追分關，只能放所有人一起回答的題型（選擇、是非、排順序），'
-                                  f'這些題不是：{"、".join(bad[:5])}{" 等" if len(bad) > 5 else ""}')
         if len(keys) != 11:   # 2026-12-03 老大定案：示範關＋10 個正式關卡（示範關不佔名額）
             warnings.append(f'{gw}：題組應為示範關＋10 個正式關卡（共 11 個），目前 {len(keys)} 個')
         if keys and keys[0] != 'demo':
@@ -1467,6 +1499,7 @@ def main():
     print(f'檢查通過：{len(themes)} 個主題、{total} 題（題型：{", ".join(TYPES)}）')
     if '--check' in args:
         return
+    write_answer_mix_log()   # 完整打包（推送前）才記「已提醒過」；--check 與檢查失敗都不記
     inject_scripts()
     if '--no-fonts' not in args:
         try:

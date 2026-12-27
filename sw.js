@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.12.26-265a20';
+const VERSION = '2026.12.27-4dd5a2';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -22,6 +22,7 @@ const ASSETS = [
   "assets/audio/ksong/M-0119-02.mp3",
   "assets/audio/ksong/M-0120-02.mp3",
   "assets/audio/ksong/M-0120-03.mp3",
+  "assets/audio/ksong/M-0120-04.mp3",
   "assets/audio/ksong/M-0121-01.mp3",
   "assets/audio/ksong/M-0122-01.mp3",
   "assets/audio/ksong/M-0123-02.mp3",
@@ -237,12 +238,16 @@ const ASSETS = [
   "assets/audio/ksong/M-0328-02.mp3",
   "assets/audio/ksong/M-0329-02.mp3",
   "assets/audio/ksong/M-0330-02.mp3",
+  "assets/audio/ksong/MIX-01_聽海+愛拚才會贏.mp3",
+  "assets/audio/ksong/MIX-02_ShapeOfYou+彩虹的微笑.mp3",
   "assets/audio/ksong/s10-3.mp3",
   "assets/audio/ksong/s35-2.mp3",
   "assets/audio/series/BLEACH_ibull.mp3",
   "assets/audio/series/FMA_truth.mp3",
+  "assets/audio/series/JJK_aonosumika.mp3",
   "assets/audio/series/KMY_gurenge.mp3",
   "assets/audio/series/NA_haruka_kanata.mp3",
+  "assets/audio/series/NA_sign.mp3",
   "assets/audio/series/NA_silhouette.mp3",
   "assets/audio/series/OP_brand_new_world.mp3",
   "assets/audio/series/OP_kaze_wo_sagashite.mp3",
@@ -261,6 +266,7 @@ const ASSETS = [
   "assets/fonts/tc-500-5.woff2",
   "assets/fonts/tc-500-6.woff2",
   "assets/fonts/tc-500-7.woff2",
+  "assets/fonts/tc-500-8.woff2",
   "assets/fonts/tc-700-0.woff2",
   "assets/fonts/tc-700-1.woff2",
   "assets/fonts/tc-700-2.woff2",
@@ -269,6 +275,7 @@ const ASSETS = [
   "assets/fonts/tc-700-5.woff2",
   "assets/fonts/tc-700-6.woff2",
   "assets/fonts/tc-700-7.woff2",
+  "assets/fonts/tc-700-8.woff2",
   "assets/fonts/tc-900-0.woff2",
   "assets/fonts/tc-900-1.woff2",
   "assets/fonts/tc-900-2.woff2",
@@ -277,6 +284,7 @@ const ASSETS = [
   "assets/fonts/tc-900-5.woff2",
   "assets/fonts/tc-900-6.woff2",
   "assets/fonts/tc-900-7.woff2",
+  "assets/fonts/tc-900-8.woff2",
   "assets/icon.svg",
   "assets/img/anime/anime-059_deidara.jpg",
   "assets/img/anime/anime-060_sasori.jpg",

@@ -31,7 +31,9 @@ async function walk(browser, key) {
 }
 (async () => {
   const browser = await chromium.launch();
-  for (const key of ['jay1', 'classic1', 'western1']) {
+  // classic1、western1 已改名：改挑現在題組裡的混玩法音樂關（猜歌名→猜歌手→歌詞填空），照 rounds.json 現況挑、不寫死
+  const { most } = require('./選關');
+  for (const key of ['jay1', most('猜歌手'), most('歌詞填空')]) {
     const seq = await walk(browser, key);
     while (seq.length && seq[0].screen === 'intro') seq.shift();   // 關卡介紹頁不算過場卡
     const gaps = seq.map((x, i) => ({ x, i })).filter((o) => o.x.screen === 'gap');
