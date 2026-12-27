@@ -1,0 +1,148 @@
+[
+ {
+  "id": "S10-01",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#鬼滅之刃",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "戴花牌耳飾的少年劍士，是哪部作品的主角？",
+  "answer": "鬼滅之刃",
+  "note": "〔第 1 題｜文字線索〕主角是竈門炭治郎。也接受：鬼滅、Demon Slayer。",
+  "batch": "系列換題｜鬼滅之刃 整部作品綜合",
+  "sources": [
+   {
+    "url": "https://zh.wikipedia.org/wiki/%E7%AB%88%E9%96%80%E7%82%AD%E6%B2%BB%E9%83%8E",
+    "summary": "竈門炭治郎是吾峠呼世晴漫畫《鬼滅之刃》的男主角；條目提到他的花扎耳環很受歡迎。"
+   }
+  ]
+ },
+ {
+  "id": "S15-01",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#鋼之鍊金術師",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "裝著「機械鎧」的少年愛德華，是哪部作品的主角？",
+  "answer": "鋼之鍊金術師",
+  "note": "〔第 1 題｜文字線索〕愛德華失去的手腳用機械鎧補上。也接受：鋼鍊、FMA、鋼之鍊金術師 BROTHERHOOD。",
+  "batch": "系列換題｜鋼之鍊金術師 中央與北方布里格茲篇",
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Edward_Elric",
+    "summary": "Edward 是《Fullmetal Alchemist》的主角，失去的肢體換成稱為 automail（機械鎧）的義肢。"
+   }
+  ]
+ },
+ {
+  "id": "S19-01",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "額頭有閃電疤痕的少年巫師，是哪部作品的主角？",
+  "answer": "哈利波特",
+  "note": "〔第 1 題｜文字線索〕這道疤是佛地魔的咒語留下的。也接受：Harry Potter。",
+  "batch": "系列換題｜哈利波特 阿茲卡班的逃犯",
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Harry_Potter_(character)",
+    "summary": "哈利是《Harry Potter》系列主角，佛地魔的咒語反彈後，在他額頭留下閃電形疤痕。"
+   }
+  ]
+ },
+ {
+  "id": "S19-02",
+  "type": "choice",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "催狂魔闖上霍格華茲特快車，是哪一集電影？",
+  "answer": "阿茲卡班的逃犯",
+  "wrong": [
+   "神秘的魔法石",
+   "消失的密室",
+   "火盃的考驗"
+  ],
+  "note": "〔第 2 題｜文字問法〕這是系列第三集，2004 年上映。",
+  "tip": "哈利一遇到牠們就昏倒",
+  "batch": "系列換題｜哈利波特 阿茲卡班的逃犯",
+  "sources": [
+   {
+    "url": "https://harrypotter.fandom.com/wiki/Dementor",
+    "summary": "催狂魔為搜捕天狼星登上霍格華茲特快車，是哈利第一次遇到催狂魔。"
+   },
+   {
+    "url": "https://harrypotter.fandom.com/wiki/Harry_Potter_and_the_Prisoner_of_Azkaban_(film)",
+    "summary": "電影《阿茲卡班的逃犯》2004 年上映。"
+   },
+   {
+    "url": "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Prisoner_of_Azkaban",
+    "summary": "哈利在催狂魔面前一再昏倒（支持提示）。"
+   }
+  ]
+ },
+ {
+  "id": "S21-01",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "《哈利波特》三人組邊逃亡邊找分靈體，是哪一集電影？",
+  "answer": "死神的聖物",
+  "note": "〔第 1 題｜文字線索〕上、下集都算對。也接受：死神的聖物上集、死神的聖物下集、第七集。",
+  "batch": "系列換題｜哈利波特 死神的聖物",
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Deathly_Hallows_%E2%80%93_Part_1",
+    "summary": "食死人找上門後，妙麗帶大家躲進森林，三人展開尋找並摧毀所有分靈體的旅程。"
+   }
+  ]
+ },
+ {
+  "id": "S25-01",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#咒術迴戰",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "最強老師五條悟常蒙著眼，是哪部作品？",
+  "answer": "咒術迴戰",
+  "note": "〔第 1 題｜文字線索〕五條悟在東京都立咒術高等專門學校任教。也接受：咒術、JJK。",
+  "batch": "系列換題｜咒術迴戰 澀谷事變篇",
+  "sources": [
+   {
+    "url": "https://en.wikipedia.org/wiki/Satoru_Gojo",
+    "summary": "五條悟是《Jujutsu Kaisen》中東京都立咒術高專的老師，自稱「最強」；角色設定是蒙著眼罩也看得見。"
+   }
+  ]
+ }
+]
