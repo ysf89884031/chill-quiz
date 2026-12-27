@@ -1071,6 +1071,8 @@ ANSWER_MIX_LOG = 'tools/作答方式提醒紀錄.json'
 answer_mix_now = None   # check_answer_mix 算出的 {關卡 key: ids 指紋}；None＝這次沒有檢查，不寫紀錄
 ROUND_TYPES = {'choice': ('choice', 'order'), 'open': ('open', 'fill'), 'mixed': None}   # 選擇關卡可放排順序題（所有人一起答）
 ROUND_SLOTS = ('demo', 'warmup', 'main', 'music')
+# 老大 2026-12-27 指定整組同類：中二之魂（全動漫）、音樂派對（全音樂）、知識王（全知識）；不提醒第 2 關暖場、第 9～10 關音樂（中二命題員提）
+THEMED_GROUPS = {'g02', 'g04', 'g05'}
 
 
 def check_free_rounds(data, banks):
@@ -1204,9 +1206,10 @@ def check_rounds(banks):
             warnings.append(f'{gw}：題組應為示範關＋10 個正式關卡（共 11 個），目前 {len(keys)} 個')
         if keys and keys[0] != 'demo':
             warnings.append(f'{gw}：第 1 關應為示範關')
-        if len(keys) > 1 and rmap[keys[1]].get('slot') != 'warmup':
-            warnings.append(f'{gw}：第 2 關應為冷知識選擇題（warmup）')
-        if len(keys) >= 11 and any(rmap[k].get('slot') != 'music' for k in keys[9:11]):
+        themed = g.get('key') in THEMED_GROUPS   # 整組同類的題組不照一般排法提醒
+        if not themed and len(keys) > 1 and rmap[keys[1]].get('slot') != 'warmup':
+            warnings.append(f'{gw}：第 2 關應為暖場知識關（warmup）')
+        if not themed and len(keys) >= 11 and any(rmap[k].get('slot') != 'music' for k in keys[9:11]):
             warnings.append(f'{gw}：正式第 9～10 關（清單第 10～11 個）應為音樂關卡')
         for n, (a, b) in enumerate(zip(keys[1:], keys[2:]), start=1):
             ra, rb = rmap[a], rmap[b]
