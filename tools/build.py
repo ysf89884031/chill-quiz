@@ -376,7 +376,11 @@ def load_materials():
 
 
 MUSIC_PATH = 'bank/music.json'
-MUSIC_KEYS = {'mid', 'audio', 'year', 'singer', 'title', 'work', 'play', 'state', 'date', 'segments', 'note', 'sent'}
+MUSIC_KEYS = {'mid', 'audio', 'year', 'singer', 'title', 'work', 'play', 'state', 'date', 'segments', 'note', 'sent',
+              'album', 'albumType', 'release', 'tieIn', 'tieInNote', 'src'}
+# 專輯與發行時間（老大 2026-12-27：「我需要知道每一首歌的所屬專輯，還有出場年份」；偏執素材控提欄位），都可省略
+MUSIC_ALBUM_TYPES = ['專輯', '單曲', '原聲帶', 'EP', '查無資料']
+MUSIC_DATE_RE = r'\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?'
 MUSIC_PLAYS = ['空耳', '猜作品', '猜歌手', '猜歌名', '歌詞填空', '系列背景']
 SEG_KEYS = {'sid', 'start', 'end', 'part', 'role', 'mode', 'lyrics', 'pause', 'original', 'mondegreen'}
 SEG_MODES = ['空耳', '歌詞填空', '倒放']   # 片段玩法膠囊（老大 2026-12-19），一般片段不寫
@@ -420,6 +424,17 @@ def load_music():
         for k in ('year', 'singer', 'work', 'note'):
             if k in m and not isinstance(m[k], str):
                 errors.append(f'{w}：{k} 要是文字')
+        for k in ('album', 'tieInNote'):
+            if k in m and not isinstance(m[k], str):
+                errors.append(f'{w}：{k} 要是文字')
+        if 'albumType' in m and m['albumType'] not in MUSIC_ALBUM_TYPES:
+            errors.append(f'{w}：albumType 只能是 {"、".join(MUSIC_ALBUM_TYPES)}，目前是 {m["albumType"]!r}')
+        if 'release' in m and not (isinstance(m['release'], str) and (m['release'] == '查無資料' or re.fullmatch(MUSIC_DATE_RE, m['release']))):
+            errors.append(f'{w}：release（最早發行時間）要寫 YYYY、YYYY-MM、YYYY-MM-DD 或「查無資料」，目前是 {m["release"]!r}')
+        if 'tieIn' in m and not (isinstance(m['tieIn'], str) and (m['tieIn'] in ('', '查無資料') or re.fullmatch(MUSIC_DATE_RE, m['tieIn']))):
+            errors.append(f'{w}：tieIn（作品首播或上映時間）要寫 YYYY、YYYY-MM、YYYY-MM-DD、「查無資料」或空字串，目前是 {m["tieIn"]!r}')
+        if 'src' in m and not (isinstance(m['src'], list) and all(isinstance(u, str) and u.strip() for u in m['src'])):
+            errors.append(f'{w}：src（資料來源）要是文字清單（純資料，不是素材引用）')
         if 'sent' in m and m['sent'] is not True:
             errors.append(f'{w}：sent（已送審查）只能寫 true，沒送就不寫')
         if m.get('play') not in (None, '') and m.get('play') not in MUSIC_PLAYS:
