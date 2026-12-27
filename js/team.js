@@ -198,7 +198,11 @@
         let head = '等主持人開始';
         if (ph === 'done') {
           head = '這題結束了';
-          if (S.kind === 'choice') { const r = S.right, got = S.winners && S.winners.includes(team); head = mine.pick < 0 ? '這題沒有作答' : got ? '答對了！' : '答錯了'; line = r != null ? `正確答案是 ${S.tf ? TF[r] : L[r]}` : ''; }
+          if (S.kind === 'choice') {   // S-3：顯示投影算分用的選項（公布前送到的最後一次改選），手機與分數一致
+            const r = S.right, got = S.winners && S.winners.includes(team), cnt = S.picks && S.picks[team] != null ? +S.picks[team] : (S.picks ? -1 : mine.pick);
+            const nm = (k) => (S.tf ? TF[k] : L[k]);
+            head = cnt < 0 ? '這題沒有作答' : got ? '答對了！' : '答錯了'; line = (cnt >= 0 ? `你們選 ${nm(cnt)}　` : '') + (r != null ? `正確答案是 ${nm(r)}` : '');
+          }
           else if (S.win === team) { head = '答對了！'; line = S.locked ? '這題已計分' : '加分囉'; }
           else if (S.win >= 0 && S.teams[S.win]) { head = `${S.teams[S.win].name} 答對`; line = '等下一題'; }
           else { head = '這題沒有人答對'; line = '等下一題'; }

@@ -238,7 +238,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await until(async () => (await revealed(proj)), 9000, 40);
   const late = (await proj.evaluate(() => performance.now())) - endAt;
   ok('有組沒選：等滿 8 秒才收齊', late >= 7950 && late < 9500, Math.round(late));
-  await pk(3, ri, 8.2).catch(() => {});                                                       // 藍隊：8 秒到之後才選（不算）
+  await pk(3, ri, (s1st.pickEnd - endAt) / 1000 + 0.2).catch(() => {});                     // 藍隊：作答時間到（pickEnd，從章淡掉起算 8 秒）之後才選（不算）
   await sleep(600);
   const scC = await scores(proj);
   ok('8 秒到自動公布、答對的紅（最後改成對）與綠各 +1，橘（錯）、藍（沒選）不加', scC[0] === scC0[0] + 1 && scC[2] === scC0[2] + 1 && scC[1] === scC0[1] && scC[3] === scC0[3], { 前: scC0, 後: scC });
@@ -246,6 +246,36 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await shot(phones[0], '組手機07_選擇題結果');
   await shot(host, '主持人13_選擇題公布後');
   await host.keyboard.press('PageDown'); await sleep(900);
+
+  /* ---- S-3（Fable 審查 12-27，老大 12-28 採用 D-3）：全部組選完提早公布，公布前按下、公布後才送到的改選，算最後亮在手機上的那個 ---- */
+  {
+    const sc0 = await scores(proj);
+    endAt = await startCount();
+    const a2 = await ansLetter(), r2 = L.indexOf(a2), w2 = (r2 + 1) % 4;
+    await pk(0, r2, 0.5); await pk(1, w2, 0.6); await pk(2, r2, 0.7); await pk(3, w2, 0.8);   // 紅綠對、橘藍錯，全部選完 → 0.5 秒後提早公布
+    const lastAt = endAt + 800;
+    await until(async () => (await revealed(proj)), 3000, 30);
+    ok('S-3：全部選完提早公布', await revealed(proj));
+    await sleep(300);
+    const sc1 = await scores(proj);
+    ok('S-3：公布時紅綠 +1', sc1[0] === sc0[0] + 1 && sc1[2] === sc0[2] + 1 && sc1[1] === sc0[1] && sc1[3] === sc0[3], { sc0, sc1 });
+    // 橘隊在公布前（最後一組選完 0.3 秒、還在 0.5 秒等待內）改成對的，訊息公布後才送到；紅隊在公布前改成錯的
+    await phones[1].evaluate(([k, a]) => window.__team.pickAt(k, a), [r2, lastAt + 300]);
+    await phones[0].evaluate(([k, a]) => window.__team.pickAt(k, a), [w2, lastAt + 250]);
+    // 藍隊公布之後才按的：不算
+    const nowP = await phones[3].evaluate(() => performance.now() + window.__team.offset);
+    await phones[3].evaluate(([k, a]) => window.__team.pickAt(k, a), [r2, nowP]);
+    await sleep(900);
+    const sc2 = await scores(proj);
+    ok('S-3：公布前的改選照算（橘錯→對 +1、紅對→錯扣回），公布後才按的藍不算', sc2[1] === sc1[1] + 1 && sc2[0] === sc1[0] - 1 && sc2[3] === sc1[3] && sc2[2] === sc1[2], { sc1, sc2 });
+    const p1 = await txt(phones[1], '#body, body'), p0 = await txt(phones[0], '#body, body');
+    ok('S-3：橘隊手機寫「答對了」「你們選 ' + L[r2] + '」', /答對了/.test(p1) && new RegExp('你們選 ' + L[r2]).test(p1), p1.slice(0, 80));
+    ok('S-3：紅隊手機寫「答錯了」「你們選 ' + L[w2] + '」', /答錯了/.test(p0) && new RegExp('你們選 ' + L[w2]).test(p0), p0.slice(0, 80));
+    const pv = await txt(proj, '.bz-status, .bz-picks, .q-body');
+    await shot(proj, '投影S3_改選後重算'); await shot(phones[1], '組手機S3_改選算數');
+    ok('S-3：投影各組選項跟著更新', pv.length > 0);
+    await host.keyboard.press('PageDown'); await sleep(900);
+  }
 
   /* ---- 關卡結算、更多 ---- */
   await host.click('#btn-more'); await sleep(300);

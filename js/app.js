@@ -3008,6 +3008,7 @@
     buzzTick(); buzzSend();
   }
   function buzzPick(m) {
+    if (buzzHere() && B.kind === 'choice' && B.phase === 'done') return latePick(m);
     if (!buzzHere() || B.kind !== 'choice' || B.phase !== 'pick') return;
     const t = +m.team, k = +m.k; if (!G.teams[t] || !(k >= 0 && k < 4)) return;
     if (chaseWatching(t)) return;   // 追分關旁觀組：選了不收
@@ -3049,9 +3050,29 @@
     list.forEach((t) => score(t, 1));
     if (c && list.length) flash(`${list.map(teamName).join('、')} 答對（第 ${G.qi + 1} 題）`);
   }
+  /* S-3（Fable 審查 12-27，老大 12-28「全部都採用」D-3）：提早公布後才送到、但在公布前就按下的改選，算最後亮在手機上的那個。
+     公布後 LATE_PICK 毫秒內收到、按下時間早於公布的改選：照新選項重算這組（原本對→扣回、原本錯→補分），投影與手機跟著更新。 */
+  const LATE_PICK = 2000;
+  function latePick(m) {
+    const t = +m.team, k = +m.k, at = Math.min(+m.at || nowMs(), nowMs()), r = B.result;
+    if (!r || !B.doneAt || nowMs() - B.doneAt > LATE_PICK || !G.teams[t] || !(k >= 0 && k < 4) || chaseWatching(t)) return;
+    if (at > B.doneAt || at < B.endAt - 30 || at > B.pickEnd) return;   // 公布之後才按的不算
+    const old = B.picks[t]; if (old && (old.at > at || old.k === k)) return;
+    B.picks[t] = { k, at };
+    const was = r.winners.includes(t), now = k === r.right;
+    if (was && !now) {   // 扣回剛才這題自動加的分（沒加到，例如已計分題重出，就不扣）
+      if (chaseOn()) score(t, -1, true);
+      else { const h = G.history.slice().reverse().find((x) => x.team === t && x.q === qKey() && x.delta > 0); if (h) score(t, 1, true, -h.delta); }
+      r.winners = r.winners.filter((x) => x !== t);
+    }
+    else if (!was && now) { recordWinners([t]); r.winners = r.winners.concat(t).sort((a, b) => a - b); }
+    r.picks = Object.fromEntries(Object.keys(B.picks).map((x) => [x, B.picks[x].k]));
+    buzzDraw(); buzzSend(); broadcast(); persist();
+  }
   function buzzFinalChoice() {
     const q = curQ(), right = Q.types[q.type].options(q, ctxFor(q)).findIndex((o) => o.right), winners = [];
     Object.keys(B.picks).map(Number).sort((a, b) => a - b).forEach((t) => { if (B.picks[t].k === right) winners.push(t); });
+    B.doneAt = nowMs();
     recordWinners(winners);
     buzzFinish({ right, winners, picks: Object.fromEntries(Object.keys(B.picks).map((t) => [t, B.picks[t].k])) });
   }
@@ -3135,7 +3156,7 @@
     return { from: 'buzz', type: 'state', boot: BOOT, tone: Q.displayTone(), n: teams.length, teams, now: nowMs(),
       bid: b ? b.id : '', kind: b ? b.kind : '', phase: b ? b.phase : 'idle', endAt: b ? b.endAt : 0, cdAt: b && b.cdAt ? b.cdAt : 0, pickEnd: b ? b.pickEnd : 0, ansEnd: b ? b.ansEnd : 0,
       order: b ? b.order : [], cur: b ? b.cur : 0, list: b ? b.list.map((x) => ({ team: x.team, d: x.d })) : [], wrong: b ? b.wrong : [],
-      win: r && r.win != null ? r.win : null, right: r && r.right != null ? r.right : null, winners: r && r.winners ? r.winners : null,
+      win: r && r.win != null ? r.win : null, right: r && r.right != null ? r.right : null, winners: r && r.winners ? r.winners : null, picks: r && r.picks ? r.picks : null,
       chase: chaseNoPhone() && ['intro', 'q', 'gap', 'material', 'setend', 'chaseend'].includes(G.screen), locked: locked(),
       watch: chaseLive() && ['intro', 'q', 'gap', 'material', 'setend', 'chaseend'].includes(G.screen) ? G.teams.map((_, i) => i).filter(chaseWatching) : [],   // 公布前不告訴手機誰旁觀
       pen: b && b.pen ? b.pen : [], noPen: !!(b && b.noPen), openAt: b && b.openAt ? b.openAt : 0, tf: !!(b && b.kind === 'choice' && curQ() && curQ().type === 'truefalse'),
