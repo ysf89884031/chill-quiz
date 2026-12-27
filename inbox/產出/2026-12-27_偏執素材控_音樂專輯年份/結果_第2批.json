@@ -1,0 +1,580 @@
+[
+ {
+  "mid": "M-0162",
+  "album": "KPop Demon Hunters (Soundtrack from the Netflix Film)",
+  "albumType": "原聲帶",
+  "release": "2025-06-20",
+  "tieIn": "",
+  "tieInNote": "與電影同日發行；2025-08-27 另作為宣傳單曲推出",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/KPop_Demon_Hunters_(soundtrack)",
+   "https://en.wikipedia.org/wiki/Soda_Pop_(Saja_Boys_song)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0163",
+  "album": "Shape of You",
+  "albumType": "單曲",
+  "release": "2017-01-06",
+  "tieIn": "",
+  "tieInNote": "先出單曲，後收錄於《÷》（2017-03-03）",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Shape_of_You",
+   "https://en.wikipedia.org/wiki/÷_(album)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0164",
+  "album": "÷",
+  "albumType": "專輯",
+  "release": "2017-03-03",
+  "tieIn": "",
+  "tieInNote": "最早是專輯曲目，2017-09-26 才另推單曲",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Perfect_(Ed_Sheeran_song)",
+   "https://en.wikipedia.org/wiki/÷_(album)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0165",
+  "album": "Let's Talk About Love",
+  "albumType": "專輯",
+  "release": "1997-11-14",
+  "tieIn": "1997-12-19",
+  "tieInNote": "專輯早於電影美國上映（東京影展首映為 1997-11-01）；原聲帶 1997-11-18、單曲 1997-11-24",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Let's_Talk_About_Love",
+   "https://en.wikipedia.org/wiki/Titanic:_Music_from_the_Motion_Picture",
+   "https://en.wikipedia.org/wiki/My_Heart_Will_Go_On",
+   "https://en.wikipedia.org/wiki/Titanic_(1997_film)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0166",
+  "album": "F.I.R.飛兒樂團 同名專輯",
+  "albumType": "專輯",
+  "release": "2004-04-23",
+  "tieIn": "2004-01-28",
+  "tieInNote": "專輯發行前已是偶像劇《鬥魚》第一部片尾曲。⚠ 疑問：發行日各來源不一（英文維基專輯條目寫 05-23、團體條目寫 04-13），此處採中文維基 04-23；是否另有更早的鬥魚原聲帶收錄未查證",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/F.I.R.飛兒樂團",
+   "https://en.wikipedia.org/wiki/F.I.R._(album)",
+   "https://en.wikipedia.org/wiki/F.I.R.",
+   "https://zh.wikipedia.org/wiki/鬥魚_(電視劇)"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0167",
+  "album": "Love Story",
+  "albumType": "單曲",
+  "release": "2008-09-15",
+  "tieIn": "",
+  "tieInNote": "先出單曲，後收錄於《Fearless》（2008-11-11）",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Love_Story_(Taylor_Swift_song)",
+   "https://en.wikipedia.org/wiki/Fearless_(Taylor_Swift_album)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0168",
+  "album": "流星雨",
+  "albumType": "專輯",
+  "release": "2001-08-28",
+  "tieIn": "2001-09-13",
+  "tieInNote": "F4 首張專輯先發行，之後作為《流星花園》番外篇《流星雨》片頭片尾曲播出。⚠ 疑問：work 填「流星花園」，嚴格說是番外篇《流星雨》的主題曲，本傳原聲帶（2001-08-14）未收這首",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Meteor_Rain_(album)",
+   "https://en.wikipedia.org/wiki/Meteor_Rain",
+   "https://en.wikipedia.org/wiki/Meteor_Garden_(2001_TV_series)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0169",
+  "album": "Frozen: Original Motion Picture Soundtrack",
+  "albumType": "原聲帶",
+  "release": "2013-11-25",
+  "tieIn": "",
+  "tieInNote": "與電影上映時間相近",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Frozen_(soundtrack)",
+   "https://en.wikipedia.org/wiki/Let_It_Go_(Disney_song)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0170",
+  "album": "反正是我",
+  "albumType": "專輯",
+  "release": "2001-07-17",
+  "tieIn": "",
+  "tieInNote": "粵語版〈K歌之王〉2000 年收於《打得火熱》，國語版首次收於《反正是我》",
+  "yearCheck": "不一致：應為 2001",
+  "src": [
+   "https://zh.wikipedia.org/wiki/K歌之王",
+   "https://zh.wikipedia.org/wiki/反正是我"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0171",
+  "album": "Die with a Smile",
+  "albumType": "單曲",
+  "release": "2024-08-16",
+  "tieIn": "",
+  "tieInNote": "先出單曲，後收錄於 Lady Gaga《Mayhem》（2025）",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Die_with_a_Smile"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0172",
+  "album": "微笑Pasta 電視原聲帶",
+  "albumType": "原聲帶",
+  "release": "2006-07-14",
+  "tieIn": "2006-07-16",
+  "tieInNote": "原聲帶先發行兩天，劇集首播為片頭曲",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Smiling_Pasta"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0173",
+  "album": "Thriller",
+  "albumType": "專輯",
+  "release": "1982-11-30",
+  "tieIn": "",
+  "tieInNote": "先收錄於專輯，單曲 1983-01-02",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Billie_Jean"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0174",
+  "album": "Believer",
+  "albumType": "單曲",
+  "release": "2017-02-01",
+  "tieIn": "",
+  "tieInNote": "先出單曲，後收錄於《Evolve》（2017-06-23）",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Believer_(Imagine_Dragons_song)",
+   "https://en.wikipedia.org/wiki/Evolve_(Imagine_Dragons_album)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0175",
+  "album": "Believe",
+  "albumType": "專輯",
+  "release": "2012-06-15",
+  "tieIn": "",
+  "tieInNote": "先收錄於專輯，2012-10 才推單曲",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Believe_(Justin_Bieber_album)",
+   "https://en.wikipedia.org/wiki/Beauty_and_a_Beat"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0176",
+  "album": "Thriller",
+  "albumType": "專輯",
+  "release": "1982-11-30",
+  "tieIn": "",
+  "tieInNote": "先收錄於專輯，單曲 1983-02-21",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Beat_It",
+   "https://en.wikipedia.org/wiki/Billie_Jean"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0177",
+  "album": "Aladdin (2019 soundtrack)",
+  "albumType": "原聲帶",
+  "release": "2019-05-17",
+  "tieIn": "",
+  "tieInNote": "2019 真人版原聲帶（電影版由這兩人演唱，片尾版是 ZAYN 與 Zhavia Ward）",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Aladdin_(2019_soundtrack)",
+   "https://en.wikipedia.org/wiki/A_Whole_New_World"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0178",
+  "album": "APT.",
+  "albumType": "單曲",
+  "release": "2024-10-18",
+  "tieIn": "",
+  "tieInNote": "先出單曲，後收錄於《Rosie》（預定 2024-12-06）",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Apt._(song)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0179",
+  "album": "魔杰座",
+  "albumType": "專輯",
+  "release": "2008-10-14",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "不一致：應為 2008",
+  "src": [
+   "https://zh.wikipedia.org/wiki/魔杰座"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0180",
+  "album": "依然范特西",
+  "albumType": "專輯",
+  "release": "2006-09-05",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/依然范特西"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0181",
+  "album": "關於妳的歌",
+  "albumType": "專輯",
+  "release": "2006-06-16",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/李聖傑"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0182",
+  "album": "黑色柳丁",
+  "albumType": "專輯",
+  "release": "2002-08-09",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/黑色柳丁"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0183",
+  "album": "愛。心凌（CYNDILOVES2SING）",
+  "albumType": "專輯",
+  "release": "2018",
+  "tieIn": "",
+  "tieInNote": "只查到年份；搜尋摘要顯示 2018-12-07（鏡週刊頁面打不開，未確認）",
+  "yearCheck": "不一致：應為 2018",
+  "src": [
+   "https://zh.wikipedia.org/wiki/王心凌"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0185",
+  "album": "看我72變",
+  "albumType": "專輯",
+  "release": "2003-03-07",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "不一致：應為 2003",
+  "src": [
+   "https://zh.wikipedia.org/wiki/看我72變"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0186",
+  "album": "Men's Talk About Love（新歌+精選）",
+  "albumType": "專輯",
+  "release": "2005-12-29",
+  "tieIn": "",
+  "tieInNote": "林隆璇與李聖傑合唱，最早收在林隆璇這張，之後收進李聖傑《關於妳的歌》（2006-06-16）。⚠ 疑問：歌手只填李聖傑，實際是兩人合唱；收錄首發專輯的曲目依據為搜尋摘要（博客來、Apple Music 打不開），維基只證實專輯日期與合唱關係",
+  "yearCheck": "不一致：應為 2005",
+  "src": [
+   "https://zh.wikipedia.org/wiki/林隆璇",
+   "https://zh.wikipedia.org/wiki/李聖傑"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0187",
+  "album": "倒數",
+  "albumType": "單曲",
+  "release": "2018-08-30",
+  "tieIn": "",
+  "tieInNote": "先出數位單曲，後收於《另一個童話》",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/倒數_(鄧紫棋歌曲)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0188",
+  "album": "OK",
+  "albumType": "專輯",
+  "release": "2007-07-06",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "不一致：應為 2007",
+  "src": [
+   "https://zh.wikipedia.org/wiki/OK_(張震嶽專輯)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0189",
+  "album": "慢慢喜歡你",
+  "albumType": "單曲",
+  "release": "2018-03-01",
+  "tieIn": "",
+  "tieInNote": "先出數位單曲，後收錄於《我們在中場相遇》（2018-05-31）；部分報導寫 3 月 2 日上線",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/慢慢喜歡你",
+   "https://zh.wikipedia.org/wiki/我們在中場相遇"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0190",
+  "album": "第二人生",
+  "albumType": "專輯",
+  "release": "2011-12-16",
+  "tieIn": "2011-11-04",
+  "tieInNote": "專輯發行前，電影《星空》（台灣 2011-11-04 上映）已用作主題曲。⚠ 疑問：搜尋摘要（豆瓣）有 2011-10-26〈星空〉單曲的記載，頁面打不開、未確認",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/第二人生_(專輯)",
+   "https://zh.wikipedia.org/wiki/星空_(電影)"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0191",
+  "album": "我很忙",
+  "albumType": "專輯",
+  "release": "2007-11-02",
+  "tieIn": "",
+  "tieInNote": "英文維基唱片資料寫法可能為 11-01，此處依中文維基",
+  "yearCheck": "不一致：應為 2007",
+  "src": [
+   "https://zh.wikipedia.org/wiki/我很忙"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0192",
+  "album": "11月的蕭邦",
+  "albumType": "專輯",
+  "release": "2005-11-01",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "不一致：應為 2005",
+  "src": [
+   "https://zh.wikipedia.org/wiki/11月的蕭邦"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0193",
+  "album": "新地球",
+  "albumType": "專輯",
+  "release": "2014-12-27",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Genesis_(JJ_Lin_album)",
+   "https://en.wikipedia.org/wiki/JJ_Lin_discography"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0194",
+  "album": "唯一",
+  "albumType": "專輯",
+  "release": "2001-09-27",
+  "tieIn": "",
+  "tieInNote": "各來源日期略有出入（搜尋摘要另見 09-17、09-25），年份一致",
+  "yearCheck": "不一致：應為 2001",
+  "src": [
+   "https://en.wikipedia.org/wiki/Wang_Leehom_discography"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0196",
+  "album": "我可能不會愛你 電視原聲帶",
+  "albumType": "原聲帶",
+  "release": "2011-10-19",
+  "tieIn": "2011-09-18",
+  "tieInNote": "劇集先開播（片頭曲），原聲帶後發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/我可能不會愛你"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0197",
+  "album": "如果可以",
+  "albumType": "單曲",
+  "release": "2021-11-05",
+  "tieIn": "2021-11-24",
+  "tieInNote": "先出數位單曲（11-03 電台首播），後隨電影《月老》上映。中文維基電影條目的上映日擷取結果為 09-23，與單曲條目脈絡不合，採英文維基 11-24",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/如果可以",
+   "https://en.wikipedia.org/wiki/Till_We_Meet_Again_(2021_film)",
+   "https://zh.wikipedia.org/wiki/月老_(電影)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0198",
+  "album": "萬有引力",
+  "albumType": "專輯",
+  "release": "2012-07-16",
+  "tieIn": "2013-03-03",
+  "tieInNote": "先收錄於專輯，2013 年才用作偶像劇《借用一下你的愛》插曲",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/萬有引力_(汪蘇瀧專輯)",
+   "https://zh.wikipedia.org/wiki/借用一下你的愛"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0199",
+  "album": "HeartBreakFast 傷心早餐店",
+  "albumType": "專輯",
+  "release": "2025-09-17",
+  "tieIn": "",
+  "tieInNote": "翻唱版；原唱黃俊榮",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/傷心早餐店",
+   "https://zh.wikipedia.org/wiki/盧廣仲"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0200",
+  "album": "聽見下雨的聲音 電影原聲帶",
+  "albumType": "原聲帶",
+  "release": "2013-10-04",
+  "tieIn": "",
+  "tieInNote": "與電影同日發行。⚠ 疑問：搜尋摘要顯示另有魏如昀單曲約 2013-09-14 至 09-16 上架（Apple Music、KKBOX 打不開，未確認）",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/聽見下雨的聲音"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0201",
+  "album": "薰衣草 電視原聲帶",
+  "albumType": "原聲帶",
+  "release": "2001-12-11",
+  "tieIn": "2001-12-06",
+  "tieInNote": "劇集先開播（片頭曲），原聲帶後發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/許紹洋",
+   "https://zh.wikipedia.org/wiki/薰衣草_(電視劇)",
+   "https://en.wikipedia.org/wiki/Lavender_(TV_series)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0202",
+  "album": "靜茹&情歌 別再為他流淚",
+  "albumType": "專輯",
+  "release": "2009-01-16",
+  "tieIn": "2009-01-04",
+  "tieInNote": "偶像劇《敗犬女王》片頭曲，劇集比專輯早開播；之後又收進《現在開始我愛你》（2011）。⚠ 疑問：專輯前是否有數位單曲（2008-12 起宣傳）未查證",
+  "yearCheck": "不一致：應為 2009",
+  "src": [
+   "https://zh.wikipedia.org/wiki/靜茹&情歌",
+   "https://zh.wikipedia.org/wiki/敗犬女王"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0203",
+  "album": "ドラえもんのうた",
+  "albumType": "單曲",
+  "release": "1979-04-25",
+  "tieIn": "1979-04-02",
+  "tieInNote": "動畫 1979-04-02 起用作片頭曲，單曲後發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://ja.wikipedia.org/wiki/ドラえもんのうた",
+   "https://en.wikipedia.org/wiki/Doraemon_no_Uta"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0211",
+  "album": "紅蓮華",
+  "albumType": "單曲",
+  "release": "2019-04-22",
+  "tieIn": "2019-04-06",
+  "tieInNote": "動畫《鬼滅之刃》首播即為片頭曲，數位單曲後發行，實體 2019-07-03",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Gurenge",
+   "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_season_1"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0220",
+  "album": "Beauty and the Beast: Original Motion Picture Soundtrack",
+  "albumType": "原聲帶",
+  "release": "1991-10-22",
+  "tieIn": "1991-11",
+  "tieInNote": "原聲帶先發行，電影 1991 年 11 月上映",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Beauty_and_the_Beast_(1991_soundtrack)",
+   "https://en.wikipedia.org/wiki/Beauty_and_the_Beast_(Disney_song)"
+  ],
+  "confidence": "高"
+ }
+]

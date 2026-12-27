@@ -2042,6 +2042,3362 @@
    "note": "〔取代 cold-059〕筆蓋萬一吸進氣管，小洞能讓空氣通過、降低窒息風險。筆身的小洞才是平衡氣壓用。",
    "tip": "跟安全有關",
    "batch": "知識題整理｜改作答方式｜生活常識"
+  },
+  {
+   "id": "KT01",
+   "batch": "知識題補題 12-27｜是非｜國文",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "語文",
+   "sub": "國文",
+   "play": "知識問答",
+   "tags": [
+    "#國文",
+    "#節慶",
+    "#長輩友善"
+   ],
+   "question": "貼春聯時，上聯要貼在面對大門的右手邊。",
+   "answer": true,
+   "note": "面對大門右邊貼上聯、左邊貼下聯。上聯最後一個字通常是仄聲（注音三、四聲）。",
+   "source": [
+    "https://news.ltn.com.tw/news/life/breakingnews/3043717",
+    "https://zh.wikipedia.org/wiki/春聯"
+   ]
+  },
+  {
+   "id": "KT02",
+   "batch": "知識題補題 12-27｜是非｜國文",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "語文",
+   "sub": "國文",
+   "play": "冷知識",
+   "tags": [
+    "#國文",
+    "#歷史",
+    "#硬知識"
+   ],
+   "question": "正史記載中，「草船借箭」的主角就是諸葛亮。",
+   "answer": false,
+   "note": "《魏略》記載讓船身兩面受箭的人是孫權；諸葛亮借箭是《三國演義》的情節。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/草船借箭"
+   ]
+  },
+  {
+   "id": "KT03",
+   "batch": "知識題補題 12-27｜是非｜英文",
+   "type": "truefalse",
+   "level": 1,
+   "domain": "語文",
+   "sub": "英文",
+   "play": "知識問答",
+   "tags": [
+    "#英文",
+    "#歐美"
+   ],
+   "question": "美式英文說的 first floor，通常就是一樓。",
+   "answer": true,
+   "note": "美式的 first floor 和 ground floor 通常同一層；英式的 first floor 則是二樓。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Storey"
+   ]
+  },
+  {
+   "id": "KT05",
+   "batch": "知識題補題 12-27｜是非｜體育",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "運動",
+   "sub": "體育",
+   "play": "冷知識",
+   "tags": [
+    "#歷史",
+    "#硬知識"
+   ],
+   "question": "馬拉松的比賽距離，是照古代傳令兵跑的路線訂的。",
+   "answer": false,
+   "note": "42.195 公里沿用 1908 年倫敦奧運的路線長度，1921 年定為標準；傳令兵的故事只是名稱由來。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Marathon"
+   ]
+  },
+  {
+   "id": "KT06",
+   "batch": "知識題補題 12-27｜是非｜體育",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "運動",
+   "sub": "體育",
+   "play": "知識問答",
+   "tags": [
+    "#親子活動"
+   ],
+   "question": "桌球一局打到 10 比 10，要連贏 2 分才算贏。",
+   "answer": true,
+   "note": "一局先得 11 分獲勝；10 平之後要領先對手 2 分才結束。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Table_tennis"
+   ]
+  },
+  {
+   "id": "KT07",
+   "batch": "知識題補題 12-27｜是非｜公民",
+   "type": "truefalse",
+   "level": 1,
+   "domain": "社會財經",
+   "sub": "公民",
+   "play": "知識問答",
+   "tags": [
+    "#公民",
+    "#台灣",
+    "#教育意義"
+   ],
+   "question": "在台灣，被告判決確定有罪前，推定為無罪。",
+   "answer": true,
+   "note": "《刑事訴訟法》第 154 條：被告未經審判證明有罪確定前，推定其為無罪。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/无罪推定"
+   ]
+  },
+  {
+   "id": "KT08",
+   "batch": "知識題補題 12-27｜是非｜公民",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "社會財經",
+   "sub": "公民",
+   "play": "知識問答",
+   "tags": [
+    "#公民",
+    "#台灣"
+   ],
+   "question": "台灣立法院通過的法律，由行政院長公布。",
+   "answer": false,
+   "note": "法律由總統公布，行政院長是副署。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/中華民國總統"
+   ]
+  },
+  {
+   "id": "KT09",
+   "batch": "知識題補題 12-27｜是非｜職場",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "社會財經",
+   "sub": "職場",
+   "play": "冷知識",
+   "tags": [
+    "#職場",
+    "#台灣"
+   ],
+   "question": "颱風停班沒去上班，雇主依法仍要照付當天薪水。",
+   "answer": false,
+   "note": "勞動部說明雇主可以不給薪（建議不扣），但不能算曠職，也不能扣全勤獎金。查證於 2026-12。",
+   "source": [
+    "https://udn.com/news/story/7269/9621169"
+   ]
+  },
+  {
+   "id": "KT11",
+   "batch": "知識題補題 12-27｜是非｜安全急救",
+   "type": "truefalse",
+   "level": 1,
+   "domain": "生活",
+   "sub": "安全急救",
+   "play": "知識問答",
+   "tags": [
+    "#安全",
+    "#居家",
+    "#教育意義"
+   ],
+   "question": "一氧化碳有刺鼻味，外洩時聞得出來。",
+   "answer": false,
+   "note": "一氧化碳無色無味，所以要靠通風和警報器。家用瓦斯的臭味是另外添加的。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Carbon_monoxide_poisoning"
+   ]
+  },
+  {
+   "id": "KT13",
+   "batch": "知識題補題 12-27｜是非｜科技網路",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "科學自然",
+   "sub": "科技網路",
+   "play": "知識問答",
+   "tags": [
+    "#科技",
+    "#電腦",
+    "#安全"
+   ],
+   "question": "用無痕模式上網，網路業者還是可能看到你的連線。",
+   "answer": true,
+   "note": "無痕模式主要是不在自己的裝置留紀錄，網路業者和網站仍可能辨識你。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Private_browsing"
+   ]
+  },
+  {
+   "id": "KT14",
+   "batch": "知識題補題 12-27｜是非｜生活常識",
+   "type": "truefalse",
+   "level": 1,
+   "domain": "生活",
+   "sub": "生活常識",
+   "play": "冷知識",
+   "tags": [
+    "#食物",
+    "#生活科學",
+    "#廚房"
+   ],
+   "question": "熟香蕉冰到果皮變黑，果肉通常還能吃。",
+   "answer": true,
+   "note": "香蕉怕冷，低溫會讓果皮發黑，果肉可能還是好的；有異味或軟爛就別吃。",
+   "source": [
+    "https://news.ltn.com.tw/news/life/breakingnews/3512457"
+   ]
+  },
+  {
+   "id": "KO01",
+   "batch": "知識題補題 12-27｜排順序｜國文",
+   "type": "order",
+   "level": 2,
+   "domain": "語文",
+   "sub": "國文",
+   "play": "知識問答",
+   "tags": [
+    "#國文",
+    "#歷史",
+    "#硬知識"
+   ],
+   "question": "這四位文人，依出生先後排序",
+   "order": [
+    "屈原",
+    "陶淵明",
+    "李白",
+    "蘇軾"
+   ],
+   "orderLabel": [
+    "約前340年",
+    "約365年",
+    "701年",
+    "1037年"
+   ],
+   "hint": "最早出生的先按",
+   "note": "屈原戰國、陶淵明東晉、李白唐代、蘇軾北宋。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/屈原",
+    "https://zh.wikipedia.org/wiki/陶淵明",
+    "https://zh.wikipedia.org/wiki/李白",
+    "https://zh.wikipedia.org/wiki/蘇軾"
+   ]
+  },
+  {
+   "id": "KO02",
+   "batch": "知識題補題 12-27｜排順序｜國文",
+   "type": "order",
+   "level": 2,
+   "domain": "語文",
+   "sub": "國文",
+   "play": "知識問答",
+   "tags": [
+    "#國文",
+    "#歷史"
+   ],
+   "question": "這四種漢字書體，依流行先後排序",
+   "order": [
+    "甲骨文",
+    "小篆",
+    "隸書",
+    "楷書"
+   ],
+   "orderLabel": [
+    "商代",
+    "秦代",
+    "漢代",
+    "魏晉起"
+   ],
+   "hint": "最早的先按",
+   "note": "甲骨文刻在龜甲獸骨上；秦統一後推行小篆；隸書在漢代達到高峰；楷書魏晉以後通行。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/漢字",
+    "https://zh.wikipedia.org/wiki/隸書"
+   ]
+  },
+  {
+   "id": "KO04",
+   "batch": "知識題補題 12-27｜排順序｜英文",
+   "type": "order",
+   "level": 1,
+   "domain": "語文",
+   "sub": "英文",
+   "play": "知識問答",
+   "tags": [
+    "#英文",
+    "#歐美"
+   ],
+   "question": "這四個英制長度單位，由短到長排",
+   "order": [
+    "inch",
+    "foot",
+    "yard",
+    "mile"
+   ],
+   "orderLabel": [
+    "2.54公分",
+    "約30公分",
+    "約91公分",
+    "約1.6公里"
+   ],
+   "hint": "最短的先按",
+   "note": "1 foot 是 12 inch，1 yard 是 3 foot，1 mile 是 1760 yard。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Inch",
+    "https://en.wikipedia.org/wiki/Mile"
+   ]
+  },
+  {
+   "id": "KO05",
+   "batch": "知識題補題 12-27｜排順序｜體育",
+   "type": "order",
+   "level": 2,
+   "domain": "運動",
+   "sub": "體育",
+   "play": "知識問答",
+   "tags": [
+    "#親子活動",
+    "#足球"
+   ],
+   "question": "這四種比賽用球，依重量由輕到重排",
+   "order": [
+    "網球",
+    "棒球",
+    "足球",
+    "籃球（7號）"
+   ],
+   "orderLabel": [
+    "約58克",
+    "約145克",
+    "約430克",
+    "約600克"
+   ],
+   "hint": "最輕的先按",
+   "note": "規定重量：網球 56–59.4、硬式棒球 142–149、足球 410–450、7 號籃球 580–620 克。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Tennis_ball",
+    "https://en.wikipedia.org/wiki/Baseball_(ball)",
+    "https://en.wikipedia.org/wiki/Ball_(association_football)",
+    "https://en.wikipedia.org/wiki/Basketball_(ball)"
+   ]
+  },
+  {
+   "id": "KO06",
+   "batch": "知識題補題 12-27｜排順序｜體育",
+   "type": "order",
+   "level": 3,
+   "domain": "運動",
+   "sub": "體育",
+   "play": "知識問答",
+   "tags": [
+    "#硬知識"
+   ],
+   "question": "網球四大滿貫，依一年中舉行先後排序",
+   "order": [
+    "澳洲公開賽",
+    "法國公開賽",
+    "溫布頓錦標賽",
+    "美國公開賽"
+   ],
+   "orderLabel": [
+    "1月",
+    "5至6月",
+    "6至7月",
+    "8至9月"
+   ],
+   "hint": "最早舉行的先按",
+   "note": "澳網、法網、溫網、美網。2020 年等特殊年份賽期有調整，題目指一般年份。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Grand_Slam_(tennis)"
+   ]
+  },
+  {
+   "id": "KO07",
+   "batch": "知識題補題 12-27｜排順序｜公民",
+   "type": "order",
+   "level": 2,
+   "domain": "社會財經",
+   "sub": "公民",
+   "play": "知識問答",
+   "tags": [
+    "#公民",
+    "#台灣"
+   ],
+   "question": "在台灣做這四件事，依年齡門檻由低到高排",
+   "order": [
+    "投公投票",
+    "登記選立委",
+    "登記選縣市長",
+    "登記選總統"
+   ],
+   "orderLabel": [
+    "18歲",
+    "23歲",
+    "30歲",
+    "40歲"
+   ],
+   "hint": "門檻最低的先按",
+   "note": "公投 18 歲；立委 23 歲、縣市長 30 歲、總統 40 歲才能登記參選。查證於 2026-12。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/公民投票法",
+    "https://zh.wikipedia.org/wiki/候選人年齡"
+   ]
+  },
+  {
+   "id": "KO08",
+   "batch": "知識題補題 12-27｜排順序｜公民",
+   "type": "order",
+   "level": 3,
+   "domain": "社會財經",
+   "sub": "公民",
+   "play": "知識問答",
+   "tags": [
+    "#公民",
+    "#台灣",
+    "#硬知識"
+   ],
+   "question": "這四項台灣的法定數目，由多到少排",
+   "order": [
+    "立法委員席次",
+    "監察委員名額",
+    "大法官名額",
+    "直轄市數目"
+   ],
+   "orderLabel": [
+    "113",
+    "29",
+    "15",
+    "6"
+   ],
+   "hint": "數目最多的先按",
+   "note": "指法律規定的名額，不是目前在任人數。查證於 2026-12。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/中華民國立法委員",
+    "https://zh.wikipedia.org/wiki/監察院",
+    "https://zh.wikipedia.org/wiki/中華民國憲法法庭",
+    "https://zh.wikipedia.org/wiki/直轄市_(中華民國)"
+   ]
+  },
+  {
+   "id": "KO09",
+   "batch": "知識題補題 12-27｜排順序｜職場",
+   "type": "order",
+   "level": 2,
+   "domain": "社會財經",
+   "sub": "職場",
+   "play": "知識問答",
+   "tags": [
+    "#職場",
+    "#台灣"
+   ],
+   "question": "勞基法這四種工時上限，依時數由少到多排",
+   "order": [
+    "一天正常工時",
+    "一天含加班總工時",
+    "一週正常工時",
+    "一個月加班時數"
+   ],
+   "orderLabel": [
+    "8小時",
+    "12小時",
+    "40小時",
+    "46小時"
+   ],
+   "hint": "時數最少的先按",
+   "note": "一般情況的上限；經工會或勞資會議同意，單月加班可到 54 小時、3 個月不超過 138 小時。查證於 2026-12。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/延長工作時間_(臺灣)"
+   ]
+  },
+  {
+   "id": "KO10",
+   "batch": "知識題補題 12-27｜排順序｜職場",
+   "type": "order",
+   "level": 3,
+   "domain": "社會財經",
+   "sub": "職場",
+   "play": "冷知識",
+   "tags": [
+    "#職場",
+    "#台灣",
+    "#歷史"
+   ],
+   "question": "這四項勞工制度，依上路先後排序",
+   "order": [
+    "勞動基準法",
+    "就業服務法",
+    "性別平等工作相關法律",
+    "勞退新制"
+   ],
+   "orderLabel": [
+    "1984年",
+    "1992年",
+    "2002年",
+    "2005年"
+   ],
+   "hint": "最早上路的先按",
+   "note": "性別平等工作相關法律 2002 年施行時叫《兩性工作平等法》。勞退新制是個人專戶制。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/勞動基準法_(中華民國)",
+    "https://zh.wikipedia.org/wiki/就業服務法",
+    "https://zh.wikipedia.org/wiki/性別平等工作法",
+    "https://zh.wikipedia.org/wiki/台灣勞工退休金制度"
+   ]
+  },
+  {
+   "id": "KO11",
+   "batch": "知識題補題 12-27｜排順序｜數學",
+   "type": "order",
+   "level": 2,
+   "domain": "科學自然",
+   "sub": "數學",
+   "play": "知識問答",
+   "tags": [
+    "#數學",
+    "#數理考驗"
+   ],
+   "question": "這四個常數，依數值由小到大排",
+   "order": [
+    "√2",
+    "黃金比例",
+    "自然常數 e",
+    "圓周率 π"
+   ],
+   "orderLabel": [
+    "約1.41",
+    "約1.62",
+    "約2.72",
+    "約3.14"
+   ],
+   "hint": "最小的先按",
+   "note": "√2≈1.414、黃金比例≈1.618、e≈2.718、π≈3.14159。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Mathematical_constant"
+   ]
+  },
+  {
+   "id": "KO12",
+   "batch": "知識題補題 12-27｜排順序｜數學",
+   "type": "order",
+   "level": 2,
+   "domain": "科學自然",
+   "sub": "數學",
+   "play": "冷知識",
+   "tags": [
+    "#數學",
+    "#數理考驗"
+   ],
+   "question": "這四件事，依發生機率由小到大排",
+   "order": [
+    "抽一張撲克牌是A",
+    "擲一顆骰子出6",
+    "擲兩枚硬幣都正面",
+    "抽一張撲克牌是紅色"
+   ],
+   "orderLabel": [
+    "1/13",
+    "1/6",
+    "1/4",
+    "1/2"
+   ],
+   "hint": "機率最小的先按",
+   "note": "52 張牌不含鬼牌：A 有 4 張（4/52＝1/13）、紅色 26 張（1/2）；骰子 1/6；兩枚硬幣 1/2×1/2＝1/4。",
+   "source": [
+    "自行計算"
+   ]
+  },
+  {
+   "id": "KO13",
+   "batch": "知識題補題 12-27｜排順序｜自然",
+   "type": "order",
+   "level": 2,
+   "domain": "科學自然",
+   "sub": "自然",
+   "play": "知識問答",
+   "tags": [
+    "#化學",
+    "#物理"
+   ],
+   "question": "這四種物質，依熔點由低到高排",
+   "order": [
+    "冰",
+    "鉛",
+    "金",
+    "鐵"
+   ],
+   "orderLabel": [
+    "0°C",
+    "約327°C",
+    "約1064°C",
+    "1538°C"
+   ],
+   "hint": "熔點最低的先按",
+   "note": "指一大氣壓下：鉛約 327、金約 1064、鐵約 1538 °C。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Melting_points_of_the_elements_(data_page)"
+   ]
+  },
+  {
+   "id": "KO14",
+   "batch": "知識題補題 12-27｜排順序｜歷史",
+   "type": "order",
+   "level": 2,
+   "domain": "人文歷史",
+   "sub": "歷史",
+   "play": "知識問答",
+   "tags": [
+    "#台灣",
+    "#歷史",
+    "#長輩友善"
+   ],
+   "question": "這四件台灣大事，依發生先後排序",
+   "order": [
+    "解除戒嚴",
+    "首次總統直選",
+    "921大地震",
+    "雪山隧道通車"
+   ],
+   "orderLabel": [
+    "1987年",
+    "1996年",
+    "1999年",
+    "2006年"
+   ],
+   "hint": "最早的先按",
+   "note": "解嚴 1987 年 7 月、首次直選 1996 年 3 月、921 在 1999 年、雪隧 2006 年 6 月通車。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/臺灣省戒嚴令",
+    "https://zh.wikipedia.org/wiki/1996年中華民國總統選舉",
+    "https://zh.wikipedia.org/wiki/921大地震",
+    "https://zh.wikipedia.org/wiki/雪山隧道"
+   ]
+  },
+  {
+   "id": "KO15",
+   "batch": "知識題補題 12-27｜排順序｜地理",
+   "type": "order",
+   "level": 1,
+   "domain": "人文歷史",
+   "sub": "地理",
+   "play": "知識問答",
+   "tags": [
+    "#地理",
+    "#親子活動"
+   ],
+   "question": "這四個國家，依國土面積由大到小排",
+   "order": [
+    "俄羅斯",
+    "加拿大",
+    "巴西",
+    "澳洲"
+   ],
+   "orderLabel": [
+    "1710萬km²",
+    "998萬km²",
+    "851萬km²",
+    "774萬km²"
+   ],
+   "hint": "面積最大的先按",
+   "note": "總面積約數。加拿大常被誤以為比俄羅斯大，部分地圖投影會把高緯度畫大。",
+   "source": [
+    "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area"
+   ]
+  },
+  {
+   "id": "KO16",
+   "batch": "知識題補題 12-27｜排順序｜生活常識",
+   "type": "order",
+   "level": 2,
+   "domain": "生活",
+   "sub": "生活常識",
+   "play": "冷知識",
+   "tags": [
+    "#婚禮",
+    "#長輩友善"
+   ],
+   "question": "這四種結婚週年，依年數由少到多排",
+   "order": [
+    "銀婚",
+    "珍珠婚",
+    "紅寶石婚",
+    "金婚"
+   ],
+   "orderLabel": [
+    "25年",
+    "30年",
+    "40年",
+    "50年"
+   ],
+   "hint": "年數最少的先按",
+   "note": "西方傳來的週年稱呼：25 銀、30 珍珠、40 紅寶石、50 金。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/结婚纪念日"
+   ]
+  },
+  {
+   "id": "KO18",
+   "batch": "知識題補題 12-27｜排順序｜社會財經",
+   "type": "order",
+   "level": 3,
+   "domain": "社會財經",
+   "sub": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#台灣",
+    "#歷史",
+    "#理財"
+   ],
+   "question": "這四件台灣財經大事，依先後排序",
+   "order": [
+    "新臺幣開始發行",
+    "證券交易所開業",
+    "加入世界貿易組織",
+    "發放消費券"
+   ],
+   "orderLabel": [
+    "1949年",
+    "1962年",
+    "2002年",
+    "2009年"
+   ],
+   "hint": "最早的先按",
+   "note": "新臺幣 1949 年發行、證交所 1962 年開業、2002 年元旦加入 WTO、2009 年發消費券。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/新臺幣",
+    "https://zh.wikipedia.org/wiki/臺灣證券交易所",
+    "https://en.wikipedia.org/wiki/Member_states_of_the_World_Trade_Organization",
+    "https://zh.wikipedia.org/wiki/振興經濟消費券"
+   ]
+  },
+  {
+   "id": "KO20",
+   "batch": "知識題補題 12-27｜排順序｜科技網路",
+   "type": "order",
+   "level": 2,
+   "domain": "科學自然",
+   "sub": "科技網路",
+   "play": "知識問答",
+   "tags": [
+    "#科技",
+    "#3C"
+   ],
+   "question": "這四樣網路科技，依問世先後排序",
+   "order": [
+    "Google 公司成立",
+    "Facebook 上線",
+    "第一代 iPhone 開賣",
+    "LINE 推出"
+   ],
+   "orderLabel": [
+    "1998年",
+    "2004年",
+    "2007年",
+    "2011年"
+   ],
+   "hint": "最早的先按",
+   "note": "Google 1998 年成立、Facebook 2004 年上線、iPhone 2007 年開賣、LINE 2011 年推出。",
+   "source": [
+    "https://en.wikipedia.org/wiki/History_of_Google",
+    "https://en.wikipedia.org/wiki/History_of_Facebook",
+    "https://en.wikipedia.org/wiki/IPhone_(1st_generation)",
+    "https://en.wikipedia.org/wiki/Line_(software)"
+   ]
+  },
+  {
+   "id": "KO21",
+   "batch": "知識題補題 12-27｜排順序｜安全急救",
+   "type": "order",
+   "level": 2,
+   "domain": "生活",
+   "sub": "安全急救",
+   "play": "知識問答",
+   "tags": [
+    "#安全",
+    "#生活科學"
+   ],
+   "question": "空氣品質指標的這四種顏色，由好到差排",
+   "order": [
+    "黃色",
+    "橘色",
+    "紅色",
+    "紫色"
+   ],
+   "orderLabel": [
+    "普通",
+    "敏感族群不健康",
+    "不健康",
+    "非常不健康"
+   ],
+   "hint": "空氣較好的先按",
+   "note": "AQI 依序是綠、黃、橘、紅、紫、褐紅；紫色以上建議減少外出。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/空氣品質指標"
+   ]
+  },
+  {
+   "id": "KO22",
+   "batch": "知識題補題 12-27｜排順序｜安全急救",
+   "type": "order",
+   "level": 1,
+   "domain": "生活",
+   "sub": "安全急救",
+   "play": "知識問答",
+   "tags": [
+    "#消防",
+    "#安全",
+    "#教育意義"
+   ],
+   "question": "用滅火器的四個動作，依先後排出順序",
+   "order": [
+    "拔掉安全插梢",
+    "噴嘴瞄準火源底部",
+    "壓下握把",
+    "左右掃射"
+   ],
+   "orderLabel": [
+    "拉",
+    "瞄",
+    "壓",
+    "掃"
+   ],
+   "hint": "第一步先按",
+   "note": "口訣「拉、瞄、壓、掃」。火勢太大就別硬撐，先逃生並打 119。",
+   "source": [
+    "https://news.ltn.com.tw/news/life/breakingnews/3224672"
+   ]
+  },
+  {
+   "id": "V01",
+   "slot": "S04第1題",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "有惡魔果實和懸賞通緝單的冒險故事，是哪部作品？",
+   "answer": "航海王",
+   "note": "〔第 1 題｜補空位〕《航海王》！惡魔果實給人特殊能力，海軍則用通緝單懸賞海賊。也接受：海賊王、ONE PIECE。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/One_Piece",
+    "https://en.wikipedia.org/wiki/Monkey_D._Luffy"
+   ],
+   "batch": "系列作答方式調整｜航海王 多雷斯羅薩篇"
+  },
+  {
+   "id": "V02",
+   "slot": "S10第5題",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鬼滅之刃",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《鬼滅之刃》炭治郎的日輪刀是什麼顏色？",
+   "answer": "黑色",
+   "wrong": [
+    "藍色",
+    "紅色",
+    "黃色"
+   ],
+   "note": "〔第 5 題｜補空位〕炭治郎的刀是黑色的，在鬼殺隊裡相當少見。",
+   "sources": [
+    "https://zh.wikipedia.org/wiki/竈門炭治郎"
+   ],
+   "batch": "系列作答方式調整｜鬼滅之刃 整部作品綜合"
+  },
+  {
+   "id": "V03",
+   "slot": "S16第5題",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《鋼之鍊金術師》嫉妒被羅伊打回原形後，怎麼死的？",
+   "answer": "自己毀掉賢者之石",
+   "wrong": [
+    "被羅伊燒成灰燼",
+    "被莉莎一槍射殺",
+    "被暴食一口吞掉"
+   ],
+   "note": "〔第 5 題｜補空位〕被愛德看穿自己其實在羨慕人類，嫉妒羞憤到親手扯出賢者之石毀掉。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes（第 54 集）"
+   ],
+   "batch": "系列作答方式調整｜鋼之鍊金術師 約定之日篇"
+  },
+  {
+   "id": "V04",
+   "slot": "S16第5題",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《鋼之鍊金術師》四名人造人，排出敗亡先後",
+   "order": [
+    "色慾",
+    "暴食",
+    "嫉妒",
+    "憤怒"
+   ],
+   "orderLabel": [
+    "第19集",
+    "第48集",
+    "第54集",
+    "決戰"
+   ],
+   "tip": "想想每一位是敗在哪個場面",
+   "note": "〔第 5 題｜補空位〕色慾最早倒下，接著是暴食和嫉妒，憤怒撐到最後決戰。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes"
+   ],
+   "batch": "系列作答方式調整｜鋼之鍊金術師 約定之日篇"
+  },
+  {
+   "id": "V05",
+   "slot": "S19第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#哈利波特",
+    "#電影",
+    "#歐美"
+   ],
+   "question": "《哈利波特》黑魔法防禦術老師，排出任教先後",
+   "order": [
+    "奎若",
+    "洛哈",
+    "路平",
+    "穆敵"
+   ],
+   "orderLabel": [
+    "第一年",
+    "第二年",
+    "第三年",
+    "第四年"
+   ],
+   "tip": "一個學年對一位老師",
+   "note": "〔第 3 題｜補空位〕這門課的老師一年換一位，每一位都有祕密。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/List_of_Harry_Potter_characters"
+   ],
+   "batch": "系列作答方式調整｜哈利波特 阿茲卡班的逃犯"
+  },
+  {
+   "id": "V06",
+   "slot": "S23第3題",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#死神",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《死神》四名十刃，照編號由小到大排",
+   "order": [
+    "史塔克",
+    "拜勒岡",
+    "烏爾奇奧拉",
+    "葛力姆喬"
+   ],
+   "orderLabel": [
+    "No.1",
+    "No.2",
+    "No.4",
+    "No.6"
+   ],
+   "tip": "編號就是他們的實力排名",
+   "note": "〔第 3 題｜補空位〕十刃的編號代表實力排名，數字越小越強。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/List_of_Hollows_in_Bleach"
+   ],
+   "batch": "系列作答方式調整｜死神 破面篇"
+  },
+  {
+   "id": "V07",
+   "slot": "S15第10題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《鋼之鍊金術師》排出中央到北方的事件先後",
+   "order": [
+    "羅伊燒死色慾",
+    "愛德被吞進暴食肚子",
+    "兄弟抵達布里格茲要塞",
+    "賽利姆的真面目曝光"
+   ],
+   "tip": "舞台從中央一路往北走。",
+   "note": "〔第 10 題｜補空位〕大總統的兒子賽利姆，其實是最早的人造人「傲慢」。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes（第 19、25、33、37 集）"
+   ],
+   "batch": "系列作答方式調整｜鋼之鍊金術師 中央與北方布里格茲篇"
+  },
+  {
+   "id": "V08",
+   "slot": "S04第3題",
+   "type": "choice",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《航海王》多佛朗明哥吃的是哪一顆惡魔果實？",
+   "answer": "線線果實",
+   "wrong": [
+    "花花果實",
+    "手術果實",
+    "影子果實"
+   ],
+   "note": "〔第 3 題｜換掉 anime-529〕他能把線當刀刃，還能像操偶一樣控制別人。",
+   "replaces": "anime-529",
+   "sources": [
+    "https://onepiece.fandom.com/wiki/Dressrosa_Arc",
+    "https://onepiece.fandom.com/wiki/Donquixote_Doflamingo"
+   ],
+   "batch": "系列作答方式調整｜航海王 多雷斯羅薩篇"
+  },
+  {
+   "id": "V09",
+   "slot": "S04第6題",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《航海王》多雷斯羅薩的玩具，真面目是什麼？",
+   "answer": "被變成玩具的人",
+   "wrong": [
+    "凱多工廠的機器人",
+    "用線操控的木偶",
+    "改造過的動物"
+   ],
+   "note": "〔第 6 題｜換掉 anime-532〕砂糖用惡魔果實能力把人變成玩具，身邊的人還會忘記他們。",
+   "replaces": "anime-532",
+   "sources": [
+    "https://onepiece.fandom.com/wiki/Dressrosa_Arc"
+   ],
+   "batch": "系列作答方式調整｜航海王 多雷斯羅薩篇"
+  },
+  {
+   "id": "V10",
+   "slot": "S10第8題",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鬼滅之刃",
+    "#動漫",
+    "#日本",
+    "#竈門禰豆子"
+   ],
+   "question": "《鬼滅之刃》禰豆子在刀匠村出現什麼大變化？",
+   "answer": "不再怕陽光",
+   "wrong": [
+    "完全變回人類",
+    "學會水之呼吸",
+    "被無慘奪走意識"
+   ],
+   "note": "〔第 8 題｜換掉 anime-547〕對抗半天狗時，她照到朝陽卻沒有消失，也因此被無慘盯上。",
+   "replaces": "anime-547",
+   "sources": [
+    "https://kimetsu-no-yaiba.fandom.com/wiki/Nezuko_Kamado"
+   ],
+   "batch": "系列作答方式調整｜鬼滅之刃 整部作品綜合"
+  },
+  {
+   "id": "V11",
+   "slot": "S15第6題",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《鋼之鍊金術師》父親大人的外表，是照誰做的？",
+   "answer": "霍恩海姆",
+   "wrong": [
+    "愛德華·艾力克",
+    "金格·布拉德雷",
+    "提姆·馬可"
+   ],
+   "note": "〔第 6 題｜換掉 anime-558〕長得像歸像，愛德兄弟真正的爸爸是霍恩海姆本人。",
+   "replaces": "anime-558",
+   "sources": [
+    "https://zh.wikipedia.org/wiki/鋼之鍊金術師角色列表",
+    "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters"
+   ],
+   "batch": "系列作答方式調整｜鋼之鍊金術師 中央與北方布里格茲篇"
+  },
+  {
+   "id": "V12",
+   "slot": "S18第8題",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#哈利波特",
+    "#電影",
+    "#歐美",
+    "#妙麗"
+   ],
+   "question": "《哈利波特》海格從哪裡領走裝魔法石的小包裹？",
+   "answer": "古靈閣",
+   "wrong": [
+    "魔法部",
+    "阿茲卡班",
+    "活米村"
+   ],
+   "tip": "他順路帶哈利去買上課用品",
+   "note": "〔第 8 題｜補空位〕海格在斜角巷的古靈閣，替鄧不利多領走那個神祕小包裹。",
+   "sources": [
+    "https://zh.wikipedia.org/wiki/哈利·波特与魔法石"
+   ],
+   "batch": "系列作答方式調整｜哈利波特 神秘的魔法石"
+  },
+  {
+   "id": "V13",
+   "slot": "S21第9題",
+   "type": "choice",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#哈利波特",
+    "#電影",
+    "#歐美"
+   ],
+   "question": "《哈利波特》哈利看了石內卜的記憶，得知自己身上有什麼？",
+   "answer": "佛地魔的靈魂碎片",
+   "wrong": [
+    "葛來分多的家族血統",
+    "雷文克勞的魔法天賦",
+    "重生石留下的詛咒"
+   ],
+   "note": "〔第 9 題｜換掉 anime-587〕知道真相後，哈利獨自走進禁忌森林赴死。",
+   "replaces": "anime-587",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Deathly_Hallows_%E2%80%93_Part_2"
+   ],
+   "batch": "系列作答方式調整｜哈利波特 死神的聖物"
+  },
+  {
+   "id": "V14",
+   "slot": "OP第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《航海王》排出這四人加入草帽團的先後",
+   "order": [
+    "索隆",
+    "騙人布",
+    "香吉士",
+    "喬巴"
+   ],
+   "tip": "照魯夫一路招募的順序想",
+   "note": "〔第 3 題｜補空位〕索隆是最早的夥伴，喬巴則是到了冬天的島嶼才上船。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Monkey_D._Luffy"
+   ],
+   "batch": "系列作答方式調整｜航海王 司法島篇"
+  },
+  {
+   "id": "V15",
+   "slot": "OPID第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《航海王》排出魯夫打敗這四人的先後",
+   "order": [
+    "巴其",
+    "克利克",
+    "惡龍",
+    "克洛克達爾"
+   ],
+   "tip": "跟著梅利號的航程想",
+   "note": "〔第 3 題｜補空位〕前三位都在東方藍，最後一位要到沙漠王國才碰上。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Monkey_D._Luffy",
+    "https://en.wikipedia.org/wiki/One_Piece"
+   ],
+   "batch": "系列作答方式調整｜航海王 推進城篇"
+  },
+  {
+   "id": "V16",
+   "slot": "OPMF第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《航海王》排出這四人正式登場的先後",
+   "order": [
+    "鷹眼",
+    "克洛克達爾",
+    "月光·摩利亞",
+    "漢考克"
+   ],
+   "tip": "跟著魯夫的航程想",
+   "note": "〔第 3 題｜補空位〕依序是海上餐廳、阿拉巴斯坦、恐怖三桅帆船和女兒島的故事。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/One_Piece_season_1",
+    "https://en.wikipedia.org/wiki/Monkey_D._Luffy"
+   ],
+   "batch": "系列作答方式調整｜航海王 頂上戰爭篇"
+  },
+  {
+   "id": "V17",
+   "slot": "ZH第9題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#後宮甄嬛傳",
+    "#陸劇",
+    "#華語",
+    "#2010年代",
+    "#主題曲"
+   ],
+   "question": "《後宮甄嬛傳》排出甄嬛的經歷先後",
+   "order": [
+    "參加選秀入宮",
+    "穿純元舊衣惹怒皇上",
+    "出宮到甘露寺修行",
+    "回宮受封熹妃"
+   ],
+   "tip": "她曾經離開皇宮一次。",
+   "note": "〔第 9 題｜換掉 anime-032〕離宮再回來的甄嬛，手段已經完全不同。",
+   "replaces": "anime-032",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Empresses_in_the_Palace"
+   ],
+   "batch": "系列作答方式調整｜後宮甄嬛傳"
+  },
+  {
+   "id": "V18",
+   "slot": "NA第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《火影》排出這四名曉成員的敗亡先後",
+   "order": [
+    "蠍",
+    "角都",
+    "迪達拉",
+    "宇智波鼬"
+   ],
+   "tip": "想想是哪一隊忍者對上他們",
+   "note": "〔第 3 題｜補空位〕蠍最早在風影救援戰倒下，鼬則是敗在兄弟對決。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
+    "https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_4",
+    "https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_6"
+   ],
+   "batch": "系列作答方式調整｜火影忍者疾風傳 第四次忍界大戰"
+  },
+  {
+   "id": "V19",
+   "slot": "NA2第6題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《火影》中忍考試預選賽，排出上場先後",
+   "order": [
+    "佐助",
+    "小櫻",
+    "鳴人",
+    "小李"
+   ],
+   "orderLabel": [
+    "第38集",
+    "第41集",
+    "第44集",
+    "第48集"
+   ],
+   "tip": "回想每個人的對手是誰",
+   "note": "〔第 6 題｜補空位〕佐助最早上場，小李那一戰則排在很後面。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Naruto_season_2"
+   ],
+   "batch": "系列作答方式調整｜火影忍者 中忍考試篇"
+  },
+  {
+   "id": "V20",
+   "slot": "NA3第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《火影》這條師徒傳承，由師父到徒弟排",
+   "order": [
+    "猿飛日斬",
+    "自來也",
+    "波風湊",
+    "旗木卡卡西"
+   ],
+   "tip": "每一位都指導過下一位",
+   "note": "〔第 3 題｜補空位〕三代火影教出自來也，自來也教出四代火影，四代又帶出卡卡西。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Jiraiya_(Naruto)",
+    "https://en.wikipedia.org/wiki/Kakashi_Hatake"
+   ],
+   "batch": "系列作答方式調整｜火影忍者 自來也篇"
+  },
+  {
+   "id": "V21",
+   "slot": "FMA第10題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《鋼之鍊金術師》排出兄弟的經歷先後",
+   "order": [
+    "兄弟嘗試人體鍊成",
+    "愛德成為國家鍊金術師",
+    "解讀馬可的研究筆記",
+    "潛入第五研究所"
+   ],
+   "tip": "一切從想媽媽開始。",
+   "note": "〔第 10 題｜換掉 anime-555〕筆記指向賢者之石的真相，兄弟才追到第五研究所。",
+   "replaces": "anime-555",
+   "sources": [
+    "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes（第 2、7、8 集）",
+    "https://fma.fandom.com/wiki/Edward_Elric"
+   ],
+   "batch": "系列作答方式調整｜鋼之鍊金術師 出發與第五研究所篇"
+  },
+  {
+   "id": "V22",
+   "slot": "KN第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#名偵探柯南",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "柯南這四部劇場版，照上映先後排",
+   "order": [
+    "貝克街的亡靈",
+    "漆黑的追跡者",
+    "純黑的惡夢",
+    "萬聖節的新娘"
+   ],
+   "orderLabel": [
+    "2002",
+    "2009",
+    "2016",
+    "2022"
+   ],
+   "tip": "想想哪一部畫風最舊",
+   "note": "〔第 3 題｜補空位〕四部橫跨二十年，從虛擬實境一路演到萬聖節的澀谷。",
+   "sources": [
+    "https://zh.wikipedia.org/wiki/名侦探柯南剧场版列表"
+   ],
+   "batch": "系列作答方式調整｜名偵探柯南 黑鐵的魚影"
+  },
+  {
+   "id": "V23",
+   "slot": "KN2第8題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#名偵探柯南",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《名偵探柯南》排出事件的先後",
+   "order": [
+    "新一被灌藥變小",
+    "明美搶銀行後遭滅口",
+    "志保服藥逃出組織",
+    "灰原轉學到帝丹小學"
+   ],
+   "tip": "姊姊出事，妹妹才逃亡。",
+   "note": "〔第 8 題｜換掉 anime-493〕志保被關起來時吞下自己研發的藥，縮小後逃了出去。",
+   "replaces": "anime-493",
+   "sources": [
+    "https://detectiveconan.fandom.com/wiki/Ai_Haibara",
+    "https://detectiveconan.fandom.com/wiki/Akemi_Miyano"
+   ],
+   "batch": "系列作答方式調整｜名偵探柯南 黑衣組織篇"
+  },
+  {
+   "id": "V24",
+   "slot": "KMY第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鬼滅之刃",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《鬼滅之刃》排出炭治郎遇上這四隻鬼的先後",
+   "order": [
+    "手鬼",
+    "沼鬼",
+    "朱紗丸（手鞠鬼）",
+    "響凱（鼓鬼）"
+   ],
+   "tip": "跟著炭治郎的任務一關關想",
+   "note": "〔第 3 題｜補空位〕從最終選拔到接任務下山，炭治郎遇上的鬼一隻比一隻難纏。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_season_1"
+   ],
+   "batch": "系列作答方式調整｜鬼滅之刃 立志篇"
+  },
+  {
+   "id": "V25",
+   "slot": "KMY2第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鬼滅之刃",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《鬼滅之刃》動畫這四篇，照推出先後排",
+   "order": [
+    "遊郭篇",
+    "刀匠村篇",
+    "柱訓練篇",
+    "無限城篇"
+   ],
+   "orderLabel": [
+    "2021",
+    "2023",
+    "2024",
+    "2025"
+   ],
+   "tip": "鬼越打越強",
+   "note": "〔第 3 題｜補空位〕遊郭、刀匠村、柱訓練一路接到無限城的最終決戰。",
+   "sources": [
+    "https://zh.wikipedia.org/wiki/鬼滅之刃"
+   ],
+   "batch": "系列作答方式調整｜鬼滅之刃 無限列車篇"
+  },
+  {
+   "id": "V26",
+   "slot": "HP4第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#哈利波特",
+    "#電影",
+    "#歐美"
+   ],
+   "question": "《哈利波特》電影裡，排出他們首次登場先後",
+   "order": [
+    "海格",
+    "多比",
+    "天狼星",
+    "麗塔·史譏"
+   ],
+   "orderLabel": [
+    "第一集",
+    "第二集",
+    "第三集",
+    "第四集"
+   ],
+   "tip": "一集一集往下想",
+   "note": "〔第 3 題｜補空位〕海格、多比、天狼星、麗塔分別在第一到第四集電影亮相。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher%27s_Stone_(film)",
+    "https://en.wikipedia.org/wiki/Dobby_(Harry_Potter)",
+    "https://en.wikipedia.org/wiki/Sirius_Black",
+    "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Goblet_of_Fire"
+   ],
+   "batch": "系列作答方式調整｜哈利波特 火盃的考驗"
+  },
+  {
+   "id": "V27",
+   "slot": "S21第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#哈利波特",
+    "#電影",
+    "#歐美"
+   ],
+   "question": "《哈利波特》排出這四個分靈體被毀的先後",
+   "order": [
+    "湯姆·瑞斗的日記",
+    "剛特家的戒指",
+    "赫夫帕夫的金杯",
+    "大蛇娜吉妮"
+   ],
+   "tip": "想想每一樣是誰下的手",
+   "note": "〔第 3 題｜補空位〕日記在第二集被哈利用蛇妖的牙毀掉；戒指在第六集之前由鄧不利多毀掉；金杯在霍格華茲大戰中由妙麗在消失的密室用蛇妖的牙毀掉；娜吉妮最後由奈威斬殺。（中二命題員 12-27 修改：拿掉王冠，避免同關 anime-585 選項被刪去，譯名與 anime-585 一致）",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Magical_objects_in_Harry_Potter"
+   ],
+   "batch": "系列作答方式調整｜哈利波特 死神的聖物"
+  },
+  {
+   "id": "V28",
+   "slot": "S22第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#死神",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《死神》四位隊長，照番隊數字由小到大排",
+   "order": [
+    "碎蜂",
+    "藍染惣右介",
+    "日番谷冬獅郎",
+    "涅繭利"
+   ],
+   "orderLabel": [
+    "二番隊",
+    "五番隊",
+    "十番隊",
+    "十二番隊"
+   ],
+   "tip": "護廷十三隊的番號",
+   "note": "〔第 3 題｜補空位〕碎蜂、藍染、日番谷、涅繭利分別掌管二、五、十、十二番隊。",
+   "sources": [
+    "https://zh.wikipedia.org/wiki/護廷十三隊"
+   ],
+   "batch": "系列作答方式調整｜死神 屍魂界篇"
+  },
+  {
+   "id": "V29",
+   "slot": "S24第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#咒術迴戰",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《咒術迴戰》四段故事，照劇情發生時間排",
+   "order": [
+    "懷玉·玉折",
+    "劇場版《咒術迴戰 0》",
+    "京都姊妹校交流會",
+    "澀谷事變"
+   ],
+   "tip": "播出順序不等於故事順序",
+   "note": "〔第 3 題｜補空位〕動畫播出順序和故事時間不同，五條的高專時代其實最早。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_season_2",
+    "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_(TV_series)"
+   ],
+   "batch": "系列作答方式調整｜咒術迴戰 懷玉玉折篇"
+  },
+  {
+   "id": "V30",
+   "slot": "S25第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#咒術迴戰",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《咒術迴戰》四首片頭曲，照推出先後排",
+   "order": [
+    "〈廻廻奇譚〉",
+    "〈VIVID VICE〉",
+    "〈青のすみか〉",
+    "〈SPECIALZ〉"
+   ],
+   "orderLabel": [
+    "第1季",
+    "第1季",
+    "第2季",
+    "第2季"
+   ],
+   "tip": "想想每首歌配的是哪段劇情",
+   "note": "〔第 3 題｜補空位〕第一季是〈廻廻奇譚〉和〈VIVID VICE〉，第二季接著是〈青のすみか〉和〈SPECIALZ〉。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_(TV_series)"
+   ],
+   "batch": "系列作答方式調整｜咒術迴戰 澀谷事變篇"
+  },
+  {
+   "id": "AT01",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "哆啦A夢",
+   "tags": [
+    "#哆啦A夢",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《哆啦A夢》哆啦美算是妹妹，是因為和哥哥用了同一罐機油。",
+   "note": "設定上兩人用的是同一罐機油，哆啦A夢用到上層較稀的，哆啦美用到下層較濃的，所以妹妹性能比較好。",
+   "source": [
+    "https://ja.wikipedia.org/wiki/%E3%83%89%E3%83%A9%E3%83%9F",
+    "https://zh.wikipedia.org/zh-tw/%E5%93%86%E5%95%A6%E7%BE%8E"
+   ],
+   "answer": true,
+   "tip": "想想機器人的「血緣」"
+  },
+  {
+   "id": "AT02",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "櫻桃小丸子",
+   "tags": [
+    "#櫻桃小丸子",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《櫻桃小丸子》裡，小丸子的本名就叫「櫻桃子」。",
+   "note": "她的本名是櫻桃子，跟原作者的筆名一樣，「小丸子」是大家叫她的暱稱。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E6%A8%B1%E6%A1%83%E5%AD%90",
+    "https://ja.wikipedia.org/wiki/%E3%81%A1%E3%81%B3%E3%81%BE%E3%82%8B%E5%AD%90%E3%81%A1%E3%82%83%E3%82%93"
+   ],
+   "answer": true,
+   "tip": "「小丸子」是暱稱"
+  },
+  {
+   "id": "AT03",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "海綿寶寶",
+   "tags": [
+    "#動漫"
+   ],
+   "question": "《海綿寶寶》的原創者，曾經是海洋生物學老師。",
+   "note": "原創者史蒂芬·海倫伯格教過海洋生物學，後來才轉行做動畫。",
+   "source": [
+    "https://zh.wikipedia.org/zh-tw/%E5%8F%B2%E8%92%82%E8%8A%AC%C2%B7%E6%B5%B7%E5%80%AB%E4%BC%AF%E6%A0%BC"
+   ],
+   "answer": true,
+   "tip": "他對海底世界很內行"
+  },
+  {
+   "id": "AT04",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "咒術迴戰",
+   "tags": [
+    "#咒術迴戰",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《咒術迴戰》的胖達不是真熊貓，是校長做出來的咒骸。",
+   "note": "胖達是夜蛾校長製作的特殊咒骸，體內有三個核心，外表是熊貓而已。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E8%83%96%E8%BE%BE%28%E5%92%92%E6%9C%AF%E5%9B%9E%E6%88%98%29"
+   ],
+   "answer": true,
+   "tip": "想想他是怎麼入學的"
+  },
+  {
+   "id": "AT06",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "鬼滅之刃",
+   "tags": [
+    "#鬼滅之刃",
+    "#嘴平伊之助",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《鬼滅之刃》的伊之助，小時候是被野豬養大的。",
+   "note": "伊之助還是嬰兒時流落深山，由一頭母野豬撫養長大。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E5%98%B4%E5%B9%B3%E4%BC%8A%E4%B9%8B%E5%8A%A9",
+    "https://ja.wikipedia.org/wiki/%E5%98%B4%E5%B9%B3%E4%BC%8A%E4%B9%8B%E5%8A%A9"
+   ],
+   "answer": true,
+   "tip": "看看他頭上戴的東西"
+  },
+  {
+   "id": "AT07",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "名偵探柯南",
+   "tags": [
+    "#名偵探柯南",
+    "#毛利蘭",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《名偵探柯南》的毛利蘭，最拿手的格鬥技是柔道。",
+   "note": "〔請老大決定：這個知識點原本是 anime-077（停用中），要不要改成是非題重新上線〕〔審查：原提示洩答案，已拿掉提示〕小蘭拿手的是空手道，是高中空手道社主將，拿過東京都大會冠軍。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E6%AF%9B%E5%88%A9%E5%85%B0"
+   ],
+   "answer": false
+  },
+  {
+   "id": "AT08",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "蠟筆小新",
+   "tags": [
+    "#蠟筆小新",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《蠟筆小新》的小白，是爸媽從寵物店買回來的。",
+   "note": "〔審查：原提示洩答案，已拿掉提示〕小白是被棄養的流浪狗，小新撿回家養的。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E5%B0%8F%E7%99%BD%28%E8%9C%A1%E7%AC%94%E5%B0%8F%E6%96%B0%29"
+   ],
+   "answer": false
+  },
+  {
+   "id": "AT09",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "寶可夢",
+   "tags": [
+    "#寶可夢",
+    "#皮卡丘",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《寶可夢》皮卡丘的尾巴尖端是黑色的。",
+   "note": "〔審查：原提示洩答案，已拿掉提示〕黑色的是耳朵尖端，尾巴尖端沒有黑色；很多人的記憶都弄混了。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E7%9A%AE%E5%8D%A1%E4%B8%98"
+   ],
+   "answer": false
+  },
+  {
+   "id": "AT12",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "進擊的巨人",
+   "tags": [
+    "#進擊的巨人",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《進擊的巨人》三道牆裡，最外面那道是席納之牆。",
+   "note": "最外面的是瑪利亞之牆，席納之牆在最裡面。",
+   "source": [
+    "https://ja.wikipedia.org/wiki/%E9%80%B2%E6%92%83%E3%81%AE%E5%B7%A8%E4%BA%BA",
+    "https://zh.wikipedia.org/zh-tw/%E9%80%B2%E6%93%8A%E7%9A%84%E5%B7%A8%E4%BA%BA"
+   ],
+   "answer": false,
+   "tip": "想想故事一開始被踢破的牆"
+  },
+  {
+   "id": "AO01",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "哆啦A夢",
+   "tags": [
+    "#哆啦A夢",
+    "#劇場版",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《哆啦A夢》這四部大雄電影，依上映先後排序",
+   "hint": "最早上映的先按",
+   "note": "年份為日本首映年份，指原版而非重製版。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E5%93%86%E5%95%A6A%E6%A2%A6%E5%89%A7%E5%9C%BA%E7%89%88",
+    "https://ja.wikipedia.org/wiki/%E3%83%89%E3%83%A9%E3%81%88%E3%82%82%E3%82%93%E6%98%A0%E7%94%BB%E4%BD%9C%E5%93%81"
+   ],
+   "order": [
+    "大雄的恐龍",
+    "大雄的魔界大冒險",
+    "大雄與鐵人兵團",
+    "大雄的日本誕生"
+   ],
+   "orderLabel": [
+    "1980",
+    "1984",
+    "1986",
+    "1989"
+   ]
+  },
+  {
+   "id": "AO03",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "火影忍者",
+   "tags": [
+    "#火影忍者",
+    "#漩渦鳴人",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《火影忍者》鳴人學會這四招，依先後排序",
+   "hint": "最早學會的先按",
+   "note": "影分身在第 1 話就學會；通靈蛤蟆是中忍考試正賽前向自來也學的；螺旋丸在找綱手途中練成；仙人模式是自來也死後在妙木山修成。",
+   "source": [
+    "https://naruto.fandom.com/wiki/Naruto_Uzumaki",
+    "https://ja.wikipedia.org/wiki/NARUTO%20-%E3%83%8A%E3%83%AB%E3%83%88-"
+   ],
+   "order": [
+    "影分身之術",
+    "通靈術",
+    "螺旋丸",
+    "仙人模式"
+   ]
+  },
+  {
+   "id": "AO04",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "名偵探柯南",
+   "tags": [
+    "#名偵探柯南",
+    "#劇場版",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《名偵探柯南》這四部劇場版，依上映先後排序",
+   "hint": "最早上映的先按",
+   "note": "正好是劇場版第 1～4 作，一年一部。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E5%90%8D%E4%BE%A6%E6%8E%A2%E6%9F%AF%E5%8D%97%E5%89%A7%E5%9C%BA%E7%89%88"
+   ],
+   "order": [
+    "引爆摩天樓",
+    "第14號獵物",
+    "世紀末的魔術師",
+    "瞳孔中的暗殺者"
+   ],
+   "orderLabel": [
+    "1997",
+    "1998",
+    "1999",
+    "2000"
+   ]
+  },
+  {
+   "id": "AO06",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "七龍珠",
+   "tags": [
+    "#七龍珠",
+    "#貝吉塔",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《七龍珠Z》這四個強敵，依登場先後排序",
+   "hint": "最早登場的先按",
+   "note": "對應賽亞人篇、弗利沙篇、賽魯篇、普烏篇。",
+   "source": [
+    "https://ja.wikipedia.org/wiki/%E3%83%89%E3%83%A9%E3%82%B4%E3%83%B3%E3%83%9C%E3%83%BC%E3%83%ABZ"
+   ],
+   "order": [
+    "貝吉塔",
+    "弗利沙",
+    "賽魯",
+    "魔人普烏"
+   ]
+  },
+  {
+   "id": "AO07",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "灌籃高手",
+   "tags": [
+    "#灌籃高手",
+    "#三井壽",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《灌籃高手》湘北這四人，依球衣號碼由小到大排",
+   "hint": "號碼最小的先按",
+   "note": "櫻木花道穿的是 10 號。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E8%B5%A4%E6%9C%A8%E5%88%9A%E5%AE%AA",
+    "https://zh.moegirl.org.cn/%E5%AE%AB%E5%9F%8E%E8%89%AF%E7%94%B0",
+    "https://zh.moegirl.org.cn/%E6%B5%81%E5%B7%9D%E6%9E%AB",
+    "https://zh.moegirl.org.cn/%E4%B8%89%E4%BA%95%E5%AF%BF"
+   ],
+   "order": [
+    "赤木剛憲",
+    "宮城良田",
+    "流川楓",
+    "三井壽"
+   ],
+   "orderLabel": [
+    "4 號",
+    "7 號",
+    "11 號",
+    "14 號"
+   ]
+  },
+  {
+   "id": "AO08",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "寶可夢",
+   "tags": [
+    "#寶可夢",
+    "#皮卡丘",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《寶可夢》這四隻，依圖鑑編號由小到大排",
+   "hint": "編號最小的先按",
+   "note": "全國圖鑑第 1 號是妙蛙種子，皮卡丘排在第 25 號。",
+   "source": [
+    "https://en.wikipedia.org/wiki/List_of_Pok%C3%A9mon",
+    "https://ja.wikipedia.org/wiki/%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E4%B8%80%E8%A6%A7"
+   ],
+   "order": [
+    "妙蛙種子",
+    "小火龍",
+    "傑尼龜",
+    "皮卡丘"
+   ],
+   "orderLabel": [
+    "No.1",
+    "No.4",
+    "No.7",
+    "No.25"
+   ]
+  },
+  {
+   "id": "AO09",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "進擊的巨人",
+   "tags": [
+    "#進擊的巨人",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《進擊的巨人》這四件事，依劇情發生先後排序",
+   "hint": "最早發生的先按",
+   "note": "依序是 845 年破牆、托洛斯特區之戰、第 57 次牆外調查，最後是萊納攤牌。",
+   "source": [
+    "https://ja.wikipedia.org/wiki/%E9%80%B2%E6%92%83%E3%81%AE%E5%B7%A8%E4%BA%BA"
+   ],
+   "order": [
+    "超大型巨人踢破城門",
+    "艾連第一次變成巨人",
+    "女巨人襲擊調查兵團",
+    "萊納表明自己是鎧甲巨人"
+   ]
+  },
+  {
+   "id": "AO11",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "美少女戰士",
+   "tags": [
+    "#美少女戰士",
+    "#月野兔",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《美少女戰士》這四人，依加入戰隊的先後排序",
+   "hint": "最早加入的先按",
+   "note": "依序是水手水星、火星、木星，最後是金星。",
+   "source": [
+    "https://ja.wikipedia.org/wiki/%E7%BE%8E%E5%B0%91%E5%A5%B3%E6%88%A6%E5%A3%AB%E3%82%BB%E3%83%BC%E3%83%A9%E3%83%BC%E3%83%A0%E3%83%BC%E3%83%B3",
+    "https://zh.wikipedia.org/zh-tw/%E7%BE%8E%E5%B0%91%E5%A5%B3%E6%88%B0%E5%A3%AB"
+   ],
+   "order": [
+    "水野亞美",
+    "火野麗",
+    "木野真琴",
+    "愛野美奈子"
+   ],
+   "orderLabel": [
+    "水星",
+    "火星",
+    "木星",
+    "金星"
+   ]
+  },
+  {
+   "id": "AO12",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "宮崎駿",
+   "tags": [
+    "#宮崎駿",
+    "#劇場版",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "宮崎駿這四部動畫電影，依上映先後排序",
+   "hint": "最早上映的先按",
+   "note": "年份為日本首映年份。",
+   "source": [
+    "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%AA%E3%82%B8%E3%83%96%E3%83%AA",
+    "https://ja.wikipedia.org/wiki/%E3%83%8F%E3%82%A6%E3%83%AB%E3%81%AE%E5%8B%95%E3%81%8F%E5%9F%8E"
+   ],
+   "order": [
+    "天空之城",
+    "魔女宅急便",
+    "魔法公主",
+    "霍爾的移動城堡"
+   ],
+   "orderLabel": [
+    "1986",
+    "1989",
+    "1997",
+    "2004"
+   ]
+  },
+  {
+   "id": "M01",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌手",
+   "group": "ksong-s13",
+   "mid": "M-0131",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#楊宗緯"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0131-03.mp3",
+    "start": 1.0,
+    "end": 8.5,
+    "text": "這首歌是誰唱的？"
+   },
+   "answer": "楊宗緯",
+   "wrong": [
+    "蕭敬騰",
+    "林宥嘉",
+    "潘裕文"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕〈洋蔥〉副歌。",
+   "batch": "題組音樂關｜華語歌曲・2000 年代 1",
+   "from": "ksong-082",
+   "source": [
+    "https://zh.wikipedia.org/wiki/%E9%B4%BF%E5%AD%90_(%E6%A5%8A%E5%AE%97%E7%B7%AF%E5%B0%88%E8%BC%AF)",
+    "https://zh.wikipedia.org/wiki/%E6%A5%8A%E5%AE%97%E7%B7%AF"
+   ]
+  },
+  {
+   "id": "M02",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語",
+    "#2000年代"
+   ],
+   "question": "這四張五月天專輯，依發行先後排序",
+   "order": [
+    "《愛情萬歲》",
+    "《神的孩子都在跳舞》",
+    "《後青春期的詩》",
+    "《第二人生》"
+   ],
+   "orderLabel": [
+    "2000.07",
+    "2004.11",
+    "2008.10",
+    "2011.12"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《愛情萬歲》 2000.07、《神的孩子都在跳舞》 2004.11、《後青春期的詩》 2008.10、《第二人生》 2011.12。",
+   "batch": "題組音樂關｜華語歌曲・2000 年代 1",
+   "source": [
+    "https://zh.wikipedia.org/wiki/愛情萬歲_(專輯)",
+    "https://zh.wikipedia.org/wiki/神的孩子都在跳舞_(專輯)",
+    "https://zh.wikipedia.org/wiki/後青春期的詩",
+    "https://zh.wikipedia.org/wiki/第二人生_(專輯)"
+   ]
+  },
+  {
+   "id": "M03",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-s25",
+   "mid": "M-0143",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#林俊傑",
+    "#蔡卓妍"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0143-01.mp3",
+    "start": 0.0,
+    "end": 10.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0143-02.mp3",
+    "start": 1.0,
+    "end": 12.0,
+    "text": "〈小酒窩〉"
+   },
+   "wrong": [
+    "〈屋頂〉",
+    "〈珊瑚海〉",
+    "〈好心分手〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕林俊傑、蔡卓妍〈小酒窩〉前奏。",
+   "batch": "題組音樂關｜華語歌曲・2000 年代 1",
+   "from": "ksong-167",
+   "source": [
+    "https://zh.wikipedia.org/wiki/JJ%E9%99%B8"
+   ]
+  },
+  {
+   "id": "M04",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語",
+    "#2000年代"
+   ],
+   "question": "這四張周杰倫專輯，依發行先後排序",
+   "order": [
+    "《Jay》",
+    "《八度空間》",
+    "《11月的蕭邦》",
+    "《魔杰座》"
+   ],
+   "orderLabel": [
+    "2000.11",
+    "2002.07",
+    "2005.11",
+    "2008.10"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《Jay》 2000.11、《八度空間》 2002.07、《11月的蕭邦》 2005.11、《魔杰座》 2008.10。",
+   "batch": "題組音樂關｜華語歌曲・2000 年代 1",
+   "source": [
+    "https://zh.wikipedia.org/wiki/Jay_(專輯)",
+    "https://zh.wikipedia.org/wiki/八度空間_(專輯)",
+    "https://zh.wikipedia.org/wiki/11月的蕭邦",
+    "https://zh.wikipedia.org/wiki/魔杰座"
+   ]
+  },
+  {
+   "id": "M05",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-M-0263",
+   "mid": "M-0263",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#孫燕姿",
+    "#向左走向右走"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0263-01.mp3",
+    "start": 0.0,
+    "end": 10.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0263-02.mp3",
+    "start": 1.0,
+    "end": 11.5,
+    "text": "〈遇見〉"
+   },
+   "wrong": [
+    "〈開始懂了〉",
+    "〈天黑黑〉",
+    "〈綠光〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕孫燕姿〈遇見〉前奏。",
+   "batch": "題組音樂關｜華語歌曲・2000 年代 1",
+   "from": "ksong-526",
+   "source": [
+    "https://zh.wikipedia.org/wiki/The_Moment_(%E5%AD%AB%E7%87%95%E5%A7%BF%E5%B0%88%E8%BC%AF)",
+    "https://en.wikipedia.org/wiki/Turn_Left,_Turn_Right"
+   ]
+  },
+  {
+   "id": "M06",
+   "type": "order",
+   "level": 3,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語",
+    "#2000年代"
+   ],
+   "question": "這四首華語歌，依收錄專輯的發行先後排序",
+   "order": [
+    "陶喆〈黑色柳丁〉",
+    "楊丞琳〈曖昧〉",
+    "張震嶽〈小宇〉",
+    "林宥嘉〈說謊〉"
+   ],
+   "orderLabel": [
+    "2002.08",
+    "2005.09",
+    "2007.07",
+    "2009.10"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：陶喆〈黑色柳丁〉 2002.08、楊丞琳〈曖昧〉 2005.09、張震嶽〈小宇〉 2007.07、林宥嘉〈說謊〉 2009.10。",
+   "batch": "題組音樂關｜華語歌曲・2000 年代 1",
+   "source": [
+    "https://zh.wikipedia.org/wiki/黑色柳丁",
+    "https://zh.wikipedia.org/wiki/曖昧_(楊丞琳專輯)",
+    "https://zh.wikipedia.org/wiki/OK_(張震嶽專輯)",
+    "https://zh.wikipedia.org/wiki/感官/世界"
+   ]
+  },
+  {
+   "id": "M07",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌手",
+   "group": "ksong-s49",
+   "mid": "M-0167",
+   "tags": [
+    "#2000年代",
+    "#英文",
+    "#TaylorSwift"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0167-01.mp3",
+    "start": 1.0,
+    "end": 9.5,
+    "text": "這首歌是誰唱的？"
+   },
+   "answer": "Taylor Swift",
+   "wrong": [
+    "Avril Lavigne",
+    "Miley Cyrus",
+    "Katy Perry"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕〈Love Story〉副歌。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "from": "ksong-298",
+   "source": [
+    "https://en.wikipedia.org/wiki/Love_Story_(Taylor_Swift_song)",
+    "https://en.wikipedia.org/wiki/Fearless_(Taylor_Swift_album)"
+   ]
+  },
+  {
+   "id": "M08",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#英文"
+   ],
+   "question": "這四首英文歌，依發行年份排序",
+   "order": [
+    "〈Yesterday Once More〉",
+    "〈Last Christmas〉",
+    "〈...Baby One More Time〉",
+    "Adele〈Hello〉"
+   ],
+   "orderLabel": [
+    "1973",
+    "1984",
+    "1998",
+    "2015"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：〈Yesterday Once More〉 1973、〈Last Christmas〉 1984、〈...Baby One More Time〉 1998、Adele〈Hello〉 2015。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "source": [
+    "https://en.wikipedia.org/wiki/Yesterday_Once_More_(song)",
+    "https://en.wikipedia.org/wiki/Last_Christmas",
+    "https://en.wikipedia.org/wiki/...Baby_One_More_Time_(song)",
+    "https://en.wikipedia.org/wiki/Hello_(Adele_song)"
+   ]
+  },
+  {
+   "id": "M09",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-s51",
+   "mid": "M-0169",
+   "tags": [
+    "#2010年代",
+    "#英文",
+    "#IdinaMenzel",
+    "#冰雪奇緣",
+    "#主題曲"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0169-01.mp3",
+    "start": 0.0,
+    "end": 10.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0169-03.mp3",
+    "start": 1.0,
+    "end": 8.5,
+    "text": "〈Let It Go〉"
+   },
+   "wrong": [
+    "〈Into the Unknown〉",
+    "〈How Far I'll Go〉",
+    "〈Reflection〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕Idina Menzel〈Let It Go〉前奏。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "from": "ksong-308",
+   "source": [
+    "https://en.wikipedia.org/wiki/Frozen_(soundtrack)",
+    "https://en.wikipedia.org/wiki/Let_It_Go_(Disney_song)"
+   ]
+  },
+  {
+   "id": "M10",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#英文"
+   ],
+   "question": "這四張披頭四專輯，依發行先後排序",
+   "order": [
+    "《Please Please Me》",
+    "《Help!》",
+    "《Sgt. Pepper》",
+    "《Abbey Road》"
+   ],
+   "orderLabel": [
+    "1963.03",
+    "1965.08",
+    "1967.05",
+    "1969.09"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《Please Please Me》 1963.03、《Help!》 1965.08、《Sgt. Pepper》 1967.05、《Abbey Road》 1969.09。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "source": [
+    "https://en.wikipedia.org/wiki/Please_Please_Me",
+    "https://en.wikipedia.org/wiki/Help!_(album)",
+    "https://en.wikipedia.org/wiki/Sgt._Pepper's_Lonely_Hearts_Club_Band",
+    "https://en.wikipedia.org/wiki/Abbey_Road"
+   ]
+  },
+  {
+   "id": "M11",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-s45",
+   "mid": "M-0163",
+   "tags": [
+    "#2010年代",
+    "#英文",
+    "#EdSheeran"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0163-01.mp3",
+    "start": 0.0,
+    "end": 9.5,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0163-02.mp3",
+    "start": 1.0,
+    "end": 11.5,
+    "text": "〈Shape of You〉"
+   },
+   "wrong": [
+    "〈Photograph〉",
+    "〈Thinking Out Loud〉",
+    "〈Castle on the Hill〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕Ed Sheeran〈Shape of You〉前奏。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "from": "ksong-279",
+   "source": [
+    "https://en.wikipedia.org/wiki/Shape_of_You",
+    "https://en.wikipedia.org/wiki/÷_(album)"
+   ]
+  },
+  {
+   "id": "M12",
+   "type": "order",
+   "level": 3,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#英文"
+   ],
+   "question": "這四張 Coldplay 專輯，依發行先後排序",
+   "order": [
+    "《Parachutes》",
+    "《A Rush of Blood》",
+    "《X&Y》",
+    "《Viva la Vida》"
+   ],
+   "orderLabel": [
+    "2000.07",
+    "2002.08",
+    "2005.06",
+    "2008.06"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《Parachutes》 2000.07、《A Rush of Blood》 2002.08、《X&Y》 2005.06、《Viva la Vida》 2008.06。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "source": [
+    "https://en.wikipedia.org/wiki/Parachutes_(Coldplay_album)",
+    "https://en.wikipedia.org/wiki/A_Rush_of_Blood_to_the_Head",
+    "https://en.wikipedia.org/wiki/X&Y",
+    "https://en.wikipedia.org/wiki/Viva_la_Vida_or_Death_and_All_His_Friends"
+   ]
+  },
+  {
+   "id": "M13",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "猜主題曲",
+   "group": "鋼之鍊金術師",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#主題曲",
+    "#動漫",
+    "#日本",
+    "#2000年代"
+   ],
+   "question": {
+    "audio": "assets/audio/anime/op_fma_again.mp3",
+    "start": 1.0,
+    "end": 16.0,
+    "text": "聽這段片頭曲，猜是哪一部動畫？"
+   },
+   "answer": "鋼之鍊金術師",
+   "wrong": [
+    "青之驅魔師",
+    "黑執事",
+    "魔奇少年"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕這首是2009年版《鋼之鍊金術師 FULLMETAL ALCHEMIST》第一首片頭曲〈again〉，由 YUI 作詞作曲並演唱。 也接受：鋼鍊、FULLMETAL ALCHEMIST。",
+   "tip": "主角是一對兄弟",
+   "batch": "題組音樂關｜主題曲・動畫片頭｜問答題",
+   "from": "anime-284",
+   "source": [
+    "https://en.wikipedia.org/wiki/Again_(Yui_song)",
+    "https://en.wikipedia.org/wiki/Fullmetal_Alchemist:_Brotherhood"
+   ]
+  },
+  {
+   "id": "M14",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#動畫",
+    "#日本"
+   ],
+   "question": "這四部動畫，依電視首播先後排序",
+   "order": [
+    "《機動戰士鋼彈》",
+    "《灌籃高手》",
+    "《犬夜叉》",
+    "《排球少年!!》"
+   ],
+   "orderLabel": [
+    "1979.04",
+    "1993.10",
+    "2000.10",
+    "2014.04"
+   ],
+   "hint": "最早首播的先按",
+   "note": "發行／首播時間：《機動戰士鋼彈》 1979.04、《灌籃高手》 1993.10、《犬夜叉》 2000.10、《排球少年!!》 2014.04。",
+   "batch": "題組音樂關｜主題曲・動畫片頭｜問答題",
+   "source": [
+    "https://en.wikipedia.org/wiki/Mobile_Suit_Gundam",
+    "https://en.wikipedia.org/wiki/Slam_Dunk_(manga)",
+    "https://en.wikipedia.org/wiki/Inuyasha_(TV_series)",
+    "https://en.wikipedia.org/wiki/Haikyu!!_(TV_series)"
+   ]
+  },
+  {
+   "id": "M15",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "猜主題曲",
+   "group": "我推的孩子",
+   "tags": [
+    "#我推的孩子",
+    "#主題曲",
+    "#動漫",
+    "#日本",
+    "#2020年代"
+   ],
+   "question": {
+    "audio": "assets/audio/anime/op_oshinoko_idol.mp3",
+    "start": 1.0,
+    "end": 16.0,
+    "text": "聽這段片頭曲，猜是哪一部動畫？"
+   },
+   "answer": "我推的孩子",
+   "wrong": [
+    "偶像大師",
+    "孤獨搖滾！",
+    "輝夜姬想讓人告白"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕這首是《我推的孩子》第1季片頭曲〈IDOL〉，由YOASOBI演唱。它是第一首登上告示牌「美國以外全球榜」冠軍的日本歌曲。 也接受：【我推的孩子】、推しの子、我推。",
+   "tip": "主角是一位偶像",
+   "batch": "題組音樂關｜主題曲・動畫片頭｜問答題",
+   "from": "anime-285",
+   "source": [
+    "https://en.wikipedia.org/wiki/Idol_(Yoasobi_song)"
+   ]
+  },
+  {
+   "id": "M16",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#動畫",
+    "#日本"
+   ],
+   "question": "這四部熱門動畫，依首播先後排序",
+   "order": [
+    "《聖鬥士星矢》",
+    "《網球王子》",
+    "《FAIRY TAIL魔導少年》",
+    "《藥師少女的獨語》"
+   ],
+   "orderLabel": [
+    "1986.10",
+    "2001.10",
+    "2009.10",
+    "2023.10"
+   ],
+   "hint": "最早首播的先按",
+   "note": "發行／首播時間：《聖鬥士星矢》 1986.10、《網球王子》 2001.10、《FAIRY TAIL魔導少年》 2009.10、《藥師少女的獨語》 2023.10。",
+   "batch": "題組音樂關｜主題曲・動畫片頭｜問答題",
+   "source": [
+    "https://en.wikipedia.org/wiki/Saint_Seiya",
+    "https://en.wikipedia.org/wiki/The_Prince_of_Tennis",
+    "https://en.wikipedia.org/wiki/Fairy_Tail_(TV_series)",
+    "https://en.wikipedia.org/wiki/The_Apothecary_Diaries"
+   ]
+  },
+  {
+   "id": "M17",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "猜主題曲",
+   "group": "肌肉魔法使",
+   "tags": [
+    "#肌肉魔法使",
+    "#主題曲",
+    "#動漫",
+    "#日本",
+    "#2020年代"
+   ],
+   "question": {
+    "audio": "assets/audio/anime/op_mashle_bbbb.mp3",
+    "start": 1.0,
+    "end": 16.0,
+    "text": "聽這段片頭曲，猜是哪一部動畫？"
+   },
+   "answer": "肌肉魔法使",
+   "wrong": [
+    "膽大黨",
+    "黑色五葉草",
+    "魔法科高中的劣等生"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕這首是《肌肉魔法使》第2季片頭曲〈Bling-Bang-Bang-Born〉，由Creepy Nuts演唱。片頭動畫的「BBBB舞」在TikTok爆紅，連配音員都跳了。 也接受：MASHLE、マッシュル。",
+   "tip": "主角靠肌肉打天下",
+   "batch": "題組音樂關｜主題曲・動畫片頭｜問答題",
+   "from": "anime-286",
+   "source": [
+    "https://en.wikipedia.org/wiki/Bling-Bang-Bang-Born"
+   ]
+  },
+  {
+   "id": "M18",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#動畫",
+    "#日本"
+   ],
+   "question": "這四部動畫作品，依首播先後排序",
+   "order": [
+    "《原子小金剛》",
+    "《死亡筆記本》",
+    "《刀劍神域》",
+    "《怪獸8號》"
+   ],
+   "orderLabel": [
+    "1963.01",
+    "2006.10",
+    "2012.07",
+    "2024.04"
+   ],
+   "hint": "最早首播的先按",
+   "note": "發行／首播時間：《原子小金剛》 1963.01、《死亡筆記本》 2006.10、《刀劍神域》 2012.07、《怪獸8號》 2024.04。",
+   "batch": "題組音樂關｜主題曲・動畫片頭｜問答題",
+   "source": [
+    "https://en.wikipedia.org/wiki/Astro_Boy_(1963_TV_series)",
+    "https://en.wikipedia.org/wiki/Death_Note",
+    "https://en.wikipedia.org/wiki/Sword_Art_Online_(TV_series)",
+    "https://en.wikipedia.org/wiki/Kaiju_No._8"
+   ]
+  },
+  {
+   "id": "M19",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜主題曲",
+   "group": "ksong-M-0235",
+   "mid": "M-0235",
+   "tags": [
+    "#2020年代",
+    "#日文",
+    "#Eve",
+    "#咒術迴戰",
+    "#主題曲"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0235-01.mp3",
+    "start": 1.0,
+    "end": 11.5,
+    "text": "這是哪部作品的主題曲？"
+   },
+   "answer": "《咒術迴戰》",
+   "wrong": [
+    "《藍色監獄》",
+    "《黑色五葉草》",
+    "《東京喰種》"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕Eve〈廻廻奇譚〉副歌。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "from": "ksong-505",
+   "source": [
+    "https://en.wikipedia.org/wiki/Kaikai_Kitan/Ao_no_Waltz",
+    "https://ja.wikipedia.org/wiki/%E5%BB%BB%E5%BB%BB%E5%A5%87%E8%AD%9A/%E8%92%BC%E3%81%AE%E3%83%AF%E3%83%AB%E3%83%84",
+    "https://ja.wikipedia.org/wiki/%E5%91%AA%E8%A1%93%E5%BB%BB%E6%88%A6_(%E3%82%A2%E3%83%8B%E3%83%A1)"
+   ]
+  },
+  {
+   "id": "M20",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#動漫",
+    "#日本"
+   ],
+   "question": "這四部新海誠電影，依日本上映先後排序",
+   "order": [
+    "《秒速5公分》",
+    "《言葉之庭》",
+    "《你的名字》",
+    "《鈴芽之旅》"
+   ],
+   "orderLabel": [
+    "2007.03",
+    "2013.05",
+    "2016.08",
+    "2022.11"
+   ],
+   "hint": "最早上映的先按",
+   "note": "發行／首播時間：《秒速5公分》 2007.03、《言葉之庭》 2013.05、《你的名字》 2016.08、《鈴芽之旅》 2022.11。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "source": [
+    "https://en.wikipedia.org/wiki/5_Centimeters_per_Second",
+    "https://en.wikipedia.org/wiki/The_Garden_of_Words",
+    "https://en.wikipedia.org/wiki/Your_Name",
+    "https://en.wikipedia.org/wiki/Suzume_(film)"
+   ]
+  },
+  {
+   "id": "M21",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜主題曲",
+   "group": "ksong-M-0236",
+   "mid": "M-0236",
+   "tags": [
+    "#2020年代",
+    "#日文",
+    "#米津玄師",
+    "#鏈鋸人",
+    "#主題曲"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0236-01.mp3",
+    "start": 1.0,
+    "end": 10.5,
+    "text": "這是哪部作品的主題曲？"
+   },
+   "answer": "《鏈鋸人》",
+   "wrong": [
+    "《膽大黨》",
+    "《怪獸8號》",
+    "《文豪Stray Dogs》"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕米津玄師〈KICK BACK〉副歌。 也接受：電鋸人。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "from": "ksong-506",
+   "source": [
+    "https://ja.wikipedia.org/wiki/KICK_BACK",
+    "https://ja.wikipedia.org/wiki/%E3%83%81%E3%82%A7%E3%83%B3%E3%82%BD%E3%83%BC%E3%83%9E%E3%83%B3_(%E3%82%A2%E3%83%8B%E3%83%A1)"
+   ]
+  },
+  {
+   "id": "M22",
+   "type": "order",
+   "level": 3,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#動漫",
+    "#日本"
+   ],
+   "question": "這四首動畫片頭曲，依發行先後排序",
+   "order": [
+    "《棋靈王》〈Get Over〉",
+    "《一拳超人》〈THE HERO!!〉",
+    "《鬼滅之刃》〈紅蓮華〉",
+    "《SPY×FAMILY》〈ミックスナッツ〉"
+   ],
+   "orderLabel": [
+    "2001.11",
+    "2015.10",
+    "2019.04",
+    "2022.04"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《棋靈王》〈Get Over〉 2001.11、《一拳超人》〈THE HERO!!〉 2015.10、《鬼滅之刃》〈紅蓮華〉 2019.04、《SPY×FAMILY》〈ミックスナッツ〉 2022.04。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "source": [
+    "https://ja.wikipedia.org/wiki/Get_Over_(dreamの曲)",
+    "https://ja.wikipedia.org/wiki/JAM_Project",
+    "https://en.wikipedia.org/wiki/Gurenge",
+    "https://en.wikipedia.org/wiki/Mixed_Nuts_(song)"
+   ]
+  },
+  {
+   "id": "M23",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜主題曲",
+   "group": "ksong-M-0306",
+   "mid": "M-0306",
+   "tags": [
+    "#90年代",
+    "#日文",
+    "#和田光司",
+    "#數碼寶貝",
+    "#主題曲",
+    "#動漫"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0306-01.mp3",
+    "start": 0.0,
+    "end": 18.0,
+    "text": "這是哪部作品的主題曲？"
+   },
+   "answer": "《數碼寶貝》",
+   "wrong": [
+    "《神奇寶貝》",
+    "《遊戲王》",
+    "《爆走兄弟》"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕和田光司〈Butter-Fly〉前奏。 也接受：數碼寶貝大冒險、數碼暴龍。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "from": "ksong-567",
+   "source": [
+    "https://ja.wikipedia.org/wiki/Butter-Fly",
+    "https://ja.wikipedia.org/wiki/デジモンアドベンチャー"
+   ]
+  },
+  {
+   "id": "M24",
+   "type": "order",
+   "level": 3,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#動漫",
+    "#日本"
+   ],
+   "question": "這四首動畫歌曲，依發行先後排序",
+   "order": [
+    "《美少女戰士》〈月光傳說〉",
+    "《涼宮春日》〈God knows...〉",
+    "《魔法少女小圓》〈コネクト〉",
+    "《葬送的芙莉蓮》〈勇者〉"
+   ],
+   "orderLabel": [
+    "1992.03",
+    "2006.06",
+    "2011.02",
+    "2023.09"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《美少女戰士》〈月光傳說〉 1992.03、《涼宮春日》〈God knows...〉 2006.06、《魔法少女小圓》〈コネクト〉 2011.02、《葬送的芙莉蓮》〈勇者〉 2023.09。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "source": [
+    "https://en.wikipedia.org/wiki/Moonlight_Densetsu",
+    "https://ja.wikipedia.org/wiki/God_knows...",
+    "https://en.wikipedia.org/wiki/Connect_(ClariS_song)",
+    "https://ja.wikipedia.org/wiki/勇者_(YOASOBIの曲)"
+   ]
+  },
+  {
+   "id": "M25",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-M-0246",
+   "mid": "M-0246",
+   "tags": [
+    "#90年代",
+    "#華語",
+    "#劉德華"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0246-01.mp3",
+    "start": 1.0,
+    "end": 11.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0246-02.mp3",
+    "start": 1.0,
+    "end": 8.5,
+    "text": "〈忘情水〉"
+   },
+   "wrong": [
+    "〈中國人〉",
+    "〈謝謝你的愛〉",
+    "〈一起走過的日子〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕劉德華〈忘情水〉前奏。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 1",
+   "from": "ksong-512",
+   "source": [
+    "https://zh.wikipedia.org/wiki/%E5%BF%98%E6%83%85%E6%B0%B4",
+    "https://zh.wikipedia.org/wiki/%E5%A4%A9%E8%88%87%E5%9C%B0_(1994%E5%B9%B4%E9%9B%BB%E5%BD%B1)"
+   ]
+  },
+  {
+   "id": "M26",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-M-0296",
+   "mid": "M-0296",
+   "tags": [
+    "#2000年代",
+    "#台語",
+    "#黃妃"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0296-01.mp3",
+    "start": 0.0,
+    "end": 10.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0296-02.mp3",
+    "start": 1.0,
+    "end": 14.0,
+    "text": "〈追追追〉"
+   },
+   "wrong": [
+    "〈舞女〉",
+    "〈雪中紅〉",
+    "〈雙人枕頭〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕黃妃〈追追追〉前奏。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 1",
+   "from": "ksong-556",
+   "source": [
+    "https://zh.wikipedia.org/wiki/黃妃"
+   ]
+  },
+  {
+   "id": "M27",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語"
+   ],
+   "question": "這四首華語經典歌，依發行先後排序",
+   "order": [
+    "齊豫〈橄欖樹〉",
+    "蘇芮〈一樣的月光〉",
+    "陳淑樺〈夢醒時分〉",
+    "辛曉琪〈領悟〉"
+   ],
+   "orderLabel": [
+    "1979",
+    "1983.06",
+    "1989.11",
+    "1994.08"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：齊豫〈橄欖樹〉 1979、蘇芮〈一樣的月光〉 1983.06、陳淑樺〈夢醒時分〉 1989.11、辛曉琪〈領悟〉 1994.08。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 1",
+   "source": [
+    "https://zh.wikipedia.org/wiki/橄欖樹_(齊豫專輯)",
+    "https://zh.wikipedia.org/wiki/一樣的月光",
+    "https://zh.wikipedia.org/wiki/夢醒時分",
+    "https://zh.wikipedia.org/wiki/領悟"
+   ]
+  },
+  {
+   "id": "M28",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌手",
+   "group": "ksong-M-0247",
+   "mid": "M-0247",
+   "tags": [
+    "#90年代",
+    "#華語",
+    "#張信哲"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0247-01.mp3",
+    "start": 1.0,
+    "end": 15.0,
+    "text": "這首歌是誰唱的？"
+   },
+   "answer": "張信哲",
+   "wrong": [
+    "邰正宵",
+    "巫啟賢",
+    "林志炫"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕〈愛如潮水〉副歌。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 1",
+   "from": "ksong-513",
+   "source": [
+    "https://zh.wikipedia.org/wiki/%E6%84%9B%E5%A6%82%E6%BD%AE%E6%B0%B4"
+   ]
+  },
+  {
+   "id": "M29",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語"
+   ],
+   "question": "這四首華語老歌，依發行先後排序",
+   "order": [
+    "趙傳〈我是一隻小小鳥〉",
+    "張雨生〈大海〉",
+    "蘇慧倫〈鴨子〉",
+    "王力宏〈唯一〉"
+   ],
+   "orderLabel": [
+    "1990",
+    "1992.11",
+    "1996.12",
+    "2001.09"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：趙傳〈我是一隻小小鳥〉 1990、張雨生〈大海〉 1992.11、蘇慧倫〈鴨子〉 1996.12、王力宏〈唯一〉 2001.09。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 1",
+   "source": [
+    "https://zh.wikipedia.org/wiki/趙傳",
+    "https://zh.wikipedia.org/wiki/大海_(張雨生專輯)",
+    "https://zh.wikipedia.org/wiki/蘇慧倫",
+    "https://en.wikipedia.org/wiki/Wang_Leehom_discography"
+   ]
+  },
+  {
+   "id": "M31",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌手",
+   "group": "ksong-M-0248",
+   "mid": "M-0248",
+   "tags": [
+    "#80年代",
+    "#華語",
+    "#王傑"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0248-01.mp3",
+    "start": 1.0,
+    "end": 14.5,
+    "text": "這首歌是誰唱的？"
+   },
+   "answer": "王傑",
+   "wrong": [
+    "姜育恆",
+    "童安格",
+    "張雨生"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕〈一場遊戲一場夢〉副歌。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 2",
+   "from": "ksong-514",
+   "source": [
+    "https://zh.wikipedia.org/wiki/%E4%B8%80%E5%A0%B4%E9%81%8A%E6%88%B2%E4%B8%80%E5%A0%B4%E5%A4%A2",
+    "https://zh.wikipedia.org/wiki/%E9%BB%83%E8%89%B2%E6%95%85%E4%BA%8B"
+   ]
+  },
+  {
+   "id": "M32",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語"
+   ],
+   "question": "這四張經典專輯，依發行先後排序",
+   "order": [
+    "趙傳《我很醜，可是我很溫柔》",
+    "葉蒨文《瀟灑走一回》",
+    "張惠妹《姊妹》",
+    "梁靜茹《勇氣》"
+   ],
+   "orderLabel": [
+    "1988.11",
+    "1991.10",
+    "1996.12",
+    "2000.08"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：趙傳《我很醜，可是我很溫柔》 1988.11、葉蒨文《瀟灑走一回》 1991.10、張惠妹《姊妹》 1996.12、梁靜茹《勇氣》 2000.08。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 2",
+   "source": [
+    "https://zh.wikipedia.org/wiki/我很醜，可是我很溫柔",
+    "https://zh.wikipedia.org/wiki/瀟灑走一回",
+    "https://zh.wikipedia.org/wiki/姊妹_(張惠妹專輯)",
+    "https://zh.wikipedia.org/wiki/勇氣_(梁靜茹專輯)"
+   ]
+  },
+  {
+   "id": "M33",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-M-0299",
+   "mid": "M-0299",
+   "tags": [
+    "#80年代",
+    "#華語",
+    "#群星"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0299-01.mp3",
+    "start": 1.0,
+    "end": 8.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0299-02.mp3",
+    "start": 1.0,
+    "end": 7.0,
+    "text": "〈明天會更好〉"
+   },
+   "wrong": [
+    "〈手牽手〉",
+    "〈快樂天堂〉",
+    "〈龍的傳人〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕群星〈明天會更好〉主歌。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 2",
+   "from": "ksong-559",
+   "source": [
+    "https://zh.wikipedia.org/wiki/明天會更好"
+   ]
+  },
+  {
+   "id": "M34",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-M-0292",
+   "mid": "M-0292",
+   "tags": [
+    "#2000年代",
+    "#台語",
+    "#江蕙"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0292-01.mp3",
+    "start": 0.0,
+    "end": 10.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0292-02.mp3",
+    "start": 1.0,
+    "end": 11.0,
+    "text": "〈家後〉"
+   },
+   "wrong": [
+    "〈落雨聲〉",
+    "〈夢中的情話〉",
+    "〈甲你攬牢牢〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕江蕙〈家後〉前奏。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 2",
+   "from": "ksong-552",
+   "source": [
+    "https://zh.wikipedia.org/zh-tw/江蕙音樂作品列表",
+    "https://zh.wikipedia.org/wiki/家後_(歌曲)"
+   ]
+  },
+  {
+   "id": "M35",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語"
+   ],
+   "question": "這四位歌手的專輯，依發行先後排序",
+   "order": [
+    "鄧麗君《淡淡幽情》",
+    "庾澄慶《讓我一次愛個夠》",
+    "陶喆《陶喆》",
+    "王菲《寓言》"
+   ],
+   "orderLabel": [
+    "1983.02",
+    "1989.07",
+    "1997.12",
+    "2000.10"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：鄧麗君《淡淡幽情》 1983.02、庾澄慶《讓我一次愛個夠》 1989.07、陶喆《陶喆》 1997.12、王菲《寓言》 2000.10。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 2",
+   "source": [
+    "https://zh.wikipedia.org/wiki/鄧麗君",
+    "https://zh.wikipedia.org/wiki/庾澄慶",
+    "https://zh.wikipedia.org/wiki/陶喆_(專輯)",
+    "https://zh.wikipedia.org/wiki/寓言_(王菲專輯)"
+   ]
+  },
+  {
+   "id": "M36",
+   "type": "order",
+   "level": 3,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語"
+   ],
+   "question": "這四張華語專輯，依發行先後排序",
+   "order": [
+    "李宗盛《生命中的精靈》",
+    "林憶蓮《愛上一個不回家的人》",
+    "張雨生《一天到晚游泳的魚》",
+    "蔡依林《1019》"
+   ],
+   "orderLabel": [
+    "1986.01",
+    "1990.12",
+    "1993.08",
+    "1999.09"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：李宗盛《生命中的精靈》 1986.01、林憶蓮《愛上一個不回家的人》 1990.12、張雨生《一天到晚游泳的魚》 1993.08、蔡依林《1019》 1999.09。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 2",
+   "source": [
+    "https://zh.wikipedia.org/wiki/生命中的精靈",
+    "https://zh.wikipedia.org/wiki/愛上一個不回家的人",
+    "https://zh.wikipedia.org/wiki/一天到晚游泳的魚",
+    "https://zh.wikipedia.org/wiki/1019_(專輯)"
+   ]
   }
  ]
 }

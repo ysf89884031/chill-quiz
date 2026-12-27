@@ -1,0 +1,586 @@
+[
+ {
+  "id": "V01",
+  "slot": "S04第1題",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#航海王",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "有惡魔果實和懸賞通緝單的冒險故事，是哪部作品？",
+  "answer": "航海王",
+  "note": "《航海王》！惡魔果實給人特殊能力，海軍則用通緝單懸賞海賊。也接受：海賊王、ONE PIECE。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/One_Piece",
+   "https://en.wikipedia.org/wiki/Monkey_D._Luffy"
+  ]
+ },
+ {
+  "id": "V02",
+  "slot": "S10第5題",
+  "type": "choice",
+  "level": 2,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#鬼滅之刃",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《鬼滅之刃》炭治郎的日輪刀是什麼顏色？",
+  "answer": "黑色",
+  "wrong": [
+   "藍色",
+   "紅色",
+   "黃色"
+  ],
+  "note": "炭治郎的刀是黑色的，在鬼殺隊裡相當少見。",
+  "sources": [
+   "https://zh.wikipedia.org/wiki/竈門炭治郎"
+  ]
+ },
+ {
+  "id": "V04",
+  "slot": "S16第5題",
+  "type": "order",
+  "level": 2,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#鋼之鍊金術師",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《鋼之鍊金術師》四名人造人，排出敗亡先後",
+  "order": [
+   "色慾",
+   "暴食",
+   "嫉妒",
+   "憤怒"
+  ],
+  "orderLabel": [
+   "第19集",
+   "第48集",
+   "第54集",
+   "決戰"
+  ],
+  "tip": "想想每一位是敗在哪個場面",
+  "note": "色慾最早倒下，接著是暴食和嫉妒，憤怒撐到最後決戰。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes"
+  ]
+ },
+ {
+  "id": "V05",
+  "slot": "S19第3題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "《哈利波特》黑魔法防禦術老師，排出任教先後",
+  "order": [
+   "奎若",
+   "洛哈",
+   "路平",
+   "穆敵"
+  ],
+  "orderLabel": [
+   "第一年",
+   "第二年",
+   "第三年",
+   "第四年"
+  ],
+  "tip": "一個學年對一位老師",
+  "note": "這門課的老師一年換一位，每一位都有祕密。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/List_of_Harry_Potter_characters"
+  ]
+ },
+ {
+  "id": "V06",
+  "slot": "S23第3題",
+  "type": "order",
+  "level": 2,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#死神",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《死神》四名十刃，照編號由小到大排",
+  "order": [
+   "史塔克",
+   "拜勒岡",
+   "烏爾奇奧拉",
+   "葛力姆喬"
+  ],
+  "orderLabel": [
+   "No.1",
+   "No.2",
+   "No.4",
+   "No.6"
+  ],
+  "tip": "編號就是他們的實力排名",
+  "note": "十刃的編號代表實力排名，數字越小越強。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/List_of_Hollows_in_Bleach"
+  ]
+ },
+ {
+  "id": "V11",
+  "slot": "S15第6題",
+  "type": "choice",
+  "level": 2,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#鋼之鍊金術師",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《鋼之鍊金術師》父親大人的外表，是照誰做的？",
+  "answer": "霍恩海姆",
+  "wrong": [
+   "愛德華·艾力克",
+   "金格·布拉德雷",
+   "提姆·馬可"
+  ],
+  "note": "長得像歸像，愛德兄弟真正的爸爸是霍恩海姆本人。",
+  "replaces": "anime-558",
+  "sources": [
+   "https://zh.wikipedia.org/wiki/鋼之鍊金術師角色列表",
+   "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist_characters"
+  ]
+ },
+ {
+  "id": "V12",
+  "slot": "S18第8題",
+  "type": "choice",
+  "level": 2,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美",
+   "#妙麗"
+  ],
+  "question": "《哈利波特》海格從哪裡領走裝魔法石的小包裹？",
+  "answer": "古靈閣",
+  "wrong": [
+   "魔法部",
+   "阿茲卡班",
+   "活米村"
+  ],
+  "tip": "他順路帶哈利去買上課用品",
+  "note": "海格在斜角巷的古靈閣，替鄧不利多領走那個神祕小包裹。",
+  "sources": [
+   "https://zh.wikipedia.org/wiki/哈利·波特与魔法石"
+  ]
+ },
+ {
+  "id": "V14",
+  "slot": "OP第3題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#航海王",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《航海王》排出這四人加入草帽團的先後",
+  "order": [
+   "索隆",
+   "騙人布",
+   "香吉士",
+   "喬巴"
+  ],
+  "tip": "照魯夫一路招募的順序想",
+  "note": "索隆是最早的夥伴，喬巴則是到了冬天的島嶼才上船。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Monkey_D._Luffy"
+  ]
+ },
+ {
+  "id": "V15",
+  "slot": "OPID第3題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#航海王",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《航海王》排出魯夫打敗這四人的先後",
+  "order": [
+   "巴其",
+   "克利克",
+   "惡龍",
+   "克洛克達爾"
+  ],
+  "tip": "跟著梅利號的航程想",
+  "note": "前三位都在東方藍，最後一位要到沙漠王國才碰上。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Monkey_D._Luffy",
+   "https://en.wikipedia.org/wiki/One_Piece"
+  ]
+ },
+ {
+  "id": "V16",
+  "slot": "OPMF第3題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#航海王",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《航海王》排出這四人正式登場的先後",
+  "order": [
+   "鷹眼",
+   "克洛克達爾",
+   "月光·摩利亞",
+   "漢考克"
+  ],
+  "tip": "跟著魯夫的航程想",
+  "note": "依序是海上餐廳、阿拉巴斯坦、恐怖三桅帆船和女兒島的故事。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/One_Piece_season_1",
+   "https://en.wikipedia.org/wiki/Monkey_D._Luffy"
+  ]
+ },
+ {
+  "id": "V18",
+  "slot": "NA第3題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#火影忍者",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《火影》排出這四名曉成員的敗亡先後",
+  "order": [
+   "蠍",
+   "角都",
+   "迪達拉",
+   "宇智波鼬"
+  ],
+  "tip": "想想是哪一隊忍者對上他們",
+  "note": "蠍最早在風影救援戰倒下，鼬則是敗在兄弟對決。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/List_of_Naruto_characters",
+   "https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_4",
+   "https://en.wikipedia.org/wiki/Naruto:_Shippuden_season_6"
+  ]
+ },
+ {
+  "id": "V19",
+  "slot": "NA2第6題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#火影忍者",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《火影》中忍考試預選賽，排出上場先後",
+  "order": [
+   "佐助",
+   "小櫻",
+   "鳴人",
+   "小李"
+  ],
+  "orderLabel": [
+   "第38集",
+   "第41集",
+   "第44集",
+   "第48集"
+  ],
+  "tip": "回想每個人的對手是誰",
+  "note": "佐助最早上場，小李那一戰則排在很後面。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Naruto_season_2"
+  ]
+ },
+ {
+  "id": "V20",
+  "slot": "NA3第3題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#火影忍者",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《火影》這條師徒傳承，由師父到徒弟排",
+  "order": [
+   "猿飛日斬",
+   "自來也",
+   "波風湊",
+   "旗木卡卡西"
+  ],
+  "tip": "每一位都指導過下一位",
+  "note": "三代火影教出自來也，自來也教出四代火影，四代又帶出卡卡西。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Jiraiya_(Naruto)",
+   "https://en.wikipedia.org/wiki/Kakashi_Hatake"
+  ]
+ },
+ {
+  "id": "V22",
+  "slot": "KN第3題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#名偵探柯南",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "柯南這四部劇場版，照上映先後排",
+  "order": [
+   "貝克街的亡靈",
+   "漆黑的追跡者",
+   "純黑的惡夢",
+   "萬聖節的新娘"
+  ],
+  "orderLabel": [
+   "2002",
+   "2009",
+   "2016",
+   "2022"
+  ],
+  "tip": "想想哪一部畫風最舊",
+  "note": "四部橫跨二十年，從虛擬實境一路演到萬聖節的澀谷。",
+  "sources": [
+   "https://zh.wikipedia.org/wiki/名侦探柯南剧场版列表"
+  ]
+ },
+ {
+  "id": "V24",
+  "slot": "KMY第3題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#鬼滅之刃",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《鬼滅之刃》排出炭治郎遇上這四隻鬼的先後",
+  "order": [
+   "手鬼",
+   "沼鬼",
+   "朱紗丸（手鞠鬼）",
+   "響凱（鼓鬼）"
+  ],
+  "tip": "跟著炭治郎的任務一關關想",
+  "note": "從最終選拔到接任務下山，炭治郎遇上的鬼一隻比一隻難纏。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_season_1"
+  ]
+ },
+ {
+  "id": "V25",
+  "slot": "KMY2第3題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#鬼滅之刃",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《鬼滅之刃》動畫這四篇，照推出先後排",
+  "order": [
+   "遊郭篇",
+   "刀匠村篇",
+   "柱訓練篇",
+   "無限城篇"
+  ],
+  "orderLabel": [
+   "2021",
+   "2023",
+   "2024",
+   "2025"
+  ],
+  "tip": "鬼越打越強",
+  "note": "遊郭、刀匠村、柱訓練一路接到無限城的最終決戰。",
+  "sources": [
+   "https://zh.wikipedia.org/wiki/鬼滅之刃"
+  ]
+ },
+ {
+  "id": "V26",
+  "slot": "HP4第3題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "《哈利波特》電影裡，排出他們首次登場先後",
+  "order": [
+   "海格",
+   "多比",
+   "天狼星",
+   "麗塔·史譏"
+  ],
+  "orderLabel": [
+   "第一集",
+   "第二集",
+   "第三集",
+   "第四集"
+  ],
+  "tip": "一集一集往下想",
+  "note": "海格、多比、天狼星、麗塔分別在第一到第四集電影亮相。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher%27s_Stone_(film)",
+   "https://en.wikipedia.org/wiki/Dobby_(Harry_Potter)",
+   "https://en.wikipedia.org/wiki/Sirius_Black",
+   "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Goblet_of_Fire"
+  ]
+ },
+ {
+  "id": "V27",
+  "slot": "S21第3題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "《哈利波特》排出這四個分靈體被毀的先後",
+  "order": [
+   "湯姆·瑞斗的日記",
+   "剛特家的戒指",
+   "赫夫帕夫的金杯",
+   "大蛇娜吉妮"
+  ],
+  "tip": "想想每一樣是誰下的手",
+  "note": "日記在第二集被哈利用蛇妖的牙毀掉；戒指在第六集之前由鄧不利多毀掉；金杯在霍格華茲大戰中由妙麗在消失的密室用蛇妖的牙毀掉；娜吉妮最後由奈威斬殺。（中二命題員 12-27 修改：拿掉王冠，避免同關 anime-585 選項被刪去，譯名與 anime-585 一致）",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Magical_objects_in_Harry_Potter"
+  ]
+ },
+ {
+  "id": "V28",
+  "slot": "S22第3題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#死神",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《死神》四位隊長，照番隊數字由小到大排",
+  "order": [
+   "碎蜂",
+   "藍染惣右介",
+   "日番谷冬獅郎",
+   "涅繭利"
+  ],
+  "orderLabel": [
+   "二番隊",
+   "五番隊",
+   "十番隊",
+   "十二番隊"
+  ],
+  "tip": "護廷十三隊的番號",
+  "note": "碎蜂、藍染、日番谷、涅繭利分別掌管二、五、十、十二番隊。",
+  "sources": [
+   "https://zh.wikipedia.org/wiki/護廷十三隊"
+  ]
+ },
+ {
+  "id": "V29",
+  "slot": "S24第3題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#咒術迴戰",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《咒術迴戰》四段故事，照劇情發生時間排",
+  "order": [
+   "懷玉·玉折",
+   "劇場版《咒術迴戰 0》",
+   "京都姊妹校交流會",
+   "澀谷事變"
+  ],
+  "tip": "播出順序不等於故事順序",
+  "note": "動畫播出順序和故事時間不同，五條的高專時代其實最早。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_season_2",
+   "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_(TV_series)"
+  ]
+ },
+ {
+  "id": "V30",
+  "slot": "S25第3題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#咒術迴戰",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《咒術迴戰》四首片頭曲，照推出先後排",
+  "order": [
+   "〈廻廻奇譚〉",
+   "〈VIVID VICE〉",
+   "〈青のすみか〉",
+   "〈SPECIALZ〉"
+  ],
+  "orderLabel": [
+   "第1季",
+   "第1季",
+   "第2季",
+   "第2季"
+  ],
+  "tip": "想想每首歌配的是哪段劇情",
+  "note": "第一季是〈廻廻奇譚〉和〈VIVID VICE〉，第二季接著是〈青のすみか〉和〈SPECIALZ〉。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_(TV_series)"
+  ]
+ }
+]
