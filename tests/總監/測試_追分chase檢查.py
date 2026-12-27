@@ -1,4 +1,4 @@
-"""追分關已取消（老大 2026-12-27：「我想要把追分关卡的模式拿掉」）：題組還有 chase 欄位時只提醒拿掉，不擋。
+"""追分改成 ⚙ 設定開關（老大 2026-12-27 更正）：chase 保留，只檢查是 1～10 整數且不超過關卡數，不限制作答方式。
 做法：暫時改 rounds.json 第 1 個題組的 chase，直接跑 check_rounds，只看提到 chase 的訊息，跑完還原。
 用法：python3 -I tests/總監/測試_追分chase檢查.py"""
 import importlib.util, json, os, shutil
@@ -23,9 +23,11 @@ def run(ch):
     e = [x for x in B.errors if 'chase' in x and gname in x]
     w = [x for x in B.warnings if 'chase' in x and gname in x]
     return e, w
-cases = [('有 chase 6 → 只提醒拿掉、不擋', 6, False, True),
-         ('chase 是亂寫的值 → 一樣只提醒', 'x', False, True),
-         ('沒有 chase → 不提醒', None, False, False)]
+cases = [('chase 6 → 通過、不提醒', 6, False, False),
+         ('chase 亂寫的值 → 擋', 'x', True, False),
+         ('chase 0 → 擋', 0, True, False),
+         ('chase 11 → 擋', 11, True, False),
+         ('沒有 chase → 不檢查', None, False, False)]
 bad = 0
 shutil.copy(P, BAK)
 try:
