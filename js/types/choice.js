@@ -140,14 +140,14 @@
         el.innerHTML = `
           <h2 class="q-text sm">${esc(qb.text || '')}</h2>
           <div class="opts stack">${optHTML('')}</div>
-          ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}
+          ${q.note ? `<p class="q-note">${esc(Q.noteShow(q))}</p>` : ''}
           <div class="pt-fig">${qMediaHTML(q)}</div>`;
         Q.ptMount(el.querySelector('.pt-fig'));
       } else if (t === 'B') {
         el.innerHTML = `
           <h2 class="q-text sm">${esc(qb.text || '')}</h2>
           <div class="tb-split${cv ? ' carry' : ''}"><div class="tb-media${cv ? ' carry-media' : ''}">${cv ? '' : qMediaHTML(q)}</div><div class="opts stack">${optHTML('')}</div></div>
-          ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}`;
+          ${q.note ? `<p class="q-note">${esc(Q.noteShow(q))}</p>` : ''}`;
         if (cv) mountCarry(el, cv);
         else {
           Q.figMount(el.querySelector('.tb-media .fig'));
@@ -158,12 +158,12 @@
         el.innerHTML = `
           <h2 class="q-text sm">${esc(qb.text || '')}</h2>
           <div class="opts imgs ${opts.length > 4 ? 'c' + opts.length : opts.length === 3 ? 'c3' : 'c4'}">${optHTML('img-opt')}</div>
-          ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}`;
+          ${q.note ? `<p class="q-note">${esc(Q.noteShow(q))}</p>` : ''}`;
       } else {
         el.innerHTML = `
           <h2 class="q-text">${esc(qb.text || '')}</h2>
           <div class="opts ${cols}">${optHTML('')}</div>
-          ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}`;
+          ${q.note ? `<p class="q-note">${esc(Q.noteShow(q))}</p>` : ''}`;
       }
       // 聽歌選擇題：題目上方放音樂圖示與播放狀態
       if (qAudio(q) && !cv) { el.classList.add('has-audio'); el.insertAdjacentHTML('afterbegin', Q.gStageHTML('choice-g')); }

@@ -19,7 +19,7 @@
           <div class="tf-disc o" data-v="true"><span>○</span><b>對</b></div>
           <div class="tf-disc x" data-v="false"><span>✕</span><b>錯</b></div>
         </div>
-        ${q.note ? `<p class="q-note center">${esc(q.note)}</p>` : ''}`;
+        ${q.note ? `<p class="q-note center">${esc(Q.noteShow(q))}</p>` : ''}`;
       // 說明太長：依剩餘高度縮字，仍放不下就限制行數（計分板叫出時重算）
       Q.rvMount(el, q);   // 揭曉影片（reveal）：公布後放大播放
       Q.watchFit(el, () => Q.fitBodyNote(el, el.querySelector(':scope > .q-note')));
