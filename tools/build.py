@@ -1504,6 +1504,40 @@ def check_review(banks):
                 errors.append(f'{path} locked「{k}」：題號 {i} 還沒確認（不在 approved，所屬素材卡也還沒核准）')
 
 
+# 說明欄內部備註提醒（老大 2026-12-28 語音「全部都採用」，Fable 三批審查建議）：note 公布時會投影，給自己人看的字不要寫進去；只提醒不擋
+NOTE_INTERNAL_RE = re.compile(r'(改寫自|取代)\s*[a-z]+-\d+|ChatGPT|初稿|查證於|時效題|單一研究|排關時|中二命題員改|命題幫手|補資料幫手|待查核')
+
+
+def check_note_internal(banks):
+    hits = []
+    def look(where, note):
+        if isinstance(note, str) and NOTE_INTERNAL_RE.search(note):
+            hits.append(f'{where}（{NOTE_INTERNAL_RE.search(note).group(0)}）')
+    for k, qs in banks.items():
+        if k == 'sample':
+            continue
+        for q in qs:
+            if q.get('status', 'on') != 'off':   # 停用的題不會投影
+                look(q.get('id', '?'), q.get('note'))
+    try:
+        rd = json.loads(read('bank/rounds.json')) if os.path.isfile('bank/rounds.json') else {}
+        for r in rd.get('rounds', []) + ([rd['demo']] if isinstance(rd.get('demo'), dict) else []):
+            for qid, o in (r.get('override') or {}).items():
+                if isinstance(o, dict):
+                    look(f"rounds.json {r.get('key')} {qid}", o.get('note'))
+    except Exception:
+        pass   # 格式錯誤由 check_rounds 回報
+    try:
+        pd = json.loads(read('bank/pending.json')) if os.path.isfile('bank/pending.json') else {}
+        for it in (pd.get('items', []) if isinstance(pd, dict) else []):
+            if isinstance(it, dict):
+                look(f"pending.json {it.get('id', '?')}", it.get('note'))
+    except Exception:
+        pass
+    if hits:
+        warnings.append(f'說明（note）裡有 {len(hits)} 題像是內部備註，公布時會投影給全場看，請刪掉：' + '、'.join(hits[:8]) + ('…' if len(hits) > 8 else ''))
+
+
 def main():
     args = sys.argv[1:]
     themes, banks = load_all()
@@ -1517,6 +1551,7 @@ def main():
         del errors[n0:]
         warnings.append(f'題組與關卡重整中（待辦 F-24），bank/rounds.json 與 review.json 有 {len(held)} 個問題先不擋，例如：' + '；'.join(held[:3]))
     check_sets(banks)
+    check_note_internal(banks)
     for w in warnings:
         print('注意：' + w)
     if errors:
