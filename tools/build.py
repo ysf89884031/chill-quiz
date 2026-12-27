@@ -1048,6 +1048,12 @@ def check_sets(banks):
 
 
 CHASE_TYPES = ('choice', 'truefalse', 'order')   # 追分關可用的題型：所有人一起回答（老大 2026-12-26）
+
+# 每關四種作答方式（老大 2026-12-27）：是非、選擇、問答（含填空）、排順序各至少 1 題；只提醒不擋。
+# 同一關（ids 不變）提醒過一次就不再提醒，關卡拆掉重組（ids 改變）才再提醒；紀錄檔由 main() 寫入（衍生檔）。
+ANSWER_KINDS = (('是非', ('truefalse',)), ('選擇', ('choice',)), ('問答', ('open', 'fill')), ('排順序', ('order',)))
+ANSWER_MIX_LOG = 'tools/作答方式提醒紀錄.json'
+answer_mix_now = None   # check_answer_mix 算出的 {關卡 key: ids 指紋}；None＝這次沒有檢查，不寫紀錄
 ROUND_TYPES = {'choice': ('choice', 'order'), 'open': ('open', 'fill'), 'mixed': None}   # 選擇關卡可放排順序題（所有人一起答）
 ROUND_SLOTS = ('demo', 'warmup', 'main', 'music')
 
@@ -1088,6 +1094,45 @@ def check_free_rounds(data, banks):
                 errors.append(f'{where}：{r["family"]} 內素材重複（{i}，已在 {prev} 出現）')
 
 
+def check_answer_mix(data, qall):
+    """每關四種作答方式各至少 1 題（含示範關、系列關卡）。提醒過的關卡（ids 指紋相同）不再提醒。"""
+    global answer_mix_now
+    try:
+        done = json.loads(read(ANSWER_MIX_LOG)) if os.path.isfile(ANSWER_MIX_LOG) else {}
+        if not isinstance(done, dict):
+            done = {}
+    except Exception:
+        done = {}
+    now = {}
+    for r in data.get('rounds', []) + ([data['demo']] if isinstance(data.get('demo'), dict) else []):
+        k, ids = r.get('key'), r.get('ids') or []
+        if not k or not isinstance(ids, list):
+            continue
+        ov = r.get('override') or {}
+        have = set()
+        for i in ids:
+            o = ov.get(i) if isinstance(ov.get(i), dict) else {}
+            have.add(o.get('type') or qall.get(i, {}).get('type'))
+        miss = [n for n, ts in ANSWER_KINDS if not have & set(ts)]
+        if not miss:
+            continue
+        fp = hashlib.sha1(json.dumps(sorted(ids), ensure_ascii=False).encode('utf-8')).hexdigest()[:12]   # 只換順序不算重組
+        now[k] = fp
+        if done.get(k) != fp:
+            warnings.append(f"bank/rounds.json「{r.get('name', k)}」：缺 {'、'.join(miss)}（每關四種作答方式各至少 1 題；這關沒重組前只提醒這一次）")
+    answer_mix_now = now
+
+
+def write_answer_mix_log():
+    """把這次缺作答方式的關卡記下來（已補齊或刪掉的關卡會從紀錄移除）"""
+    if answer_mix_now is None:
+        return
+    text = json.dumps(answer_mix_now, ensure_ascii=False, indent=1, sort_keys=True) + '\n'
+    if not os.path.isfile(ANSWER_MIX_LOG) or read(ANSWER_MIX_LOG) != text:
+        with open(ANSWER_MIX_LOG, 'w', encoding='utf-8') as f:
+            f.write(text)
+
+
 def check_rounds(banks):
     """bank/rounds.json：活動題組，題號要存在而且啟用"""
     if not os.path.isfile('bank/rounds.json'):
@@ -1116,6 +1161,7 @@ def check_rounds(banks):
     if data.get('demo'):
         rmap['demo'] = data['demo']
     qall = {q['id']: q for v in banks.values() for q in v}
+    check_answer_mix(data, qall)
     for g in data.get('groups', []):
         gw = f"bank/rounds.json 題組「{g.get('name', g.get('key'))}」"
         keys = g.get('rounds', [])
@@ -1467,6 +1513,7 @@ def main():
     print(f'檢查通過：{len(themes)} 個主題、{total} 題（題型：{", ".join(TYPES)}）')
     if '--check' in args:
         return
+    write_answer_mix_log()   # 完整打包（推送前）才記「已提醒過」；--check 與檢查失敗都不記
     inject_scripts()
     if '--no-fonts' not in args:
         try:
