@@ -3722,6 +3722,483 @@
     "https://en.wikipedia.org/wiki/Jujutsu_Kaisen_(TV_series)"
    ],
    "batch": "系列作答方式調整｜咒術迴戰 澀谷事變篇"
+  },
+  {
+   "id": "AT01",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "哆啦A夢",
+   "tags": [
+    "#哆啦A夢",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《哆啦A夢》哆啦美算是妹妹，是因為和哥哥用了同一罐機油。",
+   "note": "設定上兩人用的是同一罐機油，哆啦A夢用到上層較稀的，哆啦美用到下層較濃的，所以妹妹性能比較好。",
+   "source": [
+    "https://ja.wikipedia.org/wiki/%E3%83%89%E3%83%A9%E3%83%9F",
+    "https://zh.wikipedia.org/zh-tw/%E5%93%86%E5%95%A6%E7%BE%8E"
+   ],
+   "answer": true,
+   "tip": "想想機器人的「血緣」"
+  },
+  {
+   "id": "AT02",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "櫻桃小丸子",
+   "tags": [
+    "#櫻桃小丸子",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《櫻桃小丸子》裡，小丸子的本名就叫「櫻桃子」。",
+   "note": "她的本名是櫻桃子，跟原作者的筆名一樣，「小丸子」是大家叫她的暱稱。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E6%A8%B1%E6%A1%83%E5%AD%90",
+    "https://ja.wikipedia.org/wiki/%E3%81%A1%E3%81%B3%E3%81%BE%E3%82%8B%E5%AD%90%E3%81%A1%E3%82%83%E3%82%93"
+   ],
+   "answer": true,
+   "tip": "「小丸子」是暱稱"
+  },
+  {
+   "id": "AT03",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "海綿寶寶",
+   "tags": [
+    "#動漫"
+   ],
+   "question": "《海綿寶寶》的原創者，曾經是海洋生物學老師。",
+   "note": "原創者史蒂芬·海倫伯格教過海洋生物學，後來才轉行做動畫。",
+   "source": [
+    "https://zh.wikipedia.org/zh-tw/%E5%8F%B2%E8%92%82%E8%8A%AC%C2%B7%E6%B5%B7%E5%80%AB%E4%BC%AF%E6%A0%BC"
+   ],
+   "answer": true,
+   "tip": "他對海底世界很內行"
+  },
+  {
+   "id": "AT04",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "咒術迴戰",
+   "tags": [
+    "#咒術迴戰",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《咒術迴戰》的胖達不是真熊貓，是校長做出來的咒骸。",
+   "note": "胖達是夜蛾校長製作的特殊咒骸，體內有三個核心，外表是熊貓而已。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E8%83%96%E8%BE%BE%28%E5%92%92%E6%9C%AF%E5%9B%9E%E6%88%98%29"
+   ],
+   "answer": true,
+   "tip": "想想他是怎麼入學的"
+  },
+  {
+   "id": "AT06",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "鬼滅之刃",
+   "tags": [
+    "#鬼滅之刃",
+    "#嘴平伊之助",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《鬼滅之刃》的伊之助，小時候是被野豬養大的。",
+   "note": "伊之助還是嬰兒時流落深山，由一頭母野豬撫養長大。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E5%98%B4%E5%B9%B3%E4%BC%8A%E4%B9%8B%E5%8A%A9",
+    "https://ja.wikipedia.org/wiki/%E5%98%B4%E5%B9%B3%E4%BC%8A%E4%B9%8B%E5%8A%A9"
+   ],
+   "answer": true,
+   "tip": "看看他頭上戴的東西"
+  },
+  {
+   "id": "AT07",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "名偵探柯南",
+   "tags": [
+    "#名偵探柯南",
+    "#毛利蘭",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《名偵探柯南》的毛利蘭，最拿手的格鬥技是柔道。",
+   "note": "〔請老大決定：這個知識點原本是 anime-077（停用中），要不要改成是非題重新上線〕〔審查：原提示洩答案，已拿掉提示〕小蘭拿手的是空手道，是高中空手道社主將，拿過東京都大會冠軍。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E6%AF%9B%E5%88%A9%E5%85%B0"
+   ],
+   "answer": false
+  },
+  {
+   "id": "AT08",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "蠟筆小新",
+   "tags": [
+    "#蠟筆小新",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《蠟筆小新》的小白，是爸媽從寵物店買回來的。",
+   "note": "〔審查：原提示洩答案，已拿掉提示〕小白是被棄養的流浪狗，小新撿回家養的。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E5%B0%8F%E7%99%BD%28%E8%9C%A1%E7%AC%94%E5%B0%8F%E6%96%B0%29"
+   ],
+   "answer": false
+  },
+  {
+   "id": "AT09",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "寶可夢",
+   "tags": [
+    "#寶可夢",
+    "#皮卡丘",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《寶可夢》皮卡丘的尾巴尖端是黑色的。",
+   "note": "〔審查：原提示洩答案，已拿掉提示〕黑色的是耳朵尖端，尾巴尖端沒有黑色；很多人的記憶都弄混了。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E7%9A%AE%E5%8D%A1%E4%B8%98"
+   ],
+   "answer": false
+  },
+  {
+   "id": "AT12",
+   "batch": "動漫補題 12-27｜是非",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "進擊的巨人",
+   "tags": [
+    "#進擊的巨人",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《進擊的巨人》三道牆裡，最外面那道是席納之牆。",
+   "note": "最外面的是瑪利亞之牆，席納之牆在最裡面。",
+   "source": [
+    "https://ja.wikipedia.org/wiki/%E9%80%B2%E6%92%83%E3%81%AE%E5%B7%A8%E4%BA%BA",
+    "https://zh.wikipedia.org/zh-tw/%E9%80%B2%E6%93%8A%E7%9A%84%E5%B7%A8%E4%BA%BA"
+   ],
+   "answer": false,
+   "tip": "想想故事一開始被踢破的牆"
+  },
+  {
+   "id": "AO01",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "哆啦A夢",
+   "tags": [
+    "#哆啦A夢",
+    "#劇場版",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《哆啦A夢》這四部大雄電影，依上映先後排序",
+   "hint": "最早上映的先按",
+   "note": "年份為日本首映年份，指原版而非重製版。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E5%93%86%E5%95%A6A%E6%A2%A6%E5%89%A7%E5%9C%BA%E7%89%88",
+    "https://ja.wikipedia.org/wiki/%E3%83%89%E3%83%A9%E3%81%88%E3%82%82%E3%82%93%E6%98%A0%E7%94%BB%E4%BD%9C%E5%93%81"
+   ],
+   "order": [
+    "大雄的恐龍",
+    "大雄的魔界大冒險",
+    "大雄與鐵人兵團",
+    "大雄的日本誕生"
+   ],
+   "orderLabel": [
+    "1980",
+    "1984",
+    "1986",
+    "1989"
+   ]
+  },
+  {
+   "id": "AO03",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "火影忍者",
+   "tags": [
+    "#火影忍者",
+    "#漩渦鳴人",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《火影忍者》鳴人學會這四招，依先後排序",
+   "hint": "最早學會的先按",
+   "note": "影分身在第 1 話就學會；通靈蛤蟆是中忍考試正賽前向自來也學的；螺旋丸在找綱手途中練成；仙人模式是自來也死後在妙木山修成。",
+   "source": [
+    "https://naruto.fandom.com/wiki/Naruto_Uzumaki",
+    "https://ja.wikipedia.org/wiki/NARUTO%20-%E3%83%8A%E3%83%AB%E3%83%88-"
+   ],
+   "order": [
+    "影分身之術",
+    "通靈術",
+    "螺旋丸",
+    "仙人模式"
+   ]
+  },
+  {
+   "id": "AO04",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "名偵探柯南",
+   "tags": [
+    "#名偵探柯南",
+    "#劇場版",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《名偵探柯南》這四部劇場版，依上映先後排序",
+   "hint": "最早上映的先按",
+   "note": "正好是劇場版第 1～4 作，一年一部。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E5%90%8D%E4%BE%A6%E6%8E%A2%E6%9F%AF%E5%8D%97%E5%89%A7%E5%9C%BA%E7%89%88"
+   ],
+   "order": [
+    "引爆摩天樓",
+    "第14號獵物",
+    "世紀末的魔術師",
+    "瞳孔中的暗殺者"
+   ],
+   "orderLabel": [
+    "1997",
+    "1998",
+    "1999",
+    "2000"
+   ]
+  },
+  {
+   "id": "AO06",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "七龍珠",
+   "tags": [
+    "#七龍珠",
+    "#貝吉塔",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《七龍珠Z》這四個強敵，依登場先後排序",
+   "hint": "最早登場的先按",
+   "note": "對應賽亞人篇、弗利沙篇、賽魯篇、普烏篇。",
+   "source": [
+    "https://ja.wikipedia.org/wiki/%E3%83%89%E3%83%A9%E3%82%B4%E3%83%B3%E3%83%9C%E3%83%BC%E3%83%ABZ"
+   ],
+   "order": [
+    "貝吉塔",
+    "弗利沙",
+    "賽魯",
+    "魔人普烏"
+   ]
+  },
+  {
+   "id": "AO07",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "灌籃高手",
+   "tags": [
+    "#灌籃高手",
+    "#三井壽",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《灌籃高手》湘北這四人，依球衣號碼由小到大排",
+   "hint": "號碼最小的先按",
+   "note": "櫻木花道穿的是 10 號。",
+   "source": [
+    "https://zh.moegirl.org.cn/%E8%B5%A4%E6%9C%A8%E5%88%9A%E5%AE%AA",
+    "https://zh.moegirl.org.cn/%E5%AE%AB%E5%9F%8E%E8%89%AF%E7%94%B0",
+    "https://zh.moegirl.org.cn/%E6%B5%81%E5%B7%9D%E6%9E%AB",
+    "https://zh.moegirl.org.cn/%E4%B8%89%E4%BA%95%E5%AF%BF"
+   ],
+   "order": [
+    "赤木剛憲",
+    "宮城良田",
+    "流川楓",
+    "三井壽"
+   ],
+   "orderLabel": [
+    "4 號",
+    "7 號",
+    "11 號",
+    "14 號"
+   ]
+  },
+  {
+   "id": "AO08",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "寶可夢",
+   "tags": [
+    "#寶可夢",
+    "#皮卡丘",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《寶可夢》這四隻，依圖鑑編號由小到大排",
+   "hint": "編號最小的先按",
+   "note": "全國圖鑑第 1 號是妙蛙種子，皮卡丘排在第 25 號。",
+   "source": [
+    "https://en.wikipedia.org/wiki/List_of_Pok%C3%A9mon",
+    "https://ja.wikipedia.org/wiki/%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E4%B8%80%E8%A6%A7"
+   ],
+   "order": [
+    "妙蛙種子",
+    "小火龍",
+    "傑尼龜",
+    "皮卡丘"
+   ],
+   "orderLabel": [
+    "No.1",
+    "No.4",
+    "No.7",
+    "No.25"
+   ]
+  },
+  {
+   "id": "AO09",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "進擊的巨人",
+   "tags": [
+    "#進擊的巨人",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《進擊的巨人》這四件事，依劇情發生先後排序",
+   "hint": "最早發生的先按",
+   "note": "依序是 845 年破牆、托洛斯特區之戰、第 57 次牆外調查，最後是萊納攤牌。",
+   "source": [
+    "https://ja.wikipedia.org/wiki/%E9%80%B2%E6%92%83%E3%81%AE%E5%B7%A8%E4%BA%BA"
+   ],
+   "order": [
+    "超大型巨人踢破城門",
+    "艾連第一次變成巨人",
+    "女巨人襲擊調查兵團",
+    "萊納表明自己是鎧甲巨人"
+   ]
+  },
+  {
+   "id": "AO11",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "美少女戰士",
+   "tags": [
+    "#美少女戰士",
+    "#月野兔",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《美少女戰士》這四人，依加入戰隊的先後排序",
+   "hint": "最早加入的先按",
+   "note": "依序是水手水星、火星、木星，最後是金星。",
+   "source": [
+    "https://ja.wikipedia.org/wiki/%E7%BE%8E%E5%B0%91%E5%A5%B3%E6%88%A6%E5%A3%AB%E3%82%BB%E3%83%BC%E3%83%A9%E3%83%BC%E3%83%A0%E3%83%BC%E3%83%B3",
+    "https://zh.wikipedia.org/zh-tw/%E7%BE%8E%E5%B0%91%E5%A5%B3%E6%88%B0%E5%A3%AB"
+   ],
+   "order": [
+    "水野亞美",
+    "火野麗",
+    "木野真琴",
+    "愛野美奈子"
+   ],
+   "orderLabel": [
+    "水星",
+    "火星",
+    "木星",
+    "金星"
+   ]
+  },
+  {
+   "id": "AO12",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "宮崎駿",
+   "tags": [
+    "#宮崎駿",
+    "#劇場版",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "宮崎駿這四部動畫電影，依上映先後排序",
+   "hint": "最早上映的先按",
+   "note": "年份為日本首映年份。",
+   "source": [
+    "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%AA%E3%82%B8%E3%83%96%E3%83%AA",
+    "https://ja.wikipedia.org/wiki/%E3%83%8F%E3%82%A6%E3%83%AB%E3%81%AE%E5%8B%95%E3%81%8F%E5%9F%8E"
+   ],
+   "order": [
+    "天空之城",
+    "魔女宅急便",
+    "魔法公主",
+    "霍爾的移動城堡"
+   ],
+   "orderLabel": [
+    "1986",
+    "1989",
+    "1997",
+    "2004"
+   ]
   }
  ]
 }
