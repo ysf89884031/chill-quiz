@@ -26,18 +26,17 @@
    "desc": "知識、影視、動漫、歌曲輪番上陣，什麼都考一點",
    "rounds": [
     "demo",
-    "coldChoice1",
+    "coldChoice2",
     "anime1",
     "coldMix1",
     "anime2",
+    "filmChoice1",
     "logo1",
-    "school1",
+    "safety2",
+    "OPMF",
     "m2000s1",
-    "NA",
-    "mClassic1",
     "mWestern1"
-   ],
-   "chase": 6
+   ]
   },
   {
    "key": "g02",
@@ -45,18 +44,17 @@
    "desc": "動漫迷的主場，角色、劇情、片頭曲一路燒到最後",
    "rounds": [
     "demo",
-    "coldChoice2",
     "anime3",
-    "animeOP",
+    "NA",
     "anime4",
-    "jpTheme1",
-    "filmChoice1",
-    "m2010s1",
-    "OP",
-    "m2010s2",
-    "filmTheme1"
-   ],
-   "chase": 6
+    "OPID",
+    "anime7",
+    "FMA",
+    "anime8",
+    "KN",
+    "animeOP",
+    "jpTheme1"
+   ]
   },
   {
    "key": "g03",
@@ -67,15 +65,14 @@
     "coldChoice1",
     "anime5",
     "coldMix2",
-    "anime6",
+    "filmChoice1",
     "schoolMix1",
-    "newyear1",
-    "mClassic3",
+    "safety1",
     "ZH",
-    "mClassic2",
-    "zhTheme1"
-   ],
-   "chase": 6
+    "newyear1",
+    "mClassic1",
+    "mClassic2"
+   ]
   },
   {
    "key": "g04",
@@ -83,18 +80,17 @@
    "desc": "前奏一響就開唱，華語、西洋、經典老歌聽到底",
    "rounds": [
     "demo",
-    "coldChoice2",
-    "anime7",
-    "schoolMix2",
-    "anime8",
+    "mClassic3",
     "m2000s2",
-    "safety2",
+    "m2010s1",
+    "zhTheme1",
     "m2000s3",
-    "KN",
-    "mClassic1",
-    "mWestern1"
-   ],
-   "chase": 6
+    "filmTheme1",
+    "m2010s2",
+    "animeOP",
+    "mWestern1",
+    "mClassic1"
+   ]
   },
   {
    "key": "g05",
@@ -103,17 +99,16 @@
    "rounds": [
     "demo",
     "coldChoice1",
-    "schoolMix3",
+    "schoolMix2",
+    "coldMix3",
+    "school1",
     "coldMix4",
-    "anime9",
-    "logo1",
-    "safety1",
+    "schoolMix3",
+    "safety2",
     "schoolMix4",
-    "FMA",
-    "m2010s1",
-    "mClassic3"
-   ],
-   "chase": 6
+    "newyear1",
+    "schoolMix5"
+   ]
   }
  ],
  "demo": {
