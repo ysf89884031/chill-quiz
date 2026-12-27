@@ -134,7 +134,7 @@
   "slot": "demo",
   "ids": [
    "cold-133",
-   "cold-164",
+   "cold-218",
    "cold-166",
    "cold-171",
    "anime-125",
@@ -150,7 +150,7 @@
    "key": "OP",
    "family": "OP",
    "name": "系列關卡：航海王 司法島篇",
-   "desc": "聽主題曲猜作品，接著 9 題環環相扣",
+   "desc": "一首歌，一段故事，你跟得上嗎？",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -201,7 +201,7 @@
    "key": "OPID",
    "family": "OP",
    "name": "系列關卡：航海王 推進城篇",
-   "desc": "聽主題曲猜作品，接著 9 題環環相扣",
+   "desc": "前奏一下，故事就開始了",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -241,7 +241,7 @@
    "key": "ZH",
    "family": "ZH",
    "name": "系列關卡：後宮甄嬛傳",
-   "desc": "聽主題曲猜作品，接著 9 題環環相扣",
+   "desc": "聽完這首歌，劇情由你接下去",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -269,8 +269,8 @@
     "anime-296",
     "anime-028",
     "anime-087",
-    "anime-088",
     "anime-297",
+    "anime-088",
     "anime-298",
     "anime-032",
     "anime-299"
@@ -343,7 +343,7 @@
    "key": "NA",
    "family": "NA",
    "name": "系列關卡：火影忍者疾風傳",
-   "desc": "聽主題曲猜作品，接著 9 題環環相扣",
+   "desc": "這段故事，你還記得多少？",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -369,12 +369,12 @@
     "anime-303",
     "anime-304",
     "anime-305",
-    "anime-310",
     "anime-330",
     "anime-309",
     "anime-306",
     "anime-331",
     "anime-312",
+    "anime-539",
     "anime-332"
    ],
    "override": {}
@@ -383,7 +383,7 @@
    "key": "FMA",
    "family": "FMA",
    "name": "系列關卡：鋼之鍊金術師",
-   "desc": "聽真理的台詞猜作品，接著 9 題環環相扣",
+   "desc": "一句台詞，打開一整段回憶",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -405,11 +405,11 @@
     "anime-195",
     "anime-257",
     "anime-315",
+    "anime-554",
     "anime-316",
     "anime-191",
     "anime-317",
-    "anime-318",
-    "anime-258"
+    "anime-555"
    ],
    "override": {
     "anime-195": {
@@ -453,14 +453,6 @@
      "base": {
       "answer": "人的靈魂"
      }
-    },
-    "anime-258": {
-     "question": "《鋼之鍊金術師》結局，愛德拿什麼跟真理換回阿爾的身體？",
-     "note": "愛德交出自己的真理之門，從此再也不能用鍊金術，換回阿爾原本的身體。開頭說「我就是你」的真理，這次說他答對了：「你贏了，全部帶走吧。」 也接受：鍊金術、鍊金術能力、自己的真理之門、真理之門、他的門、再也不能用鍊金術。",
-     "tip": "他最拿手的那件事",
-     "base": {
-      "answer": "自己的鍊金術"
-     }
     }
    }
   },
@@ -468,7 +460,7 @@
    "key": "KN",
    "family": "KN",
    "name": "系列關卡：名偵探柯南 黑鐵的魚影",
-   "desc": "看劇場版預告猜作品，接著 9 題環環相扣",
+   "desc": "一段預告，牽出一連串謎團",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -499,8 +491,8 @@
     "anime-324",
     "anime-325",
     "anime-326",
-    "anime-327",
-    "anime-328"
+    "anime-328",
+    "anime-327"
    ],
    "override": {
     "anime-320": {
@@ -521,8 +513,8 @@
   {
    "key": "KMY",
    "family": "KMY",
-   "name": "系列關卡：鬼滅之刃",
-   "desc": "聽空耳猜作品",
+   "name": "系列關卡：鬼滅之刃 立志篇",
+   "desc": "先別急著唱，劇情還在後頭",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -545,7 +537,16 @@
     "bgm": true
    },
    "ids": [
-    "anime-343"
+    "anime-343",
+    "anime-540",
+    "anime-461",
+    "anime-462",
+    "anime-463",
+    "anime-464",
+    "anime-465",
+    "anime-466",
+    "anime-467",
+    "anime-468"
    ],
    "override": {
     "anime-343": {
@@ -557,10 +558,129 @@
    "hidden": true
   },
   {
+   "key": "KMY2",
+   "family": "KMY",
+   "name": "系列關卡：鬼滅之刃 無限列車篇",
+   "desc": "熟悉的旋律，熟悉的那一段",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": true,
+   "type": "mixed",
+   "slot": "main",
+   "series": true,
+   "topic": "鬼滅之刃",
+   "song": {
+    "audio": "assets/audio/series/KMY_gurenge.mp3",
+    "caption": "〈紅蓮華〉",
+    "loop": true,
+    "bgm": true
+   },
+   "ids": [
+    "anime-469",
+    "anime-541",
+    "anime-470",
+    "anime-471",
+    "anime-472",
+    "anime-473",
+    "anime-474",
+    "anime-475",
+    "anime-476",
+    "anime-477"
+   ],
+   "hidden": true
+  },
+  {
+   "key": "NA3",
+   "family": "NA",
+   "name": "系列關卡：火影忍者 自來也篇",
+   "desc": "這一段，看過的人都忘不了",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": true,
+   "type": "mixed",
+   "slot": "main",
+   "series": true,
+   "topic": "火影忍者疾風傳",
+   "song": {
+    "audio": "assets/audio/series/NA_sign.mp3",
+    "caption": "〈Sign〉",
+    "loop": true,
+    "bgm": true
+   },
+   "ids": [
+    "anime-478",
+    "anime-538",
+    "anime-484",
+    "anime-479",
+    "anime-480",
+    "anime-496",
+    "anime-481",
+    "anime-482",
+    "anime-483"
+   ],
+   "hidden": true
+  },
+  {
+   "key": "KN2",
+   "family": "KN",
+   "name": "系列關卡：名偵探柯南 黑衣組織篇",
+   "desc": "這個聲音，你一定聽過",
+   "mode": "搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": true,
+   "type": "mixed",
+   "slot": "main",
+   "series": true,
+   "topic": "名偵探柯南",
+   "song": {
+    "audio": "assets/audio/series/S04_conan_main_theme.mp3",
+    "caption": "名偵探柯南主題曲",
+    "loop": true,
+    "bgm": true
+   },
+   "ids": [
+    "anime-486",
+    "anime-487",
+    "anime-488",
+    "anime-490",
+    "anime-550",
+    "anime-551",
+    "anime-552",
+    "anime-493",
+    "anime-553",
+    "anime-495"
+   ],
+   "hidden": true
+  },
+  {
    "key": "NA2",
    "family": "NA",
    "name": "系列關卡：火影忍者 中忍考試篇",
-   "desc": "聽主題曲猜作品，接著 9 題環環相扣",
+   "desc": "從第一個音符開始追劇情",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -588,9 +708,9 @@
     "anime-352",
     "anime-353",
     "anime-354",
-    "anime-355",
     "anime-356",
     "anime-357",
+    "anime-537",
     "anime-358",
     "anime-359"
    ]
@@ -599,7 +719,7 @@
    "key": "OPMF",
    "family": "OP",
    "name": "系列關卡：航海王 頂上戰爭篇",
-   "desc": "聽主題曲猜作品，接著 9 題環環相扣",
+   "desc": "跟著劇情一路走到最後",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -627,10 +747,10 @@
     "anime-362",
     "anime-363",
     "anime-364",
-    "anime-365",
     "anime-366",
-    "anime-367",
     "anime-368",
+    "anime-527",
+    "anime-367",
     "anime-369"
    ]
   },
@@ -638,7 +758,7 @@
    "key": "HP4",
    "family": "HP",
    "name": "系列關卡：哈利波特 火盃的考驗",
-   "desc": "看劇照猜集數，接著 9 題環環相扣",
+   "desc": "一張畫面，接出整段故事",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -659,7 +779,7 @@
     "anime-371",
     "anime-372",
     "anime-373",
-    "anime-374",
+    "anime-579",
     "anime-375",
     "anime-376",
     "anime-377",
@@ -817,7 +937,7 @@
     "cold-001",
     "cold-049",
     "cold-051",
-    "cold-170",
+    "cold-214",
     "cold-074",
     "cold-052",
     "cold-067",
@@ -2184,7 +2304,7 @@
     "cold-147",
     "cold-134",
     "cold-118",
-    "cold-169",
+    "cold-209",
     "cold-145",
     "cold-130"
    ]

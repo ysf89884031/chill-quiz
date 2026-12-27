@@ -1,0 +1,778 @@
+[
+ {
+  "id": "V01",
+  "slot": "S04第1題",
+  "type": "open",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "猜作品",
+  "tags": [
+   "#航海王",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "橡膠身體、戴草帽的少年魯夫，是哪部作品的主角？",
+  "answer": "航海王",
+  "note": "《航海王》！魯夫和草帽海賊團的目標是找到大祕寶。也接受：海賊王、ONE PIECE。",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Monkey_D._Luffy"
+  ]
+ },
+ {
+  "id": "V02",
+  "slot": "S10第5題",
+  "type": "choice",
+  "level": 2,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#鬼滅之刃",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《鬼滅之刃》那田蜘蛛山上，斬下累腦袋的柱是誰？",
+  "answer": "富岡義勇",
+  "wrong": [
+   "胡蝶忍",
+   "宇髓天元",
+   "時透無一郎"
+  ],
+  "note": "水柱富岡義勇趕到，一招就砍下下弦之伍累的頭。",
+  "sources": [
+   "https://kimetsu-no-yaiba.fandom.com/wiki/Rui",
+   "https://kimetsu-no-yaiba.fandom.com/wiki/Mount_Natagumo_Arc"
+  ]
+ },
+ {
+  "id": "V03",
+  "slot": "S16第5題",
+  "type": "choice",
+  "level": 2,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#鋼之鍊金術師",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《鋼之鍊金術師》嫉妒被羅伊打回原形後，怎麼死的？",
+  "answer": "自己毀掉賢者之石",
+  "wrong": [
+   "被羅伊燒成灰燼",
+   "被莉莎一槍射殺",
+   "被暴食一口吞掉"
+  ],
+  "note": "被愛德看穿自己其實在羨慕人類，嫉妒羞憤到親手扯出賢者之石毀掉。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes（第 54 集）"
+  ]
+ },
+ {
+  "id": "V04",
+  "slot": "S16第7題",
+  "type": "order",
+  "level": 2,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#鋼之鍊金術師",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《鋼之鍊金術師》排出約定之日的事件先後",
+  "order": [
+   "羅伊被迫進行人體鍊成",
+   "父親大人吸走全國人靈魂",
+   "靈魂回到國民身上",
+   "父親大人被打敗"
+  ],
+  "tip": "先湊齊人柱，才輪到大計畫。",
+  "note": "霍恩海姆早就在全國埋下反制手段，讓靈魂回到原本的身體。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes（第 59～63 集）"
+  ]
+ },
+ {
+  "id": "V05",
+  "slot": "S19第9題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "《哈利波特》排出第三集的事件先後",
+  "order": [
+   "瑪姬姑媽被吹脹飄走",
+   "列車上遇到催狂魔",
+   "跩哥被鷹馬抓傷",
+   "寵物鼠班班現出原形"
+  ],
+  "tip": "從暑假一路排到學期末。",
+  "note": "班班的原形就是出賣哈利爸媽的彼得·佩迪魯。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Prisoner_of_Azkaban_(film)"
+  ]
+ },
+ {
+  "id": "V06",
+  "slot": "S23第6題",
+  "type": "order",
+  "level": 2,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#死神",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《死神》排出破面篇的事件先後",
+  "order": [
+   "一護向假面軍勢修行",
+   "織姬被帶往虛圈",
+   "一護等人潛入虛圈",
+   "一護打倒烏爾奇奧拉"
+  ],
+  "tip": "先練功，再去救人。",
+  "note": "烏爾奇奧拉是第 4 十刃，最後消散前才摸到織姬說的「心」。",
+  "sources": [
+   "https://bleach.fandom.com/wiki/Arrancar_Invasion",
+   "https://bleach.fandom.com/wiki/Invasion_of_Hueco_Mundo"
+  ]
+ },
+ {
+  "id": "V07",
+  "slot": "S15第10題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#鋼之鍊金術師",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《鋼之鍊金術師》排出中央到北方的事件先後",
+  "order": [
+   "羅伊燒死色慾",
+   "愛德被吞進暴食肚子",
+   "兄弟抵達布里格茲要塞",
+   "賽利姆的真面目曝光"
+  ],
+  "tip": "舞台從中央一路往北走。",
+  "note": "大總統的兒子賽利姆，其實是最早的人造人「傲慢」。",
+  "sources": [
+   "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes（第 19、25、33、37 集）"
+  ]
+ },
+ {
+  "id": "V08",
+  "slot": "S04第3題",
+  "type": "choice",
+  "level": 1,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#航海王",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《航海王》多佛朗明哥吃的是哪一顆惡魔果實？",
+  "answer": "線線果實",
+  "wrong": [
+   "花花果實",
+   "手術果實",
+   "影子果實"
+  ],
+  "note": "他能把線當刀刃，還能像操偶一樣控制別人。",
+  "replaces": "anime-529",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Dressrosa_Arc",
+   "https://onepiece.fandom.com/wiki/Donquixote_Doflamingo"
+  ]
+ },
+ {
+  "id": "V09",
+  "slot": "S04第6題",
+  "type": "choice",
+  "level": 2,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#航海王",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《航海王》多雷斯羅薩的玩具，真面目是什麼？",
+  "answer": "被變成玩具的人",
+  "wrong": [
+   "凱多工廠的機器人",
+   "用線操控的木偶",
+   "改造過的動物"
+  ],
+  "note": "砂糖用惡魔果實能力把人變成玩具，身邊的人還會忘記他們。",
+  "replaces": "anime-532",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Dressrosa_Arc"
+  ]
+ },
+ {
+  "id": "V10",
+  "slot": "S10第8題",
+  "type": "choice",
+  "level": 2,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#鬼滅之刃",
+   "#動漫",
+   "#日本",
+   "#竈門禰豆子"
+  ],
+  "question": "《鬼滅之刃》禰豆子在刀匠村出現什麼大變化？",
+  "answer": "不再怕陽光",
+  "wrong": [
+   "完全變回人類",
+   "學會水之呼吸",
+   "被無慘奪走意識"
+  ],
+  "note": "對抗半天狗時，她照到朝陽卻沒有消失，也因此被無慘盯上。",
+  "replaces": "anime-547",
+  "sources": [
+   "https://kimetsu-no-yaiba.fandom.com/wiki/Nezuko_Kamado"
+  ]
+ },
+ {
+  "id": "V11",
+  "slot": "S15第6題",
+  "type": "choice",
+  "level": 2,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#鋼之鍊金術師",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《鋼之鍊金術師》父親大人的外表，是照誰做的？",
+  "answer": "霍恩海姆",
+  "wrong": [
+   "愛德華·艾力克",
+   "金格·布拉德雷",
+   "提姆·馬可"
+  ],
+  "note": "長得像歸像，愛德兄弟真正的爸爸是霍恩海姆本人。",
+  "replaces": "anime-558",
+  "sources": [
+   "https://fma.fandom.com/wiki/Father"
+  ]
+ },
+ {
+  "id": "V12",
+  "slot": "S18第8題",
+  "type": "choice",
+  "level": 2,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美",
+   "#妙麗"
+  ],
+  "question": "《哈利波特》魔法石能帶給使用者什麼能力？",
+  "answer": "長生不老",
+  "wrong": [
+   "死而復生",
+   "隨意隱形",
+   "穿越時間"
+  ],
+  "note": "魔法石能讓人延長生命，但沒辦法讓死去的人復活。",
+  "replaces": "anime-569",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher%27s_Stone"
+  ]
+ },
+ {
+  "id": "V13",
+  "slot": "S21第9題",
+  "type": "choice",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "《哈利波特》哈利看了石內卜的記憶，得知自己身上有什麼？",
+  "answer": "佛地魔的靈魂碎片",
+  "wrong": [
+   "葛來分多的家族血統",
+   "雷文克勞的魔法天賦",
+   "重生石留下的詛咒"
+  ],
+  "note": "知道真相後，哈利獨自走進禁忌森林赴死。",
+  "replaces": "anime-587",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Deathly_Hallows_%E2%80%93_Part_2"
+  ]
+ },
+ {
+  "id": "V14",
+  "slot": "OP第9題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#航海王",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《航海王》排出司法島篇的事件先後",
+  "order": [
+   "草帽團抵達水之七島",
+   "羅賓被帶往司法島",
+   "草帽團燒掉世界政府旗",
+   "梅利號迎來告別"
+  ],
+  "tip": "從修船開始，到告別老船。",
+  "note": "為了搶回羅賓，草帽團直接向世界政府宣戰。",
+  "replaces": "anime-294",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Water_7_Arc",
+   "https://onepiece.fandom.com/wiki/Enies_Lobby_Arc"
+  ]
+ },
+ {
+  "id": "V15",
+  "slot": "OPID第9題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#航海王",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《航海王》排出魯夫闖推進城的事件先後",
+  "order": [
+   "靠漢考克掩護混進監獄",
+   "中了麥哲倫的毒倒下",
+   "在新人類樂園撿回一命",
+   "帶著囚犯往上層突圍"
+  ],
+  "tip": "先混進去，最後才往外衝。",
+  "note": "本來是一個人潛入，最後變成一大群囚犯大逃獄。",
+  "replaces": "anime-341",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Impel_Down_Arc"
+  ]
+ },
+ {
+  "id": "V16",
+  "slot": "OPMF第9題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#航海王",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《航海王》排出頂上戰爭的事件先後",
+  "order": [
+   "艾斯被押上處刑台",
+   "白鬍子的船從海底現身",
+   "艾斯掙脫束縛重獲自由",
+   "艾斯為保護魯夫喪命"
+  ],
+  "tip": "從公開處刑開始想。",
+  "note": "艾斯明明已經獲救，卻為了回嗆赤犬停下腳步。",
+  "replaces": "anime-367",
+  "sources": [
+   "https://onepiece.fandom.com/wiki/Marineford_Arc"
+  ]
+ },
+ {
+  "id": "V17",
+  "slot": "ZH第9題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#後宮甄嬛傳",
+   "#陸劇",
+   "#華語",
+   "#2010年代",
+   "#主題曲"
+  ],
+  "question": "《後宮甄嬛傳》排出甄嬛的經歷先後",
+  "order": [
+   "參加選秀入宮",
+   "穿純元舊衣惹怒皇上",
+   "出宮到甘露寺修行",
+   "回宮受封熹妃"
+  ],
+  "tip": "她曾經離開皇宮一次。",
+  "note": "離宮再回來的甄嬛，手段已經完全不同。",
+  "replaces": "anime-032",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Empresses_in_the_Palace"
+  ]
+ },
+ {
+  "id": "V18",
+  "slot": "NA第9題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#火影忍者",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《火影》排出第四次忍界大戰的事件先後",
+  "order": [
+   "面具男向五大國宣戰",
+   "斑以穢土轉生現身戰場",
+   "斑復活成為活人",
+   "斑發動無限月讀"
+  ],
+  "tip": "斑一步步拿回自己的力量。",
+  "note": "斑費盡心思，就是為了讓全世界進入同一場夢。",
+  "replaces": "anime-539",
+  "sources": [
+   "https://naruto.fandom.com/wiki/Fourth_Shinobi_World_War"
+  ]
+ },
+ {
+  "id": "V19",
+  "slot": "NA2第9題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#火影忍者",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《火影》排出中忍考試篇的事件先後",
+  "order": [
+   "佐助在死亡森林被咬",
+   "小李在預選賽戰我愛羅",
+   "鳴人打倒寧次",
+   "音忍與砂忍攻打木葉"
+  ],
+  "tip": "照考試關卡順序想。",
+  "note": "正賽打到一半，考場就變成戰場。",
+  "replaces": "anime-358",
+  "sources": [
+   "https://naruto.fandom.com/wiki/Ch%C5%ABnin_Exams_(Arc)",
+   "https://naruto.fandom.com/wiki/Konoha_Crush_(Arc)"
+  ]
+ },
+ {
+  "id": "V20",
+  "slot": "NA3第10題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#火影忍者",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《火影》排出自來也篇的事件先後",
+  "order": [
+   "自來也潛入雨隱村",
+   "自來也戰死",
+   "鳴人到妙木山修行",
+   "培因襲擊木葉"
+  ],
+  "tip": "師父的情報，讓徒弟有時間準備。",
+  "note": "鳴人解開師父的暗號後去修行，村子卻先一步遭襲。",
+  "replaces": "anime-483",
+  "sources": [
+   "https://naruto.fandom.com/wiki/Jiraiya",
+   "https://naruto.fandom.com/wiki/Naruto_Uzumaki"
+  ]
+ },
+ {
+  "id": "V21",
+  "slot": "FMA第10題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#鋼之鍊金術師",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《鋼之鍊金術師》排出兄弟的經歷先後",
+  "order": [
+   "兄弟嘗試人體鍊成",
+   "愛德成為國家鍊金術師",
+   "解讀馬可的研究筆記",
+   "潛入第五研究所"
+  ],
+  "tip": "一切從想媽媽開始。",
+  "note": "筆記指向賢者之石的真相，兄弟才追到第五研究所。",
+  "replaces": "anime-555",
+  "sources": [
+   "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes（第 2、7、8 集）",
+   "https://fma.fandom.com/wiki/Edward_Elric"
+  ]
+ },
+ {
+  "id": "V22",
+  "slot": "KN第10題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#名偵探柯南",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《黑鐵的魚影》排出事件的先後",
+  "order": [
+   "柯南一行人到八丈島",
+   "直美在浮標設施被綁走",
+   "灰原在飯店被擄走",
+   "灰原和直美逃出潛艇"
+  ],
+  "tip": "先度假，後出事。",
+  "note": "兩人在組織潛艇裡重逢，靠彼此合作脫身。",
+  "replaces": "anime-327",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Detective_Conan:_Black_Iron_Submarine"
+  ]
+ },
+ {
+  "id": "V23",
+  "slot": "KN2第8題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#名偵探柯南",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《名偵探柯南》排出事件的先後",
+  "order": [
+   "新一被灌藥變小",
+   "明美搶銀行後遭滅口",
+   "志保服藥逃出組織",
+   "灰原轉學到帝丹小學"
+  ],
+  "tip": "姊姊出事，妹妹才逃亡。",
+  "note": "志保被關起來時吞下自己研發的藥，縮小後逃了出去。",
+  "replaces": "anime-493",
+  "sources": [
+   "https://detectiveconan.fandom.com/wiki/Ai_Haibara",
+   "https://detectiveconan.fandom.com/wiki/Akemi_Miyano"
+  ]
+ },
+ {
+  "id": "V24",
+  "slot": "KMY第9題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#鬼滅之刃",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《鬼滅之刃》排出炭治郎的經歷先後",
+  "order": [
+   "拜鱗瀧為師學劍",
+   "通過最終選拔",
+   "在淺草遇見珠世",
+   "在那田蜘蛛山對戰累"
+  ],
+  "tip": "先當上隊員，才出任務。",
+  "note": "從拜師到對上下弦之伍，是立志篇的主線。",
+  "replaces": "anime-467",
+  "sources": [
+   "https://kimetsu-no-yaiba.fandom.com/wiki/Sakonji_Urokodaki",
+   "https://kimetsu-no-yaiba.fandom.com/wiki/Asakusa_Arc",
+   "https://kimetsu-no-yaiba.fandom.com/wiki/Mount_Natagumo_Arc"
+  ]
+ },
+ {
+  "id": "V25",
+  "slot": "KMY2第8題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#鬼滅之刃",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《鬼滅之刃》排出無限列車上的事件先後",
+  "order": [
+   "炭治郎一行搭上列車",
+   "乘客被魘夢拖入夢鄉",
+   "炭治郎斬下魘夢的頭",
+   "猗窩座突然現身"
+  ],
+  "tip": "最強的敵人最後才到。",
+  "note": "好不容易解決下弦之壹，上弦之參就找上門。",
+  "replaces": "anime-475",
+  "sources": [
+   "https://kimetsu-no-yaiba.fandom.com/wiki/Mugen_Train_Arc",
+   "https://kimetsu-no-yaiba.fandom.com/wiki/Enmu",
+   "https://kimetsu-no-yaiba.fandom.com/wiki/Akaza"
+  ]
+ },
+ {
+  "id": "V26",
+  "slot": "HP4第9題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "《哈利波特》排出第四集的事件先後",
+  "order": [
+   "哈利和火龍對決",
+   "霍格華茲舉行耶誕舞會",
+   "哈利潛入黑湖救人",
+   "佛地魔在墓地復活"
+  ],
+  "tip": "照三巫大賽的進度想。",
+  "note": "耶誕舞會夾在第一項和第二項任務之間。",
+  "replaces": "anime-378",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Goblet_of_Fire_(film)"
+  ]
+ },
+ {
+  "id": "V27",
+  "slot": "S21第8題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#哈利波特",
+   "#電影",
+   "#歐美"
+  ],
+  "question": "《哈利波特》排出尋找分靈體的事件先後",
+  "order": [
+   "眾人變身護送哈利",
+   "潛入魔法部偷小金匣",
+   "三人被抓到馬份莊園",
+   "闖進古靈閣金庫"
+  ],
+  "tip": "從離開水蠟樹街開始想。",
+  "note": "三人一路逃亡，最後騎著龍飛出古靈閣。",
+  "replaces": "anime-586",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Deathly_Hallows_%E2%80%93_Part_1",
+   "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Deathly_Hallows_%E2%80%93_Part_2"
+  ]
+ },
+ {
+  "id": "V28",
+  "slot": "S22第9題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#死神",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《死神》排出一護救露琪亞的事件先後",
+  "order": [
+   "一護得到死神力量",
+   "露琪亞被帶回屍魂界",
+   "一護闖進屍魂界",
+   "一護在處刑台救下露琪亞"
+  ],
+  "tip": "力量是誰給他的？從那裡開始。",
+  "note": "一護在最後一刻擋下處刑兵器雙殛。",
+  "replaces": "anime-595",
+  "sources": [
+   "https://bleach.fandom.com/wiki/Soul_Society_arc"
+  ]
+ },
+ {
+  "id": "V29",
+  "slot": "S24第8題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#咒術迴戰",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《咒術迴戰》排出懷玉·玉折的事件先後",
+  "order": [
+   "五條和夏油接下護衛任務",
+   "到沖繩救回黑井",
+   "甚爾在高專偷襲五條",
+   "理子遭甚爾射殺"
+  ],
+  "tip": "回到高專才是最危險的。",
+  "note": "以為任務快結束、一放鬆，就被甚爾逮到機會。",
+  "replaces": "anime-611",
+  "sources": [
+   "https://jujutsu-kaisen.fandom.com/wiki/Gojo%27s_Past_Arc"
+  ]
+ },
+ {
+  "id": "V30",
+  "slot": "S25第9題",
+  "type": "order",
+  "level": 3,
+  "domain": "影視動漫",
+  "play": "知識問答",
+  "tags": [
+   "#咒術迴戰",
+   "#動漫",
+   "#日本"
+  ],
+  "question": "《咒術迴戰》排出澀谷事變的事件先後",
+  "order": [
+   "五條悟被封印",
+   "甚爾在陀艮領域現身",
+   "伏黑召喚魔虛羅",
+   "七海建人遇害"
+  ],
+  "tip": "最強的人一倒，局面就失控。",
+  "note": "五條被封印後，澀谷的戰況一路惡化。",
+  "replaces": "anime-620",
+  "sources": [
+   "https://jujutsu-kaisen.fandom.com/wiki/Shibuya_Incident_Arc"
+  ]
+ }
+]
