@@ -85,7 +85,7 @@ const TQ = [
     await proj.keyboard.press('q'); await sleep(600);
     await host.click(`[data-play="round:${KEY}"]`); await until(async () => (await scr()) === 'intro');
     ok('關卡片頭計分說明寫固定分數', /全對 \+2，對 2 個 \+1/.test(await txt(proj, '.intro-score')), await txt(proj, '.intro-score'));
-    ok('關卡片頭寫「倒數 10 秒」（預設）', /10 秒/.test(await txt(proj, '.intro-rules')), await txt(proj, '.intro-rules'));
+    ok('關卡片頭不寫倒數秒數（老大 2026-12-27）', !/秒|倒數/.test(await txt(proj, '.intro-rules')), await txt(proj, '.intro-rules'));
     // 手機長流程（按到一半、重整手機、量版面）10 秒做不完：有手機那段改用 ⚙ 設定成 20 秒；預設 10 秒在 提早收卷.js 驗
     if (n) await proj.evaluate(() => localStorage.setItem('chillquiz.settings', JSON.stringify({ global: { countdown: { seconds: { order: 20 } } } })));
     await host.keyboard.press('PageDown'); await until(async () => (await scr()) === 'q'); await sleep(1500);

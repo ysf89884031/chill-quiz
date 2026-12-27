@@ -1079,7 +1079,7 @@
       }
       if (r && chaseOn()) { screenEl.innerHTML = chaseIntroHTML(chaseView(), r); Q.sound.play(G.chase.pub ? 'reveal' : 'whoosh'); return; }
       if (r) {
-        const cd = cdText(G.set.theme, G.set.ids);
+        // 片頭不寫倒數秒數（老大 2026-12-27：作答方式不同秒數不同，寫一個會以偏概全）
         const no = groupRoundObjs().findIndex((x) => x.key === r.key) + 1, main = maskNames(r.desc || '', [r]) || rTitle(r), tot = groupRoundObjs().length;
         // 上方小字不重複（老大 2026-12-24）：和下面的關卡名稱一樣就不放；單玩「音樂題」「系列關卡」不再加「｜🎵 音樂」
         const kick = r.spec2 ? '開始之前' : no ? `第 ${no}／${tot} 關` : G.quick || '關卡';
@@ -1089,12 +1089,11 @@
             ${kick === rTitle(r) ? '' : `<p class="intro-kicker">${esc(kick)}${mus ? '｜🎵 音樂' : ''}</p>`}
             <h1 class="intro-name${[...main].length > 13 ? ' long' : ''}">${esc(main)}</h1>
             <p class="intro-tag">${esc(rTitle(r))}</p>
-            <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">${r.spec2 ? '不計分' : esc(roundScoreText(r, G.set.ids))}</span><span>${cd}</span></div>
+            <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">${r.spec2 ? '不計分' : esc(roundScoreText(r, G.set.ids))}</span></div>
           </div>`;
         Q.sound.play('whoosh');
         return;
       }
-      const cd = cdText(G.set.theme, G.set.ids);
       const sc = e.scoring.mode === 'level' ? `答對 ${e.scoring.level[1]}／${e.scoring.level[2]}／${e.scoring.level[3]} 分（依難度）` : `答對 ${e.scoring.fixed} 分`;
       const flow = { direct: '直接公布答案', stagger: '先出題目，再出選項', eliminate: '逐一刪去錯誤選項' }[e.reveal.flow];
       screenEl.innerHTML = `
@@ -1102,7 +1101,7 @@
           <p class="intro-kicker">ROUND</p>
           <h1 class="intro-name">${esc(t.name)}</h1>
           <p class="intro-tag">${esc(t.tagline || '')}</p>
-          <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span>${cd}</span><span>${sc}${e.scoring.penalty ? `，答錯扣 ${e.scoring.penaltyPoints} 分` : ''}</span><span>${flow}</span></div>
+          <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span>${sc}${e.scoring.penalty ? `，答錯扣 ${e.scoring.penaltyPoints} 分` : ''}</span><span>${flow}</span></div>
         </div>`;
       Q.sound.play('whoosh');
     },
@@ -1280,7 +1279,7 @@
           <button type="button" class="rest-pv${nx ? '' : ' is-final'}" data-act="endnext" style="--c:${nx ? nx.color : 'var(--t-l2)'}">
             ${nx ? `<span class="rest-k">NEXT・第 ${nx.no}／${e.total} 關</span>
             <span class="rest-nm${nameCls(nx.name, 9, 13)}">${esc(nx.name)}${nx.music ? ' 🎵' : ''}</span>
-            <span class="rest-how"><span><i>${nx.ans === 'choice' ? '✋' : nx.ans === 'open' ? '🙋' : '✋🙋'}</i>${esc(nx.mode)}</span><span><i>📝</i>${nx.n} 題</span><span><i>⏱</i>${esc(nx.cd)}</span></span>
+            <span class="rest-how"><span><i>${nx.ans === 'choice' ? '✋' : nx.ans === 'open' ? '🙋' : '✋🙋'}</i>${esc(nx.mode)}</span><span><i>📝</i>${nx.n} 題</span></span>
             <span class="rest-line">${esc(nx.how)}</span>` : `<span class="rest-k">NEXT・全部完成</span>
             <span class="rest-nm">🏆 最終排名</span>
             <span class="rest-line">${e.total} 關都玩完了！累計分數先保密，從最後一名開始揭曉</span>`}

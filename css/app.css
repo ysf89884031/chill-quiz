@@ -479,7 +479,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .j-blank { margin: 0 .08em; }
 .j-blank .ch { display: inline-block; width: 1.08em; height: 1.08em; margin: 0 .06em; border: 5px solid var(--t-accent); border-radius: 50%; vertical-align: -.18em; text-align: center; line-height: .94em; font-style: normal; background: color-mix(in srgb, var(--t-accent) 12%, transparent); }
 .j-blank .ch b { color: var(--t-ok); opacity: 0; display: inline-block; transform: scale(.4); font-size: .7em; vertical-align: .08em; }   /* 字縮在圓圈裡，不壓到圈線 */
-.j-filled .j-blank .ch { border-color: var(--t-ok); }
+.j-filled .j-blank .ch { border-color: transparent; width: auto; margin: 0; border-width: 0; background: none; }   /* 公布時圓圈換成字（老大 2026-12-27：不要把字塞在圓圈裡） */
+.j-filled .j-blank .ch b { font-size: 1em; vertical-align: 0; }
 .j-filled .j-blank .ch b { animation: chIn .4s cubic-bezier(.3,1.6,.5,1) forwards; animation-delay: var(--d); }
 .j-lyrics.long p { font-size: 50px; }
 .j-lyrics.xlong p { font-size: 42px; }
@@ -785,6 +786,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .opt.tip-out .opt-txt { text-decoration: line-through; text-decoration-thickness: 4px; }
 .j-blank .ch.hint b { opacity: 1; transform: none; color: var(--t-accent); }
 .j-word { display: inline-block; white-space: nowrap; margin-right: .35em; }
+.j-filled .j-blank.en .ch { width: auto; margin: 0; }   /* 公布後英文字母照正常字距 */
 .j-blank.en .ch { width: .86em; height: .86em; line-height: .74em; margin: 0 .03em; }
 
 /* 選單：專題（放在關卡格子裡） */

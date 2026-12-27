@@ -95,7 +95,7 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   const info = await p.evaluate((k) => { const r = window.QUIZ.findRound(k); return { desc: r.desc, name: window.QUIZ.roundTitle(r) }; }, third);
   ok('標題頁：第 3／10 關', /第 3／10 關/.test(await text('.intro-kicker')));
   ok('主標題＝desc、副標題＝name', (await text('.intro-name')) === info.desc && (await text('.intro-tag')) === info.name, info);
-  ok('沒有「作答方式」，有題數、加分、倒數', !/作答方式|選擇題|問答題/.test(await text('.intro-rules')) && (await n('.intro-mode')) === 0 && /共 \d+ 題/.test(await text('.intro-rules')) && /答對/.test(await text('.intro-rules')) && /倒數|不倒數/.test(await text('.intro-rules')));
+  ok('沒有「作答方式」與倒數秒數（老大 2026-12-27），有題數、加分', !/作答方式|選擇題|問答題|倒數/.test(await text('.intro-rules')) && (await n('.intro-mode')) === 0 && /共 \d+ 題/.test(await text('.intro-rules')) && /答對/.test(await text('.intro-rules')), await text('.intro-rules'));
   await shot('07_關卡標題頁');
   await key('ArrowRight', 900); ok('標題頁下一步直接進第 1 題（沒有說明頁）', (await scr()) === 'q', await scr());
   await key('Digit1');
