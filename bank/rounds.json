@@ -26,9 +26,9 @@
    "desc": "知識、影視、動漫、歌曲輪番上陣，什麼都考一點",
    "rounds": [
     "demo",
-    "coldChoice2",
+    "know4",
     "anime1",
-    "coldMix1",
+    "know5",
     "anime2",
     "filmChoice1",
     "logo1",
@@ -36,7 +36,8 @@
     "OPMF",
     "m2000s1",
     "mWestern1"
-   ]
+   ],
+   "chase": 6
   },
   {
    "key": "g02",
@@ -54,7 +55,8 @@
     "KN",
     "animeOP",
     "jpTheme1"
-   ]
+   ],
+   "chase": 6
   },
   {
    "key": "g03",
@@ -62,17 +64,18 @@
    "desc": "老少咸宜的常識、電影與老歌，全家都能一起搶答",
    "rounds": [
     "demo",
-    "coldChoice1",
+    "know1",
     "anime5",
-    "coldMix2",
+    "know2",
     "filmChoice1",
-    "schoolMix1",
+    "know3",
     "safety1",
     "ZH",
     "newyear1",
     "mClassic1",
     "mClassic2"
-   ]
+   ],
+   "chase": 6
   },
   {
    "key": "g04",
@@ -90,7 +93,8 @@
     "animeOP",
     "mWestern1",
     "mClassic1"
-   ]
+   ],
+   "chase": 6
   },
   {
    "key": "g05",
@@ -98,17 +102,18 @@
    "desc": "冷知識、數理史地、生活安全與品牌，比誰知道得多",
    "rounds": [
     "demo",
-    "coldChoice1",
-    "schoolMix2",
+    "know6",
     "coldMix3",
     "school1",
+    "know7",
     "coldMix4",
     "schoolMix3",
     "safety2",
     "schoolMix4",
     "newyear1",
     "schoolMix5"
-   ]
+   ],
+   "chase": 6
   }
  ],
  "demo": {
@@ -2740,6 +2745,237 @@
     "ksong-267",
     "ksong-490",
     "ksong-578"
+   ]
+  },
+  {
+   "key": "know1",
+   "family": "know1",
+   "name": "知識題 1",
+   "desc": "腦袋暖身一下",
+   "topic": "知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "warmup",
+   "ids": [
+    "cold-271",
+    "cold-273",
+    "cold-122",
+    "cold-055",
+    "cold-254",
+    "cold-196",
+    "cold-195",
+    "cold-233",
+    "cold-235",
+    "cold-204"
+   ]
+  },
+  {
+   "key": "know2",
+   "family": "know2",
+   "name": "知識題 2",
+   "desc": "這題你會嗎？",
+   "topic": "知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "cold-182",
+    "cold-178",
+    "cold-138",
+    "cold-147",
+    "cold-220",
+    "cold-188",
+    "cold-200",
+    "cold-251",
+    "cold-048",
+    "cold-077"
+   ]
+  },
+  {
+   "key": "know3",
+   "family": "know3",
+   "name": "知識題 3",
+   "desc": "常識大考驗",
+   "topic": "知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "cold-269",
+    "cold-183",
+    "cold-116",
+    "cold-129",
+    "cold-232",
+    "cold-189",
+    "cold-261",
+    "cold-007",
+    "cold-072",
+    "cold-247"
+   ]
+  },
+  {
+   "key": "know4",
+   "family": "know4",
+   "name": "知識題 4",
+   "desc": "看誰知道得多",
+   "topic": "知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "warmup",
+   "ids": [
+    "cold-177",
+    "cold-264",
+    "cold-126",
+    "cold-230",
+    "cold-160",
+    "cold-190",
+    "cold-193",
+    "cold-250",
+    "cold-051",
+    "cold-064"
+   ]
+  },
+  {
+   "key": "know5",
+   "family": "know5",
+   "name": "知識題 5",
+   "desc": "生活處處是學問",
+   "topic": "知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "cold-267",
+    "cold-186",
+    "cold-027",
+    "cold-213",
+    "cold-246",
+    "cold-191",
+    "cold-197",
+    "cold-222",
+    "cold-052",
+    "cold-019"
+   ]
+  },
+  {
+   "key": "know6",
+   "family": "know6",
+   "name": "知識題 6",
+   "desc": "知識小達人",
+   "topic": "知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "warmup",
+   "ids": [
+    "cold-175",
+    "cold-268",
+    "cold-210",
+    "cold-255",
+    "cold-140",
+    "cold-201",
+    "cold-192",
+    "cold-205",
+    "cold-054",
+    "cold-065"
+   ]
+  },
+  {
+   "key": "know7",
+   "family": "know7",
+   "name": "知識題 7",
+   "desc": "答對就是你厲害",
+   "topic": "知識",
+   "category": "知識題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "cold-263",
+    "cold-270",
+    "cold-123",
+    "cold-227",
+    "cold-128",
+    "cold-262",
+    "cold-258",
+    "cold-239",
+    "cold-053",
+    "cold-207"
    ]
   }
  ],
