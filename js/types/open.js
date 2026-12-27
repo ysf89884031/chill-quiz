@@ -238,20 +238,7 @@
   }
 
   /* ---------- G：聽音 ---------- */
-  // ans＝true：播答案片段（題目／答案成對的聲音題，公布與公布後按 L；2026-12-18 偏執素材控轉老大指示）
-  function playAudio(el, q, ans) {
-    const b = ans ? Q.blk(q.answer) : Q.blk(q.question);
-    if (!b.audio) return;
-    const key = ans ? '_ansAudio' : '_audio';
-    if (ans) { Q.stopMedia(el); if (el._audio) { Q.segOff(el._audio); try { el._audio.pause(); } catch (e) {} } }
-    if (!el[key]) el[key] = Q.audioFor(b.audio);
-    el.classList.add('playing'); el.classList.remove('ended');
-    const st = el.querySelector('.g-status'); if (st) st.textContent = ans ? '♪ 答案片段播放中…' : '播放中…';
-    Q.playSeg(el[key], b.start, b.end, () => {
-      el.classList.remove('playing'); el.classList.add('ended');
-      const s = el.querySelector('.g-status'); if (s) s.textContent = '播放結束｜按 L 重播';
-    });
-  }
+  const playAudio = Q.playQAudio;   // 和選擇題的聽歌題共用（js/media.js）
 
   /* ---------- H：影片 ---------- */
   function playVideo(el, seg) {
@@ -510,12 +497,7 @@
         return;
       }
       if (t === 'J') {
-        el.innerHTML = `
-          <div class="g-stage j-top">
-            <div class="g-disc"><span>♪</span></div>
-            <div class="g-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
-            <p class="g-status"></p>
-          </div>
+        el.innerHTML = `${Q.gStageHTML('j-top')}
           ${songOf(q) ? `<p class="j-song"><span>♪</span>${esc(songOf(q))}</p>` : ''}
           <h2 class="q-text sm center">${esc(b.text || '')}</h2>
           <div class="j-lyrics${[...(q.lyrics || '')].length > 56 ? ' xlong' : [...(q.lyrics || '')].length > 36 ? ' long' : ''}"><p>${lyricsHTML(q.lyrics)}</p>${q.note ? `<span class="j-note">${esc(q.note)}</span>` : ''}</div>`;
@@ -523,12 +505,7 @@
         return;
       }
       if (t === 'G') {
-        el.innerHTML = `
-          <div class="g-stage">
-            <div class="g-disc"><span>♪</span></div>
-            <div class="g-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
-            <p class="g-status"></p>
-          </div>
+        el.innerHTML = `${Q.gStageHTML()}
           <h2 class="q-text sm center">${esc(b.text || '')}</h2>
           ${ansCard(q, 'g-ans')}`;
         // 答案框已經是最小高度（240px）時，再縮說明也不會讓版面變小，就停在這裡
