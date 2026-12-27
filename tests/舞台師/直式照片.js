@@ -4,6 +4,7 @@
 // 用法：python3 -m http.server 8765 &；NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/直式照片.js
 // 截圖存到 inbox/產出/2026-12-18_浮誇舞台師_直式照片版型/截圖/（1920×1080，deviceScaleFactor 1）
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const fs = require('fs'), path = require('path');
 const IMG_DIR = process.env.PT_IMG_DIR || '/tmp/claude-0/s/647232259533/scratchpad/直式測試';
 const SHOT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-18_浮誇舞台師_直式照片版型', '截圖');

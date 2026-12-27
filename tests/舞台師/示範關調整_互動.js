@@ -1,6 +1,7 @@
 // 示範關新規格互動檢查：上一頁（開場／題目／公布／小結／結算都能跳出）、設定鈕（單螢幕才有；雙螢幕、手機控制不顯示）、主題曲跨題（不重播、暫停保持、音量保持）、題目自帶影音。
 // 用法：python3 -m http.server 8765 &；NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/示範關調整_互動.js
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const fs = require('fs'), path = require('path');
 const OUT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-17_浮誇舞台師_示範關調整');
 const SHOT = path.join(OUT, '截圖');

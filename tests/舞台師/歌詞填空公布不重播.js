@@ -3,6 +3,7 @@
 // 另測「播放中就直接公布」也會停掉聲音；最後按 L 確認手動仍可從頭播。
 // 用法：python3 -m http.server 8765 &；NODE_PATH=$(npm root -g) node tests/舞台師/歌詞填空公布不重播.js
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const BASE = 'http://localhost:8765/', ID = 'ksong-494';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;

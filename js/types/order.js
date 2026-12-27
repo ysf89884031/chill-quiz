@@ -48,7 +48,7 @@
   }
 
   /* 下方作答區（js/app.js orderFoot 呼叫）：
-     info＝{ phones, revealed, teams: [{ name, color, sent }]（作答中的組）, rows: [{ name, color, items, gain, counted }]（公布結果） } */
+     info＝{ chase（追分關：不顯示單題分數）, phones, revealed, teams: [{ name, color, sent }]（作答中的組）, rows: [{ name, color, items, gain, counted }]（公布結果） } */
   function foot(el, q, ctx, info) {
     const box = el.querySelector(':scope > .od-foot'); if (!box) return;
     const hint = q.hint ? `（${esc(q.hint)}）` : '';

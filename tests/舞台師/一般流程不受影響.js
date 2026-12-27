@@ -5,6 +5,7 @@
 // 用法：先 python3 -m http.server 8765，再 NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/一般流程不受影響.js
 // 截圖存到 inbox/產出/2026-12-09_浮誇舞台師_畫面盤點/截圖_一般流程比對/；比對用 python3（PIL）算差異比例，所以要有 python3 與 PIL
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
