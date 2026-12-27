@@ -5747,6 +5747,620 @@
    "sources": [
     "https://zh.wikipedia.org/zh-tw/竹蜻蜓_(哆啦A夢)"
    ]
+  },
+  {
+   "id": "RD03",
+   "batch": "第三批改作答方式｜知識",
+   "from": "cold-206",
+   "type": "choice",
+   "level": 2,
+   "domain": "語文",
+   "sub": "國文",
+   "play": "冷知識",
+   "tags": [
+    "#台灣",
+    "#台語",
+    "#俗諺"
+   ],
+   "question": "「西瓜偎大邊」是形容人怎麼做？",
+   "answer": "靠向強的一方",
+   "wrong": [
+    "只挑便宜的買",
+    "做事不敢出頭",
+    "什麼都愛比大"
+   ],
+   "note": "比喻看情勢靠向有勢力的一邊。台語也寫作「西瓜倚大爿」。",
+   "sources": [
+    "https://zh.wikipedia.org/zh-tw/衣尾效應"
+   ]
+  },
+  {
+   "id": "RD04",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-105",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "冷知識",
+   "tags": [
+    "#灌籃高手",
+    "#櫻木花道",
+    "#動漫",
+    "#日本",
+    "#90年代"
+   ],
+   "question": "《灌籃高手》櫻木花道國中時被幾個女生甩過？",
+   "answer": "50個",
+   "wrong": [
+    "20個",
+    "30個",
+    "100個"
+   ],
+   "note": "櫻木國中告白 50 次全被拒絕。第 50 個女生說她喜歡籃球隊的小田，害他一度討厭籃球。",
+   "sources": [
+    "https://zh.wikipedia.org/zh-tw/櫻木花道"
+   ]
+  },
+  {
+   "id": "RD05",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-041",
+   "type": "choice",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#航海王",
+    "#魯夫",
+    "#二檔",
+    "#動漫",
+    "#日本",
+    "#90年代",
+    "#動漫必殺技大考驗"
+   ],
+   "question": "《航海王》魯夫的「二檔」，靠什麼原理變快變強？",
+   "answer": "加快血液流動",
+   "wrong": [
+    "讓骨頭變堅硬",
+    "吸收周圍熱氣",
+    "把空氣灌進肌肉"
+   ],
+   "note": "魯夫用雙腳當幫浦，把血液加速送往全身，身體發熱冒出蒸氣。橡膠血管才撐得住這種血壓。",
+   "sources": [
+    "https://onepiece.fandom.com/wiki/Gomu_Gomu_no_Mi/Gear_2_Techniques"
+   ]
+  },
+  {
+   "id": "RD06",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-132",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#網球王子",
+    "#幸村精市",
+    "#剝奪五感",
+    "#動漫",
+    "#日本",
+    "#2000年代"
+   ],
+   "question": "《網球王子》跟幸村精市比賽，對手會發生什麼怪事？",
+   "answer": "慢慢失去五感",
+   "wrong": [
+    "身體越來越沉重",
+    "眼前出現好幾顆球",
+    "忘記比賽的規則"
+   ],
+   "note": "幸村把每一球都打回去，讓對手陷入絕望，五感一點一點消失。他的稱號是「神之子」。",
+   "sources": [
+    "https://zh.wikipedia.org/zh-tw/网球王子角色列表"
+   ]
+  },
+  {
+   "id": "RD07",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-106",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "冷知識",
+   "tags": [
+    "#咒術迴戰",
+    "#五條悟",
+    "#動漫",
+    "#日本",
+    "#2020年代"
+   ],
+   "question": "《咒術迴戰》五條悟平常為什麼要遮住眼睛？",
+   "answer": "減輕六眼的負擔",
+   "wrong": [
+    "防止眼睛被偷走",
+    "避開陽光的傷害",
+    "隱藏自己的身分"
+   ],
+   "note": "六眼一直張開會讓人疲勞，所以他用眼罩遮住減輕負擔。遮住後他照樣能靠咒力「看見」四周。",
+   "sources": [
+    "https://jujutsu-kaisen.fandom.com/wiki/Six_Eyes"
+   ]
+  },
+  {
+   "id": "RD09",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-209",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#關於我轉生變成史萊姆這檔事",
+    "#利姆路",
+    "#維爾德拉",
+    "#動漫",
+    "#日本",
+    "#2010年代"
+   ],
+   "question": "《轉生史萊姆》利姆路用什麼方法，幫暴風龍破解封印？",
+   "answer": "吞進肚子裡解析",
+   "wrong": [
+    "用魔力從外面打破",
+    "找勇者本人來解除",
+    "唸咒語讓封印失效"
+   ],
+   "note": "利姆路把被「無限牢獄」封住的維爾德拉整個吞進胃袋，在體內慢慢解析封印。兩人從此成了好朋友。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/That_Time_I_Got_Reincarnated_as_a_Slime",
+    "https://en.wikipedia.org/wiki/Rimuru_Tempest"
+   ]
+  },
+  {
+   "id": "RD10",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-178",
+   "type": "choice",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#愛德華・愛力克",
+    "#動漫",
+    "#日本",
+    "#2000年代"
+   ],
+   "question": "《鋼之鍊金術師》愛德華為什麼不用畫鍊成陣就能鍊成？",
+   "answer": "他見過真理之門",
+   "wrong": [
+    "他體內有賢者之石",
+    "他的鐵手刻著陣",
+    "他遺傳了父親血統"
+   ],
+   "note": "愛德華人體鍊成時見過「真理」，之後只要雙手合掌就能鍊成，不必畫鍊成陣。同樣見過真理的人，也都有這個能力。",
+   "sources": [
+    "https://fma.fandom.com/wiki/The_Gate",
+    "https://fma.fandom.com/wiki/Alchemy"
+   ]
+  },
+  {
+   "id": "RD11",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-189",
+   "type": "choice",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#愛德華・愛力克",
+    "#動漫",
+    "#日本",
+    "#2000年代"
+   ],
+   "question": "《鋼之鍊金術師》愛德懷錶裡刻的「Don't forget」，是哪一天？",
+   "answer": "燒掉老家的那天",
+   "wrong": [
+    "媽媽過世的那天",
+    "考取資格的那天",
+    "人體鍊成的那天"
+   ],
+   "note": "懷錶蓋內刻著「Don't forget 3.Oct.11」，也就是 10 月 3 日，兄弟燒掉老家、踏上旅程的日子。燒掉房子，是要斷了自己的退路。",
+   "sources": [
+    "https://fma.fandom.com/wiki/Chapter_18:_The_Value_of_Sincerity",
+    "https://fma.fandom.com/wiki/Timeline/Manga"
+   ]
+  },
+  {
+   "id": "RD12",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-293",
+   "type": "choice",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#航海王",
+    "#CP9",
+    "#佛朗基",
+    "#水之七島",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《航海王》CP9 臥底水之七島，想搶的設計圖畫的是什麼？",
+   "answer": "古代兵器冥王",
+   "wrong": [
+    "古代兵器海王",
+    "古代兵器天王",
+    "海軍的新型軍艦"
+   ],
+   "note": "畫的是傳說中的古代兵器「冥王」。圖紙原本在造船大師湯姆一門手上，政府為了它，讓 CP9 在水之七島臥底了 5 年。",
+   "sources": [
+    "https://onepiece.fandom.com/wiki/Pluton"
+   ]
+  },
+  {
+   "id": "RD13",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-294",
+   "type": "choice",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#航海王",
+    "#佛朗基",
+    "#CP9",
+    "#司法島",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《航海王》古代兵器的設計圖，最後下場如何？",
+   "answer": "被佛朗基燒掉",
+   "wrong": [
+    "被 CP9 搶走",
+    "沉進了海底",
+    "被羅賓撕毀"
+   ],
+   "note": "佛朗基看到草帽團為羅賓向世界政府宣戰，當著斯帕達姆的面一把火燒掉設計圖，政府什麼都拿不到。",
+   "sources": [
+    "https://onepiece.fandom.com/wiki/Pluton"
+   ]
+  },
+  {
+   "id": "RD14",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-138",
+   "type": "choice",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#黑子的籃球",
+    "#木吉鐵平",
+    "#動漫",
+    "#日本",
+    "#2010年代"
+   ],
+   "question": "《影子籃球員》被奇蹟世代蓋過光芒的五位天才，稱號是什麼？",
+   "answer": "無冕五將",
+   "wrong": [
+    "暗影五虎",
+    "失落五星",
+    "逆襲五人"
+   ],
+   "note": "無冕五將比奇蹟世代大一屆，實力是天才級，卻因為奇蹟世代太耀眼而拿不到冠冕。誠凜的木吉鐵平就是其中之一。",
+   "sources": [
+    "https://zh.wikipedia.org/zh-tw/黑子的篮球角色列表"
+   ]
+  },
+  {
+   "id": "RD15",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-183",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#斯卡",
+    "#動漫",
+    "#日本",
+    "#2000年代"
+   ],
+   "question": "《鋼之鍊金術師》斯卡剛出場時，為什麼被軍方通緝？",
+   "answer": "連續殺害國家鍊金術師",
+   "wrong": [
+    "偷走軍方的賢者之石",
+    "炸掉中央司令部大樓",
+    "行刺大總統布拉德雷"
+   ],
+   "note": "斯卡專門襲擊國家鍊金術師，因為伊修瓦爾內戰時，族人被國家鍊金術師屠殺。他額頭的十字疤就是名字 Scar（疤痕）的由來。",
+   "sources": [
+    "https://fma.fandom.com/wiki/Scar"
+   ]
+  },
+  {
+   "id": "RD16",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-557",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《鋼之鍊金術師》暴食的肚子其實是什麼？",
+   "answer": "失敗的真理之門",
+   "wrong": [
+    "巨大的賢者之石",
+    "父親的另一分身",
+    "人體鍊成用的陣"
+   ],
+   "note": "父親大人想人工重造真理之門，暴食就是那個失敗品。",
+   "sources": [
+    "https://fma.fandom.com/wiki/Gluttony"
+   ]
+  },
+  {
+   "id": "RD17",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-577",
+   "type": "choice",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#哈利波特",
+    "#電影",
+    "#歐美",
+    "#榮恩"
+   ],
+   "question": "《哈利波特》榮恩家養老鼠斑斑 12 年，是從哪件事後開始？",
+   "answer": "哈利父母遇害",
+   "wrong": [
+    "榮恩剛剛出生",
+    "密室首次開啟",
+    "海格遭到退學"
+   ],
+   "note": "斑斑其實是彼得·佩迪魯，他在哈利爸媽遇害後假死，變成老鼠躲進衛斯理家。",
+   "sources": [
+    "https://harrypotter.fandom.com/wiki/Peter_Pettigrew"
+   ]
+  },
+  {
+   "id": "RD19",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-415",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#七龍珠",
+    "#動漫",
+    "#日本",
+    "#80年代"
+   ],
+   "question": "《七龍珠》中，集齊七顆龍珠可以召喚出什麼？",
+   "answer": "神龍",
+   "note": "集齊七顆龍珠後，可以召喚神龍並許下願望。也接受：龍神。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Dragon_Balls"
+   ]
+  },
+  {
+   "id": "RD20",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-421",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#哆啦A夢",
+    "#動漫",
+    "#日本",
+    "#兒童友善"
+   ],
+   "question": "《哆啦A夢》中，哆啦A夢最喜歡吃什麼？",
+   "answer": "銅鑼燒",
+   "note": "銅鑼燒是哆啦A夢最喜歡的點心，也是他的經典角色特色。也接受：どら焼き、Dorayaki。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Doraemon_(character)"
+   ]
+  },
+  {
+   "id": "RD21",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-424",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#哆啦A夢",
+    "#動漫",
+    "#日本",
+    "#兒童友善"
+   ],
+   "question": "《哆啦A夢》中，神奇道具主要放在哪裡？",
+   "answer": "四次元百寶袋",
+   "note": "哆啦A夢肚子前的四次元百寶袋，可以拿出各式各樣的未來道具。也接受：百寶袋、四次元口袋、肚子前的口袋。",
+   "sources": [
+    "https://zh.moegirl.org.cn/四次元口袋"
+   ]
+  },
+  {
+   "id": "RD22",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-436",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#SPY×FAMILY",
+    "#動漫",
+    "#日本",
+    "#2020年代"
+   ],
+   "question": "《SPY×FAMILY》中，安妮亞擁有什麼特殊能力？",
+   "answer": "讀心術",
+   "note": "安妮亞能讀取別人的內心想法，因此知道家人隱藏的祕密。也接受：讀心、讀心聲、讀取別人想法、心電感應。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Anya_Forger"
+   ]
+  },
+  {
+   "id": "RD23",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-522",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鐵達尼號",
+    "#電影",
+    "#歐美",
+    "#90年代"
+   ],
+   "question": "在電影《鐵達尼號》中，郵輪撞上什麼而沉沒？",
+   "answer": "冰山",
+   "note": "鐵達尼號在 1912 年 4 月撞上冰山，電影以這起真實船難為背景。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Titanic_(1997_film)"
+   ]
+  },
+  {
+   "id": "RD24",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-449",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#寶可夢",
+    "#動漫",
+    "#日本",
+    "#90年代"
+   ],
+   "question": "《寶可夢》中，皮卡丘最主要使用哪一種屬性的力量？",
+   "answer": "電屬性",
+   "note": "皮卡丘是電屬性寶可夢，能從臉頰的電氣囊釋放電力。也接受：電、電系。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pikachu",
+    "https://zh.wikipedia.org/zh-tw/皮卡丘"
+   ]
+  },
+  {
+   "id": "RD25",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-450",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#寶可夢",
+    "#動漫",
+    "#日本",
+    "#90年代"
+   ],
+   "question": "《寶可夢》中，訓練家通常使用什麼道具收服寶可夢？",
+   "answer": "精靈球",
+   "note": "精靈球是寶可夢系列最具代表性的道具，可以收服及攜帶寶可夢。也接受：寶貝球。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Pok%C3%A9_Ball"
+   ]
+  },
+  {
+   "id": "RD27",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-569",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#哈利波特",
+    "#電影",
+    "#歐美",
+    "#妙麗"
+   ],
+   "question": "《哈利波特》用魔法石可以做出哪一種藥？",
+   "answer": "長生不老藥",
+   "wrong": [
+    "福來福喜",
+    "吐真劑",
+    "變身水"
+   ],
+   "note": "魔法石能做出長生不老藥讓人延長生命，但不能讓死去的人復活。",
+   "sources": [
+    "https://harrypotter.fandom.com/wiki/Philosopher%27s_Stone"
+   ]
+  },
+  {
+   "id": "RD28",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-359",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本",
+    "#2000年代"
+   ],
+   "question": "《火影》排出中忍考試篇的事件先後",
+   "order": [
+    "考生闖進死亡森林",
+    "小李對戰我愛羅",
+    "鳴人打倒寧次",
+    "三代火影犧牲"
+   ],
+   "note": "三代目火影用屍鬼封盡封住大蛇丸的雙手，自己也因此犧牲。",
+   "tip": "照考試進行的過程想",
+   "sources": [
+    "https://naruto.fandom.com/wiki/Ch%C5%ABnin_Exams_(Arc)",
+    "https://en.wikipedia.org/wiki/Naruto_season_2",
+    "https://naruto.fandom.com/wiki/Hiruzen_Sarutobi"
+   ]
+  },
+  {
+   "id": "RD29",
+   "batch": "第三批改作答方式｜動漫",
+   "from": "anime-378",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#哈利波特",
+    "#電影",
+    "#歐美",
+    "#2000年代"
+   ],
+   "question": "《哈利波特》排出火盃考驗的事件先後",
+   "order": [
+    "從火龍手中拿金蛋",
+    "到黑湖水底救人",
+    "在迷宮中碰到獎盃",
+    "佛地魔在墓地復活"
+   ],
+   "note": "迷宮裡的獎盃是個港口鑰，一碰就把哈利帶到墓地。",
+   "tip": "照三巫鬥法大賽的進度想",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Goblet_of_Fire_(film)",
+    "https://harrypotter.fandom.com/wiki/Triwizard_Tournament"
+   ]
   }
  ]
 }
