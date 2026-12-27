@@ -603,21 +603,6 @@
    "batch": "知識補題｜問答｜體育"
   },
   {
-   "id": "G50",
-   "type": "open",
-   "level": 1,
-   "domain": "語文",
-   "sub": "英文",
-   "play": "知識問答",
-   "tags": [
-    "#英文"
-   ],
-   "question": "英文 Thank you 是什麼意思？",
-   "answer": "謝謝",
-   "note": "Thank you 用來表達感謝。 也接受：感謝。",
-   "batch": "知識補題｜問答｜英文"
-  },
-  {
    "id": "G51",
    "type": "open",
    "level": 1,
