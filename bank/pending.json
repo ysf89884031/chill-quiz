@@ -4199,6 +4199,1205 @@
     "1997",
     "2004"
    ]
+  },
+  {
+   "id": "M01",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌手",
+   "group": "ksong-s13",
+   "mid": "M-0131",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#楊宗緯"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0131-03.mp3",
+    "start": 1.0,
+    "end": 8.5,
+    "text": "這首歌是誰唱的？"
+   },
+   "answer": "楊宗緯",
+   "wrong": [
+    "蕭敬騰",
+    "林宥嘉",
+    "潘裕文"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕〈洋蔥〉副歌。",
+   "batch": "題組音樂關｜華語歌曲・2000 年代 1",
+   "from": "ksong-082",
+   "source": [
+    "https://zh.wikipedia.org/wiki/%E9%B4%BF%E5%AD%90_(%E6%A5%8A%E5%AE%97%E7%B7%AF%E5%B0%88%E8%BC%AF)",
+    "https://zh.wikipedia.org/wiki/%E6%A5%8A%E5%AE%97%E7%B7%AF"
+   ]
+  },
+  {
+   "id": "M02",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語",
+    "#2000年代"
+   ],
+   "question": "這四張五月天專輯，依發行先後排序",
+   "order": [
+    "《愛情萬歲》",
+    "《神的孩子都在跳舞》",
+    "《後青春期的詩》",
+    "《第二人生》"
+   ],
+   "orderLabel": [
+    "2000.07",
+    "2004.11",
+    "2008.10",
+    "2011.12"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《愛情萬歲》 2000.07、《神的孩子都在跳舞》 2004.11、《後青春期的詩》 2008.10、《第二人生》 2011.12。",
+   "batch": "題組音樂關｜華語歌曲・2000 年代 1",
+   "source": [
+    "https://zh.wikipedia.org/wiki/愛情萬歲_(專輯)",
+    "https://zh.wikipedia.org/wiki/神的孩子都在跳舞_(專輯)",
+    "https://zh.wikipedia.org/wiki/後青春期的詩",
+    "https://zh.wikipedia.org/wiki/第二人生_(專輯)"
+   ]
+  },
+  {
+   "id": "M03",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-s25",
+   "mid": "M-0143",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#林俊傑",
+    "#蔡卓妍"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0143-01.mp3",
+    "start": 0.0,
+    "end": 10.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0143-02.mp3",
+    "start": 1.0,
+    "end": 12.0,
+    "text": "〈小酒窩〉"
+   },
+   "wrong": [
+    "〈屋頂〉",
+    "〈珊瑚海〉",
+    "〈好心分手〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕林俊傑、蔡卓妍〈小酒窩〉前奏。",
+   "batch": "題組音樂關｜華語歌曲・2000 年代 1",
+   "from": "ksong-167",
+   "source": [
+    "https://zh.wikipedia.org/wiki/JJ%E9%99%B8"
+   ]
+  },
+  {
+   "id": "M04",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語",
+    "#2000年代"
+   ],
+   "question": "這四張周杰倫專輯，依發行先後排序",
+   "order": [
+    "《Jay》",
+    "《八度空間》",
+    "《11月的蕭邦》",
+    "《魔杰座》"
+   ],
+   "orderLabel": [
+    "2000.11",
+    "2002.07",
+    "2005.11",
+    "2008.10"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《Jay》 2000.11、《八度空間》 2002.07、《11月的蕭邦》 2005.11、《魔杰座》 2008.10。",
+   "batch": "題組音樂關｜華語歌曲・2000 年代 1",
+   "source": [
+    "https://zh.wikipedia.org/wiki/Jay_(專輯)",
+    "https://zh.wikipedia.org/wiki/八度空間_(專輯)",
+    "https://zh.wikipedia.org/wiki/11月的蕭邦",
+    "https://zh.wikipedia.org/wiki/魔杰座"
+   ]
+  },
+  {
+   "id": "M05",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-M-0263",
+   "mid": "M-0263",
+   "tags": [
+    "#2000年代",
+    "#華語",
+    "#孫燕姿",
+    "#向左走向右走"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0263-01.mp3",
+    "start": 0.0,
+    "end": 10.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0263-02.mp3",
+    "start": 1.0,
+    "end": 11.5,
+    "text": "〈遇見〉"
+   },
+   "wrong": [
+    "〈開始懂了〉",
+    "〈天黑黑〉",
+    "〈綠光〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕孫燕姿〈遇見〉前奏。",
+   "batch": "題組音樂關｜華語歌曲・2000 年代 1",
+   "from": "ksong-526",
+   "source": [
+    "https://zh.wikipedia.org/wiki/The_Moment_(%E5%AD%AB%E7%87%95%E5%A7%BF%E5%B0%88%E8%BC%AF)",
+    "https://en.wikipedia.org/wiki/Turn_Left,_Turn_Right"
+   ]
+  },
+  {
+   "id": "M06",
+   "type": "order",
+   "level": 3,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語",
+    "#2000年代"
+   ],
+   "question": "這四首華語歌，依收錄專輯的發行先後排序",
+   "order": [
+    "陶喆〈黑色柳丁〉",
+    "楊丞琳〈曖昧〉",
+    "張震嶽〈小宇〉",
+    "林宥嘉〈說謊〉"
+   ],
+   "orderLabel": [
+    "2002.08",
+    "2005.09",
+    "2007.07",
+    "2009.10"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：陶喆〈黑色柳丁〉 2002.08、楊丞琳〈曖昧〉 2005.09、張震嶽〈小宇〉 2007.07、林宥嘉〈說謊〉 2009.10。",
+   "batch": "題組音樂關｜華語歌曲・2000 年代 1",
+   "source": [
+    "https://zh.wikipedia.org/wiki/黑色柳丁",
+    "https://zh.wikipedia.org/wiki/曖昧_(楊丞琳專輯)",
+    "https://zh.wikipedia.org/wiki/OK_(張震嶽專輯)",
+    "https://zh.wikipedia.org/wiki/感官/世界"
+   ]
+  },
+  {
+   "id": "M07",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌手",
+   "group": "ksong-s49",
+   "mid": "M-0167",
+   "tags": [
+    "#2000年代",
+    "#英文",
+    "#TaylorSwift"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0167-01.mp3",
+    "start": 1.0,
+    "end": 9.5,
+    "text": "這首歌是誰唱的？"
+   },
+   "answer": "Taylor Swift",
+   "wrong": [
+    "Avril Lavigne",
+    "Miley Cyrus",
+    "Katy Perry"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕〈Love Story〉副歌。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "from": "ksong-298",
+   "source": [
+    "https://en.wikipedia.org/wiki/Love_Story_(Taylor_Swift_song)",
+    "https://en.wikipedia.org/wiki/Fearless_(Taylor_Swift_album)"
+   ]
+  },
+  {
+   "id": "M08",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#英文"
+   ],
+   "question": "這四首英文歌，依發行年份排序",
+   "order": [
+    "〈Yesterday Once More〉",
+    "〈Last Christmas〉",
+    "〈...Baby One More Time〉",
+    "Adele〈Hello〉"
+   ],
+   "orderLabel": [
+    "1973",
+    "1984",
+    "1998",
+    "2015"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：〈Yesterday Once More〉 1973、〈Last Christmas〉 1984、〈...Baby One More Time〉 1998、Adele〈Hello〉 2015。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "source": [
+    "https://en.wikipedia.org/wiki/Yesterday_Once_More_(song)",
+    "https://en.wikipedia.org/wiki/Last_Christmas",
+    "https://en.wikipedia.org/wiki/...Baby_One_More_Time_(song)",
+    "https://en.wikipedia.org/wiki/Hello_(Adele_song)"
+   ]
+  },
+  {
+   "id": "M09",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-s51",
+   "mid": "M-0169",
+   "tags": [
+    "#2010年代",
+    "#英文",
+    "#IdinaMenzel",
+    "#冰雪奇緣",
+    "#主題曲"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0169-01.mp3",
+    "start": 0.0,
+    "end": 10.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0169-03.mp3",
+    "start": 1.0,
+    "end": 8.5,
+    "text": "〈Let It Go〉"
+   },
+   "wrong": [
+    "〈Into the Unknown〉",
+    "〈How Far I'll Go〉",
+    "〈Reflection〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕Idina Menzel〈Let It Go〉前奏。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "from": "ksong-308",
+   "source": [
+    "https://en.wikipedia.org/wiki/Frozen_(soundtrack)",
+    "https://en.wikipedia.org/wiki/Let_It_Go_(Disney_song)"
+   ]
+  },
+  {
+   "id": "M10",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#英文"
+   ],
+   "question": "這四張披頭四專輯，依發行先後排序",
+   "order": [
+    "《Please Please Me》",
+    "《Help!》",
+    "《Sgt. Pepper》",
+    "《Abbey Road》"
+   ],
+   "orderLabel": [
+    "1963.03",
+    "1965.08",
+    "1967.05",
+    "1969.09"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《Please Please Me》 1963.03、《Help!》 1965.08、《Sgt. Pepper》 1967.05、《Abbey Road》 1969.09。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "source": [
+    "https://en.wikipedia.org/wiki/Please_Please_Me",
+    "https://en.wikipedia.org/wiki/Help!_(album)",
+    "https://en.wikipedia.org/wiki/Sgt._Pepper's_Lonely_Hearts_Club_Band",
+    "https://en.wikipedia.org/wiki/Abbey_Road"
+   ]
+  },
+  {
+   "id": "M11",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-s45",
+   "mid": "M-0163",
+   "tags": [
+    "#2010年代",
+    "#英文",
+    "#EdSheeran"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0163-01.mp3",
+    "start": 0.0,
+    "end": 9.5,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0163-02.mp3",
+    "start": 1.0,
+    "end": 11.5,
+    "text": "〈Shape of You〉"
+   },
+   "wrong": [
+    "〈Photograph〉",
+    "〈Thinking Out Loud〉",
+    "〈Castle on the Hill〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕Ed Sheeran〈Shape of You〉前奏。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "from": "ksong-279",
+   "source": [
+    "https://en.wikipedia.org/wiki/Shape_of_You",
+    "https://en.wikipedia.org/wiki/÷_(album)"
+   ]
+  },
+  {
+   "id": "M12",
+   "type": "order",
+   "level": 3,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#英文"
+   ],
+   "question": "這四張 Coldplay 專輯，依發行先後排序",
+   "order": [
+    "《Parachutes》",
+    "《A Rush of Blood》",
+    "《X&Y》",
+    "《Viva la Vida》"
+   ],
+   "orderLabel": [
+    "2000.07",
+    "2002.08",
+    "2005.06",
+    "2008.06"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《Parachutes》 2000.07、《A Rush of Blood》 2002.08、《X&Y》 2005.06、《Viva la Vida》 2008.06。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "source": [
+    "https://en.wikipedia.org/wiki/Parachutes_(Coldplay_album)",
+    "https://en.wikipedia.org/wiki/A_Rush_of_Blood_to_the_Head",
+    "https://en.wikipedia.org/wiki/X&Y",
+    "https://en.wikipedia.org/wiki/Viva_la_Vida_or_Death_and_All_His_Friends"
+   ]
+  },
+  {
+   "id": "M13",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "猜主題曲",
+   "group": "鋼之鍊金術師",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#主題曲",
+    "#動漫",
+    "#日本",
+    "#2000年代"
+   ],
+   "question": {
+    "audio": "assets/audio/anime/op_fma_again.mp3",
+    "start": 1.0,
+    "end": 16.0,
+    "text": "聽這段片頭曲，猜是哪一部動畫？"
+   },
+   "answer": "鋼之鍊金術師",
+   "wrong": [
+    "青之驅魔師",
+    "黑執事",
+    "魔奇少年"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕這首是2009年版《鋼之鍊金術師 FULLMETAL ALCHEMIST》第一首片頭曲〈again〉，由 YUI 作詞作曲並演唱。 也接受：鋼鍊、FULLMETAL ALCHEMIST。",
+   "tip": "主角是一對兄弟",
+   "batch": "題組音樂關｜主題曲・動畫片頭｜問答題",
+   "from": "anime-284",
+   "source": [
+    "https://en.wikipedia.org/wiki/Again_(Yui_song)",
+    "https://en.wikipedia.org/wiki/Fullmetal_Alchemist:_Brotherhood"
+   ]
+  },
+  {
+   "id": "M14",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#動畫",
+    "#日本"
+   ],
+   "question": "這四部動畫，依電視首播先後排序",
+   "order": [
+    "《機動戰士鋼彈》",
+    "《灌籃高手》",
+    "《犬夜叉》",
+    "《排球少年!!》"
+   ],
+   "orderLabel": [
+    "1979.04",
+    "1993.10",
+    "2000.10",
+    "2014.04"
+   ],
+   "hint": "最早首播的先按",
+   "note": "發行／首播時間：《機動戰士鋼彈》 1979.04、《灌籃高手》 1993.10、《犬夜叉》 2000.10、《排球少年!!》 2014.04。",
+   "batch": "題組音樂關｜主題曲・動畫片頭｜問答題",
+   "source": [
+    "https://en.wikipedia.org/wiki/Mobile_Suit_Gundam",
+    "https://en.wikipedia.org/wiki/Slam_Dunk_(manga)",
+    "https://en.wikipedia.org/wiki/Inuyasha_(TV_series)",
+    "https://en.wikipedia.org/wiki/Haikyu!!_(TV_series)"
+   ]
+  },
+  {
+   "id": "M15",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "猜主題曲",
+   "group": "我推的孩子",
+   "tags": [
+    "#我推的孩子",
+    "#主題曲",
+    "#動漫",
+    "#日本",
+    "#2020年代"
+   ],
+   "question": {
+    "audio": "assets/audio/anime/op_oshinoko_idol.mp3",
+    "start": 1.0,
+    "end": 16.0,
+    "text": "聽這段片頭曲，猜是哪一部動畫？"
+   },
+   "answer": "我推的孩子",
+   "wrong": [
+    "偶像大師",
+    "孤獨搖滾！",
+    "輝夜姬想讓人告白"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕這首是《我推的孩子》第1季片頭曲〈IDOL〉，由YOASOBI演唱。它是第一首登上告示牌「美國以外全球榜」冠軍的日本歌曲。 也接受：【我推的孩子】、推しの子、我推。",
+   "tip": "主角是一位偶像",
+   "batch": "題組音樂關｜主題曲・動畫片頭｜問答題",
+   "from": "anime-285",
+   "source": [
+    "https://en.wikipedia.org/wiki/Idol_(Yoasobi_song)"
+   ]
+  },
+  {
+   "id": "M16",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#動畫",
+    "#日本"
+   ],
+   "question": "這四部熱門動畫，依首播先後排序",
+   "order": [
+    "《聖鬥士星矢》",
+    "《網球王子》",
+    "《FAIRY TAIL魔導少年》",
+    "《藥師少女的獨語》"
+   ],
+   "orderLabel": [
+    "1986.10",
+    "2001.10",
+    "2009.10",
+    "2023.10"
+   ],
+   "hint": "最早首播的先按",
+   "note": "發行／首播時間：《聖鬥士星矢》 1986.10、《網球王子》 2001.10、《FAIRY TAIL魔導少年》 2009.10、《藥師少女的獨語》 2023.10。",
+   "batch": "題組音樂關｜主題曲・動畫片頭｜問答題",
+   "source": [
+    "https://en.wikipedia.org/wiki/Saint_Seiya",
+    "https://en.wikipedia.org/wiki/The_Prince_of_Tennis",
+    "https://en.wikipedia.org/wiki/Fairy_Tail_(TV_series)",
+    "https://en.wikipedia.org/wiki/The_Apothecary_Diaries"
+   ]
+  },
+  {
+   "id": "M17",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "猜主題曲",
+   "group": "肌肉魔法使",
+   "tags": [
+    "#肌肉魔法使",
+    "#主題曲",
+    "#動漫",
+    "#日本",
+    "#2020年代"
+   ],
+   "question": {
+    "audio": "assets/audio/anime/op_mashle_bbbb.mp3",
+    "start": 1.0,
+    "end": 16.0,
+    "text": "聽這段片頭曲，猜是哪一部動畫？"
+   },
+   "answer": "肌肉魔法使",
+   "wrong": [
+    "膽大黨",
+    "黑色五葉草",
+    "魔法科高中的劣等生"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕這首是《肌肉魔法使》第2季片頭曲〈Bling-Bang-Bang-Born〉，由Creepy Nuts演唱。片頭動畫的「BBBB舞」在TikTok爆紅，連配音員都跳了。 也接受：MASHLE、マッシュル。",
+   "tip": "主角靠肌肉打天下",
+   "batch": "題組音樂關｜主題曲・動畫片頭｜問答題",
+   "from": "anime-286",
+   "source": [
+    "https://en.wikipedia.org/wiki/Bling-Bang-Bang-Born"
+   ]
+  },
+  {
+   "id": "M18",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#動畫",
+    "#日本"
+   ],
+   "question": "這四部動畫作品，依首播先後排序",
+   "order": [
+    "《原子小金剛》",
+    "《死亡筆記本》",
+    "《刀劍神域》",
+    "《怪獸8號》"
+   ],
+   "orderLabel": [
+    "1963.01",
+    "2006.10",
+    "2012.07",
+    "2024.04"
+   ],
+   "hint": "最早首播的先按",
+   "note": "發行／首播時間：《原子小金剛》 1963.01、《死亡筆記本》 2006.10、《刀劍神域》 2012.07、《怪獸8號》 2024.04。",
+   "batch": "題組音樂關｜主題曲・動畫片頭｜問答題",
+   "source": [
+    "https://en.wikipedia.org/wiki/Astro_Boy_(1963_TV_series)",
+    "https://en.wikipedia.org/wiki/Death_Note",
+    "https://en.wikipedia.org/wiki/Sword_Art_Online_(TV_series)",
+    "https://en.wikipedia.org/wiki/Kaiju_No._8"
+   ]
+  },
+  {
+   "id": "M19",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜主題曲",
+   "group": "ksong-M-0235",
+   "mid": "M-0235",
+   "tags": [
+    "#2020年代",
+    "#日文",
+    "#Eve",
+    "#咒術迴戰",
+    "#主題曲"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0235-01.mp3",
+    "start": 1.0,
+    "end": 11.5,
+    "text": "這是哪部作品的主題曲？"
+   },
+   "answer": "《咒術迴戰》",
+   "wrong": [
+    "《藍色監獄》",
+    "《黑色五葉草》",
+    "《東京喰種》"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕Eve〈廻廻奇譚〉副歌。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "from": "ksong-505",
+   "source": [
+    "https://en.wikipedia.org/wiki/Kaikai_Kitan/Ao_no_Waltz",
+    "https://ja.wikipedia.org/wiki/%E5%BB%BB%E5%BB%BB%E5%A5%87%E8%AD%9A/%E8%92%BC%E3%81%AE%E3%83%AF%E3%83%AB%E3%83%84",
+    "https://ja.wikipedia.org/wiki/%E5%91%AA%E8%A1%93%E5%BB%BB%E6%88%A6_(%E3%82%A2%E3%83%8B%E3%83%A1)"
+   ]
+  },
+  {
+   "id": "M20",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#動漫",
+    "#日本"
+   ],
+   "question": "這四部新海誠電影，依日本上映先後排序",
+   "order": [
+    "《秒速5公分》",
+    "《言葉之庭》",
+    "《你的名字》",
+    "《鈴芽之旅》"
+   ],
+   "orderLabel": [
+    "2007.03",
+    "2013.05",
+    "2016.08",
+    "2022.11"
+   ],
+   "hint": "最早上映的先按",
+   "note": "發行／首播時間：《秒速5公分》 2007.03、《言葉之庭》 2013.05、《你的名字》 2016.08、《鈴芽之旅》 2022.11。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "source": [
+    "https://en.wikipedia.org/wiki/5_Centimeters_per_Second",
+    "https://en.wikipedia.org/wiki/The_Garden_of_Words",
+    "https://en.wikipedia.org/wiki/Your_Name",
+    "https://en.wikipedia.org/wiki/Suzume_(film)"
+   ]
+  },
+  {
+   "id": "M21",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜主題曲",
+   "group": "ksong-M-0236",
+   "mid": "M-0236",
+   "tags": [
+    "#2020年代",
+    "#日文",
+    "#米津玄師",
+    "#鏈鋸人",
+    "#主題曲"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0236-01.mp3",
+    "start": 1.0,
+    "end": 10.5,
+    "text": "這是哪部作品的主題曲？"
+   },
+   "answer": "《鏈鋸人》",
+   "wrong": [
+    "《膽大黨》",
+    "《怪獸8號》",
+    "《文豪Stray Dogs》"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕米津玄師〈KICK BACK〉副歌。 也接受：電鋸人。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "from": "ksong-506",
+   "source": [
+    "https://ja.wikipedia.org/wiki/KICK_BACK",
+    "https://ja.wikipedia.org/wiki/%E3%83%81%E3%82%A7%E3%83%B3%E3%82%BD%E3%83%BC%E3%83%9E%E3%83%B3_(%E3%82%A2%E3%83%8B%E3%83%A1)"
+   ]
+  },
+  {
+   "id": "M22",
+   "type": "order",
+   "level": 3,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#動漫",
+    "#日本"
+   ],
+   "question": "這四首動畫片頭曲，依發行先後排序",
+   "order": [
+    "《棋靈王》〈Get Over〉",
+    "《一拳超人》〈THE HERO!!〉",
+    "《鬼滅之刃》〈紅蓮華〉",
+    "《SPY×FAMILY》〈ミックスナッツ〉"
+   ],
+   "orderLabel": [
+    "2001.11",
+    "2015.10",
+    "2019.04",
+    "2022.04"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《棋靈王》〈Get Over〉 2001.11、《一拳超人》〈THE HERO!!〉 2015.10、《鬼滅之刃》〈紅蓮華〉 2019.04、《SPY×FAMILY》〈ミックスナッツ〉 2022.04。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "source": [
+    "https://ja.wikipedia.org/wiki/Get_Over_(dreamの曲)",
+    "https://ja.wikipedia.org/wiki/JAM_Project",
+    "https://en.wikipedia.org/wiki/Gurenge",
+    "https://en.wikipedia.org/wiki/Mixed_Nuts_(song)"
+   ]
+  },
+  {
+   "id": "M23",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜主題曲",
+   "group": "ksong-M-0306",
+   "mid": "M-0306",
+   "tags": [
+    "#90年代",
+    "#日文",
+    "#和田光司",
+    "#數碼寶貝",
+    "#主題曲",
+    "#動漫"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0306-01.mp3",
+    "start": 0.0,
+    "end": 18.0,
+    "text": "這是哪部作品的主題曲？"
+   },
+   "answer": "《數碼寶貝》",
+   "wrong": [
+    "《神奇寶貝》",
+    "《遊戲王》",
+    "《爆走兄弟》"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕和田光司〈Butter-Fly〉前奏。 也接受：數碼寶貝大冒險、數碼暴龍。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "from": "ksong-567",
+   "source": [
+    "https://ja.wikipedia.org/wiki/Butter-Fly",
+    "https://ja.wikipedia.org/wiki/デジモンアドベンチャー"
+   ]
+  },
+  {
+   "id": "M24",
+   "type": "order",
+   "level": 3,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#動漫",
+    "#日本"
+   ],
+   "question": "這四首動畫歌曲，依發行先後排序",
+   "order": [
+    "《美少女戰士》〈月光傳說〉",
+    "《涼宮春日》〈God knows...〉",
+    "《魔法少女小圓》〈コネクト〉",
+    "《葬送的芙莉蓮》〈勇者〉"
+   ],
+   "orderLabel": [
+    "1992.03",
+    "2006.06",
+    "2011.02",
+    "2023.09"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《美少女戰士》〈月光傳說〉 1992.03、《涼宮春日》〈God knows...〉 2006.06、《魔法少女小圓》〈コネクト〉 2011.02、《葬送的芙莉蓮》〈勇者〉 2023.09。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "source": [
+    "https://en.wikipedia.org/wiki/Moonlight_Densetsu",
+    "https://ja.wikipedia.org/wiki/God_knows...",
+    "https://en.wikipedia.org/wiki/Connect_(ClariS_song)",
+    "https://ja.wikipedia.org/wiki/勇者_(YOASOBIの曲)"
+   ]
+  },
+  {
+   "id": "M25",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-M-0246",
+   "mid": "M-0246",
+   "tags": [
+    "#90年代",
+    "#華語",
+    "#劉德華"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0246-01.mp3",
+    "start": 1.0,
+    "end": 11.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0246-02.mp3",
+    "start": 1.0,
+    "end": 8.5,
+    "text": "〈忘情水〉"
+   },
+   "wrong": [
+    "〈中國人〉",
+    "〈謝謝你的愛〉",
+    "〈一起走過的日子〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕劉德華〈忘情水〉前奏。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 1",
+   "from": "ksong-512",
+   "source": [
+    "https://zh.wikipedia.org/wiki/%E5%BF%98%E6%83%85%E6%B0%B4",
+    "https://zh.wikipedia.org/wiki/%E5%A4%A9%E8%88%87%E5%9C%B0_(1994%E5%B9%B4%E9%9B%BB%E5%BD%B1)"
+   ]
+  },
+  {
+   "id": "M26",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-M-0296",
+   "mid": "M-0296",
+   "tags": [
+    "#2000年代",
+    "#台語",
+    "#黃妃"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0296-01.mp3",
+    "start": 0.0,
+    "end": 10.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0296-02.mp3",
+    "start": 1.0,
+    "end": 14.0,
+    "text": "〈追追追〉"
+   },
+   "wrong": [
+    "〈舞女〉",
+    "〈雪中紅〉",
+    "〈雙人枕頭〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕黃妃〈追追追〉前奏。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 1",
+   "from": "ksong-556",
+   "source": [
+    "https://zh.wikipedia.org/wiki/黃妃"
+   ]
+  },
+  {
+   "id": "M27",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語"
+   ],
+   "question": "這四首華語經典歌，依發行先後排序",
+   "order": [
+    "齊豫〈橄欖樹〉",
+    "蘇芮〈一樣的月光〉",
+    "陳淑樺〈夢醒時分〉",
+    "辛曉琪〈領悟〉"
+   ],
+   "orderLabel": [
+    "1979",
+    "1983.06",
+    "1989.11",
+    "1994.08"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：齊豫〈橄欖樹〉 1979、蘇芮〈一樣的月光〉 1983.06、陳淑樺〈夢醒時分〉 1989.11、辛曉琪〈領悟〉 1994.08。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 1",
+   "source": [
+    "https://zh.wikipedia.org/wiki/橄欖樹_(齊豫專輯)",
+    "https://zh.wikipedia.org/wiki/一樣的月光",
+    "https://zh.wikipedia.org/wiki/夢醒時分",
+    "https://zh.wikipedia.org/wiki/領悟"
+   ]
+  },
+  {
+   "id": "M28",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌手",
+   "group": "ksong-M-0247",
+   "mid": "M-0247",
+   "tags": [
+    "#90年代",
+    "#華語",
+    "#張信哲"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0247-01.mp3",
+    "start": 1.0,
+    "end": 15.0,
+    "text": "這首歌是誰唱的？"
+   },
+   "answer": "張信哲",
+   "wrong": [
+    "邰正宵",
+    "巫啟賢",
+    "林志炫"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕〈愛如潮水〉副歌。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 1",
+   "from": "ksong-513",
+   "source": [
+    "https://zh.wikipedia.org/wiki/%E6%84%9B%E5%A6%82%E6%BD%AE%E6%B0%B4"
+   ]
+  },
+  {
+   "id": "M29",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語"
+   ],
+   "question": "這四首華語老歌，依發行先後排序",
+   "order": [
+    "趙傳〈我是一隻小小鳥〉",
+    "張雨生〈大海〉",
+    "蘇慧倫〈鴨子〉",
+    "王力宏〈唯一〉"
+   ],
+   "orderLabel": [
+    "1990",
+    "1992.11",
+    "1996.12",
+    "2001.09"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：趙傳〈我是一隻小小鳥〉 1990、張雨生〈大海〉 1992.11、蘇慧倫〈鴨子〉 1996.12、王力宏〈唯一〉 2001.09。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 1",
+   "source": [
+    "https://zh.wikipedia.org/wiki/趙傳",
+    "https://zh.wikipedia.org/wiki/大海_(張雨生專輯)",
+    "https://zh.wikipedia.org/wiki/蘇慧倫",
+    "https://en.wikipedia.org/wiki/Wang_Leehom_discography"
+   ]
+  },
+  {
+   "id": "M31",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌手",
+   "group": "ksong-M-0248",
+   "mid": "M-0248",
+   "tags": [
+    "#80年代",
+    "#華語",
+    "#王傑"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0248-01.mp3",
+    "start": 1.0,
+    "end": 14.5,
+    "text": "這首歌是誰唱的？"
+   },
+   "answer": "王傑",
+   "wrong": [
+    "姜育恆",
+    "童安格",
+    "張雨生"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕〈一場遊戲一場夢〉副歌。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 2",
+   "from": "ksong-514",
+   "source": [
+    "https://zh.wikipedia.org/wiki/%E4%B8%80%E5%A0%B4%E9%81%8A%E6%88%B2%E4%B8%80%E5%A0%B4%E5%A4%A2",
+    "https://zh.wikipedia.org/wiki/%E9%BB%83%E8%89%B2%E6%95%85%E4%BA%8B"
+   ]
+  },
+  {
+   "id": "M32",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語"
+   ],
+   "question": "這四張經典專輯，依發行先後排序",
+   "order": [
+    "趙傳《我很醜，可是我很溫柔》",
+    "葉蒨文《瀟灑走一回》",
+    "張惠妹《姊妹》",
+    "梁靜茹《勇氣》"
+   ],
+   "orderLabel": [
+    "1988.11",
+    "1991.10",
+    "1996.12",
+    "2000.08"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：趙傳《我很醜，可是我很溫柔》 1988.11、葉蒨文《瀟灑走一回》 1991.10、張惠妹《姊妹》 1996.12、梁靜茹《勇氣》 2000.08。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 2",
+   "source": [
+    "https://zh.wikipedia.org/wiki/我很醜，可是我很溫柔",
+    "https://zh.wikipedia.org/wiki/瀟灑走一回",
+    "https://zh.wikipedia.org/wiki/姊妹_(張惠妹專輯)",
+    "https://zh.wikipedia.org/wiki/勇氣_(梁靜茹專輯)"
+   ]
+  },
+  {
+   "id": "M33",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-M-0299",
+   "mid": "M-0299",
+   "tags": [
+    "#80年代",
+    "#華語",
+    "#群星"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0299-01.mp3",
+    "start": 1.0,
+    "end": 8.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0299-02.mp3",
+    "start": 1.0,
+    "end": 7.0,
+    "text": "〈明天會更好〉"
+   },
+   "wrong": [
+    "〈手牽手〉",
+    "〈快樂天堂〉",
+    "〈龍的傳人〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕群星〈明天會更好〉主歌。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 2",
+   "from": "ksong-559",
+   "source": [
+    "https://zh.wikipedia.org/wiki/明天會更好"
+   ]
+  },
+  {
+   "id": "M34",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-M-0292",
+   "mid": "M-0292",
+   "tags": [
+    "#2000年代",
+    "#台語",
+    "#江蕙"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0292-01.mp3",
+    "start": 0.0,
+    "end": 10.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0292-02.mp3",
+    "start": 1.0,
+    "end": 11.0,
+    "text": "〈家後〉"
+   },
+   "wrong": [
+    "〈落雨聲〉",
+    "〈夢中的情話〉",
+    "〈甲你攬牢牢〉"
+   ],
+   "note": "〔聽歌選擇題：要等舞台師「選擇題播聲音」上線後才能匯入〕江蕙〈家後〉前奏。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 2",
+   "from": "ksong-552",
+   "source": [
+    "https://zh.wikipedia.org/zh-tw/江蕙音樂作品列表",
+    "https://zh.wikipedia.org/wiki/家後_(歌曲)"
+   ]
+  },
+  {
+   "id": "M35",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語"
+   ],
+   "question": "這四位歌手的專輯，依發行先後排序",
+   "order": [
+    "鄧麗君《淡淡幽情》",
+    "庾澄慶《讓我一次愛個夠》",
+    "陶喆《陶喆》",
+    "王菲《寓言》"
+   ],
+   "orderLabel": [
+    "1983.02",
+    "1989.07",
+    "1997.12",
+    "2000.10"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：鄧麗君《淡淡幽情》 1983.02、庾澄慶《讓我一次愛個夠》 1989.07、陶喆《陶喆》 1997.12、王菲《寓言》 2000.10。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 2",
+   "source": [
+    "https://zh.wikipedia.org/wiki/鄧麗君",
+    "https://zh.wikipedia.org/wiki/庾澄慶",
+    "https://zh.wikipedia.org/wiki/陶喆_(專輯)",
+    "https://zh.wikipedia.org/wiki/寓言_(王菲專輯)"
+   ]
+  },
+  {
+   "id": "M36",
+   "type": "order",
+   "level": 3,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語"
+   ],
+   "question": "這四張華語專輯，依發行先後排序",
+   "order": [
+    "李宗盛《生命中的精靈》",
+    "林憶蓮《愛上一個不回家的人》",
+    "張雨生《一天到晚游泳的魚》",
+    "蔡依林《1019》"
+   ],
+   "orderLabel": [
+    "1986.01",
+    "1990.12",
+    "1993.08",
+    "1999.09"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：李宗盛《生命中的精靈》 1986.01、林憶蓮《愛上一個不回家的人》 1990.12、張雨生《一天到晚游泳的魚》 1993.08、蔡依林《1019》 1999.09。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 2",
+   "source": [
+    "https://zh.wikipedia.org/wiki/生命中的精靈",
+    "https://zh.wikipedia.org/wiki/愛上一個不回家的人",
+    "https://zh.wikipedia.org/wiki/一天到晚游泳的魚",
+    "https://zh.wikipedia.org/wiki/1019_(專輯)"
+   ]
   }
  ]
 }
