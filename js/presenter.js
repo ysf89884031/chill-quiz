@@ -140,7 +140,8 @@
       h = `${answerBox}<div class="cur"><div class="l">作答中　剩 ${b.left} 秒</div><div class="n">已選 ${(b.picked || []).length}／${b.answering != null ? b.answering : b.conn.filter(Boolean).length} 組</div></div>${box(q.chase ? `${b.total} 秒內上場組可以改選<br>上場組都選了就提早公布<br>時間到自動鎖住、公布、記下答對的組` : `${b.total} 秒內各組可以改選<br>全部組都選了就提早公布<br>時間到自動鎖住、公布、加分`, 'center')}<div class="grow"></div>${hb('gray tall dis', 'disabled', '下一題', '公布後才會亮')}`;
     } else if (b.on && b.phase !== 'idle') {
       const lab = { cd: '倒數 3、2、1…', wait: '倒數結束，等各組按下…', rank: '名次出爐，準備回答…' }[b.phase] || '搶答進行中';
-      h = `${answerBox}${qbox}${box(lab, 'center')}${hb('gray', 'data-cmd="buzzCancel"', '取消搶答', '回到題目，可以重新倒數')}`;
+      const none = b.phase === 'wait' ? hb('blue tall', 'data-cmd="next"', '沒人搶・直接公布', '這題沒有人得分｜翻頁器「下一頁」也可以') : '';   // S-1（Fable 審查 12-27）：倒數結束沒人按，手機也能公布
+      h = `${answerBox}${qbox}${box(lab, 'center')}<div class="grow"></div>${none}${hb('gray', 'data-cmd="buzzCancel"', '取消搶答', '回到題目，可以重新倒數')}`;
     } else if (b.on) {
       // 搶答／選擇題：念題 → （播音樂／顯示選項）→ 開始倒數
       const ready = q.step >= (q.ready || 0);
