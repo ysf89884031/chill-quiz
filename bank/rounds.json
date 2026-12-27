@@ -618,8 +618,8 @@
    "series": true,
    "topic": "火影忍者疾風傳",
    "song": {
-    "audio": "assets/audio/series/NA_silhouette.mp3",
-    "caption": "Silhouette",
+    "audio": "assets/audio/series/NA_sign.mp3",
+    "caption": "〈Sign〉",
     "loop": true,
     "bgm": true
    },
