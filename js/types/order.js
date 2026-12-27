@@ -88,7 +88,7 @@
             <span class="opt-txt">${esc(text(q, i))}</span>
             ${lab ? `<span class="od-label">${esc(lab[i])}</span>` : ''}
           </div>`).join('')}</div>
-        ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}
+        ${q.note ? `<p class="q-note">${esc(Q.noteShow(q))}</p>` : ''}
         <div class="od-foot"></div>`;
       el._fitKey = '';
       Q.watchFit(el, () => fit(el));
