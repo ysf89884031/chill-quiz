@@ -1560,15 +1560,41 @@
 
   let stampT = 0;
   function clearStamp() { clearTimeout(stampT); stampLayer.innerHTML = ''; }
-  function goStamp(text, tone) {
+  function goStamp(text, tone, sec) {
     clearStamp();
     stampLayer.innerHTML = `<div class="stamp k-${tone}">${icon(tone)}<b>${text}</b></div>`;
     stampT = setTimeout(clearStamp, STAMP_MS);
+    flyPending = tone === 'all' && sec != null; if (flyPending) flyRing(sec);
+
+  }
+  // 「開始作答！」：大倒數圈一開始就藏在章下面，章淡掉直接露出數字，倒數開始時整個縮小飛到右上角（老大 2026-12-27）
+  let flyPending = false;
+  function flyRing(sec) {
+    flyLayer.innerHTML = '';
+    const src = $('#timer'); if (!src || sec == null) { flyPending = false; return; }
+    const c = src.cloneNode(true); c.removeAttribute('id'); c.hidden = false;
+    c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+    c.classList.remove('bz-hide', 'urgent', 'paused', 'idle'); c.classList.add('fly-ring');
+    const fg = c.querySelector('.tr-fg'); if (fg) fg.style.strokeDashoffset = 0;
+    const b = c.querySelector('b'); if (b) b.textContent = sec;
+    flyLayer.appendChild(c);
+  }
+  function flyTimer() {
+    if (!flyPending) return; flyPending = false;
+    const el = $('#timer'), ring = flyLayer.firstElementChild;
+    if (!ring) return;
+    if (!el || G.screen !== 'q' || el.hidden || el.classList.contains('bz-hide') || matchMedia('(prefers-reduced-motion: reduce)').matches) { flyLayer.innerHTML = ''; return; }
+    const sr = stage.getBoundingClientRect(), r = el.getBoundingClientRect(), k = sr.width / 1920;
+    const dx = (r.left + r.width / 2 - sr.left) / k - 960, dy = (r.top + r.height / 2 - sr.top) / k - 540;
+    el.style.opacity = 0; ring.classList.add('go');
+    const a = ring.animate([{ transform: 'translate(-50%, -50%) scale(3)' }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1)` }],
+      { duration: 650, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+    a.onfinish = a.oncancel = () => { el.style.opacity = ''; flyLayer.innerHTML = ''; };
   }
   // GO：這一題「開始」按過沒有。state：busy＝蓋章或 3、2、1 進行中｜done＝開始了
   let GO = { key: '', state: '', timers: [] };
   const goState = () => (GO.key && GO.key === bkey() ? GO.state : '');
-  function goStop() { GO.timers.forEach(clearTimeout); GO.timers = []; cdEl.innerHTML = ''; clearStamp(); }
+  function goStop() { GO.timers.forEach(clearTimeout); GO.timers = []; cdEl.innerHTML = ''; clearStamp(); flyPending = false; flyLayer.innerHTML = ''; }
   function goReset() { goStop(); GO = { key: '', state: '', timers: [] }; }
   function goFinish() { if (GO.state === 'busy') { goStop(); GO.state = 'done'; } }
   const goLater = (ms, fn) => GO.timers.push(setTimeout(fn, ms));
@@ -1586,7 +1612,7 @@
     } else {
       const ty = Q.types[q.type]; if (ty.beforeBuzz) ty.beforeBuzz($('#qbody'), q);   // 歌詞填空：歌還沒唱到停點就先停歌、顯示空格
       if (fl === 'all') {
-        Q.sound.play('whistle'); goStamp('開始作答！', 'all');
+        Q.sound.play('whistle'); goStamp('開始作答！', 'all', Math.ceil(T.total || 0) || null);
         goLater(STAMP_MS, () => { done(); timerStart(); });
       } else {   // 文字搶答：3、2、1 → 蓋章「開始搶答！」
         [3, 2, 1].forEach((n, i) => {
@@ -2115,6 +2141,7 @@
     const e = eff().countdown;
     if (!e.enabled || !T.total || T.done || buzzOn()) return;
     const el = $('#timer'); if (el) el.classList.remove('bz-hide');
+    flyTimer();
     T.running = true; T.last = performance.now();
     cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(timerLoop);
     broadcast();
@@ -2181,8 +2208,8 @@
       steps.push({ text: `第 1 個是 ${say(k[0])}` }, { text: `最後 1 個是 ${say(k[3])}` });
     } else if (q.template === 'J') {
       // 歌詞填空：直接把字一格一格填進方框（最後一個字不填）
-      const k = $('#qbody') ? $('#qbody').querySelectorAll('.j-blank .ch').length : 0;
-      for (let r = 1; r < k; r++) steps.push({ boxes: r, text: `已提示 ${r} 個字` });
+      const k = $('#qbody') ? $('#qbody').querySelectorAll('.j-blank .ch').length : 0, en = !!($('#qbody') && $('#qbody').querySelector('.j-blank .ch.w'));
+      for (let r = 1; r < k; r++) steps.push({ boxes: r, text: `已提示 ${r} 個${en ? '單字' : '字'}` });
     } else if (Q.mixPairs && Q.types[q.type].template(q) === 'K') {
       // 錯棚現場：先說有幾個錯詞，再依序說每個錯詞來自哪部作品
       const ps = Q.mixPairs(q);
@@ -2869,7 +2896,7 @@
       presses: {}, picks: {}, orders: {}, rnd: {}, order: [], list: [], cur: 0, ansEnd: 0, rankAt: 0, last: 4, sec: -1, shown: {}, wrong: [], pen: [], noPen: locked(), cdAt: 0, result: null };
     G.teams.forEach((_, i) => { B.rnd[i] = Math.random(); });
     // 按選項作答沒有 3、2、1：蓋章「開始作答！」各組立刻可以按，章淡掉（cdAt）後倒數圈才開始算
-    if (kind !== 'rush') { Object.assign(B, { phase: 'pick', endAt: t, cdAt: t + STAMP_MS, pickEnd: t + STAMP_MS + total }); Q.sound.play('whistle'); goStamp('開始作答！', 'all'); }
+    if (kind !== 'rush') { Object.assign(B, { phase: 'pick', endAt: t, cdAt: t + STAMP_MS, pickEnd: t + STAMP_MS + total }); Q.sound.play('whistle'); goStamp('開始作答！', 'all', Math.round(total / 1000)); }
     buzzTick(); buzzSend(); broadcast();
   }
   function buzzEnd() {
@@ -3179,6 +3206,7 @@
   /* ---- 投影畫面：搶答圖層 ---- */
   const bzEl = document.createElement('div'); bzEl.id = 'buzz'; bzEl.className = 'bz'; stage.appendChild(bzEl);
   const cdEl = document.createElement('div'); cdEl.className = 'bz'; stage.appendChild(cdEl);   // 沒手機時的 3、2、1
+  const flyLayer = document.createElement('div'); flyLayer.className = 'bz fly-layer'; stage.appendChild(flyLayer);   // 蓋章下面的大倒數圈
   const stampLayer = document.createElement('div'); stampLayer.className = 'bz stamp-layer'; stage.appendChild(stampLayer);   // 蓋章：獨立一層，不受虛化影響
   const rowHTML = (x, win, isNew, i) => {
     const early = x.d < 0;
@@ -3292,6 +3320,7 @@
     const c = 2 * Math.PI * 52, fg = $('#tr-fg');
     fg.style.strokeDasharray = c; fg.style.strokeDashoffset = c * (1 - left / (total || BZ_ANS / 1000));
     $('#tr-num').textContent = Math.ceil(left);
+    flyTimer();
   }
   // 開始前的 3、2、1（老大 2026-12-22；倒數完改蓋章，老大 2026-12-26）：半透明大字，照字型實際字身量出字級（數字字高＝畫面高，「GO」略小）
   const cdCtx = document.createElement('canvas').getContext('2d');

@@ -786,7 +786,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .opt.tip-out .opt-txt { text-decoration: line-through; text-decoration-thickness: 4px; }
 .j-blank .ch.hint b { opacity: 1; transform: none; color: var(--t-accent); }
 .j-word { display: inline-block; white-space: nowrap; margin-right: .35em; }
-.j-filled .j-blank.en .ch { width: auto; margin: 0; }   /* 公布後英文字母照正常字距 */
+.j-blank.en .ch.w { width: calc(var(--n) * .42em + .5em); height: .9em; margin: 0 .1em; border-radius: .45em; line-height: .78em; vertical-align: -.12em; }   /* 英文一個單字一個長條框 */
+.j-blank.en .ch.w b { font-size: .62em; }
+.j-filled .j-blank.en .ch { width: auto; margin: 0 .12em; }
+.j-filled .j-blank.en .ch.w b { font-size: 1em; }   /* 公布後英文字母照正常字距 */
 .j-blank.en .ch { width: .86em; height: .86em; line-height: .74em; margin: 0 .03em; }
 
 /* 選單：專題（放在關卡格子裡） */
@@ -1510,6 +1513,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .od-chip4 i { flex: none; width: calc(54px * var(--od-k, 1)); height: calc(54px * var(--od-k, 1)); border-radius: 12px; display: grid; place-items: center; font-style: normal; font-family: var(--f-display); font-weight: 900; font-size: calc(34px * var(--od-k, 1)); background: color-mix(in srgb, var(--t-text) 14%, transparent); color: color-mix(in srgb, var(--t-text) 70%, transparent); }
 .od-chip4 i.hit { background: var(--t-ok); color: #0C2A1D; }
 .od-card p { flex: none; margin: 0; display: flex; justify-content: center; gap: 18px; padding: 0 6px calc(10px * var(--od-k, 1)); font-size: calc(30px * var(--od-k, 1)); font-weight: 900; white-space: nowrap; }
+/* 公布：選項改成右邊一直排、照正確順序 1→4；各組答案卡改放左邊直排（老大 2026-12-27） */
+.q-body.type-order.revealed { display: grid; grid-template-columns: 600px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; column-gap: 44px; align-content: start; }
+.q-body.type-order.revealed > .q-text { grid-column: 1 / -1; }
+.q-body.type-order.revealed > .q-note { grid-column: 1 / -1; grid-row: 3; }
+.q-body.type-order.revealed .opts.od-opts { grid-column: 2; grid-row: 2; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; }
+.q-body.type-order.revealed .od-opt { order: var(--o); min-height: 0; padding-block: 10px; }
+.q-body.type-order.revealed .od-foot { grid-column: 1; grid-row: 2; height: auto; justify-content: flex-start; }
+.q-body.type-order.revealed .od-cards { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; height: auto; gap: 14px; }
+.q-body.type-order.revealed .od-card { flex-direction: row; align-items: center; text-align: left; }
+.q-body.type-order.revealed .od-card b { width: 200px; align-self: stretch; display: grid; place-items: center; }
+.q-body.type-order.revealed .od-chip4 { padding: 10px 0; }
+.q-body.type-order.revealed .od-card p { flex-direction: column; gap: 0; padding: 0 14px; font-size: calc(26px * var(--od-k, 1)); text-align: center; }
 :root[data-tone="light"] .od-chip4 i.hit, :root[data-tone="light"] .revealed .od-no { background: color-mix(in srgb, var(--t-ok) 86%, #000); color: #fff; }
 
 /* ---------- 作答方式：進場膠囊、蓋章（老大 2026-12-26；樣本 inbox/產出/2026-12-26_浮誇舞台師_作答方式動畫/樣本.html） ----------
@@ -1526,6 +1541,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .a-ring { position: absolute; width: 600px; height: 600px; margin: -300px; border-radius: 50%; border: 6px solid var(--k); opacity: 0; pointer-events: none; }
 .qs.carry-pass .a-badge, .qs.carry-out .a-badge { opacity: 0; transition: opacity .32s ease; }
 .stamp-layer { z-index: 45; }
+.fly-layer { z-index: 44; pointer-events: none; }
+.fly-ring { position: absolute; left: 960px; top: 540px; transform: translate(-50%, -50%) scale(3); animation: flyIn .15s ease .14s both; }
+@keyframes flyIn { from { opacity: 0; } to { opacity: 1; } }
+.fly-ring.go::before { opacity: 0; transition: opacity .55s ease; }
+.fly-ring::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: color-mix(in srgb, var(--t-bg1, #0A1A36) 92%, transparent); }
 .stamp { position: absolute; left: 410px; top: 350px; width: 1100px; height: 380px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 40px; border-radius: 44px; background: #F4F8FF; color: var(--ink); border: 16px solid var(--k); box-shadow: 0 30px 90px -10px rgba(0, 0, 0, .75); white-space: nowrap; animation: stampdown .9s linear both; }
 .stamp::before { content: ''; position: absolute; inset: 14px; border: 5px dashed color-mix(in srgb, var(--k) 70%, var(--ink)); border-radius: 18px; }
 .stamp .at-icon { width: 170px; height: 170px; box-sizing: border-box; padding: 26px; border-radius: 50%; background: var(--k); }

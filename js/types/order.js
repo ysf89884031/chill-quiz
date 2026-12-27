@@ -82,7 +82,7 @@
       el.innerHTML = `
         <h2 class="q-text sm">${esc(Q.blkText(q.question))}</h2>
         <div class="opts c2 od-opts">${o.map((i, k) => `
-          <div class="opt od-opt" data-oi="${i}" style="--d:${k * 70}ms">
+          <div class="opt od-opt" data-oi="${i}" style="--d:${k * 70}ms;--o:${i}">
             <span class="od-no" aria-hidden="true"><i>${i + 1}</i></span>
             <span class="opt-key">${L[k]}</span>
             <span class="opt-txt">${esc(text(q, i))}</span>

@@ -274,9 +274,9 @@
     let d = 0;
     return esc(text || '').replace(/\[([^\]]+)\]/g, '［$1］').replace(/［([^］]+)］/g, (m, w) => {
       const box = (c) => (/[\p{L}\p{N}]/u.test(c) ? `<i class="ch" style="--d:${(d++) * 60}ms"><b>${c}</b></i>` : `<span class="pu">${c}</span>`);
-      if (/[A-Za-z]/.test(w)) { // 英文：一個單字一組方框，顯示單字數
+      if (/[A-Za-z]/.test(w)) { // 英文：一個單字一個長條框，框長跟著單字長短（老大 2026-12-27：英文以單字為單位，不以字母）
         const ws = w.trim().split(/\s+/);
-        return `<span class="j-blank en">${ws.map((x) => `<span class="j-word">${[...x].map(box).join('')}</span>`).join(' ')}</span>`;
+        return `<span class="j-blank en">${ws.map((x) => `<i class="ch w" style="--d:${(d++) * 60}ms;--n:${x.replace(/&[a-z#0-9]+;/gi, 'x').length}"><b>${x}</b></i>`).join(' ')}</span>`;
       }
       return `<span class="j-blank">${[...w].map(box).join('')}</span>`;   // 一個字一個圓圈，不另外寫字數（老大 2026-12-26）
     }).replace(/\n/g, '<br>');
