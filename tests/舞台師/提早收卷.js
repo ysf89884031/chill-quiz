@@ -1,6 +1,7 @@
 // 按選項作答（老大 2026-12-26）：按「開始作答」沒有 3、2、1，立刻響哨（選擇 8 秒、是非 5 秒、排順序 10 秒）；有連線的組全部選了就提早收齊公布。
 // 假題目只放在測試瀏覽器裡（攔截 bank/cold.js、bank/rounds.json），不改題庫檔。追分關不用手機作答（見 開始頁分類與追分提示.js）。
 // 前置：python3 -I server/chill_server.py --no-browser --ip 127.0.0.1 &　用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/提早收卷.js（BASE=、SHOT=）
+const CHASE_ON = () => { if (!localStorage.getItem('chillquiz.settings')) localStorage.setItem('chillquiz.settings', JSON.stringify({ global: { chase: { on: true } } })); };   // 追分 ⚙ 預設關（老大 12-27），測試先打開
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8800/', SHOT = process.env.SHOT || '';
@@ -20,7 +21,7 @@ const TQ = [1, 2, 3].map((n) => ({ id: 'cold-90' + n, type: 'choice', level: 1, 
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
   const mk = async (w, h, tag) => {
-    const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' });
+    const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' }); await c.addInitScript(CHASE_ON);
     await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank/rounds.json'), 'utf8')); const x = d.rounds.find((y) => y.key === KEY); x.ids = TQ.map((q) => q.id); x.scoring = { level: { 1: 1, 2: 2, 3: 3 }, penalty: 0 }; r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
     await c.route('**/bank/cold.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'bank/cold.js'), 'utf8').replace(/\n\]\/\*END\*\//, () => ',\n' + TQ.map((q) => JSON.stringify(q)).join(',\n') + '\n]/*END*/') }));
     const p = await c.newPage();

@@ -1738,7 +1738,7 @@
     else if (old && old.kind !== 'near') return;   // 有紀錄：不管進哪一關都原樣保留（同一關沿用續玩、off、已結算都不重算）
     else if (old) G.chase = null;   // near（沒有任何紀錄）：下次重新判斷
     if (G.chase || !r || r.demo || PREVIEW || GALLERY || G.quick || !endMode()) return;   // 追分關是哪一關只看題組的 chase，不限系列關卡（老大 2026-12-25：追分關固定用選擇題）
-    if (Q.getSettings().global.chase.enabled === false) return;
+    if (!Q.getSettings().global.chase.on) return;
     const g = groupList().find((x) => x.key === G.group), ci = g ? +g.chase : 0;
     if (!(ci >= 1) || String((g.rounds || [])[ci] || '') !== r.key) return;   // rounds[0] 是示範關，chase:6 指 rounds[6]
     const s0 = G.teams.map((t) => t.score), plan = Q.chasePlan(s0);
@@ -2240,7 +2240,7 @@
     { sec: 'sound', title: '音效', global: true, fields: [['enabled', 'bool', '開啟音效'], ['volume', 'range', '音量', 0, 1]] },
     { sec: 'dual', title: '雙螢幕', global: true, fields: [['enabled', 'bool', '使用主持人視窗（按 P 開啟）']] },
     { sec: 'display', title: '畫面', global: true, fields: [['showKeys', 'bool', '投影畫面顯示按鍵提示（按 H 切換）'], ['scorebar', 'select', '主畫面計分板（主持人畫面可以隨時叫出）', [['hide', '一律隱藏'], ['auto', '有第二畫面時隱藏'], ['show', '一律顯示']]]] },
-    { sec: 'chase', title: '第 6 關追分', global: true, fields: [['enabled', 'bool', '第 6 關追分（分數差距大時，這關改成讓落後組追分；關掉＝完全照一般關卡玩）']] }
+    { sec: 'chase', title: '第 6 關追分', global: true, fields: [['on', 'bool', '追分（打開後，第 6 關會照各組分差啟動追分；預設關）']] }
   ];
   const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
   const setPath = (o, p, v) => { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach((k) => { a[k] = a[k] || {}; a = a[k]; }); a[ks[ks.length - 1]] = v; };
@@ -2308,7 +2308,7 @@
     Q.sound.config(settings.global.sound);
     Q.mediaVolume(settings.global.sound.enabled ? settings.global.sound.volume : 0);
     if (sec === 'sound' && key === 'volume') Q.sound.play('plus');
-    if (sec === 'chase' && key === 'enabled' && !v) chaseOff();
+    if (sec === 'chase' && key === 'on' && !v) chaseOff();
     renderHints(); renderScorebar(); broadcast();
   }
   function closeOverlay() {
