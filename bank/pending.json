@@ -2042,6 +2042,839 @@
    "note": "〔取代 cold-059〕筆蓋萬一吸進氣管，小洞能讓空氣通過、降低窒息風險。筆身的小洞才是平衡氣壓用。",
    "tip": "跟安全有關",
    "batch": "知識題整理｜改作答方式｜生活常識"
+  },
+  {
+   "id": "KT01",
+   "batch": "知識題補題 12-27｜是非｜國文",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "語文",
+   "sub": "國文",
+   "play": "知識問答",
+   "tags": [
+    "#國文",
+    "#節慶",
+    "#長輩友善"
+   ],
+   "question": "貼春聯時，上聯要貼在面對大門的右手邊。",
+   "answer": true,
+   "note": "面對大門右邊貼上聯、左邊貼下聯。上聯最後一個字通常是仄聲（注音三、四聲）。",
+   "source": [
+    "https://news.ltn.com.tw/news/life/breakingnews/3043717",
+    "https://zh.wikipedia.org/wiki/春聯"
+   ]
+  },
+  {
+   "id": "KT02",
+   "batch": "知識題補題 12-27｜是非｜國文",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "語文",
+   "sub": "國文",
+   "play": "冷知識",
+   "tags": [
+    "#國文",
+    "#歷史",
+    "#硬知識"
+   ],
+   "question": "正史記載中，「草船借箭」的主角就是諸葛亮。",
+   "answer": false,
+   "note": "《魏略》記載讓船身兩面受箭的人是孫權；諸葛亮借箭是《三國演義》的情節。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/草船借箭"
+   ]
+  },
+  {
+   "id": "KT03",
+   "batch": "知識題補題 12-27｜是非｜英文",
+   "type": "truefalse",
+   "level": 1,
+   "domain": "語文",
+   "sub": "英文",
+   "play": "知識問答",
+   "tags": [
+    "#英文",
+    "#歐美"
+   ],
+   "question": "美式英文說的 first floor，通常就是一樓。",
+   "answer": true,
+   "note": "美式的 first floor 和 ground floor 通常同一層；英式的 first floor 則是二樓。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Storey"
+   ]
+  },
+  {
+   "id": "KT05",
+   "batch": "知識題補題 12-27｜是非｜體育",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "運動",
+   "sub": "體育",
+   "play": "冷知識",
+   "tags": [
+    "#歷史",
+    "#硬知識"
+   ],
+   "question": "馬拉松的比賽距離，是照古代傳令兵跑的路線訂的。",
+   "answer": false,
+   "note": "42.195 公里沿用 1908 年倫敦奧運的路線長度，1921 年定為標準；傳令兵的故事只是名稱由來。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Marathon"
+   ]
+  },
+  {
+   "id": "KT06",
+   "batch": "知識題補題 12-27｜是非｜體育",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "運動",
+   "sub": "體育",
+   "play": "知識問答",
+   "tags": [
+    "#親子活動"
+   ],
+   "question": "桌球一局打到 10 比 10，要連贏 2 分才算贏。",
+   "answer": true,
+   "note": "一局先得 11 分獲勝；10 平之後要領先對手 2 分才結束。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Table_tennis"
+   ]
+  },
+  {
+   "id": "KT07",
+   "batch": "知識題補題 12-27｜是非｜公民",
+   "type": "truefalse",
+   "level": 1,
+   "domain": "社會財經",
+   "sub": "公民",
+   "play": "知識問答",
+   "tags": [
+    "#公民",
+    "#台灣",
+    "#教育意義"
+   ],
+   "question": "在台灣，被告判決確定有罪前，推定為無罪。",
+   "answer": true,
+   "note": "《刑事訴訟法》第 154 條：被告未經審判證明有罪確定前，推定其為無罪。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/无罪推定"
+   ]
+  },
+  {
+   "id": "KT08",
+   "batch": "知識題補題 12-27｜是非｜公民",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "社會財經",
+   "sub": "公民",
+   "play": "知識問答",
+   "tags": [
+    "#公民",
+    "#台灣"
+   ],
+   "question": "台灣立法院通過的法律，由行政院長公布。",
+   "answer": false,
+   "note": "法律由總統公布，行政院長是副署。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/中華民國總統"
+   ]
+  },
+  {
+   "id": "KT09",
+   "batch": "知識題補題 12-27｜是非｜職場",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "社會財經",
+   "sub": "職場",
+   "play": "冷知識",
+   "tags": [
+    "#職場",
+    "#台灣"
+   ],
+   "question": "颱風停班沒去上班，雇主依法仍要照付當天薪水。",
+   "answer": false,
+   "note": "勞動部說明雇主可以不給薪（建議不扣），但不能算曠職，也不能扣全勤獎金。查證於 2026-12。",
+   "source": [
+    "https://udn.com/news/story/7269/9621169"
+   ]
+  },
+  {
+   "id": "KT11",
+   "batch": "知識題補題 12-27｜是非｜安全急救",
+   "type": "truefalse",
+   "level": 1,
+   "domain": "生活",
+   "sub": "安全急救",
+   "play": "知識問答",
+   "tags": [
+    "#安全",
+    "#居家",
+    "#教育意義"
+   ],
+   "question": "一氧化碳有刺鼻味，外洩時聞得出來。",
+   "answer": false,
+   "note": "一氧化碳無色無味，所以要靠通風和警報器。家用瓦斯的臭味是另外添加的。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Carbon_monoxide_poisoning"
+   ]
+  },
+  {
+   "id": "KT13",
+   "batch": "知識題補題 12-27｜是非｜科技網路",
+   "type": "truefalse",
+   "level": 2,
+   "domain": "科學自然",
+   "sub": "科技網路",
+   "play": "知識問答",
+   "tags": [
+    "#科技",
+    "#電腦",
+    "#安全"
+   ],
+   "question": "用無痕模式上網，網路業者還是可能看到你的連線。",
+   "answer": true,
+   "note": "無痕模式主要是不在自己的裝置留紀錄，網路業者和網站仍可能辨識你。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Private_browsing"
+   ]
+  },
+  {
+   "id": "KT14",
+   "batch": "知識題補題 12-27｜是非｜生活常識",
+   "type": "truefalse",
+   "level": 1,
+   "domain": "生活",
+   "sub": "生活常識",
+   "play": "冷知識",
+   "tags": [
+    "#食物",
+    "#生活科學",
+    "#廚房"
+   ],
+   "question": "熟香蕉冰到果皮變黑，果肉通常還能吃。",
+   "answer": true,
+   "note": "香蕉怕冷，低溫會讓果皮發黑，果肉可能還是好的；有異味或軟爛就別吃。",
+   "source": [
+    "https://news.ltn.com.tw/news/life/breakingnews/3512457"
+   ]
+  },
+  {
+   "id": "KO01",
+   "batch": "知識題補題 12-27｜排順序｜國文",
+   "type": "order",
+   "level": 2,
+   "domain": "語文",
+   "sub": "國文",
+   "play": "知識問答",
+   "tags": [
+    "#國文",
+    "#歷史",
+    "#硬知識"
+   ],
+   "question": "這四位文人，依出生先後排序",
+   "order": [
+    "屈原",
+    "陶淵明",
+    "李白",
+    "蘇軾"
+   ],
+   "orderLabel": [
+    "約前340年",
+    "約365年",
+    "701年",
+    "1037年"
+   ],
+   "hint": "最早出生的先按",
+   "note": "屈原戰國、陶淵明東晉、李白唐代、蘇軾北宋。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/屈原",
+    "https://zh.wikipedia.org/wiki/陶淵明",
+    "https://zh.wikipedia.org/wiki/李白",
+    "https://zh.wikipedia.org/wiki/蘇軾"
+   ]
+  },
+  {
+   "id": "KO02",
+   "batch": "知識題補題 12-27｜排順序｜國文",
+   "type": "order",
+   "level": 2,
+   "domain": "語文",
+   "sub": "國文",
+   "play": "知識問答",
+   "tags": [
+    "#國文",
+    "#歷史"
+   ],
+   "question": "這四種漢字書體，依流行先後排序",
+   "order": [
+    "甲骨文",
+    "小篆",
+    "隸書",
+    "楷書"
+   ],
+   "orderLabel": [
+    "商代",
+    "秦代",
+    "漢代",
+    "魏晉起"
+   ],
+   "hint": "最早的先按",
+   "note": "甲骨文刻在龜甲獸骨上；秦統一後推行小篆；隸書在漢代達到高峰；楷書魏晉以後通行。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/漢字",
+    "https://zh.wikipedia.org/wiki/隸書"
+   ]
+  },
+  {
+   "id": "KO04",
+   "batch": "知識題補題 12-27｜排順序｜英文",
+   "type": "order",
+   "level": 1,
+   "domain": "語文",
+   "sub": "英文",
+   "play": "知識問答",
+   "tags": [
+    "#英文",
+    "#歐美"
+   ],
+   "question": "這四個英制長度單位，由短到長排",
+   "order": [
+    "inch",
+    "foot",
+    "yard",
+    "mile"
+   ],
+   "orderLabel": [
+    "2.54公分",
+    "約30公分",
+    "約91公分",
+    "約1.6公里"
+   ],
+   "hint": "最短的先按",
+   "note": "1 foot 是 12 inch，1 yard 是 3 foot，1 mile 是 1760 yard。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Inch",
+    "https://en.wikipedia.org/wiki/Mile"
+   ]
+  },
+  {
+   "id": "KO05",
+   "batch": "知識題補題 12-27｜排順序｜體育",
+   "type": "order",
+   "level": 2,
+   "domain": "運動",
+   "sub": "體育",
+   "play": "知識問答",
+   "tags": [
+    "#親子活動",
+    "#足球"
+   ],
+   "question": "這四種比賽用球，依重量由輕到重排",
+   "order": [
+    "網球",
+    "棒球",
+    "足球",
+    "籃球（7號）"
+   ],
+   "orderLabel": [
+    "約58克",
+    "約145克",
+    "約430克",
+    "約600克"
+   ],
+   "hint": "最輕的先按",
+   "note": "規定重量：網球 56–59.4、硬式棒球 142–149、足球 410–450、7 號籃球 580–620 克。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Tennis_ball",
+    "https://en.wikipedia.org/wiki/Baseball_(ball)",
+    "https://en.wikipedia.org/wiki/Ball_(association_football)",
+    "https://en.wikipedia.org/wiki/Basketball_(ball)"
+   ]
+  },
+  {
+   "id": "KO06",
+   "batch": "知識題補題 12-27｜排順序｜體育",
+   "type": "order",
+   "level": 3,
+   "domain": "運動",
+   "sub": "體育",
+   "play": "知識問答",
+   "tags": [
+    "#硬知識"
+   ],
+   "question": "網球四大滿貫，依一年中舉行先後排序",
+   "order": [
+    "澳洲公開賽",
+    "法國公開賽",
+    "溫布頓錦標賽",
+    "美國公開賽"
+   ],
+   "orderLabel": [
+    "1月",
+    "5至6月",
+    "6至7月",
+    "8至9月"
+   ],
+   "hint": "最早舉行的先按",
+   "note": "澳網、法網、溫網、美網。2020 年等特殊年份賽期有調整，題目指一般年份。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Grand_Slam_(tennis)"
+   ]
+  },
+  {
+   "id": "KO07",
+   "batch": "知識題補題 12-27｜排順序｜公民",
+   "type": "order",
+   "level": 2,
+   "domain": "社會財經",
+   "sub": "公民",
+   "play": "知識問答",
+   "tags": [
+    "#公民",
+    "#台灣"
+   ],
+   "question": "在台灣做這四件事，依年齡門檻由低到高排",
+   "order": [
+    "投公投票",
+    "登記選立委",
+    "登記選縣市長",
+    "登記選總統"
+   ],
+   "orderLabel": [
+    "18歲",
+    "23歲",
+    "30歲",
+    "40歲"
+   ],
+   "hint": "門檻最低的先按",
+   "note": "公投 18 歲；立委 23 歲、縣市長 30 歲、總統 40 歲才能登記參選。查證於 2026-12。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/公民投票法",
+    "https://zh.wikipedia.org/wiki/候選人年齡"
+   ]
+  },
+  {
+   "id": "KO08",
+   "batch": "知識題補題 12-27｜排順序｜公民",
+   "type": "order",
+   "level": 3,
+   "domain": "社會財經",
+   "sub": "公民",
+   "play": "知識問答",
+   "tags": [
+    "#公民",
+    "#台灣",
+    "#硬知識"
+   ],
+   "question": "這四項台灣的法定數目，由多到少排",
+   "order": [
+    "立法委員席次",
+    "監察委員名額",
+    "大法官名額",
+    "直轄市數目"
+   ],
+   "orderLabel": [
+    "113",
+    "29",
+    "15",
+    "6"
+   ],
+   "hint": "數目最多的先按",
+   "note": "指法律規定的名額，不是目前在任人數。查證於 2026-12。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/中華民國立法委員",
+    "https://zh.wikipedia.org/wiki/監察院",
+    "https://zh.wikipedia.org/wiki/中華民國憲法法庭",
+    "https://zh.wikipedia.org/wiki/直轄市_(中華民國)"
+   ]
+  },
+  {
+   "id": "KO09",
+   "batch": "知識題補題 12-27｜排順序｜職場",
+   "type": "order",
+   "level": 2,
+   "domain": "社會財經",
+   "sub": "職場",
+   "play": "知識問答",
+   "tags": [
+    "#職場",
+    "#台灣"
+   ],
+   "question": "勞基法這四種工時上限，依時數由少到多排",
+   "order": [
+    "一天正常工時",
+    "一天含加班總工時",
+    "一週正常工時",
+    "一個月加班時數"
+   ],
+   "orderLabel": [
+    "8小時",
+    "12小時",
+    "40小時",
+    "46小時"
+   ],
+   "hint": "時數最少的先按",
+   "note": "一般情況的上限；經工會或勞資會議同意，單月加班可到 54 小時、3 個月不超過 138 小時。查證於 2026-12。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/延長工作時間_(臺灣)"
+   ]
+  },
+  {
+   "id": "KO10",
+   "batch": "知識題補題 12-27｜排順序｜職場",
+   "type": "order",
+   "level": 3,
+   "domain": "社會財經",
+   "sub": "職場",
+   "play": "冷知識",
+   "tags": [
+    "#職場",
+    "#台灣",
+    "#歷史"
+   ],
+   "question": "這四項勞工制度，依上路先後排序",
+   "order": [
+    "勞動基準法",
+    "就業服務法",
+    "性別平等工作相關法律",
+    "勞退新制"
+   ],
+   "orderLabel": [
+    "1984年",
+    "1992年",
+    "2002年",
+    "2005年"
+   ],
+   "hint": "最早上路的先按",
+   "note": "性別平等工作相關法律 2002 年施行時叫《兩性工作平等法》。勞退新制是個人專戶制。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/勞動基準法_(中華民國)",
+    "https://zh.wikipedia.org/wiki/就業服務法",
+    "https://zh.wikipedia.org/wiki/性別平等工作法",
+    "https://zh.wikipedia.org/wiki/台灣勞工退休金制度"
+   ]
+  },
+  {
+   "id": "KO11",
+   "batch": "知識題補題 12-27｜排順序｜數學",
+   "type": "order",
+   "level": 2,
+   "domain": "科學自然",
+   "sub": "數學",
+   "play": "知識問答",
+   "tags": [
+    "#數學",
+    "#數理考驗"
+   ],
+   "question": "這四個常數，依數值由小到大排",
+   "order": [
+    "√2",
+    "黃金比例",
+    "自然常數 e",
+    "圓周率 π"
+   ],
+   "orderLabel": [
+    "約1.41",
+    "約1.62",
+    "約2.72",
+    "約3.14"
+   ],
+   "hint": "最小的先按",
+   "note": "√2≈1.414、黃金比例≈1.618、e≈2.718、π≈3.14159。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Mathematical_constant"
+   ]
+  },
+  {
+   "id": "KO12",
+   "batch": "知識題補題 12-27｜排順序｜數學",
+   "type": "order",
+   "level": 2,
+   "domain": "科學自然",
+   "sub": "數學",
+   "play": "冷知識",
+   "tags": [
+    "#數學",
+    "#數理考驗"
+   ],
+   "question": "這四件事，依發生機率由小到大排",
+   "order": [
+    "抽一張撲克牌是A",
+    "擲一顆骰子出6",
+    "擲兩枚硬幣都正面",
+    "抽一張撲克牌是紅色"
+   ],
+   "orderLabel": [
+    "1/13",
+    "1/6",
+    "1/4",
+    "1/2"
+   ],
+   "hint": "機率最小的先按",
+   "note": "52 張牌不含鬼牌：A 有 4 張（4/52＝1/13）、紅色 26 張（1/2）；骰子 1/6；兩枚硬幣 1/2×1/2＝1/4。",
+   "source": [
+    "自行計算"
+   ]
+  },
+  {
+   "id": "KO13",
+   "batch": "知識題補題 12-27｜排順序｜自然",
+   "type": "order",
+   "level": 2,
+   "domain": "科學自然",
+   "sub": "自然",
+   "play": "知識問答",
+   "tags": [
+    "#化學",
+    "#物理"
+   ],
+   "question": "這四種物質，依熔點由低到高排",
+   "order": [
+    "冰",
+    "鉛",
+    "金",
+    "鐵"
+   ],
+   "orderLabel": [
+    "0°C",
+    "約327°C",
+    "約1064°C",
+    "1538°C"
+   ],
+   "hint": "熔點最低的先按",
+   "note": "指一大氣壓下：鉛約 327、金約 1064、鐵約 1538 °C。",
+   "source": [
+    "https://en.wikipedia.org/wiki/Melting_points_of_the_elements_(data_page)"
+   ]
+  },
+  {
+   "id": "KO14",
+   "batch": "知識題補題 12-27｜排順序｜歷史",
+   "type": "order",
+   "level": 2,
+   "domain": "人文歷史",
+   "sub": "歷史",
+   "play": "知識問答",
+   "tags": [
+    "#台灣",
+    "#歷史",
+    "#長輩友善"
+   ],
+   "question": "這四件台灣大事，依發生先後排序",
+   "order": [
+    "解除戒嚴",
+    "首次總統直選",
+    "921大地震",
+    "雪山隧道通車"
+   ],
+   "orderLabel": [
+    "1987年",
+    "1996年",
+    "1999年",
+    "2006年"
+   ],
+   "hint": "最早的先按",
+   "note": "解嚴 1987 年 7 月、首次直選 1996 年 3 月、921 在 1999 年、雪隧 2006 年 6 月通車。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/臺灣省戒嚴令",
+    "https://zh.wikipedia.org/wiki/1996年中華民國總統選舉",
+    "https://zh.wikipedia.org/wiki/921大地震",
+    "https://zh.wikipedia.org/wiki/雪山隧道"
+   ]
+  },
+  {
+   "id": "KO15",
+   "batch": "知識題補題 12-27｜排順序｜地理",
+   "type": "order",
+   "level": 1,
+   "domain": "人文歷史",
+   "sub": "地理",
+   "play": "知識問答",
+   "tags": [
+    "#地理",
+    "#親子活動"
+   ],
+   "question": "這四個國家，依國土面積由大到小排",
+   "order": [
+    "俄羅斯",
+    "加拿大",
+    "巴西",
+    "澳洲"
+   ],
+   "orderLabel": [
+    "1710萬km²",
+    "998萬km²",
+    "851萬km²",
+    "774萬km²"
+   ],
+   "hint": "面積最大的先按",
+   "note": "總面積約數。加拿大常被誤以為比俄羅斯大，部分地圖投影會把高緯度畫大。",
+   "source": [
+    "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_area"
+   ]
+  },
+  {
+   "id": "KO16",
+   "batch": "知識題補題 12-27｜排順序｜生活常識",
+   "type": "order",
+   "level": 2,
+   "domain": "生活",
+   "sub": "生活常識",
+   "play": "冷知識",
+   "tags": [
+    "#婚禮",
+    "#長輩友善"
+   ],
+   "question": "這四種結婚週年，依年數由少到多排",
+   "order": [
+    "銀婚",
+    "珍珠婚",
+    "紅寶石婚",
+    "金婚"
+   ],
+   "orderLabel": [
+    "25年",
+    "30年",
+    "40年",
+    "50年"
+   ],
+   "hint": "年數最少的先按",
+   "note": "西方傳來的週年稱呼：25 銀、30 珍珠、40 紅寶石、50 金。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/结婚纪念日"
+   ]
+  },
+  {
+   "id": "KO18",
+   "batch": "知識題補題 12-27｜排順序｜社會財經",
+   "type": "order",
+   "level": 3,
+   "domain": "社會財經",
+   "sub": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#台灣",
+    "#歷史",
+    "#理財"
+   ],
+   "question": "這四件台灣財經大事，依先後排序",
+   "order": [
+    "新臺幣開始發行",
+    "證券交易所開業",
+    "加入世界貿易組織",
+    "發放消費券"
+   ],
+   "orderLabel": [
+    "1949年",
+    "1962年",
+    "2002年",
+    "2009年"
+   ],
+   "hint": "最早的先按",
+   "note": "新臺幣 1949 年發行、證交所 1962 年開業、2002 年元旦加入 WTO、2009 年發消費券。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/新臺幣",
+    "https://zh.wikipedia.org/wiki/臺灣證券交易所",
+    "https://en.wikipedia.org/wiki/Member_states_of_the_World_Trade_Organization",
+    "https://zh.wikipedia.org/wiki/振興經濟消費券"
+   ]
+  },
+  {
+   "id": "KO20",
+   "batch": "知識題補題 12-27｜排順序｜科技網路",
+   "type": "order",
+   "level": 2,
+   "domain": "科學自然",
+   "sub": "科技網路",
+   "play": "知識問答",
+   "tags": [
+    "#科技",
+    "#3C"
+   ],
+   "question": "這四樣網路科技，依問世先後排序",
+   "order": [
+    "Google 公司成立",
+    "Facebook 上線",
+    "第一代 iPhone 開賣",
+    "LINE 推出"
+   ],
+   "orderLabel": [
+    "1998年",
+    "2004年",
+    "2007年",
+    "2011年"
+   ],
+   "hint": "最早的先按",
+   "note": "Google 1998 年成立、Facebook 2004 年上線、iPhone 2007 年開賣、LINE 2011 年推出。",
+   "source": [
+    "https://en.wikipedia.org/wiki/History_of_Google",
+    "https://en.wikipedia.org/wiki/History_of_Facebook",
+    "https://en.wikipedia.org/wiki/IPhone_(1st_generation)",
+    "https://en.wikipedia.org/wiki/Line_(software)"
+   ]
+  },
+  {
+   "id": "KO21",
+   "batch": "知識題補題 12-27｜排順序｜安全急救",
+   "type": "order",
+   "level": 2,
+   "domain": "生活",
+   "sub": "安全急救",
+   "play": "知識問答",
+   "tags": [
+    "#安全",
+    "#生活科學"
+   ],
+   "question": "空氣品質指標的這四種顏色，由好到差排",
+   "order": [
+    "黃色",
+    "橘色",
+    "紅色",
+    "紫色"
+   ],
+   "orderLabel": [
+    "普通",
+    "敏感族群不健康",
+    "不健康",
+    "非常不健康"
+   ],
+   "hint": "空氣較好的先按",
+   "note": "AQI 依序是綠、黃、橘、紅、紫、褐紅；紫色以上建議減少外出。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/空氣品質指標"
+   ]
+  },
+  {
+   "id": "KO22",
+   "batch": "知識題補題 12-27｜排順序｜安全急救",
+   "type": "order",
+   "level": 1,
+   "domain": "生活",
+   "sub": "安全急救",
+   "play": "知識問答",
+   "tags": [
+    "#消防",
+    "#安全",
+    "#教育意義"
+   ],
+   "question": "用滅火器的四個動作，依先後排出順序",
+   "order": [
+    "拔掉安全插梢",
+    "噴嘴瞄準火源底部",
+    "壓下握把",
+    "左右掃射"
+   ],
+   "orderLabel": [
+    "拉",
+    "瞄",
+    "壓",
+    "掃"
+   ],
+   "hint": "第一步先按",
+   "note": "口訣「拉、瞄、壓、掃」。火勢太大就別硬撐，先逃生並打 119。",
+   "source": [
+    "https://news.ltn.com.tw/news/life/breakingnews/3224672"
+   ]
   }
  ]
 }
