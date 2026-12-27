@@ -38,9 +38,8 @@ for name, q, expect in cases:
 # 設定檢查
 for name, cond in [('CHECKERS 有 order', B.CHECKERS.get('order') is B.check_order),
                    ('排順序可用版型 A', B.TEMPLATES.get('order') == 'A'),
-                   ('選擇關卡可放排順序題', 'order' in B.ROUND_TYPES['choice']),
-                   ('追分關可用排順序題', 'order' in B.CHASE_TYPES)]:
+                   ('選擇關卡可放排順序題', 'order' in B.ROUND_TYPES['choice'])]:   # 追分關 2026-12-27 取消，拿掉該項
     bad += not cond
     print(('通過 ' if cond else '失敗 ') + name)
-print(f'共 {len(cases) + 4} 項，失敗 {bad} 項')
+print(f'共 {len(cases) + 3} 項，失敗 {bad} 項')
 sys.exit(1 if bad else 0)
