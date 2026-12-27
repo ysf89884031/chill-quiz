@@ -187,6 +187,28 @@
     if (root) root.querySelectorAll('video').forEach((v) => { if (!v._carryKeep) Q.halt(v); });
   };
 
+  /* ---------- 聽音畫面（問答題版型 G／J、選擇題的聽歌題共用） ---------- */
+  Q.gStageHTML = (cls) => `
+          <div class="g-stage${cls ? ' ' + cls : ''}">
+            <div class="g-disc"><span>♪</span></div>
+            <div class="g-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
+            <p class="g-status"></p>
+          </div>`;
+  // 播放題目聲音；ans＝true：播答案片段（題目／答案成對的聲音題，公布與公布後按 L；2026-12-18 偏執素材控轉老大指示）
+  Q.playQAudio = (el, q, ans) => {
+    const b = ans ? Q.blk(q.answer) : Q.blk(q.question);
+    if (!b.audio) return;
+    const key = ans ? '_ansAudio' : '_audio';
+    if (ans) { Q.stopMedia(el); if (el._audio) { Q.segOff(el._audio); try { el._audio.pause(); } catch (e) {} } }
+    if (!el[key]) el[key] = Q.audioFor(b.audio);
+    el.classList.add('playing'); el.classList.remove('ended');
+    const st = el.querySelector('.g-status'); if (st) st.textContent = ans ? '♪ 答案片段播放中…' : '播放中…';
+    Q.playSeg(el[key], b.start, b.end, () => {
+      el.classList.remove('playing'); el.classList.add('ended');
+      const s = el.querySelector('.g-status'); if (s) s.textContent = '播放結束｜按 L 重播';
+    });
+  };
+
   /* ---------- 公布答案時放大播放另一支影片（2026-12-02 老大選：公布後自動放大播） ----------
      問答題：answer = {"video", "start", "end", "text"} 且影片和題目不同（或題目沒有影片）
      選擇題／是非題／問答題：題目欄位 "reveal": {"video", "start", "end", "text"}（問答題有 reveal 時優先用 reveal，例：看片猜作品的答案頁片頭）

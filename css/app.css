@@ -473,6 +473,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* J：歌詞填空 */
 [data-tpl="J"] .g-disc { width: 180px; height: 180px; font-size: 70px; }
 [data-tpl="J"] .g-eq { height: 150px; }
+/* 聽歌選擇題：音樂圖示比問答題小，下面留位置給題目與選項 */
+.q-body.has-audio { gap: 30px; }
+.q-body.type-choice.has-audio:not(.pt) > .q-text { text-align: center; align-self: center; }
+.has-audio .g-stage.choice-g { flex: none; padding-bottom: 40px; }
+.has-audio .g-disc { width: 160px; height: 160px; font-size: 62px; }
+.has-audio .g-eq { height: 130px; }
 .j-lyrics { width: 1500px; max-width: 100%; margin: 0 auto; text-align: center; padding: 30px 40px; border-radius: 30px; background: var(--t-card); border: 2px solid var(--t-cardLine); opacity: 0; transform: translateY(20px); transition: opacity .4s, transform .5s; }
 .j-show .j-lyrics { opacity: 1; transform: none; }
 .j-lyrics p { margin: 0; font-size: 60px; font-weight: 900; line-height: 1.6; color: var(--t-text); }

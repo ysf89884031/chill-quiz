@@ -114,7 +114,7 @@
     // 素材搶答第 2 下：蓋章「開始搶答！」後才播素材／出圖（老大 2026-12-26）
     const early = q.step < (q.ready || 0), playOpen = q.flow === 'material' && early;
     const openBtn = (sub) => hb('purple tall', 'data-cmd="next"', q.media ? '播放並開放搶答' : '出圖並開放搶答', sub);
-    const earlyLabel = q.media ? (q.media === 'video' ? '▶ 播放影片' : '▶ 播放音樂') : choice ? '顯示選項' : q.template === 'F' ? '顯示台詞' : '下一步';
+    const earlyLabel = q.qAudio && !optsVisible ? '▶ 顯示選項＋播放音樂' : q.media ? (q.media === 'video' ? '▶ 播放影片' : '▶ 播放音樂') : choice ? '顯示選項' : q.template === 'F' ? '顯示台詞' : '下一步';
     if (q.go === 'busy' && !q.revealed) {
       h = `${answerBox}${qbox}${box(q.flow === 'all' ? '蓋章「開始作答！」…' : q.flow === 'material' ? '蓋章「開始搶答！」，接著播放' : '倒數 3、2、1…', 'center')}<div class="grow"></div>${hb('gray tall dis', 'disabled', '準備中…', '')}`;
     } else if (q.revealed) {

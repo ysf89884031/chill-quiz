@@ -3484,6 +3484,9 @@
       // 有聲音／影片的題目：手機主持人顯示播放、停止按鈕
       const mb = [Q.blk(q.question), Q.blk(q.answer), Q.blk(q.reveal)];
       qInfo.media = ty.replay ? (mb.some((b) => b.audio) ? 'audio' : mb.some((b) => b.video) ? 'video' : '') : '';
+      qInfo.qAudio = q.type === 'choice' && !!mb[0].audio;   // 聽歌選擇題：手機主持人第 2 下的按鈕寫「播放音樂」
+      // 選擇題只有答案聲音：公布前沒有題目聲音可重播
+      if (q.type === 'choice' && qInfo.media === 'audio' && !qInfo.revealed && !mb[0].audio) qInfo.media = '';
       // 只有揭曉影片（題目本身沒有影音）：公布前不給手機「題目重播」，公布後才出現重播／停止（2026-12-02 老大）
       if (qInfo.media && !qInfo.revealed && Q.revealVid(q) && !mb[0].audio && !mb[0].video) qInfo.media = '';
       // 公布後播的是揭曉影片：手機重播卡寫「重播畫面：<名稱>」（2026-12-02 老大）
