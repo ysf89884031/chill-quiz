@@ -599,6 +599,14 @@
   .lvact { grid-template-columns: 1fr; }
   .lvact .i3l { padding-top: 0; color: var(--accent-ink); font-weight: 700; }
   .uq-memo .i3l { color: var(--accent-ink); font-weight: 700; }
+  .lvact .i3st button.act-skip { color: #5B6B7F; border-color: #B8C2CE; }
+  .lvact .i3st button kbd, .uq-nav kbd { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid currentColor; border-radius: 4px; font: 11px/1.5 inherit; opacity: .6; vertical-align: middle; }
+  .uq-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .uq-nav .linkbtn[disabled] { opacity: .35; cursor: default; }
+  .uq-tsel { display: flex; gap: 6px; }
+  .uq-tsel button { flex: 1; padding: 6px 0; }
+  .uq-tsel button.on { background: var(--accent); font-weight: 700; }
+  .uq-type .tip.warn { display: block; margin-top: 4px; color: #B26A00; }
   .uq-memo-t { background: #fff7e0; border: 1px solid #f0d58a; border-radius: 6px; padding: 6px 8px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
   .optrow { display: flex; gap: 6px; align-items: flex-start; }
   .optrow input { flex: 1; min-width: 0; }
