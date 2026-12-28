@@ -133,7 +133,7 @@
   "topic": "示範",
   "slot": "demo",
   "ids": [
-   "cold-133",
+   "cold-322",
    "cold-218",
    "cold-166",
    "cold-171",
@@ -814,7 +814,7 @@
     "cold-024",
     "cold-016",
     "cold-022",
-    "cold-018"
+    "cold-319"
    ]
   },
   {
@@ -837,11 +837,11 @@
     "cold-005",
     "cold-167",
     "cold-023",
-    "cold-055",
-    "cold-015",
+    "cold-333",
+    "cold-318",
     "cold-012",
     "cold-017",
-    "cold-083",
+    "cold-337",
     "cold-013",
     "cold-066"
    ]
@@ -967,7 +967,7 @@
    "slot": "main",
    "ids": [
     "cold-073",
-    "cold-002",
+    "cold-356",
     "cold-062",
     "cold-010",
     "cold-008",
@@ -999,14 +999,14 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-151",
-    "cold-142",
-    "cold-132",
+    "cold-339",
+    "cold-328",
+    "cold-352",
     "cold-123",
-    "cold-039",
+    "cold-331",
     "cold-125",
     "cold-140",
-    "cold-120",
+    "cold-347",
     "cold-041",
     "cold-029"
    ]
@@ -1032,16 +1032,16 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-144",
+    "cold-330",
     "cold-035",
     "cold-121",
-    "cold-143",
-    "cold-131",
-    "cold-033",
+    "cold-329",
+    "cold-351",
+    "cold-320",
     "cold-146",
     "cold-045",
     "cold-128",
-    "cold-042"
+    "cold-279"
    ]
   },
   {
@@ -1065,12 +1065,12 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-138",
-    "cold-036",
+    "cold-326",
+    "cold-332",
     "cold-031",
-    "cold-152",
-    "cold-117",
-    "cold-135",
+    "cold-353",
+    "cold-344",
+    "cold-324",
     "cold-129",
     "cold-044",
     "cold-139",
@@ -1098,11 +1098,11 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-122",
-    "cold-150",
+    "cold-348",
+    "cold-338",
     "cold-025",
-    "cold-149",
-    "cold-126",
+    "cold-336",
+    "cold-349",
     "cold-037",
     "cold-027",
     "cold-026",
@@ -1131,10 +1131,10 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-119",
-    "cold-137",
-    "cold-116",
-    "cold-148",
+    "cold-346",
+    "cold-325",
+    "cold-343",
+    "cold-335",
     "cold-153",
     "cold-136",
     "cold-046",
@@ -2240,7 +2240,7 @@
    "topic": "生活安全",
    "ids": [
     "cold-087",
-    "cold-090",
+    "cold-340",
     "cold-091",
     "cold-106",
     "cold-102",
@@ -2277,7 +2277,7 @@
     "cold-101",
     "cold-099",
     "cold-095",
-    "cold-092"
+    "cold-321"
    ]
   },
   {
@@ -2297,13 +2297,13 @@
    "slot": "main",
    "topic": "學校知識",
    "ids": [
-    "cold-115",
-    "cold-127",
-    "cold-141",
+    "cold-342",
+    "cold-350",
+    "cold-327",
     "cold-124",
-    "cold-147",
-    "cold-134",
-    "cold-118",
+    "cold-334",
+    "cold-323",
+    "cold-345",
     "cold-209",
     "cold-145",
     "cold-130"
@@ -2326,8 +2326,8 @@
    "slot": "main",
    "topic": "2027新年",
    "ids": [
-    "cold-154",
-    "cold-162",
+    "cold-354",
+    "cold-355",
     "cold-155",
     "cold-158",
     "cold-156",
@@ -2769,10 +2769,10 @@
     "cold-008",
     "cold-022",
     "cold-012",
-    "cold-055",
+    "cold-333",
     "cold-069",
     "cold-066",
-    "cold-018",
+    "cold-319",
     "cold-084",
     "cold-085",
     "cold-024"
@@ -2796,12 +2796,12 @@
    "free": true,
    "ids": [
     "cold-009",
-    "cold-033",
+    "cold-320",
     "cold-013",
     "cold-078",
     "cold-014",
     "cold-023",
-    "cold-083",
+    "cold-337",
     "cold-017",
     "cold-020",
     "cold-068"
@@ -2828,7 +2828,7 @@
    "topic": "硬知識",
    "free": true,
    "ids": [
-    "cold-036",
+    "cold-332",
     "cold-032",
     "cold-027",
     "cold-026",
@@ -2836,7 +2836,7 @@
     "cold-043",
     "cold-030",
     "cold-028",
-    "cold-042",
+    "cold-279",
     "cold-041"
    ]
   },
@@ -2858,7 +2858,7 @@
    "free": true,
    "ids": [
     "cold-087",
-    "cold-090",
+    "cold-340",
     "cold-091",
     "cold-106",
     "cold-102",
@@ -2895,7 +2895,7 @@
     "cold-101",
     "cold-099",
     "cold-095",
-    "cold-092"
+    "cold-321"
    ]
   },
   {
@@ -2915,14 +2915,14 @@
    "topic": "學校知識",
    "free": true,
    "ids": [
-    "cold-115",
-    "cold-127",
-    "cold-141",
+    "cold-342",
+    "cold-350",
+    "cold-327",
     "cold-124",
-    "cold-147",
-    "cold-134",
-    "cold-118",
-    "cold-137",
+    "cold-334",
+    "cold-323",
+    "cold-345",
+    "cold-325",
     "cold-145",
     "cold-130"
    ]
@@ -2944,13 +2944,13 @@
    "topic": "學校知識",
    "free": true,
    "ids": [
-    "cold-116",
-    "cold-126",
-    "cold-143",
+    "cold-343",
+    "cold-349",
+    "cold-329",
     "cold-125",
-    "cold-149",
-    "cold-135",
-    "cold-152",
+    "cold-336",
+    "cold-324",
+    "cold-353",
     "cold-139",
     "cold-146",
     "cold-128"
@@ -2973,8 +2973,8 @@
    "topic": "2027新年",
    "free": true,
    "ids": [
-    "cold-154",
-    "cold-162",
+    "cold-354",
+    "cold-355",
     "cold-155",
     "cold-158",
     "cold-156",
@@ -3007,7 +3007,7 @@
     "cold-003",
     "cold-062",
     "cold-073",
-    "cold-059",
+    "cold-357",
     "cold-076",
     "cold-064",
     "cold-081",
@@ -3249,58 +3249,57 @@
   {
    "key": "free-stephen1",
    "family": "free-quote",
-   "name": "影視・周星馳經典台詞｜問答題",
+   "name": "影視・周星馳經典台詞",
    "desc": "我是周星馳的影迷",
    "category": "影視題",
    "topic": "周星馳",
    "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "modeText": "選擇、排順序所有人一起答；問答題搶答",
    "scoring": {
     "fixed": 1,
     "penalty": 0
    },
    "music": false,
-   "type": "open",
+   "type": "mixed",
    "free": true,
    "ids": [
+    "anime-344",
+    "anime-709",
+    "anime-710",
+    "anime-711",
     "pic-068-quote",
-    "pic-075-quote",
     "pic-076-quote",
     "pic-111-quote",
-    "pic-006-quote",
-    "pic-067-item",
-    "anime-347",
     "anime-346",
-    "anime-345",
-    "anime-110"
+    "anime-347"
    ]
   },
   {
    "key": "free-stephen2",
    "family": "free-quote",
-   "name": "影視・周星馳看劇照猜電影｜問答題",
+   "name": "影視・周星馳看劇照猜電影",
    "desc": "無厘頭也是一種藝術",
    "category": "影視題",
    "topic": "周星馳",
    "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "modeText": "選擇、排順序所有人一起答；問答題搶答",
    "scoring": {
     "fixed": 1,
     "penalty": 0
    },
    "music": false,
-   "type": "open",
+   "type": "mixed",
    "free": true,
    "ids": [
-    "pic-071-work",
-    "pic-072-work",
-    "pic-073-work",
-    "pic-074-work",
+    "anime-712",
+    "anime-713",
+    "anime-714",
+    "anime-715",
     "pic-077-work",
     "pic-078-work",
     "pic-079-work",
-    "pic-080-work",
-    "pic-081-work"
+    "anime-110",
+    "anime-345"
    ]
   }
  ]

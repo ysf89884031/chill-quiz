@@ -1,0 +1,981 @@
+{
+ "items": [
+  {
+   "id": "G22",
+   "type": "truefalse",
+   "level": 3,
+   "domain": "科學自然",
+   "sub": "數學",
+   "play": "是非快問",
+   "tags": [
+    "#數學"
+   ],
+   "question": "0.999999…（9 一直循環下去）比 1 小一點點。",
+   "answer": false,
+   "note": "它和 1 完全相等：1/3＝0.333…，兩邊乘 3 就是 1＝0.999…。",
+   "batch": "知識補題｜是非｜數學"
+  },
+  {
+   "id": "G31",
+   "type": "order",
+   "level": 1,
+   "domain": "運動",
+   "sub": "體育",
+   "play": "知識問答",
+   "tags": [
+    "#硬知識"
+   ],
+   "question": "這四種路跑，依距離由短到長排",
+   "order": [
+    "5 公里",
+    "10 公里",
+    "半程馬拉松",
+    "全程馬拉松"
+   ],
+   "hint": "最短的先按",
+   "note": "全程馬拉松 42.195 公里，半程是一半。",
+   "orderLabel": [
+    "5",
+    "10",
+    "21.0975",
+    "42.195"
+   ],
+   "batch": "知識補題｜排順序｜體育"
+  },
+  {
+   "id": "G32",
+   "type": "order",
+   "level": 1,
+   "domain": "生活",
+   "sub": "生活常識",
+   "play": "知識問答",
+   "tags": [
+    "#台灣"
+   ],
+   "question": "這四種東西，依溫度由低到高排",
+   "order": [
+    "冰水",
+    "人的體溫",
+    "熱水澡",
+    "煮沸的開水"
+   ],
+   "hint": "最冷的先按",
+   "note": "洗澡水一般約 40°C，比體溫高一點。",
+   "orderLabel": [
+    "約0°C",
+    "約37°C",
+    "約40°C",
+    "100°C"
+   ],
+   "batch": "知識補題｜排順序｜生活常識"
+  },
+  {
+   "id": "G45",
+   "type": "open",
+   "level": 1,
+   "domain": "社會財經",
+   "sub": "公民",
+   "play": "知識問答",
+   "tags": [
+    "#公民",
+    "#台灣"
+   ],
+   "question": "審理民事、刑事案件的機關是？",
+   "answer": "法院",
+   "note": "法院依法審理民事、刑事和行政訴訟。 也接受：司法機關。",
+   "batch": "知識補題｜問答｜公民"
+  },
+  {
+   "id": "S10-01",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#鬼滅之刃",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "戴花牌耳飾的少年劍士，是哪部作品的主角？",
+   "answer": "鬼滅之刃",
+   "note": "主角是竈門炭治郎。也接受：鬼滅、Demon Slayer。",
+   "batch": "系列換題｜鬼滅之刃 整部作品綜合",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/%E7%AB%88%E9%96%80%E7%82%AD%E6%B2%BB%E9%83%8E",
+     "summary": "竈門炭治郎是吾峠呼世晴漫畫《鬼滅之刃》的男主角；條目提到他的花扎耳環很受歡迎。"
+    }
+   ],
+   "memo": "第 1 題｜文字線索"
+  },
+  {
+   "id": "S15-02",
+   "type": "choice",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "愛德和姚麟被「暴食」吞進肚子，是哪一篇？",
+   "answer": "中央與北方布里格茲篇",
+   "wrong": [
+    "出發與第五研究所篇",
+    "約定之日篇",
+    "伊修瓦爾殲滅戰篇"
+   ],
+   "note": "這一段兄弟的舞台從中央一路走到北方的布里格茲要塞。",
+   "tip": "大總統身邊的人造人正活躍",
+   "batch": "系列換題｜鋼之鍊金術師 中央與北方布里格茲篇",
+   "sources": [
+    {
+     "url": "https://fma.fandom.com/wiki/Episode_25:_Doorway_of_Darkness",
+     "summary": "愛德醒來身處神秘空間，和姚麟推測兩人在暴食體內。"
+    },
+    {
+     "url": "https://fma.fandom.com/wiki/Edward_Elric",
+     "summary": "愛德的機械鎧在布里格茲換裝升級（篇章後段舞台在布里格茲）。篇名是本專案關卡的分法。"
+    }
+   ],
+   "memo": "第 2 題｜文字問法"
+  },
+  {
+   "id": "S16-01",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "哥哥帶著鎧甲裡的弟弟找賢者之石，是哪部作品？",
+   "answer": "鋼之鍊金術師",
+   "note": "弟弟的靈魂固定在鎧甲上。也接受：鋼鍊、FMA。",
+   "batch": "系列換題｜鋼之鍊金術師 約定之日篇",
+   "sources": [
+    {
+     "url": "https://zh.wikipedia.org/wiki/%E9%8B%BC%E4%B9%8B%E9%8D%8A%E9%87%91%E8%A1%93%E5%B8%AB",
+     "summary": "「等價交換」指為獲得某種東西必須付出同等代價；愛德把弟弟的靈魂固定在鎧甲上，兄弟踏上尋找賢者之石的旅程。"
+    }
+   ],
+   "memo": "第 1 題｜文字線索"
+  },
+  {
+   "id": "S16-02",
+   "type": "choice",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "全國鍊成陣發動、眾人決戰「父親大人」，是哪一篇？",
+   "answer": "約定之日篇",
+   "wrong": [
+    "出發與第五研究所篇",
+    "中央與北方布里格茲篇",
+    "伊修瓦爾殲滅戰篇"
+   ],
+   "note": "約定之日是故事的最終決戰。",
+   "tip": "故事的最後一段",
+   "batch": "系列換題｜鋼之鍊金術師 約定之日篇",
+   "sources": [
+    {
+     "url": "https://fma.fandom.com/wiki/Promised_Day",
+     "summary": "約定之日是父親大人籌畫數百年的計畫達成之日，需要全國鍊成陣。"
+    }
+   ],
+   "memo": "第 2 題｜文字問法"
+  },
+  {
+   "id": "S19-01",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#哈利波特",
+    "#電影",
+    "#歐美"
+   ],
+   "question": "額頭有閃電疤痕的少年巫師，是哪部作品的主角？",
+   "answer": "哈利波特",
+   "note": "這道疤是佛地魔的咒語留下的。也接受：Harry Potter。",
+   "batch": "系列換題｜哈利波特 阿茲卡班的逃犯",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Harry_Potter_(character)",
+     "summary": "哈利是《Harry Potter》系列主角，佛地魔的咒語反彈後，在他額頭留下閃電形疤痕。"
+    }
+   ],
+   "memo": "第 1 題｜文字線索"
+  },
+  {
+   "id": "S21-00",
+   "slot": "S21第1題（新開場）",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#哈利波特",
+    "#電影",
+    "#歐美"
+   ],
+   "question": "從九又四分之三月台搭車去魔法學校，是哪部作品？",
+   "answer": "哈利波特",
+   "note": "這座月台藏在倫敦國王十字車站。也接受：哈利波特系列、Harry Potter。",
+   "batch": "系列換題補題｜哈利波特 死神的聖物",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher%27s_Stone",
+    "https://zh.wikipedia.org/zh-tw/%E5%93%88%E5%88%A9%E6%B3%A2%E7%89%B9"
+   ]
+  },
+  {
+   "id": "S22-01",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#死神",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "橘髮高中生揮大刀斬「虛」，是哪部作品？",
+   "answer": "死神",
+   "note": "主角是黑崎一護。也接受：BLEACH、BLEACH死神。",
+   "batch": "系列換題｜死神 屍魂界篇",
+   "sources": [
+    {
+     "url": "https://bleach.fandom.com/wiki/Ichigo_Kurosaki",
+     "summary": "一護最顯眼的特徵是橘色刺蝟頭，並與虛作戰。"
+    },
+    {
+     "url": "https://zh.wikipedia.org/wiki/BLEACH",
+     "summary": "黑崎一護是能看見亡魂的高中生，獲得死神力量後用斬魄刀與虛戰鬥。"
+    }
+   ],
+   "memo": "第 1 題｜文字線索"
+  },
+  {
+   "id": "S23-01",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#死神",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "角色大喊「卍解！」的是哪部作品？",
+   "answer": "死神",
+   "note": "卍解是斬魄刀的第二段解放。也接受：BLEACH、BLEACH死神。",
+   "batch": "系列換題｜死神 破面篇",
+   "sources": [
+    {
+     "url": "https://bleach.fandom.com/wiki/Bankai",
+     "summary": "Bankai（卍解）是《BLEACH》中斬魄刀的最終解放型態。"
+    }
+   ],
+   "memo": "第 1 題｜文字線索"
+  },
+  {
+   "id": "S25-01",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#咒術迴戰",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "最強老師五條悟常蒙著眼，是哪部作品？",
+   "answer": "咒術迴戰",
+   "note": "五條悟在東京都立咒術高等專門學校任教。也接受：咒術、JJK。",
+   "batch": "系列換題｜咒術迴戰 澀谷事變篇",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Satoru_Gojo",
+     "summary": "五條悟是《Jujutsu Kaisen》中東京都立咒術高專的老師，自稱「最強」；角色設定是蒙著眼罩也看得見。"
+    }
+   ],
+   "memo": "第 1 題｜文字線索"
+  },
+  {
+   "id": "KO09",
+   "batch": "知識題補題 12-27｜排順序｜職場",
+   "type": "order",
+   "level": 2,
+   "domain": "社會財經",
+   "sub": "職場",
+   "play": "知識問答",
+   "tags": [
+    "#職場",
+    "#台灣"
+   ],
+   "question": "勞基法這四種工時上限，依時數由少到多排",
+   "order": [
+    "一天正常工時",
+    "一天含加班總工時",
+    "一週正常工時",
+    "一個月加班時數"
+   ],
+   "orderLabel": [
+    "8小時",
+    "12小時",
+    "40小時",
+    "46小時"
+   ],
+   "hint": "時數最少的先按",
+   "note": "一般情況的上限；經工會或勞資會議同意，單月加班可到 54 小時、3 個月不超過 138 小時。（2026 年 12 月規定）",
+   "source": [
+    "https://zh.wikipedia.org/wiki/延長工作時間_(臺灣)"
+   ]
+  },
+  {
+   "id": "KO10",
+   "batch": "知識題補題 12-27｜排順序｜職場",
+   "type": "order",
+   "level": 3,
+   "domain": "社會財經",
+   "sub": "職場",
+   "play": "冷知識",
+   "tags": [
+    "#職場",
+    "#台灣",
+    "#歷史"
+   ],
+   "question": "這四項勞工制度，依上路先後排序",
+   "order": [
+    "勞動基準法",
+    "就業服務法",
+    "性別平等工作相關法律",
+    "勞退新制"
+   ],
+   "orderLabel": [
+    "1984年",
+    "1992年",
+    "2002年",
+    "2005年"
+   ],
+   "hint": "最早上路的先按",
+   "note": "性別平等工作相關法律 2002 年施行時叫《兩性工作平等法》。勞退新制是個人專戶制。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/勞動基準法_(中華民國)",
+    "https://zh.wikipedia.org/wiki/就業服務法",
+    "https://zh.wikipedia.org/wiki/性別平等工作法",
+    "https://zh.wikipedia.org/wiki/台灣勞工退休金制度"
+   ]
+  },
+  {
+   "id": "KO16",
+   "batch": "知識題補題 12-27｜排順序｜生活常識",
+   "type": "order",
+   "level": 2,
+   "domain": "生活",
+   "sub": "生活常識",
+   "play": "冷知識",
+   "tags": [
+    "#婚禮",
+    "#長輩友善"
+   ],
+   "question": "這四種結婚週年，依年數由少到多排",
+   "order": [
+    "銀婚",
+    "珍珠婚",
+    "紅寶石婚",
+    "金婚"
+   ],
+   "orderLabel": [
+    "25年",
+    "30年",
+    "40年",
+    "50年"
+   ],
+   "hint": "年數最少的先按",
+   "note": "西方傳來的週年稱呼：25 銀、30 珍珠、40 紅寶石、50 金。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/结婚纪念日"
+   ]
+  },
+  {
+   "id": "KO18",
+   "batch": "知識題補題 12-27｜排順序｜社會財經",
+   "type": "order",
+   "level": 3,
+   "domain": "社會財經",
+   "sub": "社會財經",
+   "play": "知識問答",
+   "tags": [
+    "#台灣",
+    "#歷史",
+    "#理財"
+   ],
+   "question": "這四件台灣財經大事，依先後排序",
+   "order": [
+    "新臺幣開始發行",
+    "證券交易所開業",
+    "加入世界貿易組織",
+    "發放消費券"
+   ],
+   "orderLabel": [
+    "1949年",
+    "1962年",
+    "2002年",
+    "2009年"
+   ],
+   "hint": "最早的先按",
+   "note": "新臺幣 1949 年發行、證交所 1962 年開業、2002 年元旦加入 WTO、2009 年發消費券。",
+   "source": [
+    "https://zh.wikipedia.org/wiki/新臺幣",
+    "https://zh.wikipedia.org/wiki/臺灣證券交易所",
+    "https://en.wikipedia.org/wiki/Member_states_of_the_World_Trade_Organization",
+    "https://zh.wikipedia.org/wiki/振興經濟消費券"
+   ]
+  },
+  {
+   "id": "V01",
+   "slot": "S04第1題",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#航海王",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "有惡魔果實和懸賞通緝單的冒險故事，是哪部作品？",
+   "answer": "航海王",
+   "note": "《航海王》！惡魔果實給人特殊能力，海軍則用通緝單懸賞海賊。也接受：海賊王、ONE PIECE。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/One_Piece",
+    "https://en.wikipedia.org/wiki/Monkey_D._Luffy"
+   ],
+   "batch": "系列作答方式調整｜航海王 多雷斯羅薩篇",
+   "memo": "第 1 題｜補空位"
+  },
+  {
+   "id": "V04",
+   "slot": "S16第5題",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#鋼之鍊金術師",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《鋼之鍊金術師》2009 年版動畫，排出四名人造人敗亡先後",
+   "order": [
+    "色慾",
+    "暴食",
+    "嫉妒",
+    "憤怒"
+   ],
+   "orderLabel": [
+    "第19集",
+    "第48集",
+    "第54集",
+    "決戰"
+   ],
+   "tip": "想想每一位是敗在哪個場面",
+   "note": "色慾最早倒下，接著是暴食和嫉妒，憤怒撐到最後決戰。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/List_of_Fullmetal_Alchemist:_Brotherhood_episodes"
+   ],
+   "batch": "系列作答方式調整｜鋼之鍊金術師 約定之日篇",
+   "memo": "第 5 題｜補空位"
+  },
+  {
+   "id": "V06",
+   "slot": "S23第3題",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#死神",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《死神》四名十刃，照編號由小到大排",
+   "order": [
+    "史塔克",
+    "拜勒岡",
+    "烏爾奇奧拉",
+    "葛力姆喬"
+   ],
+   "orderLabel": [
+    "No.1",
+    "No.2",
+    "No.4",
+    "No.6"
+   ],
+   "tip": "編號就是他們的實力排名",
+   "note": "十刃的編號代表實力排名，數字越小越強。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/List_of_Hollows_in_Bleach"
+   ],
+   "batch": "系列作答方式調整｜死神 破面篇",
+   "memo": "第 3 題｜補空位"
+  },
+  {
+   "id": "V19",
+   "slot": "NA2第6題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《火影》中忍考試預選賽，排出上場先後",
+   "order": [
+    "佐助",
+    "小櫻",
+    "鳴人",
+    "小李"
+   ],
+   "orderLabel": [
+    "第38集",
+    "第41集",
+    "第44集",
+    "第48集"
+   ],
+   "tip": "回想每個人的對手是誰",
+   "note": "佐助最早上場，小李那一戰則排在很後面。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Naruto_season_2"
+   ],
+   "batch": "系列作答方式調整｜火影忍者 中忍考試篇",
+   "memo": "第 6 題｜補空位"
+  },
+  {
+   "id": "V20",
+   "slot": "NA3第3題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#火影忍者",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《火影》這條師徒傳承，由師父到徒弟排",
+   "order": [
+    "猿飛日斬",
+    "自來也",
+    "波風湊",
+    "旗木卡卡西"
+   ],
+   "tip": "每一位都指導過下一位",
+   "note": "三代火影教出自來也，自來也教出四代火影，四代又帶出卡卡西。",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Jiraiya_(Naruto)",
+    "https://en.wikipedia.org/wiki/Kakashi_Hatake"
+   ],
+   "batch": "系列作答方式調整｜火影忍者 自來也篇",
+   "memo": "第 3 題｜補空位"
+  },
+  {
+   "id": "V23",
+   "slot": "KN2第8題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#名偵探柯南",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《名偵探柯南》排出事件的先後",
+   "order": [
+    "新一被灌藥變小",
+    "明美搶銀行後遭滅口",
+    "志保服藥逃出組織",
+    "灰原轉學到帝丹小學"
+   ],
+   "tip": "想想柯南是什麼時候認識灰原的",
+   "note": "志保被關起來時吞下自己研發的藥，縮小後逃了出去。",
+   "replaces": "anime-493",
+   "sources": [
+    "https://detectiveconan.fandom.com/wiki/Ai_Haibara",
+    "https://detectiveconan.fandom.com/wiki/Akemi_Miyano"
+   ],
+   "batch": "系列作答方式調整｜名偵探柯南 黑衣組織篇",
+   "memo": "第 8 題｜換掉 anime-493"
+  },
+  {
+   "id": "AO11",
+   "batch": "動漫補題 12-27｜排順序",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "group": "美少女戰士",
+   "tags": [
+    "#美少女戰士",
+    "#月野兔",
+    "#動漫",
+    "#日本"
+   ],
+   "question": "《美少女戰士》這四人，依加入戰隊的先後排序",
+   "hint": "最早加入的先按",
+   "note": "依序是水手水星、火星、木星，最後是金星。",
+   "source": [
+    "https://ja.wikipedia.org/wiki/%E7%BE%8E%E5%B0%91%E5%A5%B3%E6%88%A6%E5%A3%AB%E3%82%BB%E3%83%BC%E3%83%A9%E3%83%BC%E3%83%A0%E3%83%BC%E3%83%B3",
+    "https://zh.wikipedia.org/zh-tw/%E7%BE%8E%E5%B0%91%E5%A5%B3%E6%88%B0%E5%A3%AB"
+   ],
+   "order": [
+    "水野亞美",
+    "火野麗",
+    "木野真琴",
+    "愛野美奈子"
+   ],
+   "orderLabel": [
+    "水星",
+    "火星",
+    "木星",
+    "金星"
+   ]
+  },
+  {
+   "id": "M08",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#英文"
+   ],
+   "question": "這四首英文歌，依發行年份排序",
+   "order": [
+    "〈Yesterday Once More〉",
+    "〈Last Christmas〉",
+    "〈...Baby One More Time〉",
+    "Adele〈Hello〉"
+   ],
+   "orderLabel": [
+    "1973",
+    "1984",
+    "1998",
+    "2015"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：〈Yesterday Once More〉 1973、〈Last Christmas〉 1984、〈...Baby One More Time〉 1998、Adele〈Hello〉 2015。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "source": [
+    "https://en.wikipedia.org/wiki/Yesterday_Once_More_(song)",
+    "https://en.wikipedia.org/wiki/Last_Christmas",
+    "https://en.wikipedia.org/wiki/...Baby_One_More_Time_(song)",
+    "https://en.wikipedia.org/wiki/Hello_(Adele_song)"
+   ]
+  },
+  {
+   "id": "M10",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#英文"
+   ],
+   "question": "這四張披頭四專輯，依發行先後排序",
+   "order": [
+    "《Please Please Me》",
+    "《Help!》",
+    "《Sgt. Pepper》",
+    "《Abbey Road》"
+   ],
+   "orderLabel": [
+    "1963.03",
+    "1965.08",
+    "1967.05",
+    "1969.09"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《Please Please Me》 1963.03、《Help!》 1965.08、《Sgt. Pepper》 1967.05、《Abbey Road》 1969.09。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "source": [
+    "https://en.wikipedia.org/wiki/Please_Please_Me",
+    "https://en.wikipedia.org/wiki/Help!_(album)",
+    "https://en.wikipedia.org/wiki/Sgt._Pepper's_Lonely_Hearts_Club_Band",
+    "https://en.wikipedia.org/wiki/Abbey_Road"
+   ]
+  },
+  {
+   "id": "M12",
+   "type": "order",
+   "level": 3,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#英文"
+   ],
+   "question": "這四張 Coldplay 專輯，依發行先後排序",
+   "order": [
+    "《Parachutes》",
+    "《A Rush of Blood》",
+    "《X&Y》",
+    "《Viva la Vida》"
+   ],
+   "orderLabel": [
+    "2000.07",
+    "2002.08",
+    "2005.06",
+    "2008.06"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《Parachutes》 2000.07、《A Rush of Blood》 2002.08、《X&Y》 2005.06、《Viva la Vida》 2008.06。",
+   "batch": "題組音樂關｜西洋流行・英文歌",
+   "source": [
+    "https://en.wikipedia.org/wiki/Parachutes_(Coldplay_album)",
+    "https://en.wikipedia.org/wiki/A_Rush_of_Blood_to_the_Head",
+    "https://en.wikipedia.org/wiki/X&Y",
+    "https://en.wikipedia.org/wiki/Viva_la_Vida_or_Death_and_All_His_Friends"
+   ]
+  },
+  {
+   "id": "M20",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#動漫",
+    "#日本"
+   ],
+   "question": "這四部新海誠電影，依日本上映先後排序",
+   "order": [
+    "《秒速5公分》",
+    "《言葉之庭》",
+    "《你的名字》",
+    "《鈴芽之旅》"
+   ],
+   "orderLabel": [
+    "2007.03",
+    "2013.05",
+    "2016.08",
+    "2022.11"
+   ],
+   "hint": "最早上映的先按",
+   "note": "發行／首播時間：《秒速5公分》 2007.03、《言葉之庭》 2013.05、《你的名字》 2016.08、《鈴芽之旅》 2022.11。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "source": [
+    "https://en.wikipedia.org/wiki/5_Centimeters_per_Second",
+    "https://en.wikipedia.org/wiki/The_Garden_of_Words",
+    "https://en.wikipedia.org/wiki/Your_Name",
+    "https://en.wikipedia.org/wiki/Suzume_(film)"
+   ]
+  },
+  {
+   "id": "M22",
+   "type": "order",
+   "level": 3,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#動漫",
+    "#日本"
+   ],
+   "question": "這四首動畫片頭曲，依發行先後排序",
+   "order": [
+    "《棋靈王》〈Get Over〉",
+    "《一拳超人》〈THE HERO!!〉",
+    "《鬼滅之刃》〈紅蓮華〉",
+    "《SPY×FAMILY》〈ミックスナッツ〉"
+   ],
+   "orderLabel": [
+    "2001.11",
+    "2015.10",
+    "2019.04",
+    "2022.04"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《棋靈王》〈Get Over〉 2001.11、《一拳超人》〈THE HERO!!〉 2015.10、《鬼滅之刃》〈紅蓮華〉 2019.04、《SPY×FAMILY》〈ミックスナッツ〉 2022.04。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "source": [
+    "https://ja.wikipedia.org/wiki/Get_Over_(dreamの曲)",
+    "https://ja.wikipedia.org/wiki/JAM_Project",
+    "https://en.wikipedia.org/wiki/Gurenge",
+    "https://en.wikipedia.org/wiki/Mixed_Nuts_(song)"
+   ]
+  },
+  {
+   "id": "M24",
+   "type": "order",
+   "level": 3,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#動漫",
+    "#日本"
+   ],
+   "question": "這四首動畫歌曲，依發行先後排序",
+   "order": [
+    "《美少女戰士》〈月光傳說〉",
+    "《涼宮春日》〈God knows...〉",
+    "《魔法少女小圓》〈コネクト〉",
+    "《葬送的芙莉蓮》〈勇者〉"
+   ],
+   "orderLabel": [
+    "1992.03",
+    "2006.06",
+    "2011.02",
+    "2023.09"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：《美少女戰士》〈月光傳說〉 1992.03、《涼宮春日》〈God knows...〉 2006.06、《魔法少女小圓》〈コネクト〉 2011.02、《葬送的芙莉蓮》〈勇者〉 2023.09。",
+   "batch": "題組音樂關｜主題曲・日本動漫｜問答題",
+   "source": [
+    "https://en.wikipedia.org/wiki/Moonlight_Densetsu",
+    "https://ja.wikipedia.org/wiki/God_knows...",
+    "https://en.wikipedia.org/wiki/Connect_(ClariS_song)",
+    "https://ja.wikipedia.org/wiki/勇者_(YOASOBIの曲)"
+   ]
+  },
+  {
+   "id": "M27",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語"
+   ],
+   "question": "這四首華語經典歌，依發行先後排序",
+   "order": [
+    "齊豫〈橄欖樹〉",
+    "蘇芮〈一樣的月光〉",
+    "陳淑樺〈夢醒時分〉",
+    "辛曉琪〈領悟〉"
+   ],
+   "orderLabel": [
+    "1979",
+    "1983.06",
+    "1989.11",
+    "1994.08"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：齊豫〈橄欖樹〉 1979、蘇芮〈一樣的月光〉 1983.06、陳淑樺〈夢醒時分〉 1989.11、辛曉琪〈領悟〉 1994.08。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 1",
+   "source": [
+    "https://zh.wikipedia.org/wiki/橄欖樹_(齊豫專輯)",
+    "https://zh.wikipedia.org/wiki/一樣的月光",
+    "https://zh.wikipedia.org/wiki/夢醒時分",
+    "https://zh.wikipedia.org/wiki/領悟"
+   ]
+  },
+  {
+   "id": "M29",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語"
+   ],
+   "question": "這四首華語老歌，依發行先後排序",
+   "order": [
+    "趙傳〈我是一隻小小鳥〉",
+    "張雨生〈大海〉",
+    "蘇慧倫〈鴨子〉",
+    "王力宏〈唯一〉"
+   ],
+   "orderLabel": [
+    "1990",
+    "1992.11",
+    "1996.12",
+    "2001.09"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：趙傳〈我是一隻小小鳥〉 1990、張雨生〈大海〉 1992.11、蘇慧倫〈鴨子〉 1996.12、王力宏〈唯一〉 2001.09。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 1",
+   "source": [
+    "https://zh.wikipedia.org/wiki/趙傳",
+    "https://zh.wikipedia.org/wiki/大海_(張雨生專輯)",
+    "https://zh.wikipedia.org/wiki/蘇慧倫",
+    "https://en.wikipedia.org/wiki/Wang_Leehom_discography"
+   ]
+  },
+  {
+   "id": "M35",
+   "type": "order",
+   "level": 2,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語"
+   ],
+   "question": "這四位歌手的專輯，依發行先後排序",
+   "order": [
+    "鄧麗君《淡淡幽情》",
+    "庾澄慶《讓我一次愛個夠》",
+    "陶喆《陶喆》",
+    "王菲《寓言》"
+   ],
+   "orderLabel": [
+    "1983.02",
+    "1989.07",
+    "1997.12",
+    "2000.10"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：鄧麗君《淡淡幽情》 1983.02、庾澄慶《讓我一次愛個夠》 1989.07、陶喆《陶喆》 1997.12、王菲《寓言》 2000.10。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 2",
+   "source": [
+    "https://zh.wikipedia.org/wiki/鄧麗君",
+    "https://zh.wikipedia.org/wiki/庾澄慶",
+    "https://zh.wikipedia.org/wiki/陶喆_(專輯)",
+    "https://zh.wikipedia.org/wiki/寓言_(王菲專輯)"
+   ]
+  },
+  {
+   "id": "M36",
+   "type": "order",
+   "level": 3,
+   "domain": "音樂",
+   "play": "知識問答",
+   "tags": [
+    "#華語"
+   ],
+   "question": "這四張華語專輯，依發行先後排序",
+   "order": [
+    "李宗盛《生命中的精靈》",
+    "林憶蓮《愛上一個不回家的人》",
+    "張雨生《一天到晚游泳的魚》",
+    "蔡依林《1019》"
+   ],
+   "orderLabel": [
+    "1986.01",
+    "1990.12",
+    "1993.08",
+    "1999.09"
+   ],
+   "hint": "最早發行的先按",
+   "note": "發行／首播時間：李宗盛《生命中的精靈》 1986.01、林憶蓮《愛上一個不回家的人》 1990.12、張雨生《一天到晚游泳的魚》 1993.08、蔡依林《1019》 1999.09。",
+   "batch": "題組音樂關｜華語歌曲・經典老歌 2",
+   "source": [
+    "https://zh.wikipedia.org/wiki/生命中的精靈",
+    "https://zh.wikipedia.org/wiki/愛上一個不回家的人",
+    "https://zh.wikipedia.org/wiki/一天到晚游泳的魚",
+    "https://zh.wikipedia.org/wiki/1019_(專輯)"
+   ]
+  }
+ ]
+}
