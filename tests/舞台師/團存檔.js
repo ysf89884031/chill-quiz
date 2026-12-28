@@ -32,7 +32,8 @@ function watch(p, tag) {
   p.on('pageerror', (e) => errors.push(`[${tag}] pageerror ${e.message}`));
 }
 const open_ = [];
-async function ctx(w = 1920, h = 1080) { const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block', acceptDownloads: true }); open_.push(c); return c; }
+const CHASE_ON = () => { if (!localStorage.getItem('chillquiz.settings')) localStorage.setItem('chillquiz.settings', JSON.stringify({ global: { chase: { on: true } } })); };   // 追分 ⚙ 預設關（老大 12-27），測試先打開
+async function ctx(w = 1920, h = 1080) { const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block', acceptDownloads: true }); await c.addInitScript(CHASE_ON); open_.push(c); return c; }
 const fresh = () => fs.rmSync(path.join(HOME, 'CHILL-quiz'), { recursive: true, force: true });
 async function open(c, port, tag = '投影') { const p = await c.newPage(); watch(p, tag); await p.goto(base(port) + 'index.html'); await lib.opened(p); await sleep(700); return p; }
 const reload = async (p) => { await p.reload(); await lib.opened(p); await sleep(700); };
