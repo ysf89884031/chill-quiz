@@ -41,7 +41,7 @@
   };
   // 一題用到的所有媒體檔
   Q.qMedia = (q) => {
-    const list = [].concat(Q.blkMedia(q.question), Q.blkMedia(q.answer), q.image ? [q.image] : [], q.material ? Q.blkMedia(q.material) : [], q.reveal ? Q.blkMedia(q.reveal) : []);
+    const list = [].concat(Q.blkMedia(q.question), Q.blkMedia(q.answer), q.image ? [q.image] : [], q.material ? Q.blkMedia(q.material) : [], q.reveal ? Q.blkMedia(q.reveal) : [], q.revealAudio ? Q.blkMedia(q.revealAudio) : []);
     (q.wrong || []).forEach((w) => list.push(...Q.blkMedia(w)));
     return list;
   };
@@ -181,10 +181,31 @@
   };
   Q.audioFor = (src) => { const a = new Audio(Q.url(src)); a.preload = 'auto'; players.add(a); watch(a); return a; };
   Q.stopMedia = (root) => {
+    if (rqOwner && (!root || !rqOwner.isConnected || root.contains(rqOwner))) clearTimeout(rqT);   // 還沒開播的台詞原音也取消
     (root || document).querySelectorAll('.rv').forEach((o) => { clearTimeout(o._t); o._seq = (o._seq || 0) + 1; o.classList.remove('on'); if (o.parentNode) o.parentNode.classList.remove('rv-playing'); });
     players.forEach((m) => { if (m._carryKeep) return; if (!root || !m.isConnected || root.contains(m)) Q.halt(m); });   // _carryKeep：換題時要接著播的影片（系列 carry）
     players.forEach((m) => { if (!m.isConnected) players.delete(m); });
     if (root) root.querySelectorAll('video').forEach((v) => { if (!v._carryKeep) Q.halt(v); });
+  };
+
+  /* ---------- 台詞原音（猜台詞題的 revealAudio，老大 2026-12-28） ----------
+     公布答案時播一次；路徑可以是 mp3，也可以是影片 mp4（用 Audio 元素只播聲軌、不顯示畫面）。
+     稍等公布音效的前段過去才開播；換題、上一步、■ 停止（Q.stopMedia）一律取消。 */
+  let rqT = 0, rqOwner = null;
+  Q.quoteStop = (el) => { clearTimeout(rqT); if (el && el._quote) Q.halt(el._quote); };
+  Q.quotePlay = (el, q, delay) => {
+    const b = q && q.revealAudio; if (!el || !b || !b.audio) return false;
+    Q.quoteStop(el);
+    if (!el._quote) {
+      const a = el._quote = Q.audioFor(b.audio);
+      const mark = (on) => { const m = el.querySelector('.q-voice'); if (m) m.classList.toggle('on', on); };
+      a.addEventListener('playing', () => mark(!a.paused));
+      ['pause', 'ended', 'emptied'].forEach((ev) => a.addEventListener(ev, () => mark(false)));
+    }
+    const go = () => Q.playSeg(el._quote, b.start, b.end);
+    rqOwner = el;
+    if (delay) rqT = setTimeout(go, delay); else go();
+    return true;
   };
 
   /* ---------- 聽音畫面（問答題版型 G／J、選擇題的聽歌題共用） ---------- */
