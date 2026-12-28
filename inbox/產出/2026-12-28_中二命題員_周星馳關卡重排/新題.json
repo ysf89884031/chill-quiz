@@ -1,0 +1,283 @@
+{
+ "items": [
+  {
+   "id": "ST01",
+   "batch": "周星馳關卡重排｜第1關",
+   "slot": "stephen1 第2題",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#周星馳",
+    "#功夫",
+    "#港片",
+    "#電影",
+    "#2000年代"
+   ],
+   "question": "在電影《功夫》中，包租婆的大絕招叫什麼？",
+   "answer": "獅吼功",
+   "wrong": [
+    "蛤蟆功",
+    "金鐘罩",
+    "鐵砂掌"
+   ],
+   "note": "包租婆一吼就能震退敵人，原來她是深藏不露的高手。",
+   "tip": "森林之王",
+   "from": "anime-098",
+   "sources": [
+    "https://zh.wikipedia.org/wiki/%E5%8A%9F%E5%A4%AB_(2004%E5%B9%B4%E9%9B%BB%E5%BD%B1)"
+   ]
+  },
+  {
+   "id": "ST02",
+   "batch": "周星馳關卡重排｜第1關",
+   "slot": "stephen1 第3題",
+   "type": "choice",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#周星馳",
+    "#少林足球",
+    "#港片",
+    "#電影",
+    "#2000年代"
+   ],
+   "question": "看這張劇照，是哪部周星馳電影？",
+   "qMat": "M-0095",
+   "answer": "少林足球",
+   "wrong": [
+    "賭聖",
+    "審死官",
+    "武狀元蘇乞兒"
+   ],
+   "note": "《少林足球》2001 年上映，周星馳自導自演。",
+   "memo": "M-0095 原素材卡 pic-073",
+   "sources": [
+    "https://zh.wikipedia.org/wiki/%E5%B0%91%E6%9E%97%E8%B6%B3%E7%90%83",
+    "https://zh.wikipedia.org/wiki/%E8%B3%AD%E8%81%96",
+    "https://zh.wikipedia.org/wiki/%E5%AF%A9%E6%AD%BB%E5%AE%98",
+    "https://zh.wikipedia.org/wiki/%E6%AD%A6%E7%8B%80%E5%85%83%E8%98%87%E4%B9%9E%E5%85%92"
+   ]
+  },
+  {
+   "id": "ST03",
+   "batch": "周星馳關卡重排｜第1關",
+   "slot": "stephen1 第4題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#周星馳",
+    "#鹿鼎記",
+    "#唐伯虎點秋香",
+    "#九品芝麻官",
+    "#食神",
+    "#港片",
+    "#電影",
+    "#90年代"
+   ],
+   "question": "這四部周星馳電影，照上映先後排列。",
+   "order": [
+    "鹿鼎記",
+    "唐伯虎點秋香",
+    "九品芝麻官",
+    "食神"
+   ],
+   "orderLabel": [
+    "1992",
+    "1993",
+    "1994",
+    "1996"
+   ],
+   "note": "四部都是 1990 年代的作品，《食神》最晚，1996 年底才上映。",
+   "sources": [
+    "https://zh.wikipedia.org/wiki/%E9%B9%BF%E9%BC%8E%E8%A8%98_(1992%E5%B9%B4%E9%9B%BB%E5%BD%B1)",
+    "https://zh.wikipedia.org/wiki/%E5%94%90%E4%BC%AF%E8%99%8E%E9%BB%9E%E7%A7%8B%E9%A6%99_(%E9%9B%BB%E5%BD%B1)",
+    "https://zh.wikipedia.org/wiki/%E4%B9%9D%E5%93%81%E8%8A%9D%E9%BA%BB%E5%AE%98",
+    "https://zh.wikipedia.org/wiki/%E9%A3%9F%E7%A5%9E_(%E9%9B%BB%E5%BD%B1)"
+   ]
+  },
+  {
+   "id": "ST04",
+   "batch": "周星馳關卡重排｜第1關",
+   "slot": "stephen1 第5題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#周星馳",
+    "#食神",
+    "#港片",
+    "#電影",
+    "#90年代"
+   ],
+   "question": "《食神》裡這四件事，照劇情先後排列。",
+   "order": [
+    "唐牛當眾下戰書比車仔麵",
+    "爆漿瀨尿牛丸做出名堂",
+    "火雞替史提芬周擋下子彈",
+    "佛跳牆被暗藏的炸彈炸壞"
+   ],
+   "note": "史提芬周從食神跌到廟街街頭，靠牛丸再起，又到少林寺學藝，最後回到比賽場上。",
+   "sources": [
+    "https://zh.wikipedia.org/wiki/%E9%A3%9F%E7%A5%9E_(%E9%9B%BB%E5%BD%B1)"
+   ]
+  },
+  {
+   "id": "ST05",
+   "batch": "周星馳關卡重排｜第2關",
+   "slot": "stephen2 第1題",
+   "type": "choice",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#周星馳",
+    "#長江七號",
+    "#港片",
+    "#電影",
+    "#2000年代"
+   ],
+   "question": "看這張劇照，是哪部周星馳電影？",
+   "qMat": "M-0096",
+   "answer": "長江七號",
+   "wrong": [
+    "少林足球",
+    "整人專家",
+    "國產凌凌漆"
+   ],
+   "note": "《長江七號》2008 年上映，周星馳飾演父親周鐵，那隻小外星生物叫七仔。",
+   "memo": "M-0096 原素材卡 pic-074；維基台灣片名寫作《長江7號》",
+   "sources": [
+    "https://zh.wikipedia.org/wiki/%E9%95%B7%E6%B1%9F7%E8%99%9F",
+    "https://zh.wikipedia.org/wiki/%E6%95%B4%E4%BA%BA%E5%B0%88%E5%AE%B6"
+   ]
+  },
+  {
+   "id": "ST06",
+   "batch": "周星馳關卡重排｜第2關",
+   "slot": "stephen2 第2題",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#周星馳",
+    "#功夫",
+    "#港片",
+    "#電影",
+    "#2000年代"
+   ],
+   "question": "在電影《功夫》中，斧頭幫請來的兩個殺手用什麼樂器殺人？",
+   "answer": "古箏",
+   "wrong": [
+    "琵琶",
+    "二胡",
+    "嗩吶"
+   ],
+   "note": "這對殺手兄弟彈奏古箏發出音波攻擊，重傷了城寨裡的高手。",
+   "tip": "用手指撥",
+   "from": "anime-097",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Kung_Fu_Hustle",
+    "https://zh.wikipedia.org/wiki/%E5%8A%9F%E5%A4%AB_(2004%E5%B9%B4%E9%9B%BB%E5%BD%B1)"
+   ]
+  },
+  {
+   "id": "ST07",
+   "batch": "周星馳關卡重排｜第2關",
+   "slot": "stephen2 第3題",
+   "type": "choice",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "冷知識",
+   "tags": [
+    "#周星馳",
+    "#食神",
+    "#港片",
+    "#電影",
+    "#90年代",
+    "#食物"
+   ],
+   "question": "在電影《食神》中，「黯然銷魂飯」其實是什麼飯？",
+   "answer": "叉燒飯加荷包蛋",
+   "wrong": [
+    "燒鴨飯加鹹鴨蛋",
+    "油雞飯加滷蛋",
+    "臘腸飯加皮蛋"
+   ],
+   "note": "靈感來自史提芬周落魄時，火雞煮給他的那碗飯。",
+   "tip": "港式燒臘店就吃得到",
+   "from": "anime-111",
+   "sources": [
+    "https://zh.wikipedia.org/wiki/%E9%A3%9F%E7%A5%9E_(%E9%9B%BB%E5%BD%B1)"
+   ]
+  },
+  {
+   "id": "ST08",
+   "batch": "周星馳關卡重排｜第2關",
+   "slot": "stephen2 第4題",
+   "type": "order",
+   "level": 2,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#周星馳",
+    "#港片",
+    "#電影"
+   ],
+   "question": "這四部周星馳電影，照上映先後排列。",
+   "order": [
+    "賭聖",
+    "審死官",
+    "國產凌凌漆",
+    "少林足球"
+   ],
+   "orderLabel": [
+    "1990",
+    "1992",
+    "1994",
+    "2001"
+   ],
+   "note": "《賭聖》1990 年、《審死官》1992 年、《國產凌凌漆》1994 年、《少林足球》2001 年在香港上映。",
+   "sources": [
+    "https://zh.wikipedia.org/wiki/%E8%B5%8C%E4%BE%A0",
+    "https://zh.wikipedia.org/wiki/%E9%80%83%E5%AD%B8%E5%A8%81%E9%BE%8D2",
+    "https://zh.wikipedia.org/wiki/%E5%96%9C%E5%8A%87%E4%B9%8B%E7%8E%8B_(1999%E5%B9%B4%E9%9B%BB%E5%BD%B1)",
+    "https://zh.wikipedia.org/wiki/%E5%8A%9F%E5%A4%AB_(2004%E5%B9%B4%E9%9B%BB%E5%BD%B1)"
+   ],
+   "memo": "原本四部片是同關看劇照猜電影的答案，改片避免洩題"
+  },
+  {
+   "id": "ST09",
+   "batch": "周星馳關卡重排｜第2關",
+   "slot": "stephen2 第5題",
+   "type": "order",
+   "level": 3,
+   "domain": "影視動漫",
+   "play": "知識問答",
+   "tags": [
+    "#周星馳",
+    "#功夫",
+    "#港片",
+    "#電影",
+    "#2000年代"
+   ],
+   "question": "《功夫》裡這四件事，照劇情先後排列。",
+   "order": [
+    "阿星假冒斧頭幫到城寨敲詐",
+    "三位高手打得斧頭幫敗退",
+    "包租公、包租婆亮出真功夫",
+    "阿星幫斧頭幫放出火雲邪神"
+   ],
+   "note": "高手一個比一個厲害：先是城寨三高手，再來是包租公婆，最後請出火雲邪神。",
+   "sources": [
+    "https://zh.wikipedia.org/wiki/%E5%8A%9F%E5%A4%AB_(2004%E5%B9%B4%E9%9B%BB%E5%BD%B1)"
+   ]
+  }
+ ]
+}
