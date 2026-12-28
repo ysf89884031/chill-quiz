@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.12.28-038cad';
+const VERSION = '2026.12.28-af4051';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -267,6 +267,7 @@ const ASSETS = [
   "assets/fonts/tc-500-5.woff2",
   "assets/fonts/tc-500-6.woff2",
   "assets/fonts/tc-500-7.woff2",
+  "assets/fonts/tc-500-8.woff2",
   "assets/fonts/tc-700-0.woff2",
   "assets/fonts/tc-700-1.woff2",
   "assets/fonts/tc-700-2.woff2",
@@ -275,6 +276,7 @@ const ASSETS = [
   "assets/fonts/tc-700-5.woff2",
   "assets/fonts/tc-700-6.woff2",
   "assets/fonts/tc-700-7.woff2",
+  "assets/fonts/tc-700-8.woff2",
   "assets/fonts/tc-900-0.woff2",
   "assets/fonts/tc-900-1.woff2",
   "assets/fonts/tc-900-2.woff2",
@@ -283,6 +285,7 @@ const ASSETS = [
   "assets/fonts/tc-900-5.woff2",
   "assets/fonts/tc-900-6.woff2",
   "assets/fonts/tc-900-7.woff2",
+  "assets/fonts/tc-900-8.woff2",
   "assets/icon.svg",
   "assets/img/anime/anime-059_deidara.jpg",
   "assets/img/anime/anime-060_sasori.jpg",

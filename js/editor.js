@@ -574,11 +574,11 @@
   ED.overrideStale = (id, ov) => { const b = ov && ov.base && 'answer' in ov.base ? ansText(ov.base.answer) : null, now = ED.bankAnswer(id); return b != null && now != null && b.trim() !== now.trim(); };
   // 這個項目出現在哪些關卡：[{r, n（第幾題）, id}]
   ED.roundsOf = (it) => {
-    const out = [];
-    ED.rounds.forEach((r) => r.ids.forEach((id, i) => { if (id === it.id || (it.element && id.startsWith(it.id + '-'))) out.push({ r, n: i + 1, id }); }));
+    const out = [], all = ED.rounds.concat(ED.freeRounds || []); // 含獨立關卡 freeRounds（2026-12-28 修：原本只算 rounds）
+    all.forEach((r) => r.ids.forEach((id, i) => { if (id === it.id || (it.element && id.startsWith(it.id + '-'))) out.push({ r, n: i + 1, id }); }));
     // 題目用這張素材當插圖（question.<IMG_MID_FIELD>）也算出現在該關卡，標「插圖」
     const mid = it.element && it.raw && it.raw.mid;
-    if (mid) ED.rounds.forEach((r) => r.ids.forEach((id, i) => { const q = ED.items.find((x) => x.src === 'bank' && !x.element && x.id === id); if (q && q.raw && q.raw.question && q.raw.question[ED.IMG_MID_FIELD] === mid) out.push({ r, n: i + 1, id, ill: true }); }));
+    if (mid) all.forEach((r) => r.ids.forEach((id, i) => { const q = ED.items.find((x) => x.src === 'bank' && !x.element && x.id === id); if (q && q.raw && q.raw.question && q.raw.question[ED.IMG_MID_FIELD] === mid) out.push({ r, n: i + 1, id, ill: true }); }));
     return out;
   };
   // 中欄上方的「出現在關卡」資訊列（改答案草稿時即時更新）
