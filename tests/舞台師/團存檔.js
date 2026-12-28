@@ -233,10 +233,18 @@ PARTS['遞補與追分'] = async () => {
   };
   let l = await newAdded({ [g[0]]: '' });
   ok('一般位置：沒玩過的裡面 added 新的優先', l[0].key === last, { got: l[0].key, want: last, list: newest.keys });
-  l = await newAdded({ [g[0]]: '', [g[chase]]: '' });
-  ok('追分位置先挑：added 新的排到追分關', l[chase].key === last && l[0].key !== last, { chase: l[chase].key, first: l[0].key });
   const kinds = (k) => p.evaluate((k) => [...new Set(window.QUIZ.roundQs(window.QUIZ.findRound(k)).map((q) => q.type))], k);
   const together = async (k) => (await kinds(k)).every((t) => ['choice', 'truefalse', 'order'].includes(t));
+  // 追分位置只收整關「所有人一起回答」的關卡（2026-12-28 題庫重排後，同玩法最後一關不一定符合）：改挑清單裡最後一個符合的
+  let lastT = '';
+  for (const k of newest.keys) if (await together(k)) lastT = k;
+  if (!lastT) { const pool = await p.evaluate((used) => window.QUIZ.freeRounds.filter((r) => !used.includes(r.key)).map((r) => r.key), g); for (const k of pool) if (await together(k)) lastT = k; }
+  await seed(p, '遞補團', { rounds: { [g[0]]: '', [g[chase]]: '' } }, false);
+  await p.evaluate((k) => { window.QUIZ.freeRounds.find((r) => r.key === k).added = '2026-12-30'; }, lastT || last);
+  await useSave(p, '遞補團'); await toPick(p); await click(p, '[data-expand="0"]');
+  l = await cards(p);
+  if (lastT) ok('追分位置先挑：added 新的排到追分關', l[chase].key === lastT && l[0].key !== lastT, { chase: l[chase].key, first: l[0].key, want: lastT });
+  else console.log('略過：同玩法清單沒有整關一起回答的關卡', newest.keys);
   ok('追分關位置：遞補整關「所有人一起回答」的關卡（不限系列、分類）', l[chase].key !== g[chase] && (await together(l[chase].key)) && l[chase].tag === '遞補', [l[chase].key, await kinds(l[chase].key)]);
   ok('十關不重複', new Set(l.map((x) => x.key)).size === 10);
   // 打到第 6 關：遞補後的系列關卡照樣是追分關

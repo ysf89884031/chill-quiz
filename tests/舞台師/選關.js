@@ -50,6 +50,17 @@ function pick(...kinds) {
     const keys = kinds.map((k) => (rs.find(KINDS[k]) || {}).key);
     if (keys.every(Boolean)) return { group: i, keys, pin: (ctx, n) => pin(ctx, keys[kinds.indexOf('文字問答')], n) };
   }
+  // 2026-12-28 題庫重排後題組裡可能沒有「前幾題都是純文字問答」的關卡：文字問答改挑同題組另一個一般關卡，測試時一律用 pin 換成純文字問答
+  const tw = kinds.indexOf('文字問答');
+  if (tw >= 0) for (let i = 0; i < data.groups.length; i++) {
+    const rs = data.groups[i].rounds.map(round).filter((r) => r && !r.demo);
+    const keys = kinds.map((k) => (k === '文字問答' ? null : (rs.find(KINDS[k]) || {}).key));
+    if (!keys.every((k, j) => j === tw || k)) continue;
+    const other = rs.find((r) => !r.series && !keys.includes(r.key));
+    if (!other) continue;
+    keys[tw] = other.key;
+    return { group: i, keys, pinned: true, pin: (ctx, n) => pin(ctx, keys[tw], n) };
+  }
   throw new Error('rounds.json 裡沒有同時含「' + kinds.join('、') + '」關卡的題組');
 }
 // 要用到更多題純文字問答時（例如手機搶答.js 用到第 5 題）：只在測試瀏覽器裡把這個關卡換成 n 題純文字問答（題號取自題組裡的關卡，不改 bank/）
