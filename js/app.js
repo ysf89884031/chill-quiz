@@ -1210,7 +1210,7 @@
       Q.types[q.type].mount(body, q, qctx);
       Q.carryVid = null;
       const why = noPhoneWhy();
-      if (!ptRedraw && (why === 'off' || (why && chaseLive())) && connTeams().length) flash(NO_PHONE_MSG[why]);   // 有手機連線時，說明這題不用手機搶答
+      if (!ptRedraw && why === 'chase' && chaseLive() && connTeams().length) flash(NO_PHONE_MSG[why]);   // 追分關有手機連線時，說明這題不用手機搶答（⚙ 手機搶答關掉時不跳：老大 12-28「都不要跳」）
       carryLand();
       if (sb && sb.bgm && G.qi === sb.start && !bgmLate(sb)) {   // 系列第 1 題（主題曲就是題目）：放在題目文字下方
         const qt = body.querySelector('.q-text');
@@ -1644,6 +1644,7 @@
     if (G.step >= p.reveal) goFinish();   // 公布了：蓋章、3、2、1 一起收掉
     if (prev != null && !silent) raceAuto();
     bgmSync(); renderHints(); persist(); broadcast();
+    if (noPhoneWhy() === 'off') buzzSend();   // ⚙ 手機搶答關掉的搶答題：公布時各組手機改成「這題結束了」
   }
 
   /* ---------- 前進 / 後退 ---------- */
