@@ -13,9 +13,9 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const cur = () => p.evaluate(() => (document.querySelector('#live-list .item.on') || {}).dataset?.uq || '');
   const line = (id) => p.evaluate((i) => { const d = JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => /draft/i.test(k)) || '') || '{}'); const x = d['act:q:' + i]; return x ? x.line : null; }, id).catch(() => null);
   const lineAny = async (id) => (await p.evaluate((i) => Object.values(localStorage).join("\n"), id)).includes(`"id":"${id}"`);
-  const btns = await p.$$eval('#live-side .lvact .i3st button', (a) => a.map((x) => x.innerText.replace(/\s+/g, '')));
-  ok(btns.join() === '送審查A,略過S,不採用D', '動作按鈕順序：送審查、略過、不採用（含快捷鍵提示）', btns);
-  ok(!!(await p.$('#live-side [data-uprev]')), '有上一題按鈕');
+  const btns = await p.$$eval('#live-stage .uq-bar button', (a) => a.map((x) => x.innerText.replace(/\s+/g, '')));
+  ok(btns.join() === '←上一題Q,送審查A,略過S,不採用D', '中欄上方按鈕順序：上一題、送審查、略過、不採用（含快捷鍵提示）', btns);
+  ok(!!(await p.$('#live-stage .uq-bar [data-uprev]')), '有上一題按鈕');
   const ts = await p.$$eval('#live-side [data-utype]', (a) => a.map((x) => x.innerText));
   ok(ts.join() === '是非,選擇,排順序,問答', '作答方式四種', ts);
 

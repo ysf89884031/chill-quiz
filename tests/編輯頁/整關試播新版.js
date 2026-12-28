@@ -170,7 +170,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const total = ub.reduce((n, h) => n + +/(\d+) 題$/.exec(h)[1], 0); ok(total === PB.n, '未審查題目總數＝bank/pending.json 題數', [total, PB.n]);
   ok((await p.$$eval('#live-list [data-uq]', (a) => a.length)) > 0, '展開組第二層是題目');
   ok(!!(await p.$('#live-stage .uq-pv')), '中欄顯示題目預覽');
-  const acts = await texts('#live-side [data-uact]'); ok(acts.map((s) => s.replace(/[A-Z]$/, '')).join() === '送審查,不採用', '右欄兩大按鈕：送審查、不採用（中間是略過，見 審題快捷鍵.js）', acts);
+  const acts = await texts('#live-stage .uq-bar [data-uact]'); ok(acts.map((s) => s.replace(/[A-Z]$/, '')).join() === '送審查,不採用', '中欄上方兩大按鈕：送審查、不採用（中間是略過，見 審題快捷鍵.js）', acts);
   const bs = await p.evaluate(() => { const g = (s) => getComputedStyle(document.querySelector(s)); return { a: g('[data-uact="送審查"]').color, r: g('[data-uact="不採用"]').color, rb: g('[data-uact="不採用"]').backgroundColor }; });
   ok(bs.a === 'rgb(46, 125, 50)' && bs.r === 'rgb(198, 40, 40)' && bs.rb === 'rgb(255, 255, 255)', '送審查綠框綠字、不採用紅框白底紅字', bs);
   const ids = await p.$$eval('#live-list [data-uq]', (a) => a.map((x) => x.dataset.uq));
@@ -178,7 +178,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const wq = await p.evaluate(async () => { const j = await (await fetch('bank/pending.json', { cache: 'no-store' })).json(); const it = j.items || [].concat(...Object.values(j.batches || {})); const q = it.find((x) => Array.isArray(x.wrong) && x.wrong.length); return q && q.id; });
   if (wq && !(await p.$(`#live-list [data-uq="${wq}"]`))) { const hs = await p.$$('#live-list .sec-h'); for (const h of hs) { if (await p.$(`#live-list [data-uq="${wq}"]`)) break; await h.click().catch(() => {}); await p.waitForTimeout(200); } }
   if (wq) { await p.click(`#live-list [data-uq="${wq}"]`); await p.waitForTimeout(600); }
-  const labsU = await texts('#live-side .i3l'); ok(labsU.filter((s) => s !== '審題備註').slice(0, 5).join() === '動作,作答方式,題目,答案,錯誤選項' && labsU.includes('補充說明') && labsU.includes('題目用素材') && labsU.includes('答案用素材'), '右欄欄位：題目、答案、錯誤選項、補充說明、題目用素材、答案用素材', labsU);
+  const labsU = await texts('#live-side .i3l'); ok(labsU.filter((s) => s !== '審題備註').slice(0, 4).join() === '作答方式,題目,答案,錯誤選項' && labsU.includes('補充說明') && labsU.includes('題目用素材') && labsU.includes('答案用素材'), '右欄欄位：題目、答案、錯誤選項、補充說明、題目用素材、答案用素材', labsU);
   const nW = await p.$$eval('[data-uw]', (a) => a.length); const nDD = await p.$$eval('#live-side .mdd', (a) => a.length);
   ok(nDD === nW + 3, '答案與每個錯誤選項旁各一個素材選單（另有題目用、答案用）', [nW, nDD]);
   // 改字

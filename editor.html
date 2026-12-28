@@ -599,10 +599,18 @@
   .lvact { grid-template-columns: 1fr; }
   .lvact .i3l { padding-top: 0; color: var(--accent-ink); font-weight: 700; }
   .uq-memo .i3l { color: var(--accent-ink); font-weight: 700; }
-  .lvact .i3st button.act-skip { color: #5B6B7F; border-color: #B8C2CE; }
-  .lvact .i3st button kbd, .uq-nav kbd { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid currentColor; border-radius: 4px; font: 11px/1.5 inherit; opacity: .6; vertical-align: middle; }
-  .uq-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
-  .uq-nav .linkbtn[disabled] { opacity: .35; cursor: default; }
+  /* 未審查題目：中欄預覽上方審查按鈕（上一題｜送審查｜略過｜不採用｜目前狀態），文字不換行 */
+  .uq-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .uq-bar button { flex: 1 1 0; min-width: 9.5em; white-space: nowrap; padding: 14px 12px; font-size: 18px; font-weight: 700; background: var(--panel); border-width: 2px; border-radius: 10px; }
+  .uq-bar button.act-prev { flex: 0 1 auto; color: #5B6B7F; border-color: #B8C2CE; }
+  .uq-bar button[disabled] { opacity: .4; cursor: default; }
+  .uq-bar button.act-submit { color: #2E7D32; border-color: #2E7D32; }
+  .uq-bar button.act-submit.on { background: #2E7D32; color: #fff; }
+  .uq-bar button.act-skip { color: #5B6B7F; border-color: #B8C2CE; }
+  .uq-bar button.act-reject { color: #C62828; border-color: #C62828; }
+  .uq-bar button.act-reject.on { background: #C62828; color: #fff; }
+  .uq-bar kbd { display: inline-block; margin-left: 8px; padding: 0 6px; border: 1px solid currentColor; border-radius: 4px; font: 12px/1.5 inherit; opacity: .6; vertical-align: middle; }
+  .uq-bar .uq-st { flex: 0 0 auto; white-space: nowrap; font-size: 13px; color: var(--muted); }
   .uq-tsel { display: flex; gap: 6px; }
   .uq-tsel button { flex: 1; padding: 6px 0; }
   .uq-tsel button.on { background: var(--accent); font-weight: 700; }

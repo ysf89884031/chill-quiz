@@ -614,7 +614,9 @@
     const ans = val(q, 'answer'), wr = (val(q, 'wrong') || []).filter(Boolean), l = lineOf('q:' + q.id) || {};
     const opts = [ans].concat(wr.slice(0, 3)), qm = optOf(l.qMat);
     const optMat = l.optMat || {};
-    $('#live-stage').innerHTML = `<div class="ctlt lv-ctl" style="visibility:hidden"><button type="button">x</button></div>
+    const a = l.action || '';
+    // 審查按鈕放在中欄預覽上方（老大 2026-12-28）：上一題最左，再來送審查、略過、不採用
+    $('#live-stage').innerHTML = `<div class="uq-bar"><button type="button" class="act-prev" data-uprev="1"${(L.uqHist || []).length ? '' : ' disabled'}>← 上一題<kbd>Q</kbd></button><button type="button" class="act-submit${a === '送審查' ? ' on' : ''}" data-uact="送審查">送審查<kbd>A</kbd></button><button type="button" class="act-skip" data-uskip="1">略過<kbd>S</kbd></button><button type="button" class="act-reject${a === '不採用' ? ' on' : ''}" data-uact="不採用">不採用<kbd>D</kbd></button><span class="uq-st">目前：${a === '送審查' ? '已送審' : a === '不採用' ? '不採用' : '未審查'}</span></div>
       <div class="lv-frame uq-pv"><div class="uq-in"><div class="uq-q">${esc(val(q, 'question'))}</div>${qm ? `<div class="uq-mat">${qm.k === '圖片' && qm.img ? `<img src="${esc(qm.img)}" alt="">` : ''}<span>${esc(qm.k)}：${esc(qm.n)}</span></div>` : ''}
       <div class="uq-ops">${opts.map((o, i) => { const om = optOf(optMat[o]); return `<div class="uq-op${i === 0 ? ' ok' : ''}"><b>${'ABCD'[i]}</b>${om && om.k === '圖片' && om.img ? `<img src="${esc(om.img)}" alt="">` : ''}${esc(o)}${om ? `<small>${esc(om.k)}：${esc(om.n)}</small>` : ''}</div>`; }).join('')}</div>
       <div class="uq-hint">（簡易示意：投影預覽的題目＋選項，這題還沒進題庫，所以不是真的投影畫面）</div></div></div>`;
@@ -623,8 +625,7 @@
     const box = $('#live-side'), top = keep ? box.scrollTop : 0, l = lineOf('q:' + q.id) || {}, a = l.action || '';
     const wr = val(q, 'wrong');
     const t0 = typeKey(q.type), tc = typeKey(val(q, 'type'));
-    box.innerHTML = `<div class="i3row lvact"><span class="i3l">動作</span><div class="i3b"><div class="choice i3st"><button type="button" class="act-submit${a === '送審查' ? ' on' : ''}" data-uact="送審查">送審查<kbd>A</kbd></button><button type="button" class="act-skip" data-uskip="1">略過<kbd>S</kbd></button><button type="button" class="act-reject${a === '不採用' ? ' on' : ''}" data-uact="不採用">不採用<kbd>D</kbd></button></div><div class="uq-nav"><button type="button" class="linkbtn" data-uprev="1"${(L.uqHist || []).length ? '' : ' disabled'}>← 上一題<kbd>Q</kbd></button><small class="tip">目前：${a === '送審查' ? '已送審' : a === '不採用' ? '不採用' : '未審查'}</small></div></div></div>
-      <div class="i3row uq-type"><span class="i3l">作答方式</span><div class="i3b"><div class="choice uq-tsel">${TYPES.map(([k, n]) => `<button type="button" class="${k === tc ? 'on' : ''}" data-utype="${k}">${n}</button>`).join('')}</div>${tc !== t0 ? `<small class="tip warn">已從「${TYPE_N[t0] || t0}」改成「${TYPE_N[tc]}」，按送審查後由命題員照新作答方式調整內容</small>` : ''}</div></div>
+    box.innerHTML = `<div class="i3row uq-type"><span class="i3l">作答方式</span><div class="i3b"><div class="choice uq-tsel">${TYPES.map(([k, n]) => `<button type="button" class="${k === tc ? 'on' : ''}" data-utype="${k}">${n}</button>`).join('')}</div>${tc !== t0 ? `<small class="tip warn">已從「${TYPE_N[t0] || t0}」改成「${TYPE_N[tc]}」，按送審查後由命題員照新作答方式調整內容</small>` : ''}</div></div>
       ${q.memo ? `<div class="i3row uq-memo"><span class="i3l">審題備註</span><div class="i3b"><div class="uq-memo-t">${esc(q.memo)}</div><small class="tip">命題員寫給老大看的，不投影、不進題庫</small></div></div>` : ''}
       <div class="i3row"><span class="i3l">題目</span><div class="i3b"><textarea data-uf="question" rows="3">${esc(val(q, 'question'))}</textarea></div></div>
       <div class="i3row"><span class="i3l">答案</span><div class="i3b"><div class="optrow"><input data-uf="answer" value="${esc(val(q, 'answer'))}">${ddHTML('o:' + val(q, 'answer'), matVal(q, 'o:' + val(q, 'answer')), true)}</div></div></div>
@@ -645,22 +646,27 @@
   function actUq(q, act) {
     const was = (lineOf('q:' + q.id) || {}).action;
     edits(q, (o) => { o.action = was === act ? undefined : act; });
-    if (was === act) { renderList(); renderUqSide(q, true); return; }
+    if (was === act) { renderList(); renderUqStage(q); renderUqSide(q, true); return; }
     const nx = nextUq(q.id);
-    if (nx) selectUq(nx.id); else { renderList(); renderUqSide(q, true); }
+    if (nx) selectUq(nx.id); else { renderList(); renderUqStage(q); renderUqSide(q, true); }
   }
   function nextUq(from) {
     const all = allPend(), i = all.findIndex((q) => q.id === from);
     const order = all.slice(i + 1).concat(all.slice(0, i + 1));
     return order.find((q) => !(lineOf('q:' + q.id) || {}).action) || null;
   }
+  // 中欄上方審查按鈕（未審查題目）
+  $('#live-stage').addEventListener('click', (e) => {
+    if (!L.sel || L.sel.t !== 'uq') return;
+    const q = pendQ(L.uq); if (!q) return;
+    const ua = e.target.closest('.uq-bar [data-uact]');
+    if (ua) { actUq(q, ua.dataset.uact); return; }
+    if (e.target.closest('.uq-bar [data-uskip]')) { skipUq(q); return; }
+    if (e.target.closest('.uq-bar [data-uprev]')) { prevUq(); return; }
+  });
   $('#live-side').addEventListener('click', (e) => {
     if (!L.sel || L.sel.t !== 'uq') return;
     const q = pendQ(L.uq); if (!q) return;
-    const ua = e.target.closest('[data-uact]');
-    if (ua) { actUq(q, ua.dataset.uact); return; }
-    if (e.target.closest('[data-uskip]')) { skipUq(q); return; }
-    if (e.target.closest('[data-uprev]')) { prevUq(); return; }
     const ut = e.target.closest('[data-utype]'); if (ut) { setType(q, ut.dataset.utype); return; }
     if (e.target.closest('[data-uadd]')) {
       const w = val(q, 'wrong').concat(['']); edits(q, (o) => { o.wrong = w; });

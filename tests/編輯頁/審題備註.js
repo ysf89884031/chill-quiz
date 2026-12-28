@@ -21,7 +21,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
     const t = await p.$eval('#live-side .uq-memo-t', (e) => e.innerText).catch(() => '');
     ok(t === PB.m.memo, '右欄顯示審題備註', [t, PB.m.memo]);
     if (OUT) await p.screenshot({ path: `${OUT}/1_審題備註.png` });
-    await p.click('#live-side [data-uact="送審查"]'); await p.waitForTimeout(600);
+    await p.click('#live-stage .uq-bar [data-uact="送審查"]'); await p.waitForTimeout(600);
     const ex = await p.evaluate(() => JSON.stringify(localStorage));
     ok(!ex.includes('"memo"'), '審題備註不寫進編輯結果');
   }
