@@ -55,7 +55,11 @@ B.ANSWER_MIX_LOG = os.path.join(tmp, '紀錄4.json')
 for tp in ('動漫主題曲', '動畫片頭', '西洋流行', '電影主題曲'):
     cases.append((f'{tp} 關只有選擇、問答 → 不提醒', run([{'key': 'T' + tp, 'music': True, 'topic': tp, 'ids': ['c1', 'o1']}]) == []))
 w = run([{'key': 'Tfilm', 'music': True, 'topic': '電影主題曲', 'ids': ['o1']}])
-cases.append(('外語歌曲關缺選擇 → 提醒，寫選擇、問答規則、不提排順序', len(w) == 1 and '選擇' in w[0] and '排順序' not in w[0] and '選擇、問答' in w[0]))
+cases.append(('外語歌曲關缺選擇 → 提醒，寫只出選擇題、不提問答與排順序', len(w) == 1 and '缺 選擇（' in w[0] and '排順序' not in w[0] and '只出選擇題' in w[0]))
+for tp in ('西洋流行', '電影主題曲'):
+    cases.append((f'{tp} 關只有選擇題 → 不提醒', run([{'key': 'C' + tp, 'music': True, 'topic': tp, 'ids': ['c1', 'c2']}]) == []))
+w = run([{'key': 'Tani', 'music': True, 'topic': '動漫主題曲', 'ids': ['c1']}])
+cases.append(('動漫歌曲關只有選擇 → 提醒缺問答、不提排順序', len(w) == 1 and '問答' in w[0] and '排順序' not in w[0] and '動漫歌曲關卡要有選擇、問答' in w[0]))
 cases.append(('動畫片頭關（music 不是 true）也不要是非 → 不提醒', run([{'key': 'Top', 'topic': '動畫片頭', 'ids': ['c1', 'o1']}]) == []))
 cases.append(('華語音樂關沒有排順序 → 照舊提醒', len(run([{'key': 'Tzh', 'music': True, 'topic': '華語2000', 'ids': ['c1', 'o1']}])) == 1))
 after = open(real, encoding='utf-8').read() if os.path.isfile(real) else None
