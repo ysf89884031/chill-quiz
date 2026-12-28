@@ -144,6 +144,8 @@
         status = '旁觀'; body = '<div class="mid"><div class="big1">本關旁觀</div><div class="sub">這一關由落後的組追分<br>請看投影</div></div>';
       } else if (S.chase) {   // 追分關的問答題不用手機搶答（舊格式沒有這欄＝false）
         status = '追分關'; body = '<div class="mid"><div class="big1">本關不用<br>手機作答</div><div class="sub">請看投影</div></div>';
+      } else if (S.hand) {   // ⚙ 手機搶答關掉的搶答題
+        status = '舉手搶答'; body = S.hand === 'done' ? '<div class="mid"><div class="big1">這題結束了</div><div class="sub">請看投影</div></div>' : '<div class="mid"><div class="big1">這題請<br>舉手搶答</div><div class="sub">看主持人</div></div>';
       } else if (S.kind === 'open' && ['arm', 'open', 'hold', 'ans', 'stuck'].includes(ph)) {
         const locked = S.wrong.includes(team), pos = S.order.indexOf(team), cur = S.order[S.cur];
         if (mine.buzzed && pos < 0 && ph === 'open' && nowT() - (mine.sent || 0) > 1500) mine.buzzed = false;   // 沒被收到（例如剛好重新開放）：可以再按

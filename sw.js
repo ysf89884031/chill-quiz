@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.12.28-d652c4';
+const VERSION = '2026.12.28-038cad';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -245,6 +245,7 @@ const ASSETS = [
   "assets/audio/series/BLEACH_ibull.mp3",
   "assets/audio/series/FMA_truth.mp3",
   "assets/audio/series/JJK_aonosumika.mp3",
+  "assets/audio/series/KMY2_homura.mp3",
   "assets/audio/series/KMY_gurenge.mp3",
   "assets/audio/series/NA_haruka_kanata.mp3",
   "assets/audio/series/NA_sign.mp3",
@@ -598,6 +599,10 @@ const ASSETS = [
   "assets/img/素材/M-0362.jpg",
   "assets/img/素材/M-0363.jpg",
   "assets/img/素材/M-0364.jpg",
+  "assets/img/素材/M-0365.jpg",
+  "assets/img/素材/M-0373.jpg",
+  "assets/img/素材/M-0379.jpg",
+  "assets/img/素材/M-0380.jpg",
   "assets/video/anime-019_leviosa.mp4",
   "assets/video/anime-024_ironman.mp4",
   "assets/video/series/CONAN_kurogane_trailer.mp4",
@@ -606,6 +611,11 @@ const ASSETS = [
   "assets/video/素材/M-0332.mp4",
   "assets/video/素材/M-0333.mp4",
   "assets/video/素材/M-0334.mp4",
+  "assets/video/素材/M-0374.mp4",
+  "assets/video/素材/M-0375.mp4",
+  "assets/video/素材/M-0376.mp4",
+  "assets/video/素材/M-0377.mp4",
+  "assets/video/素材/M-0378.mp4",
   "bank/anime.js",
   "bank/brand.js",
   "bank/cold.js",
