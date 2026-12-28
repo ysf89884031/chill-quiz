@@ -151,7 +151,7 @@
         ${staged(q) && q.stageBefore ? `<p class="ctx stage-before">前一句：${esc(q.stageBefore)}</p>` : ''}
         <p class="lyric">${lineHTML(q, ctx)}</p>
         ${q.after ? `<p class="ctx">${esc(q.after)}</p>` : ''}
-        ${q.note ? `<p class="q-note center">${esc(q.note)}</p>` : ''}`;
+        ${q.note ? `<p class="q-note center">${esc(Q.noteShow(q))}</p>` : ''}`;
       el._fx = fxOf(q, ctx);
       // 猜台詞：整句台詞的前 2 個字一開始就顯示（台詞 6 個字以上才給）
       const pre = (root) => { if (q.mode !== 'all' || n < 6 || staged(q)) return; [...root.querySelectorAll('.blank .ch')].slice(0, 2).forEach((c) => c.classList.add('pre')); };

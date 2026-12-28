@@ -31,7 +31,7 @@
     // 英數字約半個字寬，以「全形字數」估算長度
     const txt = a.text || Q.blkText(a), len = [...txt].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);
     const sz = len > 24 ? ' xlong' : len > 15 ? ' long' : '';
-    return `<div class="ans-card ${cls || ''}${sz}">${media}<div class="ans-body"><small>答案</small><b>${esc(txt)}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div></div>`;
+    return `<div class="ans-card ${cls || ''}${sz}">${media}<div class="ans-body"><small>答案</small><b>${esc(txt)}</b>${q.note ? `<span>${esc(Q.noteShow(q))}</span>` : ''}</div></div>`;
   };
 
   /* ---------- E：看圖揭曉 ---------- */
@@ -238,20 +238,7 @@
   }
 
   /* ---------- G：聽音 ---------- */
-  // ans＝true：播答案片段（題目／答案成對的聲音題，公布與公布後按 L；2026-12-18 偏執素材控轉老大指示）
-  function playAudio(el, q, ans) {
-    const b = ans ? Q.blk(q.answer) : Q.blk(q.question);
-    if (!b.audio) return;
-    const key = ans ? '_ansAudio' : '_audio';
-    if (ans) { Q.stopMedia(el); if (el._audio) { Q.segOff(el._audio); try { el._audio.pause(); } catch (e) {} } }
-    if (!el[key]) el[key] = Q.audioFor(b.audio);
-    el.classList.add('playing'); el.classList.remove('ended');
-    const st = el.querySelector('.g-status'); if (st) st.textContent = ans ? '♪ 答案片段播放中…' : '播放中…';
-    Q.playSeg(el[key], b.start, b.end, () => {
-      el.classList.remove('playing'); el.classList.add('ended');
-      const s = el.querySelector('.g-status'); if (s) s.textContent = '播放結束｜按 L 重播';
-    });
-  }
+  const playAudio = Q.playQAudio;   // 和選擇題的聽歌題共用（js/media.js）
 
   /* ---------- H：影片 ---------- */
   function playVideo(el, seg) {
@@ -433,7 +420,7 @@
         const len = [...String(b.text || '').replace(new RegExp(MIX_RE.source, 'g'), '$1')].length;
         el.innerHTML = `
           <div class="k-stage"><div class="k-frame">${b.image ? Q.figHTML(b.image, q.regions) : ''}</div></div>
-          <div class="k-say${len > 40 ? ' xlong' : len > 28 ? ' long' : ''}"><p>${mixHTML(b.text)}</p>${q.note ? `<span class="k-note">${esc(q.note)}</span>` : ''}</div>`;
+          <div class="k-say${len > 40 ? ' xlong' : len > 28 ? ' long' : ''}"><p>${mixHTML(b.text)}</p>${q.note ? `<span class="k-note">${esc(Q.noteShow(q))}</span>` : ''}</div>`;
         Q.watchFit(el, () => fitK(el));
         return;
       }
@@ -446,7 +433,7 @@
           <div class="br${(q.bleed || []).length ? ' bleed' : ''}">
             <div class="br-light"></div><div class="br-ped"></div><div class="br-side"></div>
             <div class="br-q">${q.ask && q.ask !== '猜品牌' ? `<p class="kicker-chip">${esc(q.ask)}</p>` : ''}<h2>${words(b.text || '')}</h2></div>
-            <div class="br-ans"><small>答案</small><b>${words(m[1])}</b>${m[2] ? `<b class="en">${esc(m[2])}</b>` : ''}${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+            <div class="br-ans"><small>答案</small><b>${words(m[1])}</b>${m[2] ? `<b class="en">${esc(m[2])}</b>` : ''}${q.note ? `<span>${esc(Q.noteShow(q))}</span>` : ''}</div>
             <div class="br-logo"><div class="e-stage"><div class="e-frame fx-${eff}">${Q.figHTML(b.image, q.regions, figOpts(q, eff))}</div></div></div>
             ${a.image ? `<div class="br-prod${(q.bleed || []).map((x) => ' bl-' + x).join('')}"><img src="${esc(Q.url(a.image))}" alt="" draggable="false"></div>` : ''}
           </div>`;
@@ -474,7 +461,7 @@
         const txt = a.text || '', len = [...txt].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);
         el.innerHTML = `
           <h2 class="q-text sm e-q">${esc(qText)}</h2>
-          <div class="pt-ans${len > 24 ? ' xlong' : len > 14 ? ' long' : ''}"><small>答案</small><b>${words(txt)}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+          <div class="pt-ans${len > 24 ? ' xlong' : len > 14 ? ' long' : ''}"><small>答案</small><b>${words(txt)}</b>${q.note ? `<span>${esc(Q.noteShow(q))}</span>` : ''}</div>
           <div class="pt-fig"><div class="e-frame fx-${eff}">
             ${Q.figHTML(b.image, q.regions, figOpts(q, eff))}
             ${swap ? `<img class="e-ans" src="${esc(Q.url(a.image))}" alt="" draggable="false">` : ''}
@@ -501,7 +488,7 @@
               ${Q.figHTML(b.image, q.regions, figOpts(q, eff))}
               ${swap ? `<img class="e-ans" src="${esc(Q.url(a.image))}" alt="" draggable="false">` : ''}
               ${tbox ? `<div class="e-qbox" style="${pos(tbox)}"><b>${words(qText)}</b></div>` : ''}
-              <div class="e-banner${abox ? ' in-box' : ''}${(a.text || '').length > 16 ? ' long' : ''}"${abox ? ` style="${pos(abox)}"` : ''}><small>答案</small><b>${words(a.text)}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+              <div class="e-banner${abox ? ' in-box' : ''}${(a.text || '').length > 16 ? ' long' : ''}"${abox ? ` style="${pos(abox)}"` : ''}><small>答案</small><b>${words(a.text)}</b>${q.note ? `<span>${esc(Q.noteShow(q))}</span>` : ''}</div>
             </div>
           </div>`;
         if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id, fxBoxOf(q, 'tiles'));
@@ -510,25 +497,15 @@
         return;
       }
       if (t === 'J') {
-        el.innerHTML = `
-          <div class="g-stage j-top">
-            <div class="g-disc"><span>♪</span></div>
-            <div class="g-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
-            <p class="g-status"></p>
-          </div>
+        el.innerHTML = `${Q.gStageHTML('j-top')}
           ${songOf(q) ? `<p class="j-song"><span>♪</span>${esc(songOf(q))}</p>` : ''}
           <h2 class="q-text sm center">${esc(b.text || '')}</h2>
-          <div class="j-lyrics${[...(q.lyrics || '')].length > 56 ? ' xlong' : [...(q.lyrics || '')].length > 36 ? ' long' : ''}"><p>${lyricsHTML(q.lyrics)}</p>${q.note ? `<span class="j-note">${esc(q.note)}</span>` : ''}</div>`;
+          <div class="j-lyrics${[...(q.lyrics || '')].length > 56 ? ' xlong' : [...(q.lyrics || '')].length > 36 ? ' long' : ''}"><p>${lyricsHTML(q.lyrics)}</p>${q.note ? `<span class="j-note">${esc(Q.noteShow(q))}</span>` : ''}</div>`;
         Q.watchFit(el, () => Q.fitBodyNote(el, el.querySelector('.j-note')));
         return;
       }
       if (t === 'G') {
-        el.innerHTML = `
-          <div class="g-stage">
-            <div class="g-disc"><span>♪</span></div>
-            <div class="g-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
-            <p class="g-status"></p>
-          </div>
+        el.innerHTML = `${Q.gStageHTML()}
           <h2 class="q-text sm center">${esc(b.text || '')}</h2>
           ${ansCard(q, 'g-ans')}`;
         // 答案框已經是最小高度（240px）時，再縮說明也不會讓版面變小，就停在這裡
@@ -542,7 +519,7 @@
             ${b.muted ? '<div class="h-mute">🔇 靜音片段</div>' : ''}
             <div class="h-q"><b>${esc(b.text || '')}</b></div>
             <div class="h-play">▶ 按下一步播放</div>
-            <div class="e-banner${(a.text || '').length > 16 ? ' long' : ''}"><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+            <div class="e-banner${(a.text || '').length > 16 ? ' long' : ''}"><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(Q.noteShow(q))}</span>` : ''}</div>
           </div>`;
         const v = el.querySelector('video');
         const seek = () => { try { v.currentTime = +b.start || 0; } catch (e) {} };

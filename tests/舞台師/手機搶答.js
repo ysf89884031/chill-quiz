@@ -182,8 +182,19 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   endAt = await startCount();
   await sleep(4200);
   ok('沒人按：停在等待、不虛化，不自動公布', !(await cls(proj)).includes('bz-blur') && !!(await proj.$('.bz-lab')) && !(await revealed(proj)));
-  await host.keyboard.press('PageDown'); await sleep(700);
-  ok('沒人搶：下一步先取消搶答（模糊退掉），回到可重新倒數', !(await cls(proj)).includes('bz-blur') && !!(await host.$('[data-cmd="buzzStart"]')) || (await revealed(proj)));
+  // S-1（Fable 審查 12-27）：只拿手機也要能公布：倒數結束沒人按，主持人手機有「沒人搶・直接公布」
+  const giveUp = await host.$('[data-cmd="next"]');
+  const gl = giveUp ? (await giveUp.innerText()).replace(/\s+/g, ' ') : '';
+  ok('沒人搶：主持人手機有「沒人搶・直接公布」（不只取消搶答）', /沒人搶・直接公布/.test(gl) && !!(await host.$('[data-cmd="buzzCancel"]')), gl);
+  await shot(host, '主持人S1_沒人搶直接公布');
+  const qi0 = (await saved(proj)).qi;
+  if (giveUp) await giveUp.click(); await sleep(700);
+  ok('沒人搶：手機按 1 下就公布答案、沒人得分', (await revealed(proj)) && !(await cls(proj)).includes('bz-blur'));
+  await host.click('[data-cmd="next"]'); await sleep(900);
+  ok('沒人搶：手機第 2 下換到下一題', (await saved(proj)).qi === qi0 + 1, { qi0, qi: (await saved(proj)).qi });
+  /* 翻頁器路線照舊：再一題沒人搶，按「下一頁」公布 */
+  endAt = await startCount();
+  await sleep(4200);
   for (let i = 0; i < 3 && !(await revealed(proj)); i++) { await host.keyboard.press('PageDown'); await sleep(600); }   // 有逐步揭曉的題目要多按幾下
   ok('沒人搶：翻頁器下一步取消搶答並公布答案', (await revealed(proj)) && !(await cls(proj)).includes('bz-blur'));
 

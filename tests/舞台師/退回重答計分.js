@@ -3,6 +3,7 @@
 // 只有整關播完重置後再玩、示範關重新試玩才重新計分。
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &   用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/退回重答計分.js [場景…]
 // 環境變數：BASE（或 PORT，預設 8800）、SHOT（截圖資料夾）
+const CHASE_ON = () => { if (!localStorage.getItem('chillquiz.settings')) localStorage.setItem('chillquiz.settings', JSON.stringify({ global: { chase: { on: true } } })); };   // 追分 ⚙ 預設關（老大 12-27），測試先打開
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), os = require('os');
 const lib = require('./選關');
@@ -29,7 +30,7 @@ let browser;
 // 一個場景一組全新的投影＋主持人（＋n 支組手機）；結束一定關掉（同時只能有一個投影頁主控）
 async function session(tag, n) {
   const ctxs = [];
-  const mk = async (w, h, t) => { const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block' }); ctxs.push(c); const p = await c.newPage(); watch(p, tag + t); return p; };
+  const mk = async (w, h, t) => { const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block' }); await c.addInitScript(CHASE_ON); ctxs.push(c); const p = await c.newPage(); watch(p, tag + t); return p; };
   const proj = await mk(1920, 1080, '投影');
   await proj.goto(BASE + 'index.html'); await proj.waitForSelector('[data-act="start"]'); await lib.opened(proj);
   await sleep(1300);
