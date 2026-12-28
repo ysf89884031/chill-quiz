@@ -1,5 +1,30 @@
 // 測試共用：依條件從 bank/rounds.json 挑關卡與題組（不寫死關卡 key，資料重排後不會壞）
 const fs = require('fs'), path = require('path');
+/* 團存檔（2026-12-25）：投影頁開啟後要先選存檔。require 本檔的測試，每個瀏覽器分身自動建一個空的測試存檔並在開頁時選它
+   （要自己操作選存檔畫面的測試：require 後設 lib.autoSave = false；只建存檔不自動選：'seed'，或在頁面的 localStorage 設 chillquiz.testnopick）。存檔寫進 localStorage，id 記在 chillquiz.testsave。 */
+function SEED(pick) {
+  try {
+    let id = localStorage.getItem('chillquiz.testsave');
+    if (!id) { id = 't' + Math.random().toString(36).slice(2, 8); localStorage.setItem('chillquiz.testsave', id); }
+    const d = JSON.parse(localStorage.getItem('chillquiz.saves') || 'null') || { v: 1, saves: [], tomb: {}, undo: null, last: '' };
+    if (!d.saves.some((s) => s.id === id)) { d.saves.push({ id, name: '測試團' + id.slice(1, 4), nameAt: '', gen: 0, created: new Date().toISOString(), last: '', rounds: {}, qs: {}, assets: {} }); localStorage.setItem('chillquiz.saves', JSON.stringify(d)); }
+    if (!pick || localStorage.getItem('chillquiz.testnopick')) return;   // 只建存檔、不自動選（測試要自己點）
+    const tick = () => {
+      const st = document.getElementById('stage');
+      if (st && st.dataset.screen === 'saves' && /waiting|main/.test(st.dataset.role)) { const b = st.querySelector(`button[data-sv="use:${id}"]`); if (b) return b.click(); }
+      if (st && st.dataset.screen && !['saves', 'title'].includes(st.dataset.screen)) return;
+      setTimeout(tick, 60);
+    };
+    tick();
+  } catch (e) { /* 非網頁 */ }
+}
+const { chromium } = require('playwright');
+const launch = chromium.launch.bind(chromium);
+chromium.launch = async (...a) => {
+  const b = await launch(...a), newContext = b.newContext.bind(b);
+  b.newContext = async (...o) => { const c = await newContext(...o); const mode = module.exports.autoSave; if (mode !== false) await c.addInitScript(SEED, mode !== 'seed'); return c; };
+  return b;
+};
 const ROOT = path.join(__dirname, '..', '..');
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank/rounds.json'), 'utf8'));
 const Q = {};   // 題號 → 題目
@@ -24,6 +49,17 @@ function pick(...kinds) {
     const rs = data.groups[i].rounds.map(round).filter((r) => r && !r.demo);
     const keys = kinds.map((k) => (rs.find(KINDS[k]) || {}).key);
     if (keys.every(Boolean)) return { group: i, keys, pin: (ctx, n) => pin(ctx, keys[kinds.indexOf('文字問答')], n) };
+  }
+  // 2026-12-28 題庫重排後題組裡可能沒有「前幾題都是純文字問答」的關卡：文字問答改挑同題組另一個一般關卡，測試時一律用 pin 換成純文字問答
+  const tw = kinds.indexOf('文字問答');
+  if (tw >= 0) for (let i = 0; i < data.groups.length; i++) {
+    const rs = data.groups[i].rounds.map(round).filter((r) => r && !r.demo);
+    const keys = kinds.map((k) => (k === '文字問答' ? null : (rs.find(KINDS[k]) || {}).key));
+    if (!keys.every((k, j) => j === tw || k)) continue;
+    const other = rs.find((r) => !r.series && !keys.includes(r.key));
+    if (!other) continue;
+    keys[tw] = other.key;
+    return { group: i, keys, pinned: true, pin: (ctx, n) => pin(ctx, keys[tw], n) };
   }
   throw new Error('rounds.json 裡沒有同時含「' + kinds.join('、') + '」關卡的題組');
 }
@@ -80,4 +116,11 @@ async function resolve(browser, base, wants) {
 const opened = (p) => p.waitForSelector('#stage[data-role="waiting"], #stage[data-role="main"]', { state: 'attached', timeout: 20000 });
 // 停用中的頁面按兩次接手
 async function takeOver(p) { await p.click('[data-gd="ask"]'); await p.click('[data-gd="yes"]'); await p.waitForSelector('#stage[data-role="main"]', { state: 'attached' }); }
-module.exports = { opened, takeOver, resolve, data, questions: Q, pick, chaseAt, round, most };
+// 把「玩過的關卡」寫進目前的測試存檔：keys＝關卡 key；replace＝true 時整份換掉（給空清單＝清掉紀錄）。下一次畫面重畫就生效
+const setPlayed = (p, keys, replace) => p.evaluate(([keys, replace]) => {
+  const d = JSON.parse(localStorage.getItem('chillquiz.saves')), id = localStorage.getItem('chillquiz.testsave'), s = d.saves.find((x) => x.id === id);
+  s.gen++; if (replace) { s.rounds = {}; s.qs = {}; s.assets = {}; }
+  const t = new Date().toISOString(); keys.forEach((k) => { s.rounds[k] = t; });
+  localStorage.setItem('chillquiz.saves', JSON.stringify(d));
+}, [keys, !!replace]);
+module.exports = { setPlayed, autoSave: true, opened, takeOver, resolve, data, questions: Q, pick, chaseAt, round, most };

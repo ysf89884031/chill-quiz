@@ -2,6 +2,7 @@
 // 前置：python3 -I -m http.server 8790 &
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/拿掉多餘元素.js   （BASE 換網址；截圖 SHOT，不寫進儲存庫）
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const fs = require('fs'), path = require('path');
 const BASE = process.env.BASE || 'http://localhost:8790/';
 const SHOT = process.env.SHOT || '/tmp/claude-0/s/181997920070/scratchpad/redund2/test';
@@ -127,7 +128,7 @@ const ok = (name, cond, extra) => { results.push(!!cond); console.log((cond ? 'P
   await playNA();
   ok('14 題組中途：寫題組名稱＋「本關完成」，沒有「系列」', (await text('.set-end .intro-kicker')) === '綜合大亂鬥' && (await text('.se-title b')) === '本關完成' && !/系列/.test(await text('.set-end')), await text('.set-end'));
   await shot('14_題組中小結');
-  await p.evaluate(() => { const Q = window.QUIZ, g = Q.groups[0]; localStorage.setItem('chill-free-played', JSON.stringify(g.rounds.filter((k) => k !== 'demo' && k !== 'NA'))); });
+  await require('./選關').setPlayed(p, await p.evaluate(() => window.QUIZ.groups[0].rounds.filter((k) => k !== 'demo' && k !== 'NA')), true);
   await playNA();
   ok('14 題組最後一關：題組名稱＋「題組完成」', (await text('.set-end .intro-kicker')) === '綜合大亂鬥' && (await text('.se-title b')) === '題組完成', await text('.set-end'));
   await shot('14_題組完成');

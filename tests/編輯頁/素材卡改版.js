@@ -105,8 +105,8 @@ const ids = () => window.QUIZ.loadRounds().then(() => [...new Set(Object.values(
   ok('素材有 zoom＋mosaic → 一張一種：只出放大縮小（出題卡勾兩種也一樣）', r.a && r.a.eff.join() === 'zoom' && !r.a.box.mosaic, r.a);
   ok('素材沒有特效框 → 全圖（出題卡勾放大縮小、馬賽克也一樣）', r.b && r.b.eff.join() === 'swap', r.b);
   ok('素材只有 mosaic → 馬賽克（整張框照用）', r.e && r.e.eff.join() === 'mosaic' && r.e.box.mosaic.join() === '0,0,100,100', r.e);
-  ok('馬賽克：最模糊 → 清楚一點 → 原圖 → 解答（第 3 步公布）', r.e && r.e.reveal === 3, r.e);
-  ok('放大縮小：起點 → 縮小一段 → 原圖 → 解答（第 3 步公布）', r.zoomReveal === 3, r.zoomReveal);
+  ok('馬賽克：只有題目 → 最模糊 → 清楚一點 → 原圖 → 解答（第 4 步公布；12-26 起第 0 步只出題目）', r.e && r.e.reveal === 4, r.e);
+  ok('放大縮小：只有題目 → 起點 → 縮小一段 → 原圖 → 解答（第 4 步公布；12-26 起第 0 步只出題目）', r.zoomReveal === 4, r.zoomReveal);
   ok('猜台詞跟著素材卡的馬賽克', r.g && r.g.join() === 'mosaic', r.g);
   ok('新格式 effect 放大縮小＋zoom：放大縮小，起點＝zoom（出題卡勾馬賽克也一樣）', r.n7 && r.n7.eff.join() === 'zoom' && r.n7.box.zoom.join() === '40,4,18,36' && r.n7.focus.join() === '40,4,18,36', r.n7);
   ok('新格式 effect 馬賽克：整張馬賽克（沒有範圍框）；shows 空陣列的提問不出', r.n8 && r.n8.eff.join() === 'mosaic' && !r.n8.box && !r.n8.quote, r.n8);

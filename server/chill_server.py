@@ -391,6 +391,52 @@ def save_feedback(rec):
     return True
 
 
+# ------------------------------------------------------------------ 團存檔
+# 投影畫面的團存檔（js/saves.js）同時寫一份在電腦上：~/CHILL-quiz/團存檔.json。開頁時以這個檔案為準和瀏覽器裡的合併
+# （換連接埠時瀏覽器的儲存是分開的，檔案是共同的那一份）。合併規則在網頁端，這裡只負責安全地讀寫。
+SAVES_LOCK = threading.Lock()
+SAVES_MAX = 5 * 1024 * 1024
+
+
+def saves_path():
+    return os.path.join(os.path.expanduser('~'), 'CHILL-quiz', '團存檔.json')
+
+
+def load_saves():
+    """回傳檔案內容；還沒有檔案＝None。檔案壞掉：改名留底後當作沒有（不直接蓋掉）"""
+    p = saves_path()
+    with SAVES_LOCK:
+        try:
+            with open(p, encoding='utf-8-sig') as f:
+                data = json.load(f)
+            if not isinstance(data, dict) or not isinstance(data.get('saves'), list):
+                raise ValueError('不是團存檔')
+            return data
+        except FileNotFoundError:
+            return None
+        except ValueError as e:
+            bad = p[:-5] + '.壞掉-%s.json' % time.strftime('%Y%m%d-%H%M%S')
+            os.replace(p, bad)
+            say('（團存檔）讀不懂原本的檔案（%s），已改名保留：%s' % (e, bad))
+            return None
+
+
+def save_saves(data):
+    """先寫暫存檔再換上（寫到一半斷電不會壞掉），換上前把前一版留成 團存檔.bak.json"""
+    if not isinstance(data, dict) or not isinstance(data.get('saves'), list):
+        return False
+    p = saves_path()
+    with SAVES_LOCK:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        tmp = p + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
+        if os.path.isfile(p):
+            shutil.copyfile(p, p[:-5] + '.bak.json')
+        os.replace(tmp, p)
+    return True
+
+
 # ------------------------------------------------------------------ 網路位址
 def lan_ips():
     ips = []
@@ -514,9 +560,27 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-cache')
         super().end_headers()
 
+    def send_json(self, code, obj):
+        body = json.dumps(obj, ensure_ascii=False).encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
         url = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(url.query)
+        if url.path == '/api/saves':
+            if not self.is_local():   # 團存檔只給這台電腦的投影畫面
+                self.send_error(404)
+                return
+            try:
+                self.send_json(200, {'ok': True, 'data': load_saves(), 'path': saves_path()})
+            except OSError as e:
+                say('（團存檔）讀取失敗：%s' % e)
+                self.send_json(500, {'ok': False})
+            return
         if url.path == '/api/info':
             ips = lan_ips()
             info = {'ok': True, 'port': PORT['n'], 'ips': ips, 'version': VERSION['site'], 'local': self.is_local()}
@@ -559,6 +623,19 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         url = urllib.parse.urlparse(self.path)
+        if url.path == '/api/saves' and self.is_local():
+            # 只收 application/json（別的網站的網頁不能不經詢問就送這種請求）
+            if not (self.headers.get('Content-Type') or '').startswith('application/json'):
+                self.send_error(415)
+                return
+            try:
+                n = int(self.headers.get('Content-Length') or 0)
+                ok = 0 < n <= SAVES_MAX and save_saves(json.loads(self.rfile.read(n).decode('utf-8')))
+            except (ValueError, OSError) as e:
+                say('（團存檔）寫入失敗：%s' % e)
+                ok = False
+            self.send_json(200 if ok else 400, {'ok': bool(ok)})
+            return
         if url.path != '/api/feedback' or not self.is_local():   # 只收這台電腦的投影畫面送來的評價
             self.send_error(404)
             return
@@ -627,6 +704,7 @@ def main():
     say('')
     say(' 手機連到同一個 Wi-Fi，掃描投影畫面上的 QR code 即可。')
     say(' 活動結束前請不要關閉這個視窗。')
+    say(' 團存檔：' + saves_path())
     say(' 題目評價紀錄：' + feedback_path())
     say('==============================================')
     if bg:

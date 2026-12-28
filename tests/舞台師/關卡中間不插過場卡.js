@@ -3,6 +3,7 @@
 //       整關沒有任何過場卡（2026-12-23 開場卡也拿掉），中間換作答方式直接接下一題；第 4 題前不再出現「接下來 3 題／歌詞填空」。
 // 用法：python3 -I tests/舞台師/range_server.py 8765 &；NODE_PATH=$(npm root -g) node tests/舞台師/關卡中間不插過場卡.js（PORT 可換埠）
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const BASE = `http://localhost:${process.env.PORT || 8765}/`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;
