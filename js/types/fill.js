@@ -162,6 +162,8 @@
       const pos = tb ? `left:${tb[0]}%;top:${tb[1]}%;width:${tb[2]}%;max-height:${tb[3]}%` : '';
       el.innerHTML = `<div class="f-stage"><div class="f-frame">${Q.figHTML(q.image, q.regions, { mosaic: el._fx === 'mosaic', mosBox: el._fx === 'mosaic' ? fxBox(q, 'mosaic') : null })}<div class="f-card glass${tb ? ' in-box' : ''}"${pos ? ` style="${pos}"` : ''}>${text}</div></div></div>`;
       pre(el);
+      // 台詞原音：題目出現時先抓進記憶體（單關直接開玩沒走預載、連線程式不支援跳秒）；小標記放在台詞框右上角，公布後才看得到
+      if (q.revealAudio) { Q.preloadOne(q.revealAudio.audio); el.querySelector('.f-card').insertAdjacentHTML('beforeend', '<span class="q-voice" aria-hidden="true">♪ 原音</span>'); }
       const im = new Image();
       im.onload = () => {
         const st = el.querySelector('.f-stage'), fr = el.querySelector('.f-frame'); if (!st || !fr) return;
@@ -189,6 +191,11 @@
       imgFx(el, q, revealed);
       // 全文背誦：顯示每一句的前 n 個字
       el.querySelectorAll('.blank .ch').forEach((c) => c.classList.toggle('hint', !revealed && +c.dataset.i < n - o));
+      // 台詞原音：剛公布（從沒公布變公布）播一次；回到已公布的題不自動播（按 L 重播）；退回未公布就停
+      if (q.revealAudio) {
+        if (!revealed) Q.quoteStop(el);
+        else if (prev != null && prev < p.reveal) Q.quotePlay(el, q, 700);
+      }
       if (n === prev) return null;
       if (revealed && (prev == null || prev < p.reveal)) return 'reveal';
       if (!revealed && prev != null && n > prev) return 'option';
@@ -196,6 +203,7 @@
     },
     // 台詞填空、指定空格：附上整句（手機主持人的答案卡用小字顯示「整句」）
     answer(q, ctx) { const a = answerText(q, ctx); return q.quote && a !== q.quote && (q.mode === 'pick' || q.image) ? `${a}（完整：${q.quote}）` : a; },
+    replay(el, q) { if (el.classList.contains('revealed')) Q.quotePlay(el, q); },
     options() { return []; },
     describe(q, ctx, n) {
       const p = this.plan(q);

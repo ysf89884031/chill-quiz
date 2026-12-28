@@ -125,6 +125,8 @@
       const qt = el.quote, effects = fx('猜台詞').map((e) => (e === 'tiles' || e === 'swap' ? 'mask' : e));   // 全圖＝mask（不加效果，只蓋 regions 的字幕）
       if (effects.length) {
         const common = { type: 'fill', image: el.image, quote: qt.text, segments: Q.splitQuote(qt.text), before: qt.before || '', after: qt.after || '', effects, focusBox: subject };
+        // 台詞原音 quote.audio＝{ audio: mp3 或 mp4（只播聲音）, start?, end? }：公布答案時播一次（題目欄位 revealAudio，不放進 answer）
+        if (qt.audio && qt.audio.audio) common.revealAudio = qt.audio;
         // quote.blanks：老大指定的空格（全形［ ］框起來），照這些空格出題，不隨機挖空、不額外露字
         const bl = typeof qt.blanks === 'string' && /［[^］]+］/.test(qt.blanks) ? qt.blanks : '';
         // 兩階段提示（老大 2026-12-24；和 tools/build.py 相同）：quote.hint（台詞開頭幾個字）／hintBefore（前一句）二選一，
