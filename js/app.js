@@ -1,5 +1,5 @@
 /* CHILL 益智問答：投影主畫面
-   流程（2026-12-23 老大）：title → teams（分組與組名；可試玩示範關，玩完分數歸零）→ pick（選題組或選關卡，同一頁；展開／選擇關卡另開一頁）
+   流程（2026-12-25 老大加團存檔）：saves（先選這群人的存檔）→ title → teams（分組與組名；可試玩示範關，玩完分數歸零）→ pick（選題組或選關卡，同一頁；展開／選擇關卡另開一頁）
          → 題組：（loading）→ intro → q … → result → 依序下一關 … → ranking；單玩一關：intro → q … → result → pick
    題組＝示範關（可選）＋ 10 個正式關卡；示範關不算在 10 關裡（2026-12-03 老大）。Q 鍵回選單可以跳關。 */
 (function () {
@@ -13,9 +13,9 @@
   const GENERIC_NAMES = ['答題特攻隊', '一題都不能錯', '搶答快手', '腦力全開', '分數收割機', '佛系答題', '神隊友', '冠軍預定', '靈感大爆發', '亂猜也會中'];
 
   /* ---------- 狀態 ---------- */
-  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, roundRank: null, endKey: '', endLines: null, rankStep: 0, history: [], chase: null, chaseDone: false, started: false, regroup: null, pending: {}, roundPicks: {}, picked: [], demoDone: false, done: {}, finished: {}, orderRes: {}, lock: '', group: '', groupName: '', groupDesc: '', groupRounds: [], auto: null, pickView: 'cards', pickSel: 0, pickGroup: 0, pickCat: '', listSel: 0, startKey: '', startCat: '', quick: '', sid: Date.now().toString(36) });   // pickView＝cards｜group（題組展開頁）｜theme（主題關卡列表頁）；quick＝單玩一關時的主題名稱
+  const fresh = () => ({ screen: 'title', teams: [], set: null, qi: 0, step: 0, roundStart: null, roundRank: null, endKey: '', endLines: null, rankStep: 0, history: [], chase: null, chaseDone: false, started: false, regroup: null, pending: {}, roundPicks: {}, picked: [], demoDone: false, done: {}, finished: {}, orderRes: {}, lock: '', group: '', groupName: '', groupDesc: '', groupRounds: [], auto: null, pickView: 'cards', pickSel: 0, pickGroup: 0, pickCat: '', listSel: 0, startKey: '', startCat: '', quick: '', sid: Date.now().toString(36), saveId: '', plans: {}, replay: {}, replaySince: '', nobgm: {} });   // pickView＝cards｜group（題組展開頁）｜theme（主題關卡列表頁）；quick＝單玩一關時的主題名稱
   let G = fresh();
-  const saved = Q.load('game', null);
+  let saved = Q.load('game', null);
   const liveGame = (s) => !!(s && s.teams && s.teams.length && (s.started || s.screen !== 'title'));   // 存檔裡有進行中的比賽
   // 續玩用哪一份：待命中的頁面不寫存檔，存檔裡若有比賽就是最新的（可能在這頁開啟後又打了幾題）
   const latest = () => { const s = Q.load('game', null); return liveGame(s) ? s : saved; };
@@ -39,7 +39,18 @@
   let role = PREVIEW || GALLERY ? 'main' : 'probe';
   const setRole = (r) => { role = r; const el = document.getElementById('stage'); if (el) el.dataset.role = r; };
   setRole(role);
-  const persist = () => { if (!GALLERY && !PREVIEW && role === 'main') Q.save('game', G); };
+  /* 團存檔（js/saves.js）：SID＝目前用的存檔；開頁一律先選存檔（畫面 saves），選了才進開始頁 */
+  const Saves = Q.saves;
+  let SID = '';
+  const saveCur = () => (SID ? Saves.get(SID) : null);
+  const sameSave = (s) => !s.saveId || s.saveId === SID;   // 進行中的比賽屬於目前這個存檔
+  const persist = () => {
+    if (GALLERY || PREVIEW || role !== 'main') return;
+    if (SID) G.saveId = SID;
+    // 開始頁、選存檔頁的空狀態不要蓋掉還能「繼續上次的比賽」的那一份
+    if (['title', 'saves'].includes(G.screen) && !liveGame(G) && liveGame(Q.load('game', null))) return;
+    Q.save('game', G);
+  };
   const theme = () => (G.set ? Q.themes[G.set.theme] : null);
   const eff = () => Q.effective(G.set ? G.set.theme : null);
   // 出題中的題目：系列關卡（rounds.json series）會套用 override，回傳複本（原題不動）
@@ -115,7 +126,8 @@
     let a = i, b = i;
     while (a > 0 && setKey(sq(ids[a - 1])) === k) a--;
     while (b < ids.length - 1 && setKey(sq(ids[b + 1])) === k) b++;
-    const mat = Q.setMaterial(q) || {}, bgm = isBgmMat(mat), ser = isSerBlock(q, mat);
+    const mat = Q.setMaterial(q) || {}, ser = isSerBlock(q, mat);
+    const bgm = isBgmMat(mat) && !(Q.isSeriesSet(q) && G.nobgm && G.nobgm[k.slice(7)]);   // 主題曲這團聽過了：這關不播背景音樂
     // 素材題組、系列專題各自依本關出現順序編 A／B…
     const keys = []; ids.forEach((id) => { const y = sq(id), s = setKey(y); if (s && !keys.includes(s) && isSerBlock(y, Q.setMaterial(y) || {}) === ser) keys.push(s); });
     const letter = String.fromCharCode(65 + Math.max(0, keys.indexOf(k)));
@@ -410,11 +422,16 @@
     if (ids && ids.length && ids.every((id) => (Q.findQ(id) || {}).type === 'order')) return `全對 +${o.full}，對 2 個 +${o.part}`;
     return Q.scoringText(r.scoring);
   }
+  // 所有人一起答的作答秒數（老大 2026-12-26 作答方式定案）：選擇 8、是非 5、排順序 10（⚙ 可改）；搶答沒有作答倒數
+  const ansSec = (type, c) => (type === 'order' ? orderSec(c) : type === 'truefalse' ? BZ_PICK_TF / 1000 : BZ_PICK / 1000);
+  const ALL_NAME = { choice: '選擇', truefalse: '是非', order: '排順序' };
   function cdText(tk, ids) {
     const c = Q.effective(tk || null).countdown; if (!c || !c.enabled) return '不倒數';
-    if (ids && ids.length && ids.every((id) => (Q.findQ(id) || {}).type === 'order')) return `每題倒數 ${orderSec(c)} 秒`;
-    const v = [1, 2, 3].map((k) => +c.seconds[k]).filter((x) => x > 0), lo = Math.min(...v), hi = Math.max(...v);
-    return v.length ? (lo === hi ? `每題倒數 ${lo} 秒` : `每題倒數 ${lo}～${hi} 秒`) : '不倒數';
+    const types = new Set((ids || []).map((id) => (sq(id) || Q.findQ(id) || {}).type));
+    const list = Object.keys(ALL_NAME).filter((t) => types.has(t));
+    if (!list.length) return '搶答不倒數';
+    if (list.length === 1 && types.size === 1) return `每題倒數 ${ansSec(list[0], c)} 秒`;
+    return '倒數：' + list.map((t) => `${ALL_NAME[t]} ${ansSec(t, c)} 秒`).join('・');
   }
   function endData() {
     const list = groupRoundObjs(), r = Q.findRound(G.endKey) || round(), demo = !!(r && r.demo);
@@ -444,7 +461,7 @@
     let next = null;
     if (nx) {
       const tk = Q.roundTheme(nx), th = tk && Q.themes[tk], ans = Q.roundAnswer(nx) || 'open';
-      next = { key: 'round:' + nx.key, no: list.indexOf(nx) + 1, name: rTitle(nx), mode: Q.roundModeLabel(nx), kind: ANS_KIND[ans] || '', ans, how: ANS_HOW[ans] || '', n: Q.roundN(nx), music: !!nx.music, theme: tk || '', color: th ? themeGlow(th) : '#8FE6FF', cd: cdText(tk, nx.ids) };
+      next = { key: 'round:' + nx.key, no: list.indexOf(nx) + 1, name: rTitle(nx), mode: Q.roundModeLabel(nx), kind: ANS_KIND[ans] || '', ans, how: ANS_HOW[ans] || '', n: nOf(nx), music: !!nx.music, theme: tk || '', color: th ? themeGlow(th) : '#8FE6FF', cd: cdText(tk, nx.ids) };
     }
     const dots = list.map((x) => (r && x.key === r.key ? 'c' : x === nx ? 'n' : roundDone(x) ? 'd' : ''));
     return { demo, last, no, doneN, group: G.groupName || '', total: list.length, name: r ? rTitle(r) : '', next, rows, hl, dots };
@@ -488,7 +505,7 @@
      同一頁：上排題組卡（大綱＋「展開」「開始遊戲」）、下排主題卡（進度條＋「隨機開始」「選擇關卡」）；展開／選擇關卡另開一頁（G.pickView）。
      主題讀關卡的 category（rounds.json）；整份都還沒有 category 時照 topic 推估，有一部分有時，沒寫的歸「其他」。系列關卡看 series。
      單玩一關的清單＝各類型關卡（freeRounds）＋系列、歌曲類關卡。
-     玩過紀錄（題組、單玩合成一套）：localStorage 'chill-free-played'（關卡 key 陣列）；打完一關才記；只有按「重置」才會清。題目完全相同的關卡一起算玩過。 */
+     玩過紀錄：記在目前的團存檔（js/saves.js），題組、單玩合成一套；只有按「重置」才會清。題目完全相同的關卡一起算玩過。 */
   const CATS = ['知識題', '動漫題', '影視題', '音樂題', '系列關卡'];
   const CAT_OTHER = '其他';
   // 分類色（開始頁色卡、選題組或選關卡頁共用）
@@ -496,31 +513,192 @@
   const KNOW_TOPICS = ['冷知識', '硬知識', '品牌', '生活安全', '學校知識', '2027新年'];
   const ANIME_TOPICS = ['動漫', '猜人物', '猜作品'];
   const WORK_FALLBACK = ['進擊的巨人', '鋼之鍊金術師', '關於我轉生變成史萊姆這檔事', '美食獵人'];
-  const PLAYED_KEY = 'chill-free-played';
-  const playedGet = () => { try { const a = JSON.parse(localStorage.getItem(PLAYED_KEY) || '[]'); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); } };
-  const playedSet = (set) => { try { localStorage.setItem(PLAYED_KEY, JSON.stringify([...set])); } catch (e) { /* 存不了就算了 */ } };
   // 同一關＝名稱相同，或題目重疊達一半以上（題組版和單玩版算同一關，任一邊玩過另一邊也變灰；只看兩關直接比，不連鎖）
   const sameRound = (a, b) => {
     if (a.key === b.key || (a.name && a.name === b.name && !Q.isSeries(a) && !Q.isSeries(b))) return true;
     const ids = new Set(a.ids || []), n = (b.ids || []).filter((id) => ids.has(id)).length;
     return n > 0 && n * 2 >= Math.min(ids.size, (b.ids || []).length);
   };
-  const sameRounds = (r) => [r.key].concat(Q.rounds.concat(Q.freeRounds).filter((o) => o.key !== r.key && sameRound(r, o)).map((o) => o.key));
-  function isPlayed(r) { const p = playedGet(); return p.size > 0 && sameRounds(r).some((k) => p.has(k)); }
+  const sameMemo = new WeakMap();
+  const sameRounds = (r) => {
+    let v = sameMemo.get(r);
+    if (!v) sameMemo.set(r, (v = [r.key].concat(Q.rounds.concat(Q.freeRounds).filter((o) => o.key !== r.key && sameRound(r, o)).map((o) => o.key))));
+    return v;
+  };
+
+  /* ---------- 素材認定：同一個檔案＝同一素材；素材卡編號（mid，含檔名 M-0000-xx）相同＝同一素材；歌曲題的歌名相同＝同一首歌 ---------- */
+  const songKey = (t) => 'song:' + String(t).replace(/[\s〈〉《》「」『』]/g, '').toLowerCase();
+  const midOf = (f) => (/(?:^|\/)(M-\d{4})(?=[-_.])/.exec(f) || [])[1];
+  const fileKeys = (files) => { const out = []; files.forEach((f) => { out.push(f); const m = midOf(f); if (m) out.push('mid:' + m); }); return out; };
+  const assetMemo = new WeakMap();
+  function assetKeys(q) {
+    let v = assetMemo.get(q);
+    if (v) return v;
+    const files = Q.qMedia(q).concat(chorusFiles(q));
+    if (q.set && !Q.isSeriesSet(q)) { const m = Q.setMaterial(q); if (m) files.push(...Q.blkMedia(m)); }   // 素材題組：同組每一題都用到那段素材
+    const keys = fileKeys(files);
+    const blocks = [q.question, q.answer, q.reveal, q.material].concat(Array.isArray(q.wrong) ? q.wrong : []).filter((b) => b && typeof b === 'object');
+    [q.mid].concat(...blocks.map((b) => [b.mid].concat(b.mids || []))).filter(Boolean).forEach((m) => keys.push('mid:' + m));
+    if (MUSIC_PLAYS.includes(q.play) && (Q.blk(q.question).audio || Q.blk(q.answer).audio)) {
+      const t = /〈([^〉]+)〉/.exec(Q.blk(q.answer).text || '') || /〈([^〉]+)〉/.exec(q.note || '');
+      if (t) keys.push(songKey(t[1]));
+    }
+    assetMemo.set(q, (v = [...new Set(keys)]));
+    return v;
+  }
+  // 系列關卡的主題曲（背景音樂）
+  function songKeys(r) {
+    const m = Q.isSeries(r) ? Q.seriesMat(r) : null;
+    if (!m || !m.audio) return [];
+    return fileKeys([m.audio]).concat(m.caption ? [songKey(m.caption)] : []);
+  }
+  const qsMemo = new WeakMap();
+  const allQsOf = (r) => { let v = qsMemo.get(r); if (!v) qsMemo.set(r, (v = Q.roundQs(r))); return v; };
+  /* ---------- 對象（團存檔的設定，老大 2026-12-26）：選「有小朋友」時，標了 #兒童不宜 的題目不出。
+     濾掉的題目照「玩過的題目」那套遞補（有 pick 的從剩下的抽）；濾完剩 8 題以上出剩下的，不到 8 題整關不能用：單玩不列、題組換別關。
+     「有長輩」（老大 2026-12-28「音樂關排老歌」）：只影響題組裡的音樂關（slot music），見 buildPlan。 ---------- */
+  const AUDS = [['', '一般'], ['kids', '有小朋友'], ['elder', '有長輩']];
+  const audOf = () => { const s = saveCur(); return (s && s.aud) || ''; };
+  const kidsOn = () => audOf() === 'kids';
+  const kidBlocked = (q) => !!q && (q.tags || []).includes('#兒童不宜');
+  const elderOn = () => audOf() === 'elder';
+  const AUD_NOTE = { kids: '兒童不宜的題目不出', elder: '音樂關優先排老歌' };
+  const audName = () => (AUDS.find((a) => a[0] === audOf()) || AUDS[0])[1];
+  const audTag = () => (audOf() ? `<i class="aud-tag">${audName()}</i>` : '');
+  // 年代看音樂關的 topic（經典老歌、華語2000／華語2010、西洋流行…），不寫死關卡代號
+  const musicSlot = (r) => r.slot === 'music';
+  const elderSkip = (r) => elderOn() && musicSlot(r) && /西洋|20[12]\d/.test(r.topic || '');   // 2010 年代以後、西洋流行
+  const elderOld = (r) => musicSlot(r) && /老歌|19\d\d|200\d/.test(r.topic || '');   // 經典老歌、2000 年代
+  function roundQsOf(r) {
+    const qs = allQsOf(r);
+    if (!kidsOn()) return qs;
+    const dead = qs.map(kidBlocked);
+    for (let i = 1; i < qs.length; i++) if (qs[i].carry && (dead[i] || dead[i - 1])) dead[i] = dead[i - 1] = true;   // 接續影片的兩題要嘛一起出、要嘛都不出
+    return dead.some(Boolean) ? qs.filter((_, i) => !dead[i]) : qs;
+  }
+  // 整關（不看玩過沒）這個對象可以出幾題
+  function fullN(r) {
+    const qs = roundQsOf(r), lim = Q.roundLimit(r);
+    if (!lim || Q.isSeries(r)) return qs.length;
+    return Math.min(lim, new Set(qs.map((q) => (q.set ? 'set:' + q.set : (q.group || q.id)))).size);
+  }
+  function setAud(v) {
+    if (!SID || G.screen !== 'teams' || !AUDS.some((a) => a[0] === v) || v === audOf()) return;
+    Saves.setAud(SID, v);
+    G.roundPicks = {}; G.nobgm = {}; G.set = null;   // 抽好的題目重抽
+    if (!G.started) G.plans = {}; else replan();
+    Q.sound.play('option', 1); show('teams');
+  }
+  // 比賽中改對象：打完的位置不動，其他位置照新的對象重排
+  function replan() {
+    Object.keys(G.plans || {}).forEach((key) => {
+      const g = groupList().find((x) => x.key === key); if (!g) return;
+      const prev = G.plans[key], locked = {};
+      prev.keys.forEach((k, i) => { const r = Q.findRound(k); if (r && isPlayed(r)) locked[i] = k; });
+      const p = buildPlan(g, locked);
+      Object.values(locked).forEach((k) => { if (prev.from[k]) p.from[k] = prev.from[k]; if (prev.replay[k]) p.replay[k] = prev.replay[k]; });
+      G.plans[key] = p; Object.assign(G.replay, p.replay);
+      if (key === G.group) {
+        G.groupRounds = p.keys.filter((k) => Q.findRound(k));
+        if (G.chase && !G.chase.settled && !G.groupRounds.includes(G.chase.key)) chaseClear();
+      }
+    });
+  }
+  // 這個存檔還沒玩過、素材也沒出現過的題目（沒有存檔＝全部）
+  function freshQs(r, save) {
+    const qs = roundQsOf(r);
+    if (!save || r.demo) return qs;
+    const dead = qs.map((q) => !!save.qs[q.id] || assetKeys(q).some((k) => save.assets[k]));
+    // 系列第 1 題沒有自己的影音（主題曲就是題目）：主題曲出現過就不出第 1 題
+    if (qs.length && Q.isSeries(r) && !ownAV(qs[0]) && songKeys(r).some((k) => save.assets[k])) dead[0] = true;
+    for (let i = 1; i < qs.length; i++) if (qs[i].carry && (dead[i] || dead[i - 1])) dead[i] = dead[i - 1] = true;   // 接續影片的兩題要嘛一起出、要嘛都不出
+    return qs.filter((_, i) => !dead[i]);
+  }
+  const hasRound = (r, save) => sameRounds(r).some((k) => save.rounds[k]);
+  // 這個存檔來說「玩過了」：打完過這一關，或整關已經沒有可以出的題
+  const spent = (r, save) => hasRound(r, save) || (roundQsOf(r).length > 0 && !freshQs(r, save).length);
+  // 最後一次玩這關的時間（重玩遞補的順序）
+  function lastTs(r, save) {
+    let t = '';
+    sameRounds(r).forEach((k) => { if ((save.rounds[k] || '') > t) t = save.rounds[k]; });
+    if (!t) roundQsOf(r).forEach((q) => { if ((save.qs[q.id] || '') > t) t = save.qs[q.id]; });
+    return t || Saves.OLD;
+  }
+  const doneMemo = { stamp: '', map: new Map() };
+  // 目前這一場來說「玩過了」（灰色、不能選）：重玩模式只算重玩開始後打完的；這一場開始打的關卡要打完才算
+  function isPlayed(r) {
+    const save = saveCur(); if (!save || !r) return false;
+    const since = (G.replay && G.replay[r.key]) || G.replaySince;
+    if (since) return sameRounds(r).some((k) => (save.rounds[k] || '') >= since);
+    if (G.roundPicks && G.roundPicks[r.key]) return hasRound(r, save);
+    const stamp = SID + ':' + Saves.rev();
+    if (doneMemo.stamp !== stamp) { doneMemo.stamp = stamp; doneMemo.map.clear(); }
+    let v = doneMemo.map.get(r);
+    if (v === undefined) doneMemo.map.set(r, (v = spent(r, save)));
+    return v;
+  }
   function markPlayed(r) {
-    if (PREVIEW || GALLERY || !r || r.demo) return;
-    const p = playedGet(); if (p.has(r.key)) return;
-    p.add(r.key); playedSet(p);
+    if (PREVIEW || GALLERY || !SID || !r || r.demo || r.spec2) return;
+    Saves.markRound(SID, r.key, (G.replay && G.replay[r.key]) || G.replaySince);
   }
-  // 重置：給關卡清單（本主題、本題組）；不給＝全部
+  // 公布一題：記進目前的存檔
+  function recordShown(q) {
+    const r = round();
+    if (PREVIEW || GALLERY || !SID || !q || (r && (r.demo || r.spec2))) return;
+    const full = r ? Q.findRound(r.key) : null;
+    const keys = assetKeys(q).concat(full && !(G.nobgm && G.nobgm[r.key]) ? songKeys(full) : []);
+    Saves.record(SID, q.id, keys);
+  }
+  // 這一關會出哪些題：這一場出過的照舊；否則避開玩過的（重玩、或全部都玩過時整關出）
+  function playPool(r) {
+    const save = saveCur();
+    if (!save || G.replaySince || (G.replay && G.replay[r.key])) return roundQsOf(r);
+    const f = freshQs(r, save);
+    return f.length ? f : roundQsOf(r);
+  }
+  function nOf(r) {
+    if (!r || r.demo || isPlayed(r)) return r ? fullN(r) : 0;
+    const had = G.roundPicks && G.roundPicks[r.key];
+    if (had) return had.length;
+    const pool = playPool(r), lim = Q.roundLimit(r);
+    if (!lim || Q.isSeries(r)) return pool.length;
+    return Math.min(lim, new Set(pool.map((q) => (q.set ? 'set:' + q.set : (q.group || q.id)))).size);
+  }
+  // 重置：給關卡清單（本主題、本題組）；不給＝整個存檔清掉（清之前自動備份）
   function resetPlayed(rs) {
-    const p = playedGet();
-    if (!rs) p.clear(); else rs.forEach((r) => sameRounds(r).forEach((k) => p.delete(k)));
-    playedSet(p);
+    if (!SID) return;
+    if (!rs) Saves.clear(SID);
+    else {
+      const keys = new Set(), qids = new Set(), assets = new Set();
+      rs.forEach((r) => sameRounds(r).forEach((k) => {
+        keys.add(k);
+        const o = Q.findRound(k); if (!o) return;
+        allQsOf(o).forEach((q) => { qids.add(q.id); assetKeys(q).forEach((a) => assets.add(a)); });
+        songKeys(o).forEach((a) => assets.add(a));
+      }));
+      Saves.reset(SID, [...keys], [...qids], [...assets]);
+    }
+    forgetActivity(rs);
   }
+  // 存檔紀錄改了：這一場排好的遞補、抽好的題目重算
+  function forgetActivity(rs) {
+    const keys = rs ? [].concat(...rs.map(sameRounds)) : null;
+    if (keys) keys.forEach((k) => { delete G.roundPicks[k]; delete G.nobgm[k]; delete G.replay[k]; }); else { G.roundPicks = {}; G.nobgm = {}; G.replay = {}; G.replaySince = ''; }
+    G.plans = {};
+  }
+  // 沒做完的關卡自動不列進選單（全面實測 S-13）：可出的題不到 8 題；系列關卡第 1 題沒有素材（題目沒附圖、影、音，系列也沒有素材，或第 1 題被停用）
+  const MIN_N = 8;
+  // 被對象濾掉題目、剩不到 8 題的關卡：不能用
+  const unusable = (r) => !r.demo && kidsOn() && roundQsOf(r).length < allQsOf(r).length && fullN(r) < MIN_N;
+  const unfinished = (r) => {
+    if (Q.roundN(r) < MIN_N) return true;
+    if (!Q.isSeries(r)) return false;
+    const f = Q.roundQs(r)[0];
+    return f.id !== r.ids[0] || !(Q.blkMedia(f.question).length || f.image || Q.matKind(Q.setMaterial(f)));
+  };
   // 單玩清單：系列、歌曲類、各類型關卡，再加上沒有同一關的題組專用關卡（同一關只列一次）
   function singlePool() {
-    const usable = (r) => !r.demo && !r.hidden && Q.roundTheme(r) && Q.roundN(r);   // hidden：素材還沒補齊的關卡先不列（rounds.json，命題員 2026-12-25）
+    const usable = (r) => !r.demo && !r.hidden && Q.roundTheme(r) && !unfinished(r) && !unusable(r);   // hidden：素材還沒補齊的關卡先不列（rounds.json，命題員 2026-12-25）
     const list = Q.rounds.filter((r) => Q.isSeries(r) || r.music || r.topic === '動畫片頭').concat(Q.freeRounds).filter(usable);
     Q.rounds.filter(usable).forEach((r) => { if (!list.some((o) => sameRound(o, r))) list.push(r); });
     return list;
@@ -548,22 +726,131 @@
     const n = {}; groupOwnRounds(g).forEach((r) => { const c = catOf(r); n[c] = (n[c] || 0) + 1; });
     return CATS.concat(CAT_OTHER).filter((c) => n[c]).map((c) => ({ name: c, n: n[c] }));
   }
+  /* ---------- 題組遞補（老大 2026-12-25「玩過的就不要再出現」）----------
+     題組某一關這團玩過了（在開始這個題組之前），換一關沒玩過的補在同一個位置：
+     一般位置：同分類同玩法 → 同分類 → 其他分類（不拿系列關卡）；同一層裡 added 新的優先（沒有 added 的當最舊）。
+     系列關卡位置：沒玩過的系列關卡，沒有時借一般關卡。
+     追分關位置（老大 2026-12-26「限定用所有人一起回答的題型」）：只用整關都是選擇、是非、排順序的沒玩過關卡（不限系列、不限分類；added 新的優先），
+     沒有才重玩最久以前玩過的同類關卡；跳過玩過的題目後照實際題數算，一題都沒有才換關。追分關位置先挑，免得同類關卡被別的位置拿走。
+     都沒有沒玩過的：重玩最久以前玩過的（依日期由舊到新，同一天再比分類、玩法）。
+     開始題組時定案（G.plans，這一場固定）；還沒開始時展開頁看到的是預排。 */
+  const playMemo = new WeakMap();
+  const playOf = (r) => {
+    if (r.play) return r.play;
+    let v = playMemo.get(r);
+    if (v === undefined) {
+      const n = {}; roundQsOf(r).forEach((q) => { n[q.play] = (n[q.play] || 0) + 1; });
+      playMemo.set(r, (v = Object.keys(n).sort((a, b) => n[b] - n[a])[0] || ''));
+    }
+    return v;
+  };
+  const addedOf = (r) => String(r.added || '');
+  const chaseSlot = (g) => +g.chase - 1;   // 第幾個正式關卡（0 起算）
+  const ALL_TYPES = ['choice', 'truefalse', 'order'];
+  const allTogether = (r) => { const qs = roundQsOf(r); return qs.length > 0 && qs.every((q) => ALL_TYPES.includes(q.type)); };   // 整關都是所有人一起答
+  function buildPlan(g, locked) {   // locked＝{ 位置: 關卡key }：比賽中重排時不動的位置
+    const orig = groupOwnRounds(g), save = saveCur(), replaying = !!G.replaySince;
+    const plan = { keys: orig.map((r) => r.key), from: {}, replay: {} };
+    if (!save) return plan;
+    Object.entries(locked || {}).forEach(([i, k]) => { plan.keys[i] = k; });
+    const unplayedOrig = replaying ? [] : orig.filter((r) => !isPlayed(r));
+    if (!replaying && !unplayedOrig.length && !locked) return plan;   // 整組玩過：卡片變灰，不遞補
+    const first = chaseSlot(g), isLocked = (i) => !!locked && i in locked;
+    // 對象不適合的關卡（剩不到 8 題、有長輩的新歌關）跟玩過一樣要換
+    const keep = orig.filter((r, i) => !isLocked(i) && unplayedOrig.includes(r) && !unusable(r) && !(i !== first && elderSkip(r)));
+    const pool = singlePool();
+    const cands = replaying ? orig.filter((r) => !pool.some((c) => c.key === r.key)).concat(pool) : pool;
+    const taken = new Set([].concat(...keep.map(sameRounds), ...Object.values(locked || {}).map((k) => sameRounds(Q.findRound(k) || { key: k }))));
+    const free = (c) => !sameRounds(c).some((k) => taken.has(k));
+    const stamp = new Date().toISOString();
+    orig.map((r, i) => [r, i]).sort((a, b) => (b[1] === first ? 1 : 0) - (a[1] === first ? 1 : 0)).forEach(([r, i]) => {
+      if (isLocked(i) || keep.includes(r)) return;
+      const chase = i === first, series = Q.isSeries(r), cat = catOf(r), play = playOf(r), ans = Q.roundAnswer(r);
+      const tier = (c) => (catOf(c) !== cat ? 2 : playOf(c) !== play ? 1 : 0);
+      const near = (a, b) => tier(a) - tier(b) || (addedOf(b) > addedOf(a) ? 1 : addedOf(b) < addedOf(a) ? -1 : 0) || (Q.roundAnswer(a) === ans ? 0 : 1) - (Q.roundAnswer(b) === ans ? 0 : 1);
+      // 這個位置可以放哪些關卡：追分位置只看題型；系列位置要系列、一般位置不拿系列
+      const fits = (c) => (chase ? allTogether(c) : Q.isSeries(c) === series && !elderSkip(c));
+      const oldFirst = (a, b) => (elderOn() && musicSlot(r) ? (elderOld(b) ? 1 : 0) - (elderOld(a) ? 1 : 0) : 0);   // 有長輩的音樂關：老歌先
+      const byAdded = (a, b) => (addedOf(b) > addedOf(a) ? 1 : addedOf(b) < addedOf(a) ? -1 : 0) || tier(a) - tier(b);
+      const open = cands.filter(free);
+      let hit = null, again = false;
+      if (!replaying) {
+        const unplayed = open.filter((c) => !isPlayed(c));
+        // 有長輩、這關只是因為是新歌才要換：只換成沒玩過的老歌關，沒有就照原本的出
+        if (!chase && elderSkip(r) && !unusable(r) && !isPlayed(r)) {
+          hit = unplayed.filter((c) => elderOld(c) && !unusable(c)).sort(near)[0];
+          if (!hit) { sameRounds(r).forEach((k) => taken.add(k)); return; }
+        }
+        if (!hit) hit = unplayed.filter(fits).sort(chase ? byAdded : (a, b) => oldFirst(a, b) || near(a, b))[0];
+        if (!hit && series && !chase) hit = unplayed.sort(near)[0];
+      }
+      if (!hit) {
+        const day = (c) => lastTs(c, save).slice(0, 10);
+        hit = open.filter((c) => fits(c) && !sameRounds(c).some((k) => G.replay[k]))
+          .sort((a, b) => (day(a) < day(b) ? -1 : day(a) > day(b) ? 1 : 0) || tier(a) - tier(b) || (a.key === r.key ? -1 : b.key === r.key ? 1 : 0))[0];
+        again = !!hit;
+      }
+      if (!hit) return;   // 沒有可以補的：原本那關留著（灰色）
+      sameRounds(hit).forEach((k) => taken.add(k));
+      plan.keys[i] = hit.key;
+      if (hit.key !== r.key) plan.from[hit.key] = r.key;
+      if (again) plan.replay[hit.key] = stamp;
+    });
+    return plan;
+  }
+  const planMemo = { stamp: '', map: new Map() };
+  function groupPlan(g) {
+    if (G.plans[g.key]) return G.plans[g.key];
+    const stamp = [SID, Saves.rev(), G.replaySince, Object.keys(G.roundPicks || {}).length].join(':');
+    if (planMemo.stamp !== stamp) { planMemo.stamp = stamp; planMemo.map.clear(); }
+    let p = planMemo.map.get(g.key);
+    if (!p) planMemo.map.set(g.key, (p = buildPlan(g)));
+    return p;
+  }
+  // 題組現在的 10 關與每一關的狀態
+  function groupState(g) {
+    const fixed = !!G.plans[g.key], p = groupPlan(g), orig = groupOwnRounds(g);
+    const items = p.keys.map((k) => {
+      const r = Q.findRound(k), again = !!p.replay[k];
+      return { r, again, from: p.from[k] ? Q.findRound(p.from[k]) : null, done: unusable(r) || (!(again && !fixed) && isPlayed(r)) };
+    }).filter((x) => x.r);
+    const left = items.filter((x) => !x.done).length, origLeft = orig.filter((r) => !isPlayed(r)).length;
+    const full = !left || (!fixed && !G.replaySince && !origLeft);
+    const subs = items.filter((x) => x.from).length;
+    let tag = '', isNew = false;
+    if (saveCur()) {
+      if (full) tag = '全部玩過了';
+      else if (G.replaySince) tag = '重玩舊關卡';
+      else if (!fixed && origLeft === orig.length) { tag = '這團沒玩過'; isNew = true; }
+      else tag = fixed ? `剩 ${left} 關沒玩` : `剩 ${origLeft} 關沒玩${subs ? `，${subs} 關遞補` : ''}`;
+    }
+    return { items, rounds: items.map((x) => x.r), left, full, tag, isNew };
+  }
+  // 全部單玩清單都玩過了：可以選「重玩最久以前玩過的」
+  const allSpent = () => { const save = saveCur(), pool = singlePool(); return !!save && !G.replaySince && pool.length > 0 && pool.every(isPlayed); };
+  function replayOld() {
+    if (!allSpent()) return;
+    Object.assign(G, { replaySince: new Date().toISOString(), replay: {}, plans: {}, roundPicks: {}, nobgm: {}, pickView: 'cards' });
+    Q.sound.play('start'); flash('重玩最久以前玩過的（紀錄不清除）'); show('pick');
+  }
   function setGroup(i) {
     const g = groupList()[i]; if (!g) return null;
     if (!(G.chase && G.chase.settled)) chaseClear();   // 換題組：還沒結算確認的追分紀錄當下清掉（已結算的留著，Z 仍可撤回整關；本場已追分，不會再追）
     G.pickSel = i;
     G.group = g.key; G.groupName = g.name || ''; G.groupDesc = g.desc || '';
-    G.groupRounds = groupOwnRounds(g).map((r) => r.key);
+    G.groupRounds = groupPlan(g).keys.filter((k) => Q.findRound(k));
     return g;
   }
   // 開始題組：key＝指定從哪一關開始；沒給＝第一個還沒玩的關卡（都沒玩過就是第 1 關）
   function startGroup(i, key) {
     const g = groupList()[i]; if (!g) return;
-    const list = groupOwnRounds(g);
-    if (!list.length) { flash('這個題組沒有可以玩的關卡'); Q.sound.play('error'); return; }
-    const r = key ? list.find((x) => x.key === key) : list.find((x) => !isPlayed(x));
-    if (!r || isPlayed(r)) { flash(key ? '這一關玩過了' : '這個題組的關卡都玩過了（要重玩請先按「重置」）'); Q.sound.play('error'); return; }
+    if (!groupOwnRounds(g).length) { flash('這個題組沒有可以玩的關卡'); Q.sound.play('error'); return; }
+    const st = groupState(g);
+    const it = key ? st.items.find((x) => x.r.key === key) : st.items.find((x) => !x.done);
+    if (st.full || !it || it.done) { flash(key ? '這一關玩過了' : '這個題組的關卡都玩過了'); Q.sound.play('error'); return; }
+    const r = it.r;
     Q.sound.unlock(); Q.sound.play('whoosh');
+    if (!G.plans[g.key]) { const p = groupPlan(g); G.plans[g.key] = p; Object.assign(G.replay, p.replay); }
     G.set = null; setGroup(i);
     G.quick = ''; G.pickView = 'cards'; G.startKey = 'round:' + r.key;
     show('loading');
@@ -581,8 +868,16 @@
   // 隨機開始：這個主題沒玩過的關卡挑一關
   function randomStart(name) {
     const c = catList().find((x) => x.name === name); if (!c) return;
-    if (!c.left.length) { flash('這個主題的關卡都玩過了（要重玩請先按「重置」）'); Q.sound.play('error'); return; }
-    startSingle(c.left[Math.floor(Math.random() * c.left.length)].key);
+    if (!c.left.length) { flash('這個主題的關卡都玩過了'); Q.sound.play('error'); return; }
+    let pool;
+    if (G.replaySince) {   // 重玩：最久以前玩過的先
+      const save = saveCur(), day = (r) => lastTs(r, save).slice(0, 10), first = c.left.map(day).sort()[0];
+      pool = c.left.filter((r) => day(r) === first);
+    } else {   // 新加的關卡優先
+      const top = c.left.map(addedOf).sort().pop();
+      pool = c.left.filter((r) => addedOf(r) === top);
+    }
+    startSingle(pool[Math.floor(Math.random() * pool.length)].key);
   }
   // 單玩一關結束（或按 Q）：回到選題組或選關卡
   function quickHome() {
@@ -590,7 +885,7 @@
     show('pick');
   }
   function openList(view, v) {
-    if (view === 'group') { if (!groupList()[+v]) return; G.pickGroup = +v; G.pickSel = +v; }
+    if (view === 'group') { const g = groupList()[+v]; if (!g) return; if (groupState(g).full) { flash('這個題組的關卡都玩過了'); Q.sound.play('error'); return; } G.pickGroup = +v; G.pickSel = +v; }
     else { const i = catList().findIndex((c) => c.name === v); if (i < 0) return; G.pickCat = v; G.pickSel = groupList().length + i; }
     G.pickView = view; G.listSel = 0; Q.sound.play('option', 1); show('pick');
   }
@@ -614,7 +909,7 @@
     show('pick');
   }
   // 開始頁「繼續比賽」：回到選題組或選關卡（組別、分數照舊）
-  const ongoing = () => { if (G.started) return G; const s = latest(); return s && s.started && s.teams && s.teams.length ? s : null; };
+  const ongoing = () => { if (G.started) return G; const s = latest(); return s && s.started && s.teams && s.teams.length && sameSave(s) ? s : null; };
   function continueGame(cat) {
     const s = ongoing(); if (!s) return;
     if (s !== G) G = Object.assign(fresh(), s);
@@ -627,8 +922,192 @@
     if (ongoing()) return continueGame(name);
     startFlow(); G.startCat = name;
   }
+  const canResumeNow = () => !!(saved && saved.teams && saved.teams.length && !['title', ...(saved.started ? ['pick', 'teams', 'saves'] : [])].includes(saved.screen) && sameSave(saved));
   function pickEdit() { G.pickView = 'cards'; G.quick = ''; show('pick'); }
   const listItems = () => [...screenEl.querySelectorAll('.lv-card:not(:disabled)')];
+
+  /* ---------- 團存檔畫面（F-09）：選存檔｜新增｜改名｜管理（改名、清紀錄、刪除、復原）；匯出、匯入只在電腦 ---------- */
+  let SV = { view: 'list', sel: 0, id: '', from: '', armed: '' };   // from＝按「換存檔」前的畫面（選回同一個就回去）
+  let armTimer = 0;
+  // 兩次確認：第一次回傳 false 並記住，4 秒內再按一次才回傳 true
+  function armed(what, msg) {
+    if (SV.armed === what) { SV.armed = ''; clearTimeout(armTimer); return true; }
+    SV.armed = what; clearTimeout(armTimer);
+    armTimer = setTimeout(() => { SV.armed = ''; refreshSaves(); }, 4000);
+    flash(msg); Q.sound.play('error'); refreshSaves();
+    return false;
+  }
+  const dayText = (t) => (!t ? '還沒玩過' : t === Saves.OLD ? '日期不明' : (() => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; })());
+  function saveStats(save) {
+    const pool = singlePool(), left = pool.filter((r) => !spent(r, save)).length;
+    return { total: pool.length, left, played: pool.length - left };
+  }
+  const saveWarn = (st) => (!st.total ? '' : !st.left ? '這團全部玩過了' : st.left < 10 ? '剩不到一組題組（10 關）了' : '');
+  const agoText = (t) => {
+    if (!t || t === Saves.OLD) return '';
+    const day = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()), n = Math.round((day(new Date()) - day(new Date(t))) / 86400000);
+    return n <= 0 ? '（今天）' : `（${n} 天前）`;
+  };
+  // 開始頁、選題組頁、展開頁頂端的「目前存檔」
+  function saveHead(inline) {
+    const s = saveCur(); if (!s) return '';
+    const st = inline ? null : saveStats(s);
+    return `<div class="sv-head${inline ? ' inline' : ''}">目前存檔<b>${esc(s.name)}</b>${audTag()}${st ? `<span>${s.last ? `上次玩 ${dayText(s.last)}` : dayText(s.last)}｜玩過 ${st.played} 關</span>` : ''}<button type="button" class="btn small ghost" data-sv="switch">換存檔</button></div>`;
+  }
+  function openSaves(from) {
+    SV = { view: 'list', sel: Math.max(0, Saves.list().findIndex((s) => s.id === SID)), id: '', from: from || '', armed: '' };
+    Q.sound.play('option', 1); show('saves');
+  }
+  function refreshSaves() {
+    if (G.screen !== 'saves') return;
+    const a = document.activeElement;
+    if (a && a.id === 'sv-name') return;   // 打字中不重畫
+    RENDER.saves(); broadcast();
+  }
+  // 選定一個存檔
+  function chooseSave(id) {
+    const s = Saves.get(id); if (!s) return;
+    const other = !!(G.started && G.saveId && G.saveId !== id);   // 換成別團：這一場要重新分組
+    if (other && G.teams.some((t) => t.score !== 0) && !armed('switch:' + id, `目前有分數，再按一次換成「${s.name}」並重新分組`)) return;
+    const from = SV.from, same = G.saveId === id;
+    SID = id; Saves.select(id);
+    SV = { view: 'list', sel: 0, id: '', from: '', armed: '' };
+    Q.sound.play('whoosh');
+    if (from && same) return show(from);
+    if (other) {   // 換存檔一定重新分組（F-09）
+      G = fresh(); Q.remove('game'); saved = null;
+      return startFlow();
+    }
+    if (!same) { G = fresh(); G.saveId = id; }
+    show('title');
+  }
+  function submitName(name) {
+    name = Saves.cleanName(name);
+    if (!name) { flash('請輸入名稱'); Q.sound.play('error'); return; }
+    if (SV.view === 'rename') {
+      if (!Saves.rename(SV.id, name)) { flash('已經有同名的存檔'); Q.sound.play('error'); return; }
+      SV.view = 'manage'; SV.id = ''; Q.sound.play('option', 1); return show('saves');
+    }
+    const had = Saves.byName(name);
+    if (had) flash(`已經有「${had.name}」，直接用這個存檔`);
+    chooseSave(had ? had.id : Saves.create(name));
+  }
+  function savesView(view, id) {
+    Object.assign(SV, { view, id: id || '', armed: '' });
+    if (view === 'list') SV.sel = Math.max(0, Saves.list().findIndex((s) => s.id === SID));
+    Q.sound.play('option', 1); show('saves');
+  }
+  function savesBack() {
+    if (SV.view === 'rename') return savesView('manage');
+    if (SV.view !== 'list') return savesView('list');
+    if (SV.from && SID && Saves.get(SID) && (!G.saveId || G.saveId === SID)) { const f = SV.from; SV.from = ''; return show(f); }
+  }
+  function saveClear(id) {
+    const s = Saves.get(id); if (!s || !armed('clear:' + id, `再按一次清掉「${s.name}」的全部紀錄`)) return;
+    Saves.clear(id);
+    if (id === SID) forgetActivity();
+    flash(`已清掉「${s.name}」的紀錄（可以復原一次）`); Q.sound.play('minus'); refreshSaves();
+  }
+  function saveDelete(id) {
+    const s = Saves.get(id); if (!s || !armed('delete:' + id, `再按一次刪除「${s.name}」`)) return;
+    Saves.remove(id);
+    if (id === SID) { SID = ''; SV.from = ''; }
+    flash(`已刪除「${s.name}」（可以復原一次）`); Q.sound.play('minus'); refreshSaves();
+  }
+  function saveUndo() {
+    const u = Saves.undoInfo(); if (!u) return;
+    const id = Saves.undo(); if (!id) return;
+    if (id === SID) forgetActivity();
+    flash(`已復原「${u.name}」`); Q.sound.play('plus'); refreshSaves();
+  }
+  function saveExport() {
+    const data = Saves.exportData();
+    if (!data.saves.length) { flash('還沒有存檔可以匯出'); return; }
+    try {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+      const a = document.createElement('a'), d = new Date(), p2 = (n) => String(n).padStart(2, '0');
+      a.href = url; a.download = `CHILL團存檔_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      flash(`已匯出 ${data.saves.length} 個存檔`);
+    } catch (e) { flash('匯出失敗，請再試一次'); }
+  }
+  const importInput = document.createElement('input');
+  importInput.type = 'file'; importInput.accept = '.json,application/json'; importInput.id = 'sv-file'; importInput.hidden = true;
+  document.body.appendChild(importInput);
+  importInput.addEventListener('change', () => {
+    const f = importInput.files && importInput.files[0]; importInput.value = '';
+    if (!f) return;
+    const bad = () => { flash('這個檔案不是團存檔'); Q.sound.play('error'); };
+    if (f.size > 5e6) return bad();
+    f.text().then((t) => {
+      let data = null; try { data = JSON.parse(t); } catch (e) { return bad(); }
+      const r = Saves.importData(data);
+      if (!r) return bad();
+      forgetActivity();
+      flash(`匯入完成：新增 ${r.added} 個、合併 ${r.merged} 個`); Q.sound.play('plus'); refreshSaves();
+    }).catch(bad);
+  });
+  function savesDo(cmd) {
+    const i = cmd.indexOf(':'), k = i < 0 ? cmd : cmd.slice(0, i), id = i < 0 ? '' : cmd.slice(i + 1);
+    switch (k) {
+      case 'switch': return openSaves(G.screen);
+      case 'use': return chooseSave(id);
+      case 'new': return savesView('new');
+      case 'manage': return savesView('manage');
+      case 'list': return savesView('list');
+      case 'back': return savesBack();
+      case 'ok': return submitName(($('#sv-name') || {}).value);
+      case 'rename': return savesView('rename', id);
+      case 'clear': return saveClear(id);
+      case 'delete': return saveDelete(id);
+      case 'undo': return saveUndo();
+      case 'export': return saveExport();
+      case 'import': return importInput.click();
+    }
+  }
+  function savesEnter() {
+    if (SV.view === 'new' || SV.view === 'rename') return savesDo('ok');
+    if (SV.view !== 'list') return;
+    const list = Saves.list();
+    if (SV.sel >= list.length) return savesView('new');
+    chooseSave(list[SV.sel].id);
+  }
+  function savesKey(e) {
+    const k = e.key;
+    if (['f', 'F', 'm', 'M', 'p', 'P', 'o', 'O', 'h', 'H', 'b', 'B', '.'].includes(k)) return false;   // 全螢幕、音效、手機連線、設定照常
+    if ((k === 'Enter' || k === ' ') && e.target.closest('#screen button')) return true;
+    if (k === 'Escape' || k === 'PageUp') { e.preventDefault(); savesBack(); return true; }
+    if (k === 'Enter' || k === 'PageDown' || k === ' ') { e.preventDefault(); savesEnter(); return true; }
+    const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[k];
+    if (d != null && SV.view === 'list') {
+      e.preventDefault();
+      const n = Saves.list().length + 1;
+      SV.sel = Math.max(0, Math.min(n - 1, SV.sel + d)); Q.sound.play('option', SV.sel % 5); RENDER.saves(); broadcast();
+    }
+    return true;
+  }
+  // 存檔資料從檔案合併進來、或別的地方改了：畫面重畫
+  function savesChanged() {
+    if (SID && !Saves.get(SID)) { SID = ''; if (G.screen !== 'saves' && !G.set) return openSaves(); }
+    if (overlay) return;
+    if (G.screen === 'saves') return refreshSaves();
+    if (G.screen === 'title' || G.screen === 'pick') { RENDER[G.screen](); broadcast(); }
+  }
+  // 舊版「已玩過的關卡」紀錄轉進「預設」存檔（只做一次，舊資料留著不刪）
+  function migratePlayed() {
+    const FLAG = 'chill-saves-legacy';
+    try {
+      if (localStorage.getItem(FLAG)) return;
+      const a = JSON.parse(localStorage.getItem('chill-free-played') || '[]');
+      if (Array.isArray(a) && a.length) {
+        const qids = new Set(), assets = new Set();
+        a.map((k) => Q.findRound(k)).filter(Boolean).forEach((r) => { allQsOf(r).forEach((q) => { qids.add(q.id); assetKeys(q).forEach((x) => assets.add(x)); }); songKeys(r).forEach((x) => assets.add(x)); });
+        Saves.legacy(a.filter((k) => typeof k === 'string'), [...qids], [...assets]);
+      }
+      localStorage.setItem(FLAG, '1');
+    } catch (e) { /* 讀不到舊紀錄就算了 */ }
+  }
   function markSel() {
     if (G.pickView === 'cards') screenEl.querySelectorAll('.pc').forEach((c, i) => c.classList.toggle('on', i === G.pickSel));
     else listItems().forEach((c, i) => c.classList.toggle('on', i === G.listSel));
@@ -805,7 +1284,9 @@
   /* ---------- 畫面切換 ---------- */
   const screenEl = $('#screen');
   function show(screen) {
+    goReset();   // 換頁：還沒蓋完的章、3、2、1、排定中的播放一律取消
     if (GALLERY && (screen === 'title' || screen === 'menu' || screen === 'result')) screen = 'gallery';
+    if (screen === 'title' && !PREVIEW && !GALLERY && !(SID && saveCur())) screen = 'saves';   // 沒選存檔：先選存檔
     if (carryT) { clearTimeout(carryT); carryT = 0; }
     carrySeq++;
     if (screen !== 'q' && carryHand) { carryHand.v._carryKeep = false; carryHand = null; }
@@ -828,6 +1309,7 @@
       screenEl.className = 'screen';
     }
     RENDER[screen]();
+    if (screen === 'intro' && audOf()) screenEl.insertAdjacentHTML('beforeend', `<div class="aud-corner">${audName()}｜${AUD_NOTE[audOf()]}</div>`);   // 關卡片頭角落
     bgmSync();
     renderExit(); setSync(); renderScorebar(); chaseRender(); renderHints(); persist(); broadcast(); buzzSend(); syncLock();
     if (updInit) { renderUpd(); pollUpd(); }   // 新版本下載小標籤（定義在「控制方式小標籤」後面）
@@ -835,6 +1317,48 @@
 
   let ptRedraw = false;   // 直式照片：量到圖片尺寸後重畫同一題（不再播一次出題音效）
   const RENDER = {
+    saves() {
+      applyTheme(null);
+      const list = Saves.list(), ready = singlePool().length > 0;
+      const u = Saves.undoInfo();
+      const undo = u ? `<button type="button" class="btn ghost sv-undo" data-sv="undo">↶ 復原${u.type === 'delete' ? '刪除' : '清紀錄'}「${esc(u.name)}」</button>` : '';
+      const where = Saves.file.on ? `存檔同時寫在這台電腦：${esc(Saves.file.path)}` : '存檔只記在這個瀏覽器；換電腦用「匯出存檔／匯入存檔」';
+      let body;
+      if (SV.view === 'new' || SV.view === 'rename') {
+        const s = SV.view === 'rename' ? Saves.get(SV.id) : null;
+        body = `<div class="sv-box"><h1>${s ? '改名' : '新增存檔'}</h1><p class="sv-sub">這群人叫什麼名字？</p>
+          <input id="sv-name" class="sv-input" maxlength="16" autocomplete="off" aria-label="存檔名稱" value="${s ? esc(s.name) : ''}">
+          <div class="sv-foot"><button type="button" class="btn primary big" data-sv="ok">${s ? '儲存' : '建立並開始'}</button><button type="button" class="btn ghost big" data-sv="back">取消</button></div>
+          ${s ? '' : '<p class="sv-sub">新存檔從 0 開始，所有關卡都可以玩</p>'}</div>`;
+      } else if (SV.view === 'manage') {
+        body = `<div><h1>管理存檔</h1><p class="sv-sub">清紀錄、刪除要按兩次；做之前會自動備份，可以復原一次</p></div>
+          <div class="sv-rows">${list.map((s) => { const st = ready ? saveStats(s) : null; return `<div class="sv-row">
+            <b>${esc(s.name)}</b><span>${s.last ? `上次玩 ${dayText(s.last)}` : dayText(s.last)}${st ? `｜玩過 ${st.played}／${st.total} 關` : ''}</span>
+            <button type="button" class="btn small ghost" data-sv="rename:${esc(s.id)}">改名</button>
+            <button type="button" class="btn small ghost${SV.armed === 'clear:' + s.id ? ' arm' : ''}" data-sv="clear:${esc(s.id)}">${SV.armed === 'clear:' + s.id ? '再按一次清掉' : '清紀錄'}</button>
+            <button type="button" class="btn small ghost${SV.armed === 'delete:' + s.id ? ' arm' : ''}" data-sv="delete:${esc(s.id)}">${SV.armed === 'delete:' + s.id ? '再按一次刪除' : '刪除'}</button></div>`; }).join('') || '<p class="sv-sub">還沒有存檔</p>'}</div>
+          <div class="sv-foot">${undo}<button type="button" class="btn primary" data-sv="list">完成</button></div>`;
+      } else {
+        SV.sel = Math.max(0, Math.min(list.length, SV.sel));
+        body = `<div><h1>選擇存檔</h1><p class="sv-sub">同一群人選同一個存檔，玩過的關卡不會再出現</p></div>
+          <div class="sv-grid${list.length > 7 ? ' many' : ''}">${list.map((s, i) => {
+            const st = ready ? saveStats(s) : null, warn = st ? saveWarn(st) : '', on = i === SV.sel;
+            const c = TEAM_COLORS[[2, 1, 3, 0, 4, 5][i % 6]];
+            return `<section class="sv${on ? ' on' : ''}${warn ? ' warn' : ''}" style="--c:${c}" data-sv="use:${esc(s.id)}">
+              <h2 class="${[...s.name].length > 7 ? 'long' : ''}">${esc(s.name)}</h2><div class="when">${s.last ? `上次玩：${dayText(s.last)}${agoText(s.last)}` : dayText(s.last)}</div>
+              ${st ? `<div class="left">還有<b>${st.left}</b>關沒玩</div><div class="bar">${warn ? `<em>${warn}</em>` : ''}<span>玩過 ${st.played}／${st.total} 關</span><i><u style="width:${st.total ? (st.played / st.total) * 100 : 0}%"></u></i></div>` : '<div class="left">讀取中…</div><div class="bar"></div>'}
+              <button type="button" class="btn ${on ? 'primary' : 'ghost'}" data-sv="use:${esc(s.id)}">${SV.armed === 'switch:' + s.id ? '再按一次換存檔' : on ? '用這個存檔' : '選這個'}</button></section>`; }).join('')}
+            <button type="button" class="sv new${SV.sel === list.length ? ' on' : ''}" data-sv="new"><b>＋</b><span>新增存檔</span></button></div>
+          <div class="sv-foot">${SV.from && SID ? '<button type="button" class="btn ghost" data-sv="back">← 返回</button>' : ''}
+            <button type="button" class="btn ghost" data-sv="export"${list.length ? '' : ' disabled'}>匯出存檔</button><button type="button" class="btn ghost" data-sv="import">匯入存檔</button>
+            <button type="button" class="btn ghost" data-sv="manage"${list.length ? '' : ' disabled'}>管理（改名・清紀錄・刪除）</button>${undo}</div>`;
+      }
+      screenEl.innerHTML = `<div class="sv-wrap">${body}<p class="sv-where">${where}</p>${SV.view === 'list' ? '<p class="sv-sub keyhint">←→ 選擇｜Enter 確定</p>' : ''}</div>
+        <div class="corner-info">${esc(offline.text)}${updateReady ? '　<button class="link" data-act="update" type="button">套用新版本</button>' : ''}</div>`;
+      const inp = $('#sv-name'); if (inp && role === 'main') { inp.focus(); inp.select(); }
+      if (updateReady) applyUpdate();
+    },
+
     gallery() {
       const themes = Q.themeList();
       const tk = G.galTheme && Q.themes[G.galTheme] ? G.galTheme : (themes[0] && themes[0].key);
@@ -864,15 +1388,16 @@
     title() {
       applyTheme(null);
       const canBack = !!ongoing();
-      const canResume = saved && saved.teams && saved.teams.length && !['title', ...(saved.started ? ['pick', 'teams'] : [])].includes(saved.screen);
+      const canResume = canResumeNow();
       screenEl.innerHTML = `
+        ${saveHead(false)}
         <div class="title-wrap">
           <div class="title-logo"><span class="logo-en">CHILL</span><span class="logo-tc">益智問答</span></div>
-          <div class="title-rounds">${catList().filter((c) => CATS.includes(c.name)).map((c) => `<button type="button" data-titlecat="${c.name}" style="--c:${CAT_COLOR[c.name]}">${c.name}<small>${c.rounds.length} 關</small></button>`).join('')}</div>
+          <div class="title-rounds">${catList().filter((c) => CATS.includes(c.name)).map((c) => `<button type="button" data-titlecat="${c.name}" style="--c:${CAT_COLOR[c.name]}">${c.name}<small>剩 ${c.left.length}／${c.rounds.length} 關</small></button>`).join('')}</div>
           <div class="title-actions">
             <button class="btn big primary" data-act="start" type="button">開始</button>
-            ${canBack ? '<button class="btn big ghost" data-act="backgame" type="button">繼續比賽</button>' : ''}
-            ${canResume ? '<button class="btn big ghost" data-act="resume" type="button">繼續上次的比賽</button>' : ''}
+            ${canBack ? '<button class="btn big ghost" data-act="backgame" type="button">選下一關（分數保留）</button>' : ''}
+            ${canResume ? '<button class="btn big ghost" data-act="resume" type="button">回到上次停的畫面</button>' : ''}
           </div>
           <p class="title-sub keyhint">按 Enter 開始｜F 全螢幕｜V 投影調整｜O 設定${phoneMode() ? '｜P 手機主持人' : dual() ? '｜P 開啟主持人視窗' : ''}</p>
         </div>
@@ -892,9 +1417,11 @@
       if (G.pickView !== 'cards') {
         const isG = G.pickView === 'group';
         const g = isG ? groups[G.pickGroup] : null, c = isG ? null : cats.find((x) => x.name === G.pickCat);
-        const list = isG ? groupOwnRounds(g) : c.rounds;
+        const st = isG ? groupState(g) : null;
+        const items = isG ? st.items : c.rounds.map((r) => ({ r, done: isPlayed(r) }));
+        const list = items.map((x) => x.r), save = saveCur(), name = save ? save.name : '';
         const col = isG ? color(G.pickGroup) : CAT_COLOR[c.name];
-        const left = list.filter((r) => !isPlayed(r)).length;
+        const left = items.filter((x) => !x.done).length;
         G.listSel = Math.max(0, Math.min(left - 1, G.listSel || 0));
         let k = 0;
         screenEl.innerHTML = `
@@ -902,15 +1429,18 @@
             <header class="pk2-head">
               <button type="button" class="btn small ghost" data-act="pickback">← 返回</button>
               <h1>${esc(isG ? g.name || g.key : c.name)}</h1>
+              ${saveHead(true)}
               <span class="lv-count">已玩 ${list.length - left}／${list.length}</span>
-              <button type="button" class="btn small ghost lv-reset" data-reset="${isG ? 'group' : 'theme'}"${left === list.length ? ' disabled' : ''}>重置${isG ? '本題組' : '本主題'}已玩紀錄</button>
+              <button type="button" class="btn small ghost lv-reset" data-reset="${isG ? 'group' : 'theme'}"${(isG ? groupOwnRounds(g).concat(list) : list).some((r) => save && sameRounds(r).some((k) => save.rounds[k])) || left < list.length ? '' : ' disabled'}>重置${isG ? '本題組' : '本主題'}已玩紀錄</button>
             </header>
-            <div class="lv-scroll"><div class="lv-grid">${list.map((r, i) => {
-              const done = isPlayed(r), on = !done && k++ === G.listSel;
+            <div class="lv-scroll"><div class="lv-grid">${items.map((it, i) => {
+              const r = it.r, done = it.done, on = !done && k++ === G.listSel;
+              const tag = done ? `<span class="lv-done">${unusable(r) ? '題數不足' : `${esc(name)}玩過`}</span>` : it.again || G.replaySince ? `<span class="lv-done sub">重玩${save && G.replaySince ? `・上次 ${dayText(lastTs(r, save))}` : ''}</span>` : it.from ? '<span class="lv-done sub">遞補</span>' : '';
+              const was = it.from && !done ? `<small class="lv-was">${isPlayed(it.from) ? `原本那關${esc(name)}玩過` : unusable(it.from) ? '原本那關過濾後題數不足' : elderSkip(it.from) ? '原本那關是新歌' : '原本那關換掉了'}</small>` : '';
               const desc = maskNames(r.desc || '', [r]);
               return `<button type="button" class="lv-card${on ? ' on' : ''}" ${isG ? 'data-from' : 'data-single'}="${esc(r.key)}"${done ? ' disabled' : ''}>
-                <span class="lv-no">${isG ? `第 ${i + 1} 關` : i + 1}</span>${done ? '<span class="lv-done">已玩過</span>' : ''}
-                <b>${esc(rTitle(r))}${r.music ? ' 🎵' : ''}</b>${desc ? `<small>${esc(desc)}</small>` : ''}
+                <span class="lv-no">${isG ? `第 ${i + 1} 關` : i + 1}</span>${tag}
+                <b>${esc(rTitle(r))}${r.music ? ' 🎵' : ''}</b>${desc ? `<small>${esc(desc)}</small>` : ''}${was}
               </button>`; }).join('')}</div></div>
             ${keys([['list', '↑↓→', '選擇'], ['go', 'Enter', '開始'], ['back', '← Esc', '返回']].concat(common))}
           </div>`;
@@ -923,21 +1453,24 @@
           <header class="pk2-head">
             <button type="button" class="btn small ghost" data-act="pickback">← 分組</button>
             <h1>選題組或選關卡</h1>
+            ${saveHead(true)}
             ${scored ? '<button type="button" class="btn small ghost pk2-rank" data-act="ranking">🏆 最終排名</button>' : ''}
           </header>
           <div class="pk2-body">
+            ${allSpent() ? '<div class="sv-alert"><b>這團全部玩過了</b><span>紀錄不會自動清掉</span><button type="button" class="btn primary" data-act="replayold">重玩最久以前玩過的</button></div>' : G.replaySince ? '<div class="sv-alert"><b>重玩中</b><span>依上次玩的日期，由舊到新遞補</span></div>' : ''}
             ${total ? `<div class="pk2-grid" style="--n:${Math.max(5, groups.length)}">${groups.map((g, i) => {
-              const none = groupOwnRounds(g).every(isPlayed);
-              return `<section class="pc pc-group${i === G.pickSel ? ' on' : ''}" style="--c:${color(i)}">
+              const st = groupState(g), none = st.full;
+              return `<section class="pc pc-group${i === G.pickSel ? ' on' : ''}${none ? ' full' : ''}" style="--c:${color(i)}">
                 <h2>${esc(g.name || g.key)}</h2>
+                ${st.tag ? `<span class="pc-tag${st.isNew ? ' new' : ''}">${st.tag}</span>` : ''}
                 ${g.desc ? `<p class="pc-desc">${esc(g.desc)}</p>` : `<ul>${groupOutline(g).map((o) => `<li><b>${esc(o.name)}</b><span>${o.n} 關</span></li>`).join('')}</ul>`}
-                <div class="pc-act"><button type="button" class="btn ghost" data-expand="${i}">展開</button><button type="button" class="btn primary" data-group="${i}"${none ? ' disabled' : ''}>開始遊戲</button></div>
+                <div class="pc-act"><button type="button" class="btn ghost" data-expand="${i}"${none ? ' disabled' : ''}>展開</button><button type="button" class="btn primary" data-group="${i}"${none ? ' disabled' : ''}>開始遊戲</button></div>
               </section>`; }).join('')}</div>
             <div class="pk2-grid" style="--n:${Math.max(5, cats.length)}">${cats.map((c, i) => {
               const done = c.rounds.length - c.left.length;
               return `<section class="pc pc-cat${groups.length + i === G.pickSel ? ' on' : ''}" style="--c:${CAT_COLOR[c.name]}">
                 <h2>${esc(c.name)}</h2>
-                <div class="pc-prog"><span>已玩 ${done}／${c.rounds.length}</span><i><u style="width:${(done / c.rounds.length) * 100}%"></u></i></div>
+                <div class="pc-prog"><span>剩 ${c.left.length}／${c.rounds.length} 關</span><i><u style="width:${(done / c.rounds.length) * 100}%"></u></i></div>
                 <div class="pc-act"><button type="button" class="btn primary" data-random="${esc(c.name)}"${c.left.length ? '' : ' disabled'}>隨機開始</button><button type="button" class="btn ghost" data-cat="${esc(c.name)}">選擇關卡</button></div>
               </section>`; }).join('')}</div>` : '<p class="ps-foot">關卡資料讀取中…</p>'}
           </div>
@@ -956,6 +1489,7 @@
           <div class="panel-screen">
             <header class="ps-head"><h1>分組與組名</h1><p>${auto.length ? '依連線的手機自動分組（最多 6 組），組名可以直接改' : '選擇組數，輸入組名或按「隨機」'}</p></header>
             ${auto.length ? `<div class="auto-count">📱 已連線 <b>${auto.length}</b> 支手機，分成 <b>${n}</b> 組</div>` : `<div class="count-row" role="group" aria-label="組數">${[2, 3, 4, 5, 6].map((k) => `<button type="button" class="count${k === n ? ' on' : ''}" data-count="${k}">${k} 組</button>`).join('')}</div>`}
+            ${saveCur() ? `<div class="aud-row" role="group" aria-label="對象"><span>對象</span>${AUDS.map(([v, name]) => `<button type="button" class="count${v === audOf() ? ' on' : ''}${v && v === audOf() ? ' special' : ''}" data-aud="${v}">${name}</button>`).join('')}${audOf() ? `<em>${AUD_NOTE[audOf()]}</em>` : ''}</div>` : ''}
             <div class="team-grid n${n}">${G.teams.map((t, i) => `
               <div class="team-card" style="--c:${t.color}">
                 <span class="team-no">${i + 1}</span>
@@ -1028,7 +1562,7 @@
             <span class="pk-no">${i + 1}</span>
             <span class="rc-no">第 ${i + 1} 關${r.music ? ' 🎵' : ''}</span>
             <span class="rc-name">${esc(rTitle(r))}</span>
-            <span class="rc-meta"><span class="rc-mode">${esc(Q.roundModeLabel(r))}</span><span>${Q.roundN(r)} 題</span>${done ? '<span class="rc-done">✓ 已完成</span>' : isNext ? '<span class="rc-next">下一關</span>' : ''}</span>
+            <span class="rc-meta"><span class="rc-mode">${esc(Q.roundModeLabel(r))}</span><span>${nOf(r)} 題</span>${done ? '<span class="rc-done">✓ 已完成</span>' : isNext ? '<span class="rc-next">下一關</span>' : ''}</span>
           </button>`; };
         body = `<section class="round-sec"><div class="round-grid grp-menu">${list.map(card).join('')}</div></section>`;
       } else body = themeCards();   // 讀不到題組時的備援：主題卡
@@ -1065,8 +1599,7 @@
       }
       if (r && chaseOn()) { screenEl.innerHTML = chaseIntroHTML(chaseView(), r); Q.sound.play(G.chase.pub ? 'reveal' : 'whoosh'); return; }
       if (r) {
-        const cd = buzzOn() && G.set.ids.every((id) => ['choice', 'truefalse'].includes((sq(id) || {}).type)) ? `作答 ${[...new Set(G.set.ids.map((id) => pickMs(sq(id)) / 1000))].sort((a, b) => a - b).join('～')} 秒`
-          : !e.countdown.enabled ? '不倒數' : G.set.ids.every((id) => (sq(id) || {}).type === 'order') ? `倒數 ${orderSec(e.countdown)} 秒` : `倒數 ${e.countdown.seconds[1]}／${e.countdown.seconds[2]}／${e.countdown.seconds[3]} 秒`;
+        // 片頭不寫倒數秒數（老大 2026-12-27：作答方式不同秒數不同，寫一個會以偏概全）
         const no = groupRoundObjs().findIndex((x) => x.key === r.key) + 1, main = maskNames(r.desc || '', [r]) || rTitle(r), tot = groupRoundObjs().length;
         // 上方小字不重複（老大 2026-12-24）：和下面的關卡名稱一樣就不放；單玩「音樂題」「系列關卡」不再加「｜🎵 音樂」
         const kick = r.spec2 ? '開始之前' : no ? `第 ${no}／${tot} 關` : G.quick || '關卡';
@@ -1076,12 +1609,11 @@
             ${kick === rTitle(r) ? '' : `<p class="intro-kicker">${esc(kick)}${mus ? '｜🎵 音樂' : ''}</p>`}
             <h1 class="intro-name${[...main].length > 13 ? ' long' : ''}">${esc(main)}</h1>
             <p class="intro-tag">${esc(rTitle(r))}</p>
-            <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">${r.spec2 ? '不計分' : esc(roundScoreText(r, G.set.ids))}</span><span>${cd}</span></div>
+            <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span class="intro-score">${r.spec2 ? '不計分' : esc(roundScoreText(r, G.set.ids))}</span></div>
           </div>`;
         Q.sound.play('whoosh');
         return;
       }
-      const cd = e.countdown.enabled ? `倒數 ${e.countdown.seconds[1]}／${e.countdown.seconds[2]}／${e.countdown.seconds[3]} 秒` : '不倒數';
       const sc = e.scoring.mode === 'level' ? `答對 ${e.scoring.level[1]}／${e.scoring.level[2]}／${e.scoring.level[3]} 分（依難度）` : `答對 ${e.scoring.fixed} 分`;
       const flow = { direct: '直接公布答案', stagger: '先出題目，再出選項', eliminate: '逐一刪去錯誤選項' }[e.reveal.flow];
       screenEl.innerHTML = `
@@ -1089,7 +1621,7 @@
           <p class="intro-kicker">ROUND</p>
           <h1 class="intro-name">${esc(t.name)}</h1>
           <p class="intro-tag">${esc(t.tagline || '')}</p>
-          <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span>${cd}</span><span>${sc}${e.scoring.penalty ? `，答錯扣 ${e.scoring.penaltyPoints} 分` : ''}</span><span>${flow}</span></div>
+          <div class="intro-rules"><span>共 ${G.set.ids.length} 題</span><span>${sc}${e.scoring.penalty ? `，答錯扣 ${e.scoring.penaltyPoints} 分` : ''}</span><span>${flow}</span></div>
         </div>`;
       Q.sound.play('whoosh');
     },
@@ -1166,6 +1698,7 @@
             <span class="q-no">${sp ? `第 ${G.qi + 1}<small>／${n} 題</small>` : `Q${pad(G.qi + 1)}<small> / ${pad(n)}</small>`}</span>
             ${sp && (q.playName || q.play) ? `<span class="q-mode">${esc(q.playName || q.play)}</span>` : ''}
             <span class="q-level l${q.level}">${Q.LEVEL[q.level]}</span>
+            <span class="a-slot"></span>
             <span class="grow"></span>
             ${sb && sb.bgm && r && r.spec2 ? `<button type="button" class="mat-chip bgm-chip" data-act="bgm" title="按一下或按 G 開／關背景音樂"><span class="mc-thumb k-audio"><i>♪</i></span><span class="mc-txt"><b>${esc(sb.label)}</b><small>第 ${sb.no}／${sb.n} 題</small>${sb.mat.caption ? `<em class="mc-cap" hidden>♪ ${esc(sb.mat.caption)}</em>` : ''}</span><span class="mc-key">G 背景音樂<em class="mc-state"></em></span></button>` : ''}
             ${sb && sb.bgm && !(r && r.spec2) && sb.mat.caption ? `<button type="button" class="mat-chip bgm-chip now-playing" data-act="bgm" hidden title="按一下或按 G 開／關背景音樂"><span class="mc-thumb k-audio"><i>♪</i></span><em class="mc-cap">${esc(sb.mat.caption)}</em></button>` : ''}
@@ -1196,7 +1729,8 @@
       if (carryHand) Q.carryVid = carryHand.v;
       Q.types[q.type].mount(body, q, qctx);
       Q.carryVid = null;
-      if (!ptRedraw && chaseLive() && !allAnswer(q) && connTeams().length) flash('追分關不用手機搶答');   // 有手機連線時，說明這關不搶答
+      const why = noPhoneWhy();
+      if (!ptRedraw && why === 'chase' && chaseLive() && connTeams().length) flash(NO_PHONE_MSG[why]);   // 追分關有手機連線時，說明這題不用手機搶答（⚙ 手機搶答關掉時不跳：老大 12-28「都不要跳」）
       carryLand();
       if (sb && sb.bgm && G.qi === sb.start && !bgmLate(sb)) {   // 系列第 1 題（主題曲就是題目）：放在題目文字下方
         const qt = body.querySelector('.q-text');
@@ -1207,6 +1741,8 @@
         if (host) { if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.insertAdjacentHTML('beforeend', `<div class="v-cover" aria-hidden="true"><i>🎧</i><b>${esc(Q.blk(q.question).text || '聽聲音猜猜看')}</b></div>`); }
       }
       tipN = 0; tipOut = [];
+      if (G.step === 0 && !ptRedraw) { shownAt = Date.now(); warnedKey = ''; }   // 新的一題
+      capsuleMount(q, G.step === 0 && !ptRedraw);
       timerReset(q, false);
       applyStep(null, G.step > 0);
       if (G.step === 0 && !ptRedraw) Q.sound.play('question');
@@ -1264,7 +1800,7 @@
           <button type="button" class="rest-pv${nx ? '' : ' is-final'}" data-act="endnext" style="--c:${nx ? nx.color : 'var(--t-l2)'}">
             ${nx ? `<span class="rest-k">NEXT・第 ${nx.no}／${e.total} 關</span>
             <span class="rest-nm${nameCls(nx.name, 9, 13)}">${esc(nx.name)}${nx.music ? ' 🎵' : ''}</span>
-            <span class="rest-how"><span><i>${nx.ans === 'choice' ? '✋' : nx.ans === 'open' ? '🙋' : '✋🙋'}</i>${esc(nx.mode)}</span><span><i>📝</i>${nx.n} 題</span><span><i>⏱</i>${esc(nx.cd)}</span></span>
+            <span class="rest-how"><span><i>${nx.ans === 'choice' ? '✋' : nx.ans === 'open' ? '🙋' : '✋🙋'}</i>${esc(nx.mode)}</span><span><i>📝</i>${nx.n} 題</span></span>
             <span class="rest-line">${esc(nx.how)}</span>` : `<span class="rest-k">NEXT・全部完成</span>
             <span class="rest-nm">🏆 最終排名</span>
             <span class="rest-line">${e.total} 關都玩完了！累計分數先保密，從最後一名開始揭曉</span>`}
@@ -1359,12 +1895,17 @@
     if (pct !== PL.pct) { PL.pct = pct; broadcast(); }
   }
   /* ---------- 關卡 ---------- */
-  // 有 pick（每次抽題上限）的題組：第一次進入時抽題，存在比賽狀態，這一場之後（重新整理、續玩、再進一次）都用同一組
+  // 第一次進入一關時決定出哪些題（避開這團玩過的；有 pick 的再抽），存在比賽狀態，這一場之後（重新整理、續玩、再進一次）都用同一組
   function roundIds(r) {
-    if (!Q.roundLimit(r)) return null;
-    G.roundPicks = G.roundPicks || {};
-    const ok = new Set(Q.roundQs(r).map((q) => q.id)), had = G.roundPicks[r.key];
-    if (!Array.isArray(had) || !had.length || !had.every((id) => ok.has(id))) { G.roundPicks[r.key] = Q.roundPick(r); persist(); }
+    G.roundPicks = G.roundPicks || {}; G.nobgm = G.nobgm || {};
+    const ok = new Set(roundQsOf(r).map((q) => q.id)), had = G.roundPicks[r.key];
+    if (!Array.isArray(had) || !had.length || !had.every((id) => ok.has(id))) {
+      const save = saveCur();
+      G.nobgm[r.key] = !!(save && !G.replaySince && !(G.replay && G.replay[r.key]) && songKeys(r).some((k) => save.assets[k]));
+      const pool = playPool(r);
+      G.roundPicks[r.key] = Q.roundLimit(r) ? Q.roundPick(r, 0, pool) : pool.map((q) => q.id);
+      persist();
+    }
     return G.roundPicks[r.key];
   }
   function startRound(key) {
@@ -1379,6 +1920,7 @@
       set = G.pending[key] || Q.makeSet(key);
       delete G.pending[key];
     }
+    if (kidsOn()) set = Object.assign({}, set, { ids: set.ids.filter((id) => !kidBlocked(Q.findQ(id))) });   // 沒有關卡清單時的主題題組也要濾
     if (!set.ids.length) { toast('這個主題沒有可用的題目'); return; }
     G.set = set; G.qi = 0; G.step = 0;
     newPlay();
@@ -1502,6 +2044,114 @@
     if (G.step >= planFor(q).reveal && chorusPlay(body, q)) return;
     if (Q.types[q.type].replay) Q.types[q.type].replay(body, q, ctxFor(q));
   }
+  /* ---------- 作答方式：進場膠囊、蓋章、開始流程（老大 2026-12-26 定案；樣本 inbox/產出/2026-12-26_浮誇舞台師_作答方式動畫/） ----------
+     膠囊只有 4 種字：選擇題、是非題、排順序、搶答。flow：all 一起答｜text 文字搶答（3、2、1 後蓋章）｜material 素材搶答（蓋章、章淡掉後才播素材／出圖）。
+     主持人按的順序：①下一題（進場動畫＋題目）②顯示選項／顯示內容／（素材：蓋章並播放）③開始作答／開始倒數 */
+  const STAMP_MS = 900;   // 蓋章：彈出、停約 0.8 秒、淡掉
+  const CAP_ICON = {
+    all: '<svg viewBox="0 0 100 100"><rect x="8" y="8" width="36" height="36" rx="8"/><rect x="56" y="8" width="36" height="36" rx="8"/><rect x="8" y="56" width="36" height="36" rx="8"/><rect x="56" y="56" width="36" height="36" rx="8" style="fill:currentColor"/></svg>',
+    buzz: '<svg viewBox="0 0 100 100"><path d="M58 6 L20 56 H46 L38 94 L80 40 H54 Z" style="fill:currentColor"/></svg>'
+  };
+  const capName = (q) => (q.type === 'choice' ? '選擇題' : q.type === 'truefalse' ? '是非題' : q.type === 'order' ? '排順序' : '搶答');
+  const flowOf = (q) => (allAnswer(q) ? 'all' : isRace(q) ? 'material' : 'text');
+  const icon = (tone) => `<span class="at-icon">${CAP_ICON[tone]}</span>`;
+  let capAnims = [];
+  // 膠囊放在題目列的 .a-slot；anim＝新的一題：中央彈出，再縮到題號旁
+  function capsuleMount(q, anim) {
+    capAnims = [];
+    const qs = screenEl.querySelector('.qs'), slot = qs && qs.querySelector('.q-head .a-slot'); if (!slot) return;
+    const tone = allAnswer(q) ? 'all' : 'buzz';
+    qs.insertAdjacentHTML('beforeend', `<div class="a-ring k-${tone}"></div><div class="a-badge k-${tone}">${icon(tone)}<span class="at-label">${capName(q)}</span></div>`);
+    const b = qs.querySelector('.a-badge'), ring = qs.querySelector('.a-ring'), W = b.offsetWidth, H = b.offsetHeight, K = .36;
+    slot.style.width = Math.round(W * K) + 'px';
+    // .qs 不能設 position（直式照片的 .pt-fig 要對整個版面定位）：位置一律換算到膠囊自己的 offsetParent
+    const host = b.offsetParent || qs;
+    let x = 0, y = 0;
+    for (let e = slot; e && e !== host; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+    const at = (cx, cy, s) => `translate(${cx - W * s / 2}px,${cy - H * s / 2}px) scale(${s})`;
+    const home = at(x + W * K / 2, y + slot.offsetHeight / 2, K);
+    b.style.transform = home;
+    if (!anim || matchMedia('(prefers-reduced-motion: reduce)').matches) { ring.remove(); return; }
+    const sr = stage.getBoundingClientRect(), k = sr.width / 1920 || 1, r = host.getBoundingClientRect();
+    const cx = (sr.left + 960 * k - r.left) / k, cy = (sr.top + 500 * k - r.top) / k;
+    ring.style.left = cx + 'px'; ring.style.top = cy + 'px';
+    const run = (el, frames, delay, duration, easing, fill) => { const a = el.animate(frames, { delay, duration, easing: easing || 'cubic-bezier(.2,.8,.2,1)', fill: fill || 'both' }); capAnims.push(a); return a; };
+    run(b, [{ transform: at(cx, cy, .3), opacity: 0 }, { transform: at(cx, cy, 1.1), opacity: 1, offset: .65 }, { transform: at(cx, cy, 1), opacity: 1 }], 0, 420, 'ease-out');
+    run(ring, [{ transform: 'scale(.4)', opacity: .9 }, { transform: 'scale(2.2)', opacity: 0 }], 220, 650);
+    run(b, [{ transform: at(cx, cy, 1) }, { transform: home }], 1000, 420, 'cubic-bezier(.6,0,.2,1)', 'forwards');
+    run(qs.querySelector('.q-head'), [{ opacity: 0 }, { opacity: 1 }], 850, 350);
+    run(qs.querySelector('.q-body'), [{ opacity: 0 }, { opacity: 1 }], 1250, 400);
+  }
+  // 主持人不等動畫就按下一步：直接跳到結束狀態
+  function capsuleSettle() { capAnims.forEach((a) => { try { a.finish(); } catch (e) {} }); capAnims = []; }
+
+  let stampT = 0;
+  function clearStamp() { clearTimeout(stampT); stampLayer.innerHTML = ''; }
+  function goStamp(text, tone, sec) {
+    clearStamp();
+    stampLayer.innerHTML = `<div class="stamp k-${tone}">${icon(tone)}<b>${text}</b></div>`;
+    stampT = setTimeout(clearStamp, STAMP_MS);
+    flyPending = tone === 'all' && sec != null; if (flyPending) flyRing(sec);
+
+  }
+  // 「開始作答！」：大倒數圈一開始就藏在章下面，章淡掉直接露出數字，倒數開始時整個縮小飛到右上角（老大 2026-12-27）
+  let flyPending = false;
+  function flyRing(sec) {
+    flyLayer.innerHTML = '';
+    const src = $('#timer'); if (!src || sec == null) { flyPending = false; return; }
+    const c = src.cloneNode(true); c.removeAttribute('id'); c.hidden = false;
+    c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+    c.classList.remove('bz-hide', 'urgent', 'paused', 'idle'); c.classList.add('fly-ring');
+    const fg = c.querySelector('.tr-fg'); if (fg) fg.style.strokeDashoffset = 0;
+    const b = c.querySelector('b'); if (b) b.textContent = sec;
+    flyLayer.appendChild(c);
+  }
+  function flyTimer() {
+    if (!flyPending) return; flyPending = false;
+    const el = $('#timer'), ring = flyLayer.firstElementChild;
+    if (!ring) return;
+    if (!el || G.screen !== 'q' || el.hidden || el.classList.contains('bz-hide') || matchMedia('(prefers-reduced-motion: reduce)').matches) { flyLayer.innerHTML = ''; return; }
+    const sr = stage.getBoundingClientRect(), r = el.getBoundingClientRect(), k = sr.width / 1920;
+    const dx = (r.left + r.width / 2 - sr.left) / k - 960, dy = (r.top + r.height / 2 - sr.top) / k - 540;
+    el.style.opacity = 0; ring.classList.add('go');
+    const a = ring.animate([{ transform: 'translate(-50%, -50%) scale(3)' }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1)` }],
+      { duration: 650, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+    a.onfinish = a.oncancel = () => { el.style.opacity = ''; flyLayer.innerHTML = ''; };
+  }
+  // GO：這一題「開始」按過沒有。state：busy＝蓋章或 3、2、1 進行中｜done＝開始了
+  let GO = { key: '', state: '', timers: [] };
+  const goState = () => (GO.key && GO.key === bkey() ? GO.state : '');
+  function goStop() { GO.timers.forEach(clearTimeout); GO.timers = []; cdEl.innerHTML = ''; clearStamp(); flyPending = false; flyLayer.innerHTML = ''; }
+  function goReset() { goStop(); GO = { key: '', state: '', timers: [] }; }
+  function goFinish() { if (GO.state === 'busy') { goStop(); GO.state = 'done'; } }
+  const goLater = (ms, fn) => GO.timers.push(setTimeout(fn, ms));
+  // 下一步（或手機的開始鍵）：回傳 true＝這一下被「開始」流程吃掉了
+  function flowNext(q, p) {
+    if (G.step >= p.reveal) return false;
+    const fl = flowOf(q), material = fl === 'material';
+    if (material ? G.step >= p.ready : buzzOn() || G.step < buzzReady(q, p) || goState() === 'done') return false;
+    if (Date.now() - shownAt < 1000) return true;   // 剛換到這一題：1 秒內不接受開始（全面實測 S-9）
+    goReset(); GO.key = bkey(); GO.state = 'busy';
+    const done = () => { GO.state = 'done'; broadcast(); };
+    if (material) {   // 第 2 下：先蓋章，章淡掉後才播素材（出圖），同時開放搶答
+      dismissed = ''; Q.sound.play('whistle'); goStamp('開始搶答！', 'buzz');
+      goLater(STAMP_MS, () => { const pv = G.step; G.step = p.ready; done(); applyStep(pv); });
+    } else {
+      const ty = Q.types[q.type]; if (ty.beforeBuzz) ty.beforeBuzz($('#qbody'), q);   // 歌詞填空：歌還沒唱到停點就先停歌、顯示空格
+      if (fl === 'all') {
+        Q.sound.play('whistle'); goStamp('開始作答！', 'all', Math.ceil(T.total || 0) || null);
+        goLater(STAMP_MS, () => { done(); timerStart(); });
+      } else {   // 文字搶答：3、2、1 → 蓋章「開始搶答！」
+        [3, 2, 1].forEach((n, i) => {
+          const show1 = () => { cdEl.innerHTML = cdHTML(n); Q.sound.play(n <= 1 ? 'tickFinal' : 'tick'); };
+          if (i) goLater(i * 1000, show1); else show1();
+        });
+        goLater(BZ_CD, () => { cdEl.innerHTML = ''; Q.sound.play('whistle'); goStamp('開始搶答！', 'buzz'); done(); });
+      }
+    }
+    broadcast(); return true;
+  }
+
   function applyStep(prev, silent) {
     const q = curQ(); if (!q) return;
     const body = $('#qbody'); if (!body) return;
@@ -1512,15 +2162,15 @@
     else if (prev != null && prev < p.reveal) chorusPlay(body, q);   // 公布的當下立刻播副歌
     // 公布過的題又秀出「還沒公布」的樣子＝重出：鎖住自動計分
     if (!PREVIEW && !GALLERY && G.step < p.reveal && G.done[qKey()]) G.lock = qKey();
-    if (G.step >= p.reveal) { if (!PREVIEW) Q.markUsed(q.id); if (!PREVIEW && !GALLERY) G.done[qKey()] = 1; if (G.qi >= G.set.ids.length - 1) { markPlayed(round()); if (!PREVIEW) G.finished[roundKey()] = 1; } timerStop(); stage.classList.add('is-revealed'); }
+    if (G.step >= p.reveal) { if (!PREVIEW) { Q.markUsed(q.id); recordShown(q); } if (!PREVIEW && !GALLERY) G.done[qKey()] = 1; if (G.qi >= G.set.ids.length - 1) { markPlayed(round()); if (!PREVIEW) G.finished[roundKey()] = 1; } timerStop(); stage.classList.add('is-revealed'); }
     else stage.classList.remove('is-revealed');
     seriesEqStep(G.step >= p.reveal, prev == null);
     orderFoot();
     renderTip();
+    if (G.step >= p.reveal) goFinish();   // 公布了：蓋章、3、2、1 一起收掉
     if (prev != null && !silent) raceAuto();
-    if (prev != null && G.step === p.ready && G.step < p.reveal) timerStart();
-    if (prev == null && G.step >= p.ready && G.step < p.reveal) timerStart();
     bgmSync(); renderHints(); persist(); broadcast();
+    if (noPhoneWhy() === 'off') buzzSend();   // ⚙ 手機搶答關掉的搶答題：公布時各組手機改成「這題結束了」
   }
 
   /* ---------- 前進 / 後退 ---------- */
@@ -1528,6 +2178,7 @@
     if (carryT) return;   // carry 收起動畫中
     switch (G.screen) {
       case 'title': return startFlow();
+      case 'saves': return savesEnter();
       case 'pick': return pickDone();
       case 'teams': return teamsDone();
       case 'loading': return launch();
@@ -1544,12 +2195,16 @@
         return toResult();
       case 'q': {
         const q = curQ(), p = planFor(q), e = eff().countdown;
-        if (buzzNext(q, p)) return;   // 有手機連線：下一步＝開始倒數（搶答中不能公布）
+        capsuleSettle();
+        if (GO.state === 'busy' && goState()) return;   // 蓋章、3、2、1 進行中：多按不算
+        if (buzzNext(q, p)) return;   // 有手機連線：下一步＝開始作答／開始倒數（搶答中不能公布）
+        if (flowNext(q, p)) return;   // 素材搶答的蓋章、沒手機時的開始作答／開始倒數
         if (G.step < p.reveal) {
           if (G.step + 1 === p.reveal && T.running && e.enabled && e.lockReveal) { flash('倒數中，按 T 暫停或 Shift+T 結束倒數後就能公布答案'); Q.sound.play('error'); return; }
           const prev = G.step; G.step++; return applyStep(prev);
         }
         if (PREVIEW_Q) return;
+        if (noScoreWarn()) return;
         if (matLast(G.qi)) return show('setend');
         const nextQ = () => { G.qi++; G.step = 0; if (!needsGap(G.qi)) Q.sound.play('whoosh'); return enterQ(); };
         if (G.qi < G.set.ids.length - 1) {
@@ -1569,19 +2224,29 @@
       case 'ranking': return rankNext();
     }
   }
+  // 沒手機（手動加分）時公布後沒幫任何一組加分就按下一步：先提醒一次（全面實測 S-8）。追分關＝沒有記任何組答對
+  let shownAt = 0, warnedKey = '';
+  function noScoreWarn() {
+    if (PREVIEW || GALLERY || !G.teams.length || buzzOn() || locked() || warnedKey === qKey()) return false;
+    const got = chaseLive() ? G.chase.res[G.qi].length > 0 : G.teams.some((_, i) => G.history.reduce((n, h) => n + (h.q === qKey() && h.team === i ? h.delta : 0), 0) > 0);
+    if (got) return false;
+    warnedKey = qKey(); flash('這題沒有人加分，確定的話再按一次下一步'); Q.sound.play('error'); return true;
+  }
   function prev() {
     if (carryT) return;   // carry 收起動畫中
     G.lock = '';   // 往回看公布過的題不算重出（照舊可以補分）；往回退到還沒公布的樣子，applyStep 會再鎖上
     if (G.screen === 'setend') { G.step = planFor(curQ()).reveal; return show('q'); }
     if (G.screen === 'q' || G.screen === 'gap' || G.screen === 'material') {
       if (PREVIEW_Q) { if (G.step > 0) { G.step--; show('q'); } return; }
+      goReset();
       // 兩階段提示的猜台詞：← 一階一階退回（公布 → 提示 2 → 提示 1 → 只有圖片），退到底才回上一題
-      if (G.screen === 'q' && G.step > 0 && Q.isStaged(curQ())) { const pv = G.step; G.step--; return applyStep(pv); }
+      if (G.screen === 'q' && Q.isStaged(curQ()) && G.step > planFor(curQ()).ready) { const pv = G.step; G.step--; return applyStep(pv); }
       if (G.screen === 'q' && matFirst(G.qi)) return show('material');
       if (G.screen !== 'gap' && needsGap(G.qi)) return show('gap');
       if (G.qi > 0) { G.qi--; if (matLast(G.qi)) return show('setend'); const q = curQ(); G.step = planFor(q).reveal; return show('q'); }
       return show(GALLERY ? 'gallery' : 'intro');
     }
+    if (G.screen === 'saves') return savesBack();
     if (G.screen === 'pick') return pickBack();
     if (G.screen === 'teams') return G.started ? backToGame() : show('title');
     if (G.screen === 'menu') return pickEdit();
@@ -1682,7 +2347,7 @@
       return;
     }
     G.teams[team].score += delta;
-    G.history.push({ team, delta });
+    G.history.push({ team, delta, q: G.screen === 'q' ? qKey() : '' });
     Q.sound.play(delta > 0 ? 'plus' : 'minus');
     endRefresh(); renderScorebar(team, delta); persist(); broadcast();
     // 兩階段提示的猜台詞、沒有手機搶答：替某組加分＝有人答對 → 直接公布（手機搶答時由「答對」公布）
@@ -1738,9 +2403,10 @@
     else if (old && old.kind !== 'near') return;   // 有紀錄：不管進哪一關都原樣保留（同一關沿用續玩、off、已結算都不重算）
     else if (old) G.chase = null;   // near（沒有任何紀錄）：下次重新判斷
     if (G.chase || !r || r.demo || PREVIEW || GALLERY || G.quick || !endMode()) return;   // 追分關是哪一關只看題組的 chase，不限系列關卡（老大 2026-12-25：追分關固定用選擇題）
-    if (Q.getSettings().global.chase.enabled === false) return;
+    if (!Q.getSettings().global.chase.on) return;
     const g = groupList().find((x) => x.key === G.group), ci = g ? +g.chase : 0;
-    if (!(ci >= 1) || String((g.rounds || [])[ci] || '') !== r.key) return;   // rounds[0] 是示範關，chase:6 指 rounds[6]
+    const slot = groupRoundObjs()[ci - 1];   // 示範關不算，chase:6＝第 6 關（遞補過的照這一場實際的第 6 關）
+    if (!(ci >= 1) || !slot || slot.key !== r.key) return;
     const s0 = G.teams.map((t) => t.score), plan = Q.chasePlan(s0);
     if (!plan) { G.chase = { kind: 'near', key: r.key, grp: G.group, id: 'c' + Date.now(), pub: false, settled: false, s0 }; return; }
     const n = G.set.ids.length;
@@ -1850,7 +2516,9 @@
     const card = (u) => `<div class="ch-team" style="--c:${u.color}"><span class="ch-no">${u.i + 1}</span><b class="ch-name${nameCls(u.name, 6, 9)}">${esc(u.name)}</b><span class="ch-now">目前 <em>${u.score}</em> 分</span><span class="ch-full">全對可到 <em>${v.reach}</em> 分</span></div>`;
     // 作答說明照這關實際的題型寫：全選擇題／全問答題／兩種都有
     const kinds = G.set.ids.map((id) => allAnswer(sq(id))), allChoice = kinds.every(Boolean), noChoice = !kinds.some(Boolean);
+    const types = new Set(G.set.ids.map((id) => sq(id).type));
     const how = v.up.length === 1 ? '只有上場組作答｜答錯直接下一題'
+      : allChoice && types.has('order') ? `${types.size === 1 ? '排順序：上場組一起作答，全部排對才算' : '上場組一起作答，答對的組都算（排順序要全部排對）'}`
       : allChoice ? '選擇題：上場組一起作答，答對的組都算'
         : noChoice ? '搶答：每題只有一組算答對，答錯直接下一題'
           : '問答題搶答：每題只有一組算答對，答錯直接下一題｜選擇題：答對的組都算';
@@ -1994,9 +2662,10 @@
     if (el) el.classList.remove('bz-time', 'bz-hide');
     // 手機搶答時不跑題目倒數；倒數圈先留著位置（看不見），作答倒數時才顯示，題目列高度不會變
     if (q && buzzOn()) { if (el) { el.hidden = false; el.classList.remove('urgent'); el.classList.add('bz-hide'); } T.total = 0; return; }
-    // 兩階段提示的猜台詞沒有手機時不倒數（老大 2026-12-24）：提示由主持人按到公布為止
-    if (!e.enabled || !q || Q.isStaged(q)) { if (el) el.hidden = true; T.total = 0; return; }
-    T.total = q.type === 'order' ? orderSec(e) : +e.seconds[q.level] || 20; T.left = T.total; T.lastSec = null;
+    // 只有所有人一起答（選擇、是非、排順序）有作答倒數；搶答不倒數（老大 2026-12-26）
+    if (!e.enabled || !q || !allAnswer(q)) { if (el) el.hidden = true; T.total = 0; return; }
+    T.total = ansSec(q.type, e); T.left = T.total; T.lastSec = null;
+    if (el) el.classList.toggle('bz-hide', !start && goState() !== 'done');   // 按「開始作答」之前倒數圈先留位置不顯示
     if (el) el.hidden = false;
     drawTimer();
     if (start) timerStart();
@@ -2004,6 +2673,8 @@
   function timerStart() {
     const e = eff().countdown;
     if (!e.enabled || !T.total || T.done || buzzOn()) return;
+    const el = $('#timer'); if (el) el.classList.remove('bz-hide');
+    flyTimer();
     T.running = true; T.last = performance.now();
     cancelAnimationFrame(T.raf); T.raf = requestAnimationFrame(timerLoop);
     broadcast();
@@ -2070,8 +2741,8 @@
       steps.push({ text: `第 1 個是 ${say(k[0])}` }, { text: `最後 1 個是 ${say(k[3])}` });
     } else if (q.template === 'J') {
       // 歌詞填空：直接把字一格一格填進方框（最後一個字不填）
-      const k = $('#qbody') ? $('#qbody').querySelectorAll('.j-blank .ch').length : 0;
-      for (let r = 1; r < k; r++) steps.push({ boxes: r, text: `已提示 ${r} 個字` });
+      const k = $('#qbody') ? $('#qbody').querySelectorAll('.j-blank .ch').length : 0, en = !!($('#qbody') && $('#qbody').querySelector('.j-blank .ch.w'));
+      for (let r = 1; r < k; r++) steps.push({ boxes: r, text: `已提示 ${r} 個${en ? '單字' : '字'}` });
     } else if (Q.mixPairs && Q.types[q.type].template(q) === 'K') {
       // 錯棚現場：先說有幾個錯詞，再依序說每個錯詞來自哪部作品
       const ps = Q.mixPairs(q);
@@ -2152,7 +2823,7 @@
   const toast = flash;
   let menuArmed = 0;
   function toMenu() {
-    if (['menu', 'gallery', 'title', 'teams', 'pick'].includes(G.screen)) return;
+    if (['menu', 'gallery', 'title', 'teams', 'pick', 'saves'].includes(G.screen)) return;
     if (G.screen === 'q' && Date.now() - menuArmed > 2500) { menuArmed = Date.now(); flash('再按一次 Q 回到關卡選單'); return; }
     timerStop();
     if (GALLERY) return show('gallery');
@@ -2226,7 +2897,7 @@
   /* ---------- 設定 ---------- */
   const SCHEMA = [
     { sec: 'countdown', title: '倒數計時', fields: [
-      ['enabled', 'bool', '啟用倒數'], ['seconds.1', 'num', '簡單題（秒）', 3, 600], ['seconds.2', 'num', '中等題（秒）', 3, 600], ['seconds.3', 'num', '困難題（秒）', 3, 600], ['seconds.order', 'num', '排順序作答（秒，不分難度）', 5, 600],
+      ['enabled', 'bool', '啟用倒數'], ['seconds.order', 'num', '排順序作答（秒，不分難度）', 5, 600],
       ['tick', 'bool', '倒數滴答音效'], ['autoReveal', 'bool', '時間到自動公布答案'], ['lockReveal', 'bool', '倒數結束前不能公布答案（按 T 暫停或 Shift+T 結束倒數後可公布）']] },
     { sec: 'reveal', title: '公布答案流程', fields: [
       ['flow', 'select', '流程', [['direct', '題目和選項一起出現，按一次公布'], ['stagger', '先出題目，下一步全部選項一起出現，再公布'], ['eliminate', '逐一刪去錯誤選項，再公布']]]] },
@@ -2236,11 +2907,12 @@
       ['penalty', 'bool', '答錯扣分（Shift + 數字鍵）'], ['penaltyPoints', 'num', '扣分分數', 1, 100]] },
     { sec: 'set', title: '題組', fields: [
       ['count', 'num', '每次出題數', 1, 200], ['mix.1', 'num', '簡單題比例（%）', 0, 100], ['mix.2', 'num', '中等題比例（%）', 0, 100], ['mix.3', 'num', '困難題比例（%）', 0, 100],
-      ['excludeUsed', 'bool', '優先排除用過的題目'], ['sortByLevel', 'bool', '由簡單到困難排列'], ['optionCount', 'num', '選擇題顯示幾個選項（錯誤選項不夠時全部顯示）', 2, 6]] },
+      ['excludeUsed', 'bool', '優先排除用過的題目'], ['sortByLevel', 'bool', '由簡單到困難排列'], ['optionCount', 'num', '選擇題顯示幾個選項（最多 4 個；錯誤選項不夠時全部顯示）', 2, 4]] },
     { sec: 'sound', title: '音效', global: true, fields: [['enabled', 'bool', '開啟音效'], ['volume', 'range', '音量', 0, 1]] },
     { sec: 'dual', title: '雙螢幕', global: true, fields: [['enabled', 'bool', '使用主持人視窗（按 P 開啟）']] },
     { sec: 'display', title: '畫面', global: true, fields: [['showKeys', 'bool', '投影畫面顯示按鍵提示（按 H 切換）'], ['scorebar', 'select', '主畫面計分板（主持人畫面可以隨時叫出）', [['hide', '一律隱藏'], ['auto', '有第二畫面時隱藏'], ['show', '一律顯示']]]] },
-    { sec: 'chase', title: '第 6 關追分', global: true, fields: [['enabled', 'bool', '第 6 關追分（分數差距大時，這關改成讓落後組追分；關掉＝完全照一般關卡玩）']] }
+    { sec: 'phoneBuzz', title: '手機搶答', global: true, anyScope: true, fields: [['on', 'bool', '手機搶答（關掉時搶答題改舉手，主持人按組別加分；選擇、是非、排順序照樣用手機）']] },
+    { sec: 'chase', title: '第 6 關追分', global: true, anyScope: true, fields: [['on', 'bool', '追分（打開後，第 6 關會照各組分差啟動追分；預設關）']] }
   ];
   const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
   const setPath = (o, p, v) => { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach((k) => { a[k] = a[k] || {}; a = a[k]; }); a[ks[ks.length - 1]] = v; };
@@ -2252,10 +2924,10 @@
   function renderSettings() {
     settings = Q.getSettings();
     const scope = overlay.scope, isG = scope === 'global';
-    const usedN = Object.keys(Q.getUsed()).length;
+    const usedN = Object.keys(Q.getUsed()).length, sv = saveCur();
     const el = $('#overlay'); el.hidden = false;
-    const secs = SCHEMA.filter((s) => isG || !s.global || s.sec === 'chase').map((s) => {
-      const cg = s.sec === 'chase';   // 第 6 關追分是全域設定：任何範圍都看得到、改的都是全域
+    const secs = SCHEMA.filter((s) => isG || !s.global || s.anyScope).map((s) => {
+      const cg = !!s.anyScope;   // 手機搶答、第 6 關追分是全域設定：任何範圍都看得到、改的都是全域
       const custom = !isG && !cg && !!(settings.themes[scope] || {})[s.sec];
       const src = isG || cg ? settings.global[s.sec] : Q.effective(scope)[s.sec];
       const dis = !isG && !cg && !custom;
@@ -2281,7 +2953,7 @@
           <span class="muted">設定會自動儲存在這台電腦的瀏覽器</span>
           <button type="button" class="btn small ghost" data-act="display">投影調整</button>
           <button type="button" class="btn small ghost" data-act="editor">題庫編輯</button>
-          <button type="button" class="btn small ghost" data-act="resetplayed">重置已玩過的關卡（${playedGet().size} 關）</button>
+          ${sv ? `<button type="button" class="btn small ghost" data-act="resetplayed">重置已玩過的關卡（${Object.keys(sv.rounds).length} 關）｜${esc(sv.name)}</button>` : ''}
           <button type="button" class="btn small ghost" data-act="clearused">清除使用紀錄（${usedN} 題）</button>
           <button type="button" class="btn small ghost" data-act="fbdown">⬇ 下載回饋紀錄（${fbAll().length} 筆）</button>
           <button type="button" class="btn small ghost" data-act="fbclear">清除回饋紀錄</button>
@@ -2300,7 +2972,7 @@
     const [sec, key, type] = target.dataset.f.split('|');
     let v = type === 'bool' ? target.checked : type === 'num' ? Number(target.value) : target.value;
     if (type === 'num' && !Number.isFinite(v)) return;
-    const gl = scope === 'global' || sec === 'chase';
+    const gl = scope === 'global' || SCHEMA.some((s) => s.sec === sec && s.anyScope);
     const obj = gl ? settings.global : (settings.themes[scope] = settings.themes[scope] || {});
     if (!gl) obj[sec] = obj[sec] || Q.clone(settings.global[sec]);
     setPath(gl ? settings.global[sec] : obj[sec], key, v);
@@ -2308,12 +2980,12 @@
     Q.sound.config(settings.global.sound);
     Q.mediaVolume(settings.global.sound.enabled ? settings.global.sound.volume : 0);
     if (sec === 'sound' && key === 'volume') Q.sound.play('plus');
-    if (sec === 'chase' && key === 'enabled' && !v) chaseOff();
-    renderHints(); renderScorebar(); broadcast();
+    if (sec === 'chase' && key === 'on' && !v) chaseOff();
+    renderHints(); renderScorebar(); buzzSend(); broadcast();
   }
   function closeOverlay() {
     overlay = null; $('#overlay').hidden = true; $('#overlay').innerHTML = '';
-    if (G.screen === 'menu' || G.screen === 'title' || G.screen === 'pick') show(G.screen); else broadcast();
+    if (G.screen === 'menu' || G.screen === 'title' || G.screen === 'pick' || G.screen === 'saves') show(G.screen); else broadcast();
   }
 
   /* ---------- 回饋紀錄（舊的題目評價） ----------
@@ -2453,7 +3125,7 @@
     renderDl();
   });
   const updOff = !!(PREVIEW || GALLERY);
-  const updOn = () => !updOff && (G.screen === 'title' || G.screen === 'pick');
+  const updOn = () => !updOff && (G.screen === 'title' || G.screen === 'pick' || G.screen === 'saves');
   function renderUpd() {
     let r = updOn() ? updInfo : null;
     if (r && r.kind === 'new' && updateReady) r = { kind: 'ready', text: '✓ 新版本已下載好，點這裡更新', click: 'apply' };
@@ -2519,7 +3191,7 @@
       if (phones > before) { flash('手機主持人已連線'); Q.sound.play('plus'); }
       else if (phones < before) flash('手機主持人已中斷連線');
       renderHints(); renderPhone(); renderCtl();
-      if (G.screen === 'title' || G.screen === 'menu') show(G.screen);
+      if (G.screen === 'title' || G.screen === 'menu') show(G.screen); else refreshSaves();
       return;
     }
     if (role === 'probe' || role === 'standby') return;   // 確認中、停用中：手機的訊息一律不理
@@ -2551,16 +3223,20 @@
   const GID = Math.random().toString(36).slice(2, 8), BORN = Date.now();
   let taking = 0;   // 正在接手：等原本那頁交出狀態的計時器
   let pending = null;   // 待命中有了第一個動作：正在問有沒有別頁 { user: 人按的那一下（只留第一下）, rest: 組手機報到 }
-  const busy = () => G.screen !== 'title' || !!G.started;
+  const busy = () => !['title', 'saves'].includes(G.screen) || !!G.started;
   const PROBE_WAIT = 3000, ASK_WAIT = 400;
   const guardPost = (type, more) => link.post(Object.assign({ from: 'guard', type, id: GID, born: BORN }, more));
   function announce() { if (role === 'main') guardPost('here', { busy: busy() }); }
   // 比賽中的主控頁持有這把鎖（shared：新舊主控交接時不用排隊）。主執行緒忙不過來時鎖還在，別頁照樣查得到
   const LOCK = 'chill-busy';
-  let held = null;
+  let held = null, wasBusy = false;
   function syncLock() {
-    if (PREVIEW || GALLERY || !navigator.locks) return;
+    if (PREVIEW || GALLERY) return;
     const want = role === 'main' && busy();
+    // 主控從「選存檔／開始頁」進到比賽：告訴其他待命中的頁面（第一個動作通常只是選存檔，那時還沒有比賽）
+    const started = want && !wasBusy; wasBusy = want;
+    if (started) setTimeout(announce, 0);
+    if (!navigator.locks) return;
     if (want && !held) {
       const t = held = {};
       navigator.locks.request(LOCK, { mode: 'shared' }, () => new Promise((res) => { t.release = res; if (t.done) res(); })).catch(() => {});
@@ -2588,7 +3264,7 @@
     setRole('main'); guardPanel(null); syncLock();
     // 這時還停在開始頁：存檔裡有比賽就先不蓋掉（等動作本身改變比賽時才寫）
     if (!liveGame(Q.load('game', null))) persist();
-    broadcast(); buzzSend(); announce();
+    broadcast(); buzzSend(); announce(); Saves.sync();
   }
   // 待命中的第一個動作：先查有沒有別頁在比賽，沒有才當主控、執行
   function firstAction(run, byUser) {
@@ -2624,8 +3300,8 @@
     const s = state || Q.load('game', null);
     settings = Q.getSettings();
     setRole('main'); guardPanel(null); syncLock();
-    if (liveGame(s)) resumeGame(s); else show(G.screen);
-    announce();
+    if (liveGame(s)) { if (s.saveId && Saves.get(s.saveId)) SID = s.saveId; resumeGame(s); } else show(G.screen);
+    announce(); Saves.sync();
   }
   const guardEl = document.createElement('div'); guardEl.id = 'guard'; guardEl.className = 'guard'; guardEl.hidden = true; stage.appendChild(guardEl);
   function guardPanel(kind, asking) {
@@ -2650,9 +3326,9 @@
         const t = e.target, k = { key: e.key, code: e.code, shiftKey: e.shiftKey, bubbles: true, cancelable: true };
         firstAction(() => (t.isConnected ? t : document.body).dispatchEvent(new KeyboardEvent('keydown', k)), true);
       } else if (type === 'click') {
-        const t = e.target.closest('button, a'); if (!t) return;   // 點空白處不算
+        const t = e.target.closest('button, a, section.sv'); if (!t) return;   // 點空白處不算
         e.preventDefault(); e.stopPropagation();
-        const attr = ['data-act', 'data-titlecat'].find((x) => t.hasAttribute(x)), sel = attr && `[${attr}="${t.getAttribute(attr)}"]`;
+        const attr = ['data-act', 'data-titlecat', 'data-sv'].find((x) => t.hasAttribute(x)), sel = attr && `[${attr}="${t.getAttribute(attr)}"]`;
         firstAction(() => ((t.isConnected || !sel ? t : document.querySelector(sel)) || t).click(), true);   // 等待中開始頁可能重畫過
       }
       return;
@@ -2668,12 +3344,13 @@
      時間一律用這個視窗的 performance.now()（毫秒）。各組手機自己量按下的時間，用對時結果換算成這個時鐘，所以網路延遲不影響名次。
      搶答題：倒數 3、2、1（B.endAt 結束）→ 各組按（每組只記第一次）→ 所有連線的組都按完或倒數結束後 1 秒 → 名次畫面停 2 秒 → 縮到右側，第 1 名回答 5 秒
              → 主持人按「答對」（加分、公布答案）或「答錯」（換下一名；全錯＝沒人得分、公布答案）。
-     選擇題、是非題、排順序（老大 2026-12-26：不要響哨前的倒數）：按「開始作答」立刻響哨開始算，選擇 8 秒、是非 5 秒（可改選，以最後選的為準）、
-     排順序 10 秒（⚙ 排順序作答秒數），自動公布並加分。
+     選擇題、是非題、排順序（老大 2026-12-26：不要響哨前的倒數）：按「開始作答」蓋章「開始作答！」（響哨），各組手機立刻可以按；章淡掉（STAMP_MS）後倒數圈開始算，
+     選擇 8 秒、是非 5 秒（可改選，以最後選的為準）、排順序 10 秒（⚙ 排順序作答秒數），自動公布並加分。
+     搶答扣分（老大 2026-12-26）：開放時間點起 0.5 秒內按又答錯扣 1 分。文字搶答的開放時間點＝蓋章那一刻（倒數結束），素材搶答＝章淡掉、素材開始的那一刻。
      選擇題、排順序只要有連線的組全部送出就提早收齊公布（選擇題最後一次選完再等 BZ_PICKWAIT，排順序按「送出」才算）。
      是非題：同選擇題（手機兩格「對／錯」）。選擇題、是非題公布後，投影在每個選項旁列出選它的組。
      開放搶答（B.kind＝open：問答題版型 G 聽音／E 看圖／H 影片，第二版 2026-12-22）：素材一開始播放／圖片一出現就開放、不倒數；有組按下先暫停素材、回答 5 秒；
-             答錯這組這題不能再搶（開放後 1 秒內按又答錯扣 1 分），照按下先後換下一組，沒有下一組就接著播繼續搶；全部鎖住由主持人選「開放新一輪」或「直接公布」。
+             答錯這組這題不能再搶（開放後 0.5 秒內按又答錯扣 1 分），照按下先後換下一組，沒有下一組就接著播繼續搶；全部鎖住由主持人選「開放新一輪」或「直接公布」。
      B.phase：cd 倒數中｜wait 倒數結束等按（搶答題）｜rank 名次畫面｜ans 回答中｜pick 選擇題作答中｜done 這題搶答結束
              開放搶答另有：arm 等素材開始｜open 開放中｜hold 剛有人按（0.2 秒收齊同時按的組）｜stuck 全部鎖住 */
   const nowMs = () => performance.now();
@@ -2707,11 +3384,19 @@
      排順序在追分關只把「全部排對」的組交給 recordWinners（記 1 題，不加部分分數）。 */
   const allAnswer = (q) => ['choice', 'order'].includes(kindOf(q));
   const chaseNoPhone = () => chaseOn() && !(G.screen === 'q' ? allAnswer(curQ()) : G.set.ids.some((id) => allAnswer(sq(id))));   // 這一刻手機不用作答
+  /* 這題不用手機搶答（照沒有手機的方式主持）：'chase'＝追分關的問答題；'off'＝⚙「手機搶答」關掉（老大 2026-12-28）；''＝照常。
+     所有人一起答的題不受影響。比賽中才關掉時，已經開始搶答的這一題照手機流程做完（取消搶答後就改手動），下一題起生效。 */
+  const noPhoneWhy = () => {
+    if (G.screen === 'q' && allAnswer(curQ())) return '';
+    if (chaseOn()) return 'chase';
+    return !Q.getSettings().global.phoneBuzz.on && !buzzHere() ? 'off' : '';
+  };
+  const NO_PHONE_MSG = { chase: '追分關不用手機搶答', off: '這題舉手搶答，不用手機' };
   const chaseWatching = (t) => chaseOn() && !G.chase.up.includes(t);
-  const buzzOn = () => !PREVIEW && !GALLERY && !(chaseOn() && !(G.screen === 'q' && allAnswer(curQ()))) && connTeams().length > 0;
+  const buzzOn = () => !PREVIEW && !GALLERY && !noPhoneWhy() && connTeams().length > 0;
   const buzzHere = () => !!B && B.key === bkey();
   const BZ_CD = 3000, BZ_PICK = 8000, BZ_PICK_TF = 5000, BZ_PICKWAIT = 500, BZ_ANS = 5000, BZ_WAIT = 1000, BZ_HOLD = 2000, BZ_GRACE = 350;
-  const BZ_ARM = 1500, BZ_SAMEWAIT = 200, BZ_FAST = 1, BZ_GUARD = 800;   // 開放搶答：素材最多等多久、同時按收齊、幾秒內按答錯要扣分、剛開放時擋翻頁器連按
+  const BZ_ARM = 1500, BZ_SAMEWAIT = 200, BZ_FAST = 0.5, BZ_GUARD = 800;   // 開放搶答：素材最多等多久、同時按收齊、幾秒內按答錯要扣分、剛開放時擋翻頁器連按
   let dismissed = '';   // 主持人按了「取消搶答」的題目：不再自動開放
   // 兩階段提示的猜台詞（fill.js）比照看圖題 E：圖片一出現就開放搶答
   const raceTpl = (q) => (Q.isStaged(q) ? 'E' : Q.types.open.template(q));
@@ -2739,22 +3424,29 @@
   const pickMs = (q) => (q && q.type === 'truefalse' ? BZ_PICK_TF : BZ_PICK);   // 手機按選項作答的時間（選擇、是非）
   function buzzStart() {
     const q = curQ(); if (!q) return;
-    if (!buzzOn()) { flash(chaseNoPhone() && connTeams().length ? '追分關不用手機搶答' : '沒有手機連線，照原本方式操作'); return; }
+    if (!buzzOn()) { flash((connTeams().length && NO_PHONE_MSG[noPhoneWhy()]) || '沒有手機連線，照原本方式操作'); return; }
     const p = planFor(q);
     if (G.step >= p.reveal) { flash('答案已經公布'); return; }
-    if (G.step < buzzReady(q, p)) { const pv = G.step; G.step++; return applyStep(pv); }
+    if (GO.state === 'busy' && goState()) return;
+    if (G.step < buzzReady(q, p)) {
+      if (isRace(q)) return flowNext(q, p);   // 素材搶答：蓋章後才播素材
+      const pv = G.step; G.step++; return applyStep(pv);
+    }
     if (buzzHere() && B.phase !== 'done') return;
-    if (isRace(q)) { dismissed = ''; return raceStart(); }
+    if (Date.now() - shownAt < 1000) return;   // 剛換到這一題：1 秒內不接受開始（全面實測 S-9，避免連按衝進作答）
+    if (isRace(q)) { dismissed = ''; goStamp('開始搶答！', 'buzz'); return raceStart(true); }   // 取消後重新開放：一樣蓋章
     const ty = Q.types[q.type]; if (ty.beforeBuzz) ty.beforeBuzz($('#qbody'), q);   // 歌詞填空：歌還沒唱到停點就先停歌、顯示空格
     const t = nowMs();
     const kind = kindOf(q), total = kind === 'order' ? orderSec() * 1000 : pickMs(q);
     B = { id: newId(), key: bkey(), kind, phase: 'cd', start: t, endAt: t + BZ_CD, pickEnd: t + BZ_CD + total, total,
-      presses: {}, picks: {}, orders: {}, rnd: {}, order: [], list: [], cur: 0, ansEnd: 0, rankAt: 0, last: 4, sec: -1, shown: {}, wrong: [], result: null };
+      presses: {}, picks: {}, orders: {}, rnd: {}, order: [], list: [], cur: 0, ansEnd: 0, rankAt: 0, last: 4, sec: -1, shown: {}, wrong: [], pen: [], noPen: locked(), cdAt: 0, result: null };
     G.teams.forEach((_, i) => { B.rnd[i] = Math.random(); });
-    if (kind !== 'rush') { Object.assign(B, { phase: 'pick', endAt: t, pickEnd: t + total }); Q.sound.play('whistle'); flashGo(); }   // 按選項作答沒有 3、2、1，立刻開始
+    // 按選項作答沒有 3、2、1：蓋章「開始作答！」各組立刻可以按，章淡掉（cdAt）後倒數圈才開始算
+    if (kind !== 'rush') { Object.assign(B, { phase: 'pick', endAt: t, cdAt: t + STAMP_MS, pickEnd: t + STAMP_MS + total }); Q.sound.play('whistle'); goStamp('開始作答！', 'all', Math.round(total / 1000)); }
     buzzTick(); buzzSend(); broadcast();
   }
   function buzzEnd() {
+    clearStamp();
     B = null; buzzDraw(); buzzSend(); broadcast();
   }
   function buzzCancel() {
@@ -2788,9 +3480,9 @@
     const p = planFor(q); if (G.step < p.ready || G.step >= p.reveal) return;
     raceStart();
   }
-  function raceStart() {
+  function raceStart(quiet) {   // quiet：剛蓋章響過哨，開放時不再叮一聲
     const t = nowMs();
-    B = { id: newId(), key: bkey(), kind: 'open', phase: 'arm', start: t, openAt: 0, endAt: 0, pickEnd: 0, presses: {}, picks: {}, rnd: {}, order: [], list: [], cur: 0, ansEnd: 0, sec: -1, wrong: [], pen: [], noPen: locked(), paused: false, result: null };
+    B = { id: newId(), key: bkey(), kind: 'open', phase: 'arm', start: t, openAt: 0, endAt: 0, pickEnd: 0, presses: {}, picks: {}, rnd: {}, order: [], list: [], cur: 0, ansEnd: 0, sec: -1, wrong: [], pen: [], noPen: locked(), paused: false, result: null, quiet: !!quiet };
     G.teams.forEach((_, i) => { B.rnd[i] = Math.random(); });
     raceArm(B.id); buzzSend(); broadcast();
   }
@@ -2801,7 +3493,7 @@
     if (raceTpl(q) === 'E') { const f = body.querySelector('.fig'), im = f && f.querySelector('.fig-img'); ready = !!(f && f._g && im && im.complete); }
     else { const m = mediaEl(); ready = !!m && !m.paused && m.currentTime > (+Q.blk(q.question).start || 0) + 0.001; }
     if (!ready && nowMs() - B.start < BZ_ARM) return setTimeout(() => raceArm(id), 25);
-    B.phase = 'open'; B.openAt = nowMs(); Q.sound.play('timeUp'); buzzDraw(); buzzSend(); broadcast();
+    B.phase = 'open'; B.openAt = nowMs(); if (!B.quiet) Q.sound.play('timeUp'); buzzDraw(); buzzSend(); broadcast();
   }
   function racePress(t, at) {
     if (!['open', 'hold', 'ans'].includes(B.phase) || B.presses[t] || B.wrong.includes(t) || at < B.openAt - 30) return;
@@ -2824,16 +3516,21 @@
     G.teams[team].score -= 1; G.history.push({ team, delta: -1 });
     Q.sound.play('minus'); endRefresh(); renderScorebar(team, -1); persist();
   }
+  // 開放時間點起 0.5 秒內按的（文字搶答在倒數結束前按的「太早按」不算）
+  const fastPress = (team) => !!B && !B.noPen && !!B.presses[team] && B.presses[team].d >= 0 && B.presses[team].d < BZ_FAST;
+  function penFast(team) {
+    if (!fastPress(team)) return;
+    B.pen.push(team); penalize(team); flash(`${teamName(team)} 開放 0.5 秒內按又答錯，扣 1 分`);
+  }
   function raceWrong(team) {
-    const fast = !B.noPen && B.presses[team] && B.presses[team].d < BZ_FAST;
-    if (fast) { B.pen.push(team); penalize(team); flash(`${teamName(team)} 開放 1 秒內按又答錯，扣 1 分`); }
+    penFast(team);
     B.wrong.push(team); B.cur++;
     if (B.cur < B.order.length) B.ansEnd = nowMs() + BZ_ANS;
     else if (allLocked()) B.phase = 'stuck';
     else { B.phase = 'open'; mediaResume(); }
     buzzDraw(); buzzSend(); broadcast();
   }
-  function buzzAgain() {   // 全部鎖住後「開放新一輪搶答」：全部解鎖，1 秒扣分不再算
+  function buzzAgain() {   // 全部鎖住後「開放新一輪搶答」：全部解鎖，0.5 秒扣分不再算
     if (!buzzHere() || B.phase !== 'stuck') return;
     Object.assign(B, { id: newId(), phase: 'open', presses: {}, order: [], cur: 0, wrong: [], pen: [], noPen: true, start: nowMs() });
     mediaResume(); Q.sound.play('timeUp'); buzzDraw(); buzzSend(); broadcast();
@@ -2857,8 +3554,9 @@
     buzzTick(); buzzSend();
   }
   function buzzPick(m) {
+    if (buzzHere() && B.kind === 'choice' && B.phase === 'done') return latePick(m);
     if (!buzzHere() || B.kind !== 'choice' || B.phase !== 'pick') return;
-    const t = +m.team, k = +m.k; if (!G.teams[t] || !(k >= 0 && k < 6)) return;
+    const t = +m.team, k = +m.k; if (!G.teams[t] || !(k >= 0 && k < 4)) return;
     if (chaseWatching(t)) return;   // 追分關旁觀組：選了不收
     const at = Math.min(+m.at || nowMs(), nowMs());
     if (at < B.endAt - 30 || at > B.pickEnd) return;                  // 開始前、5 秒結束後的不算
@@ -2868,6 +3566,7 @@
   }
   function buzzReveal() { const q = curQ(); if (!q) return; const p = planFor(q); if (G.step < p.reveal) { const pv = G.step; G.step = p.reveal; applyStep(pv); } }
   function buzzFinish(info) {
+    clearStamp();
     B.phase = 'done'; B.result = info;
     buzzReveal();
     if (B && B.kind === 'open') {   // 公布：有答案素材（答案頁聲音／影片、副歌）就播它的；沒有就接著播原素材
@@ -2883,6 +3582,7 @@
     if (ok) { score(team, 1); return buzzFinish({ win: team }); }
     Q.sound.play('error');
     if (B.kind === 'open') return raceWrong(team);
+    penFast(team);
     B.wrong.push(team); B.cur++;
     if (B.cur >= B.order.length) { flash('全部答錯，這題沒有人得分'); return buzzFinish({ win: -1 }); }
     B.ansEnd = nowMs() + BZ_ANS; buzzDraw(); buzzSend(); broadcast();
@@ -2896,9 +3596,29 @@
     list.forEach((t) => score(t, 1));
     if (c && list.length) flash(`${list.map(teamName).join('、')} 答對（第 ${G.qi + 1} 題）`);
   }
+  /* S-3（Fable 審查 12-27，老大 12-28「全部都採用」D-3）：提早公布後才送到、但在公布前就按下的改選，算最後亮在手機上的那個。
+     公布後 LATE_PICK 毫秒內收到、按下時間早於公布的改選：照新選項重算這組（原本對→扣回、原本錯→補分），投影與手機跟著更新。 */
+  const LATE_PICK = 2000;
+  function latePick(m) {
+    const t = +m.team, k = +m.k, at = Math.min(+m.at || nowMs(), nowMs()), r = B.result;
+    if (!r || !B.doneAt || nowMs() - B.doneAt > LATE_PICK || !G.teams[t] || !(k >= 0 && k < 4) || chaseWatching(t)) return;
+    if (at > B.doneAt || at < B.endAt - 30 || at > B.pickEnd) return;   // 公布之後才按的不算
+    const old = B.picks[t]; if (old && (old.at > at || old.k === k)) return;
+    B.picks[t] = { k, at };
+    const was = r.winners.includes(t), now = k === r.right;
+    if (was && !now) {   // 扣回剛才這題自動加的分（沒加到，例如已計分題重出，就不扣）
+      if (chaseOn()) score(t, -1, true);
+      else { const h = G.history.slice().reverse().find((x) => x.team === t && x.q === qKey() && x.delta > 0); if (h) score(t, 1, true, -h.delta); }
+      r.winners = r.winners.filter((x) => x !== t);
+    }
+    else if (!was && now) { recordWinners([t]); r.winners = r.winners.concat(t).sort((a, b) => a - b); }
+    r.picks = Object.fromEntries(Object.keys(B.picks).map((x) => [x, B.picks[x].k]));
+    buzzDraw(); buzzSend(); broadcast(); persist();
+  }
   function buzzFinalChoice() {
     const q = curQ(), right = Q.types[q.type].options(q, ctxFor(q)).findIndex((o) => o.right), winners = [];
     Object.keys(B.picks).map(Number).sort((a, b) => a - b).forEach((t) => { if (B.picks[t].k === right) winners.push(t); });
+    B.doneAt = nowMs();
     recordWinners(winners);
     buzzFinish({ right, winners, picks: Object.fromEntries(Object.keys(B.picks).map((t) => [t, B.picks[t].k])) });
   }
@@ -2936,7 +3656,7 @@
     const b = B && buzzHere() && B.kind === 'order' ? B : null, revealed = G.step >= planFor(q).reveal, c = connTeams();
     const teams = G.teams.map((t, i) => ({ name: t.name, color: t.color, i, sent: !!(b && b.orders[i] && b.orders[i].sent) })).filter((x) => !chaseWatching(x.i) && (c.includes(x.i) || (b && b.orders[x.i])));
     const rows = revealed ? (G.orderRes[qKey()] || []).filter((r) => G.teams[r.t]).map((r) => Object.assign({ name: G.teams[r.t].name, color: G.teams[r.t].color }, r)) : null;
-    Q.types.order.foot(body, q, ctxFor(q), { phones: buzzOn(), revealed, teams, rows });
+    Q.types.order.foot(body, q, ctxFor(q), { phones: buzzOn(), revealed, teams: teams.filter((x) => !chaseWatching(x.i)), rows, chase: chaseOn() });
   }
   // 每 100 毫秒：推進階段、更新大數字
   // 該作答的組全部送出了嗎（沒連線的組、追分關旁觀組不等）
@@ -2959,14 +3679,14 @@
     if (B.phase === 'cd') {
       const left = Math.max(1, Math.ceil((B.endAt - t) / 1000));
       if (t < B.endAt && left !== B.last) { B.last = left; Q.sound.play(left <= 1 ? 'tickFinal' : 'tick'); }
-      if (t >= B.endAt) { B.phase = 'wait'; Q.sound.play('whistle'); flashGo(); buzzSend(); broadcast(); }
+      if (t >= B.endAt) { B.phase = 'wait'; Q.sound.play('whistle'); goStamp('開始搶答！', 'buzz'); buzzSend(); broadcast(); }
     }
-    if (B.phase === 'wait' && Object.keys(B.presses).length && (allPressed() || t >= B.endAt + BZ_WAIT)) { B.phase = 'rank'; B.rankAt = t; buzzRebuild(); Q.sound.play('reveal'); buzzSend(); broadcast(); }
+    if (B.phase === 'wait' && Object.keys(B.presses).length && (allPressed() || t >= B.endAt + BZ_WAIT)) { B.phase = 'rank'; B.rankAt = t; clearStamp(); buzzRebuild(); Q.sound.play('reveal'); buzzSend(); broadcast(); }
     else if (B.phase === 'rank' && t >= B.rankAt + BZ_HOLD) { B.phase = 'ans'; B.cur = 0; B.ansEnd = t + BZ_ANS; Q.sound.play('whoosh'); buzzSend(); broadcast(); }
     else if (B.phase === 'pick' && (t >= B.pickEnd + BZ_GRACE || allSent(t))) return B.kind === 'order' ? buzzFinalOrder() : buzzFinalChoice();
     if (B.kind === 'order' && B.phase === 'pick') {   // 排順序作答時間長：最後 5 秒每秒滴答
       const left = Math.ceil((B.pickEnd - t) / 1000);
-      if (left >= 1 && left <= 5 && left !== B.tickAt) { B.tickAt = left; if (eff().countdown.tick) Q.sound.play('tickFinal'); }
+      if (t >= B.cdAt && left >= 1 && left <= 5 && left !== B.tickAt) { B.tickAt = left; if (eff().countdown.tick) Q.sound.play('tickFinal'); }
     }
     const sec = Math.floor(t / 1000);
     if (sec !== B.sec) { B.sec = sec; buzzSend(); broadcast(); }
@@ -2980,11 +3700,12 @@
     const b = B && buzzHere() ? B : null, r = b && b.result;
     const teams = phoneTeams();
     return { from: 'buzz', type: 'state', boot: BOOT, tone: Q.displayTone(), n: teams.length, teams, now: nowMs(),
-      bid: b ? b.id : '', kind: b ? b.kind : '', phase: b ? b.phase : 'idle', endAt: b ? b.endAt : 0, pickEnd: b ? b.pickEnd : 0, ansEnd: b ? b.ansEnd : 0,
+      bid: b ? b.id : '', kind: b ? b.kind : '', phase: b ? b.phase : 'idle', endAt: b ? b.endAt : 0, cdAt: b && b.cdAt ? b.cdAt : 0, pickEnd: b ? b.pickEnd : 0, ansEnd: b ? b.ansEnd : 0,
       order: b ? b.order : [], cur: b ? b.cur : 0, list: b ? b.list.map((x) => ({ team: x.team, d: x.d })) : [], wrong: b ? b.wrong : [],
-      win: r && r.win != null ? r.win : null, right: r && r.right != null ? r.right : null, winners: r && r.winners ? r.winners : null,
+      win: r && r.win != null ? r.win : null, right: r && r.right != null ? r.right : null, winners: r && r.winners ? r.winners : null, picks: r && r.picks ? r.picks : null,
       chase: chaseNoPhone() && ['intro', 'q', 'gap', 'material', 'setend', 'chaseend'].includes(G.screen), locked: locked(),
       watch: chaseLive() && ['intro', 'q', 'gap', 'material', 'setend', 'chaseend'].includes(G.screen) ? G.teams.map((_, i) => i).filter(chaseWatching) : [],   // 公布前不告訴手機誰旁觀
+      hand: G.screen === 'q' && noPhoneWhy() === 'off' ? (G.step >= planFor(curQ()).reveal ? 'done' : 'wait') : '',   // ⚙ 手機搶答關掉的搶答題：各組手機顯示舉手說明
       pen: b && b.pen ? b.pen : [], noPen: !!(b && b.noPen), openAt: b && b.openAt ? b.openAt : 0, tf: !!(b && b.kind === 'choice' && curQ() && curQ().type === 'truefalse'),
       opts: b && b.kind === 'choice' && curQ() ? Q.types[curQ().type].options(curQ(), ctxFor(curQ())).length : 0,
       od: b && b.kind === 'order' && curQ() && curQ().type === 'order' ? orderState(b) : null };
@@ -3008,13 +3729,14 @@
       if (b.kind === 'open') {
         info.locked = b.wrong.map(teamName);
         const cur = b.order[b.cur];
-        info.fast = b.phase === 'ans' && !b.noPen && !!b.presses[cur] && b.presses[cur].d < BZ_FAST;
+        info.fast = b.phase === 'ans' && fastPress(cur);
       }
-      if (b.kind === 'choice') { info.picked = Object.keys(b.picks).map(Number); info.total = b.total / 1000; info.left = Math.max(0, Math.ceil((b.pickEnd - t) / 1000)); }
+      if (b.kind === 'rush') info.fast = b.phase === 'ans' && fastPress(b.order[b.cur]);
+      if (b.kind === 'choice') { info.picked = Object.keys(b.picks).map(Number); info.total = b.total / 1000; info.left = Math.max(0, Math.ceil((b.pickEnd - Math.max(t, b.cdAt)) / 1000)); }
       if (b.result) info.result = b.result;
       if (b.kind === 'order' && q && q.type === 'order') {   // 手機主持人：各組目前按的內容（含按到一半）與結果
         const od = orderState(b), K = 'ABCD', list = orderTeams();
-        info.ord = { left: Math.max(0, Math.ceil((b.pickEnd - Math.max(t, b.endAt)) / 1000)), sent: list.filter((i) => b.orders[i] && b.orders[i].sent).length,
+        info.ord = { left: Math.max(0, Math.ceil((b.pickEnd - Math.max(t, b.cdAt)) / 1000)), sent: list.filter((i) => b.orders[i] && b.orders[i].sent).length,
           teams: list.map((i) => { const o = b.orders[i], row = od.rows && od.rows.find((x) => x.t === i), seq = row ? row.seq : o && o.seq;
             return { name: teamName(i), color: teamColor(i), seq: seq ? seq.map((k) => K[k]).join(' ') : '', len: seq ? seq.length : 0, sent: !!(o && o.sent), res: row ? { label: Q.types.order.label(row.n), gain: row.gain, counted: row.counted, chase: row.chase } : null }; }) };
       }
@@ -3051,7 +3773,9 @@
 
   /* ---- 投影畫面：搶答圖層 ---- */
   const bzEl = document.createElement('div'); bzEl.id = 'buzz'; bzEl.className = 'bz'; stage.appendChild(bzEl);
-  const goEl = document.createElement('div'); goEl.className = 'bz'; stage.appendChild(goEl);   // 「GO」閃現用，獨立一層：組名列更新時不會重閃
+  const cdEl = document.createElement('div'); cdEl.className = 'bz'; stage.appendChild(cdEl);   // 沒手機時的 3、2、1
+  const flyLayer = document.createElement('div'); flyLayer.className = 'bz fly-layer'; stage.appendChild(flyLayer);   // 蓋章下面的大倒數圈
+  const stampLayer = document.createElement('div'); stampLayer.className = 'bz stamp-layer'; stage.appendChild(stampLayer);   // 蓋章：獨立一層，不受虛化影響
   const rowHTML = (x, win, isNew, i) => {
     const early = x.d < 0;
     return `<div class="bz-row${early ? ' early' : ''}${win ? ' win' : ''}${isNew ? ' in' : ''}" style="--c:${teamColor(x.team)};--i:${i}"><span class="bz-name">${esc(teamName(x.team))}${win ? '<span class="bz-tag">搶到了</span>' : ''}${early ? '<span class="bz-tag soft">太早按</span>' : ''}</span><span class="bz-t">${Q.buzz.fmt(x.d)}</span></div>`;
@@ -3095,7 +3819,7 @@
     });
     const FRAMES = '.e-frame, .h-frame, .f-frame, .pt-fig';   // 框裡的圖放大後超出框的部分看不到，只算框
     body.querySelectorAll(`.opt, .tf-disc, .g-disc, .g-eq, .flip, .j-lyrics, .f-card, .fig, .br-prod img, figure, img, video, ${FRAMES}`).forEach((e) => { if (!(e.parentElement && e.parentElement.closest(FRAMES)) && seen(e)) add(e.getBoundingClientRect()); });
-    screenEl.querySelectorAll('.q-head .mat-chip, .q-head .timer, .tip-btn, .tipbox').forEach((e) => { if (seen(e)) add(e.getBoundingClientRect()); });
+    screenEl.querySelectorAll('.q-head .mat-chip, .q-head .timer, .a-badge, .tip-btn, .tipbox').forEach((e) => { if (seen(e)) add(e.getBoundingClientRect()); });
     return out;
   }
   // 在 x0～x1 這一直欄裡，從 top 往下找第一個高度 h 不碰到內容的位置；找不到回傳 null
@@ -3164,8 +3888,9 @@
     const c = 2 * Math.PI * 52, fg = $('#tr-fg');
     fg.style.strokeDasharray = c; fg.style.strokeDashoffset = c * (1 - left / (total || BZ_ANS / 1000));
     $('#tr-num').textContent = Math.ceil(left);
+    flyTimer();
   }
-  // 開始前的 3、2、1 和倒數完的「GO」（老大 2026-12-22）：半透明大字，照字型實際字身量出字級（數字字高＝畫面高，「GO」略小）
+  // 開始前的 3、2、1（老大 2026-12-22；倒數完改蓋章，老大 2026-12-26）：半透明大字，照字型實際字身量出字級（數字字高＝畫面高，「GO」略小）
   const cdCtx = document.createElement('canvas').getContext('2d');
   function cdHTML(n, high = 1080, id = 'bz-cdn') {
     const family = getComputedStyle(stage).getPropertyValue('--f-display');
@@ -3173,18 +3898,12 @@
     const m = cdCtx.measureText(String(n)), up = m.actualBoundingBoxAscent, down = m.actualBoundingBoxDescent, size = high / (up + down) * 1000;
     return `<svg class="bz-cdn" id="${id}" data-n="${n}" viewBox="0 0 1920 1080" aria-hidden="true"><text x="960" y="${((1080 - high) / 2 + up * size / 1000).toFixed(1)}" text-anchor="middle" font-size="${size.toFixed(1)}">${n}</text></svg>`;
   }
-  // 倒數一結束：「GO」直接閃現約 0.6 秒後淡出
-  let goOff = 0;
-  function flashGo() {
-    clearTimeout(goOff); goEl.innerHTML = cdHTML('GO', 700, 'bz-go');
-    goOff = setTimeout(() => { goEl.innerHTML = ''; }, 750);
-  }
   function buzzPaint() {
     const st = stage.classList, b = B && buzzHere() ? B : null, ph = b ? b.phase : 'idle', t = nowMs();
     st.toggle('bz-blur', ph === 'rank');
     st.toggle('bz-answering', ph === 'ans');
     st.toggle('bz-open', !!b && b.kind === 'open' && ph !== 'done');
-    buzzTimer(ph === 'ans' ? Math.max(0, (b.ansEnd - t) / 1000) : ph === 'pick' ? Math.max(0, (b.pickEnd - t) / 1000) : null, ph === 'pick' ? b.total / 1000 : 0);
+    buzzTimer(ph === 'ans' ? Math.max(0, (b.ansEnd - t) / 1000) : ph === 'pick' && t >= b.cdAt ? Math.max(0, (b.pickEnd - t) / 1000) : null, ph === 'pick' ? b.total / 1000 : 0);
     let key = '', html = '';
     if (ph === 'cd') {
       const left = Math.max(1, Math.ceil((b.endAt - t) / 1000));
@@ -3208,7 +3927,7 @@
       key = 'ans:' + B.order.join() + ':' + B.cur + ':' + B.wrong.join();
       // 整排只在第一次出現時飛進來；換人時原地縮小、下一名原地放大
       html = `<div class="bz-side${String(bzEl._k).startsWith('ans:') ? ' still' : ''}">${sideRows}</div>`;
-    } else if (b && b.kind === 'open' && (ph === 'open' || ph === 'hold' || ph === 'stuck')) {
+    } else if (b && b.kind === 'open' && ((ph === 'open' && b.wrong.length) || ph === 'hold' || ph === 'stuck')) {   // 剛開放只有蓋章，不再掛「開放搶答」標籤（老大 2026-12-26）
       const out = b.wrong.map((i) => `<i style="--c:${teamColor(i)}">${esc(teamName(i))} ✕</i>`).join('');
       key = ph + ':' + b.wrong.join();
       html = `<div class="bz-race ${ph}"><b>${ph === 'open' ? '開放搶答！' : ph === 'hold' ? '有人搶了！' : '全部鎖住，等主持人決定'}</b>${out}</div>`;
@@ -3234,7 +3953,7 @@
       const teams = Object.keys(picks).map(Number).filter((t) => picks[t] === i).sort((a, b) => a - b);
       if (!teams.length) return '';
       const r = o.getBoundingClientRect(), x = (r.left - sr.left) / k, y = (r.top - sr.top) / k, w = r.width / k, h = r.height / k;
-      const img = o.classList.contains('img-opt'), stack = !!o.closest('.stack');
+      const img = o.classList.contains('img-opt'), stack = !!o.closest('.stack') && !o.closest('.many');   // 5、6 個兩欄：組名照一般選項放在框上緣
       let pos, fit = '';
       if (tf) pos = `${i === 0 ? `right:${Math.round(1920 - x + 36)}px` : `left:${Math.round(x + w + 36)}px`};top:${Math.round(y + h / 2)}px`;
       else {
@@ -3323,7 +4042,7 @@
     if (q) {
       const ty = Q.types[q.type], ctx = ctxFor(q), p = ty.plan(q, ctx);
       const mi = round() ? modeInfo(q, round()) : null;
-      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(seriesSecret() && G.step < p.reveal ? [] : q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.playName || q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, orig: p.orig || 0, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), stage: ty.stage ? ty.stage(q, G.step) : null, points: points(q), type: q.type, half: q.type === 'order' ? Q.types.order.part : 0, chase: chaseLive(), counted: locked() };
+      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(seriesSecret() && G.step < p.reveal ? [] : q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.playName || q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, orig: p.orig || 0, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), stage: ty.stage ? ty.stage(q, G.step) : null, points: points(q), type: q.type, half: q.type === 'order' ? Q.types.order.part : 0, chase: chaseLive(), hand: noPhoneWhy() === 'off', counted: locked() };
       const ts = tipState(); qInfo.tipLeft = ts ? ts.left : 0; qInfo.tipUsed = tipN;
       if (ts) {
         const nx = ts.steps[tipN], shown = ts.steps.slice(0, tipN).filter((x) => x.text);
@@ -3333,6 +4052,9 @@
       // 有聲音／影片的題目：手機主持人顯示播放、停止按鈕
       const mb = [Q.blk(q.question), Q.blk(q.answer), Q.blk(q.reveal)];
       qInfo.media = ty.replay ? (mb.some((b) => b.audio) ? 'audio' : mb.some((b) => b.video) ? 'video' : '') : '';
+      qInfo.qAudio = q.type === 'choice' && !!mb[0].audio;   // 聽歌選擇題：手機主持人第 2 下的按鈕寫「播放音樂」
+      // 選擇題只有答案聲音：公布前沒有題目聲音可重播
+      if (q.type === 'choice' && qInfo.media === 'audio' && !qInfo.revealed && !mb[0].audio) qInfo.media = '';
       // 只有揭曉影片（題目本身沒有影音）：公布前不給手機「題目重播」，公布後才出現重播／停止（2026-12-02 老大）
       if (qInfo.media && !qInfo.revealed && Q.revealVid(q) && !mb[0].audio && !mb[0].video) qInfo.media = '';
       // 公布後播的是揭曉影片：手機重播卡寫「重播畫面：<名稱>」（2026-12-02 老大）
@@ -3343,7 +4065,7 @@
       if (qInfo.media && qInfo.revealed && chorusOf(q)) qInfo.chorus = true;
       // 系列 carry：🎬 卡公布前＝從 from 播到停點，公布後＝從停點播到公布停點（卡片寫「重播畫面：答案」）
       if (ctx.carry) { qInfo.media = 'video'; if (ctx.carry.muted) qInfo.muted = true; else delete qInfo.muted; if (qInfo.revealed) qInfo.rvName = Q.blkText(q.answer) || ''; else delete qInfo.rvName; }
-      qInfo.ready = ctx.carry ? 0 : buzzOn() ? buzzReady(q, p) : p.ready; qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
+      qInfo.ready = ctx.carry ? 0 : buzzReady(q, p); qInfo.flow = flowOf(q); qInfo.go = goState(); qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
       const sb = setBlock(G.qi);
       // bgm：手機主持人頁當成「系列」（不顯示素材重播、小結寫「系列」）；背景音樂本身看 bgmInfo()
       if (sb) qInfo.set = { label: sb.label, caption: sb.ser && seriesSecret() && !qInfo.revealed ? '' : sb.mat.caption || '', kind: Q.matKind(sb.mat), bgm: sb.ser, no: sb.no, n: sb.n, last: sb.end === G.qi, open: !matView.hidden };
@@ -3361,13 +4083,16 @@
     return {
       from: 'main', screen: G.screen, theme: round() ? rTitle(round()) : t ? t.name : '', teams: G.teams, q: qInfo, next: nextInfo, mat: matInfo,
       round: round() ? { name: rTitle(round()), mode: Q.roundModeLabel(roundFull()), modeText: '', scoring: round().demo ? '練習計分，進入遊戲後歸零' : roundScoreText(round(), G.set && G.set.ids), demo: !!round().demo } : null,
-      rounds: groupRoundObjs().map((r, i) => ({ key: 'round:' + r.key, id: r.key, no: i + 1, name: rTitle(r), mode: Q.roundModeLabel(r), music: !!r.music, demo: !!r.demo, n: Q.roundN(r), done: roundDone(r), next: nextRoundObj() === r })),
+      rounds: groupRoundObjs().map((r, i) => ({ key: 'round:' + r.key, id: r.key, no: i + 1, name: rTitle(r), mode: Q.roundModeLabel(r), music: !!r.music, demo: !!r.demo, n: nOf(r), done: roundDone(r), next: nextRoundObj() === r })),
       group: G.groupRounds && G.groupRounds.length ? { key: G.group, name: G.groupName, desc: maskNames(G.groupDesc, groupRoundObjs()), auto: G.group === 'auto' } : null,
-      groups: G.screen === 'pick' ? groupList().map((g, i) => ({ i, key: g.key, name: g.name || g.key, outline: groupOutline(g).map((o) => `${o.name} ${o.n} 關`).join('、'), rounds: groupOwnRounds(g).map((r) => ({ key: r.key, name: rTitle(r), desc: maskNames(r.desc || '', [r]), music: !!r.music, done: isPlayed(r) })) })) : null,
+      groups: G.screen === 'pick' ? groupList().map((g, i) => { const st = groupState(g); return { i, key: g.key, name: g.name || g.key, outline: groupOutline(g).map((o) => `${o.name} ${o.n} 關`).join('、'), tag: st.tag, full: st.full, rounds: st.items.map((x) => ({ key: x.r.key, name: rTitle(x.r), desc: maskNames(x.r.desc || '', [x.r]), music: !!x.r.music, done: x.done, sub: !!x.from, again: x.again })) }; }) : null,
+      save: saveCur() ? { id: SID, name: saveCur().name, aud: audOf() } : null,
+      saves: G.screen === 'saves' ? saveSnapshot() : null,
+      spent: G.screen === 'pick' && allSpent(), replaying: !!G.replaySince,
       cats: G.screen === 'pick' || (G.screen === 'result' && G.quick) ? catList().map((c) => ({ name: c.name, n: c.rounds.length, left: c.left.length, rounds: c.rounds.map((r) => ({ key: r.key, name: rTitle(r), desc: maskNames(r.desc || '', [r]), music: !!r.music, done: isPlayed(r) })) })) : null,
       pickView: G.pickView, pickSel: G.pickSel || 0, phoneTeams: liveSlots().length, demoOK: demoOK(),
       quick: G.quick || '', ctl: ctlMode()[1],
-      demo: Q.demoRound ? { key: 'round:demo', n: Q.roundN(Q.demoRound), done: !!G.demoDone } : null,
+      demo: Q.demoRound ? { key: 'round:demo', n: fullN(Q.demoRound), done: !!G.demoDone } : null,
       gap: G.screen === 'gap' && G.set ? gapInfo(G.qi) : null,
       demoSteps: G.screen === 'intro' && isDemo() ? G.set.ids.map((id) => modeInfo(sq(id), round()).name) : null,
       preload: { done: PL.done, total: PL.total, pct: Math.max(0, PL.pct), ready: PL.total > 0 && plReady() },
@@ -3383,11 +4108,16 @@
       // 題組結算＋休息卡（手機：開始下一關大按鈕、亮點、排名與名次變化；最後一關手機照樣顯示累計）
       end: (G.screen === 'result' || G.screen === 'rest') && G.endKey ? endData() : null,
       setN: G.set ? G.set.ids.length : 0, bgm: bgmInfo(),
-      canResume: G.screen === 'title' && !!(saved && saved.teams && saved.teams.length && !['title', ...(saved.started ? ['pick', 'teams'] : [])].includes(saved.screen)),
+      canResume: G.screen === 'title' && canResumeNow(),
       canBack: G.screen === 'title' && !!ongoing(), started: !!G.started,
       buzz: buzzInfo(), qrOn
     };
   }
+  const saveSnapshot = () => {
+    const ready = singlePool().length > 0, list = Saves.list();
+    return { list: list.map((s) => { const st = ready ? saveStats(s) : null; return { id: s.id, name: s.name, last: dayText(s.last), played: st ? st.played : null, left: st ? st.left : null, warn: st ? saveWarn(st) : '' }; }),
+      sel: SV.sel, current: SID, undo: Saves.undoInfo(), back: !!(SV.from && SID) };
+  };
   function broadcast() { if (!PREVIEW) bus.post(snapshot()); }
 
   /* ---------- 指令（鍵盤與主持人視窗共用） ---------- */
@@ -3421,7 +4151,7 @@
     if (cmd === 'reveal') {
       const q = curQ(); if (G.screen !== 'q' || !q) return;
       const p = planFor(q); if (G.step >= p.reveal) return;
-      if (T.running) timerStop();
+      goReset(); if (T.running) timerStop();
       const pv = G.step; G.step = p.reveal; return applyStep(pv);
     }
     if (cmd === 'timerPause') return timerToggle();
@@ -3434,6 +4164,22 @@
     if (cmd === 'matReplay') return matReplay();
     if (cmd === 'matClose') return closeMatView();
     if (cmd === 'menu') { menuArmed = Date.now(); return toMenu(); }
+    // 團存檔（手機主持人）：換存檔、選、新增、改名、清紀錄、刪除、復原（清紀錄、刪除由手機自己確認兩次）
+    if (cmd === 'saveSwitch') { if (G.screen === 'title' || G.screen === 'pick') { if (overlay) closeOverlay(); openSaves(G.screen); } return; }
+    if (String(cmd).startsWith('save')) {
+      if (G.screen !== 'saves') return;
+      const a = arg || {}, s = Saves.get(a.id);
+      if (cmd === 'saveSelect') return chooseSave(a.id);
+      if (cmd === 'saveBack') { SV.view = 'list'; return savesBack(); }
+      if (cmd === 'saveNew') { SV.view = 'new'; return submitName(a.name); }
+      if (cmd === 'saveRename' && s) { if (!Saves.rename(s.id, a.name)) flash('已經有同名的存檔'); return refreshSaves(); }
+      if (cmd === 'saveClear' && s) { SV.armed = 'clear:' + s.id; return saveClear(s.id); }
+      if (cmd === 'saveDelete' && s) { SV.armed = 'delete:' + s.id; return saveDelete(s.id); }
+      if (cmd === 'saveUndo') return saveUndo();
+      return;
+    }
+    if (cmd === 'aud') return setAud(String(arg || ''));
+    if (cmd === 'replayOld') { if (G.screen === 'pick') replayOld(); return; }
     if (cmd === 'rest') return toggleRest();
     if (cmd === 'ranking') { G.rankStep = 0; return show('ranking'); }
     if (cmd === 'play') return startRound(arg);
@@ -3478,11 +4224,17 @@
     G.pickView = G.pickView || 'cards';
     if (!(G.groupRounds && G.groupRounds.length) && G.picked && G.picked.length) { G.groupRounds = ['demo'].concat(G.picked); G.group = 'old'; G.groupName = '上次選的關卡'; }
     Q.loadRounds().then(() => { if (pickedOrder().length) preloadPicked(); });
+    if (G.screen === 'saves') G.screen = G.started ? 'pick' : 'title';   // 換存檔畫面上重新整理：回到比賽
     return show(['q', 'gap', 'material', 'setend', 'result'].includes(G.screen) && !G.set ? 'menu' : G.screen === 'loading' ? 'teams' : G.screen);
   }
 
   document.addEventListener('keydown', (e) => {
     const typing = e.target.closest('input, select, textarea');
+    if (typing && e.target.id === 'sv-name') {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.target.blur(); submitName(e.target.value); }
+      else if (e.key === 'Escape') { e.target.blur(); savesBack(); }
+      return;
+    }
     if (typing) { if (e.key === 'Enter' && G.screen === 'teams' && !overlay) { e.target.blur(); teamsDone(); } return; }
     if (overlay) {
       if (e.key === 'Escape') closeOverlay();
@@ -3493,6 +4245,7 @@
     if (sampleOn && e.key.toLowerCase() !== 'v') { e.preventDefault(); endSample(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } return; }
     if (G.screen === 'pick' && !sampleOn && pickKey(e)) return;
+    if (G.screen === 'saves' && !sampleOn && savesKey(e)) return;
     const k = e.key;
     const digit = /^(?:Digit|Numpad)([1-6])$/.exec(e.code);   // 筆電右側數字盤也能加分
     if (digit) { e.preventDefault(); return score(+digit[1] - 1, e.shiftKey ? -1 : 1); }
@@ -3538,14 +4291,18 @@
     Q.sound.unlock(); next();
   });
   document.addEventListener('click', (e) => {
+    const card = e.target.closest('section.sv');   // 存檔卡整張可以點
+    if (card && !e.target.closest('button')) { Q.sound.unlock(); return savesDo(card.dataset.sv); }
     const b = e.target.closest('button'); if (!b) return;
     Q.sound.unlock();
     const d = b.dataset;
+    if (d.sv) return savesDo(d.sv);
     if (d.mode) return setDisp({ mode: d.mode });
     if (d.swatch) return setDisp({ custom: d.swatch });
     if (d.ip != null) { phoneIdx = +d.ip; return renderPhone(); }
     if (d.gflow) { galleryFlow = d.gflow; return show('gallery'); }
     if (d.gal) { const g = (Q.GALLERY_LIST || []).find((x) => x.tpl === d.gal); if (!g) return; Q.sound.unlock(); G.set = Q.setFromIds(G.galTheme, Q.orderSets(g.ids)); G.qi = 0; G.step = 0; Q.sound.play('whoosh'); return show(matFirst(0) ? 'material' : 'q'); }
+    if (d.aud != null) return setAud(d.aud);
     if (d.count) { setTeamCount(+d.count); Q.sound.play('option', +d.count); return show('teams'); }
     if (d.rand != null) { const i = +d.rand; G.teams[i].name = randomName(G.teams.map((t) => t.name)); Q.sound.play('option', i); return show('teams'); }
     if (d.group != null) return startGroup(+d.group);
@@ -3556,7 +4313,7 @@
     if (d.from) return startGroup(G.pickGroup, d.from);
     if (d.single) return startSingle(d.single);
     if (d.reset) {
-      const c = d.reset === 'group' ? groupOwnRounds(groupList()[G.pickGroup]) : (catList().find((x) => x.name === G.pickCat) || { rounds: [] }).rounds;
+      const c = d.reset === 'group' ? groupOwnRounds(groupList()[G.pickGroup]).concat(groupState(groupList()[G.pickGroup]).rounds) : (catList().find((x) => x.name === G.pickCat) || { rounds: [] }).rounds;
       resetPlayed(c); Q.sound.play('option', 1); return show('pick');
     }
     if (d.pk) {   // 選題組畫面下方的快速鍵按鈕：等同按對應的鍵
@@ -3586,6 +4343,7 @@
       case 'backgame': return G.screen === 'teams' ? backToGame() : continueGame();
       case 'resetplayed': if (b.dataset.armed) { resetPlayed(); flash('已玩過的關卡紀錄已重置'); return renderSettings(); } b.dataset.armed = 1; b.textContent = '再按一次確認重置'; return;
       case 'quickhome': return quickHome();
+      case 'replayold': return replayOld();
       case 'endnext': return ['result', 'rest'].includes(G.screen) ? next() : null;   // 結算頁、休息卡的下一關卡片（滑鼠點）
       case 'endprev': return G.screen === 'result' || G.screen === 'chaseend' ? prev() : null;
       case 'chaseok': return G.screen === 'chaseend' ? chaseSettle() : null;
@@ -3644,12 +4402,12 @@
   document.addEventListener('mousemove', () => { document.body.classList.remove('nocursor'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('nocursor'), 2500); });
 
   /* ---------- 離線版本與自動更新 ---------- */
-  function setOffline(text, ok) { offline = { text, ok }; const el = $('#load-offline'); if (el) el.textContent = text; if (G.screen === 'title') { const c = $('.corner-info'); if (c) RENDER.title(); } }
+  function setOffline(text, ok) { offline = { text, ok }; const el = $('#load-offline'); if (el) el.textContent = text; if (G.screen === 'title') { const c = $('.corner-info'); if (c) RENDER.title(); } else refreshSaves(); }
   let swReg = null, reloading = false;
   function applyUpdate(force) {
     if (!swReg || !swReg.waiting) return;
     // 換版本會讓所有分頁重新整理：自動套用只限主控頁，或剛開、沒人回應又沒有進行中比賽的待命頁
-    if (!force && (G.screen !== 'title' || !(role === 'main' || (role === 'waiting' && !liveGame(Q.load('game', null)))))) return;
+    if (!force && (!['title', 'saves'].includes(G.screen) || !(role === 'main' || (role === 'waiting' && !liveGame(Q.load('game', null)))))) return;
     swReg.waiting.postMessage({ type: 'skipWaiting' });
   }
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
@@ -3659,10 +4417,10 @@
     navigator.serviceWorker.register('sw.js').then((reg) => {
       swReg = reg;
       const watch = (w) => w && w.addEventListener('statechange', () => {
-        if (w.state === 'installed' && navigator.serviceWorker.controller) { updateReady = true; flash('已下載新版本，回到標題畫面時會自動套用'); if (G.screen === 'title') applyUpdate(); }
+        if (w.state === 'installed' && navigator.serviceWorker.controller) { updateReady = true; flash('已下載新版本，回到標題畫面時會自動套用'); if (G.screen === 'title' || G.screen === 'saves') applyUpdate(); }
         if (w.state === 'activated') checkOffline();
       });
-      if (reg.waiting && navigator.serviceWorker.controller) { updateReady = true; if (G.screen === 'title') applyUpdate(); }
+      if (reg.waiting && navigator.serviceWorker.controller) { updateReady = true; if (G.screen === 'title' || G.screen === 'saves') applyUpdate(); }
       watch(reg.installing);
       reg.addEventListener('updatefound', () => watch(reg.installing));
       reg.update().catch(() => {});
@@ -3765,9 +4523,14 @@
   Q.sound.config(settings.global.sound);
   Q.mediaVolume(settings.global.sound.enabled ? settings.global.sound.volume : 0);
   applyDisplay(); renderCtl();
+  Saves.writable = () => role === 'main';
+  Saves.onChange = savesChanged;
+  Saves.onError = () => flash('存檔寫進電腦失敗，紀錄暫時只在瀏覽器裡');
   Q.loadRounds().then(() => {
+    if (!PREVIEW && !GALLERY) Saves.sync().then(() => { migratePlayed(); savesChanged(); });
     if (!PREVIEW && !GALLERY && (G.screen === 'menu' || G.screen === 'pick') && !overlay) return show(G.screen);
     if (!PREVIEW && !GALLERY && G.screen === 'title') RENDER.title();   // 關卡讀完才算得出分類色卡
+    refreshSaves();   // 關卡讀完才算得出剩幾關
     broadcast();
   });
   if (PREVIEW) startPreview();
@@ -3790,7 +4553,7 @@
         if (role !== 'probe') return;
         setRole('waiting');
         broadcast(); buzzSend();   // 手機拿到開始頁才有按鈕可以按
-        if (G.screen === 'title') applyUpdate();
+        if (G.screen === 'title' || G.screen === 'saves') applyUpdate();
       }), PROBE_WAIT);
     })();
   }

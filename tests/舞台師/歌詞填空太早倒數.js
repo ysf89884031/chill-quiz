@@ -71,6 +71,7 @@ const HOOK = () => { window.__au = []; const A = window.Audio; window.Audio = fu
       const tag = `${id} 第 ${qi + 1} 題｜${timing}｜${way}`;
       const where = () => host.evaluate(() => (document.querySelector('#where') || {}).innerText || '');
       if (!new RegExp(`第 ${qi + 1} 題`).test(await where())) { ok(tag + '：到題目', false, await where()); break; }
+      await sleep(400);   // 剛換題 1 秒內不接受開始（S-9）
       await host.click('#host [data-cmd="next"]');   // ▶ 播放音樂
       const b = q.question, len = +q.pause - (+b.start || 0);
       if (timing === '播放後0.5秒') await sleep(500);

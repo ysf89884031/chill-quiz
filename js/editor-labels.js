@@ -23,7 +23,7 @@
     const k = it.uid;
     if (hitMemo[k] && hitMemo[k].rev === ED.rounds.length + ':' + ED.freeRounds.length) return hitMemo[k].v;
     const v = ED.roundsOf(it).slice();
-    ED.freeRounds.forEach((r) => r.ids.forEach((id, i) => { if (id === it.id || (it.element && id.startsWith(it.id + '-'))) v.push({ r, n: i + 1, id }); }));
+    // 獨立關卡 freeRounds 已由 ED.roundsOf 一起算
     hitMemo[k] = { rev: ED.rounds.length + ':' + ED.freeRounds.length, v };
     return v;
   };

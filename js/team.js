@@ -108,7 +108,18 @@
   /* ---------- 畫面 ---------- */
   const L = 'ABCDEF', TF = ['○ 對', '✕ 錯'];
   let sig = '';
-  const set = (html) => { if (sig !== html) { sig = html; $('#body').innerHTML = html; } };
+  const set = (html) => { if (sig !== html) { sig = html; $('#body').innerHTML = html; fitOpts(); } };
+  // 排順序的選項文字：一行、放不下縮字（最小 14px，再放不下才照舊換行）
+  function fitOpts() {
+    const els = [...document.querySelectorAll('.od-btn > span')]; if (!els.length) return;
+    els.forEach((e) => { e.classList.add('one'); e.style.fontSize = ''; });
+    let fs = parseFloat(getComputedStyle(els[0]).fontSize);
+    const over = () => els.some((e) => e.scrollWidth > e.clientWidth + 1);
+    while (fs > 14 && over()) { fs--; els.forEach((e) => { e.style.fontSize = fs + 'px'; }); }
+    els.forEach((e) => { if (e.scrollWidth > e.clientWidth + 1) e.classList.remove('one'); });
+  }
+  addEventListener('resize', fitOpts);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitOpts);
   function draw() {
     const online = !!ws && ws.readyState === 1, stale = online && S && nowT() - lastRx > 7000;
     const st = $('#st'), tb = $('#team'), hint = $('#hint');
@@ -133,33 +144,35 @@
         status = '旁觀'; body = '<div class="mid"><div class="big1">本關旁觀</div><div class="sub">這一關由落後的組追分<br>請看投影</div></div>';
       } else if (S.chase) {   // 追分關的問答題不用手機搶答（舊格式沒有這欄＝false）
         status = '追分關'; body = '<div class="mid"><div class="big1">本關不用<br>手機作答</div><div class="sub">請看投影</div></div>';
+      } else if (S.hand) {   // ⚙ 手機搶答關掉的搶答題
+        status = '舉手搶答'; body = S.hand === 'done' ? '<div class="mid"><div class="big1">這題結束了</div><div class="sub">請看投影</div></div>' : '<div class="mid"><div class="big1">這題請<br>舉手搶答</div><div class="sub">看主持人</div></div>';
       } else if (S.kind === 'open' && ['arm', 'open', 'hold', 'ans', 'stuck'].includes(ph)) {
         const locked = S.wrong.includes(team), pos = S.order.indexOf(team), cur = S.order[S.cur];
         if (mine.buzzed && pos < 0 && ph === 'open' && nowT() - (mine.sent || 0) > 1500) mine.buzzed = false;   // 沒被收到（例如剛好重新開放）：可以再按
         const answering = ph === 'ans' && S.teams[cur] ? `${esc(S.teams[cur].name)} 回答中` : '';
-        if (locked) { status = '這題鎖住了'; body = qiang(false, '這題不能再搶', S.pen.includes(team) ? '搶到答錯了<br>開放 1 秒內就按，扣 1 分' : '搶到答錯了'); }
+        if (locked) { status = '這題鎖住了'; body = qiang(false, '這題不能再搶', S.pen.includes(team) ? '搶到答錯了<br>開放 0.5 秒內就按，扣 1 分' : '搶到答錯了'); }
         else if (pos >= 0 && ph === 'ans' && cur === team) { status = '輪到你們！'; body = qiang(false, '輪到你們回答！', '5 秒內說出答案'); }
         else if (pos >= 0 || mine.buzzed) { status = '已送出'; body = qiang(false, '已按下', pos > S.cur ? `排隊中，前面還有 ${pos - S.cur} 組` : '等一下…'); }
         else if (ph === 'arm') { status = '準備'; body = qiang(false, '素材開始就能搶', ''); }
         else if (ph === 'stuck') { status = '等主持人'; body = qiang(false, '', '等主持人決定'); }
-        else { status = answering || '開放搶答！'; body = qiang(true, '', answering ? '現在按可以排下一個' : ''); tip = S.noPen ? '這一輪答錯不扣分' : '剛開放 1 秒內按、又答錯，扣 1 分'; }
+        else { status = answering || '開放搶答！'; body = qiang(true, '', answering ? '現在按可以排下一個' : ''); tip = S.noPen ? '這一輪答錯不扣分' : '剛開放 0.5 秒內按、又答錯，扣 1 分'; }
       } else if (S.kind === 'rush' && ['cd', 'wait', 'rank', 'ans'].includes(ph)) {
         const before = t < S.endAt;
         if (!mine.buzzed) {
           status = before ? '倒數中… 現在按算太早' : '開放搶答！';
-          body = qiang(true, '', ''); tip = '只按一下，第一次按的時間才算';
+          body = qiang(true, '', ''); tip = S.noPen ? '只按一下，第一次按的時間才算' : '只按一下算數；開放 0.5 秒內按又答錯扣 1 分';
         } else {
           const mineRow = S.list.find((x) => x.team === team), d = mineRow ? mineRow.d : (mine.at - S.endAt) / 1000;
           const pos = S.order.indexOf(team), cur = S.order[S.cur];
           let line = '等各組按完…';
-          if (ph === 'ans') line = S.wrong.includes(team) ? '這次答錯了' : cur === team ? '輪到你們回答！' : pos > S.cur ? `你們是第 ${pos + 1} 名，等前面答完` : '等主持人公布';
+          if (ph === 'ans') line = S.wrong.includes(team) ? (S.pen.includes(team) ? '答錯了<br>開放 0.5 秒內就按，扣 1 分' : '這次答錯了') : cur === team ? '輪到你們回答！' : pos > S.cur ? `你們是第 ${pos + 1} 名，等前面答完` : '等主持人公布';
           else if (ph === 'rank') line = d < 0 ? '太早按了，排在後面' : pos === 0 ? '第 1 名，請準備回答！' : `你們是第 ${pos + 1} 名`;
           status = '已送出';
           body = qiang(false, `已送出 ${fmt(d)}`, line);
           if (ph === 'ans' && cur === team) status = '輪到你們！';
         }
       } else if (S.kind === 'order' && S.od && ph === 'pick') {
-        const od = S.od, open = t >= S.endAt && t < S.pickEnd, locked = t >= S.pickEnd, left = Math.max(0, Math.ceil((S.pickEnd - Math.max(t, S.endAt)) / 1000)), full = mine.seq.length === 4;
+        const od = S.od, open = t >= S.endAt && t < S.pickEnd, locked = t >= S.pickEnd, left = Math.max(0, Math.ceil((S.pickEnd - Math.max(t, S.cdAt)) / 1000)), full = mine.seq.length === 4;
         if (mine.done) {
           status = '已送出'; tip = '送出後不能改';
           body = `<div class="od-done"><div class="big1">已送出</div>${mine.seq.map((k, p) => orderRow(p, k, od.items[k], '')).join('')}<div class="sub">等公布答案</div></div>`;
@@ -176,18 +189,22 @@
         status = '這題結束了';
         body = `<div class="od-done res"><div class="big1">${head}　${row.counted ? '' : row.chase ? (row.n === 4 ? '記 1 題' : '') : '+' + row.gain}</div>${row.counted ? '<div class="sub">這題已計分，分數不再變動</div>' : ''}${row.seq ? row.seq.map((k, p) => orderRow(p, k, od.items[k], od.answer[p] === k ? 'ok' : 'no')).join('') : ''}<div class="sub">正確順序<br><b>${od.answer.map((k) => L[k]).join(' → ')}</b></div></div>`;
       } else if (S.kind === 'choice' && ph === 'pick') {
-        const open = t >= S.endAt && t < S.pickEnd, left = Math.max(0, Math.ceil((S.pickEnd - t) / 1000)), locked = t >= S.pickEnd;
+        const open = t >= S.endAt && t < S.pickEnd, left = Math.max(0, Math.ceil((S.pickEnd - Math.max(t, S.cdAt)) / 1000)), locked = t >= S.pickEnd;
         status = !open && !locked ? '準備…' : locked ? (mine.pick >= 0 ? `已鎖定 ${L[mine.pick]}` : '時間到，沒有選') : mine.pick >= 0 ? `剩 ${left} 秒　還可以改` : `選擇題　剩 ${left} 秒`;
-        const n = S.tf ? 2 : Math.min(6, S.opts || 4);   // 照這一題實際的選項數（4 個以下直排；5、6 個排兩欄）
+        const n = S.tf ? 2 : Math.min(4, S.opts || 4);   // 照這一題實際的選項數（最多 4 個，直排）
         if (S.tf && mine.pick >= 0) status = status.replace(`已鎖定 ${L[mine.pick]}`, `已鎖定 ${TF[mine.pick]}`);
         body = `<div class="s4${S.tf ? ' tf2' : n > 4 ? ' g2' : ''}">${Array.from({ length: n }, (_, k) => `<button type="button" class="k c${S.tf ? (k ? 'A' : 'C') : L[k]}${mine.pick >= 0 && mine.pick !== k ? ' dim' : ''}${mine.pick === k ? ' pick' : ''}${!open ? ' wait' : ''}" data-k="${k}" ${open ? '' : 'disabled'}>${S.tf ? TF[k] : L[k]}</button>`).join('')}</div>`;
-        tip = open ? `${Math.round((S.pickEnd - S.endAt) / 1000)} 秒內可以改；各組都選好就提早公布` : '';
+        tip = open ? `${Math.round((S.pickEnd - S.cdAt) / 1000)} 秒內可以改；各組都選好就提早公布` : '';
       } else {
         let line = '看投影幕上的題目<br>主持人開始後才能按';
         let head = '等主持人開始';
         if (ph === 'done') {
           head = '這題結束了';
-          if (S.kind === 'choice') { const r = S.right, got = S.winners && S.winners.includes(team); head = mine.pick < 0 ? '這題沒有作答' : got ? '答對了！' : '答錯了'; line = r != null ? `正確答案是 ${S.tf ? TF[r] : L[r]}` : ''; }
+          if (S.kind === 'choice') {   // S-3：顯示投影算分用的選項（公布前送到的最後一次改選），手機與分數一致
+            const r = S.right, got = S.winners && S.winners.includes(team), cnt = S.picks && S.picks[team] != null ? +S.picks[team] : (S.picks ? -1 : mine.pick);
+            const nm = (k) => (S.tf ? TF[k] : L[k]);
+            head = cnt < 0 ? '這題沒有作答' : got ? '答對了！' : '答錯了'; line = (cnt >= 0 ? `你們選 ${nm(cnt)}　` : '') + (r != null ? `正確答案是 ${nm(r)}` : '');
+          }
           else if (S.win === team) { head = '答對了！'; line = S.locked ? '這題已計分' : '加分囉'; }
           else if (S.win >= 0 && S.teams[S.win]) { head = `${S.teams[S.win].name} 答對`; line = '等下一題'; }
           else { head = '這題沒有人答對'; line = '等下一題'; }

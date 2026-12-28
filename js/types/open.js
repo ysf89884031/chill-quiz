@@ -31,7 +31,7 @@
     // 英數字約半個字寬，以「全形字數」估算長度
     const txt = a.text || Q.blkText(a), len = [...txt].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);
     const sz = len > 24 ? ' xlong' : len > 15 ? ' long' : '';
-    return `<div class="ans-card ${cls || ''}${sz}">${media}<div class="ans-body"><small>答案</small><b>${esc(txt)}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div></div>`;
+    return `<div class="ans-card ${cls || ''}${sz}">${media}<div class="ans-body"><small>答案</small><b>${esc(txt)}</b>${q.note ? `<span>${esc(Q.noteShow(q))}</span>` : ''}</div></div>`;
   };
 
   /* ---------- E：看圖揭曉 ---------- */
@@ -46,7 +46,9 @@
   };
   function viewE(el, q, n, animate) {
     const fig = el.querySelector('.fig'); if (!fig || !fig._g) return;
-    const eff = el._eff || effectOf(q), p = Q.types.open.plan(q, el._ctx), box = camBoxOf(q, eff);
+    const eff = el._eff || effectOf(q), box = camBoxOf(q, eff);
+    const p0 = Q.types.open.plan(q, el._ctx), p = { orig: p0.orig ? p0.orig - 1 : 0, reveal: p0.reveal - 1 };   // 第 0 步還沒出圖：畫面效果的步數從出圖那一步起算
+    n = Math.max(0, n - 1);
     const revealed = n >= (p.orig || p.reveal);   // 畫面是否已經是原圖（原圖那一步起就完整清楚，答案到公布才出現）
     const full = { tx: 0, ty: 0, s: 1 };
     // 放大拉遠：第 n 步倍率 s0＋(1−s0)×n/orig（orig＝原圖那一步），中心固定在起點框中心，碰邊才內推
@@ -236,20 +238,7 @@
   }
 
   /* ---------- G：聽音 ---------- */
-  // ans＝true：播答案片段（題目／答案成對的聲音題，公布與公布後按 L；2026-12-18 偏執素材控轉老大指示）
-  function playAudio(el, q, ans) {
-    const b = ans ? Q.blk(q.answer) : Q.blk(q.question);
-    if (!b.audio) return;
-    const key = ans ? '_ansAudio' : '_audio';
-    if (ans) { Q.stopMedia(el); if (el._audio) { Q.segOff(el._audio); try { el._audio.pause(); } catch (e) {} } }
-    if (!el[key]) el[key] = Q.audioFor(b.audio);
-    el.classList.add('playing'); el.classList.remove('ended');
-    const st = el.querySelector('.g-status'); if (st) st.textContent = ans ? '♪ 答案片段播放中…' : '播放中…';
-    Q.playSeg(el[key], b.start, b.end, () => {
-      el.classList.remove('playing'); el.classList.add('ended');
-      const s = el.querySelector('.g-status'); if (s) s.textContent = '播放結束｜按 L 重播';
-    });
-  }
+  const playAudio = Q.playQAudio;   // 和選擇題的聽歌題共用（js/media.js）
 
   /* ---------- H：影片 ---------- */
   function playVideo(el, seg) {
@@ -272,12 +261,11 @@
     let d = 0;
     return esc(text || '').replace(/\[([^\]]+)\]/g, '［$1］').replace(/［([^］]+)］/g, (m, w) => {
       const box = (c) => (/[\p{L}\p{N}]/u.test(c) ? `<i class="ch" style="--d:${(d++) * 60}ms"><b>${c}</b></i>` : `<span class="pu">${c}</span>`);
-      if (/[A-Za-z]/.test(w)) { // 英文：一個單字一組方框，顯示單字數
+      if (/[A-Za-z]/.test(w)) { // 英文：一個單字一個長條框，框長跟著單字長短（老大 2026-12-27：英文以單字為單位，不以字母）
         const ws = w.trim().split(/\s+/);
-        return `<span class="j-blank en">${ws.map((x) => `<span class="j-word">${[...x].map(box).join('')}</span>`).join(' ')}</span><span class="j-cnt">（共 ${ws.length} 個英文字）</span>`;
+        return `<span class="j-blank en">${ws.map((x) => `<i class="ch w" style="--d:${(d++) * 60}ms;--n:${x.replace(/&[a-z#0-9]+;/gi, 'x').length}"><b>${x}</b></i>`).join(' ')}</span>`;
       }
-      const cs = [...w], k = cs.filter((c) => /[\p{L}\p{N}]/u.test(c)).length;
-      return `<span class="j-blank">${cs.map(box).join('')}</span><span class="j-cnt">（共 ${k} 個字）</span>`;
+      return `<span class="j-blank">${[...w].map(box).join('')}</span>`;   // 一個字一個圓圈，不另外寫字數（老大 2026-12-26）
     }).replace(/\n/g, '<br>');
   }
   /* 歌詞填空：題目畫面一開始就顯示「歌手〈歌名〉」（2026-12-03 老大）。
@@ -415,9 +403,10 @@
       if (t === 'E' && (STEPPED.includes(e) || (e === 'zoom' && camBoxOf(q, e)))) {
         const n = hintsOf(q, e) + 1;
         // 放大縮小、馬賽克：第 orig 步＝原圖（沒有答案），再下一步才公布
-        return ORIG_STEP.includes(e) ? { ready: 0, orig: n, reveal: n + 1 } : { ready: 0, reveal: n };
+        // 第 0 步只有題目、第 1 步出圖（老大 2026-12-26 作答方式定案），之後照舊
+        return ORIG_STEP.includes(e) ? { ready: 1, orig: n + 1, reveal: n + 2 } : { ready: 1, reveal: n + 1 };
       }
-      return { ready: 0, reveal: 1 };
+      return t === 'E' ? { ready: 1, reveal: 2 } : { ready: 0, reveal: 1 };
     },
     // 有 effects 清單時，出題時隨機挑一個效果
     build(q, count, rng) {
@@ -431,7 +420,7 @@
         const len = [...String(b.text || '').replace(new RegExp(MIX_RE.source, 'g'), '$1')].length;
         el.innerHTML = `
           <div class="k-stage"><div class="k-frame">${b.image ? Q.figHTML(b.image, q.regions) : ''}</div></div>
-          <div class="k-say${len > 40 ? ' xlong' : len > 28 ? ' long' : ''}"><p>${mixHTML(b.text)}</p>${q.note ? `<span class="k-note">${esc(q.note)}</span>` : ''}</div>`;
+          <div class="k-say${len > 40 ? ' xlong' : len > 28 ? ' long' : ''}"><p>${mixHTML(b.text)}</p>${q.note ? `<span class="k-note">${esc(Q.noteShow(q))}</span>` : ''}</div>`;
         Q.watchFit(el, () => fitK(el));
         return;
       }
@@ -444,7 +433,7 @@
           <div class="br${(q.bleed || []).length ? ' bleed' : ''}">
             <div class="br-light"></div><div class="br-ped"></div><div class="br-side"></div>
             <div class="br-q">${q.ask && q.ask !== '猜品牌' ? `<p class="kicker-chip">${esc(q.ask)}</p>` : ''}<h2>${words(b.text || '')}</h2></div>
-            <div class="br-ans"><small>答案</small><b>${words(m[1])}</b>${m[2] ? `<b class="en">${esc(m[2])}</b>` : ''}${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+            <div class="br-ans"><small>答案</small><b>${words(m[1])}</b>${m[2] ? `<b class="en">${esc(m[2])}</b>` : ''}${q.note ? `<span>${esc(Q.noteShow(q))}</span>` : ''}</div>
             <div class="br-logo"><div class="e-stage"><div class="e-frame fx-${eff}">${Q.figHTML(b.image, q.regions, figOpts(q, eff))}</div></div></div>
             ${a.image ? `<div class="br-prod${(q.bleed || []).map((x) => ' bl-' + x).join('')}"><img src="${esc(Q.url(a.image))}" alt="" draggable="false"></div>` : ''}
           </div>`;
@@ -472,7 +461,7 @@
         const txt = a.text || '', len = [...txt].reduce((n, c) => n + (/[\x20-\x7e]/.test(c) ? 0.55 : 1), 0);
         el.innerHTML = `
           <h2 class="q-text sm e-q">${esc(qText)}</h2>
-          <div class="pt-ans${len > 24 ? ' xlong' : len > 14 ? ' long' : ''}"><small>答案</small><b>${words(txt)}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+          <div class="pt-ans${len > 24 ? ' xlong' : len > 14 ? ' long' : ''}"><small>答案</small><b>${words(txt)}</b>${q.note ? `<span>${esc(Q.noteShow(q))}</span>` : ''}</div>
           <div class="pt-fig"><div class="e-frame fx-${eff}">
             ${Q.figHTML(b.image, q.regions, figOpts(q, eff))}
             ${swap ? `<img class="e-ans" src="${esc(Q.url(a.image))}" alt="" draggable="false">` : ''}
@@ -499,7 +488,7 @@
               ${Q.figHTML(b.image, q.regions, figOpts(q, eff))}
               ${swap ? `<img class="e-ans" src="${esc(Q.url(a.image))}" alt="" draggable="false">` : ''}
               ${tbox ? `<div class="e-qbox" style="${pos(tbox)}"><b>${words(qText)}</b></div>` : ''}
-              <div class="e-banner${abox ? ' in-box' : ''}${(a.text || '').length > 16 ? ' long' : ''}"${abox ? ` style="${pos(abox)}"` : ''}><small>答案</small><b>${words(a.text)}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+              <div class="e-banner${abox ? ' in-box' : ''}${(a.text || '').length > 16 ? ' long' : ''}"${abox ? ` style="${pos(abox)}"` : ''}><small>答案</small><b>${words(a.text)}</b>${q.note ? `<span>${esc(Q.noteShow(q))}</span>` : ''}</div>
             </div>
           </div>`;
         if (eff === 'tiles') addTiles(el.querySelector('.fig-cam'), q.id, fxBoxOf(q, 'tiles'));
@@ -508,25 +497,15 @@
         return;
       }
       if (t === 'J') {
-        el.innerHTML = `
-          <div class="g-stage j-top">
-            <div class="g-disc"><span>♪</span></div>
-            <div class="g-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
-            <p class="g-status"></p>
-          </div>
+        el.innerHTML = `${Q.gStageHTML('j-top')}
           ${songOf(q) ? `<p class="j-song"><span>♪</span>${esc(songOf(q))}</p>` : ''}
           <h2 class="q-text sm center">${esc(b.text || '')}</h2>
-          <div class="j-lyrics${[...(q.lyrics || '')].length > 56 ? ' xlong' : [...(q.lyrics || '')].length > 36 ? ' long' : ''}"><p>${lyricsHTML(q.lyrics)}</p>${q.note ? `<span class="j-note">${esc(q.note)}</span>` : ''}</div>`;
+          <div class="j-lyrics${[...(q.lyrics || '')].length > 56 ? ' xlong' : [...(q.lyrics || '')].length > 36 ? ' long' : ''}"><p>${lyricsHTML(q.lyrics)}</p>${q.note ? `<span class="j-note">${esc(Q.noteShow(q))}</span>` : ''}</div>`;
         Q.watchFit(el, () => Q.fitBodyNote(el, el.querySelector('.j-note')));
         return;
       }
       if (t === 'G') {
-        el.innerHTML = `
-          <div class="g-stage">
-            <div class="g-disc"><span>♪</span></div>
-            <div class="g-eq" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</div>
-            <p class="g-status"></p>
-          </div>
+        el.innerHTML = `${Q.gStageHTML()}
           <h2 class="q-text sm center">${esc(b.text || '')}</h2>
           ${ansCard(q, 'g-ans')}`;
         // 答案框已經是最小高度（240px）時，再縮說明也不會讓版面變小，就停在這裡
@@ -540,7 +519,7 @@
             ${b.muted ? '<div class="h-mute">🔇 靜音片段</div>' : ''}
             <div class="h-q"><b>${esc(b.text || '')}</b></div>
             <div class="h-play">▶ 按下一步播放</div>
-            <div class="e-banner${(a.text || '').length > 16 ? ' long' : ''}"><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(q.note)}</span>` : ''}</div>
+            <div class="e-banner${(a.text || '').length > 16 ? ' long' : ''}"><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(Q.noteShow(q))}</span>` : ''}</div>
           </div>`;
         const v = el.querySelector('video');
         const seek = () => { try { v.currentTime = +b.start || 0; } catch (e) {} };
@@ -578,6 +557,7 @@
       }
       if (t === 'E') {
         el._n = n; el._rev = revealed;
+        el.classList.toggle('pic-off', n < 1 && !revealed);   // 蓋章前不出圖
         sizeE(el, !first);
         viewE(el, q, n, !first);
         Q.figReveal(el.querySelector('.fig'), revealed);
@@ -646,8 +626,10 @@
       if (t === 'G') return n === 0 ? '下一步開始播放聲音（播放中按 L 可重播）' : '聲音播放中，下一步公布答案';
       if (t === 'J') return n === 0 ? '下一步開始播放，播到空格前會停下並顯示歌詞' : '歌詞空格已顯示，下一步公布答案（不重播音樂）';
       if (t === 'H') return n === 0 ? '下一步開始播放影片' : '影片播放中／已暫停，下一步公布答案';
-      if (t === 'E' && p.orig) return n >= p.orig ? '原圖已顯示（還沒公布答案），下一步公布答案' : `提示 ${n + 1}／${p.orig}，下一步${n + 1 < p.orig ? (effectOf(q, ctx) === 'zoom' ? '拉遠一點' : '清楚一點') : '看原圖'}`;
-      if (t === 'E' && p.reveal > 1) return `提示 ${n + 1}／${p.reveal}，下一步${n + 1 < p.reveal ? '拉遠／更清楚一點' : '公布答案'}`;
+      if (t === 'E' && n === 0) return '圖片還沒出現，下一步出圖並開放搶答';
+      const k = n - 1;   // 出圖後的第幾步
+      if (t === 'E' && p.orig) return n >= p.orig ? '原圖已顯示（還沒公布答案），下一步公布答案' : `提示 ${k + 1}／${p.orig - 1}，下一步${n + 1 < p.orig ? (effectOf(q, ctx) === 'zoom' ? '拉遠一點' : '清楚一點') : '看原圖'}`;
+      if (t === 'E' && p.reveal > 2) return `提示 ${k + 1}／${p.reveal - 1}，下一步${n + 1 < p.reveal ? '拉遠／更清楚一點' : '公布答案'}`;
       if (t === 'E' && effectOf(q, ctx) === 'pan') return '畫面在主題範圍內移動中，下一步拉遠並公布答案';
       return '題目已顯示，下一步公布答案';
     },

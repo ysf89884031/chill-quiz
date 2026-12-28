@@ -3,6 +3,7 @@
 // 另測：沒有答案片段的題（ksong-107 伍佰〈挪威的森林〉猜歌手，answer 是字串）公布不會亂播別的聲音。
 // 用法：python3 -I tests/舞台師/range_server.py 8765 &（要能跳秒）；NODE_PATH=$(npm root -g) node tests/舞台師/成對聲音題公布.js（PORT 可換埠）
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const BASE = `http://localhost:${process.env.PORT || 8765}/`, ID = 'ksong-044';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;

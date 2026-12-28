@@ -265,6 +265,9 @@
      主題曲（背景音樂）寫在關卡的 song：{audio, caption, loop, bgm}；沒有 song 時用第 1 題的 material（舊寫法），都沒有就是沒有背景音樂（2026-12-03 老大）。
      舊的 set／setIndex 寫法照常可用；同時有兩種時以 rounds.json 的 ids 順序為準。 */
   Q.isSeries = (r) => !!(r && r.series === true);
+  /* 投影顯示的說明：歌曲題 note 的片段標記（「〈歌名〉前奏」的前奏／副歌／主歌／中間片段等）不投影（Fable 第二批審查 12-27）。
+     題庫原文不改：js/app.js songPart 仍靠 note 的這幾個字找同一首歌的副歌。 */
+  Q.noteShow = (q) => String((q && q.note) || '').replace(/〉\s*(前奏|副歌|主歌|中間片段|間奏|尾奏)(?=$|[。．・（(＋\s])/g, '〉').replace(/〉・\s*/g, '〉 ').trim();
   /* 系列關卡的名稱保密（2026-12-03 老大；題組 1 試玩後改成一律保密）：投影與手機上系列關卡的名稱永遠只顯示
      冒號（：或 :）前面的「系列關卡」，第 1 題公布後、玩完也一樣。畫面上要顯示關卡名稱一律用 Q.roundTitle(r)。一般關卡照原名。 */
   Q.SERIES_TITLE = '系列關卡';
@@ -337,8 +340,8 @@
      抽到的題目維持 rounds.json 原本的順序（由易到難）。抽好的題號由 app.js 存在比賽狀態（G.roundPicks），重新整理／續玩不變。
      沒寫 pick 的題組照舊：全部題目都出。 */
   Q.roundLimit = (r) => { const n = Math.floor(+(r && r.pick)); return n > 0 ? n : 0; };
-  Q.roundPick = (r, seed) => {
-    const qs = Q.roundQs(r), lim = Q.roundLimit(r);
+  Q.roundPick = (r, seed, pool) => {   // pool：只從這些題目抽（團存檔避開玩過的），不給＝整關
+    const qs = pool || Q.roundQs(r), lim = Q.roundLimit(r);
     if (!lim || Q.isSeries(r)) return qs.map((q) => q.id);   // 系列關卡整關照順序出，不抽題
     const rnd = Q.rng(seed || Math.floor(Math.random() * 1e9)), got = new Set(), groups = new Set();
     let k = 0;
@@ -458,9 +461,9 @@
   Q.roundSet = (r, ids) => {
     const theme = Q.roundTheme(r); if (!theme) return null;
     const ok = new Set(Q.roundQs(r).map((q) => q.id));
-    if (Q.isSeries(r)) {   // 系列關卡：照 ids 的順序、全部題目，套用 override
+    if (Q.isSeries(r)) {   // 系列關卡：照 ids 的順序、全部題目（團存檔跳過玩過的題目時只出傳入的那些），套用 override
       const sr = { key: r.key, over: r.override || {}, mat: Q.seriesMat(r) };
-      const set = Q.setFromIds(theme, Q.roundQs(r).map((q) => q.id), sr);
+      const set = Q.setFromIds(theme, Q.roundQs(r).map((q) => q.id).filter((id) => !ids || ids.includes(id)), sr);
       set.round = { key: r.key, name: r.name, desc: r.desc || '', mode: r.mode || '', modeText: r.modeText || '', scoring: r.scoring || { fixed: 1 }, music: !!r.music, family: r.family || r.key, demo: !!r.demo, series: true, spec2: !!r.spec2 };
       return set;
     }
@@ -485,7 +488,8 @@
     sound: { enabled: true, volume: 0.7 },
     dual: { enabled: false },
     display: { showKeys: false, scorebar: 'hide' },
-    chase: { enabled: true }                    // 第 6 關追分（F-20）：關掉＝完全照一般關卡玩
+    phoneBuzz: { on: true },                    // ⚙「手機搶答」（老大 2026-12-28）：關掉時搶答題改舉手、主持人按組別加分；選擇、是非、排順序照樣用手機
+    chase: { on: false }                        // 第 6 關追分（F-20）：⚙ 開關，預設關（老大 2026-12-27）；關掉＝完全照一般關卡玩。欄位名從 enabled 改 on：舊電腦存過的 enabled:true 不再算數，一律從關開始
   };
   Q.THEME_SECTIONS = ['countdown', 'reveal', 'scoring', 'set'];   // 可依主題自訂的區塊
 
@@ -530,7 +534,9 @@
   // settings = { global: {...}, themes: { cold: { countdown: {...} } } }
   Q.getSettings = () => {
     const s = Q.load('settings', {}) || {};
-    return { global: merge(Q.DEFAULTS, s.global || {}), themes: s.themes || {} };
+    const global = merge(Q.DEFAULTS, s.global || {});
+    global.set.optionCount = Math.min(4, +global.set.optionCount || 4);   // 最多 4 個（老大 2026-12-26）；以前存過 5、6 的讀成 4
+    return { global, themes: s.themes || {} };
   };
   Q.setSettings = (s) => Q.save('settings', s);
   Q.effective = (themeKey) => {
@@ -538,6 +544,7 @@
     let e = s.global;
     const o = s.themes[themeKey] || {};
     Q.THEME_SECTIONS.forEach((sec) => { if (o[sec]) e = merge(e, { [sec]: o[sec] }); });
+    if (e.set && e.set.optionCount > 4) e = merge(e, { set: { optionCount: 4 } });
     return e;
   };
 
@@ -721,6 +728,22 @@
      縮到最小仍放不下就限制行數，多的用「…」省略（.note-clamp）。opt.keep：不先還原字級（接著前面的縮字繼續）；opt.noClamp：只縮字不限行數。
      Q.bodyRoom／Q.bodyNeed：題目區（.q-body）可用高度／內容需要的高度。
      Q.watchFit(el, fn)：題目區高度改變（例如按 C 叫出計分板）或字型載入完成時重算；el 離開畫面後自動停止。 */
+  /* 選項文字保持一行、放不下就縮字（老大 2026-12-26：「选项字如果太多的话，不要换行，就缩小字体大小」）。
+     同一組選項用同一個字級（不讓字的大小透露哪個不一樣）；縮到 min 還放不下的那一個才准換行 */
+  Q.fitLines = function (list, min) {
+    const els = [...list]; if (!els.length) return;
+    els.forEach((e) => { e.style.fontSize = ''; e.style.whiteSpace = 'nowrap'; });
+    const seen = els.filter((e) => e.clientWidth > 0); if (!seen.length) return;
+    const over = () => seen.some((e) => e.scrollWidth > e.clientWidth + 1);
+    if (!over()) return;
+    const base = parseFloat(getComputedStyle(seen[0]).fontSize);
+    let fs = Math.max(min, Math.floor(base * Math.min(...seen.map((e) => e.clientWidth / e.scrollWidth))));
+    const set = () => els.forEach((e) => { e.style.fontSize = fs + 'px'; });
+    set();
+    while (fs > min && over()) { fs--; set(); }
+    seen.forEach((e) => { if (e.scrollWidth > e.clientWidth + 1) e.style.whiteSpace = ''; });
+  };
+  Q.OPT_MIN = 28;   // 投影（1920×1080）選項字最小字級
   Q.fitNote = function (note, fits, opt) {
     if (!note) return;
     const min = (opt && opt.min) || 22;

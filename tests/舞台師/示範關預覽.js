@@ -5,6 +5,7 @@
 //   NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/示範關預覽.js
 // 截圖存到 inbox/產出/2026-12-09_浮誇舞台師_畫面盤點/截圖_示範關/（JPG 品質 82）
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const fs = require('fs');
 const path = require('path');
 

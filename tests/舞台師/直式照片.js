@@ -4,6 +4,7 @@
 // 用法：python3 -m http.server 8765 &；NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/直式照片.js
 // 截圖存到 inbox/產出/2026-12-18_浮誇舞台師_直式照片版型/截圖/（1920×1080，deviceScaleFactor 1）
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const fs = require('fs'), path = require('path');
 const IMG_DIR = process.env.PT_IMG_DIR || '/tmp/claude-0/s/647232259533/scratchpad/直式測試';
 const SHOT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-18_浮誇舞台師_直式照片版型', '截圖');
@@ -121,6 +122,7 @@ const TEXTS = {
     await key(p, 'i', 700);
     await shot(p, '選擇題_3_提示'); const mt = await check(p, '選擇題 提示框與提示鈕');
     ok('選擇題：提示鈕與提示框都有顯示', await p.evaluate(() => !document.getElementById('tip-btn').hidden && !document.getElementById('tipbox').hidden), mt.rect['#tip-btn']);
+    await key(p, 'ArrowRight', 1300);   // 開始作答（蓋章，老大 2026-12-26）
     await key(p, 'ArrowRight', 2500);
     await shot(p, '選擇題_4_公布'); const m4 = await check(p, '選擇題 公布');
     ok('選擇題：公布後正解亮、說明出現', await p.evaluate(() => !!document.querySelector('#qbody .opt.right') && getComputedStyle(document.querySelector('#qbody .q-note')).opacity === '1'));
@@ -237,6 +239,7 @@ const TEXTS = {
       const pt = img !== 'land';
       if (pt) { const m = await p.evaluate(measure); ok(`${tag} 出選項：照片 726×968、左欄不被壓、題目區不可捲動`, m.hasPt && !m.problems.length && Math.abs(m.rect.photo.l - 1138) <= 1 && m.rect.photo.t === 56 && m.rect.photo.w === 726, m.problems.length ? m.problems : m.rect.photo); }
       await shot(p, `揭曉影片_${tag}_出選項`);
+      await key(p, 'ArrowRight', 1300);   // 開始作答（蓋章）
       await key(p, 'ArrowRight', 1500);   // 公布（1 秒後放大播影片）
       let box = null; for (let i = 0; i < 20 && !(box && box.on); i++) { await sleep(300); box = await rvBox(p); }
       ok(`${tag} 公布：揭曉影片放大播放`, box && box.on, box);

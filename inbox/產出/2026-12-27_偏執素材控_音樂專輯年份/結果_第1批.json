@@ -1,0 +1,564 @@
+[
+ {
+  "mid": "M-0119",
+  "album": "Jay",
+  "albumType": "專輯",
+  "release": "2000-11-07",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "不一致：應為 2000",
+  "src": [
+   "https://zh.wikipedia.org/wiki/Jay_(%E5%B0%88%E8%BC%AF)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0120",
+  "album": "11月的蕭邦",
+  "albumType": "專輯",
+  "release": "2005-11-01",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/11%E6%9C%88%E7%9A%84%E8%95%AD%E9%82%A6"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0121",
+  "album": "紫禁之巔 電視原聲帶",
+  "albumType": "原聲帶",
+  "release": "2004-05",
+  "tieIn": "2004-05-09",
+  "tieInNote": "《紫禁之巔》片頭曲，劇集 2004-05-09 華視首播；原聲帶只查到發行月份",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E7%B4%AB%E7%A6%81%E4%B9%8B%E5%B7%94"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0122",
+  "album": "離開我的依賴",
+  "albumType": "單曲",
+  "release": "2020",
+  "tieIn": "",
+  "tieInNote": "維基列為 2020 年創作單曲，只查到年份",
+  "yearCheck": "不一致：應為 2020",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E7%8E%8B%E8%89%B7%E8%96%87"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0123",
+  "album": "學不會",
+  "albumType": "專輯",
+  "release": "2011-12-31",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E9%82%A3%E4%BA%9B%E4%BD%A0%E5%BE%88%E5%86%92%E9%9A%AA%E7%9A%84%E5%A4%A2"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0124",
+  "album": "等一個人咖啡 電影原聲帶",
+  "albumType": "原聲帶",
+  "release": "2014-08-13",
+  "tieIn": "2014-08-15",
+  "tieInNote": "電影《等一個人咖啡》主題曲，原聲帶比台灣上映早兩天；另有搜尋摘要稱 2014-07-08 先有單曲，但該網站打不開，未採用",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E7%AD%89%E4%B8%80%E5%80%8B%E4%BA%BA%E5%92%96%E5%95%A1_(%E9%9B%BB%E5%BD%B1)"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0125",
+  "album": "童話",
+  "albumType": "專輯",
+  "release": "2005-01-21",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E7%AB%A5%E8%A9%B1_(%E5%85%89%E8%89%AF%E5%B0%88%E8%BC%AF)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0126",
+  "album": "痴心絕對",
+  "albumType": "專輯",
+  "release": "2002-06-27",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E7%97%B4%E5%BF%83%E7%B5%95%E5%B0%8D"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0127",
+  "album": "查無資料",
+  "albumType": "查無資料",
+  "release": "1998",
+  "tieIn": "1998-04-28",
+  "tieInNote": "《還珠格格》第一部中視首播片頭曲（1998-04-28 開播）；首次收錄的專輯與確切發行日未查到（搜尋摘要提到 1998-09-16《蒼天有淚》原聲帶，來源頁打不開，未採用）",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E9%82%84%E7%8F%A0%E6%A0%BC%E6%A0%BC",
+   "https://zh.wikipedia.org/wiki/%E5%8B%95%E5%8A%9B%E7%81%AB%E8%BB%8A"
+  ],
+  "confidence": "低"
+ },
+ {
+  "mid": "M-0128",
+  "album": "特別的愛給特別的你",
+  "albumType": "專輯",
+  "release": "1990-07-06",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E4%BC%8D%E6%80%9D%E5%87%B1"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0129",
+  "album": "無樂不作",
+  "albumType": "專輯",
+  "release": "2008-07-25",
+  "tieIn": "2008-08-22",
+  "tieInNote": "收錄在新歌加精選輯，之後作為電影《海角七號》歌曲（2008-08-22 上映）",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E7%84%A1%E6%A8%82%E4%B8%8D%E4%BD%9C",
+   "https://zh.wikipedia.org/wiki/%E6%B5%B7%E8%A7%92%E4%B8%83%E8%99%9F"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0130",
+  "album": "派對動物",
+  "albumType": "單曲",
+  "release": "2016-05-20",
+  "tieIn": "2025-11-26",
+  "tieInNote": "2016 年先以單曲發表，之後收進《自傳》；2025 年才被選為《動物方城市2》中文主題曲（台灣 2025-11-26 上映）",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E6%B4%BE%E5%B0%8D%E5%8B%95%E7%89%A9_(%E4%BA%94%E6%9C%88%E5%A4%A9%E6%AD%8C%E6%9B%B2)",
+   "https://zh.wikipedia.org/wiki/%E5%8B%95%E7%89%A9%E6%96%B9%E5%9F%8E%E5%B8%822"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0131",
+  "album": "鴿子",
+  "albumType": "專輯",
+  "release": "2008-01-11",
+  "tieIn": "",
+  "tieInNote": "現有年份是「2000年代」，可精確到 2008",
+  "yearCheck": "不一致：應為 2008",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E9%B4%BF%E5%AD%90_(%E6%A5%8A%E5%AE%97%E7%B7%AF%E5%B0%88%E8%BC%AF)",
+   "https://zh.wikipedia.org/wiki/%E6%A5%8A%E5%AE%97%E7%B7%AF"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0132",
+  "album": "第二天堂",
+  "albumType": "專輯",
+  "release": "2004-06-04",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E6%B1%9F%E5%8D%97_(%E6%AD%8C%E6%9B%B2)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0133",
+  "album": "步步",
+  "albumType": "單曲",
+  "release": "2013-08-22",
+  "tieIn": "2014-04-22",
+  "tieInNote": "先於 2013 年發行單曲，《步步驚情》片頭曲，該劇 2014-04-22 首播",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E6%AD%A5%E6%AD%A5_(%E5%96%AE%E6%9B%B2)",
+   "https://zh.wikipedia.org/wiki/%E6%AD%A5%E6%AD%A5%E9%A9%9A%E6%83%85",
+   "https://zh.wikipedia.org/wiki/%E6%AD%A5%E6%AD%A5_%E8%87%AA%E9%81%B8%E4%BD%9C%E5%93%81%E8%BC%AF"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0134",
+  "album": "查無資料",
+  "albumType": "查無資料",
+  "release": "查無資料",
+  "tieIn": "",
+  "tieInNote": "歌手與正式歌名不明，維基條目查不到台灣版片頭曲資料。⚠ 疑問：歌名「忍者哈特利片頭曲」不是正式歌名、歌手空白，請先聽音檔確認是日文原版還是中文版",
+  "yearCheck": "查無資料",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%BF%8D%E8%80%85%E5%93%88%E7%89%B9%E5%88%A9"
+  ],
+  "confidence": "低"
+ },
+ {
+  "mid": "M-0135",
+  "album": "愛情的盡頭",
+  "albumType": "專輯",
+  "release": "1996-06-18",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E6%84%9B%E6%83%85%E7%9A%84%E7%9B%A1%E9%A0%AD_(%E4%BC%8D%E4%BD%B0)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0136",
+  "album": "新地球",
+  "albumType": "專輯",
+  "release": "2014-12-27",
+  "tieIn": "",
+  "tieInNote": "現有年份是「2010年代」，可精確到 2014",
+  "yearCheck": "不一致：應為 2014",
+  "src": [
+   "https://en.wikipedia.org/wiki/Genesis_(JJ_Lin_album)",
+   "https://zh.wikipedia.org/wiki/%E6%9E%97%E4%BF%8A%E5%82%91%E9%9F%B3%E6%A8%82%E4%BD%9C%E5%93%81%E5%88%97%E8%A1%A8"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0137",
+  "album": "MVP情人 電視原聲帶",
+  "albumType": "原聲帶",
+  "release": "2002-09-04",
+  "tieIn": "2002-07-21",
+  "tieInNote": "《MVP情人》片尾曲，劇集 2002-07-21 首播，早於原聲帶發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/MVP%E6%83%85%E4%BA%BA"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0138",
+  "album": "午夜兩點半的我",
+  "albumType": "專輯",
+  "release": "2006-05-26",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E6%88%91%E7%9B%B8%E4%BF%A1_(%E6%A5%8A%E5%9F%B9%E5%AE%89%E6%AD%8C%E6%9B%B2)",
+   "https://zh.wikipedia.org/wiki/%E6%A5%8A%E5%9F%B9%E5%AE%89"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0139",
+  "album": "美秀集團同名專輯",
+  "albumType": "專輯",
+  "release": "2024-09-30",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E7%BE%8E%E7%A7%80%E9%9B%86%E5%9C%98"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0140",
+  "album": "想見你想見你想見你",
+  "albumType": "單曲",
+  "release": "2019-11-11",
+  "tieIn": "2019-11-17",
+  "tieInNote": "數位單曲先上線，電視劇《想見你》片尾曲（2019-11-17 首播）",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E6%83%B3%E8%A6%8B%E4%BD%A0%E6%83%B3%E8%A6%8B%E4%BD%A0%E6%83%B3%E8%A6%8B%E4%BD%A0",
+   "https://en.wikipedia.org/wiki/Someday_or_One_Day"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0141",
+  "album": "命中注定我愛你 電視原聲帶",
+  "albumType": "原聲帶",
+  "release": "2008-04-18",
+  "tieIn": "2008-03-16",
+  "tieInNote": "《命中注定我愛你》片尾曲，劇集 2008-03-16 首播，早於原聲帶發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Fated_to_Love_You_(2008_TV_series)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0142",
+  "album": "我等你",
+  "albumType": "專輯",
+  "release": "2000-01-07",
+  "tieIn": "",
+  "tieInNote": "維基中文條目列《我等你》發行日 2000-01-07；另有搜尋摘要稱 AllMusic 列 1999-12-31（未打開）",
+  "yearCheck": "不一致：應為 2000",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%8A%89%E8%8B%A5%E8%8B%B1"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0143",
+  "album": "JJ陸",
+  "albumType": "專輯",
+  "release": "2008-10-18",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/JJ%E9%99%B8"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0144",
+  "album": "愛情合約 電視原聲帶",
+  "albumType": "原聲帶",
+  "release": "2004-07-13",
+  "tieIn": "2004-06-29",
+  "tieInNote": "林依晨版是《愛情合約》片尾曲（劇集 2004-06-29 首播）；歐得洋原唱版為 2003-11-05。⚠ 疑問：若音檔其實是歐得洋原唱，歌手與年份要改",
+  "yearCheck": "不一致：應為 2004",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%AD%A4%E5%96%AE%E5%8C%97%E5%8D%8A%E7%90%83",
+   "https://zh.wikipedia.org/wiki/%E6%84%9B%E6%83%85%E5%90%88%E7%B4%84"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0145",
+  "album": "在加納共和國離婚",
+  "albumType": "單曲",
+  "release": "2023",
+  "tieIn": "",
+  "tieInNote": "維基記載 2023 年推出，官方 MV 為 2023-08-14；確切首發日未查到",
+  "yearCheck": "不一致：應為 2023",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E8%8F%B2%E9%81%93%E7%88%BE"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0146",
+  "album": "韋禮安同名專輯",
+  "albumType": "專輯",
+  "release": "2010-06-04",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E9%9F%8B%E7%A6%AE%E5%AE%89_(%E5%B0%88%E8%BC%AF)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0147",
+  "album": "查無資料",
+  "albumType": "查無資料",
+  "release": "查無資料",
+  "tieIn": "",
+  "tieInNote": "沒有打開得了的來源；搜尋摘要稱 2019 年 8 月（兩個日期互相矛盾，網站打不開），未採用",
+  "yearCheck": "查無資料",
+  "src": [],
+  "confidence": "低"
+ },
+ {
+  "mid": "M-0148",
+  "album": "起風了",
+  "albumType": "單曲",
+  "release": "2019-01-11",
+  "tieIn": "2019-07-31",
+  "tieInNote": "吳青峰版是《加油，你是最棒的》主題曲，歌曲先上線，該劇 2019-07-31 首播；原曲為高橋優作品",
+  "yearCheck": "不一致：應為 2019",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E8%B5%B7%E9%A2%A8%E4%BA%86_(%E6%AD%8C%E6%9B%B2)",
+   "https://zh.wikipedia.org/wiki/%E5%8A%A0%E6%B2%B9%EF%BC%8C%E4%BD%A0%E6%98%AF%E6%9C%80%E6%A3%92%E7%9A%84"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0149",
+  "album": "八度空間",
+  "albumType": "專輯",
+  "release": "2002-07-18",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%85%AB%E5%BA%A6%E7%A9%BA%E9%96%93_(%E5%B0%88%E8%BC%AF)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0151",
+  "album": "入陣曲",
+  "albumType": "單曲",
+  "release": "2013-08-30",
+  "tieIn": "2013-08-14",
+  "tieInNote": "電視劇《蘭陵王》片頭曲，劇集 2013-08-14 首播，早於單曲發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%85%A5%E9%99%A3%E6%9B%B2",
+   "https://zh.wikipedia.org/wiki/%E8%98%AD%E9%99%B5%E7%8E%8B_(%E9%9B%BB%E8%A6%96%E5%8A%87)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0152",
+  "album": "命中注定我愛你 電視原聲帶",
+  "albumType": "原聲帶",
+  "release": "2008-04-18",
+  "tieIn": "2008-03-16",
+  "tieInNote": "《命中注定我愛你》片頭曲，劇集 2008-03-16 首播，早於原聲帶發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Fated_to_Love_You_(2008_TV_series)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0153",
+  "album": "從前說",
+  "albumType": "單曲",
+  "release": "2021-12-29",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "不一致：應為 2021",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%B0%8F%E9%98%BF%E4%B8%83"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0154",
+  "album": "醜八怪",
+  "albumType": "單曲",
+  "release": "2013-10-17",
+  "tieIn": "",
+  "tieInNote": "先出單曲（2013-10-07 首播、10-17 發行），後收進專輯《意外》",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E9%86%9C%E5%85%AB%E6%80%AA_(%E8%96%9B%E4%B9%8B%E8%AC%99%E5%96%AE%E6%9B%B2)",
+   "https://zh.wikipedia.org/wiki/%E6%84%8F%E5%A4%96_(%E5%B0%88%E8%BC%AF)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0155",
+  "album": "不能說的·秘密電影原聲帶",
+  "albumType": "原聲帶",
+  "release": "2007-08-13",
+  "tieIn": "2007-07-27",
+  "tieInNote": "電影《不能說的秘密》歌曲，電影 2007-07-27 台灣上映，早於原聲帶",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E4%B8%8D%E8%83%BD%E8%AA%AA%E7%9A%84%C2%B7%E7%A7%98%E5%AF%86"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0156",
+  "album": "Ang 5.0",
+  "albumType": "專輯",
+  "release": "2007-12-14",
+  "tieIn": "",
+  "tieInNote": "現有年份是「2000年代」，可精確到 2007",
+  "yearCheck": "不一致：應為 2007",
+  "src": [
+   "https://zh.wikipedia.org/wiki/Ang_5.0"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0157",
+  "album": "下一個天亮",
+  "albumType": "專輯",
+  "release": "2008-05-09",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E4%B8%8B%E4%B8%80%E5%80%8B%E5%A4%A9%E4%BA%AE"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0158",
+  "album": "Zoo",
+  "albumType": "單曲",
+  "release": "2025-10-10",
+  "tieIn": "2025-11-26",
+  "tieInNote": "電影《動物方城市2》歌曲，單曲先發行，台灣 2025-11-26 上映",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Zoo_(Shakira_song)",
+   "https://zh.wikipedia.org/wiki/%E5%8B%95%E7%89%A9%E6%96%B9%E5%9F%8E%E5%B8%822"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0159",
+  "album": "永不失聯的愛",
+  "albumType": "單曲",
+  "release": "2017-05-24",
+  "tieIn": "2018",
+  "tieInNote": "先出單曲（2017 年），後收進《如果雨之後》（2017-12-15），2018 年作為網路劇《小妖的金色城堡》主題曲",
+  "yearCheck": "不一致：應為 2017",
+  "src": [
+   "https://en.wikipedia.org/wiki/Unbreakable_Love",
+   "https://zh.wikipedia.org/wiki/%E5%A6%82%E6%9E%9C%E9%9B%A8%E4%B9%8B%E5%BE%8C"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0160",
+  "album": "The Fast and the Furious: Tokyo Drift (Original Motion Picture Soundtrack)",
+  "albumType": "原聲帶",
+  "release": "2006-06-20",
+  "tieIn": "2006-06-16",
+  "tieInNote": "電影《玩命關頭3》歌曲，美國 2006-06-16 上映（台灣 2006-08-11），原聲帶 06-20、單曲 06-27",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/The_Fast_and_the_Furious:_Tokyo_Drift_(soundtrack)",
+   "https://en.wikipedia.org/wiki/Tokyo_Drift_(Fast_&_Furious)",
+   "https://zh.wikipedia.org/wiki/%E7%8E%A9%E5%91%BD%E9%97%9C%E9%A0%AD3%EF%BC%9A%E6%9D%B1%E4%BA%AC%E7%94%A9%E5%B0%BE"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0161",
+  "album": "那些年",
+  "albumType": "單曲",
+  "release": "2011-07-27",
+  "tieIn": "2011-08-19",
+  "tieInNote": "電影主題曲，歌曲先發表，電影 2011-08-19 台灣上映；原聲帶 2011-08-05 發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E8%83%A1%E5%A4%8F",
+   "https://zh.wikipedia.org/wiki/%E9%82%A3%E4%BA%9B%E5%B9%B4%EF%BC%8C%E6%88%91%E5%80%91%E4%B8%80%E8%B5%B7%E8%BF%BD%E7%9A%84%E5%A5%B3%E5%AD%A9"
+  ],
+  "confidence": "中"
+ }
+]

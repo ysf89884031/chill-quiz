@@ -4,6 +4,7 @@
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &
 // 用法：NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/追分進度列.js
 //   BASE 換網址（或 PORT 換埠）；SHOT 截圖資料夾；LEN=5（預設）或 10（組名字數）
+const CHASE_ON = () => { if (!localStorage.getItem('chillquiz.settings')) localStorage.setItem('chillquiz.settings', JSON.stringify({ global: { chase: { on: true } } })); };   // 追分 ⚙ 預設關（老大 12-27），測試先打開
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const lib = require('./選關');
@@ -44,7 +45,7 @@ const measure = (p) => p.evaluate(() => {
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
   const mk = async (w, h, tag) => {
-    const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' });
+    const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' }); await c.addInitScript(CHASE_ON);
     const p = await c.newPage();
     p.on('pageerror', (e) => errors.push(`[${tag}] pageerror ${e.message}`));
     return p;

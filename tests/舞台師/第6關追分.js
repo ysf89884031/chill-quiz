@@ -2,6 +2,7 @@
 // 用程式設定各組分數到各種局面，跑到第 6 關、走完 10 題，驗證公布畫面、搶答擋住、結算數字、確認後總分、復原、重新整理、⚙ 關閉、沒有 chase 的情況，
 // 同時開主持人手機頁（presenter.html，手機尺寸）測確認卡與結算鈕；截圖存系統暫存資料夾（環境變數 SHOT 可改），網址用 BASE 或 PORT 改
 // 用法：python3 -m http.server 8765 &；（「手機追分」「手機追分排順序」兩個場景要連線程式：PORT=8800 跑整支）NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/第6關追分.js [場景名稱…]（不指定就全跑）
+const CHASE_ON = () => { if (!localStorage.getItem('chillquiz.settings')) localStorage.setItem('chillquiz.settings', JSON.stringify({ global: { chase: { on: true } } })); };   // 追分 ⚙ 預設關（老大 12-27），測試先打開
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const lib = require('./選關');
@@ -23,7 +24,7 @@ const MIX = lib.data.groups.flatMap((g) => g.rounds).map(lib.round).find((r) => 
 if (!A.series && !MIX) throw new Error('找不到可借用的問答、選擇混合關卡');
 let browser;
 async function newCtx(w = 1920, h = 1080) {
-  const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: +process.env.DPR || 1, serviceWorkers: 'block' });
+  const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: +process.env.DPR || 1, serviceWorkers: 'block' }); await c.addInitScript(CHASE_ON);
   if (!A.series) await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'bank/rounds.json'), 'utf8')); d.rounds.find((x) => x.key === A.key).ids = MIX.ids; r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
   return c;
 }
@@ -44,7 +45,7 @@ async function enter(p) { await p.keyboard.press('Enter'); await sleep(550); }
 async function newGame(ctx, n, sc, tag) {
   const p = await ctx.newPage(); watch(p, tag);
   await p.goto(BASE + 'index.html'); await p.waitForSelector('[data-act="start"]'); await lib.opened(p);
-  await p.evaluate(() => localStorage.removeItem('chill-free-played'));   // 開場流程改版：打過的關卡會記住
+  await lib.setPlayed(p, [], true);   // 打過的關卡會記在團存檔：清掉
   await p.click('[data-act="start"]');
   if (!(await waitScreen(p, 'teams'))) throw new Error('沒有進分組畫面');
   await p.click(`[data-count="${n}"]`); await sleep(300);
@@ -70,7 +71,9 @@ const revealed = (p) => p.evaluate(() => document.getElementById('stage').classL
 async function reveal(p) { for (let i = 0; i < 10 && !(await revealed(p)); i++) await enter(p); return revealed(p); }
 const isChoice = (p) => p.evaluate(() => !!document.querySelector('.q-body.type-choice'));
 const qno = (p) => p.evaluate(() => (document.querySelector('.q-no') || {}).textContent || '');
-async function nextQ(p) { const a = await qno(p); await p.keyboard.press('Enter'); for (let i = 0; i < 30; i++) { await sleep(150); if ((await scr(p)) !== 'q' || (await qno(p)) !== a) break; } await sleep(250); }
+// 沒手機、這題沒記任何組答對就按下一步：先提醒一次（S-8），再按一次才走
+async function goOn(p) { await p.keyboard.press('Enter'); await sleep(200); if (/沒有人加分/.test(await flashTxt(p))) await p.keyboard.press('Enter'); }
+async function nextQ(p) { const a = await qno(p); await goOn(p); for (let i = 0; i < 30; i++) { await sleep(150); if ((await scr(p)) !== 'q' || (await qno(p)) !== a) break; } await sleep(250); }
 // marks[qi] = 要按的鍵（陣列，依序按）；回傳每題按完後的進度列文字
 async function playAll(p, marks, onQ) {
   const bars = [];
@@ -84,7 +87,7 @@ async function playAll(p, marks, onQ) {
   }
   return bars;
 }
-async function toSettle(p) { await p.keyboard.press('Enter'); await sleep(700); if ((await scr(p)) === 'setend') { await p.keyboard.press('Enter'); await sleep(900); } return scr(p); }
+async function toSettle(p) { await goOn(p); await sleep(700); if ((await scr(p)) === 'setend') { await p.keyboard.press('Enter'); await sleep(900); } return scr(p); }
 
 const ALL = {};
 // ---------- 純計算（核心公式，第五版規則 2026-12-25）：目標分數、上場組、每題分數、無條件捨去 ----------
@@ -378,7 +381,7 @@ ALL['不啟動'] = async () => {
   // (a) ⚙ 設定「第 6 關追分」關掉 → 完全照一般系列關卡
   let ctx = await newCtx(); let p = await newGame(ctx, 4, [30, 10, 10, 10], '設定關閉');
   await p.keyboard.press('o'); await sleep(500);
-  ok('⚙ 設定有「第 6 關追分」開關且預設開', await p.evaluate(() => { const c = [...document.querySelectorAll('.set-sec')].find((x) => /第 6 關追分/.test(x.innerText)); const i = c && c.querySelector('input[type=checkbox]'); return !!i && i.checked; }));
+  ok('⚙ 設定有「第 6 關追分」開關（測試先打開）', await p.evaluate(() => { const c = [...document.querySelectorAll('.set-sec')].find((x) => /第 6 關追分/.test(x.innerText)); const i = c && c.querySelector('input[type=checkbox]'); return !!i && i.checked; }));
   await p.evaluate(() => { const c = [...document.querySelectorAll('.set-sec')].find((x) => /第 6 關追分/.test(x.innerText)); c.scrollIntoView({ block: 'center' }); }); await sleep(300);
   await p.screenshot({ path: path.join(SHOT, '設定_第6關追分開關.png') });
   await p.evaluate(() => { const c = [...document.querySelectorAll('.set-sec')].find((x) => /第 6 關追分/.test(x.innerText)); c.querySelector('input[type=checkbox]').click(); });
@@ -461,7 +464,7 @@ ALL['回選單'] = async () => {
   ok('結算後再進：不能再追分（一般片頭、結算狀態保留）', (await p.$('.chase-intro')) === null && (await saved(p)).chase.settled === true);
   await toQ(p);
   for (let qi = 0; qi < 10; qi++) { await reveal(p); if (qi < 9) await nextQ(p); }
-  await p.keyboard.press('Enter'); await sleep(700); if ((await scr(p)) === 'setend') { await p.keyboard.press('Enter'); await sleep(900); }
+  await goOn(p); await sleep(700); if ((await scr(p)) === 'setend') { await p.keyboard.press('Enter'); await sleep(900); }
   ok('走到結算：直接進一般結算、提示已加分、總分不再加', (await scr(p)) === 'result' && JSON.stringify(await scores(p)) === '[30,15,14,13]', { s: await scr(p), sc: await scores(p) });
   await ctx.close();
   // 開新比賽：追分與 history 全新
@@ -755,7 +758,7 @@ ALL['手機追分'] = async () => {
   }, during: async () => {
     ok('上場 3 組只選 2 組：還沒公布', !(await revealed(p)));
     const od = await phones[1].evaluate(() => window.__team.state);
-    ok('追分關選擇題：沒有 3、2、1，作答時間 8 秒（是非 5 秒）', od.phase === 'pick' && od.pickEnd - od.endAt === (od.tf ? 5000 : 8000), [od.phase, od.pickEnd - od.endAt]);
+    ok('追分關選擇題：沒有 3、2、1，作答時間 8 秒（是非 5 秒）', od.phase === 'pick' && od.pickEnd - od.cdAt === (od.tf ? 5000 : 8000), [od.phase, od.pickEnd - od.cdAt]);
     ok('旁觀組手機作答中仍是「本關旁觀」、沒有選項鈕', /本關旁觀/.test(await body(0)) && !(await phones[0].$('[data-k]')), await body(0));
     ok('主持人手機：已選 2／3 組（分母不算旁觀組）', /已選 2／3 組/.test(await txt(hp, '#host')), await txt(hp, '#host'));
     ok('投影「已作答」列沒有旁觀組', await p.evaluate(() => { const t = (document.querySelector('.bz-status') || {}).textContent || ''; return /隊B/.test(t) && !/隊A/.test(t); }));

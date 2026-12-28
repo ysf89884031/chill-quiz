@@ -15,7 +15,9 @@
    - leave(el) / replay(el, q)    停止或重播影音（可省略）
    揭曉影片 "reveal": {"video", "start", "end"}：公布時先亮正確選項，約 1 秒後影片放大播放（js/media.js Q.rvPlay）
    系列 carry（ctx.carry，js/app.js carryInfo）：接續上一題的影片，左影片、右直排選項；題目時播到 stop 停住，公布時接著播到 revealStop 停住。
-     上一題的影片元素由 app.js 交給 Q.carryVid（不重載、不跳秒）；沒有交接（跳題、← 回來、重新整理）時另建影片，從 from 播到 stop。 */
+     上一題的影片元素由 app.js 交給 Q.carryVid（不重載、不跳秒）；沒有交接（跳題、← 回來、重新整理）時另建影片，從 from 播到 stop。
+   聽歌選擇題（question 是 {"audio", "start", "end", "text"}）：上方音樂圖示與播放狀態（同問答題 G），第 2 下才開始播（不論哪種流程）；
+     answer 是 {"audio", …, "text"}：公布時停題目聲音、播答案片段；L 鍵重播（公布後有答案片段就播答案片段）。 */
 (function () {
   const Q = window.QUIZ;
   const L = 'ABCDEF';
@@ -23,9 +25,15 @@
 
   // 選項代號：'a' = 正解，數字 = 第幾個錯誤選項
   const block = (q, ref) => (ref === 'a' ? q.answer : q.wrong[ref]);
-  const optsOf = (q, ctx) => ctx.opts || ['a'].concat(q.wrong.slice(0, 3).map((_, i) => i));
+  const MAX_OPTS = 4;   // 畫面最多 4 個選項：1 對 3 錯（老大 2026-12-26）
+  // 之前存下來的 5、6 個選項（進行中的比賽）也裁成 4 個：保留正解與前 3 個錯誤選項，順序不變
+  const cap = (list) => { if (list.length <= MAX_OPTS) return list; let w = 0; return list.filter((r) => r === 'a' || ++w < MAX_OPTS); };
+  const optsOf = (q, ctx) => cap(ctx.opts || ['a'].concat(q.wrong.slice(0, 3).map((_, i) => i)));
   // 刪去法的順序：依題號固定，最後留下正解和一個錯誤選項
   const elimOrder = (q, ctx) => Q.shuffle(optsOf(q, ctx).filter((r) => r !== 'a'), Q.rng(Q.hash(q.id)));
+
+  const qAudio = (q) => !!Q.blk(q.question).audio;
+  const ansAudio = (q) => !!Q.blk(q.answer).audio;
 
   function qMediaHTML(q) {
     const b = Q.blk(q.question);
@@ -42,6 +50,8 @@
     qt.style.fontSize = ''; el.style.gap = ''; el.style.removeProperty('--pt-k');
     if (note) { note.style.fontSize = ''; note.style.webkitLineClamp = ''; note.classList.remove('note-clamp'); }
     const fs = (e) => parseFloat(getComputedStyle(e).fontSize);
+    const oneLine = () => { Q.fitLines(el.querySelectorAll('.opts:not(.imgs) .opt-txt'), Q.OPT_MIN); Q.fitLines(el.querySelectorAll('.opt-cap'), 22); };
+    oneLine();
     const room = Q.bodyRoom(el), need = () => Q.bodyNeed(el), fits = () => need() <= room;
     const base = fs(qt), lhr = (parseFloat(getComputedStyle(qt).lineHeight) || base * 1.32) / base;
     const lines = () => qt.offsetHeight / (fs(qt) * lhr);
@@ -49,8 +59,11 @@
     while (lines() > 2.3 && fs(qt) > base * 0.72 && n++ < 60) qt.style.fontSize = (fs(qt) - 2) + 'px';
     if (!fits() && parseFloat(getComputedStyle(el).rowGap) > 32) el.style.gap = '32px';
     if (note) Q.fitNote(note, fits, { min: 26, keep: true, noClamp: true });
+    // 圖片在左、5、6 個選項在右：放不下時先縮圖片（高度是圖片撐出來的，縮選項沒有用）
+    const media = el.classList.contains('many') && el.querySelector('.tb-media');
+    if (media) { media.style.maxWidth = ''; let w = media.offsetWidth; while (!fits() && media.offsetHeight > 380) { w -= 24; media.style.maxWidth = w + 'px'; } }
     // 直式照片版型（乙排法）：左側欄比較窄，選項依序縮小（字、鍵、間距一起縮，最小 70%）
-    if (el.classList.contains('pt')) { let k = 1; while (!fits() && k > 0.7) { k = Math.round((k - 0.05) * 100) / 100; el.style.setProperty('--pt-k', k); } }
+    if (el.classList.contains('pt') || el.classList.contains('many')) { let k = 1; while (!fits() && k > 0.65) { k = Math.round((k - 0.05) * 100) / 100; el.style.setProperty('--pt-k', k); oneLine(); } }
     n = 0; while (!fits() && fs(qt) > base * 0.6 && n++ < 60) qt.style.fontSize = (fs(qt) - 2) + 'px';
     if (note) Q.fitNote(note, fits, { min: 22, keep: true });
   }
@@ -94,12 +107,14 @@
       return 'A';
     },
     build(q, count, rng) {
-      const n = Math.max(2, Math.min(count || 4, 1 + q.wrong.length, 6));
+      const n = Math.max(2, Math.min(count || 4, 1 + q.wrong.length, MAX_OPTS));
       const wrong = Q.shuffle(q.wrong.map((_, i) => i), rng).slice(0, n - 1);
       return Q.shuffle(['a'].concat(wrong), rng);
     },
     plan(q, ctx) {
       const n = optsOf(q, ctx).length;
+      // 聽歌選擇題：第 2 下才播聲音（和問答題聽歌題一樣），所以三種流程的起點都是第 1 步
+      if (qAudio(q) && !ctx.carry) return { ready: 1, reveal: ctx.flow === 'eliminate' ? Math.max(2, n) : 2 };
       if (ctx.carry && ctx.flow !== 'eliminate') return { ready: 0, reveal: 1 };   // 系列 carry：影片滑到左邊後選項直接出現（2026-12-04 老大）
       if (ctx.flow === 'stagger') return { ready: 1, reveal: 2 };   // 先出題目 → 下一步全部選項一起出現 → 公布（2026-12-03 老大）
       if (ctx.flow === 'eliminate') return { ready: 0, reveal: Math.max(1, n - 1) };
@@ -109,7 +124,7 @@
       const cv = ctx && ctx.carry;
       const t = cv ? 'B' : this.template(q), opts = optsOf(q, ctx);
       const qb = Q.blk(q.question);
-      const cols = opts.length <= 2 ? 'c2' : opts.length === 3 ? 'c3' : opts.length > 4 ? 'c3' : 'c2';
+      const cols = opts.length <= 2 ? 'c2' : opts.length === 3 ? 'c3' : opts.length > 4 ? 'c3 many' : 'c2';
       const optHTML = (cls) => opts.map((r, k) => `
         <div class="opt ${cls}" data-oi="${r}" style="--d:${k * 70}ms">
           <span class="opt-key">${L[k]}</span>
@@ -118,20 +133,21 @@
           <span class="opt-mark" aria-hidden="true"></span>
         </div>`).join('');
       el.dataset.tpl = t;
+      if (t === 'B' && !cv && opts.length > 4) el.classList.add('many');   // 右側直排 5、6 個：fitChoice 依高度縮小
       if (t === 'B' && ctx && ctx.pt && !cv) {
         // 直式照片（乙排法）：照片靠右從上排到下（絕對定位，css 的 .pt-fig），左側是題目、直排選項、公布說明
         el.classList.add('pt');
         el.innerHTML = `
           <h2 class="q-text sm">${esc(qb.text || '')}</h2>
           <div class="opts stack">${optHTML('')}</div>
-          ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}
+          ${q.note ? `<p class="q-note">${esc(Q.noteShow(q))}</p>` : ''}
           <div class="pt-fig">${qMediaHTML(q)}</div>`;
         Q.ptMount(el.querySelector('.pt-fig'));
       } else if (t === 'B') {
         el.innerHTML = `
           <h2 class="q-text sm">${esc(qb.text || '')}</h2>
           <div class="tb-split${cv ? ' carry' : ''}"><div class="tb-media${cv ? ' carry-media' : ''}">${cv ? '' : qMediaHTML(q)}</div><div class="opts stack">${optHTML('')}</div></div>
-          ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}`;
+          ${q.note ? `<p class="q-note">${esc(Q.noteShow(q))}</p>` : ''}`;
         if (cv) mountCarry(el, cv);
         else {
           Q.figMount(el.querySelector('.tb-media .fig'));
@@ -141,14 +157,16 @@
       } else if (t === 'C') {
         el.innerHTML = `
           <h2 class="q-text sm">${esc(qb.text || '')}</h2>
-          <div class="opts imgs ${opts.length > 4 ? 'c3' : opts.length === 3 ? 'c3' : 'c4'}">${optHTML('img-opt')}</div>
-          ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}`;
+          <div class="opts imgs ${opts.length > 4 ? 'c' + opts.length : opts.length === 3 ? 'c3' : 'c4'}">${optHTML('img-opt')}</div>
+          ${q.note ? `<p class="q-note">${esc(Q.noteShow(q))}</p>` : ''}`;
       } else {
         el.innerHTML = `
           <h2 class="q-text">${esc(qb.text || '')}</h2>
           <div class="opts ${cols}">${optHTML('')}</div>
-          ${q.note ? `<p class="q-note">${esc(q.note)}</p>` : ''}`;
+          ${q.note ? `<p class="q-note">${esc(Q.noteShow(q))}</p>` : ''}`;
       }
+      // 聽歌選擇題：題目上方放音樂圖示與播放狀態
+      if (qAudio(q) && !cv) { el.classList.add('has-audio'); el.insertAdjacentHTML('afterbegin', Q.gStageHTML('choice-g')); }
       Q.rvMount(el, q);   // 揭曉影片（reveal）：公布後放大播放
       Q.watchFit(el, () => fitChoice(el));
     },
@@ -157,7 +175,8 @@
       const revealed = n >= p.reveal;
       let shown = ctx.flow === 'stagger' && !ctx.carry ? (n >= 1 ? opts.length : 0) : opts.length;   // carry：選項直接出現
       if (revealed) shown = opts.length;
-      const elim = ctx.flow === 'eliminate' ? elimOrder(q, ctx).slice(0, revealed ? 99 : n).map(String) : [];
+      const skip = qAudio(q) && !ctx.carry ? 1 : 0;   // 聽歌題第 1 步是播聲音，刪去法從第 2 步起刪
+      const elim = ctx.flow === 'eliminate' ? elimOrder(q, ctx).slice(0, revealed ? 99 : Math.max(0, n - skip)).map(String) : [];
       [...el.querySelectorAll('.opt')].forEach((o, k) => {
         const r = o.dataset.oi;
         o.classList.toggle('in', k < shown);
@@ -172,10 +191,12 @@
       if (ctx.carry) stepCarry(el, ctx.carry, revealed, prev == null ? null : prev >= p.reveal);
       else if (!revealed) Q.rvStop(el);
       else if (prev != null && prev < p.reveal) Q.rvPlay(el, q, 1000);   // 先亮正確選項，約 1 秒後放大播放揭曉影片
+      if (skip && prev === 0 && n >= 1 && !revealed) Q.playQAudio(el, q);   // 第 2 下開始播題目聲音
+      if (ansAudio(q) && revealed && prev != null && prev < p.reveal) Q.playQAudio(el, q, true);   // 公布：停題目聲音、播答案片段
       if (n === prev) return null;
       if (revealed && (prev == null || prev < p.reveal)) return 'reveal';
       if (ctx.flow === 'stagger' && !ctx.carry && n === 1 && (prev || 0) < 1) return ['option', 0];
-      if (ctx.flow === 'eliminate' && n > (prev || 0)) return 'eliminate';
+      if (ctx.flow === 'eliminate' && n > (prev || 0) && n > skip) return 'eliminate';
       return null;
     },
     answer(q, ctx) { const pos = optsOf(q, ctx).indexOf('a'); return `${L[pos]}｜${Q.blkText(q.answer)}`; },
@@ -183,11 +204,13 @@
     describe(q, ctx, n) {
       const p = this.plan(q, ctx), len = optsOf(q, ctx).length;
       if (n >= p.reveal) return '已公布答案';
+      if (qAudio(q) && !ctx.carry && n === 0) return ctx.flow === 'stagger' ? `只顯示題目，下一步出現全部 ${len} 個選項並播放聲音` : '題目與選項已顯示，下一步開始播放聲音';
+      if (qAudio(q) && !ctx.carry && ctx.flow !== 'eliminate') return '聲音已開始播放（按 L 重播），下一步公布答案';
       if (ctx.flow === 'stagger' && !ctx.carry) return n === 0 ? `只顯示題目，下一步出現全部 ${len} 個選項` : '選項已全部出現，下一步公布答案';
-      if (ctx.flow === 'eliminate') { const left = len - n; return left > 2 ? `剩 ${left} 個選項，下一步刪去一個錯誤選項` : '剩 2 個選項，下一步公布答案'; }
+      if (ctx.flow === 'eliminate') { const left = len - Math.max(0, n - (qAudio(q) && !ctx.carry ? 1 : 0)); return left > 2 ? `剩 ${left} 個選項，下一步刪去一個錯誤選項` : '剩 2 個選項，下一步公布答案'; }
       return '題目與選項已顯示，下一步公布答案';
     },
-    leave(el) { Q.stopMedia(el); if (el._fitRO) { el._fitRO.disconnect(); el._fitRO = null; } },
+    leave(el) { Q.stopMedia(el); [el._audio, el._ansAudio].forEach((a) => { if (a) { try { a.pause(); } catch (e) {} } }); if (el._fitRO) { el._fitRO.disconnect(); el._fitRO = null; } },
     replay(el, q, ctx) {
       const cv = ctx && ctx.carry, cvid = el.querySelector('.carry-media video');
       if (cv && cvid) {   // 公布前：從 from 播到 stop；公布後：從 stop 播到 revealStop
@@ -195,6 +218,9 @@
         return;
       }
       if (el.classList.contains('revealed') && Q.rvPlay(el, q, 0)) return;
+      // 聽歌題：公布後有答案片段就播答案片段，否則播題目聲音
+      if (el.classList.contains('revealed') && ansAudio(q)) return Q.playQAudio(el, q, true);
+      if (qAudio(q)) return Q.playQAudio(el, q);
       const v = el.querySelector('.tb-media video:not([loop])'); if (v) Q.playSeg(v, v.dataset.start, v.dataset.end);
     }
   };

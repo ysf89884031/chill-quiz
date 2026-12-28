@@ -3,6 +3,7 @@
 // 另測「播放中就直接公布」也會停掉聲音；最後按 L 確認手動仍可從頭播。
 // 用法：python3 -m http.server 8765 &；NODE_PATH=$(npm root -g) node tests/舞台師/歌詞填空公布不重播.js
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const BASE = 'http://localhost:8765/', ID = 'ksong-494';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let pass = 0, fail = 0;
@@ -43,6 +44,7 @@ async function open(browser) {
   await sleep(13000);   // ksong-494 從 1.0 秒播到空格前 12.7 秒停
   s = await p.evaluate(state);
   ok('播到空格前停下', s.playing.length === 0 && /空格前/.test(s.status), s);
+  await p.keyboard.press('ArrowRight'); await sleep(4300);   // 文字搶答第 3 下：3、2、1 蓋章（沒手機）
   await p.keyboard.press('ArrowRight'); await sleep(2500);
   s = await p.evaluate(state);
   ok('公布：沒有任何聲音在播', s.playing.length === 0, s);
@@ -55,6 +57,7 @@ async function open(browser) {
   // 二、播放中就直接公布
   ({ ctx, p } = await open(browser));
   await p.keyboard.press('ArrowRight'); await sleep(1500);
+  await p.keyboard.press('ArrowRight'); await sleep(4300);
   await p.keyboard.press('ArrowRight'); await sleep(2000);
   s = await p.evaluate(state);
   ok('播放中直接公布：聲音被停掉', s.playing.length === 0, s);

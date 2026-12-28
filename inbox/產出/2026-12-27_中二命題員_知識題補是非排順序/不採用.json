@@ -1,0 +1,157 @@
+[
+ {
+  "id": "KT04",
+  "batch": "知識題補題｜是非",
+  "type": "truefalse",
+  "level": 2,
+  "domain": "語文",
+  "sub": "英文",
+  "play": "知識問答",
+  "tags": [
+   "#英文"
+  ],
+  "question": "英文 actually 的意思是「目前、現在」。",
+  "answer": false,
+  "note": "actually 是「實際上、其實」；要說「目前」可以用 currently。西班牙文 actualmente 長得像，意思卻是「目前」。",
+  "source": [
+   "https://en.wikipedia.org/wiki/False_friend"
+  ]
+ },
+ {
+  "id": "KT10",
+  "batch": "知識題補題｜是非",
+  "type": "truefalse",
+  "level": 2,
+  "domain": "社會財經",
+  "sub": "職場",
+  "play": "知識問答",
+  "tags": [
+   "#職場",
+   "#台灣",
+   "#放假"
+  ],
+  "question": "台灣勞工特休到年底沒休完，雇主要折算成工資。",
+  "answer": true,
+  "note": "年度終結或契約終止時沒休完的特休要發工資；勞資雙方也可協商遞延到下一年。查證於 2026-12。",
+  "source": [
+   "https://zh.wikipedia.org/wiki/特別休假"
+  ]
+ },
+ {
+  "id": "KT12",
+  "batch": "知識題補題｜是非",
+  "type": "truefalse",
+  "level": 2,
+  "domain": "科學自然",
+  "sub": "自然",
+  "play": "冷知識",
+  "tags": [
+   "#科學迷思",
+   "#物理"
+  ],
+  "question": "被雷打中過的地方，之後就很少再被打中。",
+  "answer": false,
+  "note": "閃電常常重複打在又高又突出的地方，紐約帝國大廈平均一年被打約 23 次。",
+  "source": [
+   "https://en.wikipedia.org/wiki/Lightning"
+  ]
+ },
+ {
+  "id": "KO03",
+  "batch": "知識題補題｜排順序",
+  "type": "order",
+  "level": 2,
+  "domain": "語文",
+  "sub": "英文",
+  "play": "冷知識",
+  "tags": [
+   "#英文",
+   "#數學"
+  ],
+  "question": "這四個英文數量詞，依代表的數目由小到大排",
+  "order": [
+   "half a dozen",
+   "a dozen",
+   "a score",
+   "a gross"
+  ],
+  "orderLabel": [
+   "6",
+   "12",
+   "20",
+   "144"
+  ],
+  "hint": "數目最小的先按",
+  "note": "dozen 是一打、score 是 20、gross 是 12 打。",
+  "source": [
+   "https://en.wikipedia.org/wiki/Dozen",
+   "https://en.wikipedia.org/wiki/20_(number)"
+  ]
+ },
+ {
+  "id": "KO17",
+  "batch": "知識題補題｜排順序",
+  "type": "order",
+  "level": 2,
+  "domain": "社會財經",
+  "sub": "社會財經",
+  "play": "知識問答",
+  "tags": [
+   "#台灣",
+   "#理財",
+   "#汽車"
+  ],
+  "question": "這四種稅費，依每年開徵月份先後排序",
+  "order": [
+   "使用牌照稅",
+   "房屋稅",
+   "汽車燃料費",
+   "地價稅"
+  ],
+  "orderLabel": [
+   "4月",
+   "5月",
+   "7月",
+   "11月"
+  ],
+  "hint": "一年中最早的先按",
+  "note": "指自用車與一般開徵期。汽燃費 2026 年起改名「公路使用養護安全管理費」。查證於 2026-12。",
+  "source": [
+   "https://news.ltn.com.tw/news/life/breakingnews/4726730",
+   "https://udn.com/news/story/7243/9465319",
+   "https://zh.wikipedia.org/wiki/地價稅"
+  ]
+ },
+ {
+  "id": "KO19",
+  "batch": "知識題補題｜排順序",
+  "type": "order",
+  "level": 2,
+  "domain": "人文歷史",
+  "sub": "民俗文化",
+  "play": "知識問答",
+  "tags": [
+   "#節慶",
+   "#台灣",
+   "#長輩友善"
+  ],
+  "question": "這四個節氣，依一年中的先後排序",
+  "order": [
+   "驚蟄",
+   "立夏",
+   "處暑",
+   "霜降"
+  ],
+  "orderLabel": [
+   "約3月",
+   "約5月",
+   "約8月",
+   "約10月"
+  ],
+  "hint": "一年中最早的先按",
+  "note": "國曆日期約為驚蟄 3/6、立夏 5/6、處暑 8/23、霜降 10/23，每年可能差一天。",
+  "source": [
+   "https://zh.wikipedia.org/wiki/節氣"
+  ]
+ }
+]

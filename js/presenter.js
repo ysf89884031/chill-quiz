@@ -7,7 +7,7 @@
   const $ = (s) => document.querySelector(s);
   const esc = Q.esc, pad = Q.pad;
   let S = null, got = false;
-  const SCREEN = { title: '開始頁', pick: '選題組或選關卡', gap: '過場卡', teams: '分組與連線', loading: '素材預載', menu: '選關卡', intro: '關卡片頭', material: '素材', setend: '素材小結', chaseend: '追分結算', q: '答題中', result: '關卡結算', rest: '休息卡', ranking: '最終排名', gallery: '版型展示' };
+  const SCREEN = { title: '開始頁', pick: '選題組或選關卡', gap: '過場卡', teams: '分組與連線', saves: '選擇存檔', loading: '素材預載', menu: '選關卡', intro: '關卡片頭', material: '素材', setend: '素材小結', chaseend: '追分結算', q: '答題中', result: '關卡結算', rest: '休息卡', ranking: '最終排名', gallery: '版型展示' };
 
   let net = 'local';
   const showNet = () => { const el = $('#net'); el.textContent = net === 'online' ? '●' : net === 'offline' ? '● 重新連線中…' : ''; el.className = 'net ' + net; };
@@ -59,7 +59,7 @@
     $('#where').textContent = where;
     $('#black-ind').hidden = !S.blackout;
     document.body.dataset.screen = S.screen;
-    if (S.screen !== lastScreen) { lastScreen = S.screen; if (S.screen !== 'pick') pv = { v: 'home', id: '' }; window.scrollTo(0, 0); $('#host').scrollTop = 0; setMore(false); }
+    if (S.screen !== lastScreen) { lastScreen = S.screen; if (S.screen !== 'pick') pv = { v: 'home', id: '' }; sv = { v: 'list', id: '', armed: '' }; window.scrollTo(0, 0); $('#host').scrollTop = 0; setMore(false); }
     const h = S.q ? pageQ(q, b) : pageOther(b);
     const changed = setHTML($('#host'), h);
     if (S.screen === 'teams') $('#host').querySelectorAll('.tn-in').forEach((inp) => { const t = S.teams[+inp.dataset.ti]; if (t && document.activeElement !== inp && !inp._dirty) inp.value = t.name; });
@@ -73,6 +73,7 @@
       let f = 64; t.style.fontSize = f + 'px';
       const min = innerHeight <= 760 ? 16 : 22;   // 矮螢幕：字再小一點也要整題看得到
       while (f > min && (t.scrollHeight > el.clientHeight - 24)) { f -= 2; t.style.fontSize = f + 'px'; }
+      Q.fitLines(el.querySelectorAll('.opts-l .ol'), 14);   // 選項一行一個、放不下縮字
     });
   }
   addEventListener('resize', fitTexts);
@@ -94,13 +95,13 @@
     return `<div class="tcards n${S.teams.length}">${S.teams.map((t, i) => `<div class="tcard${watch(i) ? ' watch' : ''}" style="${tcolor(t)}"><button type="button" class="tc-main" data-score="${i}" data-sign="1">${esc(t.name)}${watch(i) ? '<small>觀戰</small>' : ''}</button><b>${ch ? (watch(i) ? '' : cnt(i) + '題') : t.score}</b><button type="button" class="tc-minus" data-score="${i}" data-sign="-1">${ch ? '取消' : '−'}</button>${half ? `<button type="button" class="tc-half" data-score="${i}" data-sign="1" data-half="1">對 2 個 +${half}</button>` : ''}</div>`).join('')}</div>`;
   }
   function pageQ(q, b) {
-    const noBuzz = !!(q.chase && b.on && b.kind !== 'choice' && b.kind !== 'order');   // 追分關的問答題不用手機搶答：照沒有手機的方式主持（答案、公布、組別卡記題數）。選擇題、是非題、排順序照一般手機作答
+    const noBuzz = !!((q.chase || q.hand) && b.on && b.kind !== 'choice' && b.kind !== 'order');   // 這題不用手機搶答（追分關的問答題、⚙ 手機搶答關掉的搶答題）：照沒有手機的方式主持（答案、公布、組別卡記題數）。選擇題、是非題、排順序照一般手機作答
     if (noBuzz) b = { on: false, conn: b.conn };
     const t0 = '<div class="host-in">', t1 = '</div>';
     const optsVisible = q.options && q.options.length && q.step >= (q.ready || 0);
-    const optText = optsVisible ? q.options.map((o) => `${o.key} ${esc(o.text)}`).join('<br>') : '';
+    const optText = optsVisible ? q.options.map((o) => `<span class="ol">${o.key} ${esc(o.text)}</span>`).join('') : '';
     const ans = q.answer ? accept(q.note) : '';
-    const answerBox = `<div class="box gold${q.stage ? ' sg-mark' : ''}"><span class="cap">${noBuzz ? '正確答案｜追分關不用手機搶答' : '正確答案（只有主持人看得到）'}</span><b>${esc(q.answer)}</b>${ans ? `<span class="acc">也接受：${esc(ans)}</span>` : ''}${q.counted ? '<span class="acc counted">這題已計分，分數不再變動</span>' : ''}</div>`;
+    const answerBox = `<div class="box gold${q.stage ? ' sg-mark' : ''}"><span class="cap">${noBuzz ? (q.chase ? '正確答案｜追分關不用手機搶答' : '正確答案｜這題舉手搶答，點組別加分') : '正確答案（只有主持人看得到）'}</span><b>${esc(q.answer)}</b>${ans ? `<span class="acc">也接受：${esc(ans)}</span>` : ''}${q.counted ? '<span class="acc counted">這題已計分，分數不再變動</span>' : ''}</div>`;
     const choice = !!(q.options && q.options.length);
     // 念題框：選擇題選項出現後，下面一起列出選項
     const qbox = `<div class="box qbox"><div><b>念題：</b>${esc(q.question)}${optsVisible ? `<div class="opts-l">${optText}</div>` : ''}</div></div>`;
@@ -110,7 +111,13 @@
     const nxLabel = (d) => (sg ? esc(nx || '公布答案') : `下一步：${esc(nx || d)}`);
     const stageBox = (extra) => (sg ? box(`目前：<b>${esc(sg.now)}</b>${extra ? `<br>${extra}` : ''}`, 'center sg-now') : '');
     if (sg && b.phase === 'done' && !q.revealed) b = Object.assign({}, b, { phase: 'idle' });   // 公布後按上一步退回提示階段
-    if (q.revealed) {
+    // 素材搶答第 2 下：蓋章「開始搶答！」後才播素材／出圖（老大 2026-12-26）
+    const early = q.step < (q.ready || 0), playOpen = q.flow === 'material' && early;
+    const openBtn = (sub) => hb('purple tall', 'data-cmd="next"', q.media ? '播放並開放搶答' : '出圖並開放搶答', sub);
+    const earlyLabel = q.qAudio && !optsVisible ? '▶ 顯示選項＋播放音樂' : q.media ? (q.media === 'video' ? '▶ 播放影片' : '▶ 播放音樂') : choice ? '顯示選項' : q.template === 'F' ? '顯示台詞' : '下一步';
+    if (q.go === 'busy' && !q.revealed) {
+      h = `${answerBox}${qbox}${box(q.flow === 'all' ? '蓋章「開始作答！」…' : q.flow === 'material' ? '蓋章「開始搶答！」，接著播放' : '倒數 3、2、1…', 'center')}<div class="grow"></div>${hb('gray tall dis', 'disabled', '準備中…', '')}`;
+    } else if (q.revealed) {
       h = `${answerBox}${buzzResult(b, !!q.stage)}${(!b.on || q.chase) && S.canScore ? scoreCards() : ''}<div class="grow"></div>${hb('blue tall', 'data-cmd="next" data-guard', q.set && q.set.last ? (q.set.bgm ? '系列小結 →' : '素材小結 →') : q.no >= q.total ? (q.chase ? '追分結算 →' : '本關結算 →') : '下一題 →', '翻頁器「下一頁」也可以')}`;
     } else if (b.on && b.kind === 'open' && b.phase !== 'idle' && b.phase !== 'ans') {
       const locked = (b.locked || []).length ? `<br>這題不能再搶：${b.locked.map(esc).join('、')}` : '';
@@ -125,37 +132,43 @@
       const seq = b.order.map((x) => `${x.wrong ? '✕' : ''}${esc(x.name)}${x.d < 0 ? '（太早）' : ''}`).join(' → ');
       const noLabel = nextT ? `答錯　換 ${esc(nextT.name)}` : b.kind === 'open' ? '答錯　繼續搶' : '答錯（沒有人了）';
       const step = b.kind === 'open' && q.step + 1 < q.reveal ? hb('purple', 'data-cmd="next"', nxLabel('看原圖'), '') : '';
-      h = `${answerBox}<div class="cur" style="${tcolor(cur)}"><div class="l">目前回答　順序 ${seq}${sg ? `<br>${esc(sg.now)}` : ''}</div><div class="n">${esc(cur.name)}　${b.ansLeft > 0 ? `剩 ${b.ansLeft} 秒` : '時間到'}</div></div>
-        ${hb(sg ? 'green tall2' : 'green grow', 'data-cmd="buzzJudge" data-arg="ok"', `答對 ＋${(S.pts || {}).plus || 1}`, '')}${hb(sg ? 'red tall2' : 'red grow', 'data-cmd="buzzJudge" data-arg="no"', noLabel, b.fast ? '1 秒內按的：答錯扣 1 分' : '')}${step}`;
+      h = `${answerBox}<div class="cur" style="${tcolor(cur)}"><div class="l">目前回答　順序 ${seq}${sg ? `<br>${esc(sg.now)}` : ''}</div><div class="n"><span>${esc(cur.name)}</span> <span>${b.ansLeft > 0 ? `剩 ${b.ansLeft} 秒` : '時間到'}</span></div></div>
+        ${hb(sg ? 'green tall2' : 'green grow', 'data-cmd="buzzJudge" data-arg="ok"', `答對 ＋${(S.pts || {}).plus || 1}`, '')}${hb(sg ? 'red tall2' : 'red grow', 'data-cmd="buzzJudge" data-arg="no"', noLabel, b.fast ? '0.5 秒內按的：答錯扣 1 分' : '')}${step}`;
     } else if (b.on && b.phase === 'pick' && b.kind === 'order' && b.ord) {
       h = `${answerBox}${box(`作答中　剩 ${b.ord.left} 秒<br>已送出 ${b.ord.sent}／${b.ord.teams.length} 組${orderList(b.ord)}`, 'center')}${box('全部送出就公布<br>時間到自動收齊、公布、加分', 'center')}<div class="grow"></div>${hb('gray tall dis', 'disabled', '下一題', '公布後才會亮')}`;
     } else if (b.on && b.phase === 'pick') {
       h = `${answerBox}<div class="cur"><div class="l">作答中　剩 ${b.left} 秒</div><div class="n">已選 ${(b.picked || []).length}／${b.answering != null ? b.answering : b.conn.filter(Boolean).length} 組</div></div>${box(q.chase ? `${b.total} 秒內上場組可以改選<br>上場組都選了就提早公布<br>時間到自動鎖住、公布、記下答對的組` : `${b.total} 秒內各組可以改選<br>全部組都選了就提早公布<br>時間到自動鎖住、公布、加分`, 'center')}<div class="grow"></div>${hb('gray tall dis', 'disabled', '下一題', '公布後才會亮')}`;
     } else if (b.on && b.phase !== 'idle') {
       const lab = { cd: '倒數 3、2、1…', wait: '倒數結束，等各組按下…', rank: '名次出爐，準備回答…' }[b.phase] || '搶答進行中';
-      h = `${answerBox}${qbox}${box(lab, 'center')}${hb('gray', 'data-cmd="buzzCancel"', '取消搶答', '回到題目，可以重新倒數')}`;
+      const none = b.phase === 'wait' ? hb('blue tall', 'data-cmd="next"', '沒人搶・直接公布', '這題沒有人得分｜翻頁器「下一頁」也可以') : '';   // S-1（Fable 審查 12-27）：倒數結束沒人按，手機也能公布
+      h = `${answerBox}${qbox}${box(lab, 'center')}<div class="grow"></div>${none}${hb('gray', 'data-cmd="buzzCancel"', '取消搶答', '回到題目，可以重新倒數')}`;
     } else if (b.on) {
       // 搶答／選擇題：念題 → （播音樂／顯示選項）→ 開始倒數
       const ready = q.step >= (q.ready || 0);
       const stagger = choice && !ready;
       if (!ready) {
-        const race = b.kind === 'open';
-        h = `${answerBox}${qbox}${stagger ? box('投影目前只有題目，選項還沒出現', 'center') : ''}${hb('purple tall', 'data-cmd="next"', q.media ? (q.media === 'video' ? '▶ 播放影片' : '▶ 播放音樂') : choice ? '顯示選項' : q.template === 'F' ? '顯示台詞' : '下一步', race ? '一播放各組就能搶' : '翻頁器「下一頁」也可以')}`;
+        h = `${answerBox}${stageBox()}${qbox}${stagger ? box('投影目前只有題目，選項還沒出現', 'center') : ''}${playOpen ? openBtn('蓋章「開始搶答！」後各組就能搶') : hb('purple tall', 'data-cmd="next"', earlyLabel, '翻頁器「下一頁」也可以')}`;
       } else if (b.kind === 'open') {
         const media = q.media ? `<div class="grid2">${hb('gray tall2', 'data-cmd="mediaPlay"', '↻ 重播')}${hb('gray tall2', 'data-cmd="stopMedia"', '■ 暫停')}</div>` : '';
         const step = sg ? hb('purple tall', 'data-cmd="next"', nxLabel(''), '翻頁器「下一頁」也可以') : '';
-        h = `${answerBox}${stageBox()}${qbox}${media}${step}${hb('blue tall', 'data-cmd="buzzStart"', '開放搶答', '不倒數，按了各組馬上能搶')}`;
+        h = `${answerBox}${stageBox()}${qbox}${media}${step}${hb('blue tall', 'data-cmd="buzzStart"', '開放搶答', '蓋章後各組就能搶')}`;
       } else {
         const media = q.media ? `<div class="grid2">${hb('gray tall2', 'data-cmd="mediaPlay"', '↻ 重播')}${hb('gray tall2', 'data-cmd="stopMedia"', '■ 暫停')}</div>` : '';
         // 搶答取消（沒人搶）後已經走過起點：翻頁器「下一頁」改成往下一步，手機也給一顆同樣的按鈕
         const on = !!q.orig && q.step > (q.ready || 0);
         const step = on ? hb('purple tall', 'data-cmd="next"', `下一步：${esc(nx || '公布答案')}`, '翻頁器「下一頁」也可以') : '';
-        h = `${answerBox}${qbox}${media}${step}${hb('blue tall', 'data-cmd="buzzStart"', b.kind === 'choice' || b.kind === 'order' ? '開始作答' : '開始倒數', on ? '' : choice ? '選項念完再按；翻頁器「下一頁」也可以' : q.template === 'J' ? '歌還沒停就按：直接停歌、顯示空格' : q.media ? '播完再按開始倒數；翻頁器也可以' : '翻頁器「下一頁」也可以')}`;
+        h = `${answerBox}${qbox}${media}${step}${hb('blue tall', 'data-cmd="buzzStart"', b.kind === 'choice' || b.kind === 'order' ? '開始作答' : '開始倒數', on ? '' : choice ? '蓋章「開始作答！」後倒數；翻頁器「下一頁」也可以' : q.template === 'J' ? '歌還沒停就按：直接停歌、顯示空格' : '3、2、1 後蓋章「開始搶答！」；翻頁器也可以')}`;
       }
     } else {
       // 沒有手機連線：原本的主持方式（下一步＝公布答案，組別卡手動加分）
       const media = q.media ? `<div class="grid2">${hb('gray tall2', 'data-cmd="mediaPlay"', q.rvName != null ? '↻ 重播畫面' : q.chorus ? '↻ 副歌重播' : '↻ 重播')}${hb('gray tall2', 'data-cmd="stopMedia"', '■ 停止')}</div>` : '';
-      h = `${answerBox}${stageBox()}${qbox}${media}${hb('blue tall', `data-cmd="${nx != null ? 'next' : 'reveal'}"`, nx != null ? nxLabel('') : q.orig ? '下一步：公布答案' : '公布答案', sg ? `有人答對：點下面那組，加 ${q.points} 分並直接公布` : `${q.type === 'order' && !q.chase ? `全對 +${q.points}${q.half ? `｜對 2 個 +${q.half}` : ''}` : `答對 ${q.chase ? '記 1 題' : `+${q.points}`}`}｜翻頁器「下一頁」也可以`)}${S.canScore ? scoreCards() : ''}`;
+      // 第 2 下（顯示選項／內容／播放）→ 第 3 下（開始作答／開始倒數）→ 公布
+      const toStart = q.flow !== 'material' && !early && q.go !== 'done';
+      const main = playOpen ? openBtn('蓋章「開始搶答！」後播放')
+        : early ? hb('purple tall', 'data-cmd="next"', earlyLabel, '翻頁器「下一頁」也可以')
+        : toStart ? hb('blue tall', 'data-cmd="next"', q.flow === 'all' ? '開始作答' : '開始倒數', q.flow === 'all' ? '蓋章「開始作答！」後倒數' : '3、2、1 後蓋章「開始搶答！」')
+        : hb('blue tall', `data-cmd="${nx != null ? 'next' : 'reveal'}"`, nx != null ? nxLabel('') : q.orig ? '下一步：公布答案' : '公布答案', sg ? `有人答對：點下面那組，加 ${q.points} 分並直接公布` : `${q.type === 'order' && !q.chase ? `全對 +${q.points}${q.half ? `｜對 2 個 +${q.half}` : ''}` : `答對 ${q.chase ? '記 1 題' : `+${q.points}`}`}｜翻頁器「下一頁」也可以`);
+      h = `${answerBox}${stageBox()}${qbox}${media}${main}${S.canScore ? scoreCards() : ''}`;
     }
     return h + SMALL(q);
   }
@@ -173,11 +186,61 @@
     return box(r.win >= 0 ? `<b>${esc(S.teams[r.win].name)}</b> 答對${S.q && S.q.counted ? '' : '，已加分'}` : staged ? '沒人答對，這題沒有人得分' : '全部答錯，這題沒有人得分', 'center');
   }
 
+  /* ---------- 團存檔（F-09）：選存檔、新增（手機打字命名）、換存檔；⋯＝改名、清紀錄、刪除（按兩次）。匯出、匯入在電腦做 ---------- */
+  let sv = { v: 'list', id: '', armed: '' };
+  const AUD = { kids: ['有小朋友', '兒童不宜的題目不出'], elder: ['有長輩', '音樂關優先排老歌'] };
+  const audTag = () => (S.save && AUD[S.save.aud] ? `<i class="aud-tag">${AUD[S.save.aud][0]}</i>` : '');
+  const audRow = () => (S.save ? `<div class="count-row aud-row"><span>對象</span>${[['', '一般'], ['kids', '有小朋友'], ['elder', '有長輩']].map(([v, name]) => `<button type="button" class="${(S.save.aud || '') === v ? 'on' : ''}" data-cmd="aud" data-arg="${v}">${name}</button>`).join('')}</div>` : '');
+  const saveBar = () => (S.save ? `<div class="svbar"><span>目前存檔　<b>${esc(S.save.name)}</b>${audTag()}</span><button type="button" data-cmd="saveSwitch">換存檔</button></div>` : '');
+  function pageSaves() {
+    const d = S.saves || { list: [] }, one = d.list.find((s) => s.id === sv.id);
+    const back = `<div class="grow"></div>${hb('gray s', 'data-sv="list"', '← 返回')}`;
+    if (sv.v === 'new' || (sv.v === 'rename' && one)) {
+      return `<div class="lab">${one ? '改成什麼名字？' : '這群人叫什麼名字？'}</div>
+        <input class="sv-name" id="sv-name" maxlength="16" autocomplete="off" enterkeyhint="done" aria-label="存檔名稱" value="${one ? esc(one.name) : ''}">
+        ${hb('blue tall', 'data-sv="ok"', one ? '儲存' : '建立並開始', one ? '' : '新存檔從 0 開始，所有關卡都可以玩')}${back}`;
+    }
+    if (sv.v === 'one' && one) {
+      const del = sv.armed === 'delete', clr = sv.armed === 'clear';
+      return `<div class="lab">${esc(one.name)}：${one.last === "還沒玩過" ? one.last : `上次玩 ${one.last}`}${one.left == null ? '' : `｜玩過 ${one.played} 關`}</div>
+        ${hb('blue tall2', `data-save="${esc(one.id)}"`, '用這個存檔')}
+        ${hb('gray tall2', 'data-sv="rename"', '改名')}
+        ${hb(clr ? 'red tall2' : 'gray tall2', 'data-sv="clear"', clr ? '再按一次清掉紀錄' : '清紀錄', '清之前自動備份，可以復原一次')}
+        ${hb(del ? 'red tall2' : 'gray tall2', 'data-sv="delete"', del ? '再按一次刪除' : '刪除', '刪之前自動備份，可以復原一次')}${back}`;
+    }
+    const row = (s) => `<div class="svm">${hb(s.id === d.current || (!d.current && d.list[d.sel] === s) ? 'blue' : 'gray', `data-save="${esc(s.id)}"`, esc(s.name), s.left == null ? '讀取中…' : `${s.last === "還沒玩過" ? s.last : `上次玩 ${s.last}`}｜玩過 ${s.played} 關<br>還有 ${s.left} 關沒玩${s.warn ? `<br>⚠ ${s.warn}` : ''}`)}<button type="button" class="hb gray more" data-sv="one" data-id="${esc(s.id)}" aria-label="管理 ${esc(s.name)}">⋯</button></div>`;
+    const u = d.undo;
+    return `<div class="lab">這次是哪一群人？（投影幕同步顯示）</div>
+      <div class="list">${d.list.map(row).join('')}</div>
+      ${hb('purple tall2', 'data-sv="new"', '＋ 新增存檔', '用手機打字輸入名稱')}
+      ${u ? hb('gray s', 'data-cmd="saveUndo"', `↶ 復原${u.type === 'delete' ? '刪除' : '清紀錄'}「${esc(u.name)}」`) : ''}
+      ${d.back ? hb('gray s', 'data-cmd="saveBack"', '← 返回') : ''}
+      <p class="hint">匯出／匯入存檔請在電腦上操作</p>${moreBtn()}`;
+  }
+  function savesTap(b) {
+    const k = b.dataset.sv;
+    if (k === 'ok') {
+      const name = (($('#sv-name') || {}).value || '').trim();
+      if (!name) return toast('請輸入名稱');
+      if (sv.v === 'rename') { send('saveRename', { id: sv.id, name }); sv = { v: 'list', id: '', armed: '' }; } else send('saveNew', { name });
+      return render();
+    }
+    if (k === 'clear' || k === 'delete') {
+      if (sv.armed !== k) { sv.armed = k; return render(); }
+      send(k === 'clear' ? 'saveClear' : 'saveDelete', { id: sv.id });
+      sv = { v: 'list', id: '', armed: '' }; return render();
+    }
+    sv = k === 'one' ? { v: 'one', id: b.dataset.id, armed: '' } : k === 'rename' ? { v: 'rename', id: sv.id, armed: '' } : { v: k, id: '', armed: '' };
+    render(); window.scrollTo(0, 0); $('#host').scrollTop = 0;
+    const inp = $('#sv-name'); if (inp) inp.focus();
+  }
+
   /* ---------- 其他頁面 ---------- */
   const roundBtn = (r, k) => hb(`${r.done ? 'gray' : 'blue'}${r.next ? ' nextr' : ''} rnd`, `data-play="${esc(r.key)}"${r.done ? ' disabled' : ''}`, `關卡 ${r.no || k + 1}${r.music ? ' 🎵' : ''}`, `${esc(r.name)}${r.done ? '｜✓' : ''}`);
   function pageOther(b) {
     const s = S.screen;
-    if (s === 'title') return `<div class="center-col">${hb('blue huge', 'data-cmd="next"', '進入遊戲', '翻頁器「下一頁」也可以')}${S.canBack ? hb('gray big2', 'data-cmd="backGame"', '繼續比賽', '回到選題組或選關卡') : ''}${S.canResume ? hb('gray big2', 'data-cmd="resume"', '繼續上次的比賽', '回到上次停下來的地方') : ''}</div>`;
+    if (s === 'saves') return pageSaves();
+    if (s === 'title') return `${saveBar()}<div class="center-col">${hb('blue huge', 'data-cmd="next"', '進入遊戲', '翻頁器「下一頁」也可以')}${S.canBack ? hb('gray big2', 'data-cmd="backGame"', '選下一關', '分數保留，回到選題組或選關卡') : ''}${S.canResume ? hb('gray big2', 'data-cmd="resume"', '回到上次停的畫面', '接著上次那裡繼續玩') : ''}</div>`;
     if (s === 'pick') return pagePick();
     if (s === 'teams') return pageTeams(b);
     if (s === 'loading') return `${preloadLine()}<p class="hint">載入完成會自動進入下一步</p><div class="grow"></div>${hb('blue tall', 'data-cmd="next"', '直接開始 →')}`;
@@ -193,21 +256,26 @@
     else if (s === 'material' && S.mat) { info = note(`投影${S.mat.kind === 'video' || S.mat.kind === 'audio' ? '正在播放' : '顯示'}素材`, esc(S.mat.label)); label = '進入第 1 題 →'; sub = `${esc(S.mat.label)}｜共 ${S.mat.n} 題`; if (S.mat.kind === 'video' || S.mat.kind === 'audio') info += hb('gray', 'data-cmd="matReplay"', '↺ 重播素材'); }
     else if (s === 'setend' && S.mat) { info = note(S.mat.bgm ? '這個系列結束' : '這組素材結束', `${esc(S.mat.label)}｜${S.mat.n} 題完成（小結不計分）`); label = S.mat.last ? '本關結算 →' : '下一題 →'; sub = ''; }
     else info = note(esc(SCREEN[s] || s), '');
+    if (s === 'intro' && audTag()) info += `<p class="hint">${audTag()} ${AUD[S.save.aud][1]}</p>`;
     return `${info}<div class="grow"></div>${hb('blue tall', 'data-cmd="next"', label, sub)}${moreBtn()}`;
   }
   const moreBtn = () => `<div class="small one"><button type="button" id="btn-more"><i>⚙</i>更多</button></div>`;
 
   function pagePick() {
-    const levels = (list, attr) => `<div class="grid2">${list.map((r, k) => hb(`${r.done ? 'gray' : 'blue'} rnd`, `${attr(r)}${r.done ? ' disabled' : ''}`, `關卡 ${k + 1}${r.music ? ' 🎵' : ''}`, `${esc(r.name)}${r.done ? '｜已玩過' : r.desc ? `｜${esc(r.desc)}` : ''}`)).join('')}</div>`;
+    const levels = (list, attr) => `<div class="grid2">${list.map((r, k) => hb(`${r.done ? 'gray' : 'blue'} rnd`, `${attr(r)}${r.done ? ' disabled' : ''}`, `關卡 ${k + 1}${r.music ? ' 🎵' : ''}`, `${esc(r.name)}${r.tag ? `｜${esc(r.tag)}` : ''}${!r.done && r.desc ? `｜${esc(r.desc)}` : ''}`)).join('')}</div>`;
     const back = `<div class="grow"></div>${hb('gray s', 'data-pv="home"', '← 返回')}`;
     const gs = S.groups || [], cats = S.cats || [];
     const g = pv.v === 'group' && gs[+pv.id], c = pv.v === 'cat' && cats.find((x) => x.name === pv.id);
-    if (g) return `<div class="lab">${esc(g.name)}：點一關從那一關開始</div>${levels(g.rounds, (r) => `data-gfrom="${esc(r.key)}" data-gi="${g.i}"`)}${back}`;
-    if (c) return `<div class="lab">${esc(c.name)}：點一關就開始（灰色＝已玩過）</div>${levels(c.rounds, (r) => `data-single="${esc(r.key)}"`)}${back}`;
+    const who = S.save ? S.save.name : '';
+    const doneText = (r) => (r.done ? `${who}玩過` : r.again || S.replaying ? '重玩' : r.sub ? '遞補' : '');
+    const marked = (r) => Object.assign({}, r, { tag: doneText(r) });
+    if (g) return `<div class="lab">${esc(g.name)}：點一關從那一關開始</div>${levels(g.rounds.map(marked), (r) => `data-gfrom="${esc(r.key)}" data-gi="${g.i}"`)}${back}`;
+    if (c) return `<div class="lab">${esc(c.name)}：點一關就開始（灰色＝玩過）</div>${levels(c.rounds.map(marked), (r) => `data-single="${esc(r.key)}"`)}${back}`;
     const pair = (title, sub, a, z) => `<div class="pkrow"><div class="pkt"><b>${title}</b><small>${sub}</small></div><div class="grid2">${a}${z}</div></div>`;
-    return `<div class="list">${gs.map((x) => pair(esc(x.name), esc(x.outline),
-        hb('blue s', `data-group="${x.i}"${x.rounds.every((r) => r.done) ? ' disabled' : ''}`, '▶ 開始遊戲'), hb('gray s', `data-pv="group" data-id="${x.i}"`, '展開'))).join('')}</div>
-      <div class="lab">單玩一關</div><div class="list">${cats.map((x) => pair(esc(x.name), `已玩 ${x.n - x.left}／${x.n}`,
+    const spent = S.spent ? `${note('這團全部玩過了', '紀錄不會自動清掉')}${hb('purple s', 'data-cmd="replayOld"', '重玩最久以前玩過的')}` : S.replaying ? note('重玩中', '依上次玩的日期，由舊到新遞補') : '';
+    return `${saveBar()}${spent}<div class="list">${gs.map((x) => pair(esc(x.name), `${x.tag ? `<em>${esc(x.tag)}</em>　` : ''}${esc(x.outline)}`,
+        hb('blue s', `data-group="${x.i}"${x.full ? ' disabled' : ''}`, '▶ 開始遊戲'), hb('gray s', `data-pv="group" data-id="${x.i}"${x.full ? ' disabled' : ''}`, '展開'))).join('')}</div>
+      <div class="lab">單玩一關</div><div class="list">${cats.map((x) => pair(esc(x.name), `剩 ${x.left}／${x.n} 關`,
         hb('violet s', `data-random="${esc(x.name)}"${x.left ? '' : ' disabled'}`, '🎲 隨機開始'), hb('gray s', `data-pv="cat" data-id="${esc(x.name)}"`, '選擇關卡'))).join('')}</div>
       ${S.started ? '' : hb('gray s', 'data-cmd="prev"', '← 回分組')}${preloadLine()}${moreBtn()}`;
   }
@@ -215,7 +283,8 @@
     const n = S.teams.length, conn = b.conn || [];
     return `${box(S.phoneTeams ? `已連線 ${S.phoneTeams} 支手機，自動分成 ${n} 組` : '投影幕正在秀 QR code，各組掃描加入')}
       ${S.phoneTeams ? '' : `<div class="count-row">${[2, 3, 4, 5, 6].map((k) => `<button type="button" class="${k === n ? 'on' : ''}" data-tcount="${k}">${k} 組</button>`).join('')}</div>`}
-      <div class="list tn-list">${S.teams.map((t, i) => `<div class="tn" style="${tcolor(t)}"><input class="tn-in" data-ti="${i}" maxlength="10" aria-label="第 ${i + 1} 組組名" enterkeyhint="done"><span class="cs ${conn[i] ? 'ok' : ''}">${t.score ? `${t.score} 分｜` : ''}${conn[i] ? '✓ 已連線' : '等待中…'}</span><button type="button" data-trand="${i}">🎲</button></div>`).join('')}</div>
+      ${audRow()}
+      <div class="list tn-list${n > 4 ? ' many' : ''}">${S.teams.map((t, i) => `<div class="tn" style="${tcolor(t)}"><input class="tn-in" data-ti="${i}" maxlength="10" aria-label="第 ${i + 1} 組組名" enterkeyhint="done"><span class="cs ${conn[i] ? 'ok' : ''}">${t.score ? `${t.score} 分｜` : ''}${conn[i] ? '✓ 已連線' : '等待中…'}</span><button type="button" data-trand="${i}">🎲</button></div>`).join('')}</div>
       <div class="grid2">${hb('gray s', 'data-cmd="teamRandAll"', '🎲 全部隨機取名')}${S.started ? hb('purple s', 'data-cmd="backGame"', '回到比賽') : S.demoOK ? hb('purple s', 'data-cmd="teamDemo"', '試玩示範關') : ''}</div>
       ${hb('gray s', 'data-cmd="showQR"', S.qrOn ? '▦ 收起 QR' : '▦ 秀大 QR')}${preloadLine()}
       <div class="grow"></div>${hb('blue tall2', 'data-cmd="next"', '進入遊戲', `${n} 組｜分數${S.started ? '歸零重新' : '從 0 '}開始`)}`;
@@ -249,13 +318,13 @@
     if (c.kind === 'near') return note('分數接近，照一般關卡玩', '沒有組別跟第一名差超過 5 分，這關不追分');
     if (c.kind === 'off') return note('已選擇不追分', '這關照一般關卡玩');
     const per = `目標 ${c.target} 分｜${c.why}｜關卡結束一次加分，小數無條件捨去`;
-    const rows = c.up.map((u) => `<div class="li" style="--c:${u.color}">${u.i + 1}　${esc(u.name)} <span>${u.score} 分｜全對可到 ${c.reach} 分</span></div>`).join('');
+    const rows = c.up.map((u) => `<div class="li" style="--c:${u.color}"><b>${u.i + 1}　${esc(u.name)}</b> <span>${u.score} 分｜全對可到 ${c.reach} 分</span></div>`).join('');
     return `${note(`第 6 關追分｜${c.pub ? '已公布，按下面開始第 1 題' : '上場組如下，確認後按「公布」'}`, per)}<div class="list">${rows}</div>${chaseWatch(c)}`;
   }
   function viewChaseEnd() {
     const c = S.chase, d = c.deltas || [];
     const rows = c.up.map((u) => ({ t: S.teams[u.i], u, d: d[u.i] || 0 }));
-    return `${note('追分結算', `加分＝（目標 ${c.target} − 開場分數）× 答對題數 ÷ ${c.n}，小數無條件捨去｜按「確認加分」才會寫進總分；↶ 可以一次復原整關追分`)}<div class="list">${rows.map((x) => `<div class="li" style="${tcolor(x.t)}">${esc(x.t.name)} <span>答對 ${x.u.c} 題 → ${x.d > 0 ? '+' : ''}${x.d} 分｜${x.t.score} → ${x.t.score + x.d}</span></div>`).join('')}</div>`;
+    return `${note('追分結算', `加分＝（目標 ${c.target} − 開場分數）× 答對題數 ÷ ${c.n}，小數無條件捨去｜按「確認加分」才會寫進總分；↶ 可以一次復原整關追分`)}<div class="list">${rows.map((x) => `<div class="li" style="${tcolor(x.t)}"><b>${esc(x.t.name)}</b> <span>答對 ${x.u.c} 題 → ${x.d > 0 ? '+' : ''}${x.d} 分｜${x.t.score} → ${x.t.score + x.d}</span></div>`).join('')}</div>`;
   }
 
   /* ---------- ⚙ 更多（很少用的功能） ---------- */
@@ -325,6 +394,7 @@
     }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.ti != null) e.target.blur(); }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.target.id === 'sv-name') { const b = document.querySelector('#host [data-sv="ok"]'); if (b) b.click(); } });
 
   /* ---------- 確認對話框（回選單、最終排名） ---------- */
   let cfAct = null;
@@ -360,6 +430,8 @@
     if (d.guard != null && b.dataset.cmd === 'next') { if (Date.now() - revealAt < 800) return; revealAt = Date.now(); }
     if (d.mode) return send('display', { mode: d.mode });
     if (d.swatch) return send('display', { custom: d.swatch });
+    if (d.sv) return savesTap(b);
+    if (d.save) return send('saveSelect', { id: d.save });
     if (d.pv) { pv = { v: d.pv, id: d.id || '' }; $('#host').scrollTop = 0; return render(); }
     if (d.gfrom) return send('groupFrom', { i: +d.gi, key: d.gfrom });
     if (d.single) return send('single', d.single);

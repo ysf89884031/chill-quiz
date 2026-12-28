@@ -1,0 +1,54 @@
+{
+ "items": [
+  {
+   "id": "S21-00",
+   "slot": "S21第1題（新開場）",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#哈利波特",
+    "#電影",
+    "#歐美"
+   ],
+   "question": "從九又四分之三月台搭車去魔法學校，是哪部作品？",
+   "answer": "哈利波特",
+   "note": "這座月台藏在倫敦國王十字車站。也接受：哈利波特系列、Harry Potter。",
+   "batch": "系列換題補題｜哈利波特 死神的聖物",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher%27s_Stone",
+     "summary": "九又四分之三月台位於國王十字車站，往霍格華茲的列車從這裡出發。"
+    },
+    {
+     "url": "https://zh.wikipedia.org/zh-tw/%E5%93%88%E5%88%A9%E6%B3%A2%E7%89%B9",
+     "summary": "中文頁面的譯寫為「九又四分之三月台」。"
+    }
+   ]
+  },
+  {
+   "id": "S21-00B",
+   "slot": "S21第1題（新開場）",
+   "type": "open",
+   "level": 1,
+   "domain": "影視動漫",
+   "play": "猜作品",
+   "tags": [
+    "#哈利波特",
+    "#電影",
+    "#歐美"
+   ],
+   "question": "11 歲孤兒收到入學信，才知道自己是巫師，是哪部作品？",
+   "answer": "哈利波特",
+   "note": "入學通知來自霍格華茲魔法學校。也接受：哈利波特系列、Harry Potter。",
+   "batch": "系列換題補題｜哈利波特 死神的聖物",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher%27s_Stone",
+     "summary": "孤兒哈利在十一歲生日得知自己是巫師，並收到霍格華茲的入學信。"
+    }
+   ]
+  }
+ ]
+}

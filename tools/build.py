@@ -376,7 +376,11 @@ def load_materials():
 
 
 MUSIC_PATH = 'bank/music.json'
-MUSIC_KEYS = {'mid', 'audio', 'year', 'singer', 'title', 'work', 'play', 'state', 'date', 'segments', 'note', 'sent'}
+MUSIC_KEYS = {'mid', 'audio', 'year', 'singer', 'title', 'work', 'play', 'state', 'date', 'segments', 'note', 'sent',
+              'album', 'albumType', 'release', 'tieIn', 'tieInNote', 'src'}
+# 專輯與發行時間（老大 2026-12-27：「我需要知道每一首歌的所屬專輯，還有出場年份」；偏執素材控提欄位），都可省略
+MUSIC_ALBUM_TYPES = ['專輯', '單曲', '原聲帶', 'EP', '查無資料']
+MUSIC_DATE_RE = r'\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?'
 MUSIC_PLAYS = ['空耳', '猜作品', '猜歌手', '猜歌名', '歌詞填空', '系列背景']
 SEG_KEYS = {'sid', 'start', 'end', 'part', 'role', 'mode', 'lyrics', 'pause', 'original', 'mondegreen'}
 SEG_MODES = ['空耳', '歌詞填空', '倒放']   # 片段玩法膠囊（老大 2026-12-19），一般片段不寫
@@ -420,6 +424,17 @@ def load_music():
         for k in ('year', 'singer', 'work', 'note'):
             if k in m and not isinstance(m[k], str):
                 errors.append(f'{w}：{k} 要是文字')
+        for k in ('album', 'tieInNote'):
+            if k in m and not isinstance(m[k], str):
+                errors.append(f'{w}：{k} 要是文字')
+        if 'albumType' in m and m['albumType'] not in MUSIC_ALBUM_TYPES:
+            errors.append(f'{w}：albumType 只能是 {"、".join(MUSIC_ALBUM_TYPES)}，目前是 {m["albumType"]!r}')
+        if 'release' in m and not (isinstance(m['release'], str) and (m['release'] == '查無資料' or re.fullmatch(MUSIC_DATE_RE, m['release']))):
+            errors.append(f'{w}：release（最早發行時間）要寫 YYYY、YYYY-MM、YYYY-MM-DD 或「查無資料」，目前是 {m["release"]!r}')
+        if 'tieIn' in m and not (isinstance(m['tieIn'], str) and (m['tieIn'] in ('', '查無資料') or re.fullmatch(MUSIC_DATE_RE, m['tieIn']))):
+            errors.append(f'{w}：tieIn（作品首播或上映時間）要寫 YYYY、YYYY-MM、YYYY-MM-DD、「查無資料」或空字串，目前是 {m["tieIn"]!r}')
+        if 'src' in m and not (isinstance(m['src'], list) and all(isinstance(u, str) and u.strip() for u in m['src'])):
+            errors.append(f'{w}：src（資料來源）要是文字清單（純資料，不是素材引用）')
         if 'sent' in m and m['sent'] is not True:
             errors.append(f'{w}：sent（已送審查）只能寫 true，沒送就不寫')
         if m.get('play') not in (None, '') and m.get('play') not in MUSIC_PLAYS:
@@ -1051,10 +1066,16 @@ def check_sets(banks):
 # 每關四種作答方式（老大 2026-12-27）：是非、選擇、問答（含填空）、排順序各至少 1 題；只提醒不擋。
 # 同一關（ids 不變）提醒過一次就不再提醒，關卡拆掉重組（ids 改變）才再提醒；紀錄檔由 main() 寫入（衍生檔）。
 ANSWER_KINDS = (('是非', ('truefalse',)), ('選擇', ('choice',)), ('問答', ('open', 'fill')), ('排順序', ('order',)))
+ANSWER_MIX_SKIP_GROUPS = {'g04'}   # 音樂派對題組不提醒作答方式（老大 2026-12-27）
+# 動漫歌曲關卡不用排順序、外語歌曲關卡只出選擇題（老大 2026-12-28【編輯結果】：「動漫歌曲不要排序題」「外語歌曲用選擇題(猜歌名/猜歌手)」，卡片選「動漫、外語關例外」）；依關卡 topic 判斷
+ANSWER_MIX_NO_ORDER_TOPICS = {'動漫主題曲', '動畫片頭', '西洋流行', '電影主題曲'}
+ANSWER_MIX_CHOICE_ONLY_TOPICS = {'西洋流行', '電影主題曲'}   # 外語歌曲關卡只出選擇題（老大 2026-12-28，中二命題員轉）
 ANSWER_MIX_LOG = 'tools/作答方式提醒紀錄.json'
 answer_mix_now = None   # check_answer_mix 算出的 {關卡 key: ids 指紋}；None＝這次沒有檢查，不寫紀錄
 ROUND_TYPES = {'choice': ('choice', 'order'), 'open': ('open', 'fill'), 'mixed': None}   # 選擇關卡可放排順序題（所有人一起答）
 ROUND_SLOTS = ('demo', 'warmup', 'main', 'music')
+# 老大 2026-12-27 指定整組同類：中二之魂（全動漫）、音樂派對（全音樂）、知識王（全知識）；不提醒第 2 關暖場、第 9～10 關音樂（中二命題員提）
+THEMED_GROUPS = {'g02', 'g04', 'g05'}
 
 
 def check_free_rounds(data, banks):
@@ -1094,7 +1115,10 @@ def check_free_rounds(data, banks):
 
 
 def check_answer_mix(data, qall):
-    """每關四種作答方式各至少 1 題（含示範關、系列關卡）。提醒過的關卡（ids 指紋相同）不再提醒。"""
+    """排進題組的關卡，作答方式各至少 1 題；提醒過的關卡（ids 指紋相同）不再提醒。
+    老大 2026-12-27 晚上：一般關卡四種；系列關卡與音樂關卡只要選擇、排順序、問答（「不用是非題，選擇排序問答，用這三種」
+    「音乐题的话就不要用是非题了」）；只排在「音樂派對」題組（g04）的關卡不提醒（「音乐派对的话……不需要照每个答题方式都有的去组关卡。
+    其他四关就好了」）；沒排進題組的關卡不提醒（中二命題員轉）。"""
     global answer_mix_now
     try:
         done = json.loads(read(ANSWER_MIX_LOG)) if os.path.isfile(ANSWER_MIX_LOG) else {}
@@ -1103,22 +1127,32 @@ def check_answer_mix(data, qall):
     except Exception:
         done = {}
     now = {}
+    in_group = set()   # 排在「音樂派對」以外題組的關卡
+    for g in data.get('groups', []):
+        if isinstance(g, dict) and g.get('key') not in ANSWER_MIX_SKIP_GROUPS and isinstance(g.get('rounds'), list):
+            in_group.update(x for x in g['rounds'] if isinstance(x, str))
     for r in data.get('rounds', []) + ([data['demo']] if isinstance(data.get('demo'), dict) else []):
         k, ids = r.get('key'), r.get('ids') or []
-        if not k or not isinstance(ids, list):
+        if not k or not isinstance(ids, list) or k not in in_group:
             continue
+        no_order = r.get('topic') in ANSWER_MIX_NO_ORDER_TOPICS
+        three = r.get('series') is True or r.get('music') is True or r.get('domain') == '音樂' or no_order
+        choice_only = r.get('topic') in ANSWER_MIX_CHOICE_ONLY_TOPICS
+        kinds = [x for x in ANSWER_KINDS if not (three and x[0] == '是非') and not (no_order and x[0] == '排順序')
+                 and not (choice_only and x[0] != '選擇')]
         ov = r.get('override') or {}
         have = set()
         for i in ids:
             o = ov.get(i) if isinstance(ov.get(i), dict) else {}
             have.add(o.get('type') or qall.get(i, {}).get('type'))
-        miss = [n for n, ts in ANSWER_KINDS if not have & set(ts)]
+        miss = [n for n, ts in kinds if not have & set(ts)]
         if not miss:
             continue
         fp = hashlib.sha1(json.dumps(sorted(ids), ensure_ascii=False).encode('utf-8')).hexdigest()[:12]   # 只換順序不算重組
         now[k] = fp
         if done.get(k) != fp:
-            warnings.append(f"bank/rounds.json「{r.get('name', k)}」：缺 {'、'.join(miss)}（每關四種作答方式各至少 1 題；這關沒重組前只提醒這一次）")
+            rule = '外語歌曲關卡只出選擇題' if choice_only else '動漫歌曲關卡要有選擇、問答' if no_order else '系列與音樂關卡要有選擇、排順序、問答' if three else '每關四種作答方式各至少 1 題'
+            warnings.append(f"bank/rounds.json「{r.get('name', k)}」：缺 {'、'.join(miss)}（{rule}；這關沒重組前只提醒這一次）")
     answer_mix_now = now
 
 
@@ -1178,9 +1212,10 @@ def check_rounds(banks):
             warnings.append(f'{gw}：題組應為示範關＋10 個正式關卡（共 11 個），目前 {len(keys)} 個')
         if keys and keys[0] != 'demo':
             warnings.append(f'{gw}：第 1 關應為示範關')
-        if len(keys) > 1 and rmap[keys[1]].get('slot') != 'warmup':
-            warnings.append(f'{gw}：第 2 關應為冷知識選擇題（warmup）')
-        if len(keys) >= 11 and any(rmap[k].get('slot') != 'music' for k in keys[9:11]):
+        themed = g.get('key') in THEMED_GROUPS   # 整組同類的題組不照一般排法提醒
+        if not themed and len(keys) > 1 and rmap[keys[1]].get('slot') != 'warmup':
+            warnings.append(f'{gw}：第 2 關應為暖場知識關（warmup）')
+        if not themed and len(keys) >= 11 and any(rmap[k].get('slot') != 'music' for k in keys[9:11]):
             warnings.append(f'{gw}：正式第 9～10 關（清單第 10～11 個）應為音樂關卡')
         for n, (a, b) in enumerate(zip(keys[1:], keys[2:]), start=1):
             ra, rb = rmap[a], rmap[b]
@@ -1475,6 +1510,40 @@ def check_review(banks):
                 errors.append(f'{path} locked「{k}」：題號 {i} 還沒確認（不在 approved，所屬素材卡也還沒核准）')
 
 
+# 說明欄內部備註提醒（老大 2026-12-28 語音「全部都採用」，Fable 三批審查建議）：note 公布時會投影，給自己人看的字不要寫進去；只提醒不擋
+NOTE_INTERNAL_RE = re.compile(r'(改寫自|取代)\s*[a-z]+-\d+|ChatGPT|初稿|查證於|時效題|單一研究|排關時|中二命題員改|命題幫手|補資料幫手|待查核')
+
+
+def check_note_internal(banks):
+    hits = []
+    def look(where, note):
+        if isinstance(note, str) and NOTE_INTERNAL_RE.search(note):
+            hits.append(f'{where}（{NOTE_INTERNAL_RE.search(note).group(0)}）')
+    for k, qs in banks.items():
+        if k == 'sample':
+            continue
+        for q in qs:
+            if q.get('status', 'on') != 'off':   # 停用的題不會投影
+                look(q.get('id', '?'), q.get('note'))
+    try:
+        rd = json.loads(read('bank/rounds.json')) if os.path.isfile('bank/rounds.json') else {}
+        for r in rd.get('rounds', []) + ([rd['demo']] if isinstance(rd.get('demo'), dict) else []):
+            for qid, o in (r.get('override') or {}).items():
+                if isinstance(o, dict):
+                    look(f"rounds.json {r.get('key')} {qid}", o.get('note'))
+    except Exception:
+        pass   # 格式錯誤由 check_rounds 回報
+    try:
+        pd = json.loads(read('bank/pending.json')) if os.path.isfile('bank/pending.json') else {}
+        for it in (pd.get('items', []) if isinstance(pd, dict) else []):
+            if isinstance(it, dict):
+                look(f"pending.json {it.get('id', '?')}", it.get('note'))
+    except Exception:
+        pass
+    if hits:
+        warnings.append(f'說明（note）裡有 {len(hits)} 題像是內部備註，公布時會投影給全場看，請刪掉：' + '、'.join(hits[:8]) + ('…' if len(hits) > 8 else ''))
+
+
 def main():
     args = sys.argv[1:]
     themes, banks = load_all()
@@ -1488,6 +1557,7 @@ def main():
         del errors[n0:]
         warnings.append(f'題組與關卡重整中（待辦 F-24），bank/rounds.json 與 review.json 有 {len(held)} 個問題先不擋，例如：' + '；'.join(held[:3]))
     check_sets(banks)
+    check_note_internal(banks)
     for w in warnings:
         print('注意：' + w)
     if errors:

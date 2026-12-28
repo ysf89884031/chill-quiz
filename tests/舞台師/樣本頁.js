@@ -2,6 +2,7 @@
 // 圖片相關的列（E、P）與聲音列（G、J）每一步截圖，存 inbox/產出/2026-12-19_浮誇舞台師_樣本頁/截圖/（1280×720）。
 // 用法：python3 -m http.server 8765 &；NODE_PATH=$(npm root -g) node tests/舞台師/樣本頁.js（約 4 分鐘，放背景跑）
 const { chromium } = require('playwright');
+require('./選關');   // 團存檔：開頁自動選測試存檔
 const fs = require('fs'), path = require('path');
 const SHOT = path.join(__dirname, '..', '..', 'inbox', '產出', '2026-12-19_浮誇舞台師_樣本頁', '截圖');
 const BASE = 'http://localhost:8765/templates.html';

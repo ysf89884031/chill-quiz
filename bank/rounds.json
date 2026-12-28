@@ -133,7 +133,7 @@
   "topic": "示範",
   "slot": "demo",
   "ids": [
-   "cold-133",
+   "cold-322",
    "cold-218",
    "cold-166",
    "cold-171",
@@ -175,13 +175,13 @@
    "ids": [
     "anime-287",
     "anime-288",
+    "anime-642",
     "anime-289",
     "anime-290",
     "anime-291",
     "anime-041",
     "anime-292",
     "anime-293",
-    "anime-294",
     "anime-295"
    ],
    "override": {
@@ -226,13 +226,13 @@
    "ids": [
     "anime-333",
     "anime-334",
+    "anime-643",
     "anime-335",
     "anime-336",
     "anime-337",
     "anime-338",
     "anime-339",
     "anime-340",
-    "anime-341",
     "anime-342"
    ],
    "override": {}
@@ -272,7 +272,7 @@
     "anime-297",
     "anime-088",
     "anime-298",
-    "anime-032",
+    "anime-645",
     "anime-299"
    ],
    "override": {
@@ -326,16 +326,6 @@
      "base": {
       "answer": "年羹（ㄍㄥ）堯"
      }
-    },
-    "anime-032": {
-     "type": "open",
-     "question": "《後宮甄嬛傳》甄嬛的龍鳳胎，生父不是雍正而是誰？",
-     "wrong": [],
-     "note": "甄嬛在甘露寺修行時和果郡王允禮相戀懷孕，回宮生下龍鳳胎，皇上一直以為是自己的孩子。 也接受：允禮、果親王、十七爺。",
-     "tip": "皇上的弟弟",
-     "base": {
-      "answer": "果郡王"
-     }
     }
    }
   },
@@ -368,13 +358,13 @@
    "ids": [
     "anime-303",
     "anime-304",
+    "anime-646",
     "anime-305",
     "anime-330",
     "anime-309",
     "anime-306",
     "anime-331",
     "anime-312",
-    "anime-539",
     "anime-332"
    ],
    "override": {}
@@ -409,7 +399,7 @@
     "anime-316",
     "anime-191",
     "anime-317",
-    "anime-555"
+    "anime-647"
    ],
    "override": {
     "anime-195": {
@@ -485,14 +475,14 @@
    "ids": [
     "anime-319",
     "anime-320",
+    "anime-648",
     "anime-321",
     "anime-322",
     "anime-323",
     "anime-324",
     "anime-325",
     "anime-326",
-    "anime-328",
-    "anime-327"
+    "anime-328"
    ],
    "override": {
     "anime-320": {
@@ -539,13 +529,13 @@
    "ids": [
     "anime-343",
     "anime-540",
+    "anime-649",
     "anime-461",
     "anime-462",
     "anime-463",
     "anime-464",
     "anime-465",
     "anime-466",
-    "anime-467",
     "anime-468"
    ],
    "override": {
@@ -578,20 +568,20 @@
    "series": true,
    "topic": "鬼滅之刃",
    "song": {
-    "audio": "assets/audio/series/KMY_gurenge.mp3",
-    "caption": "〈紅蓮華〉",
+    "audio": "assets/audio/series/KMY2_homura.mp3",
+    "caption": "〈炎〉",
     "loop": true,
     "bgm": true
    },
    "ids": [
     "anime-469",
     "anime-541",
+    "anime-650",
     "anime-470",
     "anime-471",
     "anime-472",
     "anime-473",
     "anime-474",
-    "anime-475",
     "anime-476",
     "anime-477"
    ],
@@ -744,13 +734,13 @@
    "ids": [
     "anime-360",
     "anime-361",
+    "anime-644",
     "anime-362",
     "anime-363",
     "anime-364",
     "anime-366",
     "anime-368",
     "anime-527",
-    "anime-367",
     "anime-369"
    ]
   },
@@ -777,13 +767,13 @@
    "ids": [
     "anime-370",
     "anime-371",
+    "anime-651",
     "anime-372",
     "anime-373",
     "anime-579",
     "anime-375",
     "anime-376",
     "anime-377",
-    "anime-378",
     "anime-379"
    ],
    "hidden": true
@@ -814,7 +804,7 @@
     "cold-024",
     "cold-016",
     "cold-022",
-    "cold-018"
+    "cold-319"
    ]
   },
   {
@@ -837,11 +827,11 @@
     "cold-005",
     "cold-167",
     "cold-023",
-    "cold-055",
-    "cold-015",
+    "cold-333",
+    "cold-318",
     "cold-012",
     "cold-017",
-    "cold-083",
+    "cold-337",
     "cold-013",
     "cold-066"
    ]
@@ -967,7 +957,7 @@
    "slot": "main",
    "ids": [
     "cold-073",
-    "cold-002",
+    "cold-356",
     "cold-062",
     "cold-010",
     "cold-008",
@@ -999,14 +989,14 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-151",
-    "cold-142",
-    "cold-132",
+    "cold-339",
+    "cold-328",
+    "cold-352",
     "cold-123",
-    "cold-039",
+    "cold-331",
     "cold-125",
     "cold-140",
-    "cold-120",
+    "cold-347",
     "cold-041",
     "cold-029"
    ]
@@ -1032,16 +1022,16 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-144",
+    "cold-330",
     "cold-035",
     "cold-121",
-    "cold-143",
-    "cold-131",
-    "cold-033",
+    "cold-329",
+    "cold-351",
+    "cold-320",
     "cold-146",
     "cold-045",
     "cold-128",
-    "cold-042"
+    "cold-279"
    ]
   },
   {
@@ -1065,12 +1055,12 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-138",
-    "cold-036",
+    "cold-326",
+    "cold-332",
     "cold-031",
-    "cold-152",
-    "cold-117",
-    "cold-135",
+    "cold-353",
+    "cold-344",
+    "cold-324",
     "cold-129",
     "cold-044",
     "cold-139",
@@ -1098,11 +1088,11 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-122",
-    "cold-150",
+    "cold-348",
+    "cold-338",
     "cold-025",
-    "cold-149",
-    "cold-126",
+    "cold-336",
+    "cold-349",
     "cold-037",
     "cold-027",
     "cold-026",
@@ -1131,10 +1121,10 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-119",
-    "cold-137",
-    "cold-116",
-    "cold-148",
+    "cold-346",
+    "cold-325",
+    "cold-343",
+    "cold-335",
     "cold-153",
     "cold-136",
     "cold-046",
@@ -1524,7 +1514,7 @@
    "slot": "main",
    "ids": [
     "anime-264",
-    "anime-348",
+    "anime-108",
     "pic-030-person1",
     "anime-009",
     "anime-239",
@@ -2240,7 +2230,7 @@
    "topic": "生活安全",
    "ids": [
     "cold-087",
-    "cold-090",
+    "cold-340",
     "cold-091",
     "cold-106",
     "cold-102",
@@ -2277,7 +2267,7 @@
     "cold-101",
     "cold-099",
     "cold-095",
-    "cold-092"
+    "cold-321"
    ]
   },
   {
@@ -2297,13 +2287,13 @@
    "slot": "main",
    "topic": "學校知識",
    "ids": [
-    "cold-115",
-    "cold-127",
-    "cold-141",
+    "cold-342",
+    "cold-350",
+    "cold-327",
     "cold-124",
-    "cold-147",
-    "cold-134",
-    "cold-118",
+    "cold-334",
+    "cold-323",
+    "cold-345",
     "cold-209",
     "cold-145",
     "cold-130"
@@ -2326,8 +2316,8 @@
    "slot": "main",
    "topic": "2027新年",
    "ids": [
-    "cold-154",
-    "cold-162",
+    "cold-354",
+    "cold-355",
     "cold-155",
     "cold-158",
     "cold-156",
@@ -2616,7 +2606,7 @@
    "topic": "空耳",
    "slot": "music",
    "ids": [
-    "ksong-253",
+    "ksong-472",
     "ksong-254",
     "ksong-377",
     "ksong-466",
@@ -3000,10 +2990,10 @@
     "cold-008",
     "cold-022",
     "cold-012",
-    "cold-055",
+    "cold-333",
     "cold-069",
     "cold-066",
-    "cold-018",
+    "cold-319",
     "cold-084",
     "cold-085",
     "cold-024"
@@ -3027,12 +3017,12 @@
    "free": true,
    "ids": [
     "cold-009",
-    "cold-033",
+    "cold-320",
     "cold-013",
     "cold-078",
     "cold-014",
     "cold-023",
-    "cold-083",
+    "cold-337",
     "cold-017",
     "cold-020",
     "cold-068"
@@ -3059,7 +3049,7 @@
    "topic": "硬知識",
    "free": true,
    "ids": [
-    "cold-036",
+    "cold-332",
     "cold-032",
     "cold-027",
     "cold-026",
@@ -3067,7 +3057,7 @@
     "cold-043",
     "cold-030",
     "cold-028",
-    "cold-042",
+    "cold-279",
     "cold-041"
    ]
   },
@@ -3089,7 +3079,7 @@
    "free": true,
    "ids": [
     "cold-087",
-    "cold-090",
+    "cold-340",
     "cold-091",
     "cold-106",
     "cold-102",
@@ -3126,7 +3116,7 @@
     "cold-101",
     "cold-099",
     "cold-095",
-    "cold-092"
+    "cold-321"
    ]
   },
   {
@@ -3146,14 +3136,14 @@
    "topic": "學校知識",
    "free": true,
    "ids": [
-    "cold-115",
-    "cold-127",
-    "cold-141",
+    "cold-342",
+    "cold-350",
+    "cold-327",
     "cold-124",
-    "cold-147",
-    "cold-134",
-    "cold-118",
-    "cold-137",
+    "cold-334",
+    "cold-323",
+    "cold-345",
+    "cold-325",
     "cold-145",
     "cold-130"
    ]
@@ -3175,13 +3165,13 @@
    "topic": "學校知識",
    "free": true,
    "ids": [
-    "cold-116",
-    "cold-126",
-    "cold-143",
+    "cold-343",
+    "cold-349",
+    "cold-329",
     "cold-125",
-    "cold-149",
-    "cold-135",
-    "cold-152",
+    "cold-336",
+    "cold-324",
+    "cold-353",
     "cold-139",
     "cold-146",
     "cold-128"
@@ -3204,8 +3194,8 @@
    "topic": "2027新年",
    "free": true,
    "ids": [
-    "cold-154",
-    "cold-162",
+    "cold-354",
+    "cold-355",
     "cold-155",
     "cold-158",
     "cold-156",
@@ -3238,7 +3228,7 @@
     "cold-003",
     "cold-062",
     "cold-073",
-    "cold-059",
+    "cold-357",
     "cold-076",
     "cold-064",
     "cold-081",
@@ -3480,58 +3470,59 @@
   {
    "key": "free-stephen1",
    "family": "free-quote",
-   "name": "影視・周星馳經典台詞｜問答題",
+   "name": "影視・周星馳經典台詞",
    "desc": "我是周星馳的影迷",
    "category": "影視題",
    "topic": "周星馳",
    "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "modeText": "選擇、排順序所有人一起答；問答題搶答",
    "scoring": {
     "fixed": 1,
     "penalty": 0
    },
    "music": false,
-   "type": "open",
+   "type": "mixed",
    "free": true,
    "ids": [
+    "anime-344",
+    "anime-709",
+    "anime-717",
+    "anime-710",
+    "anime-711",
     "pic-068-quote",
-    "pic-075-quote",
     "pic-076-quote",
     "pic-111-quote",
-    "pic-006-quote",
-    "pic-067-item",
-    "anime-347",
     "anime-346",
-    "anime-345",
-    "anime-110"
+    "anime-347"
    ]
   },
   {
    "key": "free-stephen2",
    "family": "free-quote",
-   "name": "影視・周星馳看劇照猜電影｜問答題",
+   "name": "影視・周星馳看劇照猜電影",
    "desc": "無厘頭也是一種藝術",
    "category": "影視題",
    "topic": "周星馳",
    "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "modeText": "選擇、排順序所有人一起答；問答題搶答",
    "scoring": {
     "fixed": 1,
     "penalty": 0
    },
    "music": false,
-   "type": "open",
+   "type": "mixed",
    "free": true,
    "ids": [
-    "pic-071-work",
-    "pic-072-work",
-    "pic-073-work",
-    "pic-074-work",
+    "anime-718",
+    "anime-712",
+    "anime-713",
+    "anime-714",
+    "anime-715",
     "pic-077-work",
     "pic-078-work",
     "pic-079-work",
-    "pic-080-work",
-    "pic-081-work"
+    "anime-110",
+    "anime-345"
    ]
   }
  ]
