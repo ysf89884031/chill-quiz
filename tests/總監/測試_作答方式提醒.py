@@ -51,6 +51,13 @@ cases.append(('只排在音樂派對 g04 → 不提醒', run([{'key': 'Y', 'ids'
 cases.append(('同時排在 g04 和其他題組 → 提醒', len(run([{'key': 'Z', 'ids': ['c1']}], groups=[{'key': 'g04', 'rounds': ['Z']}, {'key': 'g02', 'rounds': ['Z']}])) == 1))
 B.warnings.clear(); B.check_answer_mix({'rounds': [], 'demo': {'key': 'demo', 'ids': three}, 'groups': [{'key': 'g01', 'rounds': ['demo']}]}, Q)
 cases.append(('示範關排進題組 → 照四種檢查（缺是非要提醒）', len([w for w in B.warnings if '缺 是非' in w]) == 1))
+B.ANSWER_MIX_LOG = os.path.join(tmp, '紀錄4.json')
+for tp in ('動漫主題曲', '動畫片頭', '西洋流行', '電影主題曲'):
+    cases.append((f'{tp} 關只有選擇、問答 → 不提醒', run([{'key': 'T' + tp, 'music': True, 'topic': tp, 'ids': ['c1', 'o1']}]) == []))
+w = run([{'key': 'Tfilm', 'music': True, 'topic': '電影主題曲', 'ids': ['o1']}])
+cases.append(('外語歌曲關缺選擇 → 提醒，寫選擇、問答規則、不提排順序', len(w) == 1 and '選擇' in w[0] and '排順序' not in w[0] and '選擇、問答' in w[0]))
+cases.append(('動畫片頭關（music 不是 true）也不要是非 → 不提醒', run([{'key': 'Top', 'topic': '動畫片頭', 'ids': ['c1', 'o1']}]) == []))
+cases.append(('華語音樂關沒有排順序 → 照舊提醒', len(run([{'key': 'Tzh', 'music': True, 'topic': '華語2000', 'ids': ['c1', 'o1']}])) == 1))
 after = open(real, encoding='utf-8').read() if os.path.isfile(real) else None
 cases.append(('真紀錄檔沒被動到', before == after))
 bad = 0
