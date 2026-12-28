@@ -175,13 +175,13 @@
    "ids": [
     "anime-287",
     "anime-288",
+    "anime-642",
     "anime-289",
     "anime-290",
     "anime-291",
     "anime-041",
     "anime-292",
     "anime-293",
-    "anime-294",
     "anime-295"
    ],
    "override": {
@@ -226,13 +226,13 @@
    "ids": [
     "anime-333",
     "anime-334",
+    "anime-643",
     "anime-335",
     "anime-336",
     "anime-337",
     "anime-338",
     "anime-339",
     "anime-340",
-    "anime-341",
     "anime-342"
    ],
    "override": {}
@@ -272,7 +272,7 @@
     "anime-297",
     "anime-088",
     "anime-298",
-    "anime-032",
+    "anime-645",
     "anime-299"
    ],
    "override": {
@@ -326,16 +326,6 @@
      "base": {
       "answer": "年羹（ㄍㄥ）堯"
      }
-    },
-    "anime-032": {
-     "type": "open",
-     "question": "《後宮甄嬛傳》甄嬛的龍鳳胎，生父不是雍正而是誰？",
-     "wrong": [],
-     "note": "甄嬛在甘露寺修行時和果郡王允禮相戀懷孕，回宮生下龍鳳胎，皇上一直以為是自己的孩子。 也接受：允禮、果親王、十七爺。",
-     "tip": "皇上的弟弟",
-     "base": {
-      "answer": "果郡王"
-     }
     }
    }
   },
@@ -368,13 +358,13 @@
    "ids": [
     "anime-303",
     "anime-304",
+    "anime-646",
     "anime-305",
     "anime-330",
     "anime-309",
     "anime-306",
     "anime-331",
     "anime-312",
-    "anime-539",
     "anime-332"
    ],
    "override": {}
@@ -409,7 +399,7 @@
     "anime-316",
     "anime-191",
     "anime-317",
-    "anime-555"
+    "anime-647"
    ],
    "override": {
     "anime-195": {
@@ -485,14 +475,14 @@
    "ids": [
     "anime-319",
     "anime-320",
+    "anime-648",
     "anime-321",
     "anime-322",
     "anime-323",
     "anime-324",
     "anime-325",
     "anime-326",
-    "anime-328",
-    "anime-327"
+    "anime-328"
    ],
    "override": {
     "anime-320": {
@@ -539,13 +529,13 @@
    "ids": [
     "anime-343",
     "anime-540",
+    "anime-649",
     "anime-461",
     "anime-462",
     "anime-463",
     "anime-464",
     "anime-465",
     "anime-466",
-    "anime-467",
     "anime-468"
    ],
    "override": {
@@ -586,12 +576,12 @@
    "ids": [
     "anime-469",
     "anime-541",
+    "anime-650",
     "anime-470",
     "anime-471",
     "anime-472",
     "anime-473",
     "anime-474",
-    "anime-475",
     "anime-476",
     "anime-477"
    ],
@@ -744,13 +734,13 @@
    "ids": [
     "anime-360",
     "anime-361",
+    "anime-644",
     "anime-362",
     "anime-363",
     "anime-364",
     "anime-366",
     "anime-368",
     "anime-527",
-    "anime-367",
     "anime-369"
    ]
   },
@@ -777,13 +767,13 @@
    "ids": [
     "anime-370",
     "anime-371",
+    "anime-651",
     "anime-372",
     "anime-373",
     "anime-579",
     "anime-375",
     "anime-376",
     "anime-377",
-    "anime-378",
     "anime-379"
    ],
    "hidden": true
