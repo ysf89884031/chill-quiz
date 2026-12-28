@@ -95,13 +95,13 @@
     return `<div class="tcards n${S.teams.length}">${S.teams.map((t, i) => `<div class="tcard${watch(i) ? ' watch' : ''}" style="${tcolor(t)}"><button type="button" class="tc-main" data-score="${i}" data-sign="1">${esc(t.name)}${watch(i) ? '<small>觀戰</small>' : ''}</button><b>${ch ? (watch(i) ? '' : cnt(i) + '題') : t.score}</b><button type="button" class="tc-minus" data-score="${i}" data-sign="-1">${ch ? '取消' : '−'}</button>${half ? `<button type="button" class="tc-half" data-score="${i}" data-sign="1" data-half="1">對 2 個 +${half}</button>` : ''}</div>`).join('')}</div>`;
   }
   function pageQ(q, b) {
-    const noBuzz = !!(q.chase && b.on && b.kind !== 'choice' && b.kind !== 'order');   // 追分關的問答題不用手機搶答：照沒有手機的方式主持（答案、公布、組別卡記題數）。選擇題、是非題、排順序照一般手機作答
+    const noBuzz = !!((q.chase || q.hand) && b.on && b.kind !== 'choice' && b.kind !== 'order');   // 這題不用手機搶答（追分關的問答題、⚙ 手機搶答關掉的搶答題）：照沒有手機的方式主持（答案、公布、組別卡記題數）。選擇題、是非題、排順序照一般手機作答
     if (noBuzz) b = { on: false, conn: b.conn };
     const t0 = '<div class="host-in">', t1 = '</div>';
     const optsVisible = q.options && q.options.length && q.step >= (q.ready || 0);
     const optText = optsVisible ? q.options.map((o) => `<span class="ol">${o.key} ${esc(o.text)}</span>`).join('') : '';
     const ans = q.answer ? accept(q.note) : '';
-    const answerBox = `<div class="box gold${q.stage ? ' sg-mark' : ''}"><span class="cap">${noBuzz ? '正確答案｜追分關不用手機搶答' : '正確答案（只有主持人看得到）'}</span><b>${esc(q.answer)}</b>${ans ? `<span class="acc">也接受：${esc(ans)}</span>` : ''}${q.counted ? '<span class="acc counted">這題已計分，分數不再變動</span>' : ''}</div>`;
+    const answerBox = `<div class="box gold${q.stage ? ' sg-mark' : ''}"><span class="cap">${noBuzz ? (q.chase ? '正確答案｜追分關不用手機搶答' : '正確答案｜這題舉手搶答，點組別加分') : '正確答案（只有主持人看得到）'}</span><b>${esc(q.answer)}</b>${ans ? `<span class="acc">也接受：${esc(ans)}</span>` : ''}${q.counted ? '<span class="acc counted">這題已計分，分數不再變動</span>' : ''}</div>`;
     const choice = !!(q.options && q.options.length);
     // 念題框：選擇題選項出現後，下面一起列出選項
     const qbox = `<div class="box qbox"><div><b>念題：</b>${esc(q.question)}${optsVisible ? `<div class="opts-l">${optText}</div>` : ''}</div></div>`;

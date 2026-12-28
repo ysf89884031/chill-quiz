@@ -1209,7 +1209,8 @@
       if (carryHand) Q.carryVid = carryHand.v;
       Q.types[q.type].mount(body, q, qctx);
       Q.carryVid = null;
-      if (!ptRedraw && chaseLive() && !allAnswer(q) && connTeams().length) flash('追分關不用手機搶答');   // 有手機連線時，說明這關不搶答
+      const why = noPhoneWhy();
+      if (!ptRedraw && (why === 'off' || (why && chaseLive())) && connTeams().length) flash(NO_PHONE_MSG[why]);   // 有手機連線時，說明這題不用手機搶答
       carryLand();
       if (sb && sb.bgm && G.qi === sb.start && !bgmLate(sb)) {   // 系列第 1 題（主題曲就是題目）：放在題目文字下方
         const qt = body.querySelector('.q-text');
@@ -2378,7 +2379,8 @@
     { sec: 'sound', title: '音效', global: true, fields: [['enabled', 'bool', '開啟音效'], ['volume', 'range', '音量', 0, 1]] },
     { sec: 'dual', title: '雙螢幕', global: true, fields: [['enabled', 'bool', '使用主持人視窗（按 P 開啟）']] },
     { sec: 'display', title: '畫面', global: true, fields: [['showKeys', 'bool', '投影畫面顯示按鍵提示（按 H 切換）'], ['scorebar', 'select', '主畫面計分板（主持人畫面可以隨時叫出）', [['hide', '一律隱藏'], ['auto', '有第二畫面時隱藏'], ['show', '一律顯示']]]] },
-    { sec: 'chase', title: '第 6 關追分', global: true, fields: [['on', 'bool', '追分（打開後，第 6 關會照各組分差啟動追分；預設關）']] }
+    { sec: 'phoneBuzz', title: '手機搶答', global: true, anyScope: true, fields: [['on', 'bool', '手機搶答（關掉時搶答題改舉手，主持人按組別加分；選擇、是非、排順序照樣用手機）']] },
+    { sec: 'chase', title: '第 6 關追分', global: true, anyScope: true, fields: [['on', 'bool', '追分（打開後，第 6 關會照各組分差啟動追分；預設關）']] }
   ];
   const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
   const setPath = (o, p, v) => { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach((k) => { a[k] = a[k] || {}; a = a[k]; }); a[ks[ks.length - 1]] = v; };
@@ -2392,8 +2394,8 @@
     const scope = overlay.scope, isG = scope === 'global';
     const usedN = Object.keys(Q.getUsed()).length;
     const el = $('#overlay'); el.hidden = false;
-    const secs = SCHEMA.filter((s) => isG || !s.global || s.sec === 'chase').map((s) => {
-      const cg = s.sec === 'chase';   // 第 6 關追分是全域設定：任何範圍都看得到、改的都是全域
+    const secs = SCHEMA.filter((s) => isG || !s.global || s.anyScope).map((s) => {
+      const cg = !!s.anyScope;   // 手機搶答、第 6 關追分是全域設定：任何範圍都看得到、改的都是全域
       const custom = !isG && !cg && !!(settings.themes[scope] || {})[s.sec];
       const src = isG || cg ? settings.global[s.sec] : Q.effective(scope)[s.sec];
       const dis = !isG && !cg && !custom;
@@ -2438,7 +2440,7 @@
     const [sec, key, type] = target.dataset.f.split('|');
     let v = type === 'bool' ? target.checked : type === 'num' ? Number(target.value) : target.value;
     if (type === 'num' && !Number.isFinite(v)) return;
-    const gl = scope === 'global' || sec === 'chase';
+    const gl = scope === 'global' || SCHEMA.some((s) => s.sec === sec && s.anyScope);
     const obj = gl ? settings.global : (settings.themes[scope] = settings.themes[scope] || {});
     if (!gl) obj[sec] = obj[sec] || Q.clone(settings.global[sec]);
     setPath(gl ? settings.global[sec] : obj[sec], key, v);
@@ -2447,7 +2449,7 @@
     Q.mediaVolume(settings.global.sound.enabled ? settings.global.sound.volume : 0);
     if (sec === 'sound' && key === 'volume') Q.sound.play('plus');
     if (sec === 'chase' && key === 'on' && !v) chaseOff();
-    renderHints(); renderScorebar(); broadcast();
+    renderHints(); renderScorebar(); buzzSend(); broadcast();
   }
   function closeOverlay() {
     overlay = null; $('#overlay').hidden = true; $('#overlay').innerHTML = '';
@@ -2846,8 +2848,16 @@
      排順序在追分關只把「全部排對」的組交給 recordWinners（記 1 題，不加部分分數）。 */
   const allAnswer = (q) => ['choice', 'order'].includes(kindOf(q));
   const chaseNoPhone = () => chaseOn() && !(G.screen === 'q' ? allAnswer(curQ()) : G.set.ids.some((id) => allAnswer(sq(id))));   // 這一刻手機不用作答
+  /* 這題不用手機搶答（照沒有手機的方式主持）：'chase'＝追分關的問答題；'off'＝⚙「手機搶答」關掉（老大 2026-12-28）；''＝照常。
+     所有人一起答的題不受影響。比賽中才關掉時，已經開始搶答的這一題照手機流程做完（取消搶答後就改手動），下一題起生效。 */
+  const noPhoneWhy = () => {
+    if (G.screen === 'q' && allAnswer(curQ())) return '';
+    if (chaseOn()) return 'chase';
+    return !Q.getSettings().global.phoneBuzz.on && !buzzHere() ? 'off' : '';
+  };
+  const NO_PHONE_MSG = { chase: '追分關不用手機搶答', off: '這題舉手搶答，不用手機' };
   const chaseWatching = (t) => chaseOn() && !G.chase.up.includes(t);
-  const buzzOn = () => !PREVIEW && !GALLERY && !(chaseOn() && !(G.screen === 'q' && allAnswer(curQ()))) && connTeams().length > 0;
+  const buzzOn = () => !PREVIEW && !GALLERY && !noPhoneWhy() && connTeams().length > 0;
   const buzzHere = () => !!B && B.key === bkey();
   const BZ_CD = 3000, BZ_PICK = 8000, BZ_PICK_TF = 5000, BZ_PICKWAIT = 500, BZ_ANS = 5000, BZ_WAIT = 1000, BZ_HOLD = 2000, BZ_GRACE = 350;
   const BZ_ARM = 1500, BZ_SAMEWAIT = 200, BZ_FAST = 0.5, BZ_GUARD = 800;   // 開放搶答：素材最多等多久、同時按收齊、幾秒內按答錯要扣分、剛開放時擋翻頁器連按
@@ -2878,7 +2888,7 @@
   const pickMs = (q) => (q && q.type === 'truefalse' ? BZ_PICK_TF : BZ_PICK);   // 手機按選項作答的時間（選擇、是非）
   function buzzStart() {
     const q = curQ(); if (!q) return;
-    if (!buzzOn()) { flash(chaseNoPhone() && connTeams().length ? '追分關不用手機搶答' : '沒有手機連線，照原本方式操作'); return; }
+    if (!buzzOn()) { flash((connTeams().length && NO_PHONE_MSG[noPhoneWhy()]) || '沒有手機連線，照原本方式操作'); return; }
     const p = planFor(q);
     if (G.step >= p.reveal) { flash('答案已經公布'); return; }
     if (GO.state === 'busy' && goState()) return;
@@ -3159,6 +3169,7 @@
       win: r && r.win != null ? r.win : null, right: r && r.right != null ? r.right : null, winners: r && r.winners ? r.winners : null, picks: r && r.picks ? r.picks : null,
       chase: chaseNoPhone() && ['intro', 'q', 'gap', 'material', 'setend', 'chaseend'].includes(G.screen), locked: locked(),
       watch: chaseLive() && ['intro', 'q', 'gap', 'material', 'setend', 'chaseend'].includes(G.screen) ? G.teams.map((_, i) => i).filter(chaseWatching) : [],   // 公布前不告訴手機誰旁觀
+      hand: G.screen === 'q' && noPhoneWhy() === 'off' ? (G.step >= planFor(curQ()).reveal ? 'done' : 'wait') : '',   // ⚙ 手機搶答關掉的搶答題：各組手機顯示舉手說明
       pen: b && b.pen ? b.pen : [], noPen: !!(b && b.noPen), openAt: b && b.openAt ? b.openAt : 0, tf: !!(b && b.kind === 'choice' && curQ() && curQ().type === 'truefalse'),
       opts: b && b.kind === 'choice' && curQ() ? Q.types[curQ().type].options(curQ(), ctxFor(curQ())).length : 0,
       od: b && b.kind === 'order' && curQ() && curQ().type === 'order' ? orderState(b) : null };
@@ -3495,7 +3506,7 @@
     if (q) {
       const ty = Q.types[q.type], ctx = ctxFor(q), p = ty.plan(q, ctx);
       const mi = round() ? modeInfo(q, round()) : null;
-      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(seriesSecret() && G.step < p.reveal ? [] : q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.playName || q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, orig: p.orig || 0, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), stage: ty.stage ? ty.stage(q, G.step) : null, points: points(q), type: q.type, half: q.type === 'order' ? Q.types.order.part : 0, chase: chaseLive(), counted: locked() };
+      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(seriesSecret() && G.step < p.reveal ? [] : q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.playName || q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, orig: p.orig || 0, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), stage: ty.stage ? ty.stage(q, G.step) : null, points: points(q), type: q.type, half: q.type === 'order' ? Q.types.order.part : 0, chase: chaseLive(), hand: noPhoneWhy() === 'off', counted: locked() };
       const ts = tipState(); qInfo.tipLeft = ts ? ts.left : 0; qInfo.tipUsed = tipN;
       if (ts) {
         const nx = ts.steps[tipN], shown = ts.steps.slice(0, tipN).filter((x) => x.text);
