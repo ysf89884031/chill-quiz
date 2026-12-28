@@ -311,7 +311,7 @@ const scanPurple = () => {
   await sleep(1000);
   await lo.screenshot({ path: path.join(SHOT, '淺色總覽.jpg'), type: 'jpeg', quality: 90, fullPage: true });
 
-  // 選擇題選項（老大 2026-12-23：不要各選項各一色，跟底色同一個風格）：六格同一組顏色、字母標籤對比 ≥ 4.5、公布時正解轉綠；另查高對比與自訂顏色
+  // 選擇題選項（老大 2026-12-23：不要各選項各一色，跟底色同一個風格）：四格同一組顏色（⚙ 存過 6 也只出 4 個，老大 2026-12-26）、字母標籤對比 ≥ 4.5、公布時正解轉綠；另查高對比與自訂顏色
   for (const d of [...['dark', 'light'].flatMap((mode) => Object.keys(BD).map((backdrop) => ({ mode, backdrop }))), { mode: 'contrast' }, { mode: 'custom', custom: '#4A1620' }, { mode: 'custom', custom: '#F5EFE0' }]) {
     const tag = `選項 ${d.mode} ${d.backdrop || d.custom || ''}`;
     const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, serviceWorkers: 'block' });
@@ -329,7 +329,7 @@ const scanPurple = () => {
       });
     });
     let o = await look();
-    ok(`${tag}：${o.length} 格同一組顏色`, o.length >= 4 && new Set(o.map((x) => x.style)).size === 1, o.map((x) => x.style).slice(0, 2));
+    ok(`${tag}：${o.length} 格同一組顏色`, o.length === 4 && new Set(o.map((x) => x.style)).size === 1, o.map((x) => x.style).slice(0, 2));
     ok(`${tag}：字母標籤與選項字對比 ≥ 4.5`, o.every((x) => x.key >= 4.5 && x.text >= 4.5), o.map((x) => [+x.key.toFixed(1), +x.text.toFixed(1)])[0]);
     if (d.mode === 'light' || d.mode === 'dark') { const bad = await p.evaluate(scanPurple); ok(`${tag}：題目頁沒有紫色`, !bad.length, bad.length ? bad : undefined); }
     for (let i = 0; i < 6 && !(await p.evaluate(() => document.getElementById('stage').classList.contains('is-revealed'))); i++) { await p.keyboard.press('Shift+T'); await p.keyboard.press('ArrowRight'); await sleep(900); }

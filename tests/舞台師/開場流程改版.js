@@ -65,7 +65,7 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   await p.click('[data-act="demo"]'); ok('試玩示範關', await is('intro'));
   await key('ArrowRight'); ok('示範關第 1 題', await is('q'));
   await key('Digit1'); ok('示範關照常計分', (await G()).teams[0].score > 0, (await G()).teams.map((t) => t.score));
-  for (let i = 0; i < 80 && (await scr()) !== 'teams'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 350); }
+  for (let i = 0; i < 250 && (await scr()) !== 'teams'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 350); }
   ok('示範關結束 → 回分組頁', (await scr()) === 'teams');
   ok('分數保留、卡片顯示示範關分數', (await G()).teams[0].score > 0 && /示範關\s*\d+ 分/.test(await text('.team-card')), await text('.team-card'));
   await shot('04_示範關結束_回分組頁');
@@ -95,11 +95,11 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   const info = await p.evaluate((k) => { const r = window.QUIZ.findRound(k); return { desc: r.desc, name: window.QUIZ.roundTitle(r) }; }, third);
   ok('標題頁：第 3／10 關', /第 3／10 關/.test(await text('.intro-kicker')));
   ok('主標題＝desc、副標題＝name', (await text('.intro-name')) === info.desc && (await text('.intro-tag')) === info.name, info);
-  ok('沒有「作答方式」，有題數、加分、倒數', !/作答方式|選擇題|問答題/.test(await text('.intro-rules')) && (await n('.intro-mode')) === 0 && /共 \d+ 題/.test(await text('.intro-rules')) && /答對/.test(await text('.intro-rules')) && /倒數|不倒數/.test(await text('.intro-rules')));
+  ok('沒有「作答方式」與倒數秒數（老大 2026-12-27），有題數、加分', !/作答方式|選擇題|問答題|倒數/.test(await text('.intro-rules')) && (await n('.intro-mode')) === 0 && /共 \d+ 題/.test(await text('.intro-rules')) && /答對/.test(await text('.intro-rules')), await text('.intro-rules'));
   await shot('07_關卡標題頁');
   await key('ArrowRight', 900); ok('標題頁下一步直接進第 1 題（沒有說明頁）', (await scr()) === 'q', await scr());
   await key('Digit1');
-  for (let i = 0; i < 80 && (await scr()) !== 'result'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 300); }
+  for (let i = 0; i < 250 && (await scr()) !== 'result'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 300); }
   ok('打完第 3 關 → 結算，下一關是第 4 關', /開始第 4 關/.test(await text('#screen')));
   await key('o'); ok('⚙ 設定裡有「重新分組」', (await n('[data-act="regroup"]')) === 1);
   await shot('08_設定面板_重新分組');
@@ -127,7 +127,7 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   await p.click(`[data-single="${film}"]`); ok('單玩一關 → 標題頁', await is('intro'));
   ok('單玩一關沿用組別與分數', (await G()).teams.map((t) => t.name + t.score).join() === teamsBefore);
   await key('ArrowRight', 900); await key('Digit2');
-  for (let i = 0; i < 80 && (await scr()) !== 'result'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 300); }
+  for (let i = 0; i < 250 && (await scr()) !== 'result'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 300); }
   ok('單玩一關照常計分', (await G()).teams[1].score > 0);
   await shot('11_單玩一關_結算');
   await key('ArrowRight'); ok('單玩結算下一步 → 選題組或選關卡', (await scr()) === 'pick');
@@ -138,7 +138,7 @@ async function until(fn, ms = 20000) { const t0 = Date.now(); while (Date.now() 
   /* 先把影視題標成只剩 2 關沒玩，再隨機開始 2 次 */
   await p.click('[data-cat="影視題"]'); const filmKeys = await p.$$eval('.lv-card:not([disabled])', (e) => e.map((x) => x.dataset.single)); await key('Escape');
   await p.evaluate((ks) => { const had = JSON.parse(localStorage.getItem('chill-free-played') || '[]'); localStorage.setItem('chill-free-played', JSON.stringify(had.concat(ks))); }, filmKeys.slice(2)); await p.click('[data-cat="影視題"]'); await key('Escape');   // 重畫選關卡頁（玩過紀錄每次畫面都重讀）
-  for (let k = 0; k < 2; k++) { await p.click('[data-random="影視題"]'); await is('intro'); await key('ArrowRight', 900); for (let i = 0; i < 80 && (await scr()) !== 'result'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 300); } await key('ArrowRight'); }
+  for (let k = 0; k < 2; k++) { await p.click('[data-random="影視題"]'); await is('intro'); await key('ArrowRight', 900); for (let i = 0; i < 250 && (await scr()) !== 'result'; i++) { if ((await scr()) === 'q') await p.keyboard.press('Shift+T'); await key('ArrowRight', 300); } await key('ArrowRight'); }
   ok('隨機開始只抽沒玩過的；全部玩過後按鈕不能按', (await n('[data-random="影視題"]:disabled')) === 1 && new RegExp(`已玩 ${filmN}／${filmN}`).test(await p.locator('.pc-cat').nth(2).innerText()));
   await shot('13_隨機開始變灰');
   await p.click('[data-cat="影視題"]'); await p.click('[data-reset="theme"]'); await sleep(300);

@@ -46,7 +46,9 @@
   };
   function viewE(el, q, n, animate) {
     const fig = el.querySelector('.fig'); if (!fig || !fig._g) return;
-    const eff = el._eff || effectOf(q), p = Q.types.open.plan(q, el._ctx), box = camBoxOf(q, eff);
+    const eff = el._eff || effectOf(q), box = camBoxOf(q, eff);
+    const p0 = Q.types.open.plan(q, el._ctx), p = { orig: p0.orig ? p0.orig - 1 : 0, reveal: p0.reveal - 1 };   // 第 0 步還沒出圖：畫面效果的步數從出圖那一步起算
+    n = Math.max(0, n - 1);
     const revealed = n >= (p.orig || p.reveal);   // 畫面是否已經是原圖（原圖那一步起就完整清楚，答案到公布才出現）
     const full = { tx: 0, ty: 0, s: 1 };
     // 放大拉遠：第 n 步倍率 s0＋(1−s0)×n/orig（orig＝原圖那一步），中心固定在起點框中心，碰邊才內推
@@ -272,12 +274,11 @@
     let d = 0;
     return esc(text || '').replace(/\[([^\]]+)\]/g, '［$1］').replace(/［([^］]+)］/g, (m, w) => {
       const box = (c) => (/[\p{L}\p{N}]/u.test(c) ? `<i class="ch" style="--d:${(d++) * 60}ms"><b>${c}</b></i>` : `<span class="pu">${c}</span>`);
-      if (/[A-Za-z]/.test(w)) { // 英文：一個單字一組方框，顯示單字數
+      if (/[A-Za-z]/.test(w)) { // 英文：一個單字一個長條框，框長跟著單字長短（老大 2026-12-27：英文以單字為單位，不以字母）
         const ws = w.trim().split(/\s+/);
-        return `<span class="j-blank en">${ws.map((x) => `<span class="j-word">${[...x].map(box).join('')}</span>`).join(' ')}</span><span class="j-cnt">（共 ${ws.length} 個英文字）</span>`;
+        return `<span class="j-blank en">${ws.map((x) => `<i class="ch w" style="--d:${(d++) * 60}ms;--n:${x.replace(/&[a-z#0-9]+;/gi, 'x').length}"><b>${x}</b></i>`).join(' ')}</span>`;
       }
-      const cs = [...w], k = cs.filter((c) => /[\p{L}\p{N}]/u.test(c)).length;
-      return `<span class="j-blank">${cs.map(box).join('')}</span><span class="j-cnt">（共 ${k} 個字）</span>`;
+      return `<span class="j-blank">${[...w].map(box).join('')}</span>`;   // 一個字一個圓圈，不另外寫字數（老大 2026-12-26）
     }).replace(/\n/g, '<br>');
   }
   /* 歌詞填空：題目畫面一開始就顯示「歌手〈歌名〉」（2026-12-03 老大）。
@@ -415,9 +416,10 @@
       if (t === 'E' && (STEPPED.includes(e) || (e === 'zoom' && camBoxOf(q, e)))) {
         const n = hintsOf(q, e) + 1;
         // 放大縮小、馬賽克：第 orig 步＝原圖（沒有答案），再下一步才公布
-        return ORIG_STEP.includes(e) ? { ready: 0, orig: n, reveal: n + 1 } : { ready: 0, reveal: n };
+        // 第 0 步只有題目、第 1 步出圖（老大 2026-12-26 作答方式定案），之後照舊
+        return ORIG_STEP.includes(e) ? { ready: 1, orig: n + 1, reveal: n + 2 } : { ready: 1, reveal: n + 1 };
       }
-      return { ready: 0, reveal: 1 };
+      return t === 'E' ? { ready: 1, reveal: 2 } : { ready: 0, reveal: 1 };
     },
     // 有 effects 清單時，出題時隨機挑一個效果
     build(q, count, rng) {
@@ -578,6 +580,7 @@
       }
       if (t === 'E') {
         el._n = n; el._rev = revealed;
+        el.classList.toggle('pic-off', n < 1 && !revealed);   // 蓋章前不出圖
         sizeE(el, !first);
         viewE(el, q, n, !first);
         Q.figReveal(el.querySelector('.fig'), revealed);
@@ -646,8 +649,10 @@
       if (t === 'G') return n === 0 ? '下一步開始播放聲音（播放中按 L 可重播）' : '聲音播放中，下一步公布答案';
       if (t === 'J') return n === 0 ? '下一步開始播放，播到空格前會停下並顯示歌詞' : '歌詞空格已顯示，下一步公布答案（不重播音樂）';
       if (t === 'H') return n === 0 ? '下一步開始播放影片' : '影片播放中／已暫停，下一步公布答案';
-      if (t === 'E' && p.orig) return n >= p.orig ? '原圖已顯示（還沒公布答案），下一步公布答案' : `提示 ${n + 1}／${p.orig}，下一步${n + 1 < p.orig ? (effectOf(q, ctx) === 'zoom' ? '拉遠一點' : '清楚一點') : '看原圖'}`;
-      if (t === 'E' && p.reveal > 1) return `提示 ${n + 1}／${p.reveal}，下一步${n + 1 < p.reveal ? '拉遠／更清楚一點' : '公布答案'}`;
+      if (t === 'E' && n === 0) return '圖片還沒出現，下一步出圖並開放搶答';
+      const k = n - 1;   // 出圖後的第幾步
+      if (t === 'E' && p.orig) return n >= p.orig ? '原圖已顯示（還沒公布答案），下一步公布答案' : `提示 ${k + 1}／${p.orig - 1}，下一步${n + 1 < p.orig ? (effectOf(q, ctx) === 'zoom' ? '拉遠一點' : '清楚一點') : '看原圖'}`;
+      if (t === 'E' && p.reveal > 2) return `提示 ${k + 1}／${p.reveal - 1}，下一步${n + 1 < p.reveal ? '拉遠／更清楚一點' : '公布答案'}`;
       if (t === 'E' && effectOf(q, ctx) === 'pan') return '畫面在主題範圍內移動中，下一步拉遠並公布答案';
       return '題目已顯示，下一步公布答案';
     },

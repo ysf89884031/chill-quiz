@@ -82,6 +82,7 @@ async function session(tag, n) {
   s.backToIntro = async () => { for (let i = 0; i < 8 && (await s.scr()) !== 'intro'; i++) await s.prev(); return (await s.scr()) === 'intro'; };
   s.countdown = async () => {
     for (let i = 0; i < 4 && !(await host.$('[data-cmd="buzzStart"]')); i++) { await host.keyboard.press('PageDown'); await sleep(700); }
+    await sleep(400);   // 剛換題 1 秒內不接受開始（S-9）
     await host.click('[data-cmd="buzzStart"]');
   };
   const ansIdx = async () => 'ABCDEF'.indexOf((await host.evaluate(() => document.querySelector('.box.gold b').innerText)).trim()[0]);
@@ -175,7 +176,9 @@ ALL['手機_兩階段台詞'] = async () => {
     await s.toPick();
     await s.proj.evaluate((k) => { const bc = new BroadcastChannel('chillquiz'); bc.postMessage({ from: 'presenter', cmd: 'single', arg: k, _id: 't' + Math.random() }); bc.close(); }, staged.key);
     await until(async () => (await s.scr()) === 'intro', 20000);
-    await s.proj.keyboard.press('Enter');   // 不多等：下面要在開放後 1 秒內按
+    await until(async () => (await s.scr()) === 'intro'); await s.proj.keyboard.press('Enter'); await until(async () => (await s.scr()) === 'q');
+    const outPic = async () => { await sleep(1100); await s.proj.keyboard.press('Enter'); };   // 第 2 下：蓋章後出圖（老大 2026-12-26）
+    await outPic();
     const raceOpen = () => until(async () => !!(await s.phones[0].$('#big')), 8000, 30);
     const buzz = async (i) => { await s.phones[i].locator('#big').dispatchEvent('pointerdown'); await s.host.waitForSelector('[data-cmd="buzzJudge"]', { timeout: 5000 }); };
     const judge = async (a) => { await s.host.click(`[data-cmd="buzzJudge"][data-arg="${a}"]`); await sleep(600); };
@@ -191,7 +194,7 @@ ALL['手機_兩階段台詞'] = async () => {
     await same(s, '重出 1 秒內搶到答錯：不扣分', '-1,1,0,0');
     await buzz(3); await judge('ok'); await until(s.revealed);
     await same(s, '重出答對：不加分', '-1,1,0,0');
-    await s.hostNext(); await raceOpen(); await buzz(2); await judge('ok'); await until(s.revealed);
+    await s.hostNext(); await outPic(); await raceOpen(); await buzz(2); await judge('ok'); await until(s.revealed);
     await same(s, '第 2 題（沒公布過）照常計分', '-1,1,1,0');
   } finally { await s.close(); }
 };

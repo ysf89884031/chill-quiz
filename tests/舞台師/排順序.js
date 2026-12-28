@@ -85,17 +85,21 @@ const TQ = [
     await proj.keyboard.press('q'); await sleep(600);
     await host.click(`[data-play="round:${KEY}"]`); await until(async () => (await scr()) === 'intro');
     ok('關卡片頭計分說明寫固定分數', /全對 \+2，對 2 個 \+1/.test(await txt(proj, '.intro-score')), await txt(proj, '.intro-score'));
-    ok('關卡片頭寫「倒數 10 秒」（預設）', /10 秒/.test(await txt(proj, '.intro-rules')), await txt(proj, '.intro-rules'));
+    ok('關卡片頭不寫倒數秒數（老大 2026-12-27）', !/秒|倒數/.test(await txt(proj, '.intro-rules')), await txt(proj, '.intro-rules'));
     // 手機長流程（按到一半、重整手機、量版面）10 秒做不完：有手機那段改用 ⚙ 設定成 20 秒；預設 10 秒在 提早收卷.js 驗
     if (n) await proj.evaluate(() => localStorage.setItem('chillquiz.settings', JSON.stringify({ global: { countdown: { seconds: { order: 20 } } } })));
     await host.keyboard.press('PageDown'); await until(async () => (await scr()) === 'q'); await sleep(1500);
   }
-  const countdown = async () => { await host.click('[data-cmd="buzzStart"]'); await until(async () => (await phase()) === 'pick', 6000); await sleep(150); };
+  // 作答方式定案（2026-12-26）：第 2 下顯示 4 個選項、第 3 下「開始作答」蓋章，章淡掉後倒數
+  const showOpts = async () => { if (!(await host.$('[data-cmd="buzzStart"]'))) { await host.keyboard.press('PageDown'); await sleep(900); } };
+  const countdown = async () => { await showOpts(); await sleep(300); await host.click('[data-cmd="buzzStart"]'); await until(async () => (await phase()) === 'pick', 6000); await sleep(1100); };
 
   /* ================= 有手機（6 組） ================= */
   await start(6);
+  ok('第 1 下：只有題目、膠囊寫「排順序」、4 個選項還沒出現', (await txt(proj, '.a-badge')) === '排順序' && (await proj.evaluate(() => [...document.querySelectorAll('#qbody .opt')].every((o) => !o.checkVisibility({ visibilityProperty: true })))));
+  await showOpts();
   const head = await txt(proj, '#qbody');
-  ok('投影：題目後有「排順序」標籤、下方作答說明（含 hint）與 6 組名', /排順序/.test(head) && /各組在手機依先後按 4 個選項（最早的先按）/.test(head) && names.every((n) => head.includes(n)), head);
+  ok('投影：題目後不再重複「排順序」標籤（寫在膠囊）、下方作答說明（含 hint）與 6 組名', !/排順序/.test(head) && /各組在手機依先後按 4 個選項（最早的先按）/.test(head) && names.every((n) => head.includes(n)), head);
   ok('打亂後的顯示順序不是正確順序', (await layout()).join() !== '0,1,2,3', await layout());
   const lay1 = await layout();
   await fitCheck('第 1 題 倒數前'); await shot(phones[0], '組手機_0_倒數前');
@@ -155,6 +159,7 @@ const TQ = [
   ok('重整後打亂順序不變', (await layout()).join() === lay1.join(), [lay1, await layout()]);
   // S-4：退回重出不再計分
   await proj.keyboard.press('ArrowLeft'); await sleep(900); await proj.keyboard.press('ArrowRight'); await until(async () => (await scr()) === 'q'); await sleep(2000);
+  await showOpts();
   ok('重出：回到作答前', !(await revealed()) && /依先後按/.test(await txt(proj, '#qbody')));
   await countdown(); await tap(0, [0, 1, 2, 3], true); await tap(2, [0, 1, 2, 3], true); await sleep(500);
   ok('重出時主持人有「這題已計分」', /這題已計分/.test(await txt(host, '#host')));
@@ -182,6 +187,7 @@ const TQ = [
 
   /* 第 3 題：簡單題照樣固定分數（全對 2、對 2 個 1、對 1 個 0）；沒有 orderLabel、hint */
   await sleep(900); await host.keyboard.press('PageDown'); await sleep(1800);
+  await showOpts();
   ok('沒有 hint、orderLabel 也正常', /各組在手機依先後按 4 個選項$/.test((await txt(proj, '.od-ask')).trim()) && !(await proj.locator('.od-label').count()), await txt(proj, '.od-ask'));
   const s0 = await scores();
   // 紅：對 2 個；橘：全對；綠：對 1 個；藍：對 0 個
@@ -200,6 +206,7 @@ const TQ = [
 
   /* ================= 沒有手機 ================= */
   await start(0);
+  await sleep(1200); await host.keyboard.press('PageDown'); await sleep(900); await host.keyboard.press('PageDown'); await sleep(2000);
   ok('沒手機：投影寫「排出正確順序」、倒數 10 秒在跑', /排出正確順序（最早的先按）/.test(await txt(proj, '#qbody')) && +(await txt(proj, '#tr-num')) <= 10 && +(await txt(proj, '#tr-num')) >= 5, await txt(proj, '#tr-num'));
   ok('公布前沒有「對 2 個」鈕', !(await host.locator('[data-half]').count()));
   await host.click('[data-cmd="reveal"], [data-cmd="next"]'); await until(revealed); await sleep(1000);

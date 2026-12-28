@@ -1,5 +1,5 @@
 /* 題型：order 排順序（老大 2026-12-25：「画面会像选择题一样，有四个选项…各自按四个选项决定顺序」）
-   版型 A：跟文字選擇題一樣的 2×2，題目後面加「排順序」標籤。
+   版型 A：跟文字選擇題一樣的 2×2（「排順序」寫在題號旁的膠囊，老大 2026-12-26）。
    欄位："order": ["最早","第二","第三","最晚"]（依正確順序寫 4 個字串）、"orderLabel": ["1963", …]（選填，公布時顯示在選項右側）、
    "hint": "最早的先按"（選填，作答說明）、note、tip。
    畫面上 4 個選項打亂顯示 A～D：build() 回傳「第 k 格放 order 的第幾個」，存在 G.set.opts，同一場固定。
@@ -33,6 +33,8 @@
     qt.style.fontSize = ''; el.style.gap = ''; el.style.removeProperty('--od-k');
     if (note) { note.style.fontSize = ''; note.style.webkitLineClamp = ''; note.classList.remove('note-clamp'); }
     const fs = (e) => parseFloat(getComputedStyle(e).fontSize);
+    const oneLine = () => Q.fitLines(el.querySelectorAll('.od-opts .opt-txt'), Q.OPT_MIN);
+    oneLine();
     const room = Q.bodyRoom(el), fits = () => Q.bodyNeed(el) <= room;
     const base = fs(qt), lhr = (parseFloat(getComputedStyle(qt).lineHeight) || base * 1.32) / base;
     let n = 0;
@@ -40,7 +42,7 @@
     if (!fits()) el.style.gap = '30px';
     if (note) Q.fitNote(note, fits, { min: 26, keep: true, noClamp: true });
     // 選項、作答區一起縮（最小 72%），再不行才縮題目與說明
-    let k = 1; while (!fits() && k > 0.72) { k = Math.round((k - 0.04) * 100) / 100; el.style.setProperty('--od-k', k); }
+    let k = 1; while (!fits() && k > 0.72) { k = Math.round((k - 0.04) * 100) / 100; el.style.setProperty('--od-k', k); oneLine(); }
     n = 0; while (!fits() && fs(qt) > base * 0.55 && n++ < 60) qt.style.fontSize = (fs(qt) - 2) + 'px';
     if (note) Q.fitNote(note, fits, { min: 22, keep: true });
   }
@@ -73,14 +75,14 @@
     templates: ['A'],
     template() { return 'A'; },
     build(q, count, rng) { return scramble(rng); },
-    plan() { return { ready: 0, reveal: 1 }; },
+    plan(q, ctx) { return ctx && ctx.flow === 'direct' ? { ready: 0, reveal: 1 } : { ready: 1, reveal: 2 }; },
     mount(el, q, ctx) {
       const o = optsOf(q, ctx), lab = Array.isArray(q.orderLabel) && q.orderLabel.length ? q.orderLabel : null;
       el.dataset.tpl = 'A';
       el.innerHTML = `
-        <h2 class="q-text sm">${esc(Q.blkText(q.question))}<span class="od-tag">排順序</span></h2>
+        <h2 class="q-text sm">${esc(Q.blkText(q.question))}</h2>
         <div class="opts c2 od-opts">${o.map((i, k) => `
-          <div class="opt od-opt" data-oi="${i}" style="--d:${k * 70}ms">
+          <div class="opt od-opt" data-oi="${i}" style="--d:${k * 70}ms;--o:${i}">
             <span class="od-no" aria-hidden="true"><i>${i + 1}</i></span>
             <span class="opt-key">${L[k]}</span>
             <span class="opt-txt">${esc(text(q, i))}</span>
@@ -92,10 +94,13 @@
       Q.watchFit(el, () => fit(el));
     },
     step(el, q, ctx, n, prev) {
-      const revealed = n >= 1;
-      el.querySelectorAll('.opt').forEach((x) => x.classList.add('in'));
+      const p = this.plan(q, ctx), revealed = n >= p.reveal, shown = revealed || n >= p.ready;   // 第 2 下才出現 4 個選項（老大 2026-12-26）
+      el.querySelectorAll('.opt').forEach((x) => x.classList.toggle('in', shown));
+      el.classList.toggle('opts-off', !shown);
       el.classList.toggle('revealed', revealed);
-      return revealed && (prev == null || prev < 1) && n !== prev ? 'reveal' : null;
+      if (n === prev) return null;
+      if (revealed && (prev == null || prev < p.reveal)) return 'reveal';
+      return shown && prev != null && prev < p.ready ? ['option', 0] : null;
     },
     foot,
     full: FULL,
@@ -106,7 +111,7 @@
     answer(q, ctx) { return answerKeys(q, ctx).join(' → '); },
     options(q, ctx) { return optsOf(q, ctx).map((i, k) => ({ key: L[k], text: text(q, i), right: false })); },
     optsOf,
-    describe(q, ctx, n) { return n >= 1 ? '已公布答案' : '題目與選項已顯示，下一步公布答案'; },
+    describe(q, ctx, n) { const p = this.plan(q, ctx); return n >= p.reveal ? '已公布答案' : n < p.ready ? '只顯示題目，下一步出現 4 個選項' : '題目與選項已顯示，下一步公布答案'; },
     leave(el) { if (el._fitRO) { el._fitRO.disconnect(); el._fitRO = null; } }
   };
 })();

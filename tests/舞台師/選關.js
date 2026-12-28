@@ -60,7 +60,7 @@ async function resolve(browser, base, wants) {
     const is = (q, kind) => {
       const t = Q.types[q.type].template(q);
       return kind === '台詞' ? q.type === 'fill' && t === 'F' && !img(q) : kind === '圖片台詞' ? q.type === 'fill' && t === 'F' && !!img(q) : kind === '看圖' ? q.type === 'open' && t === 'E' && !!img(q)
-        : kind === '看圖放大' ? is(q, '看圖') && Q.types.open.plan(q, { flow: 'direct', opts: Q.types.open.build(q, 4, () => 0) }).reveal > 1 : true;
+        : kind === '看圖放大' ? is(q, '看圖') && Q.types.open.plan(q, { flow: 'direct', opts: Q.types.open.build(q, 4, () => 0) }).reveal > 2 : true;
     };
     return wants.map(([id, kind]) => {
       const ok = (i) => { const q = Q.findQ(i); return !!q && !used.has(i) && is(q, kind); };
