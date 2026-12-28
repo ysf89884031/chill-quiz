@@ -188,7 +188,9 @@
 
   /* ---------- 團存檔（F-09）：選存檔、新增（手機打字命名）、換存檔；⋯＝改名、清紀錄、刪除（按兩次）。匯出、匯入在電腦做 ---------- */
   let sv = { v: 'list', id: '', armed: '' };
-  const saveBar = () => (S.save ? `<div class="svbar"><span>目前存檔　<b>${esc(S.save.name)}</b></span><button type="button" data-cmd="saveSwitch">換存檔</button></div>` : '');
+  const kidTag = () => (S.save && S.save.aud === 'kids' ? '<i class="aud-tag">有小朋友</i>' : '');
+  const audRow = () => (S.save ? `<div class="count-row aud-row"><span>對象</span>${[['', '一般'], ['kids', '有小朋友'], ['elder', '有長輩']].map(([v, name]) => `<button type="button" class="${(S.save.aud || '') === v ? 'on' : ''}" data-cmd="aud" data-arg="${v}">${name}</button>`).join('')}</div>` : '');
+  const saveBar = () => (S.save ? `<div class="svbar"><span>目前存檔　<b>${esc(S.save.name)}</b>${kidTag()}</span><button type="button" data-cmd="saveSwitch">換存檔</button></div>` : '');
   function pageSaves() {
     const d = S.saves || { list: [] }, one = d.list.find((s) => s.id === sv.id);
     const back = `<div class="grow"></div>${hb('gray s', 'data-sv="list"', '← 返回')}`;
@@ -253,6 +255,7 @@
     else if (s === 'material' && S.mat) { info = note(`投影${S.mat.kind === 'video' || S.mat.kind === 'audio' ? '正在播放' : '顯示'}素材`, esc(S.mat.label)); label = '進入第 1 題 →'; sub = `${esc(S.mat.label)}｜共 ${S.mat.n} 題`; if (S.mat.kind === 'video' || S.mat.kind === 'audio') info += hb('gray', 'data-cmd="matReplay"', '↺ 重播素材'); }
     else if (s === 'setend' && S.mat) { info = note(S.mat.bgm ? '這個系列結束' : '這組素材結束', `${esc(S.mat.label)}｜${S.mat.n} 題完成（小結不計分）`); label = S.mat.last ? '本關結算 →' : '下一題 →'; sub = ''; }
     else info = note(esc(SCREEN[s] || s), '');
+    if (s === 'intro' && kidTag()) info += `<p class="hint">${kidTag()} 兒童不宜的題目不出</p>`;
     return `${info}<div class="grow"></div>${hb('blue tall', 'data-cmd="next"', label, sub)}${moreBtn()}`;
   }
   const moreBtn = () => `<div class="small one"><button type="button" id="btn-more"><i>⚙</i>更多</button></div>`;
@@ -279,6 +282,7 @@
     const n = S.teams.length, conn = b.conn || [];
     return `${box(S.phoneTeams ? `已連線 ${S.phoneTeams} 支手機，自動分成 ${n} 組` : '投影幕正在秀 QR code，各組掃描加入')}
       ${S.phoneTeams ? '' : `<div class="count-row">${[2, 3, 4, 5, 6].map((k) => `<button type="button" class="${k === n ? 'on' : ''}" data-tcount="${k}">${k} 組</button>`).join('')}</div>`}
+      ${audRow()}
       <div class="list tn-list${n > 4 ? ' many' : ''}">${S.teams.map((t, i) => `<div class="tn" style="${tcolor(t)}"><input class="tn-in" data-ti="${i}" maxlength="10" aria-label="第 ${i + 1} 組組名" enterkeyhint="done"><span class="cs ${conn[i] ? 'ok' : ''}">${t.score ? `${t.score} 分｜` : ''}${conn[i] ? '✓ 已連線' : '等待中…'}</span><button type="button" data-trand="${i}">🎲</button></div>`).join('')}</div>
       <div class="grid2">${hb('gray s', 'data-cmd="teamRandAll"', '🎲 全部隨機取名')}${S.started ? hb('purple s', 'data-cmd="backGame"', '回到比賽') : S.demoOK ? hb('purple s', 'data-cmd="teamDemo"', '試玩示範關') : ''}</div>
       ${hb('gray s', 'data-cmd="showQR"', S.qrOn ? '▦ 收起 QR' : '▦ 秀大 QR')}${preloadLine()}

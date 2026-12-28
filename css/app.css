@@ -1618,3 +1618,12 @@ button.sv.new span { font-size: 42px; font-weight: 900; }
 /* 蓋章前不出圖；第 2 下之前是非題、排順序的選項不出現（位置先留著，題目不跳動） */
 .q-body.pic-off .fig, .q-body.pic-off .e-ans { visibility: hidden; }
 .q-body.opts-off .tf, .q-body.opts-off .od-opts, .q-body.opts-off .od-foot { visibility: hidden; }
+
+/* ---------- 對象（團存檔設定）：分組頁選項、「有小朋友」小標示 ---------- */
+.aud-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.aud-row > span { font-size: 28px; color: var(--t-muted); }
+.aud-row .count { font-size: 26px; padding: 6px 24px; }
+.aud-row .count.kids { background: var(--t-l2); border-color: var(--t-l2); color: var(--t-bg1); }
+.aud-row em { font-style: normal; font-size: 24px; color: var(--t-l2); }
+.aud-tag { font-style: normal; font-weight: 900; font-size: 22px; padding: 2px 14px; border-radius: 999px; background: var(--t-l2); color: var(--t-bg1); }
+.aud-corner { position: absolute; top: 34px; right: 40px; z-index: 5; font-size: 26px; font-weight: 700; padding: 8px 22px; border-radius: 999px; border: 2px solid var(--t-l2); color: var(--t-l2); background: var(--t-card); }

@@ -3,7 +3,8 @@
    資料放在 localStorage 'chillquiz.saves'；用連線程式開時另外寫一份檔案（GET／POST api/saves，
    電腦上的 ~/CHILL-quiz/團存檔.json），開頁時把檔案和 localStorage 合併（換埠 localStorage 會不同，檔案是共同的那一份）。
    這裡只管資料；哪一關算玩過、畫面怎麼排在 js/app.js。
-   結構：{ v:1, saves:[{ id, name, nameAt, gen, created, last, rounds:{關卡key: 時間}, qs:{題號: 時間}, assets:{素材鍵: 時間} }],
+   結構：{ v:1, saves:[{ id, name, nameAt, gen, created, last, rounds:{關卡key: 時間}, qs:{題號: 時間}, assets:{素材鍵: 時間}, aud?, audAt? }],
+           aud＝對象（''＝一般、'kids'＝有小朋友、'elder'＝有長輩），audAt＝改的時間；沒改過就沒有這兩欄。合併時取改得晚的。
            tomb:{ 已刪除的 id: gen }, undo:{ type:'clear'|'delete'|'done', save, at }, last: 上次選的 id }
    gen（世代）：清紀錄、重置、刪除、復原都會加 1；合併時世代大的整份取代世代小的，清掉的紀錄才不會被舊副本救回來。
    同世代合併＝紀錄聯集。 */
@@ -20,8 +21,12 @@
   const normSave = (s) => {
     s = obj(s);
     const name = cleanName(s.name); if (!name || !s.id) return null;
-    return { id: String(s.id), name, nameAt: String(s.nameAt || ''), gen: +s.gen || 0, created: String(s.created || ''), last: String(s.last || ''), rounds: times(s.rounds), qs: times(s.qs), assets: times(s.assets) };
+    const out = { id: String(s.id), name, nameAt: String(s.nameAt || ''), gen: +s.gen || 0, created: String(s.created || ''), last: String(s.last || ''), rounds: times(s.rounds), qs: times(s.qs), assets: times(s.assets) };
+    if (s.audAt) { out.aud = cleanAud(s.aud); out.audAt = String(s.audAt); }
+    return out;
   };
+  const cleanAud = (v) => (v === 'kids' || v === 'elder' ? v : '');
+  const takeAud = (to, from) => { if (from.audAt && from.audAt > (to.audAt || '')) { to.aud = from.aud; to.audAt = from.audAt; } };
   const norm = (d) => {
     d = obj(d);
     const u = obj(d.undo), us = u.save ? normSave(u.save) : null, tomb = {};
@@ -58,6 +63,7 @@
     const named = b.nameAt > a.nameAt ? b : a;
     const base = a.gen === b.gen ? Object.assign({}, a, { rounds: union(a.rounds, b.rounds), qs: union(a.qs, b.qs), assets: union(a.assets, b.assets), last: later(a.last, b.last) }) : Object.assign({}, a.gen > b.gen ? a : b);
     base.name = named.name; base.nameAt = named.nameAt;
+    takeAud(base, a); takeAud(base, b);
     base.created = a.created && b.created ? (a.created < b.created ? a.created : b.created) : a.created || b.created;
     return base;
   }
@@ -129,6 +135,10 @@
       if (!name || (had && had.id !== id)) return false;
       return mutate((d) => { const s = find(d, id); if (!s) return false; s.name = name; s.nameAt = now(); return true; });
     },
+    // 對象（一般／有小朋友／有長輩）：清紀錄、重置不影響
+    setAud(id, v) {
+      mutate((d) => { const s = find(d, id); if (s) { s.aud = cleanAud(v); s.audAt = now(); } });
+    },
     select(id) { if (read().last !== id) mutate((d) => { d.last = id; }); },
     // 清紀錄、刪除前先備份一份（只留最近一次）
     clear(id) {
@@ -145,6 +155,7 @@
         if (cur) {   // 清紀錄之後又玩過的也留著
           s.rounds = union(s.rounds, cur.rounds); s.qs = union(s.qs, cur.qs); s.assets = union(s.assets, cur.assets); s.last = later(s.last, cur.last);
           if (cur.nameAt > s.nameAt) { s.name = cur.name; s.nameAt = cur.nameAt; }
+          takeAud(s, cur);
           d.saves[d.saves.indexOf(cur)] = s;
         } else d.saves.push(s);
         d.undo = { type: 'done', save: null, at: now() };
@@ -195,7 +206,7 @@
         let added = 0, merged = 0;
         list.forEach((s) => {
           const t = find(d, s.id) || d.saves.find((x) => x.name === s.name);
-          if (t) { t.rounds = union(t.rounds, s.rounds); t.qs = union(t.qs, s.qs); t.assets = union(t.assets, s.assets); t.last = later(t.last, s.last); merged++; }
+          if (t) { takeAud(t, s); t.rounds = union(t.rounds, s.rounds); t.qs = union(t.qs, s.qs); t.assets = union(t.assets, s.assets); t.last = later(t.last, s.last); merged++; }
           else { if (s.id in d.tomb) s.gen = Math.max(s.gen, d.tomb[s.id] + 1); d.saves.push(s); added++; }
         });
         return { added, merged };

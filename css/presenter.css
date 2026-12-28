@@ -178,3 +178,9 @@ input { font: inherit; }
 .od-rows em { flex: 1; min-width: 0; font-style: normal; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .od-rows i { flex: none; font-style: normal; white-space: nowrap; }
 .tcard .tc-half { grid-column: 1 / -1; background: rgba(255, 255, 255, .55); font-weight: 900; font-size: 15px; min-height: 36px; white-space: nowrap; }
+
+/* 對象（團存檔設定） */
+.count-row.aud-row { align-items: center; }
+.count-row.aud-row button { height: 40px; }
+.aud-row span { flex: none; font-size: 16px; color: var(--muted); }
+.aud-tag { font-style: normal; font-weight: 900; font-size: 15px; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #ffd54a; color: #1a1a1a; }

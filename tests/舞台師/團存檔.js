@@ -176,10 +176,10 @@ PARTS['避開素材'] = async () => {
   const c = await ctx(), p = await open(c);
   await newSave(p, '素材團'); await toPick(p);
   // 找一關歌曲題，和它的素材卡
-  const t = await p.evaluate(() => {
-    const Q = window.QUIZ, r = Q.findRound('zhSongName1'), q = Q.roundQs(r).find((x) => x.mid);
-    return { key: r.key, id: q.id, mid: q.mid, audio: q.question.audio, n: Q.roundQs(r).length };
-  });
+  const t = await p.evaluate((key) => {
+    const Q = window.QUIZ, r = Q.findRound(key), qs = Q.roundQs(r), q = qs.find((x) => x.mid && (x.question || {}).audio);
+    return { key: r.key, id: q && q.id, mid: q && q.mid, audio: q && q.question.audio, n: qs.length };
+  }, lib.most('猜歌名'));
   const startSingle = async () => { await click(p, '[data-cat="音樂題"]'); await click(p, `[data-single="${t.key}"]`, 300); await is(p, 'intro', 40000); return (await G(p)).set.ids; };
   for (const [label, assets] of [['素材卡編號', ['mid:' + t.mid]], ['音檔路徑', [t.audio]]]) {
     await seed(p, '素材團', { assets });
@@ -247,7 +247,9 @@ PARTS['遞補與追分'] = async () => {
   await sleep(900);
   ok('遞補的第 6 關照追分規則（落後組上場）', /追分關卡/.test(await text(p, '.intro')), await text(p, '.intro'));
   // 追分關跳過玩過的題目後不到 8 題：照實際題數追分，不換關
-  const sub6 = l[chase].key;
+  await seed(p, '遞補團', { rounds: { [g[0]]: '', [g[chase]]: '' } }, false);   // 先用同一個紀錄狀態查出這次遞補到哪一關
+  await useSave(p, '遞補團'); await toPick(p); await click(p, '[data-expand="0"]');
+  const sub6 = (await cards(p))[chase].key;
   const some = await p.evaluate((k) => window.QUIZ.roundQs(window.QUIZ.findRound(k)).slice(0, 4).map((q) => q.id), sub6);
   await seed(p, '遞補團', { rounds: { [g[0]]: '', [g[chase]]: '' }, qs: some }, false);
   await useSave(p, '遞補團'); await toPick(p); await click(p, '[data-expand="0"]');
@@ -295,8 +297,9 @@ PARTS['追分關排順序'] = async () => {
   await sleep(500);
   await p.$eval(`[data-play="round:${chaseKey}"]`, (b) => b.click()); await sleep(900);
   ok('排順序關當追分關：公布畫面寫排順序的作答方式', (await G(p)).chase.kind === 'on' && (await key(p, 'ArrowRight', 900), /排順序：上場組一起作答，全部排對才算/.test(await text(p, '.intro'))), await text(p, '.intro'));
-  await key(p, 'ArrowRight', 1200);
-  await key(p, 'ArrowRight', 800);
+  await key(p, 'ArrowRight', 1200);   // 進第 1 題
+  await key(p, 'ArrowRight', 800);    // 出 4 個選項
+  await key(p, 'ArrowRight', 800);    // 開始作答（2026-12-26 作答方式定案）
   ok('上場組手機出現排順序按鈕', await until(async () => (await count(phones[2], '[data-od]:not([disabled])')) >= 4 && (await count(phones[3], '[data-od]:not([disabled])')) >= 4));
   ok('旁觀組手機不能作答', (await count(phones[0], '[data-od]')) === 0 && (await count(phones[1], '[data-od]')) === 0, await text(phones[0], 'body'));
   const lay = await p.$$eval('#qbody .opt', (l) => l.map((o) => +o.dataset.oi));
@@ -308,8 +311,8 @@ PARTS['追分關排順序'] = async () => {
   await sleep(900);
   const gm = await G(p);
   ok('只有全部排對的上場組記答對、總分不變', gm.chase.res[0].join() === '2' && gm.teams.map((t) => t.score).join() === '20,18,8,2', { res: gm.chase.res, s: gm.teams.map((t) => t.score) });
-  ok('結果卡：只有上場組、寫「答對 1 題」、沒有「+0」', (await count(p, '.od-card')) === 2 && /答對 1 題/.test(await text(p, '.od-foot')) && !/\+0/.test(await text(p, '.od-foot')), await text(p, '.od-foot'));
-  ok('上場組手機寫「算答對 1 題」', /算答對 1 題/.test(await text(phones[2], '#body')), await text(phones[2], '#body'));
+  ok('結果卡：只有上場組、寫「記 1 題」、沒有「+0」', (await count(p, '.od-card')) === 2 && /記 1 題/.test(await text(p, '.od-foot')) && !/\+0/.test(await text(p, '.od-foot')), await text(p, '.od-foot'));
+  ok('上場組手機寫「記 1 題」', /記 1 題/.test(await text(phones[2], '#body')), await text(phones[2], '#body'));
   ok('排順序題記進存檔', !!(await saveOf(p, '排序團')).qs['cold-901']);
 };
 

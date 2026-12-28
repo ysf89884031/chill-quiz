@@ -553,7 +553,35 @@
     return fileKeys([m.audio]).concat(m.caption ? [songKey(m.caption)] : []);
   }
   const qsMemo = new WeakMap();
-  const roundQsOf = (r) => { let v = qsMemo.get(r); if (!v) qsMemo.set(r, (v = Q.roundQs(r))); return v; };
+  const allQsOf = (r) => { let v = qsMemo.get(r); if (!v) qsMemo.set(r, (v = Q.roundQs(r))); return v; };
+  /* ---------- 對象（團存檔的設定，老大 2026-12-26）：選「有小朋友」時，標了 #兒童不宜 的題目不出。
+     濾掉的題目照「玩過的題目」那套遞補：同一關出剩下的（有 pick 的從剩下的抽），整關一題都沒有才不列、題組換別關。
+     「有長輩」目前只記設定，不影響出題。 ---------- */
+  const AUDS = [['', '一般'], ['kids', '有小朋友'], ['elder', '有長輩']];
+  const audOf = () => { const s = saveCur(); return (s && s.aud) || ''; };
+  const kidsOn = () => audOf() === 'kids';
+  const kidBlocked = (q) => !!q && (q.tags || []).includes('#兒童不宜');
+  const kidTag = () => (kidsOn() ? '<i class="aud-tag">有小朋友</i>' : '');
+  function roundQsOf(r) {
+    const qs = allQsOf(r);
+    if (!kidsOn()) return qs;
+    const dead = qs.map(kidBlocked);
+    for (let i = 1; i < qs.length; i++) if (qs[i].carry && (dead[i] || dead[i - 1])) dead[i] = dead[i - 1] = true;   // 接續影片的兩題要嘛一起出、要嘛都不出
+    return dead.some(Boolean) ? qs.filter((_, i) => !dead[i]) : qs;
+  }
+  // 整關（不看玩過沒）這個對象可以出幾題
+  function fullN(r) {
+    const qs = roundQsOf(r), lim = Q.roundLimit(r);
+    if (!lim || Q.isSeries(r)) return qs.length;
+    return Math.min(lim, new Set(qs.map((q) => (q.set ? 'set:' + q.set : (q.group || q.id)))).size);
+  }
+  function setAud(v) {
+    if (!SID || G.screen !== 'teams' || !AUDS.some((a) => a[0] === v) || v === audOf()) return;
+    Saves.setAud(SID, v);
+    G.roundPicks = {}; G.nobgm = {}; G.set = null;   // 抽好的題目重抽
+    if (!G.started) G.plans = {};
+    Q.sound.play('option', 1); show('teams');
+  }
   // 這個存檔還沒玩過、素材也沒出現過的題目（沒有存檔＝全部）
   function freshQs(r, save) {
     const qs = roundQsOf(r);
@@ -607,7 +635,7 @@
     return f.length ? f : roundQsOf(r);
   }
   function nOf(r) {
-    if (!r || r.demo || isPlayed(r)) return Q.roundN(r);
+    if (!r || r.demo || isPlayed(r)) return r ? fullN(r) : 0;
     const had = G.roundPicks && G.roundPicks[r.key];
     if (had) return had.length;
     const pool = playPool(r), lim = Q.roundLimit(r);
@@ -623,7 +651,7 @@
       rs.forEach((r) => sameRounds(r).forEach((k) => {
         keys.add(k);
         const o = Q.findRound(k); if (!o) return;
-        roundQsOf(o).forEach((q) => { qids.add(q.id); assetKeys(q).forEach((a) => assets.add(a)); });
+        allQsOf(o).forEach((q) => { qids.add(q.id); assetKeys(q).forEach((a) => assets.add(a)); });
         songKeys(o).forEach((a) => assets.add(a));
       }));
       Saves.reset(SID, [...keys], [...qids], [...assets]);
@@ -646,7 +674,7 @@
   };
   // 單玩清單：系列、歌曲類、各類型關卡，再加上沒有同一關的題組專用關卡（同一關只列一次）
   function singlePool() {
-    const usable = (r) => !r.demo && !r.hidden && Q.roundTheme(r) && !unfinished(r);   // hidden：素材還沒補齊的關卡先不列（rounds.json，命題員 2026-12-25）
+    const usable = (r) => !r.demo && !r.hidden && Q.roundTheme(r) && !unfinished(r) && roundQsOf(r).length > 0;   // hidden：素材還沒補齊的關卡先不列（rounds.json，命題員 2026-12-25）
     const list = Q.rounds.filter((r) => Q.isSeries(r) || r.music || r.topic === '動畫片頭').concat(Q.freeRounds).filter(usable);
     Q.rounds.filter(usable).forEach((r) => { if (!list.some((o) => sameRound(o, r))) list.push(r); });
     return list;
@@ -700,8 +728,9 @@
     const orig = groupOwnRounds(g), save = saveCur(), replaying = !!G.replaySince;
     const plan = { keys: orig.map((r) => r.key), from: {}, replay: {} };
     if (!save) return plan;
-    const keep = replaying ? [] : orig.filter((r) => !isPlayed(r));
-    if (!replaying && !keep.length) return plan;   // 整組玩過：卡片變灰，不遞補
+    const unplayedOrig = replaying ? [] : orig.filter((r) => !isPlayed(r));
+    if (!replaying && !unplayedOrig.length) return plan;   // 整組玩過：卡片變灰，不遞補
+    const keep = unplayedOrig.filter((r) => roundQsOf(r).length);   // 對象濾到一題都不剩的關卡：跟玩過一樣換一關
     const pool = singlePool();
     const cands = replaying ? orig.filter((r) => !pool.some((c) => c.key === r.key)).concat(pool) : pool;
     const taken = new Set([].concat(...keep.map(sameRounds)));
@@ -751,7 +780,7 @@
     const fixed = !!G.plans[g.key], p = groupPlan(g), orig = groupOwnRounds(g);
     const items = p.keys.map((k) => {
       const r = Q.findRound(k), again = !!p.replay[k];
-      return { r, again, from: p.from[k] ? Q.findRound(p.from[k]) : null, done: !(again && !fixed) && isPlayed(r) };
+      return { r, again, from: p.from[k] ? Q.findRound(p.from[k]) : null, done: !roundQsOf(r).length || (!(again && !fixed) && isPlayed(r)) };
     }).filter((x) => x.r);
     const left = items.filter((x) => !x.done).length, origLeft = orig.filter((r) => !isPlayed(r)).length;
     const full = !left || (!fixed && !G.replaySince && !origLeft);
@@ -891,7 +920,7 @@
   function saveHead(inline) {
     const s = saveCur(); if (!s) return '';
     const st = inline ? null : saveStats(s);
-    return `<div class="sv-head${inline ? ' inline' : ''}">目前存檔<b>${esc(s.name)}</b>${st ? `<span>${s.last ? `上次玩 ${dayText(s.last)}` : dayText(s.last)}｜玩過 ${st.played} 關</span>` : ''}<button type="button" class="btn small ghost" data-sv="switch">換存檔</button></div>`;
+    return `<div class="sv-head${inline ? ' inline' : ''}">目前存檔<b>${esc(s.name)}</b>${kidTag()}${st ? `<span>${s.last ? `上次玩 ${dayText(s.last)}` : dayText(s.last)}｜玩過 ${st.played} 關</span>` : ''}<button type="button" class="btn small ghost" data-sv="switch">換存檔</button></div>`;
   }
   function openSaves(from) {
     SV = { view: 'list', sel: Math.max(0, Saves.list().findIndex((s) => s.id === SID)), id: '', from: from || '', armed: '' };
@@ -1041,7 +1070,7 @@
       const a = JSON.parse(localStorage.getItem('chill-free-played') || '[]');
       if (Array.isArray(a) && a.length) {
         const qids = new Set(), assets = new Set();
-        a.map((k) => Q.findRound(k)).filter(Boolean).forEach((r) => { roundQsOf(r).forEach((q) => { qids.add(q.id); assetKeys(q).forEach((x) => assets.add(x)); }); songKeys(r).forEach((x) => assets.add(x)); });
+        a.map((k) => Q.findRound(k)).filter(Boolean).forEach((r) => { allQsOf(r).forEach((q) => { qids.add(q.id); assetKeys(q).forEach((x) => assets.add(x)); }); songKeys(r).forEach((x) => assets.add(x)); });
         Saves.legacy(a.filter((k) => typeof k === 'string'), [...qids], [...assets]);
       }
       localStorage.setItem(FLAG, '1');
@@ -1248,6 +1277,7 @@
       screenEl.className = 'screen';
     }
     RENDER[screen]();
+    if (screen === 'intro' && kidsOn()) screenEl.insertAdjacentHTML('beforeend', '<div class="aud-corner">有小朋友｜兒童不宜的題目不出</div>');   // 關卡片頭角落
     bgmSync();
     renderExit(); setSync(); renderScorebar(); chaseRender(); renderHints(); persist(); broadcast(); buzzSend(); syncLock();
     if (updInit) { renderUpd(); pollUpd(); }   // 新版本下載小標籤（定義在「控制方式小標籤」後面）
@@ -1427,6 +1457,7 @@
           <div class="panel-screen">
             <header class="ps-head"><h1>分組與組名</h1><p>${auto.length ? '依連線的手機自動分組（最多 6 組），組名可以直接改' : '選擇組數，輸入組名或按「隨機」'}</p></header>
             ${auto.length ? `<div class="auto-count">📱 已連線 <b>${auto.length}</b> 支手機，分成 <b>${n}</b> 組</div>` : `<div class="count-row" role="group" aria-label="組數">${[2, 3, 4, 5, 6].map((k) => `<button type="button" class="count${k === n ? ' on' : ''}" data-count="${k}">${k} 組</button>`).join('')}</div>`}
+            ${saveCur() ? `<div class="aud-row" role="group" aria-label="對象"><span>對象</span>${AUDS.map(([v, name]) => `<button type="button" class="count${v === audOf() ? ' on' : ''}${v === 'kids' && kidsOn() ? ' kids' : ''}" data-aud="${v}">${name}</button>`).join('')}${kidsOn() ? '<em>兒童不宜的題目不出</em>' : ''}</div>` : ''}
             <div class="team-grid n${n}">${G.teams.map((t, i) => `
               <div class="team-card" style="--c:${t.color}">
                 <span class="team-no">${i + 1}</span>
@@ -1856,6 +1887,7 @@
       set = G.pending[key] || Q.makeSet(key);
       delete G.pending[key];
     }
+    if (kidsOn()) set = Object.assign({}, set, { ids: set.ids.filter((id) => !kidBlocked(Q.findQ(id))) });   // 沒有關卡清單時的主題題組也要濾
     if (!set.ids.length) { toast('這個主題沒有可用的題目'); return; }
     G.set = set; G.qi = 0; G.step = 0;
     newPlay();
@@ -3989,13 +4021,13 @@
       rounds: groupRoundObjs().map((r, i) => ({ key: 'round:' + r.key, id: r.key, no: i + 1, name: rTitle(r), mode: Q.roundModeLabel(r), music: !!r.music, demo: !!r.demo, n: nOf(r), done: roundDone(r), next: nextRoundObj() === r })),
       group: G.groupRounds && G.groupRounds.length ? { key: G.group, name: G.groupName, desc: maskNames(G.groupDesc, groupRoundObjs()), auto: G.group === 'auto' } : null,
       groups: G.screen === 'pick' ? groupList().map((g, i) => { const st = groupState(g); return { i, key: g.key, name: g.name || g.key, outline: groupOutline(g).map((o) => `${o.name} ${o.n} 關`).join('、'), tag: st.tag, full: st.full, rounds: st.items.map((x) => ({ key: x.r.key, name: rTitle(x.r), desc: maskNames(x.r.desc || '', [x.r]), music: !!x.r.music, done: x.done, sub: !!x.from, again: x.again })) }; }) : null,
-      save: saveCur() ? { id: SID, name: saveCur().name } : null,
+      save: saveCur() ? { id: SID, name: saveCur().name, aud: audOf() } : null,
       saves: G.screen === 'saves' ? saveSnapshot() : null,
       spent: G.screen === 'pick' && allSpent(), replaying: !!G.replaySince,
       cats: G.screen === 'pick' || (G.screen === 'result' && G.quick) ? catList().map((c) => ({ name: c.name, n: c.rounds.length, left: c.left.length, rounds: c.rounds.map((r) => ({ key: r.key, name: rTitle(r), desc: maskNames(r.desc || '', [r]), music: !!r.music, done: isPlayed(r) })) })) : null,
       pickView: G.pickView, pickSel: G.pickSel || 0, phoneTeams: liveSlots().length, demoOK: demoOK(),
       quick: G.quick || '', ctl: ctlMode()[1],
-      demo: Q.demoRound ? { key: 'round:demo', n: Q.roundN(Q.demoRound), done: !!G.demoDone } : null,
+      demo: Q.demoRound ? { key: 'round:demo', n: fullN(Q.demoRound), done: !!G.demoDone } : null,
       gap: G.screen === 'gap' && G.set ? gapInfo(G.qi) : null,
       demoSteps: G.screen === 'intro' && isDemo() ? G.set.ids.map((id) => modeInfo(sq(id), round()).name) : null,
       preload: { done: PL.done, total: PL.total, pct: Math.max(0, PL.pct), ready: PL.total > 0 && plReady() },
@@ -4081,6 +4113,7 @@
       if (cmd === 'saveUndo') return saveUndo();
       return;
     }
+    if (cmd === 'aud') return setAud(String(arg || ''));
     if (cmd === 'replayOld') { if (G.screen === 'pick') replayOld(); return; }
     if (cmd === 'rest') return toggleRest();
     if (cmd === 'ranking') { G.rankStep = 0; return show('ranking'); }
@@ -4204,6 +4237,7 @@
     if (d.ip != null) { phoneIdx = +d.ip; return renderPhone(); }
     if (d.gflow) { galleryFlow = d.gflow; return show('gallery'); }
     if (d.gal) { const g = (Q.GALLERY_LIST || []).find((x) => x.tpl === d.gal); if (!g) return; Q.sound.unlock(); G.set = Q.setFromIds(G.galTheme, Q.orderSets(g.ids)); G.qi = 0; G.step = 0; Q.sound.play('whoosh'); return show(matFirst(0) ? 'material' : 'q'); }
+    if (d.aud != null) return setAud(d.aud);
     if (d.count) { setTeamCount(+d.count); Q.sound.play('option', +d.count); return show('teams'); }
     if (d.rand != null) { const i = +d.rand; G.teams[i].name = randomName(G.teams.map((t) => t.name)); Q.sound.play('option', i); return show('teams'); }
     if (d.group != null) return startGroup(+d.group);
