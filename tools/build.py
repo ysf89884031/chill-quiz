@@ -648,6 +648,8 @@ def expand_element(el):
         effects = fx('猜台詞')
         if effects:
             common = dict(type='fill', image=mat.get('image', ''), quote=qt['text'], segments=split_quote(qt['text']), before=qt.get('before', ''), after=qt.get('after', ''), effects=effects, focusBox=focus)
+            if (qt.get('audio') or {}).get('audio') if isinstance(qt.get('audio'), dict) else False:
+                common['revealAudio'] = qt['audio']   # 台詞原音：公布答案時播一次（浮誇舞台師 2026-12-28，與 js/core.js 同步）
             long = quote_len(qt['text']) > 10
             # 兩階段提示（老大 2026-12-24，舞台師轉）：hint＝第二階段露出的開頭字、hintBefore＝第二階段顯示的前一句，二選一；
             # 有其中一個時整句全空格（mode 'all'），不走 fill、blanks，hints 設 0
@@ -764,6 +766,25 @@ def check_element(where, el):
             errors.append(f'{where}：people「{pp["name"]}」不能有 {", ".join(sorted(extra))}（region、pos 已拿掉，範圍改用素材卡特效框）')
     if el.get('quote') and not str(el['quote'].get('text', '')).strip():
         errors.append(f'{where}：quote 需要 text')
+    qa = el['quote'].get('audio') if isinstance(el.get('quote'), dict) else None
+    if qa is not None:   # 台詞原音（老大 2026-12-28：「上傳的是音檔，當作猜台詞的答案」）
+        num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+        if not isinstance(qa, dict):
+            errors.append(f'{where}：quote.audio 要是 {{"audio": 路徑, "start": 秒, "end": 秒}}')
+        else:
+            extra = set(qa) - {'audio', 'start', 'end'}
+            if extra:
+                errors.append(f'{where}：quote.audio 只能有 audio、start、end（目前多了 {", ".join(sorted(extra))}）')
+            ap = qa.get('audio')
+            if not (isinstance(ap, str) and ap.lower().endswith(('.mp3', '.mp4'))):
+                errors.append(f'{where}：quote.audio 的 audio 要是 mp3 或 mp4 檔案路徑，目前是 {ap!r}')
+            else:
+                check_media(where, ap)
+            for k in ('start', 'end'):
+                if k in qa and not (num(qa[k]) and qa[k] >= 0):
+                    errors.append(f'{where}：quote.audio 的 {k} 要是 0 以上的秒數')
+            if num(qa.get('start')) and num(qa.get('end')) and qa['end'] <= qa['start']:
+                errors.append(f'{where}：quote.audio 的 end 要大於 start')
     qs = expand_element(el)
     if not qs:
         warnings.append(f'{where}：出題卡所有組合都關閉了，不會出題')
