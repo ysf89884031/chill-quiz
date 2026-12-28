@@ -578,8 +578,8 @@
    "series": true,
    "topic": "鬼滅之刃",
    "song": {
-    "audio": "assets/audio/series/KMY_gurenge.mp3",
-    "caption": "〈紅蓮華〉",
+    "audio": "assets/audio/series/KMY2_homura.mp3",
+    "caption": "〈炎〉",
     "loop": true,
     "bgm": true
    },
