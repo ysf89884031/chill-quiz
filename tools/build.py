@@ -1067,6 +1067,9 @@ def check_sets(banks):
 # 同一關（ids 不變）提醒過一次就不再提醒，關卡拆掉重組（ids 改變）才再提醒；紀錄檔由 main() 寫入（衍生檔）。
 ANSWER_KINDS = (('是非', ('truefalse',)), ('選擇', ('choice',)), ('問答', ('open', 'fill')), ('排順序', ('order',)))
 ANSWER_MIX_SKIP_GROUPS = {'g04'}   # 音樂派對題組不提醒作答方式（老大 2026-12-27）
+# 動漫歌曲關卡不用排順序、外語歌曲關卡只出選擇題（老大 2026-12-28【編輯結果】：「動漫歌曲不要排序題」「外語歌曲用選擇題(猜歌名/猜歌手)」，卡片選「動漫、外語關例外」）；依關卡 topic 判斷
+ANSWER_MIX_NO_ORDER_TOPICS = {'動漫主題曲', '動畫片頭', '西洋流行', '電影主題曲'}
+ANSWER_MIX_CHOICE_ONLY_TOPICS = {'西洋流行', '電影主題曲'}   # 外語歌曲關卡只出選擇題（老大 2026-12-28，中二命題員轉）
 ANSWER_MIX_LOG = 'tools/作答方式提醒紀錄.json'
 answer_mix_now = None   # check_answer_mix 算出的 {關卡 key: ids 指紋}；None＝這次沒有檢查，不寫紀錄
 ROUND_TYPES = {'choice': ('choice', 'order'), 'open': ('open', 'fill'), 'mixed': None}   # 選擇關卡可放排順序題（所有人一起答）
@@ -1132,8 +1135,11 @@ def check_answer_mix(data, qall):
         k, ids = r.get('key'), r.get('ids') or []
         if not k or not isinstance(ids, list) or k not in in_group:
             continue
-        three = r.get('series') is True or r.get('music') is True or r.get('domain') == '音樂'
-        kinds = [x for x in ANSWER_KINDS if not (three and x[0] == '是非')]
+        no_order = r.get('topic') in ANSWER_MIX_NO_ORDER_TOPICS
+        three = r.get('series') is True or r.get('music') is True or r.get('domain') == '音樂' or no_order
+        choice_only = r.get('topic') in ANSWER_MIX_CHOICE_ONLY_TOPICS
+        kinds = [x for x in ANSWER_KINDS if not (three and x[0] == '是非') and not (no_order and x[0] == '排順序')
+                 and not (choice_only and x[0] != '選擇')]
         ov = r.get('override') or {}
         have = set()
         for i in ids:
@@ -1145,7 +1151,7 @@ def check_answer_mix(data, qall):
         fp = hashlib.sha1(json.dumps(sorted(ids), ensure_ascii=False).encode('utf-8')).hexdigest()[:12]   # 只換順序不算重組
         now[k] = fp
         if done.get(k) != fp:
-            rule = '系列與音樂關卡要有選擇、排順序、問答' if three else '每關四種作答方式各至少 1 題'
+            rule = '外語歌曲關卡只出選擇題' if choice_only else '動漫歌曲關卡要有選擇、問答' if no_order else '系列與音樂關卡要有選擇、排順序、問答' if three else '每關四種作答方式各至少 1 題'
             warnings.append(f"bank/rounds.json「{r.get('name', k)}」：缺 {'、'.join(miss)}（{rule}；這關沒重組前只提醒這一次）")
     answer_mix_now = now
 
