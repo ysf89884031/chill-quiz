@@ -619,6 +619,7 @@
     const box = $('#live-side'), top = keep ? box.scrollTop : 0, l = lineOf('q:' + q.id) || {}, a = l.action || '';
     const wr = val(q, 'wrong');
     box.innerHTML = `<div class="i3row lvact"><span class="i3l">動作</span><div class="i3b"><div class="choice i3st"><button type="button" class="act-submit${a === '送審查' ? ' on' : ''}" data-uact="送審查">送審查</button><button type="button" class="act-reject${a === '不採用' ? ' on' : ''}" data-uact="不採用">不採用</button></div><small class="tip">目前：${a === '送審查' ? '已送審' : a === '不採用' ? '不採用' : '未審查'}</small></div></div>
+      ${q.memo ? `<div class="i3row uq-memo"><span class="i3l">審題備註</span><div class="i3b"><div class="uq-memo-t">${esc(q.memo)}</div><small class="tip">命題員寫給老大看的，不投影、不進題庫</small></div></div>` : ''}
       <div class="i3row"><span class="i3l">題目</span><div class="i3b"><textarea data-uf="question" rows="3">${esc(val(q, 'question'))}</textarea></div></div>
       <div class="i3row"><span class="i3l">答案</span><div class="i3b"><div class="optrow"><input data-uf="answer" value="${esc(val(q, 'answer'))}">${ddHTML('o:' + val(q, 'answer'), matVal(q, 'o:' + val(q, 'answer')), true)}</div></div></div>
       ${q.type === 'choice' || (wr && wr.length) ? `<div class="i3row"><span class="i3l">錯誤選項</span><div class="i3b">${wr.map((w, i) => `<div class="optrow"><input data-uw="${i}" value="${esc(w)}">${ddHTML('o:' + w, matVal(q, 'o:' + w), true)}</div>`).join('')}<button type="button" class="linkbtn" data-uadd="1">＋ 新增錯誤選項</button></div></div>` : ''}
