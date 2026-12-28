@@ -1623,7 +1623,7 @@ button.sv.new span { font-size: 42px; font-weight: 900; }
 .aud-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .aud-row > span { font-size: 28px; color: var(--t-muted); }
 .aud-row .count { font-size: 26px; padding: 6px 24px; }
-.aud-row .count.kids { background: var(--t-l2); border-color: var(--t-l2); color: var(--t-bg1); }
+.aud-row .count.special { background: var(--t-l2); border-color: var(--t-l2); color: var(--t-bg1); }
 .aud-row em { font-style: normal; font-size: 24px; color: var(--t-l2); }
 .aud-tag { font-style: normal; font-weight: 900; font-size: 22px; padding: 2px 14px; border-radius: 999px; background: var(--t-l2); color: var(--t-bg1); }
 .aud-corner { position: absolute; top: 34px; right: 40px; z-index: 5; font-size: 26px; font-weight: 700; padding: 8px 22px; border-radius: 999px; border: 2px solid var(--t-l2); color: var(--t-l2); background: var(--t-card); }

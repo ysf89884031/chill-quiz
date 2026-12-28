@@ -555,13 +555,20 @@
   const qsMemo = new WeakMap();
   const allQsOf = (r) => { let v = qsMemo.get(r); if (!v) qsMemo.set(r, (v = Q.roundQs(r))); return v; };
   /* ---------- 對象（團存檔的設定，老大 2026-12-26）：選「有小朋友」時，標了 #兒童不宜 的題目不出。
-     濾掉的題目照「玩過的題目」那套遞補：同一關出剩下的（有 pick 的從剩下的抽），整關一題都沒有才不列、題組換別關。
-     「有長輩」目前只記設定，不影響出題。 ---------- */
+     濾掉的題目照「玩過的題目」那套遞補（有 pick 的從剩下的抽）；濾完剩 8 題以上出剩下的，不到 8 題整關不能用：單玩不列、題組換別關。
+     「有長輩」（老大 2026-12-28「音樂關排老歌」）：只影響題組裡的音樂關（slot music），見 buildPlan。 ---------- */
   const AUDS = [['', '一般'], ['kids', '有小朋友'], ['elder', '有長輩']];
   const audOf = () => { const s = saveCur(); return (s && s.aud) || ''; };
   const kidsOn = () => audOf() === 'kids';
   const kidBlocked = (q) => !!q && (q.tags || []).includes('#兒童不宜');
-  const kidTag = () => (kidsOn() ? '<i class="aud-tag">有小朋友</i>' : '');
+  const elderOn = () => audOf() === 'elder';
+  const AUD_NOTE = { kids: '兒童不宜的題目不出', elder: '音樂關優先排老歌' };
+  const audName = () => (AUDS.find((a) => a[0] === audOf()) || AUDS[0])[1];
+  const audTag = () => (audOf() ? `<i class="aud-tag">${audName()}</i>` : '');
+  // 年代看音樂關的 topic（經典老歌、華語2000／華語2010、西洋流行…），不寫死關卡代號
+  const musicSlot = (r) => r.slot === 'music';
+  const elderSkip = (r) => elderOn() && musicSlot(r) && /西洋|20[12]\d/.test(r.topic || '');   // 2010 年代以後、西洋流行
+  const elderOld = (r) => musicSlot(r) && /老歌|19\d\d|200\d/.test(r.topic || '');   // 經典老歌、2000 年代
   function roundQsOf(r) {
     const qs = allQsOf(r);
     if (!kidsOn()) return qs;
@@ -579,8 +586,23 @@
     if (!SID || G.screen !== 'teams' || !AUDS.some((a) => a[0] === v) || v === audOf()) return;
     Saves.setAud(SID, v);
     G.roundPicks = {}; G.nobgm = {}; G.set = null;   // 抽好的題目重抽
-    if (!G.started) G.plans = {};
+    if (!G.started) G.plans = {}; else replan();
     Q.sound.play('option', 1); show('teams');
+  }
+  // 比賽中改對象：打完的位置不動，其他位置照新的對象重排
+  function replan() {
+    Object.keys(G.plans || {}).forEach((key) => {
+      const g = groupList().find((x) => x.key === key); if (!g) return;
+      const prev = G.plans[key], locked = {};
+      prev.keys.forEach((k, i) => { const r = Q.findRound(k); if (r && isPlayed(r)) locked[i] = k; });
+      const p = buildPlan(g, locked);
+      Object.values(locked).forEach((k) => { if (prev.from[k]) p.from[k] = prev.from[k]; if (prev.replay[k]) p.replay[k] = prev.replay[k]; });
+      G.plans[key] = p; Object.assign(G.replay, p.replay);
+      if (key === G.group) {
+        G.groupRounds = p.keys.filter((k) => Q.findRound(k));
+        if (G.chase && !G.chase.settled && !G.groupRounds.includes(G.chase.key)) chaseClear();
+      }
+    });
   }
   // 這個存檔還沒玩過、素材也沒出現過的題目（沒有存檔＝全部）
   function freshQs(r, save) {
@@ -666,6 +688,8 @@
   }
   // 沒做完的關卡自動不列進選單（全面實測 S-13）：可出的題不到 8 題；系列關卡第 1 題沒有素材（題目沒附圖、影、音，系列也沒有素材，或第 1 題被停用）
   const MIN_N = 8;
+  // 被對象濾掉題目、剩不到 8 題的關卡：不能用
+  const unusable = (r) => !r.demo && kidsOn() && roundQsOf(r).length < allQsOf(r).length && fullN(r) < MIN_N;
   const unfinished = (r) => {
     if (Q.roundN(r) < MIN_N) return true;
     if (!Q.isSeries(r)) return false;
@@ -674,7 +698,7 @@
   };
   // 單玩清單：系列、歌曲類、各類型關卡，再加上沒有同一關的題組專用關卡（同一關只列一次）
   function singlePool() {
-    const usable = (r) => !r.demo && !r.hidden && Q.roundTheme(r) && !unfinished(r) && roundQsOf(r).length > 0;   // hidden：素材還沒補齊的關卡先不列（rounds.json，命題員 2026-12-25）
+    const usable = (r) => !r.demo && !r.hidden && Q.roundTheme(r) && !unfinished(r) && !unusable(r);   // hidden：素材還沒補齊的關卡先不列（rounds.json，命題員 2026-12-25）
     const list = Q.rounds.filter((r) => Q.isSeries(r) || r.music || r.topic === '動畫片頭').concat(Q.freeRounds).filter(usable);
     Q.rounds.filter(usable).forEach((r) => { if (!list.some((o) => sameRound(o, r))) list.push(r); });
     return list;
@@ -724,32 +748,40 @@
   const chaseSlot = (g) => +g.chase - 1;   // 第幾個正式關卡（0 起算）
   const ALL_TYPES = ['choice', 'truefalse', 'order'];
   const allTogether = (r) => { const qs = roundQsOf(r); return qs.length > 0 && qs.every((q) => ALL_TYPES.includes(q.type)); };   // 整關都是所有人一起答
-  function buildPlan(g) {
+  function buildPlan(g, locked) {   // locked＝{ 位置: 關卡key }：比賽中重排時不動的位置
     const orig = groupOwnRounds(g), save = saveCur(), replaying = !!G.replaySince;
     const plan = { keys: orig.map((r) => r.key), from: {}, replay: {} };
     if (!save) return plan;
+    Object.entries(locked || {}).forEach(([i, k]) => { plan.keys[i] = k; });
     const unplayedOrig = replaying ? [] : orig.filter((r) => !isPlayed(r));
-    if (!replaying && !unplayedOrig.length) return plan;   // 整組玩過：卡片變灰，不遞補
-    const keep = unplayedOrig.filter((r) => roundQsOf(r).length);   // 對象濾到一題都不剩的關卡：跟玩過一樣換一關
+    if (!replaying && !unplayedOrig.length && !locked) return plan;   // 整組玩過：卡片變灰，不遞補
+    const first = chaseSlot(g), isLocked = (i) => !!locked && i in locked;
+    // 對象不適合的關卡（剩不到 8 題、有長輩的新歌關）跟玩過一樣要換
+    const keep = orig.filter((r, i) => !isLocked(i) && unplayedOrig.includes(r) && !unusable(r) && !(i !== first && elderSkip(r)));
     const pool = singlePool();
     const cands = replaying ? orig.filter((r) => !pool.some((c) => c.key === r.key)).concat(pool) : pool;
-    const taken = new Set([].concat(...keep.map(sameRounds)));
+    const taken = new Set([].concat(...keep.map(sameRounds), ...Object.values(locked || {}).map((k) => sameRounds(Q.findRound(k) || { key: k }))));
     const free = (c) => !sameRounds(c).some((k) => taken.has(k));
     const stamp = new Date().toISOString();
-    const first = chaseSlot(g);
     orig.map((r, i) => [r, i]).sort((a, b) => (b[1] === first ? 1 : 0) - (a[1] === first ? 1 : 0)).forEach(([r, i]) => {
-      if (keep.includes(r)) return;
+      if (isLocked(i) || keep.includes(r)) return;
       const chase = i === first, series = Q.isSeries(r), cat = catOf(r), play = playOf(r), ans = Q.roundAnswer(r);
       const tier = (c) => (catOf(c) !== cat ? 2 : playOf(c) !== play ? 1 : 0);
       const near = (a, b) => tier(a) - tier(b) || (addedOf(b) > addedOf(a) ? 1 : addedOf(b) < addedOf(a) ? -1 : 0) || (Q.roundAnswer(a) === ans ? 0 : 1) - (Q.roundAnswer(b) === ans ? 0 : 1);
       // 這個位置可以放哪些關卡：追分位置只看題型；系列位置要系列、一般位置不拿系列
-      const fits = (c) => (chase ? allTogether(c) : Q.isSeries(c) === series);
+      const fits = (c) => (chase ? allTogether(c) : Q.isSeries(c) === series && !elderSkip(c));
+      const oldFirst = (a, b) => (elderOn() && musicSlot(r) ? (elderOld(b) ? 1 : 0) - (elderOld(a) ? 1 : 0) : 0);   // 有長輩的音樂關：老歌先
       const byAdded = (a, b) => (addedOf(b) > addedOf(a) ? 1 : addedOf(b) < addedOf(a) ? -1 : 0) || tier(a) - tier(b);
       const open = cands.filter(free);
       let hit = null, again = false;
       if (!replaying) {
         const unplayed = open.filter((c) => !isPlayed(c));
-        hit = unplayed.filter(fits).sort(chase ? byAdded : near)[0];
+        // 有長輩、這關只是因為是新歌才要換：只換成沒玩過的老歌關，沒有就照原本的出
+        if (!chase && elderSkip(r) && !unusable(r) && !isPlayed(r)) {
+          hit = unplayed.filter((c) => elderOld(c) && !unusable(c)).sort(near)[0];
+          if (!hit) { sameRounds(r).forEach((k) => taken.add(k)); return; }
+        }
+        if (!hit) hit = unplayed.filter(fits).sort(chase ? byAdded : (a, b) => oldFirst(a, b) || near(a, b))[0];
         if (!hit && series && !chase) hit = unplayed.sort(near)[0];
       }
       if (!hit) {
@@ -780,7 +812,7 @@
     const fixed = !!G.plans[g.key], p = groupPlan(g), orig = groupOwnRounds(g);
     const items = p.keys.map((k) => {
       const r = Q.findRound(k), again = !!p.replay[k];
-      return { r, again, from: p.from[k] ? Q.findRound(p.from[k]) : null, done: !roundQsOf(r).length || (!(again && !fixed) && isPlayed(r)) };
+      return { r, again, from: p.from[k] ? Q.findRound(p.from[k]) : null, done: unusable(r) || (!(again && !fixed) && isPlayed(r)) };
     }).filter((x) => x.r);
     const left = items.filter((x) => !x.done).length, origLeft = orig.filter((r) => !isPlayed(r)).length;
     const full = !left || (!fixed && !G.replaySince && !origLeft);
@@ -920,7 +952,7 @@
   function saveHead(inline) {
     const s = saveCur(); if (!s) return '';
     const st = inline ? null : saveStats(s);
-    return `<div class="sv-head${inline ? ' inline' : ''}">目前存檔<b>${esc(s.name)}</b>${kidTag()}${st ? `<span>${s.last ? `上次玩 ${dayText(s.last)}` : dayText(s.last)}｜玩過 ${st.played} 關</span>` : ''}<button type="button" class="btn small ghost" data-sv="switch">換存檔</button></div>`;
+    return `<div class="sv-head${inline ? ' inline' : ''}">目前存檔<b>${esc(s.name)}</b>${audTag()}${st ? `<span>${s.last ? `上次玩 ${dayText(s.last)}` : dayText(s.last)}｜玩過 ${st.played} 關</span>` : ''}<button type="button" class="btn small ghost" data-sv="switch">換存檔</button></div>`;
   }
   function openSaves(from) {
     SV = { view: 'list', sel: Math.max(0, Saves.list().findIndex((s) => s.id === SID)), id: '', from: from || '', armed: '' };
@@ -1277,7 +1309,7 @@
       screenEl.className = 'screen';
     }
     RENDER[screen]();
-    if (screen === 'intro' && kidsOn()) screenEl.insertAdjacentHTML('beforeend', '<div class="aud-corner">有小朋友｜兒童不宜的題目不出</div>');   // 關卡片頭角落
+    if (screen === 'intro' && audOf()) screenEl.insertAdjacentHTML('beforeend', `<div class="aud-corner">${audName()}｜${AUD_NOTE[audOf()]}</div>`);   // 關卡片頭角落
     bgmSync();
     renderExit(); setSync(); renderScorebar(); chaseRender(); renderHints(); persist(); broadcast(); buzzSend(); syncLock();
     if (updInit) { renderUpd(); pollUpd(); }   // 新版本下載小標籤（定義在「控制方式小標籤」後面）
@@ -1403,8 +1435,8 @@
             </header>
             <div class="lv-scroll"><div class="lv-grid">${items.map((it, i) => {
               const r = it.r, done = it.done, on = !done && k++ === G.listSel;
-              const tag = done ? `<span class="lv-done">${esc(name)}玩過</span>` : it.again || G.replaySince ? `<span class="lv-done sub">重玩${save && G.replaySince ? `・上次 ${dayText(lastTs(r, save))}` : ''}</span>` : it.from ? '<span class="lv-done sub">遞補</span>' : '';
-              const was = it.from && !done ? `<small class="lv-was">原本那關${esc(name)}玩過</small>` : '';
+              const tag = done ? `<span class="lv-done">${unusable(r) ? '題數不足' : `${esc(name)}玩過`}</span>` : it.again || G.replaySince ? `<span class="lv-done sub">重玩${save && G.replaySince ? `・上次 ${dayText(lastTs(r, save))}` : ''}</span>` : it.from ? '<span class="lv-done sub">遞補</span>' : '';
+              const was = it.from && !done ? `<small class="lv-was">${isPlayed(it.from) ? `原本那關${esc(name)}玩過` : unusable(it.from) ? '原本那關過濾後題數不足' : elderSkip(it.from) ? '原本那關是新歌' : '原本那關換掉了'}</small>` : '';
               const desc = maskNames(r.desc || '', [r]);
               return `<button type="button" class="lv-card${on ? ' on' : ''}" ${isG ? 'data-from' : 'data-single'}="${esc(r.key)}"${done ? ' disabled' : ''}>
                 <span class="lv-no">${isG ? `第 ${i + 1} 關` : i + 1}</span>${tag}
@@ -1457,7 +1489,7 @@
           <div class="panel-screen">
             <header class="ps-head"><h1>分組與組名</h1><p>${auto.length ? '依連線的手機自動分組（最多 6 組），組名可以直接改' : '選擇組數，輸入組名或按「隨機」'}</p></header>
             ${auto.length ? `<div class="auto-count">📱 已連線 <b>${auto.length}</b> 支手機，分成 <b>${n}</b> 組</div>` : `<div class="count-row" role="group" aria-label="組數">${[2, 3, 4, 5, 6].map((k) => `<button type="button" class="count${k === n ? ' on' : ''}" data-count="${k}">${k} 組</button>`).join('')}</div>`}
-            ${saveCur() ? `<div class="aud-row" role="group" aria-label="對象"><span>對象</span>${AUDS.map(([v, name]) => `<button type="button" class="count${v === audOf() ? ' on' : ''}${v === 'kids' && kidsOn() ? ' kids' : ''}" data-aud="${v}">${name}</button>`).join('')}${kidsOn() ? '<em>兒童不宜的題目不出</em>' : ''}</div>` : ''}
+            ${saveCur() ? `<div class="aud-row" role="group" aria-label="對象"><span>對象</span>${AUDS.map(([v, name]) => `<button type="button" class="count${v === audOf() ? ' on' : ''}${v && v === audOf() ? ' special' : ''}" data-aud="${v}">${name}</button>`).join('')}${audOf() ? `<em>${AUD_NOTE[audOf()]}</em>` : ''}</div>` : ''}
             <div class="team-grid n${n}">${G.teams.map((t, i) => `
               <div class="team-card" style="--c:${t.color}">
                 <span class="team-no">${i + 1}</span>
