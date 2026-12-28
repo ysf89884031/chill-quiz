@@ -488,7 +488,7 @@
     sound: { enabled: true, volume: 0.7 },
     dual: { enabled: false },
     display: { showKeys: false, scorebar: 'hide' },
-    chase: { enabled: true }                    // 第 6 關追分（F-20）：關掉＝完全照一般關卡玩
+    chase: { on: false }                        // 第 6 關追分（F-20）：⚙ 開關，預設關（老大 2026-12-27）；關掉＝完全照一般關卡玩。欄位名從 enabled 改 on：舊電腦存過的 enabled:true 不再算數，一律從關開始
   };
   Q.THEME_SECTIONS = ['countdown', 'reveal', 'scoring', 'set'];   // 可依主題自訂的區塊
 

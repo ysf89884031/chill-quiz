@@ -2,7 +2,7 @@
 bank.json 是從 index.html 匯出的展開後題目（id、play、level、tags、group、element、type、set、setIndex）。
 用詞見 docs/名詞定義.md（2026-12-02 老大定案）：
 - 關卡＝10 題、有一個共同元素（同主題／同素材／同作答方式）；選擇＝所有人答（type choice），問答＝搶答（type open，含填空）。
-- 題組＝示範關＋10 個正式關卡（2026-12-03 老大：示範關不佔正式名額）：示範關、第 1 關冷知識選擇題（warmup）、第 2 關硬知識選擇、第 3 關圖片題、第 4～8 關隨機（main）、第 9～10 關音樂（music）；
+- 題組＝示範關＋10 個正式關卡（2026-12-03 老大：示範關不佔正式名額）：示範關、第 1 關暖場知識關（warmup）、第 2 關硬知識選擇、第 3 關圖片題、第 4～8 關隨機（main）、第 9～10 關音樂（music）；
   相鄰兩關 topic 不同、type 不同（畫面照 program 排）。
 - 同一張圖（element）、同一首歌（group）在所有關卡之間全域只出現一次，所以任意組合都不會撞。
 - 系列關卡（2026-12-09 老大決定：唯一來源是 bank/rounds.json 裡 series: true 的段落，bank/series.json 不再讀）：

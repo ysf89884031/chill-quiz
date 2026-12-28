@@ -2,6 +2,7 @@
 // 前置：連線程式 python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &（只開這一支測試用）
 // 用法：NODE_PATH=/opt/node-tools/node_modules PORT=8800 node tests/舞台師/開始頁分類與追分提示.js
 //       BASE 換網址；SHOT 換截圖資料夾（會先清掉裡面的 png）
+const CHASE_ON = () => { if (!localStorage.getItem('chillquiz.settings')) localStorage.setItem('chillquiz.settings', JSON.stringify({ global: { chase: { on: true } } })); };   // 追分 ⚙ 預設關（老大 12-27），測試先打開
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), os = require('os');
 const lib = require('./選關');
@@ -41,7 +42,7 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
 
 (async () => {
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
-  const mk = async (w, h, tag) => { const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' });
+  const mk = async (w, h, tag) => { const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' }); await c.addInitScript(CHASE_ON);
     await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'bank/rounds.json'), 'utf8')); d.rounds.find((x) => x.key === chase.key).ids = d.rounds.find((x) => x.key === mixKey).ids; r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
     const p = await c.newPage(); watch(p, tag); return p; };
   const proj = await mk(1920, 1080, '投影');

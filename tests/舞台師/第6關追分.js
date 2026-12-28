@@ -2,6 +2,7 @@
 // 用程式設定各組分數到各種局面，跑到第 6 關、走完 10 題，驗證公布畫面、搶答擋住、結算數字、確認後總分、復原、重新整理、⚙ 關閉、沒有 chase 的情況，
 // 同時開主持人手機頁（presenter.html，手機尺寸）測確認卡與結算鈕；截圖存系統暫存資料夾（環境變數 SHOT 可改），網址用 BASE 或 PORT 改
 // 用法：python3 -m http.server 8765 &；（「手機追分」「手機追分排順序」兩個場景要連線程式：PORT=8800 跑整支）NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/第6關追分.js [場景名稱…]（不指定就全跑）
+const CHASE_ON = () => { if (!localStorage.getItem('chillquiz.settings')) localStorage.setItem('chillquiz.settings', JSON.stringify({ global: { chase: { on: true } } })); };   // 追分 ⚙ 預設關（老大 12-27），測試先打開
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const lib = require('./選關');
@@ -23,7 +24,7 @@ const MIX = lib.data.groups.flatMap((g) => g.rounds).map(lib.round).find((r) => 
 if (!A.series && !MIX) throw new Error('找不到可借用的問答、選擇混合關卡');
 let browser;
 async function newCtx(w = 1920, h = 1080) {
-  const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: +process.env.DPR || 1, serviceWorkers: 'block' });
+  const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: +process.env.DPR || 1, serviceWorkers: 'block' }); await c.addInitScript(CHASE_ON);
   if (!A.series) await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'bank/rounds.json'), 'utf8')); d.rounds.find((x) => x.key === A.key).ids = MIX.ids; r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
   return c;
 }
@@ -380,7 +381,7 @@ ALL['不啟動'] = async () => {
   // (a) ⚙ 設定「第 6 關追分」關掉 → 完全照一般系列關卡
   let ctx = await newCtx(); let p = await newGame(ctx, 4, [30, 10, 10, 10], '設定關閉');
   await p.keyboard.press('o'); await sleep(500);
-  ok('⚙ 設定有「第 6 關追分」開關且預設開', await p.evaluate(() => { const c = [...document.querySelectorAll('.set-sec')].find((x) => /第 6 關追分/.test(x.innerText)); const i = c && c.querySelector('input[type=checkbox]'); return !!i && i.checked; }));
+  ok('⚙ 設定有「第 6 關追分」開關（測試先打開）', await p.evaluate(() => { const c = [...document.querySelectorAll('.set-sec')].find((x) => /第 6 關追分/.test(x.innerText)); const i = c && c.querySelector('input[type=checkbox]'); return !!i && i.checked; }));
   await p.evaluate(() => { const c = [...document.querySelectorAll('.set-sec')].find((x) => /第 6 關追分/.test(x.innerText)); c.scrollIntoView({ block: 'center' }); }); await sleep(300);
   await p.screenshot({ path: path.join(SHOT, '設定_第6關追分開關.png') });
   await p.evaluate(() => { const c = [...document.querySelectorAll('.set-sec')].find((x) => /第 6 關追分/.test(x.innerText)); c.querySelector('input[type=checkbox]').click(); });

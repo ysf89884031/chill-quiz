@@ -1,0 +1,589 @@
+[
+ {
+  "mid": "M-0227",
+  "album": "Toy Story (Original Motion Picture Soundtrack)",
+  "albumType": "原聲帶",
+  "release": "1995-11-22",
+  "tieIn": "1995-11-19",
+  "tieInNote": "專為電影寫的歌，電影首映略早於原聲帶發行；與 Lyle Lovett 合唱的單曲版 1996-04-12 才發行。",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Toy_Story_(soundtrack)",
+   "https://en.wikipedia.org/wiki/Toy_Story",
+   "https://en.wikipedia.org/wiki/You've_Got_a_Friend_in_Me"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0228",
+  "album": "The Lion King: Original Motion Picture Soundtrack",
+  "albumType": "原聲帶",
+  "release": "1994-05-31",
+  "tieIn": "1994-06-15",
+  "tieInNote": "電影片頭曲，原聲帶先發行，電影 1994-06-15 首映。",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Circle_of_Life",
+   "https://en.wikipedia.org/wiki/The_Lion_King_(1994_soundtrack)",
+   "https://en.wikipedia.org/wiki/The_Lion_King"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0229",
+  "album": "小幸運",
+  "albumType": "單曲",
+  "release": "2015-07-10",
+  "tieIn": "2015-08-13",
+  "tieInNote": "單曲先於電影上映推出，電影《我的少女時代》2015-08-13 在台上映；原聲帶 2015-10-21 才發行。",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%B0%8F%E5%B9%B8%E9%81%8B",
+   "https://zh.wikipedia.org/wiki/%E6%88%91%E7%9A%84%E5%B0%91%E5%A5%B3%E6%99%82%E4%BB%A3%E9%9B%BB%E5%BD%B1%E5%8E%9F%E8%81%B2%E5%B8%B6",
+   "https://zh.wikipedia.org/wiki/%E6%88%91%E7%9A%84%E5%B0%91%E5%A5%B3%E6%99%82%E4%BB%A3"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0231",
+  "album": "となりのトトロ",
+  "albumType": "單曲",
+  "release": "1987-10-25",
+  "tieIn": "1988-04-16",
+  "tieInNote": "1987 年先以印象歌（イメージソング）單曲發行，1988-03-25 再以電影主題歌發行，電影 1988-04-16 上映。",
+  "yearCheck": "不一致：應為 1987",
+  "src": [
+   "https://ja.wikipedia.org/wiki/%E3%81%A8%E3%81%AA%E3%82%8A%E3%81%AE%E3%83%88%E3%83%88%E3%83%AD_(%E6%9B%B2)",
+   "https://ja.wikipedia.org/wiki/%E3%81%A8%E3%81%AA%E3%82%8A%E3%81%AE%E3%83%88%E3%83%88%E3%83%AD"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0232",
+  "album": "One day",
+  "albumType": "單曲",
+  "release": "2010-08-08",
+  "tieIn": "2010-07-18",
+  "tieInNote": "第 459 話起作為片頭曲（首播早於發行）；2010-08-08 先行數位配信，實體單曲 2010-10-20。",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Rootless_(band)",
+   "https://en.wikipedia.org/wiki/One_Piece_season_14",
+   "https://ja.wikipedia.org/wiki/One_day_(The_ROOTLESS%E3%81%AE%E6%9B%B2)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0233",
+  "album": "崩壊アンプリファー",
+  "albumType": "EP",
+  "release": "2002-11-25",
+  "tieIn": "2003-04-02",
+  "tieInNote": "獨立廠牌迷你專輯先發行，2003 年才成為《火影忍者》片頭曲，Ki/oon 於 2003-04-23 重發。",
+  "yearCheck": "一致",
+  "src": [
+   "https://ja.wikipedia.org/wiki/%E5%B4%A9%E5%A3%8A%E3%82%A2%E3%83%B3%E3%83%97%E3%83%AA%E3%83%95%E3%82%A1%E3%83%BC",
+   "https://ja.wikipedia.org/wiki/NARUTO_-%E3%83%8A%E3%83%AB%E3%83%88-_(%E3%82%A2%E3%83%8B%E3%83%A1)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0234",
+  "album": "Harry Potter and the Philosopher's Stone (Original Motion Picture Soundtrack)",
+  "albumType": "原聲帶",
+  "release": "2001-10-30",
+  "tieIn": "2001-11-04",
+  "tieInNote": "電影配樂主題，原聲帶先發行，電影 2001-11-04 倫敦首映。",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher's_Stone_(soundtrack)",
+   "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher's_Stone_(film)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0235",
+  "album": "廻廻奇譚",
+  "albumType": "單曲",
+  "release": "2020-10-03",
+  "tieIn": "",
+  "tieInNote": "數位單曲發行與動畫第一季首播同一天；EP《廻廻奇譚/蒼のワルツ》2020-12-23。",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Kaikai_Kitan/Ao_no_Waltz",
+   "https://ja.wikipedia.org/wiki/%E5%BB%BB%E5%BB%BB%E5%A5%87%E8%AD%9A/%E8%92%BC%E3%81%AE%E3%83%AF%E3%83%AB%E3%83%84",
+   "https://ja.wikipedia.org/wiki/%E5%91%AA%E8%A1%93%E5%BB%BB%E6%88%A6_(%E3%82%A2%E3%83%8B%E3%83%A1)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0236",
+  "album": "KICK BACK",
+  "albumType": "單曲",
+  "release": "2022-10-12",
+  "tieIn": "",
+  "tieInNote": "數位發行與動畫首播同時；CD 單曲 2022-11-23。",
+  "yearCheck": "一致",
+  "src": [
+   "https://ja.wikipedia.org/wiki/KICK_BACK",
+   "https://ja.wikipedia.org/wiki/%E3%83%81%E3%82%A7%E3%83%B3%E3%82%BD%E3%83%BC%E3%83%9E%E3%83%B3_(%E3%82%A2%E3%83%8B%E3%83%A1)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0237",
+  "album": "THE HERO !! 〜怒れる拳に火をつけろ〜",
+  "albumType": "單曲",
+  "release": "2015-10-21",
+  "tieIn": "2015-10-05",
+  "tieInNote": "動畫《一拳超人》第一季 2015-10-05 首播即用作片頭曲，早於 CD 發行；是否有更早的數位先行配信未查到。",
+  "yearCheck": "一致",
+  "src": [
+   "https://ja.wikipedia.org/wiki/JAM_Project",
+   "https://en.wikipedia.org/wiki/One-Punch_Man_(TV_series)",
+   "https://ja.wikipedia.org/wiki/%E3%83%AF%E3%83%B3%E3%83%91%E3%83%B3%E3%83%9E%E3%83%B3"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0238",
+  "album": "太陽照常升起（The Sun Also Rises）電影原聲帶",
+  "albumType": "原聲帶",
+  "release": "2007-09-19",
+  "tieIn": "2007-09",
+  "tieInNote": "原為姜文電影《太陽照常升起》配樂（2007 年 9 月影展首映、上映）。⚠ 疑問：用於《讓子彈飛》（2010）一事，本次開過的頁面沒有查到佐證。",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Joe_Hisaishi_discography",
+   "https://en.wikipedia.org/wiki/The_Sun_Also_Rises_(2007_film)",
+   "https://zh.wikipedia.org/wiki/%E5%A4%AA%E9%98%B3%E7%85%A7%E5%B8%B8%E5%8D%87%E8%B5%B7_(%E7%94%B5%E5%BD%B1)"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0239",
+  "album": "Wake up!",
+  "albumType": "單曲",
+  "release": "2014-07-02",
+  "tieIn": "2014-01-19",
+  "tieInNote": "第 629 話起作為《航海王》片頭曲（2014-01-19），CD 單曲 2014-07-02 才發行；是否有更早的數位配信未查到。",
+  "yearCheck": "一致",
+  "src": [
+   "https://ja.wikipedia.org/wiki/AAA_(%E9%9F%B3%E6%A5%BD%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97)",
+   "https://en.wikipedia.org/wiki/One_Piece_season_17",
+   "https://ja.wikipedia.org/wiki/ONE_PIECE_(%E3%82%A2%E3%83%8B%E3%83%A1)"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0240",
+  "album": "Sign",
+  "albumType": "單曲",
+  "release": "2010-01-13",
+  "tieIn": "2009-10-08",
+  "tieInNote": "單曲發行前，2009-10-08 起已用作《疾風傳》第 129 話起的片頭曲。",
+  "yearCheck": "一致",
+  "src": [
+   "https://ja.wikipedia.org/wiki/Sign_(FLOW%E3%81%AE%E6%9B%B2)",
+   "https://en.wikipedia.org/wiki/Naruto%3A_Shippuden_season_6"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0241",
+  "album": "青のすみか",
+  "albumType": "單曲",
+  "release": "2023-07-07",
+  "tieIn": "2023-07-06",
+  "tieInNote": "動畫第二期「懷玉・玉折」2023-07-06 首播，隔天數位先行配信；同名 EP 2023-07-19。",
+  "yearCheck": "一致",
+  "src": [
+   "https://ja.wikipedia.org/wiki/%E3%82%AD%E3%82%BF%E3%83%8B%E3%82%BF%E3%83%84%E3%83%A4",
+   "https://ja.wikipedia.org/wiki/%E9%9D%92%E3%81%AE%E3%81%99%E3%81%BF%E3%81%8B",
+   "https://ja.wikipedia.org/wiki/%E5%91%AA%E8%A1%93%E5%BB%BB%E6%88%A6_(%E3%82%A2%E3%83%8B%E3%83%A1)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0242",
+  "album": "吻別",
+  "albumType": "專輯",
+  "release": "1993-03-05",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%90%BB%E5%88%A5",
+   "https://zh.wikipedia.org/wiki/%E5%BC%B5%E5%AD%B8%E5%8F%8B%E9%9F%B3%E6%A8%82%E4%BD%9C%E5%93%81%E5%88%97%E8%A1%A8"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0243",
+  "album": "朋友",
+  "albumType": "專輯",
+  "release": "1997-04-16",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E6%9C%8B%E5%8F%8B_(%E5%91%A8%E8%8F%AF%E5%81%A5%E5%B0%88%E8%BC%AF)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0244",
+  "album": "Bad Boy",
+  "albumType": "專輯",
+  "release": "1997-06-07",
+  "tieIn": "",
+  "tieInNote": "收錄於《Bad Boy》第 5 首，不是首張專輯《姊妹》（1996-12-13）。",
+  "yearCheck": "不一致：應為 1997",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%BC%A0%E6%83%A0%E5%A6%B9%E9%9F%B3%E4%B9%90%E4%BD%9C%E5%93%81%E5%88%97%E8%A1%A8",
+   "https://zh.wikipedia.org/wiki/Bad_Boy_(%E5%BC%A0%E6%83%A0%E5%A6%B9%E4%B8%93%E8%BE%91)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0245",
+  "album": "心太軟",
+  "albumType": "專輯",
+  "release": "1996-12-24",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%BF%83%E5%A4%AA%E8%BB%9F"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0246",
+  "album": "忘情水",
+  "albumType": "專輯",
+  "release": "1994-04-30",
+  "tieIn": "1994-07-21",
+  "tieInNote": "專輯先發行，歌曲是電影《天與地》片尾曲（香港 1994-07-21 上映；條目另列西班牙 1994-02-11）。",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%BF%98%E6%83%85%E6%B0%B4",
+   "https://zh.wikipedia.org/wiki/%E5%A4%A9%E8%88%87%E5%9C%B0_(1994%E5%B9%B4%E9%9B%BB%E5%BD%B1)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0247",
+  "album": "心事",
+  "albumType": "專輯",
+  "release": "1993-05-10",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E6%84%9B%E5%A6%82%E6%BD%AE%E6%B0%B4"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0248",
+  "album": "一場遊戲一場夢",
+  "albumType": "專輯",
+  "release": "1987-12-19",
+  "tieIn": "1987",
+  "tieInNote": "後來是電影《黃色故事》插曲（電影條目記 1987 年，歌曲條目記 1988 年，上映月日未查到）。",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E4%B8%80%E5%A0%B4%E9%81%8A%E6%88%B2%E4%B8%80%E5%A0%B4%E5%A4%A2",
+   "https://zh.wikipedia.org/wiki/%E9%BB%83%E8%89%B2%E6%95%85%E4%BA%8B"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0249",
+  "album": "冬雨",
+  "albumType": "專輯",
+  "release": "1987-02-18",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E9%BD%8A%E7%A7%A6"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0250",
+  "album": "愛拚才會贏",
+  "albumType": "專輯",
+  "release": "1988-03",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E6%84%9B%E6%8B%BC%E6%89%8D%E6%9C%83%E8%B4%8F"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0251",
+  "album": "小宇宙",
+  "albumType": "專輯",
+  "release": "2006-10-20",
+  "tieIn": "2007-05-17",
+  "tieInNote": "專輯發行後，2007 年才作為電影《六號出口》主題曲；是否有更早的單曲未查到。",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%B0%8F%E5%AE%87%E5%AE%99",
+   "https://zh.wikipedia.org/wiki/%E5%85%AD%E8%99%9F%E5%87%BA%E5%8F%A3",
+   "https://zh.wikipedia.org/wiki/%E8%98%87%E6%89%93%E7%B6%A0"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0252",
+  "album": "曖昧",
+  "albumType": "專輯",
+  "release": "2005-09-09",
+  "tieIn": "2005-06-26",
+  "tieInNote": "偶像劇《惡魔在身邊》片尾曲，劇 2005-06-26 首播，早於專輯發行；是否有更早的數位首發未查到。",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E6%9B%96%E6%98%A7_(%E6%A5%8A%E4%B8%9E%E7%90%B3%E5%B0%88%E8%BC%AF)",
+   "https://zh.wikipedia.org/wiki/%E6%83%A1%E9%AD%94%E5%9C%A8%E8%BA%AB%E9%82%8A"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0253",
+  "album": "魔杰座",
+  "albumType": "專輯",
+  "release": "2008-10-14",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E9%AD%94%E6%9D%B0%E5%BA%A7"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0254",
+  "album": "寂寞不痛",
+  "albumType": "專輯",
+  "release": "2010-12-24",
+  "tieIn": "查無資料",
+  "tieInNote": "曾作為韓劇《我的女友是九尾狐》在台灣八大戲劇台播出時的片尾曲，台灣首播日期未查到。",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%AF%82%E5%AF%9E%E4%B8%8D%E7%97%9B",
+   "https://zh.wikipedia.org/wiki/A-Lin",
+   "https://zh.wikipedia.org/wiki/%E6%88%91%E7%9A%84%E5%A5%B3%E5%8F%8B%E6%98%AF%E4%B9%9D%E5%B0%BE%E7%8B%90"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0255",
+  "album": "I Want It That Way",
+  "albumType": "單曲",
+  "release": "1999-04-12",
+  "tieIn": "",
+  "tieInNote": "先出單曲，後收錄於專輯《Millennium》（1999-05-18）。",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/I_Want_It_That_Way",
+   "https://en.wikipedia.org/wiki/Millennium_(Backstreet_Boys_album)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0259",
+  "album": "信樂團",
+  "albumType": "專輯",
+  "release": "2002-05-17",
+  "tieIn": "2004",
+  "tieInNote": "收錄於首張同名專輯第 3 首，2004 年成為中視劇《死了都要愛》片頭曲與插曲。",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E4%BF%A1%E6%A8%82%E5%9C%98%E5%90%8C%E5%90%8D%E5%B0%88%E8%BC%AF",
+   "https://zh.wikipedia.org/wiki/%E4%BF%A1%E6%A8%82%E5%9C%98"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0260",
+  "album": "我肯定在幾百年前就說過愛你",
+  "albumType": "專輯",
+  "release": "2019-06-14",
+  "tieIn": "2021-01-31",
+  "tieInNote": "專輯發行後，2021 年起被用作台劇《她們創業的那些鳥事》插曲等；是否有更早的單曲未查到。",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E6%84%9B%E4%BA%BA%E9%8C%AF%E9%81%8E",
+   "https://zh.wikipedia.org/wiki/%E5%91%8A%E4%BA%94%E4%BA%BA",
+   "https://zh.wikipedia.org/wiki/%E5%A5%B9%E5%80%91%E5%89%B5%E6%A5%AD%E7%9A%84%E9%82%A3%E4%BA%9B%E9%B3%A5%E4%BA%8B"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0261",
+  "album": "後青春期的詩",
+  "albumType": "專輯",
+  "release": "2008-10-23",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%BE%8C%E9%9D%92%E6%98%A5%E6%9C%9F%E7%9A%84%E8%A9%A9"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0262",
+  "album": "神的孩子都在跳舞",
+  "albumType": "專輯",
+  "release": "2004-11-05",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E7%A5%9E%E7%9A%84%E5%AD%A9%E5%AD%90%E9%83%BD%E5%9C%A8%E8%B7%B3%E8%88%9E_(%E5%B0%88%E8%BC%AF)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0263",
+  "album": "The Moment",
+  "albumType": "專輯",
+  "release": "2003-08-22",
+  "tieIn": "2003-09-11",
+  "tieInNote": "電影《向左走向右走》主題曲，專輯先發行，電影 2003-09-11 上映（英文條目日期，未註明地區）。",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/The_Moment_(%E5%AD%AB%E7%87%95%E5%A7%BF%E5%B0%88%E8%BC%AF)",
+   "https://en.wikipedia.org/wiki/Turn_Left,_Turn_Right"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0264",
+  "album": "麥田捕手",
+  "albumType": "專輯",
+  "release": "2012-12-18",
+  "tieIn": "",
+  "tieInNote": "2012-12-18 先在 StreetVoice 發表，專輯 2012-12-21 發行。",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E7%99%BD%E5%AE%89"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0266",
+  "album": "之乎者也",
+  "albumType": "專輯",
+  "release": "1982-04-21",
+  "tieIn": "",
+  "tieInNote": "此為羅大佑演唱版；張艾嘉版收錄於專輯《童年》（1981-09-19，羅大佑製作）。⚠ 疑問：請確認音檔是哪一版。",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E7%BE%85%E5%A4%A7%E4%BD%91",
+   "https://zh.wikipedia.org/wiki/%E5%BC%B5%E8%89%BE%E5%98%89"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0267",
+  "album": "酒後的心聲",
+  "albumType": "專輯",
+  "release": "1992",
+  "tieIn": "",
+  "tieInNote": "只查到年份；英文條目把它列在 1993 年金曲獎項目下（屬獲獎年份）。",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E6%B1%9F%E8%95%99",
+   "https://en.wikipedia.org/wiki/Jody_Chiang"
+  ],
+  "confidence": "低"
+ },
+ {
+  "mid": "M-0268",
+  "album": "私奔",
+  "albumType": "專輯",
+  "release": "1991-08-14",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E9%99%B3%E6%98%87"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0269",
+  "album": "感官/世界",
+  "albumType": "專輯",
+  "release": "2009-10-30",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E6%84%9F%E5%AE%98/%E4%B8%96%E7%95%8C"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0270",
+  "album": "Super Star",
+  "albumType": "專輯",
+  "release": "2003-08-22",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/Super_Star_(S.H.E%E4%B8%93%E8%BE%91)",
+   "https://zh.wikipedia.org/wiki/Super_Star_(%E6%AD%8C%E6%9B%B2)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0271",
+  "album": "青春修煉手冊",
+  "albumType": "EP",
+  "release": "2014",
+  "tieIn": "",
+  "tieInNote": "EP 2014-11-17 發行，但英文條目引用的 2014-08-19 新聞顯示歌曲 MV 更早已公開，確切首發日未查到。",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E9%9D%92%E6%98%A5%E4%BF%AE%E7%85%89%E6%89%8B%E5%86%8A",
+   "https://en.wikipedia.org/wiki/TFBoys"
+  ],
+  "confidence": "低"
+ },
+ {
+  "mid": "M-0272",
+  "album": "紅蜻蜓",
+  "albumType": "專輯",
+  "release": "1990-02-28",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%B0%8F%E8%99%8E%E9%9A%8A"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0273",
+  "album": "新年快樂",
+  "albumType": "專輯",
+  "release": "1989-01-10",
+  "tieIn": "",
+  "tieInNote": "收錄於與憂歡派對合輯的《新年快樂》。",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/%E5%B0%8F%E8%99%8E%E9%9A%8A"
+  ],
+  "confidence": "高"
+ }
+]

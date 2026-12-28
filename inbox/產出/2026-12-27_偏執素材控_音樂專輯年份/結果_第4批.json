@@ -1,0 +1,557 @@
+[
+ {
+  "mid": "M-0274",
+  "album": "真愛 新曲+精選",
+  "albumType": "專輯",
+  "release": "1995-03-16",
+  "tieIn": "查無資料",
+  "tieInNote": "曾作華視連續劇《情人》與香港電影《廟街故事》主題曲，首播與上映時間未查到",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/真愛新曲+精選"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0275",
+  "album": "愛在刻骨銘心時",
+  "albumType": "專輯",
+  "release": "1997-12",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/劉德華音樂作品列表",
+   "https://en.wikipedia.org/wiki/Andy_Lau_discography"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0277",
+  "album": "天高地厚",
+  "albumType": "專輯",
+  "release": "2003-04-11",
+  "tieIn": "2008",
+  "tieInNote": "2003 年先作 Benten 手機廣告曲，2008 年才作連續劇《精武陳真》片尾曲（首播日期只查到年）；專輯日期頁面內文寫 2003-04-11、資訊框寫 2003-05-17，取較早者",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/天高地厚_(信樂團專輯)",
+   "https://zh.wikipedia.org/wiki/信樂團"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0278",
+  "album": "歡喜就好",
+  "albumType": "專輯",
+  "release": "1994-06",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/陳雷_(歌手)"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0279",
+  "album": "STAR",
+  "albumType": "專輯",
+  "release": "2007-08-03",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Star_(A-Mei_album)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0280",
+  "album": "愛像太平洋",
+  "albumType": "專輯",
+  "release": "1998-08-28",
+  "tieIn": "1998-08-25",
+  "tieInNote": "臺視《神鵰俠侶》片尾曲，劇集 1998-08-25 首播，略早於專輯發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/愛像太平洋",
+   "https://en.wikipedia.org/wiki/Love_Like_Pacific_Ocean",
+   "https://zh.wikipedia.org/wiki/神鵰俠侶_(1998年台灣電視劇)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0281",
+  "album": "情深深",
+  "albumType": "專輯",
+  "release": "2003-01",
+  "tieIn": "",
+  "tieInNote": "維基百科袁小迪專輯表列為《情深深》第 13 首；是否另有更早單曲未查到⚠ 疑問：現有年份寫「2000年代」，不是確定年份",
+  "yearCheck": "不一致：應為 2003",
+  "src": [
+   "https://zh.wikipedia.org/wiki/袁小迪"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0282",
+  "album": "美麗的一天",
+  "albumType": "專輯",
+  "release": "2002-07-06",
+  "tieIn": "",
+  "tieInNote": "專輯條目寫 2002-07-06，作品列表寫 2002-07-11，取較早者",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/美麗的一天",
+   "https://zh.wikipedia.org/wiki/劉德華音樂作品列表"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0283",
+  "album": "Beautiful Things",
+  "albumType": "單曲",
+  "release": "2024-01-19",
+  "tieIn": "",
+  "tieInNote": "先出單曲，後收進專輯《Fireworks & Rollerblades》",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Beautiful_Things_(Benson_Boone_song)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0284",
+  "album": "月亮太陽",
+  "albumType": "專輯",
+  "release": "1998-12-18",
+  "tieIn": "查無資料",
+  "tieInNote": "曾作電視劇《圓月彎刀》主題曲，首播時間未查到",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/月亮太陽"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0285",
+  "album": "讓我歡喜讓我憂",
+  "albumType": "專輯",
+  "release": "1991-11-28",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/周華健"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0286",
+  "album": "愛像太平洋",
+  "albumType": "專輯",
+  "release": "1998-08-28",
+  "tieIn": "",
+  "tieInNote": "專輯先發行，1998-10-16 另出同名 EP",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Love_Like_Pacific_Ocean",
+   "https://en.wikipedia.org/wiki/Richie_Jen_discography"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0287",
+  "album": "我是一隻小小鳥",
+  "albumType": "專輯",
+  "release": "1990",
+  "tieIn": "",
+  "tieInNote": "只查到年份（打開過的頁面沒有月日）",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Chao_Chuan",
+   "https://zh.wikipedia.org/wiki/趙傳"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0288",
+  "album": "大海",
+  "albumType": "專輯",
+  "release": "1992-11-30",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/大海_(張雨生專輯)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0289",
+  "album": "浪人情歌",
+  "albumType": "專輯",
+  "release": "1994-12-16",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/浪人情歌"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0290",
+  "album": "鴨子",
+  "albumType": "專輯",
+  "release": "1996-12-27",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/蘇慧倫"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0292",
+  "album": "江蕙同名專輯",
+  "albumType": "專輯",
+  "release": "2001-06-20",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/zh-tw/江蕙音樂作品列表",
+   "https://zh.wikipedia.org/wiki/家後_(歌曲)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0293",
+  "album": "消息",
+  "albumType": "專輯",
+  "release": "1996-04-02",
+  "tieIn": "",
+  "tieInNote": "⚠ 疑問：輸入年份 2004 與備註「2004-11-08 發行，收錄《Best of Blue》」有誤的可能；此曲在張宇 1996 年專輯《消息》第 6 首，Best of Blue 查到的是英國團體 Blue 的精選輯（僅搜尋結果）。請確認音檔是否為後來的重唱版",
+  "yearCheck": "不一致：應為 1996",
+  "src": [
+   "https://zh.wikipedia.org/zh-hant/消息_(張宇專輯)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0294",
+  "album": "如願",
+  "albumType": "單曲",
+  "release": "2021-09-25",
+  "tieIn": "2021-09-30",
+  "tieInNote": "電影《我和我的父輩》推廣主題曲，單曲先發行、電影後上映",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/如願",
+   "https://zh.wikipedia.org/wiki/我和我的父辈"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0295",
+  "album": "愛情恰恰",
+  "albumType": "專輯",
+  "release": "1992",
+  "tieIn": "",
+  "tieInNote": "只查到年份；專輯同名，未打開到曲目表",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/陳小雲"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0296",
+  "album": "台灣歌姬之非常女",
+  "albumType": "專輯",
+  "release": "2000-11-16",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/黃妃"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0297",
+  "album": "純真年代",
+  "albumType": "專輯",
+  "release": "2006-10-25",
+  "tieIn": "",
+  "tieInNote": "⚠ 疑問：歌名「妳是我的花朵」與「你是我的花朵」兩種寫法並存",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/純真年代_(伍佰專輯)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0298",
+  "album": "淚橋",
+  "albumType": "專輯",
+  "release": "2003-12-05",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/淚橋"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0299",
+  "album": "明天會更好",
+  "albumType": "單曲",
+  "release": "1985-10-25",
+  "tieIn": "",
+  "tieInNote": "以同名合唱唱片發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/明天會更好"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0300",
+  "album": "十一月的蕭邦",
+  "albumType": "專輯",
+  "release": "2005-11-01",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/十一月的蕭邦"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0301",
+  "album": "幸福在歌唱",
+  "albumType": "單曲",
+  "release": "2025-12-26",
+  "tieIn": "2025-12-31",
+  "tieInNote": "電影《陽光女子合唱團》幸福版主題曲，單曲先上架、電影後上映",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/A-Lin",
+   "https://zh.wikipedia.org/wiki/陽光女子合唱團"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0302",
+  "album": "我問天",
+  "albumType": "專輯",
+  "release": "2007-04-25",
+  "tieIn": "",
+  "tieInNote": "⚠ 疑問：輸入年份空白；原唱是否為翁立友未能另外確認",
+  "yearCheck": "不一致：應為 2007",
+  "src": [
+   "https://zh.wikipedia.org/wiki/翁立友"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0303",
+  "album": "查無資料",
+  "albumType": "查無資料",
+  "release": "查無資料",
+  "tieIn": "",
+  "tieInNote": "曲名未定（片尾曲有多首），無法查專輯與日期；候選〈来て来てあたしンち〉（平山あや）2002-04-19 起使用⚠ 疑問：需老大聽音檔確認是哪一首",
+  "yearCheck": "查無資料",
+  "src": [
+   "https://ja.wikipedia.org/wiki/あたしンち"
+  ],
+  "confidence": "低"
+ },
+ {
+  "mid": "M-0304",
+  "album": "オラはにんきもの",
+  "albumType": "單曲",
+  "release": "1993-07-15",
+  "tieIn": "1993-07",
+  "tieInNote": "1993 年 7 月起作第三代片頭曲，與單曲發行同月",
+  "yearCheck": "一致",
+  "src": [
+   "https://ja.wikipedia.org/wiki/オラはにんきもの"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0305",
+  "album": "YoYo點點名5 郊遊點點名",
+  "albumType": "專輯",
+  "release": "2004-12-22",
+  "tieIn": "",
+  "tieInNote": "",
+  "yearCheck": "一致",
+  "src": [
+   "https://zh.wikipedia.org/wiki/YoYo點點名"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0306",
+  "album": "Butter-Fly",
+  "albumType": "單曲",
+  "release": "1999-04-23",
+  "tieIn": "1999-03-07",
+  "tieInNote": "《數碼寶貝》片頭曲，動畫首播早於單曲發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://ja.wikipedia.org/wiki/Butter-Fly",
+   "https://ja.wikipedia.org/wiki/デジモンアドベンチャー"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0307",
+  "album": "おジャ魔女カーニバル!!",
+  "albumType": "單曲",
+  "release": "1999-03-05",
+  "tieIn": "1999-02-07",
+  "tieInNote": "《小魔女DoReMi》片頭曲，動畫首播早於單曲發行⚠ 疑問：檔名寫 5 人版，原單曲不是後來的增員版；+2 Version 收在 2001-06-21 的專輯，請確認音檔版本",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Ojamajo_Doremi_discography",
+   "https://ja.wikipedia.org/wiki/おジャ魔女どれみ"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0309",
+  "album": "Get Over",
+  "albumType": "單曲",
+  "release": "2001-11-28",
+  "tieIn": "2001-10-10",
+  "tieInNote": "《棋靈王》第一代片頭曲，動畫首播早於單曲發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://ja.wikipedia.org/wiki/Get_Over_(dreamの曲)",
+   "https://ja.wikipedia.org/wiki/ヒカルの碁_(アニメ)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0310",
+  "album": "おはよう。",
+  "albumType": "單曲",
+  "release": "2000-01-01",
+  "tieIn": "1999-10-16",
+  "tieInNote": "《獵人》片頭曲，動畫首播早於單曲發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://ja.wikipedia.org/wiki/おはよう。_(曲)",
+   "https://ja.wikipedia.org/wiki/HUNTER×HUNTER"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0311",
+  "album": "残酷な天使のテーゼ",
+  "albumType": "單曲",
+  "release": "1995-10-25",
+  "tieIn": "1995-10-04",
+  "tieInNote": "《新世紀福音戰士》片頭曲，動畫首播早於單曲發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://ja.wikipedia.org/wiki/残酷な天使のテーゼ",
+   "https://ja.wikipedia.org/wiki/新世紀エヴァンゲリオン"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0313",
+  "album": "查無資料",
+  "albumType": "查無資料",
+  "release": "查無資料",
+  "tieIn": "",
+  "tieInNote": "曲名未定：1981 年版片頭有〈ワイワイワールド〉（第 1～197 話等）與〈わいわい行進曲〉（第 198 話起），單曲日期未查到⚠ 疑問：需老大聽音檔確認",
+  "yearCheck": "查無資料",
+  "src": [
+   "https://ja.wikipedia.org/wiki/Dr.スランプ_アラレちゃん"
+  ],
+  "confidence": "低"
+ },
+ {
+  "mid": "M-0314",
+  "album": "微笑みの爆弾",
+  "albumType": "單曲",
+  "release": "1992-11-06",
+  "tieIn": "1992-10-10",
+  "tieInNote": "《幽遊白書》片頭曲，動畫首播早於單曲發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://ja.wikipedia.org/wiki/微笑みの爆弾",
+   "https://ja.wikipedia.org/wiki/幽☆遊☆白書_(テレビアニメ)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0327",
+  "album": "The Imperial March",
+  "albumType": "單曲",
+  "release": "1980-04-29",
+  "tieIn": "1980-05-21",
+  "tieInNote": "電影《帝國大反擊》配樂，單曲早於美國上映日；原聲帶 1980-05-16 發行（單曲日期只有維基單一條目）",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/The_Imperial_March",
+   "https://en.wikipedia.org/wiki/The_Empire_Strikes_Back_(soundtrack)",
+   "https://en.wikipedia.org/wiki/The_Empire_Strikes_Back"
+  ],
+  "confidence": "中"
+ },
+ {
+  "mid": "M-0328",
+  "album": "Pirates of the Caribbean: The Curse of the Black Pearl",
+  "albumType": "原聲帶",
+  "release": "2003-07-22",
+  "tieIn": "2003-07-09",
+  "tieInNote": "電影配樂，美國上映早於原聲帶發行",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Pirates_of_the_Caribbean:_The_Curse_of_the_Black_Pearl_(soundtrack)",
+   "https://en.wikipedia.org/wiki/Pirates_of_the_Caribbean:_The_Curse_of_the_Black_Pearl"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0329",
+  "album": "The Avengers (Original Motion Picture Soundtrack)",
+  "albumType": "原聲帶",
+  "release": "2012-05-01",
+  "tieIn": "2012-05-04",
+  "tieInNote": "電影配樂（原聲帶第 18 軌），美國上映日略晚於原聲帶",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/The_Avengers_(soundtrack)",
+   "https://en.wikipedia.org/wiki/The_Avengers_(2012_film)"
+  ],
+  "confidence": "高"
+ },
+ {
+  "mid": "M-0330",
+  "album": "Rewrite the Stars",
+  "albumType": "單曲",
+  "release": "2017-11-17",
+  "tieIn": "2017-12-20",
+  "tieInNote": "電影《大娛樂家》插曲，先出宣傳單曲（原聲帶 2017-12-08），美國 2017-12-20 上映",
+  "yearCheck": "一致",
+  "src": [
+   "https://en.wikipedia.org/wiki/Rewrite_the_Stars",
+   "https://en.wikipedia.org/wiki/The_Greatest_Showman_(soundtrack)",
+   "https://en.wikipedia.org/wiki/The_Greatest_Showman"
+  ],
+  "confidence": "高"
+ }
+]

@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.12.28-7f7e85';
+const VERSION = '2026.12.28-a6e2f0';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -266,7 +266,6 @@ const ASSETS = [
   "assets/fonts/tc-500-5.woff2",
   "assets/fonts/tc-500-6.woff2",
   "assets/fonts/tc-500-7.woff2",
-  "assets/fonts/tc-500-8.woff2",
   "assets/fonts/tc-700-0.woff2",
   "assets/fonts/tc-700-1.woff2",
   "assets/fonts/tc-700-2.woff2",
@@ -275,7 +274,6 @@ const ASSETS = [
   "assets/fonts/tc-700-5.woff2",
   "assets/fonts/tc-700-6.woff2",
   "assets/fonts/tc-700-7.woff2",
-  "assets/fonts/tc-700-8.woff2",
   "assets/fonts/tc-900-0.woff2",
   "assets/fonts/tc-900-1.woff2",
   "assets/fonts/tc-900-2.woff2",
@@ -284,7 +282,6 @@ const ASSETS = [
   "assets/fonts/tc-900-5.woff2",
   "assets/fonts/tc-900-6.woff2",
   "assets/fonts/tc-900-7.woff2",
-  "assets/fonts/tc-900-8.woff2",
   "assets/icon.svg",
   "assets/img/anime/anime-059_deidara.jpg",
   "assets/img/anime/anime-060_sasori.jpg",
@@ -600,6 +597,7 @@ const ASSETS = [
   "assets/img/素材/M-0361.jpg",
   "assets/img/素材/M-0362.jpg",
   "assets/img/素材/M-0363.jpg",
+  "assets/img/素材/M-0364.jpg",
   "assets/video/anime-019_leviosa.mp4",
   "assets/video/anime-024_ironman.mp4",
   "assets/video/series/CONAN_kurogane_trailer.mp4",
