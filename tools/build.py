@@ -1087,10 +1087,9 @@ def check_sets(banks):
 # 每關四種作答方式（老大 2026-12-27）：是非、選擇、問答（含填空）、排順序各至少 1 題；只提醒不擋。
 # 同一關（ids 不變）提醒過一次就不再提醒，關卡拆掉重組（ids 改變）才再提醒；紀錄檔由 main() 寫入（衍生檔）。
 ANSWER_KINDS = (('是非', ('truefalse',)), ('選擇', ('choice',)), ('問答', ('open', 'fill')), ('排順序', ('order',)))
-ANSWER_MIX_SKIP_GROUPS = {'g04'}   # 音樂派對題組不提醒作答方式（老大 2026-12-27）
-# 動漫歌曲關卡不用排順序、外語歌曲關卡只出選擇題（老大 2026-12-28【編輯結果】：「動漫歌曲不要排序題」「外語歌曲用選擇題(猜歌名/猜歌手)」，卡片選「動漫、外語關例外」）；依關卡 topic 判斷
-ANSWER_MIX_NO_ORDER_TOPICS = {'動漫主題曲', '動畫片頭', '西洋流行', '電影主題曲'}
-ANSWER_MIX_CHOICE_ONLY_TOPICS = {'西洋流行', '電影主題曲'}   # 外語歌曲關卡只出選擇題（老大 2026-12-28，中二命題員轉）
+# 哪種關卡要哪些作答方式，寫在規則表 tools/作答方式規則.json（老大 2026-12-29：規則做成一張表、檢查程式照表讀，表由甩鍋總監維護）；
+# 新增關卡種類（例：日文、韓文流行）只要改表，不用改程式。
+ANSWER_RULES = 'tools/作答方式規則.json'
 ANSWER_MIX_LOG = 'tools/作答方式提醒紀錄.json'
 answer_mix_now = None   # check_answer_mix 算出的 {關卡 key: ids 指紋}；None＝這次沒有檢查，不寫紀錄
 ROUND_TYPES = {'choice': ('choice', 'order'), 'open': ('open', 'fill'), 'mixed': None}   # 選擇關卡可放排順序題（所有人一起答）
@@ -1141,6 +1140,10 @@ def check_answer_mix(data, qall):
     「音乐题的话就不要用是非题了」）；只排在「音樂派對」題組（g04）的關卡不提醒（「音乐派对的话……不需要照每个答题方式都有的去组关卡。
     其他四关就好了」）；沒排進題組的關卡不提醒（中二命題員轉）。"""
     global answer_mix_now
+    rules = load_answer_rules()
+    if rules is None:
+        return
+    skip, table = rules
     try:
         done = json.loads(read(ANSWER_MIX_LOG)) if os.path.isfile(ANSWER_MIX_LOG) else {}
         if not isinstance(done, dict):
@@ -1148,19 +1151,16 @@ def check_answer_mix(data, qall):
     except Exception:
         done = {}
     now = {}
-    in_group = set()   # 排在「音樂派對」以外題組的關卡
+    in_group = set()   # 排在「不檢查的題組」以外題組的關卡
     for g in data.get('groups', []):
-        if isinstance(g, dict) and g.get('key') not in ANSWER_MIX_SKIP_GROUPS and isinstance(g.get('rounds'), list):
+        if isinstance(g, dict) and g.get('key') not in skip and isinstance(g.get('rounds'), list):
             in_group.update(x for x in g['rounds'] if isinstance(x, str))
     for r in data.get('rounds', []) + ([data['demo']] if isinstance(data.get('demo'), dict) else []):
         k, ids = r.get('key'), r.get('ids') or []
         if not k or not isinstance(ids, list) or k not in in_group:
             continue
-        no_order = r.get('topic') in ANSWER_MIX_NO_ORDER_TOPICS
-        three = r.get('series') is True or r.get('music') is True or r.get('domain') == '音樂' or no_order
-        choice_only = r.get('topic') in ANSWER_MIX_CHOICE_ONLY_TOPICS
-        kinds = [x for x in ANSWER_KINDS if not (three and x[0] == '是非') and not (no_order and x[0] == '排順序')
-                 and not (choice_only and x[0] != '選擇')]
+        rule = next(x for x in table if answer_rule_match(x, r))   # 由上往下第一列符合的（最後一列一定符合）
+        kinds = [x for x in ANSWER_KINDS if x[0] in rule['要有']]
         ov = r.get('override') or {}
         have = set()
         for i in ids:
@@ -1172,9 +1172,66 @@ def check_answer_mix(data, qall):
         fp = hashlib.sha1(json.dumps(sorted(ids), ensure_ascii=False).encode('utf-8')).hexdigest()[:12]   # 只換順序不算重組
         now[k] = fp
         if done.get(k) != fp:
-            rule = '外語歌曲關卡只出選擇題' if choice_only else '動漫歌曲關卡要有選擇、問答' if no_order else '系列與音樂關卡要有選擇、排順序、問答' if three else '每關四種作答方式各至少 1 題'
-            warnings.append(f"bank/rounds.json「{r.get('name', k)}」：缺 {'、'.join(miss)}（{rule}；這關沒重組前只提醒這一次）")
+            warnings.append(f"bank/rounds.json「{r.get('name', k)}」：缺 {'、'.join(miss)}（{rule['名稱']}；這關沒重組前只提醒這一次）")
     answer_mix_now = now
+
+
+ANSWER_RULE_FLAGS = {'系列': lambda r: r.get('series') is True, '音樂': lambda r: r.get('music') is True or r.get('domain') == '音樂'}
+
+
+def answer_rule_match(rule, r):
+    """規則表的一列符不符合這一關：主題（關卡 topic）或條件（系列、音樂）任一個符合就算；兩個都沒寫的是預設列"""
+    topics, flags = rule.get('主題') or [], rule.get('條件') or []
+    if not topics and not flags:
+        return True
+    return r.get('topic') in topics or any(ANSWER_RULE_FLAGS[f](r) for f in flags)
+
+
+def load_answer_rules():
+    """讀作答方式規則表；格式錯就記錯誤（擋下），回傳 None 表示這次不檢查作答方式"""
+    where = ANSWER_RULES
+    try:
+        d = json.loads(read(ANSWER_RULES))
+    except Exception as e:
+        errors.append(f'{where}：讀不到或不是正確的 JSON（{e}）')
+        return None
+    if not isinstance(d, dict):
+        errors.append(f'{where}：最外層要是 {{…}}（含「不檢查的題組」「規則」）')
+        return None
+    names = [n for n, _ in ANSWER_KINDS]
+    skip, table = d.get('不檢查的題組', []), d.get('規則')
+    bad = []
+    if not isinstance(skip, list) or not all(isinstance(x, str) for x in skip):
+        bad.append('「不檢查的題組」要是題組 key 的清單')
+    if not isinstance(table, list) or not table:
+        bad.append('「規則」要是至少一列的清單')
+        table = []
+    for n, x in enumerate(table, 1):
+        if not isinstance(x, dict):
+            bad.append(f'第 {n} 列格式不對')
+            continue
+        extra = set(x) - {'名稱', '主題', '條件', '要有', '來源'}
+        if extra:
+            bad.append(f'第 {n} 列有不認得的欄位：{"、".join(sorted(extra))}（只能寫 名稱、主題、條件、要有、來源）')
+        if n < len(table) and not (x.get('主題') or x.get('條件')):
+            bad.append(f'第 {n} 列沒寫主題或條件：只有最後一列可以是預設列，不然下面的規則都不會用到')
+        if not isinstance(x.get('名稱'), str) or not x['名稱'].strip():
+            bad.append(f'第 {n} 列要有「名稱」')
+        need = x.get('要有')
+        if not isinstance(need, list) or not need or any(k not in names for k in need):
+            bad.append(f'第 {n} 列「要有」只能寫 {"、".join(names)}，至少一種')
+        for key in ('主題', '條件'):
+            v = x.get(key, [])
+            if not isinstance(v, list) or not all(isinstance(t, str) for t in v):
+                bad.append(f'第 {n} 列「{key}」要是文字清單')
+        if any(f not in ANSWER_RULE_FLAGS for f in x.get('條件') or [] if isinstance(f, str)):
+            bad.append(f'第 {n} 列「條件」只能寫 {"、".join(ANSWER_RULE_FLAGS)}')
+    if table and isinstance(table[-1], dict) and (table[-1].get('主題') or table[-1].get('條件')):
+        bad.append('最後一列要是預設列（不寫主題、條件），其他關卡都照它')
+    if bad:
+        errors.extend(f'{where}：{m}' for m in bad)
+        return None
+    return set(skip), table
 
 
 def write_answer_mix_log():
@@ -1565,9 +1622,32 @@ def check_note_internal(banks):
         warnings.append(f'說明（note）裡有 {len(hits)} 題像是內部備註，公布時會投影給全場看，請刪掉：' + '、'.join(hits[:8]) + ('…' if len(hits) > 8 else ''))
 
 
+CONFLICT_SCAN_ROOT = '.'
+CONFLICT_SCAN_EXT = ('.js', '.json', '.html', '.css', '.md', '.py', '.txt', '.csv')
+
+
+def check_conflict_markers():
+    """合併沒清乾淨的記號（行首「<<<<<<< 」或「>>>>>>> 」）一律擋下：2026-12-29 早上這種記號留在 js/app.js，投影頁會壞（中二命題員提，老大卡片同意）"""
+    for dp, dns, fns in os.walk(CONFLICT_SCAN_ROOT):
+        dns[:] = [d for d in dns if d not in ('.git', 'node_modules', 'assets')]
+        for fn in fns:
+            if not fn.endswith(CONFLICT_SCAN_EXT):
+                continue
+            p = os.path.join(dp, fn)
+            try:
+                with open(p, encoding='utf-8', errors='replace') as f:
+                    hit = [n for n, line in enumerate(f, 1) if line.startswith(('<<<<<<< ', '>>>>>>> '))]
+            except OSError:
+                continue
+            if hit:
+                rel = os.path.relpath(p, CONFLICT_SCAN_ROOT)
+                errors.append(f'{rel}：第 {"、".join(map(str, hit[:5]))} 行有合併沒清掉的記號（<<<<<<< 或 >>>>>>>），清掉再推送')
+
+
 def main():
     args = sys.argv[1:]
     themes, banks = load_all()
+    check_conflict_markers()
     check_mid_use(banks)
     check_review_format()
     n0 = len(errors)
