@@ -95,7 +95,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   ok(rows[0].startsWith('標題頁'), '第一行標題頁', rows[0]);
   ok(rows.some((r) => /^第 1 題\s題目：/.test(r)) && rows.some((r) => /^第 1 題\s答案：/.test(r)) && rows.some((r) => /^第 10 題\s答案：/.test(r)), '每題一行題目、一行答案', rows.slice(0, 6));
   ok(!rows.some((r) => /共 \d+ 頁|第 \d+ 頁/.test(r)), '行裡不寫頁數');
-  ok(rows.some((r) => /^說明頁：/.test(r)), '有說明頁（依實際播放步驟）', rows.slice(0, 3));
+  ok(!/^說明頁/.test(rows[1] || ''), '第 1 題前沒有說明頁（跟投影端一樣，12-23 起）', rows.slice(0, 3));
   const cur0 = await p.$$eval('#lv-pages .pgrow.on', (a) => a.length); ok(cur0 === 1, '目前播放行反白（1 行）', cur0);
   ok((await txt('#lv-pages .pgrow.on')).startsWith('標題頁'), '一開始反白標題頁');
   await shot('3_關卡頁_一般');
@@ -164,6 +164,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
 
   /* ---- 未審查題目 ---- */
   const PB = await p.evaluate(async () => { const r = await fetch('bank/pending.json', { cache: 'no-store' }); const j = await r.json(); const it = j.items || [].concat(...Object.values(j.batches || {})); const names = []; it.forEach((q) => { const b = q.batch || '未分類'; if (!names.includes(b)) names.push(b); }); return { names, n: it.length, first: names[0] || '', firstN: it.filter((q) => (q.batch || '未分類') === names[0]).length }; });
+  if (PB.n) {
   await p.click('#live-lbar [data-lmode="unrev"]'); await p.waitForTimeout(2500);
   const ub = await texts('#live-list .sec-h'); ok(ub.map((h) => h.replace(/^[▸▾]\s*/, '').replace(/\s+\d+\s*題$/, '')).join() === PB.names.join(), '未審查題目第一層：照 bank/pending.json 的 batch', [ub, PB.names]);
   ok(ub.every((h) => /\d+ 題$/.test(h)), '每組右側「N 題」');
@@ -228,6 +229,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.reload(); await p.waitForTimeout(3500);
   const kept = await p.evaluate(() => Object.keys(ED.draft).filter((k) => k.startsWith('act:')).length); ok(kept >= 5, '重新整理後草稿保留', kept);
   await p.evaluate(() => { ED.draft = {}; ED.saveDraft && ED.saveDraft(true); });
+  } else console.log('略過 未審查題目檢查：bank/pending.json 目前沒有題目');
   ok(!errs.length, 'console 沒有錯誤', errs);
   await b.close();
   console.log(`結果：${pass} 通過、${fail} 失敗`); process.exit(fail ? 1 : 0);

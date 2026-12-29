@@ -491,7 +491,7 @@
     qs.forEach((q, i) => {
       const k = setKey(q), pk = i ? setKey(qs[i - 1]) : '', nk = i < qs.length - 1 ? setKey(qs[i + 1]) : '';
       const ser = k.startsWith('series:');
-      if (!r.demo && (i === 0 || ((k || pk) && k !== pk))) {
+      if (!r.demo && !r.spec2 && i > 0 && (k || pk) && k !== pk) {   // 跟投影端 needsGap 一樣：第 1 題前沒有說明頁（12-23 起），只在素材題組或系列前後換組時有
         let n = 0; while (i + n < qs.length && setKey(qs[i + n]) === k && k) n++;
         let t;
         if (ser) t = `系列關卡（接下來 ${n} 題是同一個系列）`;
@@ -509,7 +509,7 @@
       // 答案頁後面加作答方式（老大 2026-12-28；名詞定義：fill 算問答）
       const am2 = q ? ({ choice: '選擇', truefalse: '是非', order: '排順序', open: '問答', fill: '問答' })[q.type] || '' : '';
       P.push({ ty: 'a', n: i + 1, t: `第 ${i + 1} 題　答案：${q ? oneLine(at) || '—' : '（載入中）'}${am2 ? `（${am2}）` : ''}`, m: am });
-      if (k && !ser && k !== nk) P.push({ ty: 'setend', n: i + 1, t: '小結頁', m: [] });
+      if (k && k !== nk) P.push({ ty: 'setend', n: i + 1, t: ser ? '小結頁：本關完成' : '小結頁', m: [] });   // 系列關卡打完也有小結頁（跟投影端 matLast 一樣）
     });
     return P;
   }

@@ -29,7 +29,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.click(`#lv-pages [data-pg="${i5}"]`); await p.waitForTimeout(400);
   // 點下去反白馬上停在第 5 題（不一行一行閃），中欄蓋「跳頁中」
   ok(/^第 5 題 題目/.test(await p.$eval('#lv-pages .pgrow.on', (e) => e.innerText.replace(/\s+/g, ' ')).catch(() => '')), '點下去反白馬上停在第 5 題');
-  ok(await p.$eval('#lv-frame', (e) => e.classList.contains('jumping')), '快轉中中欄蓋住途經的頁');
+  await p.waitForTimeout(1200); ok(!(await p.$eval('#lv-frame', (e) => e.classList.contains('jumping'))), '直接跳頁：約 1.6 秒內就到，不用等快轉（12-29 投影端加 goto）');
   if (process.env.OUT) await p.screenshot({ path: `${process.env.OUT}/1_點第5題_跳頁中.png` });
   // 跳頁途中每 150 毫秒看一次，同時在播的不能超過 1 個
   let maxN = 0; for (let t = 0; t < 60; t++) { await p.waitForTimeout(150); maxN = Math.max(maxN, (await playing()).length); if ((await p.$eval('#lv-pages .pgrow.on', (e) => +e.dataset.pg).catch(() => -1)) === i5 && t > 10) break; }

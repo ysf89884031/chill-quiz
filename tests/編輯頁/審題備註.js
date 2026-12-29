@@ -10,6 +10,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.goto(BASE + 'editor.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(3000);
   await p.click('#mtabs [data-view="live"]'); await p.waitForTimeout(2500);
   await p.click('#live-lbar [data-lmode="unrev"]'); await p.waitForTimeout(2000);
+  if (!(await p.evaluate(async () => { const j = await (await fetch('bank/pending.json', { cache: 'no-store' })).json(); return (j.items || [].concat(...Object.values(j.batches || {}))).length; }))) { console.log('略過：bank/pending.json 目前沒有題目'); console.log('結果：0 通過、0 失敗'); await b.close(); process.exit(0); }
   // 展開全部批次，只挑左欄真的列出來的題目（已進題庫的題目左欄不列）
   for (let k = 0; k < 400; k++) { const more = await p.evaluate(() => { const h = [...document.querySelectorAll('#live-list .sec-h')].find((x) => { const a = x.querySelector('.ar'); return a && a.textContent === '▸'; }); if (h) h.click(); return !!h; }); if (!more) break; await p.waitForTimeout(50); }
   const shown = await p.$$eval('#live-list [data-uq]', (a) => a.map((x) => x.dataset.uq));

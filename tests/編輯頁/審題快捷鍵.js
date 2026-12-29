@@ -10,6 +10,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.goto(BASE + 'editor.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(3000);
   await p.click('#mtabs [data-view="live"]'); await p.waitForTimeout(2500);
   await p.click('#live-lbar [data-lmode="unrev"]'); await p.waitForTimeout(2000);
+  if (!(await p.evaluate(async () => { const j = await (await fetch('bank/pending.json', { cache: 'no-store' })).json(); return (j.items || [].concat(...Object.values(j.batches || {}))).length; }))) { console.log('略過：bank/pending.json 目前沒有題目'); console.log('結果：0 通過、0 失敗'); await b.close(); process.exit(0); }
   const cur = () => p.evaluate(() => (document.querySelector('#live-list .item.on') || {}).dataset?.uq || '');
   const line = (id) => p.evaluate((i) => { const d = JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => /draft/i.test(k)) || '') || '{}'); const x = d['act:q:' + i]; return x ? x.line : null; }, id).catch(() => null);
   const lineAny = async (id) => (await p.evaluate((i) => Object.values(localStorage).join("\n"), id)).includes(`"id":"${id}"`);
