@@ -95,8 +95,9 @@ async function open(browser, o) {
   ok('Service Worker 接管頁面', await p.evaluate(() => !!navigator.serviceWorker.controller));
   ok('原音檔在快取裡', await p.evaluate(async (u) => !!(await caches.match(u)), AU));
   await p.evaluate(() => window.QUIZ.loadRounds());
-  const q = await p.evaluate(([id, plain]) => { const Q = window.QUIZ, a = Q.findQ(id), b = Q.findQ(plain); return { a: a && { type: a.type, ra: a.revealAudio, answer: a.answer || null, media: Q.qMedia(a) }, b: b && { type: b.type, has: 'revealAudio' in b } }; }, [ID, PLAIN]);
+  const q = await p.evaluate(([id, plain]) => { const Q = window.QUIZ, a = Q.findQ(id), b = Q.findQ(plain); return { a: a && { type: a.type, mode: a.mode, stageHint: a.stageHint, ra: a.revealAudio, answer: a.answer || null, media: Q.qMedia(a) }, b: b && { type: b.type, has: 'revealAudio' in b } }; }, [ID, PLAIN]);
   ok('展開：台詞填空題帶 revealAudio，answer 沒被動到，預載清單含原音', q.a && q.a.type === 'fill' && q.a.ra.audio === AU && q.a.ra.end === 6.6 && !q.a.answer && q.a.media.includes(AU), q.a);
+  ok('有原音、沒寫提示：自動兩階段，提示 2 露開頭「我的」（老大 12-29）', q.a && q.a.mode === 'all' && q.a.stageHint === '我的', q.a);
   ok('展開：沒有 quote.audio 的題目沒有 revealAudio', q.b && q.b.type === 'fill' && !q.b.has, q.b);
   const br = await p.evaluate((AU) => ['stage', 'blanks', 'all', 'fill'].map((k) => {
     const quote = Object.assign({ text: '我天生神力啊，你看看', audio: { audio: AU } }, { stage: { hint: '我天' }, blanks: { blanks: '我天生［神力］啊' }, all: {}, fill: { fill: true } }[k]);
@@ -163,6 +164,8 @@ async function open(browser, o) {
     await next(v.p, 2000);   // 出圖＋字框
     await v.p.screenshot({ path: path.join(SHOTS, '猜台詞原音_1公布前.png') });
     await next(v.p, 6500);   // 3、2、1 與「開始搶答！」章都跑完
+    await v.p.screenshot({ path: path.join(SHOTS, '猜台詞原音_1b提示1字數.png') });
+    if (!(await state(v.p)).revealed) { await next(v.p, 1500); if (!(await state(v.p)).revealed) await v.p.screenshot({ path: path.join(SHOTS, '猜台詞原音_1c提示2開頭字.png') }); }
     ok('錄影：公布前沒有聲音', !(await state(v.p)).revealed && !(await state(v.p)).playing.length);
     await v.p.evaluate(() => { window.__starts = []; });
     await toReveal(v.p, '錄影'); await sleep(800);

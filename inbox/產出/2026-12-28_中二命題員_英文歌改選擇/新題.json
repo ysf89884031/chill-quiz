@@ -1,0 +1,257 @@
+[
+ {
+  "id": "W01",
+  "type": "choice",
+  "level": 1,
+  "domain": "音樂",
+  "play": "猜歌名",
+  "group": "ksong-s44",
+  "mid": "M-0162",
+  "tags": [
+   "#2020年代",
+   "#英文",
+   "#SajaBoys",
+   "#KPop獵魔女團",
+   "#主題曲"
+  ],
+  "question": {
+   "audio": "assets/audio/ksong/M-0162-01.mp3",
+   "start": 1.0,
+   "end": 7.5,
+   "text": "這是哪一首歌？"
+  },
+  "answer": {
+   "audio": "assets/audio/ksong/M-0162-02.mp3",
+   "start": 1.0,
+   "end": 11.0,
+   "text": "〈Soda Pop〉"
+  },
+  "wrong": [
+   "〈Golden〉",
+   "〈Your Idol〉",
+   "〈How It's Done〉"
+  ],
+  "note": "Saja Boys〈Soda Pop〉前奏。",
+  "batch": "英文歌改選擇｜西洋流行・英文歌 2",
+  "memo": "改自 ksong-275",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Soda_Pop_(song)",
+   "https://en.wikipedia.org/wiki/KPop_Demon_Hunters_(soundtrack)"
+  ]
+ },
+ {
+  "id": "W02",
+  "type": "choice",
+  "level": 1,
+  "domain": "音樂",
+  "play": "猜歌名",
+  "group": "ksong-s53",
+  "mid": "M-0171",
+  "tags": [
+   "#2020年代",
+   "#英文",
+   "#LadyGaga",
+   "#BrunoMars"
+  ],
+  "question": {
+   "audio": "assets/audio/ksong/M-0171-01.mp3",
+   "start": 1.0,
+   "end": 11.0,
+   "text": "這是哪一首歌？"
+  },
+  "answer": {
+   "audio": "assets/audio/ksong/M-0171-02.mp3",
+   "start": 1.0,
+   "end": 11.0,
+   "text": "〈Die With A Smile〉"
+  },
+  "wrong": [
+   "〈Leave the Door Open〉",
+   "〈When I Was Your Man〉",
+   "〈Hold My Hand〉"
+  ],
+  "note": "Lady Gaga & Bruno Mars〈Die With A Smile〉前奏。",
+  "batch": "英文歌改選擇｜西洋流行・英文歌 2",
+  "memo": "改自 ksong-320",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Die_with_a_Smile"
+  ]
+ },
+ {
+  "id": "W03",
+  "type": "choice",
+  "level": 1,
+  "domain": "音樂",
+  "play": "猜歌名",
+  "group": "ksong-s58",
+  "mid": "M-0176",
+  "tags": [
+   "#80年代",
+   "#英文",
+   "#MichaelJackson"
+  ],
+  "question": {
+   "audio": "assets/audio/ksong/M-0176-01.mp3",
+   "start": 0.0,
+   "end": 10.0,
+   "text": "這是哪一首歌？"
+  },
+  "answer": {
+   "audio": "assets/audio/ksong/M-0176-02.mp3",
+   "start": 1.0,
+   "end": 10.0,
+   "text": "〈Beat It〉"
+  },
+  "wrong": [
+   "〈Thriller〉",
+   "〈Bad〉",
+   "〈Smooth Criminal〉"
+  ],
+  "note": "Michael Jackson〈Beat It〉前奏。",
+  "batch": "英文歌改選擇｜西洋流行・英文歌 2",
+  "memo": "改自 ksong-341",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Beat_It"
+  ]
+ },
+ {
+  "id": "W04",
+  "type": "choice",
+  "level": 1,
+  "domain": "音樂",
+  "play": "猜歌名",
+  "group": "ksong-M-0255",
+  "mid": "M-0255",
+  "tags": [
+   "#90年代",
+   "#英文",
+   "#BackstreetBoys"
+  ],
+  "question": {
+   "audio": "assets/audio/ksong/M-0255-01.mp3",
+   "start": 1.0,
+   "end": 12.0,
+   "text": "這是哪一首歌？"
+  },
+  "answer": {
+   "audio": "assets/audio/ksong/M-0255-02.mp3",
+   "start": 1.0,
+   "end": 10.5,
+   "text": "〈I Want It That Way〉"
+  },
+  "wrong": [
+   "〈As Long as You Love Me〉",
+   "〈Larger Than Life〉",
+   "〈Everybody〉"
+  ],
+  "note": "Backstreet Boys〈I Want It That Way〉前奏。",
+  "batch": "英文歌改選擇｜西洋流行・英文歌 2",
+  "memo": "改自 ksong-521",
+  "sources": [
+   "https://en.wikipedia.org/wiki/I_Want_It_That_Way"
+  ]
+ },
+ {
+  "id": "W05",
+  "type": "choice",
+  "level": 1,
+  "domain": "音樂",
+  "play": "猜歌名",
+  "group": "ksong-M-0283",
+  "mid": "M-0283",
+  "tags": [
+   "#2020年代",
+   "#英文",
+   "#BensonBoone"
+  ],
+  "question": {
+   "audio": "assets/audio/ksong/M-0283-01.mp3",
+   "start": 1.0,
+   "end": 14.5,
+   "text": "這是哪一首歌？"
+  },
+  "answer": {
+   "audio": "assets/audio/ksong/M-0283-02.mp3",
+   "start": 1.0,
+   "end": 13.0,
+   "text": "〈Beautiful Things〉"
+  },
+  "wrong": [
+   "〈In the Stars〉",
+   "〈Slow It Down〉",
+   "〈Mystical Magical〉"
+  ],
+  "note": "Benson Boone〈Beautiful Things〉前奏。",
+  "batch": "英文歌改選擇｜西洋流行・英文歌 2",
+  "memo": "改自 ksong-544",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Beautiful_Things_(Benson_Boone_song)",
+   "https://en.wikipedia.org/wiki/Benson_Boone"
+  ]
+ },
+ {
+  "id": "W06",
+  "type": "choice",
+  "level": 1,
+  "domain": "音樂",
+  "play": "猜歌手",
+  "group": "ksong-s55",
+  "mid": "M-0173",
+  "tags": [
+   "#80年代",
+   "#英文",
+   "#MichaelJackson"
+  ],
+  "question": {
+   "audio": "assets/audio/ksong/M-0173-01.mp3",
+   "start": 1.0,
+   "end": 15.0,
+   "text": "這首歌是誰唱的？"
+  },
+  "answer": "Michael Jackson",
+  "wrong": [
+   "Prince",
+   "Stevie Wonder",
+   "Lionel Richie"
+  ],
+  "note": "〈Billie Jean〉副歌。也接受：麥可傑克森。",
+  "batch": "英文歌改選擇｜西洋流行・英文歌 2",
+  "memo": "改自 ksong-330",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Billie_Jean"
+  ]
+ },
+ {
+  "id": "W07",
+  "type": "choice",
+  "level": 1,
+  "domain": "音樂",
+  "play": "猜歌手",
+  "group": "ksong-s46",
+  "mid": "M-0164",
+  "tags": [
+   "#2010年代",
+   "#英文",
+   "#EdSheeran"
+  ],
+  "question": {
+   "audio": "assets/audio/ksong/M-0164-01.mp3",
+   "start": 1.0,
+   "end": 9.5,
+   "text": "這首歌是誰唱的？"
+  },
+  "answer": "Ed Sheeran",
+  "wrong": [
+   "Sam Smith",
+   "Shawn Mendes",
+   "Charlie Puth"
+  ],
+  "note": "〈Perfect〉副歌。",
+  "batch": "英文歌改選擇｜西洋流行・英文歌 2",
+  "memo": "改自 ksong-287（審查退回後改猜歌手：素材只有副歌段，猜歌手照規定播副歌）；排在 ksong-590 前面",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Perfect_(Ed_Sheeran_song)",
+   "https://en.wikipedia.org/wiki/Ed_Sheeran_discography"
+  ]
+ }
+]

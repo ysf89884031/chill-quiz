@@ -31,6 +31,7 @@ def run(mat=MAT, cards=(CARD, CARD2), qs=QS, review=None, rounds=None, strict=Fa
         src = src.replace('STRICT_ROUNDS = False', f'STRICT_ROUNDS = {strict}').replace('ROUNDS_PAUSED = True', f'ROUNDS_PAUSED = {paused}')
         open(f'{d}/tools/build.py', 'w', encoding='utf-8').write(src)
         shutil.copytree(f'{ROOT}/js/types', f'{d}/js/types')
+        shutil.copy(f'{ROOT}/tools/作答方式規則.json', f'{d}/tools/')   # 作答方式規則表（2026-12-29 起檢查程式照表讀）
         shutil.copy(f'{ROOT}/bank/tags.json', f'{d}/bank/')
         for k in ('pic', 'anime', 'who'):
             shutil.copy(f'{ROOT}/themes/{k}.js', f'{d}/themes/')
