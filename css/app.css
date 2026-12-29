@@ -962,6 +962,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .exit-box p { margin: 0; font-size: 28px; color: var(--t-muted); }
 .exit-act { display: flex; gap: 24px; margin-top: 8px; }
 
+/* 快速跳題面板（J 鍵） */
+.overlay:has(> .jump-box) { z-index: 50; }   /* 蓋過倒數圈、蓋章、答題動畫 */
+.jump-box { width: 1400px; }
+.jump-list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.jump-item { display: flex; align-items: center; gap: 18px; min-height: 84px; padding: 10px 22px; border-radius: 18px; border: 3px solid var(--t-line); background: color-mix(in srgb, var(--t-bg1) 60%, transparent); color: var(--t-text); text-align: left; cursor: pointer; }
+.jump-item b { flex: none; font-size: 32px; font-weight: 900; }
+.jump-item span { flex: 1; min-width: 0; font-size: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jump-item em { flex: none; font-style: normal; font-size: 22px; font-weight: 700; padding: 3px 14px; border-radius: 99px; background: var(--t-l2); color: var(--t-bg1); }
+.jump-item em.d { background: var(--t-line); color: var(--t-text); }
+.jump-item.done b, .jump-item.done span { opacity: .55; }
+.jump-item.cur { border-color: var(--t-l2); }
+.jump-item:hover, .jump-item:focus-visible { border-color: var(--t-text); }
+.jump-foot { display: flex; justify-content: space-between; align-items: center; margin: 0; font-size: 24px; color: var(--t-muted); }
+.jump-foot b { font-size: 34px; color: var(--t-text); }
+
 /* ---------- 素材題組：素材畫面、題目角落的素材縮圖、重播／放大、小結 ---------- */
 .mat { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .mat-head { display: grid; justify-items: center; gap: 6px; }
