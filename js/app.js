@@ -328,6 +328,7 @@
     flash(`背景音樂：${BGM.man === 'big' ? '大聲' : '小聲'}`); broadcast();
   }
   const bgmInfo = () => (BGM.el ? { on: bgmOn(), loud: bgmLoud(), ducked: bgmDucking(), black: blackout } : null);
+  const capFull = new WeakMap();   // 曲名卡片的完整曲名（不放進頁面文字，公布前不洩漏）
   function bgmChip() {
     const c = $('.bgm-chip'); if (!c) return;
     const lsb = setBlock(G.qi), late = !BGM.el && bgmLate(lsb);
@@ -335,8 +336,16 @@
     const atReveal = !!(fq && fq.music && typeof fq.music === 'object' && ['play', 'low'].includes(fq.music.a));   // 第 1 題指定公布時播主題曲（鬼滅 KMY）：寫「公布時播」，不寫「第 2 題起」（老大 2026-12-22）
     c.classList.toggle('off', !BGM.el || !bgmOn() || blackout);
     const s = c.querySelector('.mc-state'); if (s) s.textContent = late ? (atReveal ? '公布時播' : '第 2 題起') : !BGM.el ? '' : !bgmOn() ? (BGM.man === 'off' || BGM.off ? '已暫停' : '靜音') : bgmDucking() ? '題目播放中' : bgmLoud() ? '大聲' : '小聲';
-    const cap = c.querySelector('.mc-cap'); if (cap) cap.hidden = !BGM.el || !BGM.want || BGM.want.secret;   // 曲名：第 1 題公布後才顯示（第 1 題要猜）
-    if (c.classList.contains('now-playing')) c.hidden = cap.hidden;   // 投影只留「♪ 歌名」，沒有歌名可放時整張不出現（老大 2026-12-24）
+    // 曲名：公布前保密（題目可能問歌名）。老大 2026-12-29 選方案 A：卡片不再藏起來（避免每題一閃一閃），公布前寫「背景音樂」、公布後換成曲名
+    const cap = c.querySelector('.mc-cap');
+    if (cap) {
+      if (!capFull.has(cap)) { capFull.set(cap, cap.textContent); }
+      const full = capFull.get(cap), secret = !BGM.want || BGM.want.secret;
+      const txt = secret ? (/^♪/.test(full) ? '♪ 背景音樂' : '背景音樂') : full;
+      if (cap.textContent !== txt) cap.textContent = txt;
+      cap.hidden = !BGM.el;
+    }
+    if (c.classList.contains('now-playing')) c.hidden = !cap || cap.hidden;   // 投影只留「♪ 歌名」，還沒有背景音樂時整張不出現（老大 2026-12-24）
     seriesEqState();
   }
   /* 系列第 1 題：題目下方的大型跳動音量條（公布前顯示，公布後收起；背景音樂暫停時停住變灰；預覽模式照常跳動） */
