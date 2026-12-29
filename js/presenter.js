@@ -330,6 +330,7 @@
   /* ---------- ⚙ 更多（很少用的功能） ---------- */
   function setMore(on) {
     $('#sheet').hidden = !on; $('#scrim').hidden = !on; document.body.classList.toggle('sheet-open', on);
+    if (!on) $('#jumplist').hidden = true;
     if (on && S) renderSheet();
   }
   function renderSheet() {
@@ -347,6 +348,9 @@
     $('#btn-tend').disabled = !tm.running && (tm.done || !tm.left);
     $('#btn-bzc').hidden = !(S.buzz && S.buzz.phase && !['idle', 'done'].includes(S.buzz.phase));
     $('#btn-chase').hidden = !(S.screen === 'intro' && S.chase && S.chase.kind === 'on' && !S.chase.settled);
+    $('#btn-jump').hidden = !S.jump;
+    if (!S.jump) $('#jumplist').hidden = true;
+    setHTML($('#jumplist'), (S.jump || []).map((x) => `<button type="button" class="jumpi${x.cur ? ' cur' : ''}${x.done ? ' done' : ''}" data-cmd="jump" data-arg="${x.n}"><b>第 ${x.n} 題</b><span>${esc(x.t)}</span>${x.cur ? '<em>目前</em>' : ''}${x.done ? '<em class="d">已公布</em>' : ''}</button>`).join(''));
     $('#btn-pickedit').hidden = S.screen !== 'menu'; $('#btn-regroup').hidden = !['pick', 'menu', 'result', 'rest'].includes(S.screen); $('#btn-rest').hidden = !(S.end && ['result', 'rest'].includes(S.screen));
     const b = S.buzz || { conn: [] };
     const cb = $('#connbox'); if (!cb.hidden) cb.innerHTML = S.teams.map((t, i) => `<div class="li" style="${tcolor(t)}">${esc(t.name)} <span>${b.conn[i] ? '✓ 手機已連線' : '尚未連線'}</span></div>`).join('');
@@ -365,6 +369,7 @@
     $('#d-decor').checked = d.decor; $('#d-decor').disabled = d.mode === 'contrast';
     $('#d-bright-v').textContent = (d.bright > 0 ? '+' : '') + d.bright; $('#d-fs-v').textContent = d.fs + '%'; $('#d-margin-v').textContent = d.margin + '%';
   }
+  $('#btn-jump').addEventListener('click', () => { const l = $('#jumplist'); l.hidden = !l.hidden; });
   $('#btn-conn').addEventListener('click', () => { const cb = $('#connbox'); cb.hidden = !cb.hidden; renderSheet(); });
   $('#btn-close').addEventListener('click', () => setMore(false));
   $('#btn-close2').addEventListener('click', () => setMore(false));
