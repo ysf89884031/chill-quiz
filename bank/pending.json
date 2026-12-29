@@ -118,288 +118,261 @@
     "https://ja.wikipedia.org/wiki/%E3%83%9D%E3%82%B1%E3%83%83%E3%83%88%E3%83%A2%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%BC_(1997-2002%E5%B9%B4%E3%81%AE%E3%82%A2%E3%83%8B%E3%83%A1)",
     "https://ja.wikipedia.org/wiki/%E9%8A%80%E9%AD%82_(%E3%82%A2%E3%83%8B%E3%83%A1)"
    ]
-<<<<<<< Updated upstream
-=======
   },
   {
-   "id": "ST01",
-   "batch": "周星馳關卡重排｜第1關",
-   "slot": "stephen1 第2題",
-   "type": "choice",
-   "level": 2,
-   "domain": "影視動漫",
-   "play": "知識問答",
-   "tags": [
-    "#周星馳",
-    "#功夫",
-    "#港片",
-    "#電影",
-    "#2000年代"
-   ],
-   "question": "在電影《功夫》中，包租婆的大絕招叫什麼？",
-   "answer": "獅吼功",
-   "wrong": [
-    "蛤蟆功",
-    "金鐘罩",
-    "鐵砂掌"
-   ],
-   "note": "包租婆一吼就能震退敵人，原來她是深藏不露的高手。",
-   "tip": "森林之王",
-   "from": "anime-098",
-   "sources": [
-    "https://zh.wikipedia.org/wiki/%E5%8A%9F%E5%A4%AB_(2004%E5%B9%B4%E9%9B%BB%E5%BD%B1)"
-   ]
-  },
-  {
-   "id": "ST02",
-   "batch": "周星馳關卡重排｜第1關",
-   "slot": "stephen1 第3題",
+   "id": "W01",
    "type": "choice",
    "level": 1,
-   "domain": "影視動漫",
-   "play": "猜作品",
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-s44",
+   "mid": "M-0162",
    "tags": [
-    "#周星馳",
-    "#少林足球",
-    "#港片",
-    "#電影",
-    "#2000年代"
+    "#2020年代",
+    "#英文",
+    "#SajaBoys",
+    "#KPop獵魔女團",
+    "#主題曲"
    ],
-   "question": "看這張劇照，是哪部周星馳電影？",
-   "qMat": "M-0095",
-   "answer": "少林足球",
+   "question": {
+    "audio": "assets/audio/ksong/M-0162-01.mp3",
+    "start": 1.0,
+    "end": 7.5,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0162-02.mp3",
+    "start": 1.0,
+    "end": 11.0,
+    "text": "〈Soda Pop〉"
+   },
    "wrong": [
-    "賭聖",
-    "審死官",
-    "武狀元蘇乞兒"
+    "〈Golden〉",
+    "〈Your Idol〉",
+    "〈How It's Done〉"
    ],
-   "note": "《少林足球》2001 年上映，周星馳自導自演。",
-   "memo": "M-0095 原素材卡 pic-073",
+   "note": "Saja Boys〈Soda Pop〉前奏。",
+   "batch": "英文歌改選擇｜西洋流行・英文歌 2",
+   "memo": "改自 ksong-275",
    "sources": [
-    "https://zh.wikipedia.org/wiki/%E5%B0%91%E6%9E%97%E8%B6%B3%E7%90%83",
-    "https://zh.wikipedia.org/wiki/%E8%B3%AD%E8%81%96",
-    "https://zh.wikipedia.org/wiki/%E5%AF%A9%E6%AD%BB%E5%AE%98",
-    "https://zh.wikipedia.org/wiki/%E6%AD%A6%E7%8B%80%E5%85%83%E8%98%87%E4%B9%9E%E5%85%92"
+    "https://en.wikipedia.org/wiki/Soda_Pop_(song)",
+    "https://en.wikipedia.org/wiki/KPop_Demon_Hunters_(soundtrack)"
    ]
   },
   {
-   "id": "ST03",
-   "batch": "周星馳關卡重排｜第1關",
-   "slot": "stephen1 第4題",
-   "type": "order",
-   "level": 3,
-   "domain": "影視動漫",
-   "play": "知識問答",
-   "tags": [
-    "#周星馳",
-    "#鹿鼎記",
-    "#唐伯虎點秋香",
-    "#九品芝麻官",
-    "#食神",
-    "#港片",
-    "#電影",
-    "#90年代"
-   ],
-   "question": "這四部周星馳電影，照上映先後排列。",
-   "order": [
-    "鹿鼎記",
-    "唐伯虎點秋香",
-    "九品芝麻官",
-    "食神"
-   ],
-   "orderLabel": [
-    "1992",
-    "1993",
-    "1994",
-    "1996"
-   ],
-   "note": "四部都是 1990 年代的作品，《食神》最晚，1996 年底才上映。",
-   "sources": [
-    "https://zh.wikipedia.org/wiki/%E9%B9%BF%E9%BC%8E%E8%A8%98_(1992%E5%B9%B4%E9%9B%BB%E5%BD%B1)",
-    "https://zh.wikipedia.org/wiki/%E5%94%90%E4%BC%AF%E8%99%8E%E9%BB%9E%E7%A7%8B%E9%A6%99_(%E9%9B%BB%E5%BD%B1)",
-    "https://zh.wikipedia.org/wiki/%E4%B9%9D%E5%93%81%E8%8A%9D%E9%BA%BB%E5%AE%98",
-    "https://zh.wikipedia.org/wiki/%E9%A3%9F%E7%A5%9E_(%E9%9B%BB%E5%BD%B1)"
-   ]
-  },
-  {
-   "id": "ST04",
-   "batch": "周星馳關卡重排｜第1關",
-   "slot": "stephen1 第5題",
-   "type": "order",
-   "level": 3,
-   "domain": "影視動漫",
-   "play": "知識問答",
-   "tags": [
-    "#周星馳",
-    "#食神",
-    "#港片",
-    "#電影",
-    "#90年代"
-   ],
-   "question": "《食神》裡這四件事，照劇情先後排列。",
-   "order": [
-    "唐牛當眾下戰書比車仔麵",
-    "爆漿瀨尿牛丸做出名堂",
-    "火雞替史提芬周擋下子彈",
-    "佛跳牆被暗藏的炸彈炸壞"
-   ],
-   "note": "史提芬周從食神跌到廟街街頭，靠牛丸再起，又到少林寺學藝，最後回到比賽場上。",
-   "sources": [
-    "https://zh.wikipedia.org/wiki/%E9%A3%9F%E7%A5%9E_(%E9%9B%BB%E5%BD%B1)"
-   ]
-  },
-  {
-   "id": "ST05",
-   "batch": "周星馳關卡重排｜第2關",
-   "slot": "stephen2 第1題",
+   "id": "W02",
    "type": "choice",
    "level": 1,
-   "domain": "影視動漫",
-   "play": "猜作品",
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-s53",
+   "mid": "M-0171",
    "tags": [
-    "#周星馳",
-    "#長江七號",
-    "#港片",
-    "#電影",
-    "#2000年代"
+    "#2020年代",
+    "#英文",
+    "#LadyGaga",
+    "#BrunoMars"
    ],
-   "question": "看這張劇照，是哪部周星馳電影？",
-   "qMat": "M-0096",
-   "answer": "長江七號",
+   "question": {
+    "audio": "assets/audio/ksong/M-0171-01.mp3",
+    "start": 1.0,
+    "end": 11.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0171-02.mp3",
+    "start": 1.0,
+    "end": 11.0,
+    "text": "〈Die With A Smile〉"
+   },
    "wrong": [
-    "少林足球",
-    "整人專家",
-    "凌凌漆大戰金鎗客"
+    "〈Leave the Door Open〉",
+    "〈When I Was Your Man〉",
+    "〈Hold My Hand〉"
    ],
-   "note": "《長江七號》2008 年上映，周星馳飾演父親周鐵，那隻小外星生物叫七仔。",
-   "memo": "M-0096 原素材卡 pic-074；維基台灣片名寫作《長江7號》",
+   "note": "Lady Gaga & Bruno Mars〈Die With A Smile〉前奏。",
+   "batch": "英文歌改選擇｜西洋流行・英文歌 2",
+   "memo": "改自 ksong-320",
    "sources": [
-    "https://zh.wikipedia.org/wiki/%E9%95%B7%E6%B1%9F7%E8%99%9F",
-    "https://zh.wikipedia.org/wiki/%E6%95%B4%E4%BA%BA%E5%B0%88%E5%AE%B6"
+    "https://en.wikipedia.org/wiki/Die_with_a_Smile"
    ]
   },
   {
-   "id": "ST06",
-   "batch": "周星馳關卡重排｜第2關",
-   "slot": "stephen2 第2題",
+   "id": "W03",
    "type": "choice",
-   "level": 2,
-   "domain": "影視動漫",
-   "play": "知識問答",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-s58",
+   "mid": "M-0176",
    "tags": [
-    "#周星馳",
-    "#功夫",
-    "#港片",
-    "#電影",
-    "#2000年代"
+    "#80年代",
+    "#英文",
+    "#MichaelJackson"
    ],
-   "question": "在電影《功夫》中，斧頭幫請來的兩個殺手用什麼樂器殺人？",
-   "answer": "古箏",
+   "question": {
+    "audio": "assets/audio/ksong/M-0176-01.mp3",
+    "start": 0.0,
+    "end": 10.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0176-02.mp3",
+    "start": 1.0,
+    "end": 10.0,
+    "text": "〈Beat It〉"
+   },
    "wrong": [
-    "琵琶",
-    "二胡",
-    "嗩吶"
+    "〈Thriller〉",
+    "〈Bad〉",
+    "〈Smooth Criminal〉"
    ],
-   "note": "這對殺手兄弟彈奏古箏發出音波攻擊，重傷了城寨裡的高手。",
-   "tip": "用手指撥",
-   "from": "anime-097",
+   "note": "Michael Jackson〈Beat It〉前奏。",
+   "batch": "英文歌改選擇｜西洋流行・英文歌 2",
+   "memo": "改自 ksong-341",
    "sources": [
-    "https://en.wikipedia.org/wiki/Kung_Fu_Hustle",
-    "https://zh.wikipedia.org/wiki/%E5%8A%9F%E5%A4%AB_(2004%E5%B9%B4%E9%9B%BB%E5%BD%B1)"
+    "https://en.wikipedia.org/wiki/Beat_It"
    ]
   },
   {
-   "id": "ST07",
-   "batch": "周星馳關卡重排｜第2關",
-   "slot": "stephen2 第3題",
+   "id": "W04",
    "type": "choice",
-   "level": 2,
-   "domain": "影視動漫",
-   "play": "冷知識",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-M-0255",
+   "mid": "M-0255",
    "tags": [
-    "#周星馳",
-    "#食神",
-    "#港片",
-    "#電影",
     "#90年代",
-    "#食物"
+    "#英文",
+    "#BackstreetBoys"
    ],
-   "question": "在電影《食神》中，「黯然銷魂飯」其實是什麼飯？",
-   "answer": "叉燒飯加荷包蛋",
+   "question": {
+    "audio": "assets/audio/ksong/M-0255-01.mp3",
+    "start": 1.0,
+    "end": 12.0,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0255-02.mp3",
+    "start": 1.0,
+    "end": 10.5,
+    "text": "〈I Want It That Way〉"
+   },
    "wrong": [
-    "燒鴨飯加鹹鴨蛋",
-    "油雞飯加滷蛋",
-    "臘腸飯加皮蛋"
+    "〈As Long as You Love Me〉",
+    "〈Larger Than Life〉",
+    "〈Everybody〉"
    ],
-   "note": "靈感來自史提芬周落魄時，火雞煮給他的那碗飯。",
-   "tip": "港式燒臘店就吃得到",
-   "from": "anime-111",
+   "note": "Backstreet Boys〈I Want It That Way〉前奏。",
+   "batch": "英文歌改選擇｜西洋流行・英文歌 2",
+   "memo": "改自 ksong-521",
    "sources": [
-    "https://zh.wikipedia.org/wiki/%E9%A3%9F%E7%A5%9E_(%E9%9B%BB%E5%BD%B1)"
+    "https://en.wikipedia.org/wiki/I_Want_It_That_Way"
    ]
   },
   {
-   "id": "ST08",
-   "batch": "周星馳關卡重排｜第2關",
-   "slot": "stephen2 第4題",
-   "type": "order",
-   "level": 2,
-   "domain": "影視動漫",
-   "play": "知識問答",
+   "id": "W05",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌名",
+   "group": "ksong-M-0283",
+   "mid": "M-0283",
    "tags": [
-    "#周星馳",
-    "#港片",
-    "#電影"
+    "#2020年代",
+    "#英文",
+    "#BensonBoone"
    ],
-   "question": "這四部周星馳電影，照上映先後排列。",
-   "order": [
-    "賭聖",
-    "審死官",
-    "凌凌漆大戰金鎗客",
-    "少林足球"
+   "question": {
+    "audio": "assets/audio/ksong/M-0283-01.mp3",
+    "start": 1.0,
+    "end": 14.5,
+    "text": "這是哪一首歌？"
+   },
+   "answer": {
+    "audio": "assets/audio/ksong/M-0283-02.mp3",
+    "start": 1.0,
+    "end": 13.0,
+    "text": "〈Beautiful Things〉"
+   },
+   "wrong": [
+    "〈In the Stars〉",
+    "〈Slow It Down〉",
+    "〈Mystical Magical〉"
    ],
-   "orderLabel": [
-    "1990",
-    "1992",
-    "1994",
-    "2001"
-   ],
-   "note": "《賭聖》1990 年、《審死官》1992 年、《凌凌漆大戰金鎗客》1994 年、《少林足球》2001 年在香港上映。",
+   "note": "Benson Boone〈Beautiful Things〉前奏。",
+   "batch": "英文歌改選擇｜西洋流行・英文歌 2",
+   "memo": "改自 ksong-544",
    "sources": [
-    "https://zh.wikipedia.org/wiki/賭聖",
-    "https://zh.wikipedia.org/wiki/審死官_(1992年電影)",
-    "https://zh.wikipedia.org/wiki/國產凌凌漆",
-    "https://zh.wikipedia.org/wiki/少林足球"
-   ],
-   "memo": "原本四部片是同關看劇照猜電影的答案，改片避免洩題"
+    "https://en.wikipedia.org/wiki/Beautiful_Things_(Benson_Boone_song)",
+    "https://en.wikipedia.org/wiki/Benson_Boone"
+   ]
   },
   {
-   "id": "ST09",
-   "batch": "周星馳關卡重排｜第2關",
-   "slot": "stephen2 第5題",
-   "type": "order",
-   "level": 3,
-   "domain": "影視動漫",
-   "play": "知識問答",
+   "id": "W06",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌手",
+   "group": "ksong-s55",
+   "mid": "M-0173",
    "tags": [
-    "#周星馳",
-    "#功夫",
-    "#港片",
-    "#電影",
-    "#2000年代"
+    "#80年代",
+    "#英文",
+    "#MichaelJackson"
    ],
-   "question": "《功夫》裡這四件事，照劇情先後排列。",
-   "order": [
-    "阿星假冒斧頭幫到城寨敲詐",
-    "三位高手打得斧頭幫敗退",
-    "包租公、包租婆亮出真功夫",
-    "阿星幫斧頭幫放出火雲邪神"
+   "question": {
+    "audio": "assets/audio/ksong/M-0173-01.mp3",
+    "start": 1.0,
+    "end": 15.0,
+    "text": "這首歌是誰唱的？"
+   },
+   "answer": "Michael Jackson",
+   "wrong": [
+    "Prince",
+    "Stevie Wonder",
+    "Lionel Richie"
    ],
-   "note": "高手一個比一個厲害：先是城寨三高手，再來是包租公婆，最後請出火雲邪神。",
+   "note": "〈Billie Jean〉副歌。也接受：麥可傑克森。",
+   "batch": "英文歌改選擇｜西洋流行・英文歌 2",
+   "memo": "改自 ksong-330",
    "sources": [
-    "https://zh.wikipedia.org/wiki/%E5%8A%9F%E5%A4%AB_(2004%E5%B9%B4%E9%9B%BB%E5%BD%B1)"
+    "https://en.wikipedia.org/wiki/Billie_Jean"
    ]
->>>>>>> Stashed changes
+  },
+  {
+   "id": "W07",
+   "type": "choice",
+   "level": 1,
+   "domain": "音樂",
+   "play": "猜歌手",
+   "group": "ksong-s46",
+   "mid": "M-0164",
+   "tags": [
+    "#2010年代",
+    "#英文",
+    "#EdSheeran"
+   ],
+   "question": {
+    "audio": "assets/audio/ksong/M-0164-01.mp3",
+    "start": 1.0,
+    "end": 9.5,
+    "text": "這首歌是誰唱的？"
+   },
+   "answer": "Ed Sheeran",
+   "wrong": [
+    "Sam Smith",
+    "Shawn Mendes",
+    "Charlie Puth"
+   ],
+   "note": "〈Perfect〉副歌。",
+   "batch": "英文歌改選擇｜西洋流行・英文歌 2",
+   "memo": "改自 ksong-287（審查退回後改猜歌手：素材只有副歌段，猜歌手照規定播副歌）；排在 ksong-590 前面",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Perfect_(Ed_Sheeran_song)",
+    "https://en.wikipedia.org/wiki/Ed_Sheeran_discography"
+   ]
   }
  ]
 }
