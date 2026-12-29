@@ -410,6 +410,15 @@
     const cover = (on) => { const fr = $('#lv-frame'); if (fr) fr.classList.toggle('jumping', on); };
     L.jump = target; markPage(); cover(true);
     try {
+      // 投影端支援直接跳頁（window.__chillGoto，浮誇舞台師加）：一次跳到那一頁，不經過中間頁（老大 12-28：點了要直接跳過去，不要等、音效不要閃）
+      let w = null; try { w = $('#lv-if').contentWindow; } catch (e) { /* 略過 */ }
+      const pg = L.pages[target];
+      if (w && w.__chillGoto && pg) {
+        stopFrameMedia(); blockPlay(false);
+        w.postMessage({ chillPreview: { goto: { ty: pg.ty, n: pg.n || 0 } } }, location.origin);
+        for (let n = 0; n < 15 && tok === L.goTok; n++) { await sleep(120); poll(); if (L.pgi === target) return; }
+        if (tok !== L.goTok) return;
+      }
       for (let n = 0; n < 90 && tok === L.goTok; n++) {
         poll();
         if (L.pgi === target) return;
@@ -488,17 +497,19 @@
         if (ser) t = `系列關卡（接下來 ${n} 題是同一個系列）`;
         else if (k) t = `素材題組（${n} 題都跟同一個素材有關）`;
         else { const names = []; for (let j = i; j < qs.length && !setKey(qs[j]); j++) { const qq = qs[j], nm = qq ? (['歌詞填空', '猜歌名', '猜歌手', '空耳猜歌', '猜主題曲', '倒放猜歌', '看片猜作品', '聽片頭曲猜作品'].includes(qq.play) ? qq.play : MODE_NAME[qq.type] || '') : ''; if (nm && !names.includes(nm)) names.push(nm); } t = names.join('、') || '作答說明'; }
-        P.push({ ty: 'gap', t: `說明頁：${t}`, m: [] });
+        P.push({ ty: 'gap', n: i + 1, t: `說明頁：${t}`, m: [] });
       }
-      if (k && !ser && k !== pk) P.push({ ty: 'material', t: '素材頁：' + (q && q.set ? String(q.set) : ''), m: [] });
+      if (k && !ser && k !== pk) P.push({ ty: 'material', n: i + 1, t: '素材頁：' + (q && q.set ? String(q.set) : ''), m: [] });
       let qm = q ? mediaOf(q.question) : [];
       if (q && q.image && !qm.length) qm = [['圖片', imgName(q.image, true)]];
       if (!qm.length && song && q && q.play === '猜主題曲') qm = [['音樂', song]];
       const at = q ? (q.type === 'order' ? ED.orderText(q.order) : tx(q.answer) || tx(q.quote)) : '';
       let am = q ? mediaOf(q.answer) : []; if (q && q.reveal) am = am.concat(mediaOf(q.reveal));
       P.push({ ty: 'q', n: i + 1, t: `第 ${i + 1} 題　題目：${q ? oneLine(tx(q.question) || q.ask || '') || '—' : '（載入中）'}`, m: qm });
-      P.push({ ty: 'a', n: i + 1, t: `第 ${i + 1} 題　答案：${q ? oneLine(at) || '—' : '（載入中）'}`, m: am });
-      if (k && !ser && k !== nk) P.push({ ty: 'setend', t: '小結頁', m: [] });
+      // 答案頁後面加作答方式（老大 2026-12-28；名詞定義：fill 算問答）
+      const am2 = q ? ({ choice: '選擇', truefalse: '是非', order: '排順序', open: '問答', fill: '問答' })[q.type] || '' : '';
+      P.push({ ty: 'a', n: i + 1, t: `第 ${i + 1} 題　答案：${q ? oneLine(at) || '—' : '（載入中）'}${am2 ? `（${am2}）` : ''}`, m: am });
+      if (k && !ser && k !== nk) P.push({ ty: 'setend', n: i + 1, t: '小結頁', m: [] });
     });
     return P;
   }
