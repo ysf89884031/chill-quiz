@@ -8,6 +8,7 @@
 
 每次修改題庫、主題或程式後都要執行一次，再 commit。
 """
+import unicodedata
 import glob
 import subprocess
 import hashlib
@@ -281,6 +282,24 @@ STRICT_ROUNDS = False
 # 這段期間 bank/rounds.json 與 review.json locked 的問題只彙總成一則提醒、不擋推送；重排完改成 False。
 ROUNDS_PAUSED = True
 PUNCT = r'[，。！？、；：…—\s,.!?「」『』（）()]'
+
+
+def auto_hint(text):
+    """有原音的猜台詞題自動提示（與 js/core.js 的 Q.autoHint 相同）：開頭 k 個字，k＝字數÷3 取整、1～4；
+    標點不算字（只算字母、數字）；整句不到 2 字或開頭字就是整句時不給"""
+    t = str(text or '')
+    is_ch = lambda c: unicodedata.category(c)[0] in 'LN'
+    n = sum(1 for c in t if is_ch(c))
+    if n < 2:
+        return None
+    k = min(4, max(1, n // 3))
+    cnt, out = 0, ''
+    for c in t:
+        if cnt >= k:
+            break
+        out += c
+        cnt += is_ch(c)
+    return {'stageHint': out} if out and out != t else None
 
 
 def split_quote(text):
@@ -668,6 +687,10 @@ def expand_element(el):
                     errors.append(f'{qwhere}：quote.hintBefore 要是文字')
                 else:
                     stage = {'stageBefore': qt['hintBefore']}
+            elif common.get('revealAudio'):
+                # 有台詞原音卻沒寫 hint／hintBefore：一律走兩階段，提示 2 自動露開頭字（老大 2026-12-29「猜台詞是先放圖片，提示放文字，解答撥音檔」
+                # 「3件都照建議」；浮誇舞台師提，與 js/core.js 的 Q.autoHint 同步）
+                stage = auto_hint(qt['text']) or {}
             bl = qt.get('blanks') if isinstance(qt.get('blanks'), str) else ''
             if 'blanks' in qt and qt['blanks'] is not None:
                 where = f"出題卡 {el.get('id')} quote.blanks"
