@@ -4059,7 +4059,7 @@
       }
       // 有聲音／影片的題目：手機主持人顯示播放、停止按鈕
       const mb = [Q.blk(q.question), Q.blk(q.answer), Q.blk(q.reveal)];
-      qInfo.media = ty.replay ? (mb.some((b) => b.audio) ? 'audio' : mb.some((b) => b.video) ? 'video' : '') : '';
+      qInfo.media = q.type === 'fill' ? (q.revealAudio && G.step >= p.reveal ? 'audio' : '') : ty.replay ? (mb.some((b) => b.audio) ? 'audio' : mb.some((b) => b.video) ? 'video' : '') : '';
       qInfo.qAudio = q.type === 'choice' && !!mb[0].audio;   // 聽歌選擇題：手機主持人第 2 下的按鈕寫「播放音樂」
       // 選擇題只有答案聲音：公布前沒有題目聲音可重播
       if (q.type === 'choice' && qInfo.media === 'audio' && !qInfo.revealed && !mb[0].audio) qInfo.media = '';
@@ -4147,7 +4147,7 @@
     if (cmd === 'chaseSkip') return chaseSkip();
     if (cmd === 'timer') return timerToggle();
     if (cmd === 'timerRestart') return timerRestart();
-    if (cmd === 'blackout') { blackout = !blackout; $('#blackout').hidden = !blackout; if (blackout) chorusStop($('#qbody')); bgmApply(); return broadcast(); }
+    if (cmd === 'blackout') { blackout = !blackout; $('#blackout').hidden = !blackout; if (blackout) { chorusStop($('#qbody')); Q.quoteStop($('#qbody')); } bgmApply(); return broadcast(); }
     if (cmd === 'bgmToggle') return bgmToggle();
     if (cmd === 'bgmLevel' || cmd === 'bgmBig' || cmd === 'bgmSmall') return bgmLevel(cmd === 'bgmBig' ? 'big' : cmd === 'bgmSmall' ? 'small' : arg);
     if (cmd === 'scores') { scoresFull = !scoresFull; renderScoresFull(); return broadcast(); }
