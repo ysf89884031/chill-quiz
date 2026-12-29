@@ -50,6 +50,15 @@
     const s = pick(own || def);
     return s.length || (own && !own.length) ? s : pick(def);   // 換算後沒有可用的（例：猜台詞只勾滑動）→ 用預設，題目不消失
   };
+  // 有原音的猜台詞題自動提示：開頭 k 個字（k＝字數÷3 取整，1～4；標點不算字），整句太短（不到 2 字）就不給
+  Q.autoHint = (text) => {
+    const t = String(text || ''), isCh = (c) => /[\p{L}\p{N}]/u.test(c), n = [...t].filter(isCh).length;
+    const k = Math.min(4, Math.max(1, Math.floor(n / 3)));
+    if (n < 2) return null;
+    let cnt = 0, out = '';
+    for (const c of t) { if (cnt >= k) break; out += c; if (isCh(c)) cnt++; }
+    return out && out !== t ? { stageHint: out } : null;
+  };
   Q.splitQuote = (text) => {
     const segs = []; const re = /([^，。！？、；：…—\s,.!?]+)([，。！？、；：…—\s,.!?]*)/g; let m;
     while ((m = re.exec(text))) segs.push({ t: m[1], p: m[2] });
@@ -133,7 +142,9 @@
         // 有時整句全空格（mode all）、hints 0，不走 fill、blanks
         const has = (v) => !!String(v || '').trim(), hH = has(qt.hint), hB = has(qt.hintBefore);
         const stage = hH && !hB && typeof qt.hint === 'string' && String(qt.text).startsWith(qt.hint) && qt.hint !== qt.text ? { stageHint: qt.hint }
-          : hB && !hH && typeof qt.hintBefore === 'string' ? { stageBefore: qt.hintBefore } : null;
+          : hB && !hH && typeof qt.hintBefore === 'string' ? { stageBefore: qt.hintBefore }
+          // 有台詞原音（quote.audio）卻沒寫 hint／hintBefore：一律走兩階段，提示 2 自動露開頭字（字數÷3，1～4 字；老大 2026-12-29「猜台詞是先放圖片，提示放文字，解答撥音檔」「3件都照建議」；tools/build.py 同步）
+          : !hH && !hB && common.revealAudio ? Q.autoHint(qt.text) : null;
         if (stage) out.push(Object.assign(base('quote', '猜台詞'), common, stage, { mode: 'all', hints: 0,
           // 出題卡的 ask 若引用了前一句，提示 1 就會露出來 → 改用預設問句（前一句留到提示 2）
           ask: (qt.ask && !(stage.stageBefore && qt.ask.includes(stage.stageBefore)) ? qt.ask : '') || (Q.quoteLen(qt.text) > 10 ? '全文背誦：這一幕的經典台詞是？' : '這一幕的經典台詞是？'), note: join(work, qt.original, qt.note) }));
