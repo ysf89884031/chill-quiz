@@ -130,6 +130,8 @@
     ['play', 'pause', 'ended', 'emptied'].forEach((ev) => el.addEventListener(ev, () => { if (Q.onMediaChange) Q.onMediaChange(); }));
   };
   Q.mediaBusy = () => { for (const m of players) { if (!m.paused && !m.ended && !m.muted) return true; } return false; };
+  // 已經叫它播、還在等載入的聲音（整關試播直接跳頁用：背景音樂不要先開後讓位）
+  Q.mediaPending = () => { for (const m of players) { if (m._segOff && m.readyState < 1 && !m.muted && !m.error) return true; } return false; };
 
   // 播放一段（影片元素或聲音），結束時呼叫 onEnd
   // 同一個元素換播另一段：先拿掉上一段的停點（否則舊的停點會把新的一段提早停掉）

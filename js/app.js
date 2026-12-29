@@ -282,30 +282,36 @@
     if (a.paused || a.readyState < 3 || !a.currentTime) { clearInterval(a._fade); a.pause(); return; }   // 還沒真的出聲（載入中）就直接停，不淡出
     bgmFade(a, 0, 900, () => { a.pause(); a.removeAttribute('src'); try { a.load(); } catch (e) {} });
   }
+  // 整關試播直接跳頁（goto）：hold＝跳頁途中背景音樂完全不動；jump＝到達後一次設定好（不淡入）；settleUntil＝到達頁的聲音還在載入，先當作播放中，不要先開後關
+  const BGMJ = { hold: false, jump: false, settleUntil: 0 };
+  const bgmBusy = () => Q.mediaBusy() || (performance.now() < BGMJ.settleUntil && Q.mediaPending());
   function bgmSync() {
+    if (BGMJ.hold) return;
     const w = bgmWant();
     if (!w) { if (BGM.el) bgmStop(); BGM.want = null; return bgmChip(); }
     if (BGM.el && BGM.key !== w.key) bgmStop();
     if (BGM.slot !== w.slot) { BGM.slot = w.slot; if (!spec2()) BGM.man = ''; }   // 換題／換畫面：主持人手動的設定恢復自動（示範關新規格：手動的暫停／大小聲優先於預設，換題也保持）
     const was = BGM.want && BGM.el ? bgmLv() : '';
     BGM.want = w;
+    if (BGMJ.jump && BGM.el && w.level === 'none') { bgmStop(); BGM.want = w; }   // 直接跳到「背景音樂還沒開始」的頁：收掉，之後照正常走到時一樣從頭播
     if (!BGM.el) {
       if (w.level === 'none') return bgmChip();   // 情況 ②③ 的第 1 題：還沒開始
       if (w.takeover) { const body = $('#qbody'); Q.stopMedia(body); if (body && body._audio) { try { body._audio.pause(); } catch (e) {} } }
       const a = new Audio(Q.url(w.mat.audio)); a.preload = 'auto';
-      Object.assign(BGM, { el: a, key: w.key, ducked: Q.mediaBusy() });
+      Object.assign(BGM, { el: a, key: w.key, ducked: bgmBusy() });
       BGM.el.loop = !!w.loop;
-      return bgmApply(w.level === 'play' && w.secret ? 0 : 1500);   // 情況 ① 第 1 題直接用正常音量從頭播；第 2 題起才開始的淡入
+      return bgmApply(BGMJ.jump || (w.level === 'play' && w.secret) ? 0 : 1500);   // 情況 ① 第 1 題直接用正常音量從頭播；第 2 題起才開始的淡入
     }
     BGM.el.loop = !!w.loop;
+    if (BGMJ.jump) { clearTimeout(BGM.resumeT); BGM.ducked = bgmBusy(); return bgmApply(0); }
     bgmApply(was && was !== bgmLv() ? 1500 : undefined);
   }
   // 題目自己的聲音／影片開始播：背景音樂淡出暫停；停止後 0.4 秒接回（有指定 music 的那一面、或主持人手動時不讓位）
   Q.onMediaChange = () => {
-    if (!BGM.el) return;
+    if (!BGM.el || BGMJ.hold) return;
     clearTimeout(BGM.resumeT);
-    if (Q.mediaBusy()) { if (!BGM.ducked) { BGM.ducked = true; bgmApply(300); broadcast(); } }
-    else if (BGM.ducked) BGM.resumeT = setTimeout(() => { if (BGM.el && !Q.mediaBusy()) { BGM.ducked = false; bgmApply(1000); broadcast(); } }, 400);
+    if (bgmBusy()) { if (!BGM.ducked) { BGM.ducked = true; bgmApply(300); broadcast(); } }
+    else if (BGM.ducked) BGM.resumeT = setTimeout(() => { if (BGM.el && !bgmBusy()) { BGM.ducked = false; bgmApply(1000); broadcast(); } }, 400);
   };
   Q.onVolume = () => { if (BGM.el) bgmApply(200); };
   function bgmToggle() {
@@ -4495,8 +4501,63 @@
       G.set = set; G.qi = 0; G.step = 0;
       G.roundStart = G.teams.map((t) => t.score); G.roundRank = placesOf(G.roundStart);
       G.endKey = ''; G.endLines = null;
+      window.__chillGoto = true;   // 編輯頁偵測到這個旗標才用「直接跳頁」指令（{goto: {ty, n}}）
       show('intro');
     });
+  }
+  /* 整關試播直接跳頁（老大 2026-12-29：右欄點哪頁就直接到那頁）。ty：intro｜gap｜material｜q｜a｜setend｜result；n＝第幾題（1 起算）。
+     不經過中間的頁：停掉聲音影片 → 直接畫出目標頁（公布頁先靜音畫出公布前一步，再走最後一步，只有公布該播的聲音會播）→ 背景音樂最後一次設定好。 */
+  let gotoSeq = 0, gotoT = 0;
+  function gotoPage(to) {
+    const ty = String((to && to.ty) || '');
+    if (!G.set || !['intro', 'gap', 'material', 'q', 'a', 'setend', 'result'].includes(ty)) return;
+    const seq = ++gotoSeq, len = G.set.ids.length;
+    const i = ty === 'intro' ? 0 : ty === 'result' ? len - 1 : Math.max(0, Math.min(len - 1, (Math.floor(+to.n) || 1) - 1));
+    // 直式照片要先量好圖片尺寸，免得公布後整頁重畫、把公布的聲音停掉
+    if (ty === 'q' || ty === 'a') {
+      const q = sq(G.set.ids[i]), was = G.qi; G.qi = i;
+      const ctx = ctxFor(q), unknown = Q.portraitOf(q, ctx) === null; G.qi = was;
+      if (unknown) return void Q.probeDims(Q.ptSrc(q, ctx)).then((d) => { if (d && seq === gotoSeq) gotoPage(to); });
+    }
+    const play = Q.sound.play, mute = () => {};
+    const heard = (name, arg) => { if (name !== 'whoosh') play(name, arg); };   // 換頁音效一律不播
+    BGMJ.hold = true; clearTimeout(gotoT);
+    try {
+      // 收掉目前這一頁：收起動畫、要接著播的影片（系列 carry）、聲音影片、蓋章與倒數
+      if (carryT) { clearTimeout(carryT); carryT = 0; }
+      carrySeq++; carryQi = -1; carryHand = null;
+      screenEl.querySelectorAll('video').forEach((v) => { v._carryKeep = false; });
+      closeMatView(); goReset(); chorusStop($('#qbody')); Q.stopMedia();
+      stage.classList.remove('is-revealed', 'time-up');
+      G.qi = i; G.step = 0; G.lock = ''; G.demoDone = ty === 'result' && isDemo();
+      let page = ty;
+      if (page === 'material' && !setBlock(i)) page = 'q';
+      if (page === 'setend' && !setBlock(i)) page = 'a';
+      if (page === 'a') {
+        Q.sound.play = mute;
+        const q = curQ(), p = planFor(q), before = Math.max(0, p.reveal - 1);
+        G.step = before; show('q');
+        Q.stopMedia(screenEl); capsuleSettle();
+        // 影片停在「公布前」該停的位置，公布時從那裡接著播
+        const cv = carryInfo(q), cn = carryNext(q);
+        const v = $(cv ? '#qbody .carry-media video' : '#qbody .h-frame video'), at = cv ? cv.stop : cn && Q.blk(q.question).end;
+        if (v && at != null) { const seek = () => { try { v.currentTime = +at; } catch (e) {} }; if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true }); }
+        if (allAnswer(q) && T.total) { GO = { key: bkey(), state: 'done', timers: [] }; const el = $('#timer'); if (el) el.classList.remove('bz-hide'); }
+        Q.sound.play = heard;
+        G.step = p.reveal; applyStep(before);
+      } else {
+        Q.sound.play = heard;
+        if (page === 'setend' || page === 'result') G.step = planFor(curQ()).reveal;
+        show(page);
+      }
+    } finally {
+      Q.sound.play = play;
+      BGMJ.hold = false;
+    }
+    BGMJ.jump = true; BGMJ.settleUntil = performance.now() + 2500;
+    try { bgmSync(); seriesEqState(); } finally { BGMJ.jump = false; }
+    gotoT = setTimeout(() => Q.onMediaChange(), 2600);   // 聲音一直沒載成：背景音樂接回
+    broadcast();
   }
   function startPreview() {
     if (PREVIEW_ROUND) return startRoundPreview();
@@ -4524,6 +4585,7 @@
   window.addEventListener('message', (e) => {
     if (!PREVIEW || !e.data || !e.data.chillPreview) return;
     const a = e.data.chillPreview;
+    if (a && a.goto) { if (PREVIEW_ROUND) gotoPage(a.goto); return; }
     if (a === 'next') next(); else if (a === 'prev') prev();
     else if (a === 'reset') { if (PREVIEW_ROUND) { if (G.set) { G.teams.forEach((t) => (t.score = 0)); G.qi = 0; G.step = 0; show('intro'); } } else { G.step = 0; show('q'); } }
   });
