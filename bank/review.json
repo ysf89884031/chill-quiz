@@ -46,6 +46,50 @@
         "ksong-560",
         "ksong-564"
       ]
+    },
+    "free-logo2": {
+      "date": "2026-12-30",
+      "ids": [
+        "brand-014-brand",
+        "brand-015-brand",
+        "brand-020-brand",
+        "brand-008-brand",
+        "brand-025-brand",
+        "brand-013-brand",
+        "brand-016-brand",
+        "brand-010-brand",
+        "brand-012-brand",
+        "brand-017-brand"
+      ]
+    },
+    "free-avengers5": {
+      "date": "2026-12-30",
+      "ids": [
+        "anime-381",
+        "anime-384",
+        "anime-380",
+        "anime-385",
+        "anime-382",
+        "anime-387",
+        "anime-386",
+        "anime-388",
+        "anime-383"
+      ]
+    },
+    "filmMarvel1": {
+      "date": "2026-12-30",
+      "ids": [
+        "anime-116",
+        "anime-117",
+        "anime-048",
+        "anime-118",
+        "anime-115",
+        "anime-024",
+        "anime-025",
+        "anime-046",
+        "anime-026",
+        "anime-096"
+      ]
     }
   }
 }
