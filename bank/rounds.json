@@ -2156,37 +2156,6 @@
    "desc": "片頭一響就想跟著唱",
    "category": "音樂題",
    "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "動畫片頭",
-   "slot": "main",
-   "ids": [
-    "anime-076",
-    "anime-061",
-    "anime-051",
-    "ksong-507",
-    "ksong-569",
-    "ksong-572",
-    "ksong-570",
-    "anime-283",
-    "anime-069",
-    "anime-301",
-    "anime-300"
-   ],
-   "pick": 10
-  },
-  {
-   "key": "animeOPMix1",
-   "family": "animeOPMix1",
-   "name": "主題曲・動畫片頭 2",
-   "desc": "片頭一響就想跟著唱",
-   "category": "音樂題",
-   "mode": "搶答",
    "modeText": "選擇、排順序所有人一起答；問答題搶答",
    "scoring": {
     "fixed": 1,
@@ -2197,13 +2166,19 @@
    "topic": "動畫片頭",
    "slot": "main",
    "ids": [
+    "anime-076",
     "anime-672",
     "anime-674",
+    "ksong-507",
+    "ksong-569",
+    "ksong-572",
+    "anime-282",
+    "anime-283",
+    "anime-069",
     "anime-676",
-    "anime-282"
+    "anime-300"
    ],
-   "pick": 10,
-   "hidden": true
+   "pick": 10
   },
   {
    "key": "filmChoice1",
