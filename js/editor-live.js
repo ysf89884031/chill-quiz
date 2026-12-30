@@ -27,7 +27,9 @@
   const SCREEN = { intro: '標題頁', q: '題目', gap: '說明頁', material: '素材頁', setend: '小結頁', result: '結算', title: '開始中', menu: '選單' };
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* 無痕模式 */ } return null; };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const roundByKey = (k) => ED.rounds.find((r) => r.key === k) || null;
+  // 整關試播用的關卡＝rounds＋獨立關卡 freeRounds（老大 2026-12-30「品牌還是只有1關」：free-logo2 等也要能試播、核准）
+  const allRounds = () => ED.rounds.concat(ED.freeRounds || []);
+  const roundByKey = (k) => allRounds().find((r) => r.key === k) || null;
   const disp = (n) => String(n || '').replace(/^我是誰/, '猜人物'); // 只改編輯頁顯示，不改資料
 
   /* ---------- 分頁切換 ---------- */
@@ -145,6 +147,7 @@
     const t = r.topic;
     if (['冷知識', '硬知識', '知識', '學校知識', '生活安全', '2027新年'].includes(t)) return '知識題';   // 冷知識、硬知識合併成知識題（老大 2026-12-30）
     if (['品牌', '影視'].includes(t)) return t;
+    if (['猜台詞', '周星馳'].includes(t) || /^影視・/.test(r.name || '')) return '影視';   // 獨立關卡的影視類（12-30）
     if (ANIME.has(t)) return '動畫';
     if (SONG.has(t)) return '歌曲';
     // 對不到的（含示範關）：照題目內容，題目最多的來源歸哪類就歸哪類
@@ -158,8 +161,8 @@
   const nQ = (r) => (r.pick > 0 ? Math.min(r.pick, r.ids.length) : r.ids.length);
   // 散題：題庫中 status 不是 off、沒有出現在任何關卡（rounds）裡的題目
   function looseQs() {
-    const used = new Set(); ED.rounds.forEach((r) => r.ids.forEach((id) => used.add(id)));
-    const usedEl = (id) => ED.rounds.some((r) => r.ids.some((x) => x.startsWith(id + '-')));
+    const used = new Set(); allRounds().forEach((r) => r.ids.forEach((id) => used.add(id)));
+    const usedEl = (id) => allRounds().some((r) => r.ids.some((x) => x.startsWith(id + '-')));
     const matOk = (mid) => { const m = ED.items.find((x) => x.mat && x.id === mid); if (!m) return false; const s = ED.stateOf(m); return s.state === '已核准' && !!s.solo; };
     const out = [];
     ED.items.forEach((it) => {
@@ -198,7 +201,7 @@
       const open = kw ? true : (g.key in L.open ? L.open[g.key] : !!(L.sel && ((L.sel.t === 'group' && L.sel.k === g.key) || (L.sel.t === 'round' && L.sel.g === g.key))));
       out.push(sec('g:' + g.key, groupName(g), `${rs.length} 關`, open, show.map((r) => roundRow(r, '', g.key)).join(''), L.sel && L.sel.t === 'group' && L.sel.k === g.key));
     });
-    const rest = ED.rounds.filter((r) => !r.demo && !used.has(r.key));
+    const rest = allRounds().filter((r) => !r.demo && !used.has(r.key));
     const show = rest.filter((r) => has('未組成題組') || has(roundName(r)));
     if (!kw || show.length) {
       const open = kw ? true : ('rest' in L.open ? L.open.rest : !!(L.sel && L.sel.t === 'round' && L.sel.g === 'rest'));
@@ -210,7 +213,7 @@
     const has = (s) => !kw || String(s).toLowerCase().includes(kw);
     const by = {}; CATS.forEach((c) => { by[c] = []; });
     L.unmatched = [];
-    ED.rounds.forEach((r) => { by[catOf(r)].push(r); });
+    allRounds().forEach((r) => { by[catOf(r)].push(r); });
     const out = [];
     CATS.forEach((c) => {
       const rs = by[c].slice().sort((a, b) => roundName(a).localeCompare(roundName(b), 'zh-Hant', { numeric: true }));

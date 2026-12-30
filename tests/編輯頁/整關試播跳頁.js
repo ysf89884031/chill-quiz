@@ -46,7 +46,9 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.click('[data-lv="next"]'); await p.waitForTimeout(3000);
   const now1 = await playing(); ok(now1.length === 1, '在第 5 題按下一步，只播 1 首', now1);
   const want5 = ((rows[i5].match(/音樂：(\S+)/) || [])[1] || '');
-  ok(now1.length === 1 && now1[0].startsWith(want5), '播的是第 5 題自己的歌（頁面清單寫的那首）', [want5, now1]);
+  // 頁面清單寫曲名，播放檔可能是音樂素材的片段（M-xxxx-02.mp3）：曲名對到 music.json 的素材編號也算（12-30）
+  const mids5 = await p.evaluate(async (t) => { const j = await (await fetch('bank/music.json', { cache: 'no-store' })).json(); const L = Array.isArray(j) ? j : j.items || []; return L.filter((m) => t && JSON.stringify(m).includes(t)).map((m) => m.mid); }, want5);
+  ok(now1.length === 1 && (now1[0].startsWith(want5) || mids5.some((m) => now1[0].startsWith(m))), '播的是第 5 題自己的歌（頁面清單寫的那首）', [want5, mids5, now1]);
   // 跳到「第 5 題 答案」：歌照原本從題目接到公布，不會被停掉，也不會疊兩首
   const i5a = rows.findIndex((r) => /^第 5 題 答案/.test(r));
   await p.click(`#lv-pages [data-pg="${i5a}"]`); await p.waitForTimeout(4000);
