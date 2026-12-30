@@ -135,14 +135,9 @@
   "ids": [
    "cold-368",
    "cold-218",
-   "cold-284",
-   "cold-322",
-   "anime-125",
-   "brand-017-brand",
-   "ksong-547",
-   "ksong-349",
+   "ksong-495",
    "pic-064-person1",
-   "pic-024-person1"
+   "ksong-547"
   ]
  },
  "rounds": [
@@ -898,7 +893,8 @@
     "cold-245",
     "cold-257",
     "cold-288",
-    "cold-244"
+    "cold-244",
+    "cold-057"
    ]
   },
   {
@@ -931,7 +927,7 @@
     "cold-001",
     "cold-049",
     "cold-074",
-    "cold-067"
+    "cold-058"
    ]
   },
   {
@@ -1022,6 +1018,7 @@
    "ids": [
     "cold-146",
     "cold-279",
+    "cold-284",
     "cold-330",
     "cold-035",
     "cold-329",
@@ -1060,8 +1057,8 @@
     "cold-031",
     "cold-353",
     "cold-344",
-    "cold-324",
-    "cold-044"
+    "cold-322",
+    "cold-324"
    ]
   },
   {
@@ -1219,7 +1216,7 @@
     "anime-131",
     "anime-168",
     "anime-670",
-    "anime-100",
+    "anime-035",
     "anime-002",
     "pic-050-person1",
     "pic-037-person1"
@@ -1285,7 +1282,7 @@
     "anime-686",
     "anime-156",
     "anime-668",
-    "anime-011",
+    "anime-102",
     "pic-025-person1",
     "pic-027-person1",
     "anime-221"
@@ -1577,7 +1574,7 @@
    "slot": "main",
    "ids": [
     "anime-430",
-    "anime-449",
+    "anime-511",
     "anime-261",
     "anime-418",
     "anime-262",
@@ -1774,7 +1771,7 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-415",
+    "anime-504",
     "anime-233",
     "anime-279",
     "anime-164",
@@ -2038,7 +2035,7 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-421",
+    "anime-036",
     "anime-403",
     "anime-256",
     "anime-213",
@@ -2317,7 +2314,8 @@
     "cold-350",
     "cold-327",
     "cold-323",
-    "cold-345"
+    "cold-345",
+    "cold-080"
    ]
   },
   {
@@ -2353,7 +2351,7 @@
    "key": "mClassic1",
    "family": "mClassic1",
    "name": "華語歌曲・經典老歌 1",
-   "desc": "一不小心暴露年齡",
+   "desc": "老歌一響全場合唱",
    "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
@@ -2569,7 +2567,7 @@
    "key": "m2000s3",
    "family": "m2000s3",
    "name": "華語歌曲・2000 年代 3",
-   "desc": "KTV 必點的青春",
+   "desc": "這些歌陪你長大",
    "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
@@ -2627,7 +2625,7 @@
    "key": "m2010s2",
    "family": "m2010s2",
    "name": "華語歌曲・2010 年代以後 2",
-   "desc": "這首最近常聽到",
+   "desc": "你的歌單有它嗎",
    "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
@@ -3167,7 +3165,7 @@
    "key": "know10",
    "family": "know10",
    "name": "知識・綜合 10",
-   "desc": "常識大考驗",
+   "desc": "腦袋動起來",
    "topic": "知識",
    "category": "知識題",
    "mode": "搶答",
@@ -3233,7 +3231,7 @@
    "key": "know12",
    "family": "know12",
    "name": "知識・綜合 12",
-   "desc": "生活處處是學問",
+   "desc": "冷知識別小看",
    "topic": "知識",
    "category": "知識題",
    "mode": "搶答",
@@ -3397,358 +3395,6 @@
  ],
  "freeRounds": [
   {
-   "key": "free-coldCchoice1",
-   "family": "free-coldCchoice",
-   "name": "知識・生活常識 5",
-   "desc": "你以為你知道？",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "冷知識",
-   "free": true,
-   "ids": [
-    "cold-008",
-    "cold-022",
-    "cold-012",
-    "cold-069",
-    "cold-066",
-    "cold-084",
-    "cold-085",
-    "cold-024",
-    "cold-333",
-    "cold-319"
-   ]
-  },
-  {
-   "key": "free-coldCchoice2",
-   "family": "free-coldCchoice",
-   "name": "知識・生活常識 6",
-   "desc": "這也能長知識！",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "冷知識",
-   "free": true,
-   "ids": [
-    "cold-009",
-    "cold-013",
-    "cold-078",
-    "cold-014",
-    "cold-023",
-    "cold-017",
-    "cold-020",
-    "cold-068",
-    "cold-320",
-    "cold-337"
-   ]
-  },
-  {
-   "key": "free-hardCchoice1",
-   "family": "free-hardCchoice",
-   "name": "知識・數理史地 6",
-   "desc": "學霸請就位",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "level": {
-     "1": 1,
-     "2": 1,
-     "3": 2
-    },
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "硬知識",
-   "free": true,
-   "ids": [
-    "cold-032",
-    "cold-027",
-    "cold-026",
-    "cold-029",
-    "cold-043",
-    "cold-030",
-    "cold-028",
-    "cold-279",
-    "cold-041",
-    "cold-332"
-   ]
-  },
-  {
-   "key": "free-safety1",
-   "family": "free-safety",
-   "name": "知識・生活安全 1",
-   "desc": "保命技能點滿了嗎？",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "生活安全",
-   "free": true,
-   "ids": [
-    "cold-087",
-    "cold-091",
-    "cold-106",
-    "cold-102",
-    "cold-105",
-    "cold-096",
-    "cold-098",
-    "cold-109",
-    "cold-089",
-    "cold-340"
-   ]
-  },
-  {
-   "key": "free-safety2",
-   "family": "free-safety",
-   "name": "知識・生活安全 2",
-   "desc": "平常沒事，出事有用",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "生活安全",
-   "free": true,
-   "ids": [
-    "cold-093",
-    "cold-094",
-    "cold-100",
-    "cold-104",
-    "cold-088",
-    "cold-111",
-    "cold-101",
-    "cold-099",
-    "cold-095",
-    "cold-321"
-   ]
-  },
-  {
-   "key": "free-school1",
-   "family": "free-school",
-   "name": "知識・國小到高中 1",
-   "desc": "你確定你畢業了？",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "學校知識",
-   "free": true,
-   "ids": [
-    "cold-124",
-    "cold-145",
-    "cold-130",
-    "cold-342",
-    "cold-350",
-    "cold-327",
-    "cold-334",
-    "cold-325",
-    "cold-323",
-    "cold-345"
-   ]
-  },
-  {
-   "key": "free-school2",
-   "family": "free-school",
-   "name": "知識・國小到高中 2",
-   "desc": "以前到底怎麼考過的",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "學校知識",
-   "free": true,
-   "ids": [
-    "cold-125",
-    "cold-139",
-    "cold-146",
-    "cold-128",
-    "cold-343",
-    "cold-349",
-    "cold-329",
-    "cold-336",
-    "cold-353",
-    "cold-324"
-   ]
-  },
-  {
-   "key": "free-newyear1",
-   "family": "free-newyear",
-   "name": "知識・2027 新年",
-   "desc": "迎接 2027",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "2027新年",
-   "free": true,
-   "ids": [
-    "cold-155",
-    "cold-158",
-    "cold-156",
-    "cold-161",
-    "cold-163",
-    "cold-157",
-    "cold-159",
-    "cold-160",
-    "cold-354",
-    "cold-355"
-   ]
-  },
-  {
-   "key": "free-coldCopen1",
-   "family": "free-coldCopen",
-   "name": "知識・生活常識 7",
-   "desc": "活到今天才知道",
-   "category": "知識題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "冷知識",
-   "free": true,
-   "ids": [
-    "cold-357",
-    "cold-063",
-    "cold-051",
-    "cold-003",
-    "cold-062",
-    "cold-073",
-    "cold-076",
-    "cold-064",
-    "cold-081",
-    "cold-075"
-   ]
-  },
-  {
-   "key": "free-coldCopen2",
-   "family": "free-coldCopen",
-   "name": "知識・生活常識 8",
-   "desc": "原來是這樣喔",
-   "category": "知識題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "冷知識",
-   "free": true,
-   "ids": [
-    "cold-021",
-    "cold-050",
-    "cold-072",
-    "cold-070",
-    "cold-067",
-    "cold-080",
-    "cold-057",
-    "cold-052",
-    "cold-058",
-    "cold-077"
-   ]
-  },
-  {
-   "key": "free-coldCopen3",
-   "family": "free-coldCopen",
-   "name": "知識・生活常識 9",
-   "desc": "說出來沒人信",
-   "category": "知識題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "冷知識",
-   "free": true,
-   "ids": [
-    "cold-071",
-    "cold-074",
-    "cold-049",
-    "cold-010",
-    "cold-007",
-    "cold-053",
-    "cold-065",
-    "cold-019",
-    "cold-054",
-    "cold-056"
-   ]
-  },
-  {
-   "key": "free-logo1",
-   "family": "free-logo",
-   "name": "品牌・看標誌猜品牌 1",
-   "desc": "天天看到還叫不出來？",
-   "category": "知識題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "品牌",
-   "free": true,
-   "ids": [
-    "brand-022-brand",
-    "brand-014-brand",
-    "brand-017-brand",
-    "brand-021-brand",
-    "brand-004-brand",
-    "brand-015-brand",
-    "brand-020-brand",
-    "brand-008-brand",
-    "brand-025-brand",
-    "brand-005-brand"
-   ]
-  },
-  {
    "key": "free-logo2",
    "family": "free-logo",
    "name": "品牌・看標誌猜品牌 2",
@@ -3765,45 +3411,16 @@
    "topic": "品牌",
    "free": true,
    "ids": [
-    "brand-024-brand",
-    "brand-023-brand",
-    "brand-002-brand",
-    "brand-006-brand",
-    "brand-018-brand",
-    "brand-019-brand",
+    "brand-014-brand",
+    "brand-015-brand",
+    "brand-020-brand",
+    "brand-008-brand",
+    "brand-025-brand",
     "brand-013-brand",
     "brand-016-brand",
     "brand-010-brand",
-    "brand-012-brand"
-   ]
-  },
-  {
-   "key": "free-filmchoice1",
-   "family": "free-filmchoice",
-   "name": "影視・熱門作品",
-   "desc": "這些年沒白看吧？",
-   "category": "影視題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "影視",
-   "free": true,
-   "ids": [
-    "anime-023",
-    "anime-019",
-    "anime-031",
-    "anime-029",
-    "anime-116",
-    "anime-118",
-    "anime-045",
-    "anime-048",
-    "anime-033",
-    "anime-022"
+    "brand-012-brand",
+    "brand-017-brand"
    ]
   },
   {
@@ -3825,7 +3442,6 @@
    "ids": [
     "anime-381",
     "anime-384",
-    "anime-117",
     "anime-380",
     "anime-385",
     "anime-382",

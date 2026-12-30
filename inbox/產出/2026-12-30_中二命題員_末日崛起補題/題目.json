@@ -1,0 +1,5 @@
+[
+  {"id": "NEW-01", "type": "choice", "level": 2, "domain": "影視動漫", "play": "知識問答", "tags": ["#漫威", "#復仇者聯盟", "#電影", "#歐美", "#2020年代"], "question": "在電影《復仇者聯盟：末日崛起》中，配樂出自哪位作曲家？", "answer": "亞倫·席維斯崔", "wrong": ["麥可·吉亞奇諾", "漢斯·季默", "丹尼·葉夫曼"], "note": "亞倫·席維斯崔也替《復仇者聯盟》《無限之戰》《終局之戰》寫配樂。（2026 年 12 月查證）",
+   "source": ["https://zh.wikipedia.org/zh-tw/%E5%BE%A9%E4%BB%87%E8%80%85%E8%81%AF%E7%9B%9F%EF%BC%9A%E6%9C%AB%E6%97%A5%E5%B4%9B%E8%B5%B7", "https://en.wikipedia.org/wiki/Avengers:_Doomsday", "https://en.wikipedia.org/wiki/Avengers:_Doomsday_(soundtrack)"],
+   "memo": "中文維基條目資料欄與內文寫配樂為亞倫·席維斯崔（2024 年 7 月官方確認）；英文維基電影條目寫 Alan Silvestri 回歸擔任配樂；原聲帶條目寫他先前替 Infinity War、Endgame 配樂，作品列表含 The Avengers（2012）。譯名依中文維基台灣正體版，未找到台灣迪士尼官方寫法。"}
+]
