@@ -307,6 +307,16 @@
     bgmApply(was && was !== bgmLv() ? 1500 : undefined);
   }
   // 題目自己的聲音／影片開始播：背景音樂淡出暫停；停止後 0.4 秒接回（有指定 music 的那一面、或主持人手動時不讓位）
+  // 歌詞填空：歌唱到停點、空格出現時自動開始倒數（老大 2026-12-30「音樂填空題，素材播完後就開始倒數」）。
+  // 只在「下一步＝開始倒數」那一步、還沒開始搶答或倒數時才動作；公布後按 L 重播、已經開始倒數、換題了都不動作
+  Q.onLyricStop = (q) => {
+    const c = curQ();
+    if (G.screen !== 'q' || !c || !q || c.id !== q.id || blackout) return;
+    const p = planFor(c);
+    if (G.step !== p.ready || G.step >= p.reveal || goState() || GO.state === 'busy' || T.running) return;
+    if (buzzHere() && B.phase !== 'done') return;
+    next();
+  };
   Q.onMediaChange = () => {
     if (!BGM.el || BGMJ.hold) return;
     clearTimeout(BGM.resumeT);
