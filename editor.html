@@ -598,6 +598,19 @@
   .lvact .i3st button { flex: 1; padding: 14px 0; }
   .lvact { grid-template-columns: 1fr; }
   .lvact .i3l { padding-top: 0; color: var(--accent-ink); font-weight: 700; }
+  /* 題組右欄關卡清單（12-30） */
+  .gl { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .gl-row { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-bottom: 1px solid #EEF1F5; font-size: 13px; }
+  .gl-row:last-child { border-bottom: 0; }
+  .gl-row b { width: 1.8em; color: var(--muted); font-weight: 600; text-align: right; }
+  .gl-row span { flex: 1; }
+  .gl-row.fixed { background: #F4F6F9; color: var(--muted); }
+  .gl-row button { padding: 2px 8px; font-size: 13px; }
+  .gl-row button[disabled] { opacity: .3; }
+  .gl-row button.del { color: #C62828; }
+  .gl-add { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  .gl-add select { flex: 1; padding: 6px; }
+  .gl-chg { margin-left: 8px; color: #B26A00; font-weight: 400; }
   .uq-memo .i3l { color: var(--accent-ink); font-weight: 700; }
   /* 未審查題目：中欄預覽上方審查按鈕（上一題｜送審查｜略過｜不採用｜目前狀態），文字不換行 */
   .uq-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
