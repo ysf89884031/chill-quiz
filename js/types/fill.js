@@ -14,7 +14,10 @@
    regions 的字幕、作品名會被蓋住，公布時露出。
    兩階段提示（老大 2026-12-24）：有圖片的猜台詞題帶 stageHint（台詞開頭幾個字）或 stageBefore（前一句）時，
    步驟改成三下（老大 2026-12-30「[按一下]後照片和圖片字卡同時出來，[第二下]短提示提示，[第三下]解答+播原音」）：
-   還沒出圖 →（第 1 下）圖片＋字框（整句一字一格，開放搶答）→（第 2 下）短提示（開頭字填進格子，或格子上方顯示前一句）→（第 3 下）公布＋播原音。 */
+   還沒出圖 →（第 1 下）圖片＋字框（整句一字一格，開放搶答）→（第 2 下）短提示（開頭字填進格子，或格子上方顯示前一句）→（第 3 下）公布＋播原音。
+   沒寫 hint／hintBefore 的整句猜台詞也走這條（core.js 自動露開頭字）。
+   有圖片的台詞填空、指定空格（沒有原音）同樣三下（老大 2026-12-30「一律三下」）：還沒出圖 →（第 1 下）圖片＋空格字框，接著 3、2、1 開始搶答
+   →（第 2 下）空格露開頭字 →（第 3 下）公布。作答方式照舊（文字搶答）。 */
 (function () {
   const Q = window.QUIZ;
   const esc = Q.esc;
@@ -33,6 +36,9 @@
   // 兩階段提示的猜台詞
   const staged = (q) => !!q && q.type === 'fill' && !!q.image && q.mode === 'all' && !!(q.stageHint || q.stageBefore);
   Q.isStaged = staged;
+  // 有圖片的台詞填空、指定空格（沒有走兩階段的）：一樣三下（老大 2026-12-30「一律三下」），作答方式不變（文字搶答，不是圖片搶答）
+  const three = (q) => !!q && q.type === 'fill' && !!q.image && q.mode !== 'all' && !staged(q);
+  Q.isThree = three;
   // 一字一格；標點、空白照原樣顯示、不算格
   const boxes = (text, base) => `<span class="sb">${Q.units(text).map((c, i) => (Q.quoteLen(c) ? `<i style="--d:${base + i * 60}ms"><b>${esc(c)}</b></i>` : esc(c))).join('')}</span>`;
   // 有圖片：第 0 步只有圖片，第 1 步才出現字框，之後的步驟往後挪一步
@@ -129,13 +135,14 @@
       const l = Math.min(len, MAX);
       return Object.assign({ blank: i, start: Math.floor(rng() * (len - l + 1)), len: l }, fx);
     },
-    // 兩階段提示：手機主持人顯示的目前階段、下一步按鈕文字
+    // 三下的猜台詞：手機主持人顯示的目前階段、下一步按鈕文字。race＝圖片搶答（加分就直接公布）
     stage(q, n) {
+      if (three(q)) return { now: ['圖片還沒出現', '圖片＋字框（空格）', '提示（開頭字）'][n] || '已公布答案', next: ['出圖片和字框，開始倒數', '給提示（開頭字）'][n] || null };
       if (!staged(q)) return null;
       const hint = q.stageHint ? '提示（開頭字）' : '提示（前一句）';
-      return { now: ['圖片還沒出現', '圖片＋字框（字數）', hint][n] || '已公布答案', next: ['出圖片和字框，開放搶答', '給' + hint][n] || null };
+      return { race: true, now: ['圖片還沒出現', '圖片＋字框（字數）', hint][n] || '已公布答案', next: ['出圖片和字框，開放搶答', '給' + hint][n] || null };
     },
-    plan(q) { if (staged(q)) return { ready: 1, reveal: 3 }; const h = q.mode === 'all' ? q.hints || 0 : 0; return { ready: 0, reveal: lead(q) + h + 1 }; },
+    plan(q) { if (staged(q) || three(q)) return { ready: 1, reveal: 3 }; const h = q.mode === 'all' ? q.hints || 0 : 0; return { ready: 0, reveal: lead(q) + h + 1 }; },
     mount(el, q, ctx) {
       const ans = answerText(q, ctx);
       const n = Q.quoteLen ? Q.quoteLen(ans) : [...ans].length;
@@ -179,7 +186,7 @@
     step(el, q, ctx, n, prev) {
       const p = this.plan(q), revealed = n >= p.reveal, o = lead(q), two = staged(q);
       const m = n;   // 兩階段提示：第 0 步還沒出圖（老大 2026-12-26），第 1 步圖片和字框一起出（老大 2026-12-30），第 2 步提示
-      el.classList.toggle('pic-off', two && n < 1 && !revealed);
+      el.classList.toggle('pic-off', (two || three(q)) && n < 1 && !revealed);
       el.classList.toggle('revealed', revealed);
       el.classList.toggle('card-on', revealed || m >= o);   // 有圖片：第 1 步起顯示字框
       Q.figReveal(el.querySelector('.fig'), revealed);
@@ -190,8 +197,14 @@
       }
       if (q.image && (two || revealed !== !!el._fitRev)) { el._fitRev = revealed; fitCard(el, el._tb); }   // 公布後多了補充說明（或提示 2 多一行），重新縮字
       imgFx(el, q, revealed);
-      // 全文背誦：顯示每一句的前 n 個字
-      el.querySelectorAll('.blank .ch').forEach((c) => c.classList.toggle('hint', !revealed && +c.dataset.i < n - o));
+      if (three(q)) {   // 短提示：只算空格裡的字，露開頭 字數÷3 取整（1～4）個，算法同 Q.autoHint；只有 1 個字就不露（露了等於公布）
+        const cs = [...el.querySelectorAll('.blank .ch:not(.pu)')];
+        const k = !revealed && n >= 2 && cs.length > 1 ? Math.min(4, Math.max(1, Math.floor(cs.length / 3))) : 0;
+        cs.forEach((c, i) => c.classList.toggle('hint', i < k));
+      } else {
+        // 全文背誦：顯示每一句的前 n 個字
+        el.querySelectorAll('.blank .ch').forEach((c) => c.classList.toggle('hint', !revealed && +c.dataset.i < n - o));
+      }
       // 台詞原音：剛公布（從沒公布變公布）播一次；回到已公布的題不自動播（按 L 重播）；退回未公布就停
       if (q.revealAudio) {
         if (!revealed) Q.quoteStop(el);
@@ -210,7 +223,7 @@
       const p = this.plan(q);
       if (n >= p.reveal) return '已公布答案';
       const o = lead(q);
-      if (staged(q)) { const s = this.stage(q, n); return `目前：${s.now}，下一步${s.next || '公布答案'}`; }
+      if (staged(q) || three(q)) { const s = this.stage(q, n); return `目前：${s.now}，下一步${s.next || '公布答案'}`; }
       if (n < o) return '只顯示圖片，下一步顯示台詞';
       n -= o;
       if (p.reveal - o > 1) return n === 0 ? '只顯示字數，下一步提示每句第 1 個字' : n < p.reveal - o - 1 ? `已提示每句前 ${n} 個字，下一步再多 1 個字` : `已提示每句前 ${n} 個字，下一步公布答案`;
