@@ -1157,6 +1157,50 @@ def check_free_rounds(data, banks):
                 errors.append(f'{where}：{r["family"]} 內素材重複（{i}，已在 {prev} 出現）')
 
 
+def check_unique(data, qall):
+    """唯一原則（老大 2026-12-30，中二命題員轉：「所有題目(出題素材)具備唯一性，依照規則分類組成關卡，再依照活動要求組成題組，
+    所以不應該有重複出現」；卡片「寫進規則＋加檢查」「照計畫全部做」）：
+    ① rounds、freeRounds、示範關全部算，同一題號只能在一關 ② 同一關卡只能排進一個題組（示範關除外）——這兩項是錯誤，
+    重整期間（ROUNDS_PAUSED）由 main() 彙總成一則提醒 ③ 同一素材（素材編號 mid；歌曲題的 mid 就是那首歌）只在一關——只提醒不擋。
+    記憶考驗（玩法含「記憶」）同一張圖可以重複（老大 2026-12-26），三項都不算。"""
+    rs = [r for r in data.get('rounds', []) + data.get('freeRounds', []) if isinstance(r, dict)]
+    if isinstance(data.get('demo'), dict):
+        rs.append(data['demo'])
+    mem = lambda q: '記憶' in str(q.get('play', ''))
+    where_q, where_m = {}, {}
+    for r in rs:
+        k = r.get('key')
+        ids = r.get('ids') or []
+        if not isinstance(ids, list):
+            continue
+        for i in dict.fromkeys(ids):
+            q = qall.get(i, {})
+            if mem(q):
+                continue
+            where_q.setdefault(i, []).append(k)
+            m = q.get('mid')   # 只看素材編號：動漫題的 group 是作品名，同作品不同題不算重複
+            if m:
+                where_m.setdefault(m, [])
+                if k not in where_m[m]:
+                    where_m[m].append(k)
+    for i, ks in where_q.items():
+        if len(ks) > 1:
+            errors.append(f'bank/rounds.json：題目 {i} 出現在 {len(ks)} 關（{"、".join(map(str, ks))}），唯一原則一題只能在一關')
+    in_g = {}
+    for g in data.get('groups', []):
+        if isinstance(g, dict) and isinstance(g.get('rounds'), list):
+            for k in dict.fromkeys(g['rounds']):
+                if k != 'demo':
+                    in_g.setdefault(k, []).append(g.get('name') or g.get('key'))
+    for k, gs in in_g.items():
+        if len(gs) > 1:
+            errors.append(f'bank/rounds.json：關卡 {k} 排進 {len(gs)} 個題組（{"、".join(map(str, gs))}），唯一原則一關只能在一個題組（示範關除外）')
+    dup = {m: ks for m, ks in where_m.items() if len(ks) > 1}
+    if dup:
+        ex = '；'.join(f'{m}（{"、".join(map(str, ks))}）' for m, ks in list(dup.items())[:8])
+        warnings.append(f'bank/rounds.json：{len(dup)} 份素材出現在不只一關（唯一原則：同一素材只在一關，只提醒不擋），例如 {ex}')
+
+
 def check_answer_mix(data, qall):
     """排進題組的關卡，作答方式各至少 1 題；提醒過的關卡（ids 指紋相同）不再提醒。
     老大 2026-12-27 晚上：一般關卡四種；系列關卡與音樂關卡只要選擇、排順序、問答（「不用是非題，選擇排序問答，用這三種」
@@ -1296,6 +1340,7 @@ def check_rounds(banks):
         rmap['demo'] = data['demo']
     qall = {q['id']: q for v in banks.values() for q in v}
     check_answer_mix(data, qall)
+    check_unique(data, qall)
     for g in data.get('groups', []):
         gw = f"bank/rounds.json 題組「{g.get('name', g.get('key'))}」"
         keys = g.get('rounds', [])
