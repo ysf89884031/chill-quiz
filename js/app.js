@@ -2154,6 +2154,12 @@
   // 下一步（或手機的開始鍵）：回傳 true＝這一下被「開始」流程吃掉了
   function flowNext(q, p) {
     if (G.step >= p.reveal) return false;
+    if (Q.isThree(q) && G.step === 0) {   // 台詞填空、指定空格的第 1 下：出圖＋字框，同一下接著 3、2、1 開始搶答
+      if (Date.now() - shownAt < 1000) return true;
+      G.step = 1; applyStep(0);
+      if (buzzOn()) buzzStart(); else flowNext(q, p);
+      return true;
+    }
     const fl = flowOf(q), material = fl === 'material';
     if (material ? G.step >= p.ready : buzzOn() || G.step < buzzReady(q, p) || goState() === 'done') return false;
     if (Date.now() - shownAt < 1000) return true;   // 剛換到這一題：1 秒內不接受開始（全面實測 S-9）
@@ -2265,8 +2271,12 @@
     if (G.screen === 'q' || G.screen === 'gap' || G.screen === 'material') {
       if (PREVIEW_Q) { if (G.step > 0) { G.step--; show('q'); } return; }
       goReset();
-      // 兩階段提示的猜台詞：← 一階一階退回（公布 → 提示 2 → 提示 1 → 只有圖片），退到底才回上一題
-      if (G.screen === 'q' && Q.isStaged(curQ()) && G.step > planFor(curQ()).ready) { const pv = G.step; G.step--; return applyStep(pv); }
+      // 三下的猜台詞：← 一階一階退回（公布 → 短提示 → 圖片＋字框），退到底才回上一題
+      if (G.screen === 'q' && (Q.isStaged(curQ()) || Q.isThree(curQ())) && G.step > planFor(curQ()).ready) {
+        const pv = G.step; G.step--;
+        if (Q.isThree(curQ())) GO = { key: bkey(), state: 'done', timers: [] };   // 退回後的下一步直接往下走，不再倒數一次
+        return applyStep(pv);
+      }
       if (G.screen === 'q' && matFirst(G.qi)) return show('material');
       if (G.screen !== 'gap' && needsGap(G.qi)) return show('gap');
       if (G.qi > 0) { G.qi--; if (matLast(G.qi)) return show('setend'); const q = curQ(); G.step = planFor(q).reveal; return show('q'); }
@@ -3440,7 +3450,10 @@
       flash(B.phase === 'stuck' ? '請在手機選「開放新一輪搶答」或「直接公布」' : '請在手機按「答對」或「答錯」'); Q.sound.play('error'); return true;
     }
     if (buzzHere() && B.phase !== 'done') {
-      if (B.phase === 'wait' && !Object.keys(B.presses).length) { buzzEnd(); return false; }   // 沒人搶：照一般流程公布
+      if (B.phase === 'wait' && !Object.keys(B.presses).length) {
+        if (Q.isThree(q) && G.step + 1 < p.reveal) return false;   // 台詞填空三下：給短提示，搶答繼續開著
+        buzzEnd(); return false;   // 沒人搶：照一般流程公布
+      }
       if (B.phase === 'ans' && G.step + 1 < p.reveal) return false;                              // 回答中仍可翻提示步驟（不能公布）
       flash(B.phase === 'ans' ? '請在手機按「答對」或「答錯」' : '搶答進行中'); Q.sound.play('error'); return true;
     }
@@ -4180,6 +4193,7 @@
       const q = curQ(); if (G.screen !== 'q' || !q) return;
       const p = planFor(q); if (G.step >= p.reveal) return;
       goReset(); if (T.running) timerStop();
+      if (Q.isThree(q) && buzzHere() && B.kind === 'rush' && !Object.keys(B.presses).length) buzzEnd();   // 沒人搶就直接公布：搶答收掉
       const pv = G.step; G.step = p.reveal; return applyStep(pv);
     }
     if (cmd === 'timerPause') return timerToggle();
