@@ -144,7 +144,7 @@
         const stage = hH && !hB && typeof qt.hint === 'string' && String(qt.text).startsWith(qt.hint) && qt.hint !== qt.text ? { stageHint: qt.hint }
           : hB && !hH && typeof qt.hintBefore === 'string' ? { stageBefore: qt.hintBefore }
           // 沒寫 hint／hintBefore：有台詞原音（quote.audio），或整句猜台詞（沒有 fill／blanks），一律走兩階段，短提示自動露開頭字（字數÷3，1～4 字；老大 2026-12-29「猜台詞是先放圖片，提示放文字，解答撥音檔」、2026-12-30 沒提示沒原音的也一律三下；tools/build.py 要同步）
-          : !hH && !hB && (common.revealAudio || !(bl || qt.fill)) ? Q.autoHint(qt.text) : null;
+          : !hH && !hB && !bl && (common.revealAudio || !qt.fill) ? Q.autoHint(qt.text) : null;   // 有指定空格（blanks）一律照空格出題，有原音照樣公布時播（老大在編輯頁用 [ ] 指定；中二命題員 2026-12-30 轉）
         if (stage) out.push(Object.assign(base('quote', '猜台詞'), common, stage, { mode: 'all', hints: 0,
           // 出題卡的 ask 若引用了前一句，提示 1 就會露出來 → 改用預設問句（前一句留到提示 2）
           ask: (qt.ask && !(stage.stageBefore && qt.ask.includes(stage.stageBefore)) ? qt.ask : '') || (Q.quoteLen(qt.text) > 10 ? '全文背誦：這一幕的經典台詞是？' : '這一幕的經典台詞是？'), note: join(work, qt.original, qt.note) }));
