@@ -16,6 +16,36 @@
         "anime-312",
         "anime-332"
       ]
+    },
+    "logo1": {
+      "date": "2026-12-30",
+      "ids": [
+        "brand-004-brand",
+        "brand-006-brand",
+        "brand-002-brand",
+        "brand-021-brand",
+        "brand-018-brand",
+        "brand-022-brand",
+        "brand-023-brand",
+        "brand-019-brand",
+        "brand-024-brand",
+        "brand-005-brand"
+      ]
+    },
+    "jay1": {
+      "date": "2026-12-30",
+      "ids": [
+        "ksong-004",
+        "ksong-198",
+        "ksong-563",
+        "ksong-360",
+        "ksong-369",
+        "ksong-459",
+        "ksong-458",
+        "ksong-519",
+        "ksong-560",
+        "ksong-564"
+      ]
     }
   }
 }
