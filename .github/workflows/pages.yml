@@ -1,0 +1,39 @@
+# 發布網站：main 有新提交就發布到 GitHub Pages。
+# 正在跑的發布一定跑完；跑的期間又有新提交，就排隊接著發布最新的那一次（不取消正在跑的）。
+# 名稱沿用「pages build and deployment」，docs/角色/05_推送流程.md 第 9 步的查詢指令不用改。
+name: pages build and deployment
+
+on:
+  push:
+    branches: [main, claude/pages-queue]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+        if: github.ref == 'refs/heads/main'
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
