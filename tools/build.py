@@ -1122,7 +1122,7 @@ THEMED_GROUPS = {'g02', 'g04', 'g05'}
 
 
 def check_free_rounds(data, banks):
-    """bank/rounds.json 的 freeRounds（各類型關卡，由 tools/make_free_rounds.py 產生）：
+    """bank/rounds.json 的 freeRounds（各類型關卡；make_free_rounds.py 2026-12-30 停用，改成手動維護）：
     題號存在且啟用、每關 10～15 題、同一 family 內同一素材（K 歌之王以題目為單位，其他以 element／group／題號）不重複"""
     free = data.get('freeRounds')
     if free is None:
