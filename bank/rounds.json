@@ -2330,15 +2330,15 @@
    "slot": "main",
    "ids": [
     "anime-713",
-    "anime-344",
     "anime-710",
-    "anime-715",
-    "pic-079-work",
-    "anime-345",
+    "anime-717",
     "pic-077-work",
-    "pic-071-work",
+    "pic-072-work",
     "pic-068-quote",
-    "pic-076-quote"
+    "pic-076-quote",
+    "pic-127-quote",
+    "anime-345",
+    "anime-726"
    ]
   },
   {
@@ -3637,14 +3637,15 @@
    "type": "mixed",
    "free": true,
    "ids": [
-    "anime-717",
-    "anime-709",
-    "anime-711",
-    "pic-072-work",
-    "anime-110",
+    "anime-714",
+    "anime-097",
+    "anime-718",
+    "pic-071-work",
     "pic-075-work",
     "pic-067-item",
     "pic-006-quote",
+    "pic-130-quote",
+    "anime-110",
     "anime-346"
    ]
   },
@@ -3665,16 +3666,16 @@
    "type": "mixed",
    "free": true,
    "ids": [
-    "anime-718",
-    "anime-714",
+    "anime-709",
+    "anime-344",
+    "anime-715",
     "pic-081-work",
-    "pic-128-quote",
     "pic-078-work",
-    "anime-097",
-    "anime-347",
-    "pic-127-quote",
+    "pic-079-work",
+    "pic-128-quote",
+    "pic-111-quote",
     "anime-725",
-    "pic-111-quote"
+    "anime-347"
    ]
   }
  ]
