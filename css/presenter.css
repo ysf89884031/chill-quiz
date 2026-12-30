@@ -103,6 +103,13 @@ input { font: inherit; }
 .adjr button { height: 48px; border-radius: 14px; background: #33415c; font-size: 28px; font-weight: 900; }
 .sheet .hb.s.on { background: color-mix(in srgb, var(--ok) 55%, #33415c); }
 .sheet .close { margin-top: 6px; }
+.jumplist { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.jumpi { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 14px; border-radius: 14px; background: #33415c; text-align: left; font-size: 20px; }
+.jumpi b { flex: none; font-weight: 900; }
+.jumpi span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jumpi em { flex: none; font-style: normal; font-size: 15px; padding: 1px 8px; border-radius: 99px; background: var(--ice); color: #10182b; }
+.jumpi em.d { background: rgba(255, 255, 255, .2); color: #fff; }
+.jumpi.cur { box-shadow: 0 0 0 3px var(--ice) inset; }
 .connbox { display: flex; flex-direction: column; gap: 6px; }
 .upd-line { text-align: center; font-size: 14px; color: var(--muted); font-weight: 700; }
 .upd-line[data-kind="ok"] { color: #4fe3a6; } .upd-line[data-kind="busy"], .upd-line[data-kind="ready"], .upd-line[data-kind="new"] { color: var(--warn); }

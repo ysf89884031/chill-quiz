@@ -2,7 +2,7 @@
    - 素材編輯：原本所有的編輯功能（圖片／聲音／影片）照舊
    - 整關試播左欄：搜尋框＋切換「題組｜關卡｜未審查題目」，最多兩層、可收合，每行右側小字數量
        題組頁：rounds.json 的 groups → 關卡（不含 demo）；最後一組「未組成題組」＝已組好但不在任何題組的關卡
-       關卡頁：系列關卡／冷知識／硬知識／品牌／動畫／影視／歌曲／未組成關卡（只放散題＝題庫中沒排進任何關卡的題目）
+       關卡頁：系列關卡／知識題（冷知識、硬知識合併，12-30）／品牌／動畫／影視／歌曲／未組成關卡（只放散題＝題庫中沒排進任何關卡的題目）
        未審查題目頁：命題員送來、還沒進題庫的題目（讀 bank/pending.json；沒有這個檔就讀 inbox/產出/2026-12-21_中二命題員_冷知識與學校知識/ 三個檔），照批次（冷知識、硬知識、2027）分組
    - 中欄：按鈕（上一步、下一步、重來、全螢幕、全螢幕整關試播）在投影預覽上方；預覽是 iframe：index.html?preview=round:<關卡 key>
    - 右欄：題組＝動作（確認／回未審）＋題組名稱＋說明；關卡＝動作（核准關卡／回未審）＋關卡名稱＋頁面清單（每行一頁，素材寫在第二行，點一行中欄跳到那一頁）；
@@ -27,7 +27,9 @@
   const SCREEN = { intro: '標題頁', q: '題目', gap: '說明頁', material: '素材頁', setend: '小結頁', result: '結算', title: '開始中', menu: '選單' };
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* 無痕模式 */ } return null; };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const roundByKey = (k) => ED.rounds.find((r) => r.key === k) || null;
+  // 整關試播用的關卡＝rounds＋獨立關卡 freeRounds（老大 2026-12-30「品牌還是只有1關」：free-logo2 等也要能試播、核准）
+  const allRounds = () => ED.rounds.concat(ED.freeRounds || []);
+  const roundByKey = (k) => allRounds().find((r) => r.key === k) || null;
   const disp = (n) => String(n || '').replace(/^我是誰/, '猜人物'); // 只改編輯頁顯示，不改資料
 
   /* ---------- 分頁切換 ---------- */
@@ -138,12 +140,14 @@
   /* ---------- 分類 ---------- */
   const ANIME = new Set(['動漫', '動畫片頭', '鋼之鍊金術師', '進擊的巨人', '關於我轉生變成史萊姆這檔事', '猜人物', '美食獵人']);
   const SONG = new Set(['猜歌手', '猜歌名', '歌詞填空', '空耳', '經典老歌', '西洋流行', '主題曲', '周杰倫', '動漫主題曲']);
-  const BANK_CAT = { cold: '冷知識', anime: '動畫', pic: '動畫', who: '動畫', brand: '品牌', ksong: '歌曲', hard: '硬知識', film: '影視' };
+  const BANK_CAT = { cold: '知識題', anime: '動畫', pic: '動畫', who: '動畫', brand: '品牌', ksong: '歌曲', hard: '知識題', film: '影視' };
   L.unmatched = [];
   function catOf(r) {
     if (r.series) return '系列關卡';
     const t = r.topic;
-    if (['冷知識', '硬知識', '品牌', '影視'].includes(t)) return t;
+    if (['冷知識', '硬知識', '知識', '學校知識', '生活安全', '2027新年'].includes(t)) return '知識題';   // 冷知識、硬知識合併成知識題（老大 2026-12-30）
+    if (['品牌', '影視'].includes(t)) return t;
+    if (['猜台詞', '周星馳'].includes(t) || /^影視・/.test(r.name || '')) return '影視';   // 獨立關卡的影視類（12-30）
     if (ANIME.has(t)) return '動畫';
     if (SONG.has(t)) return '歌曲';
     // 對不到的（含示範關）：照題目內容，題目最多的來源歸哪類就歸哪類
@@ -153,12 +157,12 @@
     if (!r.demo && !L.unmatched.includes(r.key)) L.unmatched.push(r.key);
     return best;
   }
-  const CATS = ['系列關卡', '冷知識', '硬知識', '品牌', '動畫', '影視', '歌曲'];
+  const CATS = ['系列關卡', '知識題', '品牌', '動畫', '影視', '歌曲'];
   const nQ = (r) => (r.pick > 0 ? Math.min(r.pick, r.ids.length) : r.ids.length);
   // 散題：題庫中 status 不是 off、沒有出現在任何關卡（rounds）裡的題目
   function looseQs() {
-    const used = new Set(); ED.rounds.forEach((r) => r.ids.forEach((id) => used.add(id)));
-    const usedEl = (id) => ED.rounds.some((r) => r.ids.some((x) => x.startsWith(id + '-')));
+    const used = new Set(); allRounds().forEach((r) => r.ids.forEach((id) => used.add(id)));
+    const usedEl = (id) => allRounds().some((r) => r.ids.some((x) => x.startsWith(id + '-')));
     const matOk = (mid) => { const m = ED.items.find((x) => x.mat && x.id === mid); if (!m) return false; const s = ED.stateOf(m); return s.state === '已核准' && !!s.solo; };
     const out = [];
     ED.items.forEach((it) => {
@@ -197,7 +201,7 @@
       const open = kw ? true : (g.key in L.open ? L.open[g.key] : !!(L.sel && ((L.sel.t === 'group' && L.sel.k === g.key) || (L.sel.t === 'round' && L.sel.g === g.key))));
       out.push(sec('g:' + g.key, groupName(g), `${rs.length} 關`, open, show.map((r) => roundRow(r, '', g.key)).join(''), L.sel && L.sel.t === 'group' && L.sel.k === g.key));
     });
-    const rest = ED.rounds.filter((r) => !r.demo && !used.has(r.key));
+    const rest = allRounds().filter((r) => !r.demo && !used.has(r.key));
     const show = rest.filter((r) => has('未組成題組') || has(roundName(r)));
     if (!kw || show.length) {
       const open = kw ? true : ('rest' in L.open ? L.open.rest : !!(L.sel && L.sel.t === 'round' && L.sel.g === 'rest'));
@@ -209,7 +213,7 @@
     const has = (s) => !kw || String(s).toLowerCase().includes(kw);
     const by = {}; CATS.forEach((c) => { by[c] = []; });
     L.unmatched = [];
-    ED.rounds.forEach((r) => { by[catOf(r)].push(r); });
+    allRounds().forEach((r) => { by[catOf(r)].push(r); });
     const out = [];
     CATS.forEach((c) => {
       const rs = by[c].slice().sort((a, b) => roundName(a).localeCompare(roundName(b), 'zh-Hant', { numeric: true }));
@@ -410,6 +414,15 @@
     const cover = (on) => { const fr = $('#lv-frame'); if (fr) fr.classList.toggle('jumping', on); };
     L.jump = target; markPage(); cover(true);
     try {
+      // 投影端支援直接跳頁（window.__chillGoto，浮誇舞台師加）：一次跳到那一頁，不經過中間頁（老大 12-28：點了要直接跳過去，不要等、音效不要閃）
+      let w = null; try { w = $('#lv-if').contentWindow; } catch (e) { /* 略過 */ }
+      const pg = L.pages[target];
+      if (w && w.__chillGoto && pg) {
+        stopFrameMedia(); blockPlay(false);
+        w.postMessage({ chillPreview: { goto: { ty: pg.ty, n: pg.n || 0 } } }, location.origin);
+        for (let n = 0; n < 15 && tok === L.goTok; n++) { await sleep(120); poll(); if (L.pgi === target) return; }
+        if (tok !== L.goTok) return;
+      }
       for (let n = 0; n < 90 && tok === L.goTok; n++) {
         poll();
         if (L.pgi === target) return;
@@ -482,23 +495,25 @@
     qs.forEach((q, i) => {
       const k = setKey(q), pk = i ? setKey(qs[i - 1]) : '', nk = i < qs.length - 1 ? setKey(qs[i + 1]) : '';
       const ser = k.startsWith('series:');
-      if (!r.demo && (i === 0 || ((k || pk) && k !== pk))) {
+      if (!r.demo && !r.spec2 && i > 0 && (k || pk) && k !== pk) {   // 跟投影端 needsGap 一樣：第 1 題前沒有說明頁（12-23 起），只在素材題組或系列前後換組時有
         let n = 0; while (i + n < qs.length && setKey(qs[i + n]) === k && k) n++;
         let t;
         if (ser) t = `系列關卡（接下來 ${n} 題是同一個系列）`;
         else if (k) t = `素材題組（${n} 題都跟同一個素材有關）`;
         else { const names = []; for (let j = i; j < qs.length && !setKey(qs[j]); j++) { const qq = qs[j], nm = qq ? (['歌詞填空', '猜歌名', '猜歌手', '空耳猜歌', '猜主題曲', '倒放猜歌', '看片猜作品', '聽片頭曲猜作品'].includes(qq.play) ? qq.play : MODE_NAME[qq.type] || '') : ''; if (nm && !names.includes(nm)) names.push(nm); } t = names.join('、') || '作答說明'; }
-        P.push({ ty: 'gap', t: `說明頁：${t}`, m: [] });
+        P.push({ ty: 'gap', n: i + 1, t: `說明頁：${t}`, m: [] });
       }
-      if (k && !ser && k !== pk) P.push({ ty: 'material', t: '素材頁：' + (q && q.set ? String(q.set) : ''), m: [] });
+      if (k && !ser && k !== pk) P.push({ ty: 'material', n: i + 1, t: '素材頁：' + (q && q.set ? String(q.set) : ''), m: [] });
       let qm = q ? mediaOf(q.question) : [];
       if (q && q.image && !qm.length) qm = [['圖片', imgName(q.image, true)]];
       if (!qm.length && song && q && q.play === '猜主題曲') qm = [['音樂', song]];
       const at = q ? (q.type === 'order' ? ED.orderText(q.order) : tx(q.answer) || tx(q.quote)) : '';
       let am = q ? mediaOf(q.answer) : []; if (q && q.reveal) am = am.concat(mediaOf(q.reveal));
       P.push({ ty: 'q', n: i + 1, t: `第 ${i + 1} 題　題目：${q ? oneLine(tx(q.question) || q.ask || '') || '—' : '（載入中）'}`, m: qm });
-      P.push({ ty: 'a', n: i + 1, t: `第 ${i + 1} 題　答案：${q ? oneLine(at) || '—' : '（載入中）'}`, m: am });
-      if (k && !ser && k !== nk) P.push({ ty: 'setend', t: '小結頁', m: [] });
+      // 答案頁後面加作答方式（老大 2026-12-28；名詞定義：fill 算問答）
+      const am2 = q ? ({ choice: '選擇', truefalse: '是非', order: '排順序', open: '問答', fill: '問答' })[q.type] || '' : '';
+      P.push({ ty: 'a', n: i + 1, t: `第 ${i + 1} 題　答案：${q ? oneLine(at) || '—' : '（載入中）'}${am2 ? `（${am2}）` : ''}`, m: am });
+      if (k && k !== nk) P.push({ ty: 'setend', n: i + 1, t: ser ? '小結頁：本關完成' : '小結頁', m: [] });   // 系列關卡打完也有小結頁（跟投影端 matLast 一樣）
     });
     return P;
   }

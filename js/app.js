@@ -282,30 +282,46 @@
     if (a.paused || a.readyState < 3 || !a.currentTime) { clearInterval(a._fade); a.pause(); return; }   // 還沒真的出聲（載入中）就直接停，不淡出
     bgmFade(a, 0, 900, () => { a.pause(); a.removeAttribute('src'); try { a.load(); } catch (e) {} });
   }
+  // 整關試播直接跳頁（goto）：hold＝跳頁途中背景音樂完全不動；jump＝到達後一次設定好（不淡入）；settleUntil＝到達頁的聲音還在載入，先當作播放中，不要先開後關
+  const BGMJ = { hold: false, jump: false, settleUntil: 0 };
+  const bgmBusy = () => Q.mediaBusy() || (performance.now() < BGMJ.settleUntil && Q.mediaPending());
   function bgmSync() {
+    if (BGMJ.hold) return;
     const w = bgmWant();
     if (!w) { if (BGM.el) bgmStop(); BGM.want = null; return bgmChip(); }
     if (BGM.el && BGM.key !== w.key) bgmStop();
     if (BGM.slot !== w.slot) { BGM.slot = w.slot; if (!spec2()) BGM.man = ''; }   // 換題／換畫面：主持人手動的設定恢復自動（示範關新規格：手動的暫停／大小聲優先於預設，換題也保持）
     const was = BGM.want && BGM.el ? bgmLv() : '';
     BGM.want = w;
+    if (BGMJ.jump && BGM.el && w.level === 'none') { bgmStop(); BGM.want = w; }   // 直接跳到「背景音樂還沒開始」的頁：收掉，之後照正常走到時一樣從頭播
     if (!BGM.el) {
       if (w.level === 'none') return bgmChip();   // 情況 ②③ 的第 1 題：還沒開始
       if (w.takeover) { const body = $('#qbody'); Q.stopMedia(body); if (body && body._audio) { try { body._audio.pause(); } catch (e) {} } }
       const a = new Audio(Q.url(w.mat.audio)); a.preload = 'auto';
-      Object.assign(BGM, { el: a, key: w.key, ducked: Q.mediaBusy() });
+      Object.assign(BGM, { el: a, key: w.key, ducked: bgmBusy() });
       BGM.el.loop = !!w.loop;
-      return bgmApply(w.level === 'play' && w.secret ? 0 : 1500);   // 情況 ① 第 1 題直接用正常音量從頭播；第 2 題起才開始的淡入
+      return bgmApply(BGMJ.jump || (w.level === 'play' && w.secret) ? 0 : 1500);   // 情況 ① 第 1 題直接用正常音量從頭播；第 2 題起才開始的淡入
     }
     BGM.el.loop = !!w.loop;
+    if (BGMJ.jump) { clearTimeout(BGM.resumeT); BGM.ducked = bgmBusy(); return bgmApply(0); }
     bgmApply(was && was !== bgmLv() ? 1500 : undefined);
   }
   // 題目自己的聲音／影片開始播：背景音樂淡出暫停；停止後 0.4 秒接回（有指定 music 的那一面、或主持人手動時不讓位）
+  // 歌詞填空：歌唱到停點、空格出現時自動開始倒數（老大 2026-12-30「音樂填空題，素材播完後就開始倒數」）。
+  // 只在「下一步＝開始倒數」那一步、還沒開始搶答或倒數時才動作；公布後按 L 重播、已經開始倒數、換題了都不動作
+  Q.onLyricStop = (q) => {
+    const c = curQ();
+    if (G.screen !== 'q' || !c || !q || c.id !== q.id || blackout) return;
+    const p = planFor(c);
+    if (G.step !== p.ready || G.step >= p.reveal || goState() || GO.state === 'busy' || T.running) return;
+    if (buzzHere() && B.phase !== 'done') return;
+    next();
+  };
   Q.onMediaChange = () => {
-    if (!BGM.el) return;
+    if (!BGM.el || BGMJ.hold) return;
     clearTimeout(BGM.resumeT);
-    if (Q.mediaBusy()) { if (!BGM.ducked) { BGM.ducked = true; bgmApply(300); broadcast(); } }
-    else if (BGM.ducked) BGM.resumeT = setTimeout(() => { if (BGM.el && !Q.mediaBusy()) { BGM.ducked = false; bgmApply(1000); broadcast(); } }, 400);
+    if (bgmBusy()) { if (!BGM.ducked) { BGM.ducked = true; bgmApply(300); broadcast(); } }
+    else if (BGM.ducked) BGM.resumeT = setTimeout(() => { if (BGM.el && !bgmBusy()) { BGM.ducked = false; bgmApply(1000); broadcast(); } }, 400);
   };
   Q.onVolume = () => { if (BGM.el) bgmApply(200); };
   function bgmToggle() {
@@ -328,6 +344,7 @@
     flash(`背景音樂：${BGM.man === 'big' ? '大聲' : '小聲'}`); broadcast();
   }
   const bgmInfo = () => (BGM.el ? { on: bgmOn(), loud: bgmLoud(), ducked: bgmDucking(), black: blackout } : null);
+  const capFull = new WeakMap();   // 曲名卡片的完整曲名（不放進頁面文字，公布前不洩漏）
   function bgmChip() {
     const c = $('.bgm-chip'); if (!c) return;
     const lsb = setBlock(G.qi), late = !BGM.el && bgmLate(lsb);
@@ -335,8 +352,16 @@
     const atReveal = !!(fq && fq.music && typeof fq.music === 'object' && ['play', 'low'].includes(fq.music.a));   // 第 1 題指定公布時播主題曲（鬼滅 KMY）：寫「公布時播」，不寫「第 2 題起」（老大 2026-12-22）
     c.classList.toggle('off', !BGM.el || !bgmOn() || blackout);
     const s = c.querySelector('.mc-state'); if (s) s.textContent = late ? (atReveal ? '公布時播' : '第 2 題起') : !BGM.el ? '' : !bgmOn() ? (BGM.man === 'off' || BGM.off ? '已暫停' : '靜音') : bgmDucking() ? '題目播放中' : bgmLoud() ? '大聲' : '小聲';
-    const cap = c.querySelector('.mc-cap'); if (cap) cap.hidden = !BGM.el || !BGM.want || BGM.want.secret;   // 曲名：第 1 題公布後才顯示（第 1 題要猜）
-    if (c.classList.contains('now-playing')) c.hidden = cap.hidden;   // 投影只留「♪ 歌名」，沒有歌名可放時整張不出現（老大 2026-12-24）
+    // 曲名：公布前保密（題目可能問歌名）。老大 2026-12-29 選方案 A：卡片不再藏起來（避免每題一閃一閃），公布前寫「背景音樂」、公布後換成曲名
+    const cap = c.querySelector('.mc-cap');
+    if (cap) {
+      if (!capFull.has(cap)) { capFull.set(cap, cap.textContent); }
+      const full = capFull.get(cap), secret = !BGM.want || BGM.want.secret;
+      const txt = secret ? (/^♪/.test(full) ? '♪ 背景音樂' : '背景音樂') : full;
+      if (cap.textContent !== txt) cap.textContent = txt;
+      cap.hidden = !BGM.el;
+    }
+    if (c.classList.contains('now-playing')) c.hidden = !cap || cap.hidden;   // 投影只留「♪ 歌名」，還沒有背景音樂時整張不出現（老大 2026-12-24）
     seriesEqState();
   }
   /* 系列第 1 題：題目下方的大型跳動音量條（公布前顯示，公布後收起；背景音樂暫停時停住變灰；預覽模式照常跳動） */
@@ -1285,6 +1310,7 @@
   const screenEl = $('#screen');
   function show(screen) {
     goReset();   // 換頁：還沒蓋完的章、3、2、1、排定中的播放一律取消
+    if (overlay && overlay.kind === 'jump') { overlay = null; $('#overlay').hidden = true; $('#overlay').innerHTML = ''; }
     if (GALLERY && (screen === 'title' || screen === 'menu' || screen === 'result')) screen = 'gallery';
     if (screen === 'title' && !PREVIEW && !GALLERY && !(SID && saveCur())) screen = 'saves';   // 沒選存檔：先選存檔
     if (carryT) { clearTimeout(carryT); carryT = 0; }
@@ -2800,7 +2826,7 @@
     el.hidden = !on;
     renderTip();
     let t = '→ 下一步　← 上一題' + (G.teams.length ? '　1～' + G.teams.length + ' 加分　Shift+數字 扣分　Z 復原　C 計分板　S 排名' : '');
-    if (G.screen === 'q') t += matReplayable() ? '　T 暫停／繼續倒數　Shift+T 結束倒數　R 重播素材　L 重播影音　I 提示' : '　T 暫停／繼續倒數　Shift+T 結束倒數　R 重新倒數　L 重播影音　I 提示';
+    if (G.screen === 'q') t += matReplayable() ? '　T 暫停／繼續倒數　Shift+T 結束倒數　R 重播素材　L 重播影音　I 提示　J 跳題' : '　T 暫停／繼續倒數　Shift+T 結束倒數　R 重新倒數　L 重播影音　I 提示　J 跳題';
     if (G.screen === 'material') t += '　L／R 重播素材';
     if (G.screen === 'setend') t = '→ 下一步　← 回上一題　Z 復原　C 計分板　S 排名';
     if (chaseOn()) {   // 第 6 關追分：數字鍵改記答對題數
@@ -4110,6 +4136,7 @@
       setN: G.set ? G.set.ids.length : 0, bgm: bgmInfo(),
       canResume: G.screen === 'title' && canResumeNow(),
       canBack: G.screen === 'title' && !!ongoing(), started: !!G.started,
+      jump: canJump() ? jumpList() : null,
       buzz: buzzInfo(), qrOn
     };
   }
@@ -4123,6 +4150,7 @@
   /* ---------- 指令（鍵盤與主持人視窗共用） ---------- */
   function handle(cmd, arg) {
     if (cmd === 'next') return next();
+    if (cmd === 'jump') return quickJump(+arg);
     if (cmd === 'buzzStart') return buzzStart();
     if (cmd === 'buzzJudge') return buzzJudge(arg === 'ok');
     if (cmd === 'buzzCancel') return buzzCancel();
@@ -4237,6 +4265,7 @@
     }
     if (typing) { if (e.key === 'Enter' && G.screen === 'teams' && !overlay) { e.target.blur(); teamsDone(); } return; }
     if (overlay) {
+      if (overlay.kind === 'jump') return jumpKey(e);
       if (e.key === 'Escape') closeOverlay();
       else if (overlay.kind === 'exit' && e.key === 'Enter') { e.preventDefault(); exitOk(); }
       return;
@@ -4278,6 +4307,7 @@
       case 'q': case 'escape': return toMenu();
       case 'o': return openSettings(G.set ? G.set.theme : 'global');
       case 'i': return useTip();
+      case 'j': if (G.screen === 'q') openJump(); return;
       case 'l': { if (G.screen === 'material') return matReplay(); return replayQ(); }
       case 'v': return $('#dock').hidden ? openDock() : closeDock();
     }
@@ -4309,6 +4339,7 @@
     if (d.expand != null) return openList('group', d.expand);
     if (d.cat) return openList('theme', d.cat);
     if (d.random) return randomStart(d.random);
+    if (d.jump) return quickJump(+d.jump);
     if (d.titlecat) return titleCat(d.titlecat);
     if (d.from) return startGroup(G.pickGroup, d.from);
     if (d.single) return startSingle(d.single);
@@ -4486,8 +4517,118 @@
       G.set = set; G.qi = 0; G.step = 0;
       G.roundStart = G.teams.map((t) => t.score); G.roundRank = placesOf(G.roundStart);
       G.endKey = ''; G.endLines = null;
+      window.__chillGoto = true;   // 編輯頁偵測到這個旗標才用「直接跳頁」指令（{goto: {ty, n}}）
       show('intro');
     });
+  }
+  /* 整關試播直接跳頁（老大 2026-12-29：右欄點哪頁就直接到那頁）。ty：intro｜gap｜material｜q｜a｜setend｜result；n＝第幾題（1 起算）。
+     不經過中間的頁：停掉聲音影片 → 直接畫出目標頁（公布頁先靜音畫出公布前一步，再走最後一步，只有公布該播的聲音會播）→ 背景音樂最後一次設定好。 */
+  let gotoSeq = 0, gotoT = 0;
+  function gotoPage(to) {
+    const ty = String((to && to.ty) || '');
+    if (!G.set || !['intro', 'gap', 'material', 'q', 'a', 'setend', 'result'].includes(ty)) return;
+    const seq = ++gotoSeq, len = G.set.ids.length, set = G.set;
+    const i = ty === 'intro' ? 0 : ty === 'result' ? len - 1 : Math.max(0, Math.min(len - 1, (Math.floor(+to.n) || 1) - 1));
+    // 直式照片要先量好圖片尺寸，免得公布後整頁重畫、把公布的聲音停掉
+    if (ty === 'q' || ty === 'a') {
+      const q = sq(G.set.ids[i]), was = G.qi; G.qi = i;
+      const ctx = ctxFor(q), unknown = Q.portraitOf(q, ctx) === null; G.qi = was;
+      if (unknown) return void Q.probeDims(Q.ptSrc(q, ctx)).then((d) => { if (d && seq === gotoSeq && G.set === set) gotoPage(to); });
+    }
+    const play = Q.sound.play, mute = () => {};
+    const heard = (name, arg) => { if (name !== 'whoosh') play(name, arg); };   // 換頁音效一律不播
+    BGMJ.hold = true; clearTimeout(gotoT);
+    try {
+      // 進行中的手機搶答、倒數先結束乾淨（跳到目前這一題也一樣重來）
+      if (B) buzzEnd();
+      if (T.running) timerStop();
+      dismissed = ''; matTimerWas = false;
+      // 收掉目前這一頁：收起動畫、要接著播的影片（系列 carry）、聲音影片、蓋章與倒數
+      if (carryT) { clearTimeout(carryT); carryT = 0; }
+      carrySeq++; carryQi = -1; carryHand = null;
+      screenEl.querySelectorAll('video').forEach((v) => { v._carryKeep = false; });
+      closeMatView(); goReset(); chorusStop($('#qbody')); Q.stopMedia();
+      stage.classList.remove('is-revealed', 'time-up');
+      G.qi = i; G.step = 0; G.lock = ''; if (PREVIEW_ROUND) G.demoDone = ty === 'result' && isDemo();
+      let page = ty;
+      if (page === 'material' && !setBlock(i)) page = 'q';
+      if (page === 'setend' && !setBlock(i)) page = 'a';
+      if (page === 'a') {
+        Q.sound.play = mute;
+        const q = curQ(), p = planFor(q), before = Math.max(0, p.reveal - 1);
+        G.step = before; show('q');
+        Q.stopMedia(screenEl); capsuleSettle();
+        // 影片停在「公布前」該停的位置，公布時從那裡接著播
+        const cv = carryInfo(q), cn = carryNext(q);
+        const v = $(cv ? '#qbody .carry-media video' : '#qbody .h-frame video'), at = cv ? cv.stop : cn && Q.blk(q.question).end;
+        if (v && at != null) { const seek = () => { try { v.currentTime = +at; } catch (e) {} }; if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true }); }
+        if (allAnswer(q) && T.total) { GO = { key: bkey(), state: 'done', timers: [] }; const el = $('#timer'); if (el) el.classList.remove('bz-hide'); }
+        Q.sound.play = heard;
+        G.step = p.reveal; applyStep(before);
+      } else {
+        Q.sound.play = heard;
+        if (page === 'setend' || page === 'result') G.step = planFor(curQ()).reveal;
+        show(page);
+      }
+    } finally {
+      Q.sound.play = play;
+      BGMJ.hold = false;
+    }
+    BGMJ.jump = true; BGMJ.settleUntil = performance.now() + 2500;
+    try { bgmSync(); seriesEqState(); } finally { BGMJ.jump = false; }
+    gotoT = setTimeout(() => Q.onMediaChange(), 2600);   // 聲音一直沒載成：背景音樂接回
+    broadcast();
+  }
+  /* ---------- 快速跳題（老大 2026-12-29：「活動畫面中需要有快速跳題的機制」） ----------
+     電腦：題目畫面按 J 叫出面板（點一下，或打題號按 Enter；Esc／J 關閉）；手機：⚙ 更多 → 跳題。
+     跳到那一題剛出題的畫面，走 gotoPage：中間的題不經過、不出聲、不計分。已公布過的題照「退回已公布的題目」規則（applyStep 鎖住自動計分）。 */
+  const JUMP_SCREENS = ['intro', 'q', 'gap', 'material', 'setend', 'chaseend', 'result'];
+  const canJump = () => !!(G.set && !GALLERY && !PREVIEW_Q && JUMP_SCREENS.includes(G.screen));
+  // 清單每一題只寫題號（老大 2026-12-30：「面板只寫題號」；面板在投影上，觀眾不能先看到後面的題目）
+  function jumpList() {
+    return G.set.ids.map((id, i) => ({ n: i + 1, t: '', cur: i === G.qi && !['intro', 'result', 'chaseend'].includes(G.screen), done: !!G.done[roundKey() + '|' + id] }));
+  }
+  function openJump() {
+    if (!canJump()) return;
+    overlay = { kind: 'jump', typed: '' };
+    renderJump();
+  }
+  function renderJump() {
+    const el = $('#overlay');
+    el.hidden = false;
+    el.innerHTML = `
+      <div class="ov-box jump-box" role="dialog" aria-label="跳題">
+        <header class="ov-head"><h2>跳題</h2><button type="button" class="btn small ghost" data-act="closeov">關閉</button></header>
+        <div class="jump-list">${jumpList().map((x) => `<button type="button" class="jump-item${x.cur ? ' cur' : ''}${x.done ? ' done' : ''}" data-jump="${x.n}"><b>第 ${x.n} 題</b><span>${esc(x.t)}</span>${x.cur ? '<em>目前</em>' : ''}${x.done ? '<em class="d">已公布</em>' : ''}</button>`).join('')}</div>
+        <p class="jump-foot">點一下，或打題號再按 Enter｜J／Esc 關閉<b id="jump-typed">${overlay.typed ? `第 ${esc(overlay.typed)} 題` : ''}</b></p>
+      </div>`;
+  }
+  function closeJump() {
+    if (!overlay || overlay.kind !== 'jump') return;
+    overlay = null; $('#overlay').hidden = true; $('#overlay').innerHTML = '';
+    broadcast();
+  }
+  function jumpKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key, digit = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
+    e.preventDefault();   // 面板開著：翻頁器、其他快速鍵都不動作
+    if (e.repeat) return;
+    if (k === 'Escape' || k.toLowerCase() === 'j') return closeJump();
+    if (digit) { overlay.typed = (overlay.typed + digit[1]).slice(-2); return renderJump(); }
+    if (k === 'Backspace') { overlay.typed = overlay.typed.slice(0, -1); return renderJump(); }
+    if (k === 'Enter' && overlay.typed) return quickJump(+overlay.typed);
+  }
+  function quickJump(n) {
+    if (!canJump()) return;
+    if (!Number.isInteger(n) || n < 1 || n > G.set.ids.length) {
+      flash(`本關沒有第 ${n} 題`);
+      if (overlay && overlay.kind === 'jump') { overlay.typed = ''; renderJump(); }
+      return;
+    }
+    closeJump();
+    if (chaseOn() && !G.chase.pub) return flash('追分還沒公布，先按下一步公布再跳題');
+    Q.sound.unlock();
+    gotoPage({ ty: 'q', n });
   }
   function startPreview() {
     if (PREVIEW_ROUND) return startRoundPreview();
@@ -4515,6 +4656,7 @@
   window.addEventListener('message', (e) => {
     if (!PREVIEW || !e.data || !e.data.chillPreview) return;
     const a = e.data.chillPreview;
+    if (a && a.goto) { if (PREVIEW_ROUND) gotoPage(a.goto); return; }
     if (a === 'next') next(); else if (a === 'prev') prev();
     else if (a === 'reset') { if (PREVIEW_ROUND) { if (G.set) { G.teams.forEach((t) => (t.score = 0)); G.qi = 0; G.step = 0; show('intro'); } } else { G.step = 0; show('q'); } }
   });

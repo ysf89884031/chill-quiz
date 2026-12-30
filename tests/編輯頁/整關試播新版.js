@@ -26,7 +26,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   ok(!(await p.$('[data-lseries]')) && !(await p.$('[data-lmode="mat"]')), '沒有舊的素材與系列關卡按鈕');
 
   /* ---- 題組頁 ---- */
-  const want = await p.evaluate(() => ({ groups: ED.groups.map((g) => g.rounds.filter((k) => k !== 'demo').length), rest: ED.rounds.filter((r) => !r.demo && !ED.groups.some((g) => g.rounds.includes(r.key))).length }));
+  const want = await p.evaluate(() => ({ groups: ED.groups.map((g) => g.rounds.filter((k) => k !== 'demo').length), rest: ED.rounds.concat(ED.freeRounds || []).filter((r) => !r.demo && !ED.groups.some((g) => g.rounds.includes(r.key))).length }));
   const heads = await texts('#live-list .sec-h');
   ok(heads.length === want.groups.length + 1, '題組頁第一層＝題組數＋未組成題組', heads);
   ok(heads.slice(0, want.groups.length).every((h, i) => h.endsWith(`${want.groups[i]} 關`)), '題組右側「N 關」（不含 demo）', heads);
@@ -54,19 +54,19 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.fill('#lv-gname', '測試題組'); await p.fill('#lv-gdesc', '測試說明\n第二行'); await click('#live-side [data-act="確認"]');
   ok((await txt('#live-side')).includes('目前：已確認'), '按確認：目前已確認');
   // 搜尋
-  await p.fill('#lv-search', '冷知識'); await p.waitForTimeout(300);
-  const sr = await p.$$eval('#live-list [data-lr]', (a) => a.map((x) => x.innerText)); ok(sr.length > 0 && sr.every((t) => /冷知識/.test(t)), '搜尋：只留符合的關卡並全展開', sr);
+  await p.fill('#lv-search', '知識・'); await p.waitForTimeout(300);
+  const sr = await p.$$eval('#live-list [data-lr]', (a) => a.map((x) => x.innerText)); ok(sr.length > 0 && sr.every((t) => /知識・/.test(t)), '搜尋：只留符合的關卡並全展開', sr);
   await p.fill('#lv-search', ''); await p.waitForTimeout(200);
 
   /* ---- 關卡頁 ---- */
   await click('#live-lbar [data-lmode="round"]');
   const h2 = await texts('#live-list .sec-h'); const names = h2.map((h) => h.replace(/^[▸▾]\s*/, '').replace(/\s+\d+\s*[關題]$/, ''));
-  ok(names.join() === '系列關卡,冷知識,硬知識,品牌,動畫,影視,歌曲,未組成關卡', '關卡頁第一層 8 組', names);
-  const roundTotal = await p.evaluate(() => ED.rounds.length);
-  const sum = h2.slice(0, 7).reduce((n, h) => n + (+/(\d+)\s*關/.exec(h)[1]), 0); ok(sum === roundTotal, '七類關卡數相加＝全部關卡（含示範關）', [sum, roundTotal]);
-  ok(/關/.test(h2[0]) && h2.slice(0, 7).every((h) => /關$/.test(h)), '關卡組右側「N 關」');
-  const looseN = await p.evaluate(() => { const used = new Set(); ED.rounds.forEach((r) => r.ids.forEach((i) => used.add(i))); return ED.items.filter((it) => it.src === 'bank' && !it.mat && !it.music && !it.vid && !it.done && it.raw && it.raw.type && (it.raw.status || 'on') !== 'off' && !used.has(it.id)).length; });
-  ok(/題$/.test(h2[7]) && +/(\d+)\s*題/.exec(h2[7])[1] >= looseN, '未組成關卡右側「N 題」（至少含一般散題）', [h2[7], looseN]);
+  ok(names.join() === '系列關卡,知識題,品牌,動畫,影視,歌曲,未組成關卡', '關卡頁第一層 7 組（冷知識、硬知識合併成知識題）', names);
+  const roundTotal = await p.evaluate(() => ED.rounds.length + (ED.freeRounds || []).length);   // 含獨立關卡（12-30）
+  const sum = h2.slice(0, 6).reduce((n, h) => n + (+/(\d+)\s*關/.exec(h)[1]), 0); ok(sum === roundTotal, '六類關卡數相加＝全部關卡（含示範關）', [sum, roundTotal]);
+  ok(/關/.test(h2[0]) && h2.slice(0, 6).every((h) => /關$/.test(h)), '關卡組右側「N 關」');
+  const looseN = await p.evaluate(() => { const used = new Set(); ED.rounds.concat(ED.freeRounds || []).forEach((r) => r.ids.forEach((i) => used.add(i))); return ED.items.filter((it) => it.src === 'bank' && !it.mat && !it.music && !it.vid && !it.done && it.raw && it.raw.type && (it.raw.status || 'on') !== 'off' && !used.has(it.id)).length; });
+  ok(/題$/.test(h2[6]) && +/(\d+)\s*題/.exec(h2[6])[1] >= looseN, '未組成關卡右側「N 題」（至少含一般散題）', [h2[6], looseN]);
   // 展開未組成關卡：只放散題（不是關卡）
   await p.evaluate(() => document.querySelector('#live-list .sec-h[data-sec="loose"]').click()); await p.waitForTimeout(400);
   const lr = await p.$$eval('#live-list [data-lq]', (a) => a.map((x) => x.dataset.lq));
@@ -87,7 +87,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const K = await p.evaluate(() => { const rs = ED.rounds.filter((r) => !r.demo && !r.series), pre = (r, k) => r.ids.filter((i) => String(i).startsWith(k + '-')).length > r.ids.length / 2;
     const cold = rs.filter((r) => r.topic === '冷知識'); return { c1: (cold[0] || {}).key, c2: (cold[1] || {}).key, who: (rs.find((r) => pre(r, 'who') || pre(r, 'pic')) || rs.find((r) => r.ids.some((i) => /^(who|pic)-/.test(String(i)))) || {}).key, song: (rs.find((r) => pre(r, 'ksong')) || {}).key }; });
   ok(K.c1 && K.c2 && K.who && K.song, '實際資料找得到測試用的關卡', K);
-  await openSec('c:冷知識');
+  await openSec('c:知識題');
   await p.click(`#live-list [data-lr="${K.c1}"]`); await p.waitForTimeout(4500);
   const l3 = await texts('#live-side .i3l'); ok(l3.join() === '動作,關卡名稱', '關卡右欄：動作、關卡名稱', l3);
   const ph = await txt('#lv-pgh'); const rows = await texts('#lv-pages .pgrow');
@@ -95,7 +95,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   ok(rows[0].startsWith('標題頁'), '第一行標題頁', rows[0]);
   ok(rows.some((r) => /^第 1 題\s題目：/.test(r)) && rows.some((r) => /^第 1 題\s答案：/.test(r)) && rows.some((r) => /^第 10 題\s答案：/.test(r)), '每題一行題目、一行答案', rows.slice(0, 6));
   ok(!rows.some((r) => /共 \d+ 頁|第 \d+ 頁/.test(r)), '行裡不寫頁數');
-  ok(rows.some((r) => /^說明頁：/.test(r)), '有說明頁（依實際播放步驟）', rows.slice(0, 3));
+  ok(!/^說明頁/.test(rows[1] || ''), '第 1 題前沒有說明頁（跟投影端一樣，12-23 起）', rows.slice(0, 3));
   const cur0 = await p.$$eval('#lv-pages .pgrow.on', (a) => a.length); ok(cur0 === 1, '目前播放行反白（1 行）', cur0);
   ok((await txt('#lv-pages .pgrow.on')).startsWith('標題頁'), '一開始反白標題頁');
   await shot('3_關卡頁_一般');
@@ -140,13 +140,13 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const imgRows = await p.evaluate(async () => { const out = []; for (const id of ['pic-038-person1', 'ksong-004']) { out.push(id); } return out; });
   await shot('2_關卡頁_系列');
   // 有圖片素材的關卡：猜人物
-  for (const c of ['系列關卡', '冷知識', '硬知識', '品牌', '動畫', '影視', '歌曲']) await openSec('c:' + c);   // 每次展開會重畫左欄，所以一組一組開
+  for (const c of ['系列關卡', '知識題', '品牌', '動畫', '影視', '歌曲']) await openSec('c:' + c);   // 每次展開會重畫左欄，所以一組一組開
   await p.click(`#live-list [data-lr="${K.who}"]`); await p.waitForTimeout(5000);
   const wrows = await p.$$eval('#lv-pages .pgrow', (a) => a.map((x) => ({ t: x.querySelector('.pt').textContent, m: [...x.querySelectorAll('.pm')].map((m) => m.textContent) })));
   ok(wrows.some((r) => r.m.some((m) => /^圖片：/.test(m)) && /題目：|答案：/.test(r.t)), '有圖片題的關卡：圖片素材寫在題目行第二行（圖片：主體）', wrows.slice(0, 4));
   ok(!wrows.some((r) => /M-\d{4}|\.jpg|\.png/.test(r.t + r.m.join())), '有圖片題的關卡：沒有編號、沒有檔名');
   // 歌曲關卡
-  for (const c of ['系列關卡', '冷知識', '硬知識', '品牌', '動畫', '影視', '歌曲']) await openSec('c:' + c);   // 每次展開會重畫左欄，所以一組一組開
+  for (const c of ['系列關卡', '知識題', '品牌', '動畫', '影視', '歌曲']) await openSec('c:' + c);   // 每次展開會重畫左欄，所以一組一組開
   await p.click(`#live-list [data-lr="${K.song}"]`); await p.waitForTimeout(5000);
   const krows = await p.$$eval('#lv-pages .pgrow', (a) => a.map((x) => ({ t: x.querySelector('.pt').textContent, m: [...x.querySelectorAll('.pm')].map((m) => m.textContent) })));
   ok(krows.some((r) => r.m.some((m) => /^音樂：/.test(m))), '歌曲關卡：音樂素材寫在第二行（音樂：歌名）', krows.slice(0, 3));
@@ -164,6 +164,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
 
   /* ---- 未審查題目 ---- */
   const PB = await p.evaluate(async () => { const r = await fetch('bank/pending.json', { cache: 'no-store' }); const j = await r.json(); const it = j.items || [].concat(...Object.values(j.batches || {})); const names = []; it.forEach((q) => { const b = q.batch || '未分類'; if (!names.includes(b)) names.push(b); }); return { names, n: it.length, first: names[0] || '', firstN: it.filter((q) => (q.batch || '未分類') === names[0]).length }; });
+  if (PB.n >= 2) {   // 要有兩題以上才測得出「按完跳下一題」
   await p.click('#live-lbar [data-lmode="unrev"]'); await p.waitForTimeout(2500);
   const ub = await texts('#live-list .sec-h'); ok(ub.map((h) => h.replace(/^[▸▾]\s*/, '').replace(/\s+\d+\s*題$/, '')).join() === PB.names.join(), '未審查題目第一層：照 bank/pending.json 的 batch', [ub, PB.names]);
   ok(ub.every((h) => /\d+ 題$/.test(h)), '每組右側「N 題」');
@@ -228,6 +229,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.reload(); await p.waitForTimeout(3500);
   const kept = await p.evaluate(() => Object.keys(ED.draft).filter((k) => k.startsWith('act:')).length); ok(kept >= 5, '重新整理後草稿保留', kept);
   await p.evaluate(() => { ED.draft = {}; ED.saveDraft && ED.saveDraft(true); });
+  } else console.log('略過 未審查題目檢查：bank/pending.json 不到 2 題');
   ok(!errs.length, 'console 沒有錯誤', errs);
   await b.close();
   console.log(`結果：${pass} 通過、${fail} 失敗`); process.exit(fail ? 1 : 0);

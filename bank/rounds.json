@@ -30,11 +30,11 @@
     "anime1",
     "know5",
     "anime2",
-    "filmChoice1",
+    "filmHP1",
     "logo1",
-    "safety2",
+    "know14",
     "OPMF",
-    "mWesternMix1",
+    "anime11",
     "m2000sMix1"
    ],
    "chase": 6
@@ -53,7 +53,7 @@
     "FMA",
     "anime8",
     "anime6",
-    "animeOPMix1",
+    "anime9",
     "jpThemeMix1"
    ],
    "chase": 6
@@ -67,12 +67,12 @@
     "know1",
     "anime5",
     "know2",
-    "filmChoice1",
+    "filmStephen1",
     "know3",
     "safety1",
     "ZH",
     "newyear1",
-    "mClassicMix1",
+    "anime10",
     "mClassicMix2"
    ],
    "chase": 6
@@ -109,7 +109,7 @@
     "safety2",
     "know10",
     "know11",
-    "newyear1",
+    "know15",
     "know12",
     "know13"
    ],
@@ -133,23 +133,18 @@
   "topic": "示範",
   "slot": "demo",
   "ids": [
-   "cold-322",
-   "cold-218",
    "cold-368",
-   "cold-284",
-   "anime-125",
+   "cold-218",
+   "ksong-495",
    "pic-064-person1",
-   "pic-024-person1",
-   "brand-017-brand",
-   "ksong-547",
-   "ksong-349"
+   "ksong-547"
   ]
  },
  "rounds": [
   {
    "key": "OP",
    "family": "OP",
-   "name": "系列關卡：航海王 司法島篇",
+   "name": "系列・航海王 司法島篇",
    "desc": "一首歌，一段故事，你跟得上嗎？",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -200,7 +195,7 @@
   {
    "key": "OPID",
    "family": "OP",
-   "name": "系列關卡：航海王 推進城篇",
+   "name": "系列・航海王 推進城篇",
    "desc": "前奏一下，故事就開始了",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -240,7 +235,7 @@
   {
    "key": "ZH",
    "family": "ZH",
-   "name": "系列關卡：後宮甄嬛傳",
+   "name": "系列・後宮甄嬛傳",
    "desc": "聽完這首歌，劇情由你接下去",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -332,7 +327,7 @@
   {
    "key": "NA",
    "family": "NA",
-   "name": "系列關卡：火影忍者疾風傳",
+   "name": "系列・火影忍者 四戰篇",
    "desc": "這段故事，你還記得多少？",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -372,7 +367,7 @@
   {
    "key": "FMA",
    "family": "FMA",
-   "name": "系列關卡：鋼之鍊金術師",
+   "name": "系列・鋼之鍊金術師",
    "desc": "一句台詞，打開一整段回憶",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -449,7 +444,7 @@
   {
    "key": "KN",
    "family": "KN",
-   "name": "系列關卡：名偵探柯南 黑鐵的魚影",
+   "name": "系列・名偵探柯南 黑鐵的魚影",
    "desc": "一段預告，牽出一連串謎團",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -503,7 +498,7 @@
   {
    "key": "KMY",
    "family": "KMY",
-   "name": "系列關卡：鬼滅之刃 立志篇",
+   "name": "系列・鬼滅之刃 立志篇",
    "desc": "先別急著唱，劇情還在後頭",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -550,7 +545,7 @@
   {
    "key": "KMY2",
    "family": "KMY",
-   "name": "系列關卡：鬼滅之刃 無限列車篇",
+   "name": "系列・鬼滅之刃 無限列車篇",
    "desc": "熟悉的旋律，熟悉的那一段",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -590,7 +585,7 @@
   {
    "key": "NA3",
    "family": "NA",
-   "name": "系列關卡：火影忍者 自來也篇",
+   "name": "系列・火影忍者 自來也篇",
    "desc": "這一段，看過的人都忘不了",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -629,7 +624,7 @@
   {
    "key": "KN2",
    "family": "KN",
-   "name": "系列關卡：名偵探柯南 黑衣組織篇",
+   "name": "系列・名偵探柯南 黑衣組織篇",
    "desc": "這個聲音，你一定聽過",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -669,7 +664,7 @@
   {
    "key": "NA2",
    "family": "NA",
-   "name": "系列關卡：火影忍者 中忍考試篇",
+   "name": "系列・火影忍者 中忍考試篇",
    "desc": "從第一個音符開始追劇情",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -708,7 +703,7 @@
   {
    "key": "OPMF",
    "family": "OP",
-   "name": "系列關卡：航海王 頂上戰爭篇",
+   "name": "系列・航海王 頂上戰爭篇",
    "desc": "跟著劇情一路走到最後",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -747,7 +742,7 @@
   {
    "key": "HP4",
    "family": "HP",
-   "name": "系列關卡：哈利波特 火盃的考驗",
+   "name": "系列・哈利波特 火盃的考驗",
    "desc": "一張畫面，接出整段故事",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -781,7 +776,7 @@
   {
    "key": "coldChoice1",
    "family": "coldChoice1",
-   "name": "冷知識・生活常識｜選擇題 1",
+   "name": "知識・生活常識 5",
    "desc": "你以為你知道？",
    "category": "知識題",
    "mode": "所有人答",
@@ -801,16 +796,16 @@
     "cold-079",
     "cold-014",
     "cold-078",
-    "cold-024",
-    "cold-016",
     "cold-022",
+    "cold-237",
+    "cold-024",
     "cold-319"
    ]
   },
   {
    "key": "coldChoice2",
    "family": "coldChoice2",
-   "name": "冷知識・生活常識｜選擇題 2",
+   "name": "知識・生活常識 6",
    "desc": "這也能長知識！",
    "category": "知識題",
    "mode": "所有人答",
@@ -824,22 +819,22 @@
    "topic": "冷知識",
    "slot": "warmup",
    "ids": [
-    "cold-005",
     "cold-167",
     "cold-023",
-    "cold-333",
-    "cold-318",
     "cold-012",
-    "cold-017",
-    "cold-337",
     "cold-013",
-    "cold-066"
+    "cold-066",
+    "cold-248",
+    "cold-296",
+    "cold-228",
+    "cold-238",
+    "cold-234"
    ]
   },
   {
    "key": "coldMix1",
    "family": "coldMix1",
-   "name": "冷知識・生活常識 1",
+   "name": "知識・生活常識 1",
    "desc": "原來是這樣！",
    "topic": "冷知識",
    "category": "知識題",
@@ -857,22 +852,22 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-007",
-    "cold-003",
-    "cold-063",
+    "cold-313",
     "cold-168",
-    "cold-021",
-    "cold-086",
-    "cold-077",
-    "cold-075",
     "cold-020",
-    "cold-060"
+    "cold-060",
+    "cold-243",
+    "cold-249",
+    "cold-199",
+    "cold-003",
+    "cold-021",
+    "cold-075"
    ]
   },
   {
    "key": "coldMix2",
    "family": "coldMix2",
-   "name": "冷知識・生活常識 2",
+   "name": "知識・生活常識 2",
    "desc": "原來是這樣！",
    "topic": "冷知識",
    "category": "知識題",
@@ -890,22 +885,22 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-070",
-    "cold-072",
+    "cold-366",
+    "cold-272",
     "cold-009",
-    "cold-050",
     "cold-097",
-    "cold-048",
-    "cold-065",
-    "cold-076",
-    "cold-053",
-    "cold-085"
+    "cold-256",
+    "cold-245",
+    "cold-257",
+    "cold-288",
+    "cold-244",
+    "cold-057"
    ]
   },
   {
    "key": "coldMix3",
    "family": "coldMix3",
-   "name": "冷知識・生活常識 3",
+   "name": "知識・生活常識 3",
    "desc": "原來是這樣！",
    "topic": "冷知識",
    "category": "知識題",
@@ -923,22 +918,22 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
+    "cold-214",
+    "cold-277",
+    "cold-107",
+    "cold-084",
+    "cold-372",
     "cold-061",
     "cold-001",
     "cold-049",
-    "cold-051",
-    "cold-214",
     "cold-074",
-    "cold-052",
-    "cold-067",
-    "cold-107",
-    "cold-084"
+    "cold-058"
    ]
   },
   {
    "key": "coldMix4",
    "family": "coldMix4",
-   "name": "冷知識・生活常識 4",
+   "name": "知識・生活常識 4",
    "desc": "原來是這樣！",
    "topic": "冷知識",
    "category": "知識題",
@@ -956,22 +951,22 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-073",
+    "cold-367",
     "cold-356",
+    "cold-008",
+    "cold-103",
+    "cold-068",
+    "cold-073",
     "cold-062",
     "cold-010",
-    "cold-008",
     "cold-071",
-    "cold-103",
-    "cold-064",
-    "cold-082",
-    "cold-068"
+    "cold-082"
    ]
   },
   {
    "key": "schoolMix1",
    "family": "schoolMix1",
-   "name": "學校知識・數理史地 1",
+   "name": "知識・數理史地 1",
    "desc": "課本裡的真本事",
    "topic": "學校知識",
    "category": "知識題",
@@ -989,22 +984,21 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-339",
-    "cold-328",
-    "cold-352",
-    "cold-123",
+    "cold-280",
+    "cold-293",
+    "cold-166",
     "cold-331",
     "cold-125",
-    "cold-140",
-    "cold-347",
     "cold-041",
-    "cold-029"
+    "cold-380",
+    "cold-328",
+    "cold-347"
    ]
   },
   {
    "key": "schoolMix2",
    "family": "schoolMix2",
-   "name": "學校知識・數理史地 2",
+   "name": "知識・數理史地 2",
    "desc": "課本裡的真本事",
    "topic": "學校知識",
    "category": "知識題",
@@ -1022,22 +1016,22 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
+    "cold-146",
+    "cold-279",
+    "cold-284",
     "cold-330",
     "cold-035",
-    "cold-121",
     "cold-329",
     "cold-351",
-    "cold-320",
-    "cold-146",
-    "cold-045",
-    "cold-128",
-    "cold-279"
+    "cold-298",
+    "cold-301",
+    "cold-320"
    ]
   },
   {
    "key": "schoolMix3",
    "family": "schoolMix3",
-   "name": "學校知識・數理史地 3",
+   "name": "知識・數理史地 3",
    "desc": "課本裡的真本事",
    "topic": "學校知識",
    "category": "知識題",
@@ -1055,22 +1049,22 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-326",
+    "cold-360",
+    "cold-306",
+    "cold-139",
+    "cold-043",
     "cold-332",
     "cold-031",
     "cold-353",
     "cold-344",
-    "cold-324",
-    "cold-129",
-    "cold-044",
-    "cold-139",
-    "cold-043"
+    "cold-322",
+    "cold-324"
    ]
   },
   {
    "key": "schoolMix4",
    "family": "schoolMix4",
-   "name": "學校知識・數理史地 4",
+   "name": "知識・數理史地 4",
    "desc": "課本裡的真本事",
    "topic": "學校知識",
    "category": "知識題",
@@ -1088,22 +1082,22 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-348",
+    "cold-037",
+    "cold-026",
+    "cold-028",
+    "cold-378",
+    "cold-374",
+    "cold-291",
     "cold-338",
     "cold-025",
     "cold-336",
-    "cold-349",
-    "cold-037",
-    "cold-027",
-    "cold-026",
-    "cold-047",
-    "cold-028"
+    "cold-047"
    ]
   },
   {
    "key": "schoolMix5",
    "family": "schoolMix5",
-   "name": "學校知識・數理史地 5",
+   "name": "知識・數理史地 5",
    "desc": "課本裡的真本事",
    "topic": "學校知識",
    "category": "知識題",
@@ -1121,22 +1115,22 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-346",
-    "cold-325",
-    "cold-343",
-    "cold-335",
+    "cold-308",
     "cold-153",
     "cold-136",
-    "cold-046",
     "cold-038",
-    "cold-040",
-    "cold-030"
+    "cold-030",
+    "cold-346",
+    "cold-325",
+    "cold-335",
+    "cold-046",
+    "cold-040"
    ]
   },
   {
    "key": "logo1",
    "family": "logo1",
-   "name": "品牌・看標誌猜品牌｜問答題 1",
+   "name": "品牌・看標誌猜品牌 1",
    "desc": "天天看到還叫不出來？",
    "category": "知識題",
    "mode": "搶答",
@@ -1183,16 +1177,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-417",
     "anime-655",
+    "anime-417",
+    "anime-434",
+    "anime-260",
+    "anime-169",
+    "anime-678",
     "anime-001",
     "anime-685",
-    "anime-434",
     "pic-012-person1",
-    "pic-044-person1",
-    "anime-678",
-    "anime-260",
-    "anime-169"
+    "pic-044-person1"
    ]
   },
   {
@@ -1216,16 +1210,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-444",
     "anime-659",
-    "anime-100",
+    "anime-444",
+    "anime-267",
+    "anime-131",
+    "anime-168",
+    "anime-670",
+    "anime-035",
     "anime-002",
     "pic-050-person1",
-    "anime-267",
-    "pic-037-person1",
-    "anime-131",
-    "anime-670",
-    "anime-168"
+    "pic-037-person1"
    ]
   },
   {
@@ -1249,16 +1243,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-010",
+    "anime-682",
     "anime-428",
-    "pic-036-person1",
-    "pic-063-person1",
-    "anime-526",
-    "pic-026-person1",
     "anime-426",
     "anime-234",
-    "anime-682",
-    "anime-193"
+    "anime-193",
+    "anime-526",
+    "anime-010",
+    "pic-036-person1",
+    "pic-063-person1",
+    "pic-026-person1"
    ]
   },
   {
@@ -1282,14 +1276,14 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-442",
     "anime-683",
-    "anime-011",
-    "pic-025-person1",
+    "anime-442",
     "anime-140",
-    "anime-668",
     "anime-686",
     "anime-156",
+    "anime-668",
+    "anime-102",
+    "pic-025-person1",
     "pic-027-person1",
     "anime-221"
    ]
@@ -1316,15 +1310,15 @@
    "slot": "main",
    "ids": [
     "anime-656",
+    "anime-657",
     "anime-451",
-    "anime-700",
     "anime-412",
-    "pic-045-person1",
     "anime-671",
+    "anime-700",
     "anime-699",
     "anime-684",
     "anime-704",
-    "anime-657"
+    "pic-045-person1"
    ]
   },
   {
@@ -1348,16 +1342,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-395",
     "anime-660",
+    "anime-395",
     "anime-263",
-    "pic-089-person1",
     "anime-446",
+    "anime-219",
+    "anime-666",
+    "pic-089-person1",
     "pic-049-person1",
     "anime-211",
-    "pic-098-person1",
-    "anime-666",
-    "anime-219"
+    "pic-098-person1"
    ]
   },
   {
@@ -1381,14 +1375,14 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-445",
-    "anime-202",
-    "anime-398",
     "anime-661",
+    "anime-445",
+    "anime-398",
+    "anime-259",
+    "anime-669",
+    "anime-202",
     "pic-052-item",
     "pic-013-person1",
-    "anime-669",
-    "anime-259",
     "anime-039",
     "anime-266"
    ]
@@ -1414,23 +1408,23 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
+    "anime-681",
     "anime-246",
     "anime-443",
-    "anime-664",
     "anime-145",
-    "pic-053-person1",
     "anime-411",
-    "anime-681",
     "anime-679",
-    "pic-103-person1",
-    "anime-207"
+    "anime-207",
+    "anime-664",
+    "pic-053-person1",
+    "pic-103-person1"
    ]
   },
   {
    "key": "anime9",
    "family": "anime9",
    "name": "動漫・熱門作品 9",
-   "desc": "追番也是一種實力",
+   "desc": "這些角色你都認得嗎",
    "category": "動漫題",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -1448,22 +1442,22 @@
    "slot": "main",
    "ids": [
     "anime-396",
-    "anime-175",
     "anime-450",
-    "anime-132",
     "anime-231",
-    "pic-051-person1",
     "anime-242",
+    "anime-180",
+    "anime-175",
+    "anime-132",
+    "pic-051-person1",
     "anime-225",
-    "pic-023-person1",
-    "anime-180"
+    "pic-023-person1"
    ]
   },
   {
    "key": "anime10",
    "family": "anime10",
    "name": "動漫・熱門作品 10",
-   "desc": "二次元的期中考",
+   "desc": "動漫知識大放送",
    "category": "動漫題",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -1481,22 +1475,22 @@
    "slot": "main",
    "ids": [
     "anime-413",
-    "anime-170",
     "anime-244",
-    "pic-100-person1",
     "anime-173",
     "anime-448",
+    "anime-007",
+    "anime-170",
+    "pic-100-person1",
     "pic-065-person1",
     "anime-265",
-    "anime-302",
-    "anime-007"
+    "anime-302"
    ]
   },
   {
    "key": "anime11",
    "family": "anime11",
    "name": "動漫・熱門作品 11",
-   "desc": "名字就在嘴邊",
+   "desc": "名場面還記得嗎",
    "category": "動漫題",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -1514,14 +1508,14 @@
    "slot": "main",
    "ids": [
     "anime-264",
+    "anime-239",
+    "anime-198",
+    "anime-452",
+    "anime-419",
     "anime-108",
     "pic-030-person1",
     "anime-009",
-    "anime-239",
-    "anime-198",
     "pic-099-person1",
-    "anime-452",
-    "anime-419",
     "anime-190"
    ]
   },
@@ -1547,13 +1541,13 @@
    "slot": "main",
    "ids": [
     "anime-250",
-    "anime-101",
-    "pic-101-person1",
-    "pic-018-person1",
     "anime-241",
     "anime-228",
     "anime-453",
     "anime-003",
+    "anime-101",
+    "pic-101-person1",
+    "pic-018-person1",
     "anime-229",
     "anime-178"
    ]
@@ -1580,15 +1574,15 @@
    "slot": "main",
    "ids": [
     "anime-430",
-    "anime-449",
+    "anime-511",
+    "anime-261",
+    "anime-418",
+    "anime-262",
     "anime-148",
     "pic-022-person1",
     "anime-253",
     "pic-029-person1",
-    "anime-261",
-    "anime-418",
-    "anime-307",
-    "anime-262"
+    "anime-307"
    ]
   },
   {
@@ -1615,13 +1609,13 @@
     "anime-424",
     "anime-408",
     "anime-389",
+    "anime-399",
+    "anime-212",
     "anime-209",
     "anime-196",
-    "anime-399",
     "pic-062-person1",
     "anime-104",
-    "pic-085-person1",
-    "anime-212"
+    "pic-085-person1"
    ]
   },
   {
@@ -1645,16 +1639,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "pic-086-work",
     "anime-422",
     "anime-401",
+    "anime-433",
+    "anime-159",
+    "anime-006",
+    "pic-086-work",
     "anime-270",
     "pic-084-person1",
     "anime-139",
-    "anime-254",
-    "anime-433",
-    "anime-159",
-    "anime-006"
+    "anime-254"
    ]
   },
   {
@@ -1678,16 +1672,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-133",
-    "anime-226",
     "anime-280",
     "anime-230",
-    "pic-102-person1",
-    "pic-055-person1",
     "anime-432",
     "anime-438",
-    "anime-252",
-    "anime-008"
+    "anime-008",
+    "anime-133",
+    "anime-226",
+    "pic-102-person1",
+    "pic-055-person1",
+    "anime-252"
    ]
   },
   {
@@ -1712,15 +1706,15 @@
    "slot": "main",
    "ids": [
     "anime-402",
+    "anime-161",
+    "anime-440",
+    "anime-281",
+    "anime-150",
     "anime-158",
     "anime-216",
     "pic-057-person1",
-    "anime-161",
     "anime-038",
-    "anime-440",
-    "anime-281",
-    "pic-002-person1",
-    "anime-150"
+    "pic-002-person1"
    ]
   },
   {
@@ -1745,14 +1739,14 @@
    "slot": "main",
    "ids": [
     "anime-431",
-    "anime-166",
-    "anime-034",
     "anime-425",
-    "pic-054-person1",
     "anime-194",
-    "pic-020-person1",
     "anime-136",
     "anime-227",
+    "anime-166",
+    "anime-034",
+    "pic-054-person1",
+    "pic-020-person1",
     "anime-223"
    ]
   },
@@ -1777,16 +1771,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-415",
-    "anime-247",
+    "anime-504",
     "anime-233",
     "anime-279",
-    "anime-237",
     "anime-164",
+    "anime-157",
+    "anime-247",
+    "anime-237",
     "pic-056-person1",
     "anime-127",
-    "pic-097-person1",
-    "anime-157"
+    "pic-097-person1"
    ]
   },
   {
@@ -1813,10 +1807,10 @@
     "anime-414",
     "anime-427",
     "anime-135",
+    "anime-249",
     "anime-271",
     "anime-126",
     "pic-001-person1",
-    "anime-249",
     "pic-043-person1",
     "anime-146",
     "anime-189"
@@ -1844,15 +1838,15 @@
    "slot": "main",
    "ids": [
     "anime-455",
-    "anime-181",
     "anime-274",
-    "anime-128",
     "anime-441",
     "anime-392",
+    "anime-043",
+    "anime-181",
+    "anime-128",
     "anime-255",
     "anime-160",
-    "anime-215",
-    "anime-043"
+    "anime-215"
    ]
   },
   {
@@ -1878,14 +1872,14 @@
    "ids": [
     "anime-456",
     "anime-409",
-    "anime-185",
     "anime-269",
+    "anime-210",
+    "anime-050",
+    "anime-185",
     "anime-167",
     "anime-149",
-    "anime-210",
     "anime-204",
-    "anime-014",
-    "anime-050"
+    "anime-014"
    ]
   },
   {
@@ -1909,14 +1903,14 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-277",
     "anime-457",
     "anime-410",
+    "anime-393",
+    "anime-404",
+    "anime-277",
     "anime-214",
     "anime-192",
-    "anime-393",
     "anime-106",
-    "anime-404",
     "anime-172",
     "anime-199"
    ]
@@ -1944,14 +1938,14 @@
    "ids": [
     "anime-458",
     "anime-436",
-    "anime-278",
     "anime-406",
+    "anime-420",
+    "anime-224",
+    "anime-278",
     "anime-200",
     "anime-004",
     "anime-137",
-    "anime-165",
-    "anime-420",
-    "anime-224"
+    "anime-165"
    ]
   },
   {
@@ -1976,13 +1970,13 @@
    "slot": "main",
    "ids": [
     "anime-459",
-    "anime-182",
-    "anime-142",
-    "anime-171",
     "anime-439",
     "anime-272",
     "anime-391",
-    "anime-407",
+    "anime-506",
+    "anime-182",
+    "anime-142",
+    "anime-171",
     "anime-197",
     "anime-017"
    ]
@@ -2010,13 +2004,13 @@
    "ids": [
     "anime-437",
     "anime-460",
-    "anime-248",
-    "anime-268",
     "anime-447",
-    "anime-179",
-    "anime-217",
     "anime-147",
     "anime-400",
+    "anime-248",
+    "anime-268",
+    "anime-179",
+    "anime-217",
     "anime-016"
    ]
   },
@@ -2041,16 +2035,16 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
-    "anime-421",
+    "anime-036",
     "anime-403",
+    "anime-256",
+    "anime-213",
+    "anime-015",
     "anime-162",
     "anime-205",
-    "anime-256",
     "anime-188",
     "anime-238",
-    "anime-213",
-    "anime-276",
-    "anime-015"
+    "anime-276"
    ]
   },
   {
@@ -2075,14 +2069,14 @@
    "slot": "main",
    "ids": [
     "anime-435",
-    "anime-176",
     "anime-397",
-    "anime-130",
     "anime-454",
-    "anime-183",
-    "anime-206",
     "anime-184",
     "anime-151",
+    "anime-176",
+    "anime-130",
+    "anime-183",
+    "anime-206",
     "anime-138"
    ]
   },
@@ -2108,14 +2102,14 @@
    "slot": "main",
    "ids": [
     "anime-394",
+    "anime-040",
+    "anime-251",
+    "anime-144",
     "anime-201",
     "anime-273",
     "anime-187",
-    "anime-040",
     "anime-232",
-    "anime-251",
     "anime-013",
-    "anime-144",
     "anime-218"
    ]
   },
@@ -2141,52 +2135,21 @@
    "slot": "main",
    "ids": [
     "anime-416",
-    "anime-203",
     "anime-163",
     "anime-405",
+    "anime-154",
+    "anime-203",
     "anime-141",
     "anime-236",
     "anime-275",
     "anime-222",
-    "anime-174",
-    "anime-154"
+    "anime-174"
    ]
   },
   {
    "key": "animeOP",
    "family": "animeOP",
-   "name": "主題曲・動畫片頭｜問答題",
-   "desc": "片頭一響就想跟著唱",
-   "category": "音樂題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "動畫片頭",
-   "slot": "main",
-   "ids": [
-    "anime-076",
-    "anime-061",
-    "anime-051",
-    "anime-284",
-    "anime-283",
-    "anime-285",
-    "anime-069",
-    "anime-282",
-    "anime-301",
-    "anime-286",
-    "anime-300"
-   ],
-   "pick": 10
-  },
-  {
-   "key": "animeOPMix1",
-   "family": "animeOPMix1",
-   "name": "主題曲・動畫片頭 2",
+   "name": "主題曲・動畫片頭 1",
    "desc": "片頭一響就想跟著唱",
    "category": "音樂題",
    "mode": "搶答",
@@ -2200,52 +2163,220 @@
    "topic": "動畫片頭",
    "slot": "main",
    "ids": [
+    "anime-076",
     "anime-672",
-    "anime-061",
-    "anime-051",
     "anime-674",
-    "anime-283",
-    "anime-676",
-    "anime-069",
+    "ksong-507",
+    "ksong-569",
+    "ksong-572",
     "anime-282",
-    "anime-301",
+    "anime-283",
+    "anime-069",
+    "anime-676",
     "anime-300"
    ],
    "pick": 10
   },
   {
-   "key": "filmChoice1",
-   "family": "filmChoice1",
-   "name": "影視・熱門作品｜選擇題",
-   "desc": "這些年沒白看吧？",
+   "key": "filmHP1",
+   "family": "filmHP1",
+   "name": "影視・哈利波特 1",
+   "desc": "魔法世界報到",
+   "topic": "影視",
    "category": "影視題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
    "scoring": {
-    "fixed": 1,
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
     "penalty": 0
    },
    "music": false,
-   "type": "choice",
-   "topic": "影視",
+   "type": "mixed",
    "slot": "main",
    "ids": [
-    "anime-521",
-    "anime-116",
+    "anime-569",
     "anime-019",
+    "anime-567",
+    "anime-639",
+    "anime-571",
+    "anime-570",
+    "anime-018",
+    "anime-044",
+    "anime-566",
+    "anime-568"
+   ]
+  },
+  {
+   "key": "filmHP2",
+   "family": "filmHP2",
+   "name": "影視・哈利波特 2",
+   "desc": "霍格華茲開學了",
+   "topic": "影視",
+   "category": "影視題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "anime-572",
+    "anime-573",
     "anime-023",
-    "anime-523",
-    "anime-048",
-    "anime-022",
-    "anime-117",
+    "anime-575",
+    "anime-045",
+    "anime-698",
+    "anime-113",
+    "anime-574",
+    "anime-576",
+    "anime-578"
+   ]
+  },
+  {
+   "key": "filmHP3",
+   "family": "filmHP3",
+   "name": "影視・哈利波特 3",
+   "desc": "巫師也要考試",
+   "topic": "影視",
+   "category": "影視題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "anime-580",
+    "anime-374",
+    "anime-378",
+    "anime-583",
+    "anime-585",
     "anime-021",
-    "anime-045"
+    "anime-586",
+    "anime-022",
+    "anime-581",
+    "anime-584"
+   ]
+  },
+  {
+   "key": "filmHP4",
+   "family": "filmHP4",
+   "name": "影視・哈利波特 4",
+   "desc": "你是麻瓜嗎",
+   "topic": "影視",
+   "category": "影視題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "anime-626",
+    "anime-640",
+    "anime-641",
+    "anime-636",
+    "anime-627",
+    "anime-020",
+    "anime-124",
+    "anime-582",
+    "anime-588"
+   ]
+  },
+  {
+   "key": "filmStephen1",
+   "family": "filmStephen1",
+   "name": "影視・周星馳電影",
+   "desc": "無厘頭也有學問",
+   "topic": "影視",
+   "category": "影視題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "anime-709",
+    "anime-713",
+    "anime-344",
+    "pic-072-work",
+    "pic-075-work",
+    "pic-128-quote",
+    "pic-067-item",
+    "pic-028-quote",
+    "pic-127-quote"
+   ]
+  },
+  {
+   "key": "filmMarvel1",
+   "family": "filmMarvel1",
+   "name": "影視・漫威電影",
+   "desc": "英雄集合！",
+   "topic": "影視",
+   "category": "影視題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "anime-116",
+    "anime-117",
+    "anime-048",
+    "anime-118",
+    "anime-115",
+    "anime-024",
+    "anime-025",
+    "anime-046",
+    "anime-026",
+    "anime-096"
    ]
   },
   {
    "key": "safety1",
    "family": "safety1",
-   "name": "生活安全常識｜選擇題 1",
+   "name": "知識・生活安全 1",
    "desc": "保命技能點滿了嗎？",
    "category": "知識題",
    "mode": "所有人答",
@@ -2260,7 +2391,6 @@
    "topic": "生活安全",
    "ids": [
     "cold-087",
-    "cold-340",
     "cold-091",
     "cold-106",
     "cold-102",
@@ -2268,13 +2398,14 @@
     "cold-096",
     "cold-098",
     "cold-109",
-    "cold-089"
+    "cold-089",
+    "cold-340"
    ]
   },
   {
    "key": "safety2",
    "family": "safety2",
-   "name": "生活安全常識｜選擇題 2",
+   "name": "知識・生活安全 2",
    "desc": "平常沒事，出事有用",
    "category": "知識題",
    "mode": "所有人答",
@@ -2303,7 +2434,7 @@
   {
    "key": "school1",
    "family": "school1",
-   "name": "學校知識・國小到高中｜選擇題 1",
+   "name": "知識・國小到高中 1",
    "desc": "你確定你畢業了？",
    "category": "知識題",
    "mode": "所有人答",
@@ -2317,22 +2448,22 @@
    "slot": "main",
    "topic": "學校知識",
    "ids": [
+    "cold-209",
+    "cold-124",
+    "cold-145",
+    "cold-130",
     "cold-342",
     "cold-350",
     "cold-327",
-    "cold-124",
-    "cold-334",
     "cold-323",
     "cold-345",
-    "cold-209",
-    "cold-145",
-    "cold-130"
+    "cold-080"
    ]
   },
   {
    "key": "newyear1",
    "family": "newyear1",
-   "name": "冷知識・2027 新年｜選擇題",
+   "name": "知識・2027 新年",
    "desc": "迎接 2027",
    "category": "知識題",
    "mode": "所有人答",
@@ -2346,8 +2477,6 @@
    "slot": "main",
    "topic": "2027新年",
    "ids": [
-    "cold-354",
-    "cold-355",
     "cold-155",
     "cold-158",
     "cold-156",
@@ -2355,14 +2484,16 @@
     "cold-163",
     "cold-157",
     "cold-159",
-    "cold-160"
+    "cold-160",
+    "cold-354",
+    "cold-355"
    ]
   },
   {
    "key": "mClassic1",
    "family": "mClassic1",
    "name": "華語歌曲・經典老歌 1",
-   "desc": "一不小心暴露年齡",
+   "desc": "老歌一響全場合唱",
    "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
@@ -2375,13 +2506,13 @@
    "topic": "經典老歌",
    "slot": "music",
    "ids": [
+    "ksong-548",
+    "ksong-549",
+    "ksong-551",
     "ksong-512",
     "ksong-530",
     "ksong-545",
     "ksong-556",
-    "ksong-508",
-    "ksong-513",
-    "ksong-529",
     "ksong-542",
     "ksong-510",
     "ksong-546"
@@ -2404,17 +2535,11 @@
    "topic": "經典老歌",
    "slot": "music",
    "ids": [
-    "ksong-594",
-    "ksong-508",
-    "ksong-595",
-    "ksong-529",
     "ksong-596",
-    "ksong-545",
-    "ksong-530",
-    "ksong-542",
-    "ksong-510",
-    "ksong-546"
-   ]
+    "ksong-508",
+    "ksong-529"
+   ],
+   "hidden": true
   },
   {
    "key": "mClassic2",
@@ -2433,17 +2558,9 @@
    "topic": "經典老歌",
    "slot": "music",
    "ids": [
-    "ksong-516",
-    "ksong-535",
-    "ksong-552",
-    "ksong-559",
-    "ksong-107",
-    "ksong-509",
-    "ksong-514",
-    "ksong-534",
-    "ksong-536",
     "ksong-550"
-   ]
+   ],
+   "hidden": true
   },
   {
    "key": "mClassicMix2",
@@ -2462,15 +2579,15 @@
    "topic": "經典老歌",
    "slot": "music",
    "ids": [
-    "ksong-535",
     "ksong-597",
-    "ksong-516",
-    "ksong-598",
-    "ksong-599",
     "ksong-509",
-    "ksong-600",
     "ksong-107",
     "ksong-534",
+    "ksong-599",
+    "ksong-600",
+    "ksong-535",
+    "ksong-516",
+    "ksong-598",
     "ksong-536"
    ]
   },
@@ -2491,45 +2608,16 @@
    "topic": "經典老歌",
    "slot": "music",
    "ids": [
+    "ksong-159",
+    "ksong-511",
+    "ksong-515",
+    "ksong-537",
     "ksong-044",
     "ksong-528",
     "ksong-539",
     "ksong-555",
     "ksong-562",
-    "ksong-159",
-    "ksong-511",
-    "ksong-515",
-    "ksong-537",
     "ksong-541"
-   ]
-  },
-  {
-   "key": "m2000s1",
-   "family": "m2000s1",
-   "name": "華語歌曲・2000 年代 1",
-   "desc": "KTV 必點的青春",
-   "category": "音樂題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "華語2000",
-   "slot": "music",
-   "ids": [
-    "ksong-004",
-    "ksong-167",
-    "ksong-302",
-    "ksong-526",
-    "ksong-557",
-    "ksong-082",
-    "ksong-068",
-    "ksong-317",
-    "ksong-525",
-    "ksong-560"
    ]
   },
   {
@@ -2549,15 +2637,13 @@
    "topic": "華語2000",
    "slot": "music",
    "ids": [
-    "ksong-004",
     "ksong-582",
-    "ksong-557",
-    "ksong-583",
+    "ksong-522",
     "ksong-584",
-    "ksong-585",
-    "ksong-586",
+    "ksong-557",
     "ksong-068",
-    "ksong-560",
+    "ksong-583",
+    "ksong-585",
     "ksong-525"
    ]
   },
@@ -2578,23 +2664,23 @@
    "topic": "華語2000",
    "slot": "music",
    "ids": [
+    "ksong-128",
+    "ksong-532",
+    "ksong-540",
     "ksong-023",
     "ksong-170",
     "ksong-517",
     "ksong-543",
-    "ksong-563",
-    "ksong-128",
     "ksong-090",
     "ksong-486",
-    "ksong-538",
-    "ksong-564"
+    "ksong-538"
    ]
   },
   {
    "key": "m2000s3",
    "family": "m2000s3",
    "name": "華語歌曲・2000 年代 3",
-   "desc": "KTV 必點的青春",
+   "desc": "這些歌陪你長大",
    "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
@@ -2607,16 +2693,16 @@
    "topic": "華語2000",
    "slot": "music",
    "ids": [
-    "ksong-151",
-    "ksong-198",
-    "ksong-524",
-    "ksong-553",
     "ksong-030",
     "ksong-498",
-    "ksong-296",
-    "ksong-519",
+    "ksong-518",
+    "ksong-531",
+    "ksong-524",
+    "ksong-553",
     "ksong-558",
-    "ksong-575"
+    "ksong-296",
+    "ksong-575",
+    "ksong-317"
    ]
   },
   {
@@ -2636,13 +2722,13 @@
    "topic": "華語2010",
    "slot": "music",
    "ids": [
+    "ksong-182",
+    "ksong-220",
+    "ksong-409",
     "ksong-114",
     "ksong-186",
     "ksong-520",
     "ksong-554",
-    "ksong-182",
-    "ksong-220",
-    "ksong-409",
     "ksong-494",
     "ksong-080",
     "ksong-180"
@@ -2652,7 +2738,7 @@
    "key": "m2010s2",
    "family": "m2010s2",
    "name": "華語歌曲・2010 年代以後 2",
-   "desc": "這首最近常聽到",
+   "desc": "你的歌單有它嗎",
    "category": "音樂題",
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
@@ -2665,44 +2751,44 @@
    "topic": "華語2010",
    "slot": "music",
    "ids": [
+    "ksong-016",
+    "ksong-228",
+    "ksong-427",
+    "ksong-527",
+    "ksong-533",
     "ksong-135",
     "ksong-496",
     "ksong-523",
-    "ksong-016",
-    "ksong-191",
-    "ksong-228",
-    "ksong-427",
     "ksong-058",
-    "ksong-098",
     "ksong-264"
    ]
   },
   {
    "key": "mWestern1",
    "family": "mWestern1",
-   "name": "西洋流行・英文歌",
+   "name": "西洋流行・英文歌 1",
    "desc": "那些年亂唱的英文歌",
    "category": "音樂題",
    "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "modeText": "選擇、排順序所有人一起答；問答題搶答",
    "scoring": {
     "fixed": 1,
     "penalty": 0
    },
    "music": true,
-   "type": "open",
+   "type": "mixed",
    "topic": "西洋流行",
    "slot": "music",
    "ids": [
-    "ksong-275",
-    "ksong-279",
+    "ksong-588",
+    "ksong-605",
+    "ksong-338",
     "ksong-308",
     "ksong-320",
     "ksong-341",
     "ksong-521",
     "ksong-544",
-    "ksong-298",
-    "ksong-330",
+    "ksong-489",
     "ksong-287"
    ]
   },
@@ -2723,22 +2809,15 @@
    "topic": "西洋流行",
    "slot": "music",
    "ids": [
-    "ksong-588",
-    "ksong-589",
-    "ksong-590",
     "ksong-275",
-    "ksong-320",
-    "ksong-341",
-    "ksong-521",
-    "ksong-544",
-    "ksong-330",
-    "ksong-287"
-   ]
+    "ksong-279"
+   ],
+   "hidden": true
   },
   {
    "key": "zhMondegreen1",
    "family": "zhMondegreen1",
-   "name": "華語歌曲・空耳｜問答題",
+   "name": "華語歌曲・空耳",
    "desc": "原來我唱錯這麼多年",
    "category": "音樂題",
    "mode": "搶答",
@@ -2753,7 +2832,6 @@
    "slot": "music",
    "ids": [
     "ksong-472",
-    "ksong-254",
     "ksong-377",
     "ksong-466",
     "ksong-491",
@@ -2769,7 +2847,7 @@
   {
    "key": "zhTheme1",
    "family": "zhTheme1",
-   "name": "主題曲・華語影視｜問答題",
+   "name": "主題曲・華語影視 1",
    "desc": "音樂一響，畫面就來",
    "category": "音樂題",
    "mode": "搶答",
@@ -2796,10 +2874,36 @@
    ]
   },
   {
+   "key": "zhTheme2",
+   "family": "zhTheme2",
+   "name": "主題曲・華語影視 2",
+   "desc": "追劇的回憶來了",
+   "category": "音樂題",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "主題曲",
+   "slot": "music",
+   "ids": [
+    "ksong-608",
+    "ksong-610",
+    "ksong-611",
+    "ksong-613",
+    "ksong-481",
+    "ksong-497",
+    "ksong-609",
+    "ksong-612"
+   ]
+  },
+  {
    "key": "jay1",
    "family": "jay1",
-   "hidden": true,
-   "name": "周杰倫專場｜問答題",
+   "name": "華語歌曲・周杰倫專場",
    "desc": "哎唷，不錯喔！",
    "category": "音樂題",
    "mode": "搶答",
@@ -2816,19 +2920,19 @@
     "ksong-004",
     "ksong-198",
     "ksong-563",
-    "ksong-519",
-    "ksong-560",
-    "ksong-564",
     "ksong-360",
     "ksong-369",
     "ksong-459",
-    "ksong-458"
+    "ksong-458",
+    "ksong-519",
+    "ksong-560",
+    "ksong-564"
    ]
   },
   {
    "key": "jpTheme1",
    "family": "jpTheme1",
-   "name": "主題曲・日本動漫｜問答題",
+   "name": "主題曲・日本動漫 1",
    "desc": "那些年沒跳過的片頭",
    "category": "音樂題",
    "mode": "搶答",
@@ -2842,17 +2946,9 @@
    "topic": "動漫主題曲",
    "slot": "music",
    "ids": [
-    "ksong-499",
-    "ksong-566",
-    "ksong-505",
-    "ksong-573",
-    "ksong-565",
-    "ksong-506",
-    "ksong-567",
-    "ksong-571",
-    "ksong-568",
-    "ksong-104"
-   ]
+    "ksong-504"
+   ],
+   "hidden": true
   },
   {
    "key": "jpThemeMix1",
@@ -2871,13 +2967,13 @@
    "topic": "動漫主題曲",
    "slot": "music",
    "ids": [
-    "ksong-499",
     "ksong-591",
-    "ksong-566",
-    "ksong-573",
     "ksong-592",
-    "ksong-571",
     "ksong-593",
+    "ksong-573",
+    "ksong-499",
+    "ksong-566",
+    "ksong-571",
     "ksong-565",
     "ksong-568",
     "ksong-104"
@@ -2886,7 +2982,7 @@
   {
    "key": "filmTheme1",
    "family": "filmTheme1",
-   "name": "主題曲・外語電影｜問答題",
+   "name": "主題曲・外語電影",
    "desc": "這首歌自帶畫面",
    "category": "音樂題",
    "mode": "搶答",
@@ -2915,7 +3011,7 @@
   {
    "key": "know1",
    "family": "know1",
-   "name": "知識題 1",
+   "name": "知識・綜合 1",
    "desc": "腦袋暖身一下",
    "topic": "知識",
    "category": "知識題",
@@ -2935,20 +3031,20 @@
    "ids": [
     "cold-317",
     "cold-307",
-    "cold-348",
-    "cold-333",
     "cold-254",
     "cold-196",
     "cold-195",
+    "cold-348",
     "cold-233",
     "cold-235",
-    "cold-204"
+    "cold-204",
+    "cold-333"
    ]
   },
   {
    "key": "know2",
    "family": "know2",
-   "name": "知識題 2",
+   "name": "知識・綜合 2",
    "desc": "這題你會嗎？",
    "topic": "知識",
    "category": "知識題",
@@ -2968,11 +3064,11 @@
    "ids": [
     "cold-303",
     "cold-178",
-    "cold-326",
-    "cold-334",
     "cold-220",
     "cold-188",
     "cold-200",
+    "cold-326",
+    "cold-334",
     "cold-251",
     "cold-048",
     "cold-077"
@@ -2981,7 +3077,7 @@
   {
    "key": "know3",
    "family": "know3",
-   "name": "知識題 3",
+   "name": "知識・綜合 3",
    "desc": "常識大考驗",
    "topic": "知識",
    "category": "知識題",
@@ -3001,11 +3097,11 @@
    "ids": [
     "cold-316",
     "cold-304",
-    "cold-343",
     "cold-129",
     "cold-232",
     "cold-189",
     "cold-261",
+    "cold-343",
     "cold-007",
     "cold-072",
     "cold-247"
@@ -3014,7 +3110,7 @@
   {
    "key": "know4",
    "family": "know4",
-   "name": "知識題 4",
+   "name": "知識・綜合 4",
    "desc": "看誰知道得多",
    "topic": "知識",
    "category": "知識題",
@@ -3034,11 +3130,11 @@
    "ids": [
     "cold-302",
     "cold-311",
-    "cold-349",
     "cold-230",
-    "cold-160",
+    "cold-219",
     "cold-190",
     "cold-193",
+    "cold-349",
     "cold-250",
     "cold-051",
     "cold-064"
@@ -3047,7 +3143,7 @@
   {
    "key": "know5",
    "family": "know5",
-   "name": "知識題 5",
+   "name": "知識・綜合 5",
    "desc": "生活處處是學問",
    "topic": "知識",
    "category": "知識題",
@@ -3080,7 +3176,7 @@
   {
    "key": "know6",
    "family": "know6",
-   "name": "知識題 6",
+   "name": "知識・綜合 6",
    "desc": "知識小達人",
    "topic": "知識",
    "category": "知識題",
@@ -3113,7 +3209,7 @@
   {
    "key": "know7",
    "family": "know7",
-   "name": "知識題 7",
+   "name": "知識・綜合 7",
    "desc": "答對就是你厲害",
    "topic": "知識",
    "category": "知識題",
@@ -3131,8 +3227,8 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-310",
     "cold-270",
+    "cold-310",
     "cold-123",
     "cold-227",
     "cold-128",
@@ -3146,7 +3242,7 @@
   {
    "key": "know8",
    "family": "know8",
-   "name": "知識題 8",
+   "name": "知識・綜合 8",
    "desc": "腦袋暖身中",
    "topic": "知識",
    "category": "知識題",
@@ -3179,7 +3275,7 @@
   {
    "key": "know9",
    "family": "know9",
-   "name": "知識題 9",
+   "name": "知識・綜合 9",
    "desc": "冷門也難不倒",
    "topic": "知識",
    "category": "知識題",
@@ -3212,8 +3308,8 @@
   {
    "key": "know10",
    "family": "know10",
-   "name": "知識題 10",
-   "desc": "常識大考驗",
+   "name": "知識・綜合 10",
+   "desc": "腦袋動起來",
    "topic": "知識",
    "category": "知識題",
    "mode": "搶答",
@@ -3245,7 +3341,7 @@
   {
    "key": "know11",
    "family": "know11",
-   "name": "知識題 11",
+   "name": "知識・綜合 11",
    "desc": "你真的知道嗎",
    "topic": "知識",
    "category": "知識題",
@@ -3278,8 +3374,8 @@
   {
    "key": "know12",
    "family": "know12",
-   "name": "知識題 12",
-   "desc": "生活處處是學問",
+   "name": "知識・綜合 12",
+   "desc": "冷知識別小看",
    "topic": "知識",
    "category": "知識題",
    "mode": "搶答",
@@ -3311,7 +3407,7 @@
   {
    "key": "know13",
    "family": "know13",
-   "name": "知識題 13",
+   "name": "知識・綜合 13",
    "desc": "知識無極限",
    "topic": "知識",
    "category": "知識題",
@@ -3329,10 +3425,10 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-389",
+    "cold-282",
     "cold-364",
     "cold-121",
-    "cold-384",
+    "cold-278",
     "cold-215",
     "cold-260",
     "cold-289",
@@ -3340,75 +3436,16 @@
     "cold-206",
     "cold-045"
    ]
-  }
- ],
- "freeRounds": [
-  {
-   "key": "free-coldCchoice1",
-   "family": "free-coldCchoice",
-   "name": "冷知識・生活常識｜選擇題 1",
-   "desc": "你以為你知道？",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "冷知識",
-   "free": true,
-   "ids": [
-    "cold-008",
-    "cold-022",
-    "cold-012",
-    "cold-333",
-    "cold-069",
-    "cold-066",
-    "cold-319",
-    "cold-084",
-    "cold-085",
-    "cold-024"
-   ]
   },
   {
-   "key": "free-coldCchoice2",
-   "family": "free-coldCchoice",
-   "name": "冷知識・生活常識｜選擇題 2",
-   "desc": "這也能長知識！",
+   "key": "know14",
+   "family": "know14",
+   "name": "知識・綜合 14",
+   "desc": "腦袋轉個彎",
+   "topic": "知識",
    "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "冷知識",
-   "free": true,
-   "ids": [
-    "cold-009",
-    "cold-320",
-    "cold-013",
-    "cold-078",
-    "cold-014",
-    "cold-023",
-    "cold-337",
-    "cold-017",
-    "cold-020",
-    "cold-068"
-   ]
-  },
-  {
-   "key": "free-hardCchoice1",
-   "family": "free-hardCchoice",
-   "name": "學校知識・數理史地｜選擇題",
-   "desc": "學霸請就位",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
    "scoring": {
     "level": {
      "1": 1,
@@ -3418,287 +3455,60 @@
     "penalty": 0
    },
    "music": false,
-   "type": "choice",
-   "topic": "硬知識",
-   "free": true,
+   "type": "mixed",
+   "slot": "main",
    "ids": [
-    "cold-332",
-    "cold-032",
-    "cold-027",
-    "cold-026",
-    "cold-029",
-    "cold-043",
-    "cold-030",
-    "cold-028",
-    "cold-279",
-    "cold-041"
+    "cold-172",
+    "cold-176",
+    "cold-171",
+    "cold-276",
+    "cold-223",
+    "cold-283",
+    "cold-285",
+    "cold-292",
+    "cold-225",
+    "cold-208"
    ]
   },
   {
-   "key": "free-safety1",
-   "family": "free-safety",
-   "name": "生活安全常識｜選擇題 1",
-   "desc": "保命技能點滿了嗎？",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "生活安全",
-   "free": true,
-   "ids": [
-    "cold-087",
-    "cold-340",
-    "cold-091",
-    "cold-106",
-    "cold-102",
-    "cold-105",
-    "cold-096",
-    "cold-098",
-    "cold-109",
-    "cold-089"
-   ]
-  },
-  {
-   "key": "free-safety2",
-   "family": "free-safety",
-   "name": "生活安全常識｜選擇題 2",
-   "desc": "平常沒事，出事有用",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "生活安全",
-   "free": true,
-   "ids": [
-    "cold-093",
-    "cold-094",
-    "cold-100",
-    "cold-104",
-    "cold-088",
-    "cold-111",
-    "cold-101",
-    "cold-099",
-    "cold-095",
-    "cold-321"
-   ]
-  },
-  {
-   "key": "free-school1",
-   "family": "free-school",
-   "name": "學校知識・國小到高中｜選擇題 1",
-   "desc": "你確定你畢業了？",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "學校知識",
-   "free": true,
-   "ids": [
-    "cold-342",
-    "cold-350",
-    "cold-327",
-    "cold-124",
-    "cold-334",
-    "cold-323",
-    "cold-345",
-    "cold-325",
-    "cold-145",
-    "cold-130"
-   ]
-  },
-  {
-   "key": "free-school2",
-   "family": "free-school",
-   "name": "學校知識・國小到高中｜選擇題 2",
-   "desc": "以前到底怎麼考過的",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "學校知識",
-   "free": true,
-   "ids": [
-    "cold-343",
-    "cold-349",
-    "cold-329",
-    "cold-125",
-    "cold-336",
-    "cold-324",
-    "cold-353",
-    "cold-139",
-    "cold-146",
-    "cold-128"
-   ]
-  },
-  {
-   "key": "free-newyear1",
-   "family": "free-newyear",
-   "name": "冷知識・2027 新年｜選擇題",
-   "desc": "迎接 2027",
-   "category": "知識題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "2027新年",
-   "free": true,
-   "ids": [
-    "cold-354",
-    "cold-355",
-    "cold-155",
-    "cold-158",
-    "cold-156",
-    "cold-161",
-    "cold-163",
-    "cold-157",
-    "cold-159",
-    "cold-160"
-   ]
-  },
-  {
-   "key": "free-coldCopen1",
-   "family": "free-coldCopen",
-   "name": "冷知識・生活常識｜問答題 1",
-   "desc": "活到今天才知道",
+   "key": "know15",
+   "family": "know15",
+   "name": "知識・綜合 15",
+   "desc": "知識大亂鬥",
+   "topic": "知識",
    "category": "知識題",
    "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
    "scoring": {
-    "fixed": 1,
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
     "penalty": 0
    },
    "music": false,
-   "type": "open",
-   "topic": "冷知識",
-   "free": true,
+   "type": "mixed",
+   "slot": "main",
    "ids": [
-    "cold-063",
-    "cold-051",
-    "cold-003",
-    "cold-062",
-    "cold-073",
-    "cold-357",
-    "cold-076",
-    "cold-064",
-    "cold-081",
-    "cold-075"
+    "cold-362",
+    "cold-365",
+    "cold-212",
+    "cold-236",
+    "cold-217",
+    "cold-371",
+    "cold-379",
+    "cold-297",
+    "cold-226",
+    "cold-229"
    ]
-  },
-  {
-   "key": "free-coldCopen2",
-   "family": "free-coldCopen",
-   "name": "冷知識・生活常識｜問答題 2",
-   "desc": "原來是這樣喔",
-   "category": "知識題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "冷知識",
-   "free": true,
-   "ids": [
-    "cold-021",
-    "cold-050",
-    "cold-072",
-    "cold-070",
-    "cold-067",
-    "cold-080",
-    "cold-057",
-    "cold-052",
-    "cold-058",
-    "cold-077"
-   ]
-  },
-  {
-   "key": "free-coldCopen3",
-   "family": "free-coldCopen",
-   "name": "冷知識・生活常識｜問答題 3",
-   "desc": "說出來沒人信",
-   "category": "知識題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "冷知識",
-   "free": true,
-   "ids": [
-    "cold-071",
-    "cold-074",
-    "cold-049",
-    "cold-010",
-    "cold-007",
-    "cold-053",
-    "cold-065",
-    "cold-019",
-    "cold-054",
-    "cold-056"
-   ]
-  },
-  {
-   "key": "free-logo1",
-   "family": "free-logo",
-   "name": "品牌・看標誌猜品牌｜問答題 1",
-   "desc": "天天看到還叫不出來？",
-   "category": "知識題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "topic": "品牌",
-   "free": true,
-   "ids": [
-    "brand-022-brand",
-    "brand-005-brand",
-    "brand-014-brand",
-    "brand-017-brand",
-    "brand-021-brand",
-    "brand-004-brand",
-    "brand-015-brand",
-    "brand-020-brand",
-    "brand-008-brand",
-    "brand-025-brand"
-   ]
-  },
+  }
+ ],
+ "freeRounds": [
   {
    "key": "free-logo2",
    "family": "free-logo",
-   "name": "品牌・看標誌猜品牌｜問答題 2",
+   "name": "品牌・看標誌猜品牌 2",
    "desc": "看過不等於認識",
    "category": "知識題",
    "mode": "搶答",
@@ -3712,51 +3522,22 @@
    "topic": "品牌",
    "free": true,
    "ids": [
-    "brand-024-brand",
-    "brand-023-brand",
-    "brand-002-brand",
-    "brand-006-brand",
-    "brand-018-brand",
-    "brand-019-brand",
+    "brand-014-brand",
+    "brand-015-brand",
+    "brand-020-brand",
+    "brand-008-brand",
+    "brand-025-brand",
     "brand-013-brand",
     "brand-016-brand",
     "brand-010-brand",
-    "brand-012-brand"
-   ]
-  },
-  {
-   "key": "free-filmchoice1",
-   "family": "free-filmchoice",
-   "name": "影視・熱門作品｜選擇題",
-   "desc": "這些年沒白看吧？",
-   "category": "影視題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "影視",
-   "free": true,
-   "ids": [
-    "anime-023",
-    "anime-019",
-    "anime-031",
-    "anime-029",
-    "anime-116",
-    "anime-118",
-    "anime-045",
-    "anime-048",
-    "anime-033",
-    "anime-022"
+    "brand-012-brand",
+    "brand-017-brand"
    ]
   },
   {
    "key": "free-avengers5",
    "family": "free-avengers",
-   "name": "影視・復仇者聯盟：末日崛起｜選擇題",
+   "name": "影視・復仇者聯盟：末日崛起",
    "desc": "末日來臨前的最後考驗",
    "category": "影視題",
    "mode": "所有人答",
@@ -3772,20 +3553,19 @@
    "ids": [
     "anime-381",
     "anime-384",
-    "anime-117",
     "anime-380",
     "anime-385",
-    "anime-386",
     "anime-382",
+    "anime-387",
+    "anime-386",
     "anime-388",
-    "anime-383",
-    "anime-387"
+    "anime-383"
    ]
   },
   {
    "key": "free-quote1",
    "family": "free-quote",
-   "name": "影視・看劇照猜台詞｜問答題",
+   "name": "影視・看劇照猜台詞",
    "desc": "這句我會背",
    "category": "影視題",
    "topic": "猜台詞",
@@ -3814,21 +3594,21 @@
   {
    "key": "free-quote2",
    "family": "free-quote",
-   "name": "影視・後宮甄嬛傳台詞｜問答題",
+   "name": "影視・後宮甄嬛傳台詞",
    "desc": "臣妾都記得",
    "category": "影視題",
    "topic": "猜台詞",
    "ids": [
-    "pic-126-quote",
     "pic-119-quote",
-    "pic-112-quote",
     "pic-117-quote",
     "pic-125-quote",
-    "pic-122-quote",
     "pic-123-quote",
+    "pic-126-quote",
+    "pic-122-quote",
     "pic-121-quote",
     "pic-116-quote",
-    "pic-105-quote"
+    "pic-105-quote",
+    "pic-112-quote"
    ],
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
@@ -3857,16 +3637,14 @@
    "type": "mixed",
    "free": true,
    "ids": [
-    "anime-344",
-    "anime-709",
     "anime-717",
     "anime-710",
     "anime-711",
     "pic-068-quote",
     "pic-076-quote",
-    "pic-111-quote",
     "anime-346",
-    "anime-347"
+    "anime-347",
+    "pic-111-quote"
    ]
   },
   {
@@ -3887,15 +3665,14 @@
    "free": true,
    "ids": [
     "anime-718",
-    "anime-712",
-    "anime-713",
     "anime-714",
     "anime-715",
     "pic-077-work",
     "pic-078-work",
     "pic-079-work",
     "anime-110",
-    "anime-345"
+    "anime-345",
+    "pic-081-work"
    ]
   }
  ]

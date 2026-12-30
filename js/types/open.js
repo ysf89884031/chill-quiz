@@ -291,6 +291,7 @@
       el.classList.remove('playing'); el.classList.add('ended', 'j-show');
       if (full) el.classList.add('j-filled');
       const s = el.querySelector('.g-status'); if (s) s.textContent = full ? '播放結束｜按 L 重播' : '已停在空格前｜按 L 重播';
+      if (!full && Q.onLyricStop) Q.onLyricStop(q);   // 唱到停點、空格出現：自動開始倒數（老大 2026-12-30「音樂填空題，素材播完後就開始倒數」，js/app.js）
     });
   }
 

@@ -9,6 +9,11 @@ bank.json 的匯出方式同 tools/make_rounds.py（node tools/dump_bank.js）�
 """
 import json, os, random, sys
 
+# 2026-12-30 停用（老大卡片「照計畫全部做（建議）」，去重複計畫第 12 項）：獨立關卡改成手動維護，重跑會產生和一般關卡重複的題目，違反唯一原則（名詞定義）。
+if "--force" not in sys.argv:
+    sys.exit("make_free_rounds.py 已停用（2026-12-30 唯一原則）：獨立關卡請直接改 bank/rounds.json 的 freeRounds")
+sys.argv = [a for a in sys.argv if a != "--force"]
+
 d = json.load(open(sys.argv[1]))
 d = {k: [q for q in v if q.get('type') != 'truefalse'] for k, v in d.items()}
 RJ = sys.argv[2]

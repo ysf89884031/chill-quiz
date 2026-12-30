@@ -288,20 +288,23 @@
     if (!r) return '';
     const name = String(r.name || '');
     if (!Q.isSeries(r)) return name;
-    return name.split(/[：:]/)[0].trim() || Q.SERIES_TITLE;
+    return Q.SERIES_TITLE;   // 系列關卡名稱一律只顯示「系列關卡」（2026-12-30 關卡名稱改成「系列・作品 篇名」，不再靠冒號切）
   };
   /* 說明文字（題組 desc、關卡 desc）裡出現的系列關卡名稱也一起遮：完整名稱換成 Q.roundTitle 的結果，
      剩下單獨出現的作品名（冒號後面、它的第一個詞、topic）換成「？？？」 */
   Q.hideRoundNames = (text, rounds) => {
     let s = String(text || '');
-    (rounds || []).forEach((r) => {
-      if (!Q.isSeries(r)) return;
-      const name = String(r.name || ''), title = Q.roundTitle(r);
-      if (name) s = s.split(name).join(title);
-      const work = name.includes('：') || name.includes(':') ? name.replace(/^[^：:]*[：:]/, '').trim() : '';
-      [work, work.split(/\s+/)[0], String(r.topic || '').trim()].filter((w) => w && w !== title).sort((a, b) => b.length - a.length).forEach((w) => { s = s.split(w).join('？？？'); });
-      s = s.split(title + '：？？？').join(title).split(title + ':？？？').join(title);   // 「系列關卡：？？？」收成「系列關卡」
+    const ser = (rounds || []).filter((r) => Q.isSeries(r));
+    // 先換掉所有系列關卡的完整名稱（長的先換），再處理單獨出現的作品名，避免別關的作品名先被換掉、留下「中忍考試篇」這類尾巴
+    ser.map((r) => String(r.name || '')).filter(Boolean).sort((a, b) => b.length - a.length).forEach((name) => { s = s.split(name).join(Q.SERIES_TITLE); });
+    const title = Q.SERIES_TITLE, words = new Set();
+    ser.forEach((r) => {
+      const name = String(r.name || '');
+      const work = /[：:・]/.test(name) ? name.replace(/^[^：:・]*[：:・]/, '').trim() : '';   // 「系列・航海王 推進城篇」或舊寫法「系列關卡：…」
+      [work, work.split(/\s+/)[0], String(r.topic || '').trim()].forEach((w) => { if (w && w !== title) words.add(w); });
     });
+    [...words].sort((a, b) => b.length - a.length).forEach((w) => { s = s.split(w).join('？？？'); });   // 所有關卡的作品名一起由長到短換
+    s = s.split(title + '：？？？').join(title).split(title + ':？？？').join(title).split('系列・？？？').join(title);   // 「系列關卡：？？？」「系列・？？？」收成「系列關卡」
     return s;
   };
   // 題目＋系列改寫 → 新的複本（不改原題）

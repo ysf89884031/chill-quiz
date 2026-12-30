@@ -176,6 +176,13 @@
       let shown = ctx.flow === 'stagger' && !ctx.carry ? (n >= 1 ? opts.length : 0) : opts.length;   // carry：選項直接出現
       if (revealed) shown = opts.length;
       const skip = qAudio(q) && !ctx.carry ? 1 : 0;   // 聽歌題第 1 步是播聲音，刪去法從第 2 步起刪
+      // 聽歌選擇題：聲音真的開始播之後 1 秒才出現選項（老大 2026-12-30「音樂選擇題:素材開始播放後1秒再顯示選項」）；刪去法照舊
+      const lateOpts = skip && ctx.flow !== 'eliminate';
+      if (lateOpts && !revealed) {
+        if (n < 1) el._optsOn = false;
+        else if (prev == null) el._optsOn = true;   // 回到這題、重新整理、跳題直接到這一步：選項直接顯示
+        shown = el._optsOn ? opts.length : 0;
+      }
       const elim = ctx.flow === 'eliminate' ? elimOrder(q, ctx).slice(0, revealed ? 99 : Math.max(0, n - skip)).map(String) : [];
       [...el.querySelectorAll('.opt')].forEach((o, k) => {
         const r = o.dataset.oi;
@@ -191,11 +198,26 @@
       if (ctx.carry) stepCarry(el, ctx.carry, revealed, prev == null ? null : prev >= p.reveal);
       else if (!revealed) Q.rvStop(el);
       else if (prev != null && prev < p.reveal) Q.rvPlay(el, q, 1000);   // 先亮正確選項，約 1 秒後放大播放揭曉影片
-      if (skip && prev === 0 && n >= 1 && !revealed) Q.playQAudio(el, q);   // 第 2 下開始播題目聲音
+      if (skip && prev === 0 && n >= 1 && !revealed) {   // 第 2 下開始播題目聲音
+        Q.playQAudio(el, q);
+        if (lateOpts && !el._optsOn) {
+          const gen = (el._optGen = (el._optGen || 0) + 1), a = el._audio;
+          const show = () => {
+            if (el._optGen !== gen || !el.isConnected || el.classList.contains('revealed')) return;
+            el._optsOn = true;
+            el.querySelectorAll('.opt').forEach((o, k) => o.classList.toggle('in', k < opts.length));
+            if (Q.sound) Q.sound.play('option', 0);
+          };
+          const later = () => setTimeout(show, 1000);
+          if (!a) later();
+          else if (!a.paused && a.currentTime > 0) later();
+          else { let done = false; const go = () => { if (done) return; done = true; later(); }; a.addEventListener('playing', go, { once: true }); setTimeout(go, 4000); }   // 聲音一直沒開始（載入失敗）：最多 4 秒後照樣出選項
+        }
+      }
       if (ansAudio(q) && revealed && prev != null && prev < p.reveal) Q.playQAudio(el, q, true);   // 公布：停題目聲音、播答案片段
       if (n === prev) return null;
       if (revealed && (prev == null || prev < p.reveal)) return 'reveal';
-      if (ctx.flow === 'stagger' && !ctx.carry && n === 1 && (prev || 0) < 1) return ['option', 0];
+      if (ctx.flow === 'stagger' && !ctx.carry && n === 1 && (prev || 0) < 1 && !lateOpts) return ['option', 0];
       if (ctx.flow === 'eliminate' && n > (prev || 0) && n > skip) return 'eliminate';
       return null;
     },
@@ -204,7 +226,7 @@
     describe(q, ctx, n) {
       const p = this.plan(q, ctx), len = optsOf(q, ctx).length;
       if (n >= p.reveal) return '已公布答案';
-      if (qAudio(q) && !ctx.carry && n === 0) return ctx.flow === 'stagger' ? `只顯示題目，下一步出現全部 ${len} 個選項並播放聲音` : '題目與選項已顯示，下一步開始播放聲音';
+      if (qAudio(q) && !ctx.carry && n === 0) return ctx.flow === 'eliminate' ? '題目與選項已顯示，下一步開始播放聲音' : `只顯示題目，下一步播放聲音，開始播 1 秒後出現 ${len} 個選項`;
       if (qAudio(q) && !ctx.carry && ctx.flow !== 'eliminate') return '聲音已開始播放（按 L 重播），下一步公布答案';
       if (ctx.flow === 'stagger' && !ctx.carry) return n === 0 ? `只顯示題目，下一步出現全部 ${len} 個選項` : '選項已全部出現，下一步公布答案';
       if (ctx.flow === 'eliminate') { const left = len - Math.max(0, n - (qAudio(q) && !ctx.carry ? 1 : 0)); return left > 2 ? `剩 ${left} 個選項，下一步刪去一個錯誤選項` : '剩 2 個選項，下一步公布答案'; }

@@ -82,7 +82,7 @@ function most(play) {
 function chaseAt(i) {
   const g = data.groups[i], keys = g ? g.rounds.filter((k) => k !== 'demo') : [], r = g && round(keys[(g.chase || 0) - 1]);
   if (!r) throw new Error('rounds.json 第 ' + (i + 1) + ' 個題組沒有指定追分關');
-  return { group: i, groupKey: g.key, key: r.key, series: !!r.series, title: r.name.replace(/^系列關卡：/, '').split(' ')[0], first: keys[0] };
+  return { group: i, groupKey: g.key, key: r.key, series: !!r.series, title: r.name.replace(/^系列(關卡：|・)/, '').split(' ')[0], first: keys[0] };
 }
 // 要放進測試關卡的題目：素材被撤下（未審查）的題目畫面上不存在，所以先開一次網頁確認。
 // wants：[[偏好題號, 種類?]…]；偏好題號還在（也符合種類）就用它，否則從 rounds.json 出現過的題號找同種類的另一題。回傳 [{ id, image }]

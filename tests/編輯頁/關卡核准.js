@@ -82,7 +82,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   /* ---- 系列關卡、示範關 ---- */
   for (const [r, name] of [[S, '系列關卡'], [D, '示範關']]) {
     if (!r) continue;
-    for (const c of ['系列關卡', '冷知識', '硬知識', '品牌', '動畫', '影視', '歌曲']) { if (await p.$(`#live-list [data-lr="${r.key}"]`)) break; await openSec('c:' + c); }
+    for (const c of ['系列關卡', '知識題', '品牌', '動畫', '影視', '歌曲']) { if (await p.$(`#live-list [data-lr="${r.key}"]`)) break; await openSec('c:' + c); }
     await sel(r.key); await click('#live-side [data-act="核准"]');
     l = (await lines()).find((x) => x.round === r.key);
     ok(l && l.action === '核准' && JSON.stringify(l.ids) === JSON.stringify(r.ids), `${name}可以核准`, l);

@@ -178,9 +178,12 @@ const look = (p) => p.evaluate(([sq, sa]) => {
   for (const [flow, name] of [['direct', '題目和選項一起出現'], ['eliminate', '刪去法']]) {
     console.log(`\n== 流程：${name}`);
     await start(0, flow);
-    a = await look(proj); ok(`${name}：第 1 下有選項、不播`, a.opts === 4 && !a.q, a);
-    await pkey('PageDown', 1200); a = await look(proj);
-    ok(`${name}：第 2 下才播放，不刪選項、不公布`, a.q === 1 && a.opts === 4 && !a.revealed && (await proj.evaluate(() => !document.querySelector('#qbody .opt.out'))), a);
+    const late = flow !== 'eliminate';   // 老大 2026-12-30：聲音開始播 1 秒後才出選項（刪去法照舊）
+    a = await look(proj); ok(`${name}：第 1 下${late ? '只有題目、還沒有選項' : '有選項'}、不播`, a.opts === (late ? 0 : 4) && !a.q, a);
+    await pkey('PageDown', 300); a = await look(proj);
+    if (late) ok(`${name}：第 2 下開始播，選項還沒出現`, a.q === 1 && a.opts === 0, a);
+    await sleep(late ? 2200 : 900); a = await look(proj);
+    ok(`${name}：第 2 下才播放，${late ? '播 1 秒後出現選項，' : ''}不刪選項、不公布`, a.q === 1 && a.opts === 4 && !a.revealed && (await proj.evaluate(() => !document.querySelector('#qbody .opt.out'))), a);
   }
 
   ok('沒有主控台錯誤', !errors.length, errors.slice(0, 8));

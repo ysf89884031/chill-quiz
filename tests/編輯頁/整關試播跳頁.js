@@ -29,7 +29,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.click(`#lv-pages [data-pg="${i5}"]`); await p.waitForTimeout(400);
   // 點下去反白馬上停在第 5 題（不一行一行閃），中欄蓋「跳頁中」
   ok(/^第 5 題 題目/.test(await p.$eval('#lv-pages .pgrow.on', (e) => e.innerText.replace(/\s+/g, ' ')).catch(() => '')), '點下去反白馬上停在第 5 題');
-  ok(await p.$eval('#lv-frame', (e) => e.classList.contains('jumping')), '快轉中中欄蓋住途經的頁');
+  await p.waitForTimeout(1200); ok(!(await p.$eval('#lv-frame', (e) => e.classList.contains('jumping'))), '直接跳頁：約 1.6 秒內就到，不用等快轉（12-29 投影端加 goto）');
   if (process.env.OUT) await p.screenshot({ path: `${process.env.OUT}/1_點第5題_跳頁中.png` });
   // 跳頁途中每 150 毫秒看一次，同時在播的不能超過 1 個
   let maxN = 0; for (let t = 0; t < 60; t++) { await p.waitForTimeout(150); maxN = Math.max(maxN, (await playing()).length); if ((await p.$eval('#lv-pages .pgrow.on', (e) => +e.dataset.pg).catch(() => -1)) === i5 && t > 10) break; }
@@ -46,7 +46,9 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   await p.click('[data-lv="next"]'); await p.waitForTimeout(3000);
   const now1 = await playing(); ok(now1.length === 1, '在第 5 題按下一步，只播 1 首', now1);
   const want5 = ((rows[i5].match(/音樂：(\S+)/) || [])[1] || '');
-  ok(now1.length === 1 && now1[0].startsWith(want5), '播的是第 5 題自己的歌（頁面清單寫的那首）', [want5, now1]);
+  // 頁面清單寫曲名，播放檔可能是音樂素材的片段（M-xxxx-02.mp3）：曲名對到 music.json 的素材編號也算（12-30）
+  const mids5 = await p.evaluate(async (t) => { const j = await (await fetch('bank/music.json', { cache: 'no-store' })).json(); const L = Array.isArray(j) ? j : j.items || []; return L.filter((m) => t && JSON.stringify(m).includes(t)).map((m) => m.mid); }, want5);
+  ok(now1.length === 1 && (now1[0].startsWith(want5) || mids5.some((m) => now1[0].startsWith(m))), '播的是第 5 題自己的歌（頁面清單寫的那首）', [want5, mids5, now1]);
   // 跳到「第 5 題 答案」：歌照原本從題目接到公布，不會被停掉，也不會疊兩首
   const i5a = rows.findIndex((r) => /^第 5 題 答案/.test(r));
   await p.click(`#lv-pages [data-pg="${i5a}"]`); await p.waitForTimeout(4000);

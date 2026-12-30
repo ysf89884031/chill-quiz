@@ -78,12 +78,15 @@ const HOOK = () => { window.__au = []; const A = window.Audio; window.Audio = fu
       else if (timing === '停點前1秒') await until(async () => { const s = await st(); return s.t != null && s.t >= +q.pause - 1.05; }, (len + 5) * 1000);
       else if (timing === '正常停下後') await until(async () => /已停在空格前/.test((await st()).status), (len + 6) * 1000);
       else await host.waitForSelector('[data-cmd="buzzStart"]', { timeout: 5000 });   // 0 秒：手機一出現「開始倒數」就按
-      await host.waitForSelector('[data-cmd="buzzStart"]', { timeout: 5000 });
+      const auto = timing === '正常停下後';   // 老大 2026-12-30「音樂填空題，素材播完後就開始倒數」：唱到停點自動開始，不用按
+      if (!auto) await host.waitForSelector('[data-cmd="buzzStart"]', { timeout: 5000 });
       const before = await st();
-      if (way === '手機按鈕') await host.click('[data-cmd="buzzStart"]');
+      if (auto) { /* 不按任何鍵 */ }
+      else if (way === '手機按鈕') await host.click('[data-cmd="buzzStart"]');
       else if (way === '翻頁器') await host.keyboard.press('PageDown');
       else await proj.keyboard.press('ArrowRight');
       const counting = await until(async () => (await phase()) === 'cd', 2000, 30);
+      if (auto) ok(`${tag}：唱到停點沒按也自動開始倒數`, counting, await phase());
       await sleep(600);
       const cd = await st();
       await until(async () => (await phase()) !== 'cd', 5000, 30);
