@@ -781,7 +781,7 @@
   {
    "key": "coldChoice1",
    "family": "coldChoice1",
-   "name": "冷知識・生活常識｜選擇題 1",
+   "name": "知識・生活常識 5",
    "desc": "你以為你知道？",
    "category": "知識題",
    "mode": "所有人答",
@@ -810,7 +810,7 @@
   {
    "key": "coldChoice2",
    "family": "coldChoice2",
-   "name": "冷知識・生活常識｜選擇題 2",
+   "name": "知識・生活常識 6",
    "desc": "這也能長知識！",
    "category": "知識題",
    "mode": "所有人答",
@@ -839,7 +839,7 @@
   {
    "key": "coldMix1",
    "family": "coldMix1",
-   "name": "冷知識・生活常識 1",
+   "name": "知識・生活常識 1",
    "desc": "原來是這樣！",
    "topic": "冷知識",
    "category": "知識題",
@@ -872,7 +872,7 @@
   {
    "key": "coldMix2",
    "family": "coldMix2",
-   "name": "冷知識・生活常識 2",
+   "name": "知識・生活常識 2",
    "desc": "原來是這樣！",
    "topic": "冷知識",
    "category": "知識題",
@@ -905,7 +905,7 @@
   {
    "key": "coldMix3",
    "family": "coldMix3",
-   "name": "冷知識・生活常識 3",
+   "name": "知識・生活常識 3",
    "desc": "原來是這樣！",
    "topic": "冷知識",
    "category": "知識題",
@@ -938,7 +938,7 @@
   {
    "key": "coldMix4",
    "family": "coldMix4",
-   "name": "冷知識・生活常識 4",
+   "name": "知識・生活常識 4",
    "desc": "原來是這樣！",
    "topic": "冷知識",
    "category": "知識題",
@@ -971,7 +971,7 @@
   {
    "key": "schoolMix1",
    "family": "schoolMix1",
-   "name": "學校知識・數理史地 1",
+   "name": "知識・數理史地 1",
    "desc": "課本裡的真本事",
    "topic": "學校知識",
    "category": "知識題",
@@ -1004,7 +1004,7 @@
   {
    "key": "schoolMix2",
    "family": "schoolMix2",
-   "name": "學校知識・數理史地 2",
+   "name": "知識・數理史地 2",
    "desc": "課本裡的真本事",
    "topic": "學校知識",
    "category": "知識題",
@@ -1037,7 +1037,7 @@
   {
    "key": "schoolMix3",
    "family": "schoolMix3",
-   "name": "學校知識・數理史地 3",
+   "name": "知識・數理史地 3",
    "desc": "課本裡的真本事",
    "topic": "學校知識",
    "category": "知識題",
@@ -1070,7 +1070,7 @@
   {
    "key": "schoolMix4",
    "family": "schoolMix4",
-   "name": "學校知識・數理史地 4",
+   "name": "知識・數理史地 4",
    "desc": "課本裡的真本事",
    "topic": "學校知識",
    "category": "知識題",
@@ -1103,7 +1103,7 @@
   {
    "key": "schoolMix5",
    "family": "schoolMix5",
-   "name": "學校知識・數理史地 5",
+   "name": "知識・數理史地 5",
    "desc": "課本裡的真本事",
    "topic": "學校知識",
    "category": "知識題",
@@ -1136,7 +1136,7 @@
   {
    "key": "logo1",
    "family": "logo1",
-   "name": "品牌・看標誌猜品牌｜問答題 1",
+   "name": "品牌・看標誌猜品牌 1",
    "desc": "天天看到還叫不出來？",
    "category": "知識題",
    "mode": "搶答",
@@ -2155,7 +2155,7 @@
   {
    "key": "animeOP",
    "family": "animeOP",
-   "name": "主題曲・動畫片頭｜問答題",
+   "name": "主題曲・動畫片頭 1",
    "desc": "片頭一響就想跟著唱",
    "category": "音樂題",
    "mode": "搶答",
@@ -2216,7 +2216,7 @@
   {
    "key": "filmChoice1",
    "family": "filmChoice1",
-   "name": "影視・熱門作品｜選擇題",
+   "name": "影視・熱門作品",
    "desc": "這些年沒白看吧？",
    "category": "影視題",
    "mode": "所有人答",
@@ -2245,7 +2245,7 @@
   {
    "key": "safety1",
    "family": "safety1",
-   "name": "生活安全常識｜選擇題 1",
+   "name": "知識・生活安全 1",
    "desc": "保命技能點滿了嗎？",
    "category": "知識題",
    "mode": "所有人答",
@@ -2274,7 +2274,7 @@
   {
    "key": "safety2",
    "family": "safety2",
-   "name": "生活安全常識｜選擇題 2",
+   "name": "知識・生活安全 2",
    "desc": "平常沒事，出事有用",
    "category": "知識題",
    "mode": "所有人答",
@@ -2303,7 +2303,7 @@
   {
    "key": "school1",
    "family": "school1",
-   "name": "學校知識・國小到高中｜選擇題 1",
+   "name": "知識・國小到高中 1",
    "desc": "你確定你畢業了？",
    "category": "知識題",
    "mode": "所有人答",
@@ -2332,7 +2332,7 @@
   {
    "key": "newyear1",
    "family": "newyear1",
-   "name": "冷知識・2027 新年｜選擇題",
+   "name": "知識・2027 新年",
    "desc": "迎接 2027",
    "category": "知識題",
    "mode": "所有人答",
@@ -2680,7 +2680,7 @@
   {
    "key": "mWestern1",
    "family": "mWestern1",
-   "name": "西洋流行・英文歌",
+   "name": "西洋流行・英文歌 1",
    "desc": "那些年亂唱的英文歌",
    "category": "音樂題",
    "mode": "搶答",
@@ -2738,7 +2738,7 @@
   {
    "key": "zhMondegreen1",
    "family": "zhMondegreen1",
-   "name": "華語歌曲・空耳｜問答題",
+   "name": "華語歌曲・空耳",
    "desc": "原來我唱錯這麼多年",
    "category": "音樂題",
    "mode": "搶答",
@@ -2769,7 +2769,7 @@
   {
    "key": "zhTheme1",
    "family": "zhTheme1",
-   "name": "主題曲・華語影視｜問答題",
+   "name": "主題曲・華語影視",
    "desc": "音樂一響，畫面就來",
    "category": "音樂題",
    "mode": "搶答",
@@ -2799,7 +2799,7 @@
    "key": "jay1",
    "family": "jay1",
    "hidden": true,
-   "name": "周杰倫專場｜問答題",
+   "name": "華語歌曲・周杰倫專場",
    "desc": "哎唷，不錯喔！",
    "category": "音樂題",
    "mode": "搶答",
@@ -2828,7 +2828,7 @@
   {
    "key": "jpTheme1",
    "family": "jpTheme1",
-   "name": "主題曲・日本動漫｜問答題",
+   "name": "主題曲・日本動漫 1",
    "desc": "那些年沒跳過的片頭",
    "category": "音樂題",
    "mode": "搶答",
@@ -2886,7 +2886,7 @@
   {
    "key": "filmTheme1",
    "family": "filmTheme1",
-   "name": "主題曲・外語電影｜問答題",
+   "name": "主題曲・外語電影",
    "desc": "這首歌自帶畫面",
    "category": "音樂題",
    "mode": "搶答",
@@ -2915,7 +2915,7 @@
   {
    "key": "know1",
    "family": "know1",
-   "name": "知識題 1",
+   "name": "知識・綜合 1",
    "desc": "腦袋暖身一下",
    "topic": "知識",
    "category": "知識題",
@@ -2948,7 +2948,7 @@
   {
    "key": "know2",
    "family": "know2",
-   "name": "知識題 2",
+   "name": "知識・綜合 2",
    "desc": "這題你會嗎？",
    "topic": "知識",
    "category": "知識題",
@@ -2981,7 +2981,7 @@
   {
    "key": "know3",
    "family": "know3",
-   "name": "知識題 3",
+   "name": "知識・綜合 3",
    "desc": "常識大考驗",
    "topic": "知識",
    "category": "知識題",
@@ -3014,7 +3014,7 @@
   {
    "key": "know4",
    "family": "know4",
-   "name": "知識題 4",
+   "name": "知識・綜合 4",
    "desc": "看誰知道得多",
    "topic": "知識",
    "category": "知識題",
@@ -3047,7 +3047,7 @@
   {
    "key": "know5",
    "family": "know5",
-   "name": "知識題 5",
+   "name": "知識・綜合 5",
    "desc": "生活處處是學問",
    "topic": "知識",
    "category": "知識題",
@@ -3080,7 +3080,7 @@
   {
    "key": "know6",
    "family": "know6",
-   "name": "知識題 6",
+   "name": "知識・綜合 6",
    "desc": "知識小達人",
    "topic": "知識",
    "category": "知識題",
@@ -3113,7 +3113,7 @@
   {
    "key": "know7",
    "family": "know7",
-   "name": "知識題 7",
+   "name": "知識・綜合 7",
    "desc": "答對就是你厲害",
    "topic": "知識",
    "category": "知識題",
@@ -3146,7 +3146,7 @@
   {
    "key": "know8",
    "family": "know8",
-   "name": "知識題 8",
+   "name": "知識・綜合 8",
    "desc": "腦袋暖身中",
    "topic": "知識",
    "category": "知識題",
@@ -3179,7 +3179,7 @@
   {
    "key": "know9",
    "family": "know9",
-   "name": "知識題 9",
+   "name": "知識・綜合 9",
    "desc": "冷門也難不倒",
    "topic": "知識",
    "category": "知識題",
@@ -3212,7 +3212,7 @@
   {
    "key": "know10",
    "family": "know10",
-   "name": "知識題 10",
+   "name": "知識・綜合 10",
    "desc": "常識大考驗",
    "topic": "知識",
    "category": "知識題",
@@ -3245,7 +3245,7 @@
   {
    "key": "know11",
    "family": "know11",
-   "name": "知識題 11",
+   "name": "知識・綜合 11",
    "desc": "你真的知道嗎",
    "topic": "知識",
    "category": "知識題",
@@ -3278,7 +3278,7 @@
   {
    "key": "know12",
    "family": "know12",
-   "name": "知識題 12",
+   "name": "知識・綜合 12",
    "desc": "生活處處是學問",
    "topic": "知識",
    "category": "知識題",
@@ -3311,7 +3311,7 @@
   {
    "key": "know13",
    "family": "know13",
-   "name": "知識題 13",
+   "name": "知識・綜合 13",
    "desc": "知識無極限",
    "topic": "知識",
    "category": "知識題",
@@ -3346,7 +3346,7 @@
   {
    "key": "free-coldCchoice1",
    "family": "free-coldCchoice",
-   "name": "冷知識・生活常識｜選擇題 1",
+   "name": "知識・生活常識 5",
    "desc": "你以為你知道？",
    "category": "知識題",
    "mode": "所有人答",
@@ -3375,7 +3375,7 @@
   {
    "key": "free-coldCchoice2",
    "family": "free-coldCchoice",
-   "name": "冷知識・生活常識｜選擇題 2",
+   "name": "知識・生活常識 6",
    "desc": "這也能長知識！",
    "category": "知識題",
    "mode": "所有人答",
@@ -3404,7 +3404,7 @@
   {
    "key": "free-hardCchoice1",
    "family": "free-hardCchoice",
-   "name": "學校知識・數理史地｜選擇題",
+   "name": "知識・數理史地 6",
    "desc": "學霸請就位",
    "category": "知識題",
    "mode": "所有人答",
@@ -3437,7 +3437,7 @@
   {
    "key": "free-safety1",
    "family": "free-safety",
-   "name": "生活安全常識｜選擇題 1",
+   "name": "知識・生活安全 1",
    "desc": "保命技能點滿了嗎？",
    "category": "知識題",
    "mode": "所有人答",
@@ -3466,7 +3466,7 @@
   {
    "key": "free-safety2",
    "family": "free-safety",
-   "name": "生活安全常識｜選擇題 2",
+   "name": "知識・生活安全 2",
    "desc": "平常沒事，出事有用",
    "category": "知識題",
    "mode": "所有人答",
@@ -3495,7 +3495,7 @@
   {
    "key": "free-school1",
    "family": "free-school",
-   "name": "學校知識・國小到高中｜選擇題 1",
+   "name": "知識・國小到高中 1",
    "desc": "你確定你畢業了？",
    "category": "知識題",
    "mode": "所有人答",
@@ -3524,7 +3524,7 @@
   {
    "key": "free-school2",
    "family": "free-school",
-   "name": "學校知識・國小到高中｜選擇題 2",
+   "name": "知識・國小到高中 2",
    "desc": "以前到底怎麼考過的",
    "category": "知識題",
    "mode": "所有人答",
@@ -3553,7 +3553,7 @@
   {
    "key": "free-newyear1",
    "family": "free-newyear",
-   "name": "冷知識・2027 新年｜選擇題",
+   "name": "知識・2027 新年",
    "desc": "迎接 2027",
    "category": "知識題",
    "mode": "所有人答",
@@ -3582,7 +3582,7 @@
   {
    "key": "free-coldCopen1",
    "family": "free-coldCopen",
-   "name": "冷知識・生活常識｜問答題 1",
+   "name": "知識・生活常識 7",
    "desc": "活到今天才知道",
    "category": "知識題",
    "mode": "搶答",
@@ -3611,7 +3611,7 @@
   {
    "key": "free-coldCopen2",
    "family": "free-coldCopen",
-   "name": "冷知識・生活常識｜問答題 2",
+   "name": "知識・生活常識 8",
    "desc": "原來是這樣喔",
    "category": "知識題",
    "mode": "搶答",
@@ -3640,7 +3640,7 @@
   {
    "key": "free-coldCopen3",
    "family": "free-coldCopen",
-   "name": "冷知識・生活常識｜問答題 3",
+   "name": "知識・生活常識 9",
    "desc": "說出來沒人信",
    "category": "知識題",
    "mode": "搶答",
@@ -3669,7 +3669,7 @@
   {
    "key": "free-logo1",
    "family": "free-logo",
-   "name": "品牌・看標誌猜品牌｜問答題 1",
+   "name": "品牌・看標誌猜品牌 1",
    "desc": "天天看到還叫不出來？",
    "category": "知識題",
    "mode": "搶答",
@@ -3698,7 +3698,7 @@
   {
    "key": "free-logo2",
    "family": "free-logo",
-   "name": "品牌・看標誌猜品牌｜問答題 2",
+   "name": "品牌・看標誌猜品牌 2",
    "desc": "看過不等於認識",
    "category": "知識題",
    "mode": "搶答",
@@ -3727,7 +3727,7 @@
   {
    "key": "free-filmchoice1",
    "family": "free-filmchoice",
-   "name": "影視・熱門作品｜選擇題",
+   "name": "影視・熱門作品",
    "desc": "這些年沒白看吧？",
    "category": "影視題",
    "mode": "所有人答",
@@ -3756,7 +3756,7 @@
   {
    "key": "free-avengers5",
    "family": "free-avengers",
-   "name": "影視・復仇者聯盟：末日崛起｜選擇題",
+   "name": "影視・復仇者聯盟：末日崛起",
    "desc": "末日來臨前的最後考驗",
    "category": "影視題",
    "mode": "所有人答",
@@ -3785,7 +3785,7 @@
   {
    "key": "free-quote1",
    "family": "free-quote",
-   "name": "影視・看劇照猜台詞｜問答題",
+   "name": "影視・看劇照猜台詞",
    "desc": "這句我會背",
    "category": "影視題",
    "topic": "猜台詞",
@@ -3814,7 +3814,7 @@
   {
    "key": "free-quote2",
    "family": "free-quote",
-   "name": "影視・後宮甄嬛傳台詞｜問答題",
+   "name": "影視・後宮甄嬛傳台詞",
    "desc": "臣妾都記得",
    "category": "影視題",
    "topic": "猜台詞",
