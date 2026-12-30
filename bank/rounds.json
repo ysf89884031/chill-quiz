@@ -30,7 +30,7 @@
     "anime1",
     "know5",
     "anime2",
-    "filmChoice1",
+    "filmHP1",
     "logo1",
     "know14",
     "OPMF",
@@ -67,7 +67,7 @@
     "know1",
     "anime5",
     "know2",
-    "filmMix2",
+    "filmStephen1",
     "know3",
     "safety1",
     "ZH",
@@ -2181,32 +2181,200 @@
    "pick": 10
   },
   {
-   "key": "filmChoice1",
-   "family": "filmChoice1",
-   "name": "影視・熱門作品 1",
-   "desc": "這些年沒白看吧？",
+   "key": "filmHP1",
+   "family": "filmHP1",
+   "name": "影視・哈利波特 1",
+   "desc": "魔法世界報到",
+   "topic": "影視",
    "category": "影視題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
    "scoring": {
-    "fixed": 1,
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
     "penalty": 0
    },
    "music": false,
-   "type": "choice",
-   "topic": "影視",
+   "type": "mixed",
    "slot": "main",
    "ids": [
-    "anime-521",
-    "anime-523",
-    "anime-116",
+    "anime-569",
     "anime-019",
+    "anime-567",
+    "anime-639",
+    "anime-571",
+    "anime-570",
+    "anime-018",
+    "anime-044",
+    "anime-566",
+    "anime-568"
+   ]
+  },
+  {
+   "key": "filmHP2",
+   "family": "filmHP2",
+   "name": "影視・哈利波特 2",
+   "desc": "霍格華茲開學了",
+   "topic": "影視",
+   "category": "影視題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "anime-572",
+    "anime-573",
     "anime-023",
+    "anime-575",
+    "anime-045",
+    "anime-698",
+    "anime-113",
+    "anime-574",
+    "anime-576",
+    "anime-578"
+   ]
+  },
+  {
+   "key": "filmHP3",
+   "family": "filmHP3",
+   "name": "影視・哈利波特 3",
+   "desc": "巫師也要考試",
+   "topic": "影視",
+   "category": "影視題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "anime-580",
+    "anime-374",
+    "anime-378",
+    "anime-583",
+    "anime-585",
+    "anime-021",
+    "anime-586",
+    "anime-022",
+    "anime-581",
+    "anime-584"
+   ]
+  },
+  {
+   "key": "filmHP4",
+   "family": "filmHP4",
+   "name": "影視・哈利波特 4",
+   "desc": "你是麻瓜嗎",
+   "topic": "影視",
+   "category": "影視題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "anime-626",
+    "anime-640",
+    "anime-641",
+    "anime-636",
+    "anime-627",
+    "anime-020",
+    "anime-124",
+    "anime-582",
+    "anime-588"
+   ]
+  },
+  {
+   "key": "filmStephen1",
+   "family": "filmStephen1",
+   "name": "影視・周星馳電影",
+   "desc": "無厘頭也有學問",
+   "topic": "影視",
+   "category": "影視題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "pic-072-work",
+    "pic-075-work",
+    "pic-081-work",
+    "pic-128-quote",
+    "anime-097",
+    "anime-098",
+    "anime-111",
+    "pic-067-item",
+    "pic-028-quote",
+    "pic-127-quote"
+   ]
+  },
+  {
+   "key": "filmMarvel1",
+   "family": "filmMarvel1",
+   "name": "影視・漫威電影",
+   "desc": "英雄集合！",
+   "topic": "影視",
+   "category": "影視題",
+   "mode": "搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "slot": "main",
+   "ids": [
+    "anime-116",
     "anime-117",
     "anime-048",
-    "anime-022",
-    "anime-021",
-    "anime-045"
+    "anime-118",
+    "anime-115",
+    "anime-024",
+    "anime-025",
+    "anime-046",
+    "anime-026",
+    "anime-096"
    ]
   },
   {
@@ -3337,39 +3505,6 @@
     "cold-226",
     "cold-229"
    ]
-  },
-  {
-   "key": "filmMix2",
-   "family": "filmMix2",
-   "name": "影視・熱門作品 2",
-   "desc": "電影院裡見真章",
-   "topic": "影視",
-   "category": "影視題",
-   "mode": "搶答",
-   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
-   "scoring": {
-    "level": {
-     "1": 1,
-     "2": 1,
-     "3": 2
-    },
-    "penalty": 0
-   },
-   "music": false,
-   "type": "mixed",
-   "slot": "main",
-   "ids": [
-    "anime-569",
-    "anime-522",
-    "anime-513",
-    "anime-708",
-    "anime-049",
-    "anime-115",
-    "anime-098",
-    "anime-099",
-    "anime-111",
-    "anime-046"
-   ]
   }
  ],
  "freeRounds": [
@@ -3755,35 +3890,6 @@
    ]
   },
   {
-   "key": "free-filmchoice1",
-   "family": "free-filmchoice",
-   "name": "影視・熱門作品",
-   "desc": "這些年沒白看吧？",
-   "category": "影視題",
-   "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "choice",
-   "topic": "影視",
-   "free": true,
-   "ids": [
-    "anime-023",
-    "anime-019",
-    "anime-031",
-    "anime-029",
-    "anime-116",
-    "anime-118",
-    "anime-045",
-    "anime-048",
-    "anime-033",
-    "anime-022"
-   ]
-  },
-  {
    "key": "free-avengers5",
    "family": "free-avengers",
    "name": "影視・復仇者聯盟：末日崛起",
@@ -3802,7 +3908,6 @@
    "ids": [
     "anime-381",
     "anime-384",
-    "anime-117",
     "anime-380",
     "anime-385",
     "anime-382",
