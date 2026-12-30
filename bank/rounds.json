@@ -2366,13 +2366,13 @@
    "topic": "經典老歌",
    "slot": "music",
    "ids": [
+    "ksong-548",
+    "ksong-549",
+    "ksong-551",
     "ksong-512",
     "ksong-530",
     "ksong-545",
     "ksong-556",
-    "ksong-548",
-    "ksong-549",
-    "ksong-551",
     "ksong-542",
     "ksong-510",
     "ksong-546"
@@ -2440,14 +2440,14 @@
    "slot": "music",
    "ids": [
     "ksong-597",
-    "ksong-599",
-    "ksong-600",
-    "ksong-598",
-    "ksong-535",
-    "ksong-516",
     "ksong-509",
     "ksong-107",
     "ksong-534",
+    "ksong-599",
+    "ksong-600",
+    "ksong-535",
+    "ksong-516",
+    "ksong-598",
     "ksong-536"
    ]
   },
@@ -2468,15 +2468,15 @@
    "topic": "經典老歌",
    "slot": "music",
    "ids": [
+    "ksong-159",
+    "ksong-511",
+    "ksong-515",
+    "ksong-537",
     "ksong-044",
     "ksong-528",
     "ksong-539",
     "ksong-555",
     "ksong-562",
-    "ksong-159",
-    "ksong-511",
-    "ksong-515",
-    "ksong-537",
     "ksong-541"
    ]
   },
@@ -2498,12 +2498,12 @@
    "slot": "music",
    "ids": [
     "ksong-582",
+    "ksong-522",
     "ksong-584",
+    "ksong-557",
     "ksong-068",
     "ksong-583",
     "ksong-585",
-    "ksong-557",
-    "ksong-522",
     "ksong-525"
    ]
   },
@@ -2524,13 +2524,13 @@
    "topic": "華語2000",
    "slot": "music",
    "ids": [
+    "ksong-128",
+    "ksong-532",
+    "ksong-540",
     "ksong-023",
     "ksong-170",
     "ksong-517",
     "ksong-543",
-    "ksong-128",
-    "ksong-532",
-    "ksong-540",
     "ksong-090",
     "ksong-486",
     "ksong-538"
@@ -2553,12 +2553,12 @@
    "topic": "華語2000",
    "slot": "music",
    "ids": [
-    "ksong-524",
-    "ksong-553",
     "ksong-030",
     "ksong-498",
     "ksong-518",
     "ksong-531",
+    "ksong-524",
+    "ksong-553",
     "ksong-558",
     "ksong-296",
     "ksong-575",
@@ -2582,13 +2582,13 @@
    "topic": "華語2010",
    "slot": "music",
    "ids": [
+    "ksong-182",
+    "ksong-220",
+    "ksong-409",
     "ksong-114",
     "ksong-186",
     "ksong-520",
     "ksong-554",
-    "ksong-182",
-    "ksong-220",
-    "ksong-409",
     "ksong-494",
     "ksong-080",
     "ksong-180"
@@ -2611,14 +2611,14 @@
    "topic": "華語2010",
    "slot": "music",
    "ids": [
-    "ksong-135",
-    "ksong-496",
-    "ksong-523",
     "ksong-016",
     "ksong-228",
     "ksong-427",
     "ksong-527",
     "ksong-533",
+    "ksong-135",
+    "ksong-496",
+    "ksong-523",
     "ksong-058",
     "ksong-264"
    ]
@@ -2642,12 +2642,12 @@
    "ids": [
     "ksong-588",
     "ksong-605",
+    "ksong-338",
     "ksong-308",
     "ksong-320",
     "ksong-341",
     "ksong-521",
     "ksong-544",
-    "ksong-338",
     "ksong-489",
     "ksong-287"
    ]
