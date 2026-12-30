@@ -2644,7 +2644,9 @@
     "ksong-557",
     "ksong-068",
     "ksong-583",
-    "ksong-585",
+    "ksong-472",
+    "ksong-491",
+    "ksong-614",
     "ksong-525"
    ]
   },
@@ -2723,13 +2725,13 @@
    "topic": "華語2010",
    "slot": "music",
    "ids": [
-    "ksong-182",
-    "ksong-220",
     "ksong-409",
+    "ksong-182",
     "ksong-114",
     "ksong-186",
     "ksong-520",
-    "ksong-554",
+    "ksong-466",
+    "ksong-479",
     "ksong-494",
     "ksong-080",
     "ksong-180"
@@ -2752,14 +2754,14 @@
    "topic": "華語2010",
    "slot": "music",
    "ids": [
-    "ksong-016",
     "ksong-228",
-    "ksong-427",
     "ksong-527",
     "ksong-533",
     "ksong-135",
     "ksong-496",
     "ksong-523",
+    "ksong-456",
+    "ksong-254",
     "ksong-058",
     "ksong-264"
    ]
@@ -2816,32 +2818,6 @@
    "hidden": true
   },
   {
-   "key": "zhMondegreen1",
-   "family": "zhMondegreen1",
-   "name": "華語歌曲・空耳",
-   "desc": "原來我唱錯這麼多年",
-   "category": "音樂題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "空耳",
-   "slot": "music",
-   "ids": [
-    "ksong-472",
-    "ksong-466",
-    "ksong-491",
-    "ksong-456",
-    "ksong-479",
-    "ksong-254",
-    "ksong-614"
-   ]
-  },
-  {
    "key": "zhMondegreen2",
    "family": "zhMondegreen2",
    "name": "華語歌曲・空耳（兒童不宜）",
@@ -2863,7 +2839,9 @@
     "ksong-469",
     "ksong-470",
     "ksong-253",
-    "ksong-369"
+    "ksong-369",
+    "ksong-615",
+    "ksong-616"
    ]
   },
   {
@@ -3695,6 +3673,7 @@
     "anime-097",
     "anime-347",
     "pic-127-quote",
+    "anime-725",
     "pic-111-quote"
    ]
   }
