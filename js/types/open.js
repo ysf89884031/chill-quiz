@@ -517,12 +517,13 @@
       if (t === 'H') {
         // 影片接台詞（play 猜台詞、答案是文字）：照歌詞填空的方式呈現（老大 2026-12-30「直接用歌詞填空的方式呈現」）：
         // 影片播完 → 題目卡片下方一字一圈；公布 → 圈裡的字填進去、卡片轉綠，不另外出答案卡
+        // 卡片上的題目固定寫「他接下來說了什麼？」（老大 2026-12-30「題目只要寫『他接下來說了什麼?』」；題庫原文不改，主持人手機照原文）
         const hq = q.play === '猜台詞' && !!String(a.text || '').trim();
         el.classList.toggle('h-quote-on', hq);
         el.innerHTML = `
           <div class="h-frame">${Q.blkHTML(Object.assign({}, b, { text: '' }), { noCap: true })}${vidMasks(q)}
             ${b.muted ? '<div class="h-mute">🔇 靜音片段</div>' : ''}
-            ${hq ? `<div class="h-q h-quote"><small><i class="hq-q">題目</i><i class="hq-a">答案</i></small><b>${esc(b.text || '')}</b><p class="h-lyric${[...a.text].length > 14 ? ' long' : ''}">${lyricsHTML('［' + a.text + '］')}</p>${q.note ? `<span class="h-note">${esc(Q.noteShow(q))}</span>` : ''}</div>`
+            ${hq ? `<div class="h-q h-quote"><small><i class="hq-q">題目</i><i class="hq-a">答案</i></small><b>他接下來說了什麼？</b><p class="h-lyric${[...a.text].length > 14 ? ' long' : ''}">${lyricsHTML('［' + a.text + '］')}</p>${q.note ? `<span class="h-note">${esc(Q.noteShow(q))}</span>` : ''}</div>`
               : `<div class="h-q"><small>題目</small><b>${esc(b.text || '')}</b></div>`}
             <div class="h-play">▶ 按下一步播放</div>
             ${hq ? '' : `<div class="e-banner${(a.text || '').length > 16 ? ' long' : ''}"><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(Q.noteShow(q))}</span>` : ''}</div>`}
