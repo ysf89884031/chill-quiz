@@ -167,6 +167,23 @@ input { font: inherit; }
   .host:has(.sg-mark) .hb.tall, .host:has(.sg-mark) .hb.tall2 { height: 78px; font-size: 28px; }
 }
 
+/* 台詞填空、指定空格三下（老大 2026-12-30）：答案是整句、比較長，又多了階段框與給提示按鈕，不分螢幕高度都用精簡版面 */
+.host:has(.sg-text) { gap: 7px; }
+.host:has(.sg-text) .box { padding: 7px 12px; font-size: 18px; }
+.host:has(.sg-text) .box.gold { border-width: 2px; line-height: 1.25; }
+.host:has(.sg-text) .box.gold .cap { font-size: 13px; }
+.host:has(.sg-text) .box.gold b { font-size: 19px; }
+.host:has(.sg-text) .box.gold .acc { font-size: 13px; }
+.host:has(.sg-text) .box.qbox { font-size: 26px; min-height: 56px; }
+.host:has(.sg-text) .hb { min-height: 50px; font-size: 24px; padding: 4px 10px; }
+.host:has(.sg-text) .hb small { font-size: 13px; }
+.host:has(.sg-text) .hb.tall { height: 76px; font-size: 26px; }
+.host:has(.sg-text) .hb.tall2 { height: 60px; font-size: 22px; }
+.host:has(.sg-text) .hb.grow { min-height: 64px; }
+.host:has(.sg-text) .tcard .tc-main { min-height: 34px; font-size: 15px; padding: 4px 4px 0; line-height: 1.2; }
+.host:has(.sg-text) .tcard > b { font-size: 18px; padding: 0 6px 3px; }
+.host:has(.sg-text) .tcard .tc-minus { font-size: 15px; min-height: 30px; }
+
 /* 團存檔（F-09） */
 .svbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; background: var(--panel); border-radius: 16px; padding: 8px 8px 8px 14px; font-size: 16px; color: var(--muted); }
 .svbar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

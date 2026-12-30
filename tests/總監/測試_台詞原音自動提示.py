@@ -40,7 +40,7 @@ assert base, '題庫裡找不到會出猜台詞題的素材卡'
 mp3 = sorted(glob.glob('assets/**/*.mp3', recursive=True))[0]
 def run(**kw):
     el = copy.deepcopy(base)
-    for k in ('audio', 'hint', 'hintBefore', 'blanks'):
+    for k in ('audio', 'hint', 'hintBefore', 'blanks', 'fill'):
         el['quote'].pop(k, None)
     el['quote'].update(kw)
     B.errors.clear(); B.warnings.clear()
@@ -51,7 +51,13 @@ qs = run(audio={'audio': mp3, 'start': 1, 'end': 3})
 cases.append(('有原音、沒寫提示 → 走兩階段（全空格、hints 0、stageHint＝自動開頭字）',
               bool(qs) and want is not None and all(q.get('mode') == 'all' and q.get('hints') == 0 and q.get('stageHint') == want['stageHint'] for q in qs)))
 qs = run()
-cases.append(('沒有原音、沒寫提示 → 照舊，不自動加 stageHint', bool(qs) and all('stageHint' not in q for q in qs)))
+cases.append(('沒有原音、沒寫提示、沒挖空 → 一律三下，也自動露開頭字（老大 2026-12-30）', bool(qs) and want is not None and all(q.get('stageHint') == want['stageHint'] for q in qs)))
+qs = run(blanks='［' + text + '］') if text else []
+cases.append(('沒有原音、有 blanks 挖空 → 照舊走挖空，不加 stageHint', bool(qs) and all('stageHint' not in q for q in qs)))
+qs = run(fill=True)
+cases.append(('沒有原音、fill 挖空 → 照舊變台詞填空（不出兩階段猜台詞）', qs == []))
+qs = run(audio={'audio': mp3, 'start': 1, 'end': 3}, fill=True)
+cases.append(('有原音、也有 fill → 有原音優先，走兩階段', bool(qs) and all(q.get('stageHint') == want['stageHint'] for q in qs)))
 h = text[:1]
 qs = run(audio={'audio': mp3, 'start': 1, 'end': 3}, hint=h) if h != text else []
 cases.append(('有原音、自己寫了 hint → 用自己寫的', h == text or (bool(qs) and all(q.get('stageHint') == h for q in qs))))
