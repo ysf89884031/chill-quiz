@@ -3542,13 +3542,13 @@
    "desc": "末日來臨前的最後考驗",
    "category": "影視題",
    "mode": "所有人答",
-   "modeText": "選擇題所有人答：各組同時寫下答案（或比出 A／B／C／D），主持人喊「亮」一起公布，答對的組都加分",
+   "modeText": "選擇、排順序所有人答：各組同時寫下答案，主持人喊「亮」一起公布，答對的組都加分",
    "scoring": {
     "fixed": 1,
     "penalty": 0
    },
    "music": false,
-   "type": "choice",
+   "type": "mixed",
    "topic": "影視",
    "free": true,
    "ids": [
@@ -3560,7 +3560,8 @@
     "anime-387",
     "anime-386",
     "anime-388",
-    "anime-383"
+    "anime-383",
+    "anime-722"
    ]
   },
   {
