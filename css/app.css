@@ -529,10 +529,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .h-frame { position: relative; width: 1140px; height: 641px; max-height: 100%; margin: 0 auto; border-radius: 28px; overflow: hidden; background: #000; border: 3px solid var(--t-line); }
 .h-frame .blk { width: 100%; height: 100%; }
 .h-frame video { object-fit: cover; }
-.h-q, .h-play { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity .4s; }
-.h-q { background: rgba(0,0,0,.55); opacity: 0; }
-.h-q b { font-size: calc(76px * var(--fs)); font-weight: 900; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.6); }
-.paused-q .h-q { opacity: 1; }
+.h-play { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity .4s; }
+/* 影片播完的題目：跟答案一樣的卡片（老大 2026-12-30「我不喜歡黑屏+大字提問的方式，換成跟答案一樣的卡片」），不壓暗畫面；公布時換成答案卡片 */
+.h-q { position: absolute; left: 50%; bottom: 28px; transform: translate(-50%, 40px); opacity: 0; display: grid; justify-items: center; gap: 2px; padding: 16px 56px; border-radius: 22px;
+  background: color-mix(in srgb, var(--t-bg1) 88%, transparent); border: 3px solid var(--t-accent); box-shadow: 0 10px 60px -10px var(--t-accent);
+  transition: opacity .4s ease, transform .5s cubic-bezier(.3,1.5,.5,1); width: max-content; max-width: 92%; text-align: center; pointer-events: none; }
+.h-q small { font-size: 22px; color: var(--t-accent); font-weight: 700; letter-spacing: .2em; }
+.h-q b { font-size: calc(48px * var(--fs)); line-height: 1.35; font-weight: 900; color: var(--t-text); text-wrap: balance; }
+.paused-q .h-q { opacity: 1; transform: translate(-50%, 0); }
+.revealed .h-q { opacity: 0; transform: translate(-50%, 40px); transition-duration: .3s; }
+/* 影片接台詞：歌詞填空的樣子（題目卡片下方一字一圈，公布時字填進去、卡片轉綠；老大 2026-12-30） */
+.h-quote b { font-size: calc(34px * var(--fs)); color: var(--t-muted); font-weight: 700; }
+.h-lyric { margin: 6px 0 0; font-size: calc(56px * var(--fs)); font-weight: 900; line-height: 1.4; color: var(--t-text); text-wrap: balance; }
+.h-lyric.long { font-size: calc(46px * var(--fs)); }
+.h-note { font-size: calc(24px * var(--fs)); color: var(--t-muted); max-height: 0; opacity: 0; overflow: hidden; transition: opacity .4s ease .6s, max-height .4s ease .6s; }
+.revealed .h-q.h-quote { opacity: 1; transform: translate(-50%, 0); border-color: var(--t-ok); box-shadow: 0 10px 60px -10px var(--t-ok); transition: border-color .4s, box-shadow .4s; }
+.revealed .h-quote small { color: var(--t-ok); }
+.h-quote small i { font-style: normal; } .h-quote .hq-a, .revealed .h-quote .hq-q { display: none; } .revealed .h-quote .hq-a { display: inline; }
+.revealed .h-note { max-height: 4em; opacity: 1; }
 .h-play { font-size: 40px; font-weight: 700; color: #fff; background: rgba(0,0,0,.35); }
 .playing .h-play, .paused-q .h-play, .revealed .h-play { opacity: 0; }
 .h-masks { pointer-events: none; }
