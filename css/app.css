@@ -538,6 +538,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .h-q b { font-size: calc(48px * var(--fs)); line-height: 1.35; font-weight: 900; color: var(--t-text); text-wrap: balance; }
 .paused-q .h-q { opacity: 1; transform: translate(-50%, 0); }
 .revealed .h-q { opacity: 0; transform: translate(-50%, 40px); transition-duration: .3s; }
+/* 影片接台詞：歌詞填空的樣子（題目卡片下方一字一圈，公布時字填進去、卡片轉綠；老大 2026-12-30） */
+.h-quote b { font-size: calc(34px * var(--fs)); color: var(--t-muted); font-weight: 700; }
+.h-lyric { margin: 6px 0 0; font-size: calc(56px * var(--fs)); font-weight: 900; line-height: 1.4; color: var(--t-text); text-wrap: balance; }
+.h-lyric.long { font-size: calc(46px * var(--fs)); }
+.h-note { font-size: calc(24px * var(--fs)); color: var(--t-muted); max-height: 0; opacity: 0; overflow: hidden; transition: opacity .4s ease .6s, max-height .4s ease .6s; }
+.revealed .h-q.h-quote { opacity: 1; transform: translate(-50%, 0); border-color: var(--t-ok); box-shadow: 0 10px 60px -10px var(--t-ok); transition: border-color .4s, box-shadow .4s; }
+.revealed .h-quote small { color: var(--t-ok); }
+.h-quote small i { font-style: normal; } .h-quote .hq-a, .revealed .h-quote .hq-q { display: none; } .revealed .h-quote .hq-a { display: inline; }
+.revealed .h-note { max-height: 4em; opacity: 1; }
 .h-play { font-size: 40px; font-weight: 700; color: #fff; background: rgba(0,0,0,.35); }
 .playing .h-play, .paused-q .h-play, .revealed .h-play { opacity: 0; }
 .h-masks { pointer-events: none; }
