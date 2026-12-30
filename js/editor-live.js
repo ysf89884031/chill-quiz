@@ -9,7 +9,7 @@
            未審查題目＝動作（送審查／不採用，按了自動跳下一題）＋可直接改字的欄位＋素材下拉選單
    - 草稿與匯出（js/editor.js resultText 的 'act:' 前綴，值 {line: {…}}，整行原樣匯出）：
        關卡 act:round:<key>  → {"round": key, "name"?, "action": "核准"｜"回未審", "ids"?: [按核准時 rounds.json 這關的題號]}（只有「核准」帶 ids）
-       題組 act:group:<key>  → {"group": key, "name"?, "desc"?, "action": "確認"｜"回未審"}
+       題組 act:group:<key>  → {"group": key, "name"?, "desc"?, "rounds"?: [改過的關卡順序，含 demo], "action"?: "確認"｜"回未審"}（rounds：老大 2026-12-30 右欄新增／刪除／排序，命題員寫進 rounds.json groups）
        題目 act:q:<題號>     → {"id", type?, question?, answer?, wrong?, note?, qMat?, aMat?, optMat?, "action": "送審查"｜"不採用"}（qMat／aMat＝素材編號、optMat＝選項文字→素材編號）
          type＝老大改了作答方式（truefalse 是非／choice 選擇／order 排順序／open 問答），命題員照新作答方式調整內容（老大 2026-12-28）
        未審查題目快捷鍵（老大 2026-12-28）：A 送審查、S 略過（不做任何變更，跳下一題）、D 不採用、Q 上一題；打字中與素材選單開著時不作用
@@ -126,6 +126,8 @@
   const apprCap = (r) => { const st = apprState(r); return st === 'stale' ? '<b class="cap-re">需重新核准</b>' : st ? '' : '<b class="cap-un">未核准</b>'; };
   const roundName = (r) => (lineOf('round:' + r.key) || {}).name || disp(r.name || r.key);
   const groupName = (g) => (lineOf('group:' + g.key) || {}).name || g.name || g.key;
+  // 題組的關卡清單：草稿改過就用草稿（老大 2026-12-30：右欄可以新增／刪除／排序關卡；匯出 {"group", "rounds": [...]}，由命題員寫進 rounds.json）
+  const gRounds = (g) => ((lineOf('group:' + g.key) || {}).rounds || g.rounds).slice();
   async function loadApproved() {
     if (L.apprP) return L.apprP;
     L.apprP = (async () => {
@@ -194,7 +196,7 @@
     const has = (s) => !kw || String(s).toLowerCase().includes(kw);
     const used = new Set(), out = [];
     ED.groups.forEach((g) => {
-      const rs = g.rounds.filter((k) => k !== 'demo').map(roundByKey).filter(Boolean);
+      const rs = gRounds(g).filter((k) => k !== 'demo').map(roundByKey).filter(Boolean);
       rs.forEach((r) => used.add(r.key));
       const gm = has(groupName(g)), show = rs.filter((r) => gm || has(roundName(r)));
       if (kw && !gm && !show.length) return;
@@ -297,7 +299,7 @@
   function selectGroup(key) {
     const g = ED.groups.find((x) => x.key === key); if (!g) return;
     L.sel = { t: 'group', k: key }; L.open[key] = true;
-    const first = g.rounds.filter((k) => k !== 'demo').map(roundByKey).find(Boolean);
+    const first = gRounds(g).filter((k) => k !== 'demo').map(roundByKey).find(Boolean);
     renderList(); renderSide();
     showPreview(first ? first.key : '');
   }
@@ -529,13 +531,26 @@
     const on = box.querySelector('.pgrow.on'); if (on && !box.matches(':hover')) { const r = on.getBoundingClientRect(), s = $('#live-side').getBoundingClientRect(); if (r.top < s.top || r.bottom > s.bottom) on.scrollIntoView({ block: 'nearest' }); }
   }
   const actBtns = (cur, yes, label, a) => `<div class="i3row lvact"><span class="i3l">動作</span><div class="i3b"><div class="choice i3st"><button type="button" class="act-submit${a === yes ? ' on' : ''}" data-act="${yes}">${label}</button><button type="button" class="act-back${a === '回未審' ? ' on' : ''}" data-act="回未審">回未審</button></div><small class="tip" id="lv-cur">目前：${esc(cur)}</small></div></div>`;
+  // 題組右欄的關卡清單：示範關固定第 1 關不能動；其他每關 ↑ ↓ ✕；最下面選關卡加入
+  function gListHTML(g) {
+    const ks = gRounds(g), changed = !sameIds(ks, g.rounds), body = ks.filter((k) => k !== 'demo');
+    const rows = (ks.includes('demo') ? `<div class="gl-row fixed"><b>1</b><span>示範關</span><small>固定第 1 關</small></div>` : '')
+      + body.map((k, i) => { const r = roundByKey(k), n = (ks.includes('demo') ? 2 : 1) + i; return `<div class="gl-row" data-gk="${esc(k)}"><b>${n}</b><span>${esc(r ? roundName(r) : k + '（找不到這關）')}</span><button type="button" title="往上" data-gmv="-1"${i ? '' : ' disabled'}>↑</button><button type="button" title="往下" data-gmv="1"${i < body.length - 1 ? '' : ' disabled'}>↓</button><button type="button" class="del" title="移出題組" data-gdel="1">✕</button></div>`; }).join('');
+    const pool = allRounds().filter((r) => !r.demo && !ks.includes(r.key));
+    const opts = CATS.map((c) => { const xs = pool.filter((r) => catOf(r) === c).sort((a, b) => roundName(a).localeCompare(roundName(b), 'zh-Hant', { numeric: true })); return xs.length ? `<optgroup label="${esc(c)}">${xs.map((r) => `<option value="${esc(r.key)}">${esc(roundName(r))}</option>`).join('')}</optgroup>` : ''; }).join('');
+    return `<div class="lv-pgh">關卡清單（${ks.includes('demo') ? '示範關＋' : ''}${body.length} 關${body.length !== 10 ? '，題組固定示範關＋10 關' : ''}）${changed ? '<small class="gl-chg">已修改，尚未送出</small>' : ''}</div>
+      <div class="gl" id="lv-glist">${rows}</div>
+      <div class="gl-add"><select id="lv-gadd"><option value="">＋ 選關卡加入…</option>${opts}</select>${changed ? '<button type="button" class="linkbtn" data-greset="1">還原成原本的</button>' : ''}</div>`;
+  }
+  function setGRounds(g, ks) { setLine('group:' + g.key, (o) => { o.rounds = sameIds(ks, g.rounds) ? undefined : ks; }, { group: g.key }); renderSide(); renderList(); }
   function renderSide() {
     const box = $('#live-side'), s = L.sel; if (!s) { box.innerHTML = ''; return; }
     if (s.t === 'group') {
       const g = ED.groups.find((x) => x.key === s.k), ln = lineOf('group:' + g.key) || {}, a = ln.action || '';
       box.innerHTML = `${actBtns(a === '確認' ? '已確認' : a === '回未審' ? '未確認（已回未審）' : '未確認', '確認', '確認', a)}
         <div class="i3row"><span class="i3l">題組名稱</span><div class="i3b"><input id="lv-gname" value="${esc(groupName(g))}"></div></div>
-        <div class="i3row"><span class="i3l">說明</span><div class="i3b"><textarea id="lv-gdesc" rows="5">${esc(ln.desc != null ? ln.desc : g.desc || '')}</textarea></div></div>`;
+        <div class="i3row"><span class="i3l">說明</span><div class="i3b"><textarea id="lv-gdesc" rows="5">${esc(ln.desc != null ? ln.desc : g.desc || '')}</textarea></div></div>
+        ${gListHTML(g)}`;
       return;
     }
     if (s.t === 'round') {
@@ -551,6 +566,16 @@
     const ed = e.target.closest('[data-edit]'); if (ed) { ED.goEdit(ed.dataset.edit, L.key); return; }
     if (!s) return;
     const pg = e.target.closest('[data-pg]'); if (pg && s.t === 'round') { goPage(+pg.dataset.pg); return; }
+    if (s.t === 'group') {
+      const g = ED.groups.find((x) => x.key === s.k), row = e.target.closest('.gl-row[data-gk]');
+      if (e.target.closest('[data-greset]')) { setGRounds(g, g.rounds.slice()); return; }
+      if (row && g) {
+        const ks = gRounds(g), i = ks.indexOf(row.dataset.gk);
+        const mv = e.target.closest('[data-gmv]');
+        if (mv) { const j = i + +mv.dataset.gmv; if (j >= 0 && j < ks.length && ks[j] !== 'demo') { [ks[i], ks[j]] = [ks[j], ks[i]]; setGRounds(g, ks); } return; }
+        if (e.target.closest('[data-gdel]')) { ks.splice(i, 1); setGRounds(g, ks); return; }
+      }
+    }
     const b = e.target.closest('.lvact [data-act]');
     if (b && (s.t === 'round' || s.t === 'group')) {
       const key = s.t === 'round' ? 'round:' + s.k : 'group:' + s.k, idk = s.t === 'round' ? 'round' : 'group', act = b.dataset.act;
@@ -566,7 +591,10 @@
     if (t.id === 'lv-gname' && s.t === 'group') { const g = ED.groups.find((x) => x.key === s.k), v = t.value.trim(); setLine('group:' + s.k, (o) => { o.name = v && v !== (g.name || g.key) ? v : undefined; }, { group: s.k }); }
     if (t.id === 'lv-gdesc' && s.t === 'group') { const g = ED.groups.find((x) => x.key === s.k); setLine('group:' + s.k, (o) => { o.desc = t.value !== (g.desc || '') ? t.value : undefined; }, { group: s.k }); }
   });
-  $('#live-side').addEventListener('change', (e) => { if (e.target.id === 'lv-rname' || e.target.id === 'lv-gname') renderList(); });
+  $('#live-side').addEventListener('change', (e) => {
+    if (e.target.id === 'lv-gadd' && e.target.value && L.sel && L.sel.t === 'group') { const g = ED.groups.find((x) => x.key === L.sel.k); if (g) setGRounds(g, gRounds(g).concat([e.target.value])); return; }
+    if (e.target.id === 'lv-rname' || e.target.id === 'lv-gname') renderList();
+  });
 
   /* ================= 未審查題目 ================= */
   const PEND_DIR = 'inbox/產出/2026-12-21_中二命題員_冷知識與學校知識/';
