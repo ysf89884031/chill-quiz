@@ -56,6 +56,8 @@ qs = run(blanks='［' + text + '］') if text else []
 cases.append(('沒有原音、有 blanks 挖空 → 照舊走挖空，不加 stageHint', bool(qs) and all('stageHint' not in q for q in qs)))
 qs = run(fill=True)
 cases.append(('沒有原音、fill 挖空 → 照舊變台詞填空（不出兩階段猜台詞）', qs == []))
+qs = run(audio={'audio': mp3, 'start': 1, 'end': 3}, blanks='［' + text + '］') if text else []
+cases.append(('有原音、也有 blanks 指定空格 → 照空格出題、不加 stageHint、保留原音（舞台師 12-30）', bool(qs) and all('stageHint' not in q and q.get('revealAudio') for q in qs)))
 qs = run(audio={'audio': mp3, 'start': 1, 'end': 3}, fill=True)
 cases.append(('有原音、也有 fill → 有原音優先，走兩階段', bool(qs) and all(q.get('stageHint') == want['stageHint'] for q in qs)))
 h = text[:1]

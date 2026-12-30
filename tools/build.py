@@ -687,10 +687,11 @@ def expand_element(el):
                     errors.append(f'{qwhere}：quote.hintBefore 要是文字')
                 else:
                     stage = {'stageBefore': qt['hintBefore']}
-            elif common.get('revealAudio') or not (qt.get('fill') or (isinstance(qt.get('blanks'), str) and re.search(r'［[^］]+］', qt['blanks']))):
+            elif not (isinstance(qt.get('blanks'), str) and re.search(r'［[^］]+］', qt['blanks'])) and (common.get('revealAudio') or not qt.get('fill')):
                 # 猜台詞一律三下（老大 2026-12-30 舞台師卡片「一律三下（建議）」：「[按一下]後照片和圖片字卡同時出來，[第二下]短提示提示，
                 # [第三下]解答+播原音」）：沒寫 hint／hintBefore 時，有原音、或沒有挖空（fill、blanks）的整句猜台詞，都走兩階段、自動露開頭字；
-                # 與 js/core.js expandElement 同步（bl 的判斷照 js 的 /［[^］]+］/，這裡 bl 還沒算，直接看 qt['blanks']）
+                # 與 js/core.js expandElement 同步（bl 的判斷照 js 的 /［[^］]+］/，這裡 bl 還沒算，直接看 qt['blanks']）；
+                # 有指定空格（blanks 含［…］）時一律照空格出題、不自動露開頭字，有原音照樣公布時播（老大在編輯頁用 [ ] 指定挖空，舞台師 2026-12-30 轉）
                 stage = auto_hint(qt['text']) or {}
             bl = qt.get('blanks') if isinstance(qt.get('blanks'), str) else ''
             if 'blanks' in qt and qt['blanks'] is not None:
