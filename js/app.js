@@ -4574,19 +4574,9 @@
      跳到那一題剛出題的畫面，走 gotoPage：中間的題不經過、不出聲、不計分。已公布過的題照「退回已公布的題目」規則（applyStep 鎖住自動計分）。 */
   const JUMP_SCREENS = ['intro', 'q', 'gap', 'material', 'setend', 'chaseend', 'result'];
   const canJump = () => !!(G.set && !GALLERY && !PREVIEW_Q && JUMP_SCREENS.includes(G.screen));
-  // 清單每一題：系列（作品名保密）只寫題號；其他寫題目文字前 12 個字（不帶 title、前文，避免露出答案）
+  // 清單每一題只寫題號（老大 2026-12-30：「面板只寫題號」；面板在投影上，觀眾不能先看到後面的題目）
   function jumpList() {
-    const r = round(), secret = !!r && Q.isSeries(r);
-    return G.set.ids.map((id, i) => {
-      const q = sq(id), sb = setBlock(i);
-      let t = '';
-      if (q && !secret && !(sb && sb.ser)) {
-        t = String(Q.blk(q.question).text || q.ask || q.playName || q.play || '')
-          .replace(/\{([^}]*)\}/g, '＿＿').replace(/［([^］|]*)\|[^］|]*\|[^］]*］/g, '$1').replace(/\s+/g, ' ').trim();
-        const u = Array.from(t); if (u.length > 12) t = u.slice(0, 12).join('') + '…';
-      }
-      return { n: i + 1, t, cur: i === G.qi && !['intro', 'result', 'chaseend'].includes(G.screen), done: !!G.done[roundKey() + '|' + id] };
-    });
+    return G.set.ids.map((id, i) => ({ n: i + 1, t: '', cur: i === G.qi && !['intro', 'result', 'chaseend'].includes(G.screen), done: !!G.done[roundKey() + '|' + id] }));
   }
   function openJump() {
     if (!canJump()) return;

@@ -103,7 +103,7 @@ ALL['電腦與手機跳題'] = async () => {
     await s.hook();
     await s.key('j');
     let list = await s.panel();
-    ok('J 叫出面板：列出本關全部題目、第 1 題標「目前」、題目文字 13 字以內', list.length === len && list[0].cur && list.every((x) => x.t && Array.from(x.t).length <= 13), list);
+    ok('J 叫出面板：列出本關全部題目、第 1 題標「目前」、只寫題號（老大 12-30）', list.length === len && list[0].cur && list.every((x) => !x.t), list);
     await s.shot('01_投影_J面板');
     await s.key('ArrowRight'); await s.key('1');
     ok('面板開著：下一步、數字加分鍵不動作', (await s.qi()) === 0 && !(await s.revealed()) && (await s.scores()) === sc0);
