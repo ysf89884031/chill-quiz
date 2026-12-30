@@ -106,7 +106,7 @@
     // 念題框：選擇題選項出現後，下面一起列出選項
     const qbox = `<div class="box qbox"><div><b>念題：</b>${esc(q.question)}${optsVisible ? `<div class="opts-l">${optText}</div>` : ''}</div></div>`;
     let h = '';
-    // 兩階段提示的猜台詞：標目前第幾階段，按鈕文字直接寫「給提示 1（字數）」
+    // 兩階段提示的猜台詞：標目前第幾階段，按鈕文字直接寫「給提示（開頭字）」（2026-12-30 改三下）
     const sg = q.stage, nx = sg ? sg.next : stepLeft(q);
     const nxLabel = (d) => (sg ? esc(nx || '公布答案') : `下一步：${esc(nx || d)}`);
     const stageBox = (extra) => (sg ? box(`目前：<b>${esc(sg.now)}</b>${extra ? `<br>${extra}` : ''}`, 'center sg-now') : '');

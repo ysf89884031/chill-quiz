@@ -13,7 +13,8 @@
    →（全文背誦的提示）→ 公布（空格填入）。
    regions 的字幕、作品名會被蓋住，公布時露出。
    兩階段提示（老大 2026-12-24）：有圖片的猜台詞題帶 stageHint（台詞開頭幾個字）或 stageBefore（前一句）時，
-   步驟＝只有圖片（開放搶答）→ 提示 1（整句一字一格，不顯示前後文）→ 提示 2（開頭字填進格子，或格子上方顯示前一句）→ 公布。 */
+   步驟改成三下（老大 2026-12-30「[按一下]後照片和圖片字卡同時出來，[第二下]短提示提示，[第三下]解答+播原音」）：
+   還沒出圖 →（第 1 下）圖片＋字框（整句一字一格，開放搶答）→（第 2 下）短提示（開頭字填進格子，或格子上方顯示前一句）→（第 3 下）公布＋播原音。 */
 (function () {
   const Q = window.QUIZ;
   const esc = Q.esc;
@@ -131,10 +132,10 @@
     // 兩階段提示：手機主持人顯示的目前階段、下一步按鈕文字
     stage(q, n) {
       if (!staged(q)) return null;
-      const second = q.stageHint ? '提示 2（開頭字）' : '提示 2（前一句）';
-      return { now: ['圖片還沒出現', '只有圖片（還沒給提示）', '提示 1（字數）', second][n] || '已公布答案', next: ['出圖並開放搶答', '給提示 1（字數）', '給提示 2'][n] || null };
+      const hint = q.stageHint ? '提示（開頭字）' : '提示（前一句）';
+      return { now: ['圖片還沒出現', '圖片＋字框（字數）', hint][n] || '已公布答案', next: ['出圖片和字框，開放搶答', '給' + hint][n] || null };
     },
-    plan(q) { if (staged(q)) return { ready: 1, reveal: 4 }; const h = q.mode === 'all' ? q.hints || 0 : 0; return { ready: 0, reveal: lead(q) + h + 1 }; },
+    plan(q) { if (staged(q)) return { ready: 1, reveal: 3 }; const h = q.mode === 'all' ? q.hints || 0 : 0; return { ready: 0, reveal: lead(q) + h + 1 }; },
     mount(el, q, ctx) {
       const ans = answerText(q, ctx);
       const n = Q.quoteLen ? Q.quoteLen(ans) : [...ans].length;
@@ -177,7 +178,7 @@
     },
     step(el, q, ctx, n, prev) {
       const p = this.plan(q), revealed = n >= p.reveal, o = lead(q), two = staged(q);
-      const m = two ? Math.max(0, n - 1) : n;   // 兩階段提示：第 0 步還沒出圖（老大 2026-12-26），之後往後挪一步
+      const m = n;   // 兩階段提示：第 0 步還沒出圖（老大 2026-12-26），第 1 步圖片和字框一起出（老大 2026-12-30），第 2 步提示
       el.classList.toggle('pic-off', two && n < 1 && !revealed);
       el.classList.toggle('revealed', revealed);
       el.classList.toggle('card-on', revealed || m >= o);   // 有圖片：第 1 步起顯示字框
