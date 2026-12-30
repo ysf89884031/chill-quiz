@@ -687,9 +687,10 @@ def expand_element(el):
                     errors.append(f'{qwhere}：quote.hintBefore 要是文字')
                 else:
                     stage = {'stageBefore': qt['hintBefore']}
-            elif common.get('revealAudio'):
-                # 有台詞原音卻沒寫 hint／hintBefore：一律走兩階段，提示 2 自動露開頭字（老大 2026-12-29「猜台詞是先放圖片，提示放文字，解答撥音檔」
-                # 「3件都照建議」；浮誇舞台師提，與 js/core.js 的 Q.autoHint 同步）
+            elif common.get('revealAudio') or not (qt.get('fill') or (isinstance(qt.get('blanks'), str) and re.search(r'［[^］]+］', qt['blanks']))):
+                # 猜台詞一律三下（老大 2026-12-30 舞台師卡片「一律三下（建議）」：「[按一下]後照片和圖片字卡同時出來，[第二下]短提示提示，
+                # [第三下]解答+播原音」）：沒寫 hint／hintBefore 時，有原音、或沒有挖空（fill、blanks）的整句猜台詞，都走兩階段、自動露開頭字；
+                # 與 js/core.js expandElement 同步（bl 的判斷照 js 的 /［[^］]+］/，這裡 bl 還沒算，直接看 qt['blanks']）
                 stage = auto_hint(qt['text']) or {}
             bl = qt.get('blanks') if isinstance(qt.get('blanks'), str) else ''
             if 'blanks' in qt and qt['blanks'] is not None:

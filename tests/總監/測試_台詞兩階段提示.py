@@ -19,7 +19,7 @@ def run(el):
 
 
 cases = [
-    ('沒寫提示照舊（mode all，沒有 stage 欄位）', card(), lambda q, e: q['mode'] == 'all' and 'stageHint' not in q and 'stageBefore' not in q and not e),
+    ('沒寫提示、沒挖空 → 一律三下：自動露開頭字（老大 2026-12-30「一律三下」）', card(), lambda q, e: q['mode'] == 'all' and q.get('stageHint') == B.auto_hint(q['quote'])['stageHint'] and 'stageBefore' not in q and not e),
     ('hint 是開頭：mode all、stageHint、hints 0', card(hint='皇上'), lambda q, e: q['mode'] == 'all' and q['stageHint'] == '皇上' and q['hints'] == 0 and not e),
     ('hint 不是開頭要擋', card(hint='萬福'), lambda q, e: any('quote.hint 要是台詞開頭' in x for x in e)),
     ('hint 等於整句要擋', card(hint='皇上萬福金安'), lambda q, e: any('quote.hint 要是台詞開頭' in x for x in e)),
@@ -30,7 +30,7 @@ cases = [
     ('有 hint 時不走 blanks', card(hint='皇上', blanks='皇上［萬福金安］'), lambda q, e: q['mode'] == 'all' and q['stageHint'] == '皇上' and q['quote'] == '皇上萬福金安' and not e),
     ('長台詞有 hint 時 hints 也是 0', card(text='臣妾做不到啊臣妾真的做不到', hint='臣妾'), lambda q, e: q['hints'] == 0 and q['stageHint'] == '臣妾' and not e),
     ('題號不變', card(hint='皇上'), lambda q, e: q['id'] == 'pic-001-quote'),
-    ('hint 空字串當沒寫', card(hint=''), lambda q, e: 'stageHint' not in q and not e),
+    ('hint 空字串當沒寫 → 同上自動露開頭字', card(hint=''), lambda q, e: q.get('stageHint') == B.auto_hint(q['quote'])['stageHint'] and not e),
 ]
 bad = 0
 for name, el, chk in cases:
