@@ -102,7 +102,7 @@ const ok = (name, cond, extra) => { results.push(!!cond); console.log((cond ? 'P
   await toPick();
   for (const cat of await p.$$eval('[data-cat]', (e) => e.map((x) => x.dataset.cat))) {
     await click(`[data-cat="${cat}"]`, 500);
-    if (await p.$('.lv-card[data-single="free-logo1"]')) { await click('.lv-card[data-single="free-logo1"]', 1500); break; }
+    if (await p.$('.lv-card[data-single="free-logo2"]')) { await click('.lv-card[data-single="free-logo2"]', 1500); break; }
     await press('Escape');
   }
   await press('ArrowRight', 1500);
