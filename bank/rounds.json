@@ -137,7 +137,7 @@
    "cold-218",
    "ksong-495",
    "pic-064-person1",
-   "ksong-547"
+   "pic-028-quote"
   ]
  },
  "rounds": [
@@ -2311,7 +2311,7 @@
   {
    "key": "filmStephen1",
    "family": "filmStephen1",
-   "name": "影視・周星馳電影",
+   "name": "影視・周星馳電影 1",
    "desc": "無厘頭也有學問",
    "topic": "影視",
    "category": "影視題",
@@ -2329,15 +2329,16 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "anime-709",
     "anime-713",
     "anime-344",
-    "pic-072-work",
-    "pic-075-work",
-    "pic-128-quote",
-    "pic-067-item",
-    "pic-028-quote",
-    "pic-127-quote"
+    "anime-710",
+    "anime-715",
+    "pic-079-work",
+    "anime-345",
+    "pic-077-work",
+    "pic-071-work",
+    "pic-068-quote",
+    "pic-076-quote"
    ]
   },
   {
@@ -3623,7 +3624,7 @@
   {
    "key": "free-stephen1",
    "family": "free-quote",
-   "name": "影視・周星馳經典台詞",
+   "name": "影視・周星馳電影 2",
    "desc": "我是周星馳的影迷",
    "category": "影視題",
    "topic": "周星馳",
@@ -3638,19 +3639,20 @@
    "free": true,
    "ids": [
     "anime-717",
-    "anime-710",
+    "anime-709",
     "anime-711",
-    "pic-068-quote",
-    "pic-076-quote",
-    "anime-346",
-    "anime-347",
-    "pic-111-quote"
+    "pic-072-work",
+    "anime-110",
+    "pic-075-work",
+    "pic-067-item",
+    "pic-006-quote",
+    "anime-346"
    ]
   },
   {
    "key": "free-stephen2",
    "family": "free-quote",
-   "name": "影視・周星馳看劇照猜電影",
+   "name": "影視・周星馳電影 3",
    "desc": "無厘頭也是一種藝術",
    "category": "影視題",
    "topic": "周星馳",
@@ -3666,13 +3668,13 @@
    "ids": [
     "anime-718",
     "anime-714",
-    "anime-715",
-    "pic-077-work",
+    "pic-081-work",
+    "pic-128-quote",
     "pic-078-work",
-    "pic-079-work",
-    "anime-110",
-    "anime-345",
-    "pic-081-work"
+    "anime-097",
+    "anime-347",
+    "pic-127-quote",
+    "pic-111-quote"
    ]
   }
  ]
