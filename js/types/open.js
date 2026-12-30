@@ -518,7 +518,7 @@
         el.innerHTML = `
           <div class="h-frame">${Q.blkHTML(Object.assign({}, b, { text: '' }), { noCap: true })}${vidMasks(q)}
             ${b.muted ? '<div class="h-mute">🔇 靜音片段</div>' : ''}
-            <div class="h-q"><b>${esc(b.text || '')}</b></div>
+            <div class="h-q"><small>題目</small><b>${esc(b.text || '')}</b></div>
             <div class="h-play">▶ 按下一步播放</div>
             <div class="e-banner${(a.text || '').length > 16 ? ' long' : ''}"><small>答案</small><b>${esc(a.text || '')}</b>${q.note ? `<span>${esc(Q.noteShow(q))}</span>` : ''}</div>
           </div>`;
