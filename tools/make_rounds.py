@@ -128,7 +128,7 @@ for s in sorted(sets):
     qs = sorted(sets[s], key=lambda q: q.get('setIndex', 0))
     t = next((q.get('tags', []) for q in qs if q.get('tags')), [])
     work = next((x[1:] for x in t if x not in ('#動漫', '#日本', '#主題曲', '#陸劇', '#華語')), s)
-    add(f'series{s}', f'系列關卡：{work}', '聽主題曲猜作品，接著 9 題環環相扣', 'mixed', work, 'main', qs, music=True)
+    add(f'series{s}', f'系列・{work}', '聽主題曲猜作品，接著 9 題環環相扣', 'mixed', work, 'main', qs, music=True)
 # 動畫片頭大考驗（聽片頭曲猜動畫；同作品一題、每次抽 10 題）：題池固定
 OP_POOL = ['anime-282', 'anime-283', 'anime-284', 'anime-285', 'anime-286', 'anime-051', 'anime-061', 'anime-069', 'anime-076', 'anime-300', 'anime-301']
 op = [QID[i] for i in OP_POOL if i in QID and el(QID[i]) not in USED]
