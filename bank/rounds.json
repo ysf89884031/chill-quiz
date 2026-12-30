@@ -3775,11 +3775,11 @@
     "anime-117",
     "anime-380",
     "anime-385",
-    "anime-386",
     "anime-382",
+    "anime-387",
+    "anime-386",
     "anime-388",
-    "anime-383",
-    "anime-387"
+    "anime-383"
    ]
   },
   {
@@ -3819,16 +3819,16 @@
    "category": "影視題",
    "topic": "猜台詞",
    "ids": [
-    "pic-126-quote",
     "pic-119-quote",
-    "pic-112-quote",
     "pic-117-quote",
     "pic-125-quote",
-    "pic-122-quote",
     "pic-123-quote",
+    "pic-126-quote",
+    "pic-122-quote",
     "pic-121-quote",
     "pic-116-quote",
-    "pic-105-quote"
+    "pic-105-quote",
+    "pic-112-quote"
    ],
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
@@ -3857,16 +3857,16 @@
    "type": "mixed",
    "free": true,
    "ids": [
+    "anime-717",
     "anime-344",
     "anime-709",
-    "anime-717",
     "anime-710",
     "anime-711",
     "pic-068-quote",
     "pic-076-quote",
-    "pic-111-quote",
     "anime-346",
-    "anime-347"
+    "anime-347",
+    "pic-111-quote"
    ]
   },
   {
