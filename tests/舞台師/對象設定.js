@@ -26,11 +26,11 @@ sys.argv = ['chill_server.py', '--no-browser', '--ip', '127.0.0.1', '--site', re
 m.main()`;
 const KID = Object.values(lib.questions).filter((q) => (q.tags || []).includes('#兒童不宜')).map((q) => q.id).sort();
 KID.forEach((i) => delete lib.questions[i].status);   // 當作已改回啟用
-const MON = 'zhMondegreen1', JAY = 'jay1';
+const MON = 'zhMondegreen2', JAY = 'jay1';
 const idsOf = (k) => lib.round(k).ids.filter((i) => lib.questions[i] && lib.questions[i].status !== 'off');
 const safe = (k) => idsOf(k).filter((i) => !KID.includes(i));
 // 邊界用假關卡：濾完剩 8 題／7 題
-const PLAIN = idsOf('m2000s1').filter((i) => !KID.includes(i));
+const PLAIN = idsOf('m2000s2').filter((i) => !KID.includes(i));
 const EIGHT = [...KID.slice(0, 2), ...PLAIN.slice(0, 8)], SEVEN = [...KID.slice(0, 2), ...PLAIN.slice(0, 7)];
 // 第 1 個題組：第 3 關換成空耳、第 5 關換成 8 題假關卡
 const G0 = lib.data.groups[0].rounds.filter((k) => k !== 'demo'), SLOT = G0[2], SLOT8 = G0[4];
@@ -155,11 +155,15 @@ const isOld = (k) => info(k).slot === 'music' && /老歌|19\d\d|200\d/.test(info
     await shot(p, '08_有長輩_分組頁');
     await toPick(p);
     ok('有長輩：抬頭有小標示', /有長輩/.test(await txt(p, '.sv-head .aud-tag')));
+    // 題組重排後（2026-12-30）新歌關最多的題組來驗「原本那關是新歌」；老歌關不夠換時，剩下的新歌關照原本出（app.js「沒有就照原本的出」）
+    const NI = gN.reduce((b, g, i) => (g.filter(isNew).length > gN[b].filter(isNew).length ? i : b), 0);
     for (let i = 0; i < 5; i++) {
-      if (i === 1) { await click(p, '[data-expand="1"]'); ok('有長輩：換掉的關卡寫「原本那關是新歌」', (await p.$$eval('.lv-was', (e) => e.map((x) => x.textContent))).join() === '原本那關是新歌,原本那關是新歌'); await p.keyboard.press('Escape'); await sleep(500); }
-      const l = await groupKeys(p, i, i === 1 ? '09_有長輩_題組音樂關' : '');
+      const l = await groupKeys(p, i, i === NI ? '09_有長輩_題組音樂關' : '');
       const changed = gN[i].map((k, n) => [k, l[n]]).filter(([a, b]) => a !== b);
-      ok(`有長輩：第 ${i + 1} 題組沒有 2010 年代以後／西洋流行，只換那幾關、換成老歌關`, l.length === 10 && new Set(l).size === 10 && !l.some(isNew) && changed.length === gN[i].filter(isNew).length && changed.every(([a, b]) => isNew(a) && isOld(b)), changed);
+      const spare = Object.keys(lib.data.rounds.reduce((o, r) => (isOld(r.key) && !r.hidden && !gN[i].includes(r.key) ? Object.assign(o, { [r.key]: 1 }) : o), {})).length;
+      const want = Math.min(gN[i].filter(isNew).length, spare);
+      if (i === NI) { await click(p, `[data-expand="${i}"]`); const was = await p.$$eval('.lv-was', (e) => e.map((x) => x.textContent)); ok(`有長輩：第 ${i + 1} 題組換掉的 ${want} 關寫「原本那關是新歌」`, want > 0 && was.length === want && was.every((x) => x === '原本那關是新歌'), was); await p.keyboard.press('Escape'); await sleep(500); }
+      ok(`有長輩：第 ${i + 1} 題組新歌關換成老歌關（換 ${want} 關，老歌關不夠時其餘照原本）`, l.length === 10 && new Set(l).size === 10 && l.filter(isNew).length === gN[i].filter(isNew).length - want && changed.length === want && changed.every(([a, b]) => isNew(a) && isOld(b)), { changed, want });
     }
     await openCat(p);
     ok('有長輩：單玩清單照舊（新歌關、空耳都在）', (await count(p, '[data-single="mWestern1"]')) === 1 && (await count(p, `[data-single="${MON}"]`)) === 1);
