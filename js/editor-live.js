@@ -2,7 +2,7 @@
    - 素材編輯：原本所有的編輯功能（圖片／聲音／影片）照舊
    - 整關試播左欄：搜尋框＋切換「題組｜關卡｜未審查題目」，最多兩層、可收合，每行右側小字數量
        題組頁：rounds.json 的 groups → 關卡（不含 demo）；最後一組「未組成題組」＝已組好但不在任何題組的關卡
-       關卡頁：系列關卡／冷知識／硬知識／品牌／動畫／影視／歌曲／未組成關卡（只放散題＝題庫中沒排進任何關卡的題目）
+       關卡頁：系列關卡／知識題（冷知識、硬知識合併，12-30）／品牌／動畫／影視／歌曲／未組成關卡（只放散題＝題庫中沒排進任何關卡的題目）
        未審查題目頁：命題員送來、還沒進題庫的題目（讀 bank/pending.json；沒有這個檔就讀 inbox/產出/2026-12-21_中二命題員_冷知識與學校知識/ 三個檔），照批次（冷知識、硬知識、2027）分組
    - 中欄：按鈕（上一步、下一步、重來、全螢幕、全螢幕整關試播）在投影預覽上方；預覽是 iframe：index.html?preview=round:<關卡 key>
    - 右欄：題組＝動作（確認／回未審）＋題組名稱＋說明；關卡＝動作（核准關卡／回未審）＋關卡名稱＋頁面清單（每行一頁，素材寫在第二行，點一行中欄跳到那一頁）；
@@ -138,12 +138,13 @@
   /* ---------- 分類 ---------- */
   const ANIME = new Set(['動漫', '動畫片頭', '鋼之鍊金術師', '進擊的巨人', '關於我轉生變成史萊姆這檔事', '猜人物', '美食獵人']);
   const SONG = new Set(['猜歌手', '猜歌名', '歌詞填空', '空耳', '經典老歌', '西洋流行', '主題曲', '周杰倫', '動漫主題曲']);
-  const BANK_CAT = { cold: '冷知識', anime: '動畫', pic: '動畫', who: '動畫', brand: '品牌', ksong: '歌曲', hard: '硬知識', film: '影視' };
+  const BANK_CAT = { cold: '知識題', anime: '動畫', pic: '動畫', who: '動畫', brand: '品牌', ksong: '歌曲', hard: '知識題', film: '影視' };
   L.unmatched = [];
   function catOf(r) {
     if (r.series) return '系列關卡';
     const t = r.topic;
-    if (['冷知識', '硬知識', '品牌', '影視'].includes(t)) return t;
+    if (['冷知識', '硬知識', '知識', '學校知識', '生活安全', '2027新年'].includes(t)) return '知識題';   // 冷知識、硬知識合併成知識題（老大 2026-12-30）
+    if (['品牌', '影視'].includes(t)) return t;
     if (ANIME.has(t)) return '動畫';
     if (SONG.has(t)) return '歌曲';
     // 對不到的（含示範關）：照題目內容，題目最多的來源歸哪類就歸哪類
@@ -153,7 +154,7 @@
     if (!r.demo && !L.unmatched.includes(r.key)) L.unmatched.push(r.key);
     return best;
   }
-  const CATS = ['系列關卡', '冷知識', '硬知識', '品牌', '動畫', '影視', '歌曲'];
+  const CATS = ['系列關卡', '知識題', '品牌', '動畫', '影視', '歌曲'];
   const nQ = (r) => (r.pick > 0 ? Math.min(r.pick, r.ids.length) : r.ids.length);
   // 散題：題庫中 status 不是 off、沒有出現在任何關卡（rounds）裡的題目
   function looseQs() {
