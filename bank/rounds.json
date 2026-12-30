@@ -2659,18 +2659,18 @@
    "desc": "那些年亂唱的英文歌",
    "category": "音樂題",
    "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "modeText": "選擇、排順序所有人一起答；問答題搶答",
    "scoring": {
     "fixed": 1,
     "penalty": 0
    },
    "music": true,
-   "type": "open",
+   "type": "mixed",
    "topic": "西洋流行",
    "slot": "music",
    "ids": [
-    "ksong-275",
-    "ksong-279",
+    "ksong-588",
+    "ksong-605",
     "ksong-308",
     "ksong-320",
     "ksong-341",
@@ -2698,8 +2698,8 @@
    "topic": "西洋流行",
    "slot": "music",
    "ids": [
-    "ksong-588",
-    "ksong-605"
+    "ksong-275",
+    "ksong-279"
    ],
    "hidden": true
   },
