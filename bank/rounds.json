@@ -2481,33 +2481,6 @@
    ]
   },
   {
-   "key": "m2000s1",
-   "family": "m2000s1",
-   "name": "華語歌曲・2000 年代 1",
-   "desc": "KTV 必點的青春",
-   "category": "音樂題",
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": true,
-   "type": "open",
-   "topic": "華語2000",
-   "slot": "music",
-   "ids": [
-    "ksong-518",
-    "ksong-522",
-    "ksong-302",
-    "ksong-531",
-    "ksong-532",
-    "ksong-540",
-    "ksong-317"
-   ],
-   "hidden": true
-  },
-  {
    "key": "m2000sMix1",
    "family": "m2000sMix1",
    "name": "華語歌曲・2000 年代 4",
@@ -2526,13 +2499,11 @@
    "ids": [
     "ksong-582",
     "ksong-584",
-    "ksong-586",
     "ksong-068",
     "ksong-583",
     "ksong-585",
-    "ksong-004",
     "ksong-557",
-    "ksong-560",
+    "ksong-522",
     "ksong-525"
    ]
   },
@@ -2557,11 +2528,11 @@
     "ksong-170",
     "ksong-517",
     "ksong-543",
-    "ksong-563",
     "ksong-128",
+    "ksong-532",
+    "ksong-540",
     "ksong-090",
     "ksong-486",
-    "ksong-564",
     "ksong-538"
    ]
   },
@@ -2582,16 +2553,16 @@
    "topic": "華語2000",
    "slot": "music",
    "ids": [
-    "ksong-151",
-    "ksong-198",
     "ksong-524",
     "ksong-553",
     "ksong-030",
     "ksong-498",
+    "ksong-518",
+    "ksong-531",
     "ksong-558",
     "ksong-296",
-    "ksong-519",
-    "ksong-575"
+    "ksong-575",
+    "ksong-317"
    ]
   },
   {
@@ -2644,11 +2615,11 @@
     "ksong-496",
     "ksong-523",
     "ksong-016",
-    "ksong-191",
     "ksong-228",
     "ksong-427",
+    "ksong-527",
+    "ksong-533",
     "ksong-058",
-    "ksong-098",
     "ksong-264"
    ]
   },
@@ -2721,7 +2692,6 @@
    "slot": "music",
    "ids": [
     "ksong-472",
-    "ksong-254",
     "ksong-377",
     "ksong-466",
     "ksong-491",
@@ -2737,7 +2707,7 @@
   {
    "key": "zhTheme1",
    "family": "zhTheme1",
-   "name": "主題曲・華語影視",
+   "name": "主題曲・華語影視 1",
    "desc": "音樂一響，畫面就來",
    "category": "音樂題",
    "mode": "搶答",
@@ -2764,9 +2734,35 @@
    ]
   },
   {
+   "key": "zhTheme2",
+   "family": "zhTheme2",
+   "name": "主題曲・華語影視 2",
+   "desc": "追劇的回憶來了",
+   "category": "音樂題",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "主題曲",
+   "slot": "music",
+   "ids": [
+    "ksong-608",
+    "ksong-610",
+    "ksong-611",
+    "ksong-613",
+    "ksong-481",
+    "ksong-497",
+    "ksong-609",
+    "ksong-612"
+   ]
+  },
+  {
    "key": "jay1",
    "family": "jay1",
-   "hidden": true,
    "name": "華語歌曲・周杰倫專場",
    "desc": "哎唷，不錯喔！",
    "category": "音樂題",
@@ -2781,10 +2777,16 @@
    "topic": "周杰倫",
    "slot": "music",
    "ids": [
+    "ksong-004",
+    "ksong-198",
+    "ksong-563",
     "ksong-360",
     "ksong-369",
     "ksong-459",
-    "ksong-458"
+    "ksong-458",
+    "ksong-519",
+    "ksong-560",
+    "ksong-564"
    ]
   },
   {
