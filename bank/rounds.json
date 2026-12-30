@@ -2833,17 +2833,37 @@
    "slot": "music",
    "ids": [
     "ksong-472",
-    "ksong-377",
     "ksong-466",
     "ksong-491",
     "ksong-456",
     "ksong-479",
+    "ksong-254"
+   ]
+  },
+  {
+   "key": "zhMondegreen2",
+   "family": "zhMondegreen2",
+   "name": "華語歌曲・空耳（兒童不宜）",
+   "desc": "大人才聽得懂的空耳",
+   "category": "音樂題",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": true,
+   "type": "open",
+   "topic": "空耳",
+   "slot": "music",
+   "ids": [
+    "ksong-377",
     "ksong-473",
     "ksong-469",
-    "ksong-470"
-   ],
-   "hidden": true,
-   "hiddenNote": "老大 2026-12-26：1/1 活動空耳題全部隱藏，不出現在題組與關卡"
+    "ksong-470",
+    "ksong-253",
+    "ksong-369"
+   ]
   },
   {
    "key": "zhTheme1",
@@ -2922,7 +2942,6 @@
     "ksong-198",
     "ksong-563",
     "ksong-360",
-    "ksong-369",
     "ksong-459",
     "ksong-458",
     "ksong-519",
