@@ -121,6 +121,21 @@
         "anime-725",
         "anime-347"
       ]
+    },
+    "newyear1": {
+      "date": "2026-12-31",
+      "ids": [
+        "cold-155",
+        "cold-158",
+        "cold-156",
+        "cold-161",
+        "cold-163",
+        "cold-157",
+        "cold-159",
+        "cold-160",
+        "cold-354",
+        "cold-355"
+      ]
     }
   }
 }
