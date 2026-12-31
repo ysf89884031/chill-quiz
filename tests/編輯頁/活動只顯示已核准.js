@@ -20,8 +20,8 @@ async function run(b, appr, off) {
   const live = real.res.filter((r) => r.ok && !r.demo).map((r) => r.k);
   console.log('正式資料下活動會出現的關卡（不含示範關）：', live.length, '關');
   ok(real.res.filter((r) => r.demo).every((r) => r.ok), '示範關一律出現（正式資料）');
-  const want = await (await fetch(BASE + 'bank/review.json')).json().then((j) => Object.keys(j.approvedRounds || {}).length).catch(() => -1);
-  ok(live.length === want, '正式資料：會出現的關卡數＝review.json 核准數（含獨立關卡）', [live.length, want]);
+  const want = await (async () => { try { const ap = (await (await fetch(BASE + 'bank/review.json?t=' + Date.now())).json()).approvedRounds || {}; return real.res.filter((r) => !r.demo && ap[r.k] && JSON.stringify(ap[r.k].ids) === JSON.stringify(r.ids)).length; } catch (e) { return -1; } })();   // 只算 ids 還一樣的核准（改過的自動失效）
+  ok(live.length === want, '正式資料：會出現的關卡數＝review.json 仍有效的核准數（含獨立關卡）', [live.length, want]);
   const tgt = real.res.find((r) => !r.demo);
   const none = await run(b, {});
   ok(none.res.filter((r) => !r.demo).every((r) => !r.ok), '沒有任何核准 → 只剩示範關');
