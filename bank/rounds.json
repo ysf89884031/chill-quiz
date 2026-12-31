@@ -625,7 +625,7 @@
    "key": "KN2",
    "family": "KN",
    "name": "系列・名偵探柯南 黑衣組織篇",
-   "desc": "這個聲音，你一定聽過",
+   "desc": "黑暗裡的身影，你認得幾個？",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -648,16 +648,16 @@
     "bgm": true
    },
    "ids": [
-    "anime-486",
-    "anime-487",
     "anime-488",
+    "anime-487",
     "anime-490",
-    "anime-550",
-    "anime-551",
+    "anime-491",
     "anime-552",
     "anime-493",
-    "anime-553",
-    "anime-495"
+    "anime-495",
+    "pic-025-person1",
+    "anime-551",
+    "anime-553"
    ],
    "hidden": true
   },
