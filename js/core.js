@@ -250,7 +250,8 @@
       // 示範題（開場熟悉答題方式，不計分）
       Q.demoRound = d && d.demo && Array.isArray(d.demo.ids) ? Object.assign({ key: 'demo', name: '示範關' }, d.demo, { demo: true }) : null;
       // 題組（一場活動＝10 個關卡串成、共用積分）：開場讓主持人選一個；沒有 groups 時由 Q.autoGroup() 自動排一組
-      Q.groups = (d && Array.isArray(d.groups) ? d.groups : []).filter((g) => g && g.key && Array.isArray(g.rounds) && g.rounds.length);
+      // 暫停的題組（"hidden": true，老大 2026-12-31「綜合跟知識王可以先暫停」）與只剩示範關的題組不列出，避免出現空題組卡片
+      Q.groups = (d && Array.isArray(d.groups) ? d.groups : []).filter((g) => g && g.key && !g.hidden && Array.isArray(g.rounds) && g.rounds.some((k) => k !== 'demo'));
       Q.program = d && d.program && typeof d.program === 'object' ? d.program : null;
       return Q.rounds;
     };
