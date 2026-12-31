@@ -1486,6 +1486,7 @@
           </div>
           <p class="title-sub keyhint">按 Enter 開始｜F 全螢幕｜V 投影調整｜O 設定${phoneMode() ? '｜P 手機主持人' : dual() ? '｜P 開啟主持人視窗' : ''}</p>
         </div>
+        <div class="pick-keys title-tools" role="group" aria-label="常用功能">${[['all', '☰', '所有功能'], ['full', 'F', '全螢幕'], ['phone', 'P', '手機連線'], ['set', 'O', '設定'], ['mute', 'M', '音效開關']].map((k) => `<button type="button" class="pick-key" data-pk="${k[0]}"><kbd>${k[1]}</kbd><span>${k[2]}</span></button>`).join('')}</div>
         <div class="corner-info">${esc(offline.text)}${updateReady ? '　<button class="link" data-act="update" type="button">套用新版本</button>' : ''}</div>`;
       if (updateReady) applyUpdate();
     },
@@ -1498,7 +1499,7 @@
       if (G.pickView === 'group' && !groups[G.pickGroup]) G.pickView = 'cards';
       if (G.pickView === 'theme' && !cats.some((c) => c.name === G.pickCat)) G.pickView = 'cards';
       const keys = (list) => `<div class="pick-keys" role="group" aria-label="快速鍵">${list.map((k) => `<button type="button" class="pick-key" data-pk="${k[0]}"><kbd>${k[1]}</kbd><span>${k[2]}</span></button>`).join('')}</div>`;
-      const common = [['full', 'F', '全螢幕'], ['phone', 'P', '手機連線'], ['set', 'O', '設定'], ['mute', 'M', '音效開關']];
+      const common = [['all', '☰', '所有功能'], ['full', 'F', '全螢幕'], ['phone', 'P', '手機連線'], ['set', 'O', '設定'], ['mute', 'M', '音效開關']];
       const scored = G.teams.some((t) => t.score !== 0);
       if (G.pickView !== 'cards') {
         const isG = G.pickView === 'group';
@@ -4526,6 +4527,7 @@
       const c = d.reset === 'group' ? groupOwnRounds(groupList()[G.pickGroup]).concat(groupState(groupList()[G.pickGroup]).rounds) : (catList().find((x) => x.name === G.pickCat) || { rounds: [] }).rounds;
       resetPlayed(c); Q.sound.play('option', 1); return show('pick');
     }
+    if (d.tool) return runTool(d.tool);
     if (d.pk) {   // 選題組畫面下方的快速鍵按鈕：等同按對應的鍵
       b.blur();
       switch (d.pk) {
@@ -4537,6 +4539,7 @@
         case 'phone': return openPresenter();
         case 'set': return openSettings(G.set ? G.set.theme : 'global');
         case 'mute': return handle('sound');
+        case 'all': return openTools();
       }
       return;
     }
@@ -4781,6 +4784,29 @@
         <div class="jump-list">${jumpList().map((x) => `<button type="button" class="jump-item${x.cur ? ' cur' : ''}${x.done ? ' done' : ''}" data-jump="${x.n}"><b>第 ${x.n} 題</b><span>${esc(x.t)}</span>${x.cur ? '<em>目前</em>' : ''}${x.done ? '<em class="d">已公布</em>' : ''}</button>`).join('')}</div>
         <p class="jump-foot">點一下，或打題號再按 Enter｜J／Esc 關閉<b id="jump-typed">${overlay.typed ? `第 ${esc(overlay.typed)} 題` : ''}</b></p>
       </div>`;
+  }
+  /* ---------- 所有功能（老大 2026-12-31「加一個按鈕，跳出分頁所有功能一起看」）----------
+     開始頁、選題組頁的「☰ 所有功能」：把這一頁能用的功能列成按鈕，點一下＝按對應的鍵（關掉視窗再執行）。 */
+  function toolList() {
+    const phone = phoneMode() ? '手機主持人' : dual() ? '主持人視窗' : '手機連線';
+    const list = [['Enter', '開始／確定', 'start'], ['F', '全螢幕', 'f'], ['V', '投影調整（畫面大小、位置）', 'v'], ['O', '設定（含只顯示已核准關卡）', 'o'], ['P', phone, 'p'], ['M', '音效開關', 'm'], ['H', '顯示／隱藏所有快速鍵提示', 'h']];
+    return G.screen === 'pick' ? list.filter((x) => x[2] !== 'start') : list;
+  }
+  function openTools() { overlay = { kind: 'tools' }; renderTools(); }
+  function renderTools() {
+    const el = $('#overlay'); el.hidden = false;
+    el.innerHTML = `
+      <div class="ov-box tools-box" role="dialog" aria-label="所有功能">
+        <header class="ov-head"><h2>所有功能</h2><button type="button" class="btn small ghost" data-act="closeov">關閉</button></header>
+        <div class="tools-list">${toolList().map((x) => `<button type="button" class="tools-item" data-tool="${x[2]}"><kbd>${esc(x[0])}</kbd><span>${esc(x[1])}</span></button>`).join('')}</div>
+        <p class="jump-foot">點一下就執行，也可以直接按鍵盤上的鍵｜Esc 關閉</p>
+      </div>`;
+  }
+  function runTool(k) {
+    overlay = null; $('#overlay').hidden = true; $('#overlay').innerHTML = '';
+    if (k === 'start') { const b = screenEl.querySelector('[data-act="start"]'); if (b) b.click(); return; }
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+    if (k === 'h' || k === 'm') show(G.screen);
   }
   function closeJump() {
     if (!overlay || overlay.kind !== 'jump') return;
