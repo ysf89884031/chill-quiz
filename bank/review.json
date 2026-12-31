@@ -193,6 +193,79 @@
         "ksong-598",
         "ksong-536"
       ]
+    },
+    "zhTheme1": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-487",
+        "ksong-037",
+        "ksong-503",
+        "ksong-483",
+        "ksong-484",
+        "ksong-488",
+        "ksong-493",
+        "ksong-482",
+        "ksong-492",
+        "ksong-561"
+      ]
+    },
+    "zhTheme2": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-608",
+        "ksong-610",
+        "ksong-611",
+        "ksong-613",
+        "ksong-481",
+        "ksong-497",
+        "ksong-609",
+        "ksong-612"
+      ]
+    },
+    "mWestern1": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-588",
+        "ksong-605",
+        "ksong-338",
+        "ksong-308",
+        "ksong-320",
+        "ksong-341",
+        "ksong-521",
+        "ksong-544",
+        "ksong-489",
+        "ksong-287"
+      ]
+    },
+    "filmTheme1": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-502",
+        "ksong-576",
+        "ksong-256",
+        "ksong-289",
+        "ksong-501",
+        "ksong-577",
+        "ksong-500",
+        "ksong-267",
+        "ksong-490",
+        "ksong-578"
+      ]
+    },
+    "m2000s2": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-128",
+        "ksong-532",
+        "ksong-540",
+        "ksong-023",
+        "ksong-170",
+        "ksong-517",
+        "ksong-543",
+        "ksong-090",
+        "ksong-486",
+        "ksong-538"
+      ]
     }
   }
 }
