@@ -75,6 +75,32 @@ cases.append(('js 有 <<<<<<< 和 >>>>>>> → 擋下一筆，寫出檔名與行�
 put('js/app.js', 'ok\n'); put('說明.md', '前文 <<<<<<< 不在行首\n>>>>>>> 在行首\n')
 B.errors.clear(); B.check_conflict_markers()
 cases.append(('Markdown 行首有 >>>>>>> → 擋下；不在行首的不算', len(B.errors) == 1 and '第 2 行' in B.errors[0]))
+# 「關卡」欄與單一題材例外（老大 2026-12-31 卡片「主題關可以例外（建議）」）
+table(base)
+w, e = run([{'key': 'safety1', 'topic': '生活安全', 'ids': ['c1']}, {'key': 'logo1', 'topic': '品牌', 'ids': ['o1']}])
+cases.append(('真規則表：safety1 全選擇、logo1 全問答 → 不提醒', w == [] and e == []))
+w, e = run([{'key': 'safety9', 'topic': '生活安全', 'ids': ['c1']}])
+cases.append(('同主題但不是列出的關卡 → 照預設列提醒', len(w) == 1))
+w, e = run([{'key': 'know1', 'topic': '知識', 'ids': ['c1', 'o1']}])
+cases.append(('一般知識關照舊提醒缺是非、排順序', len(w) == 1 and '是非' in w[0] and '排順序' in w[0]))
+d = json.loads(json.dumps(base)); d['規則'].insert(0, {'名稱': '空的要有但沒寫關卡', '主題': ['X'], '要有': []})
+table(d); B.errors.clear()
+cases.append(('「要有」空著但沒寫「關卡」 → 規則表格式錯', B.load_answer_rules() is None and any('要有' in x for x in B.errors)))
+table(base)
+w, e = run([{'key': 'safety1', 'topic': '生活安全', 'ids': ['c1', 'r1']}])
+cases.append(('例外關混進排順序 → 提醒「只能一種作答方式」', len([x for x in B.warnings if '只能一種作答方式' in x]) == 1))
+w, e = run([{'key': 'newyear1', 'ids': ['c1', 'o1'], 'override': {'o1': {'type': 'choice'}}}])
+cases.append(('例外關的問答題在關卡裡改成選擇 → 不提醒（和種類檢查一樣看關卡裡改過的）', not any('只能一種' in x for x in B.warnings)))
+B.ANSWER_MIX_LOG = os.path.join(tmp, '紀錄_例外.json'); json.dump({}, open(B.ANSWER_MIX_LOG, 'w'))
+d = json.loads(json.dumps(base)); d['規則'][0]['主題'] = ['生活安全']
+table(d); B.errors.clear()
+cases.append(('例外列同時寫「關卡」和「主題」 → 規則表格式錯', B.load_answer_rules() is None and any('只能寫「關卡」' in x for x in B.errors)))
+d = json.loads(json.dumps(base)); d['規則'].append({'名稱': '預設列寫了關卡', '關卡': ['a'], '要有': ['選擇']})
+table(d); B.errors.clear()
+cases.append(('最後一列寫了「關卡」 → 規則表格式錯', B.load_answer_rules() is None))
+d = json.loads(json.dumps(base)); d['規則'][0]['關卡'] = 'logo1'
+table(d); B.errors.clear()
+cases.append(('「關卡」不是清單 → 規則表格式錯', B.load_answer_rules() is None))
 after = {p: open(p, encoding='utf-8').read() for p in real}
 cases.append(('真規則表與真紀錄檔沒被動到', after == real))
 bad = 0
