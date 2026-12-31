@@ -244,3 +244,77 @@ body.land .toast { top: auto; bottom: 8px; }
 .lcards:is(.n5, .n6) .lc-foot button { flex: none; height: min(42px, 11vh); font-size: min(14px, 3.8vh); }
 .lcards:is(.n5, .n6) .lc-plus span { font-size: min(22px, 5.6vh); }
 .lcards:is(.n5, .n6) .lc-plus b { font-size: min(46px, 11vh); }
+
+/* 大螢幕主持人頁（老大 2026-12-31「整個畫面占滿，站遠才看得到」）：雙螢幕主持人視窗、電腦開的主持人頁。寬 1000 以上才套用，手機不變。
+   --u＝畫面高的 1%（寬螢幕太扁時改看寬度），字和按鈕照它放大。用 #host 蓋掉上面矮螢幕、台詞題的精簡字級。分欄見 js/presenter.js splitWide */
+@media (min-width: 1000px) and (min-height: 561px) {
+  :root { --u: min(1vh, .5625vw); }
+  body { max-width: none; border: 0; font-size: calc(var(--u) * 2.4); }
+  .bar { height: calc(var(--u) * 6.5); font-size: calc(var(--u) * 3.6); padding: 0 calc(var(--u) * 2); }
+  .bar .st { font-size: calc(var(--u) * 3); }
+  .net, .black-ind { font-size: calc(var(--u) * 2.2); }
+  #host { gap: calc(var(--u) * 1.6); padding: 0 calc(var(--u) * 1.6) calc(var(--u) * 1.6); }
+  #host.split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; }
+  #host .col { display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); min-height: 0; min-width: 0; overflow-y: auto; }
+  #host.split > .small { grid-column: 1 / -1; }
+  #host .col > * { flex-shrink: 0; }
+  #host .col > .qbox { flex: 1 1 0; min-height: calc(var(--u) * 20); }
+  #host .col > .grow { flex: 1 1 0; }
+  #host .col-act > .hb.tall, #host .col-act > .hb.tall2 { flex: 1 0 auto; }
+  #host .box { font-size: calc(var(--u) * 3.6); border-radius: calc(var(--u) * 2); padding: calc(var(--u) * 1.6) calc(var(--u) * 2.2); line-height: 1.35; }
+  #host .box.qbox { padding: calc(var(--u) * 1.6) calc(var(--u) * 2.2); }
+  #host .box.gold { border-width: calc(var(--u) * .5); }
+  #host .box.gold .cap { font-size: calc(var(--u) * 2.6); }
+  #host .box.gold b { font-size: calc(var(--u) * 7); }
+  #host .box.gold .acc { font-size: calc(var(--u) * 2.6); display: block; overflow: visible; }
+  #host .box.note b { font-size: calc(var(--u) * 4.4); }
+  #host .box.note span { font-size: calc(var(--u) * 3.2); }
+  #host .cur .l, #host .hint, #host .pl, #host .lab { font-size: calc(var(--u) * 2.8); }
+  #host .cur .n { font-size: calc(var(--u) * 7); }
+  #host .demo-note { font-size: calc(var(--u) * 3); }
+  #host .hb { font-size: calc(var(--u) * 6); min-height: calc(var(--u) * 11); height: auto; border-radius: calc(var(--u) * 2.4); padding: calc(var(--u) * 1) calc(var(--u) * 1.6); }
+  #host .hb small { font-size: calc(var(--u) * 2.5); }
+  #host .hb.tall, #host .hb.huge { min-height: calc(var(--u) * 20); height: auto; }
+  #host .hb.tall2, #host .hb.big2 { min-height: calc(var(--u) * 14); height: auto; font-size: calc(var(--u) * 5); }
+  #host .hb.gray.s { min-height: calc(var(--u) * 8); font-size: calc(var(--u) * 3.6); }
+  #host .hb.rnd { min-height: calc(var(--u) * 13); font-size: calc(var(--u) * 4.4); }
+  #host .hb.rnd small { font-size: calc(var(--u) * 2.6); }
+  #host .grid2 { gap: calc(var(--u) * 1.4); }
+  #host .li { font-size: calc(var(--u) * 4.4); padding: calc(var(--u) * 1.4) calc(var(--u) * 2.2); }
+  #host .li span { font-size: calc(var(--u) * 3); }
+  #host .od-rows { font-size: calc(var(--u) * 3.2); }
+  /* 組別卡：組名（加分）、分數、扣分都放大 */
+  #host .tcards { gap: calc(var(--u) * 1.4); }
+  #host .tcard { border-radius: calc(var(--u) * 2); }
+  #host .tcard .tc-main { font-size: calc(var(--u) * 4.6); min-height: calc(var(--u) * 12); padding: calc(var(--u) * 1) calc(var(--u) * .6); }
+  #host .tcard .tc-main small { font-size: calc(var(--u) * 2.2); display: block; }
+  #host .tcard > b { font-size: calc(var(--u) * 5.4); padding: 0 calc(var(--u) * 1.4) calc(var(--u) * .8); align-self: center; }
+  #host .tcard .tc-minus { font-size: calc(var(--u) * 4.6); min-height: calc(var(--u) * 8); min-width: calc(var(--u) * 9); padding: 0 calc(var(--u) * 1.6); }
+  #host .tcard .tc-half { font-size: calc(var(--u) * 2.8); min-height: calc(var(--u) * 7); }
+  /* 下排小圖示 */
+  #host .small { gap: calc(var(--u) * 1.2); }
+  #host .small button { height: calc(var(--u) * 10); font-size: calc(var(--u) * 2.6); border-radius: calc(var(--u) * 1.8); }
+  #host .small button i { font-size: calc(var(--u) * 3.8); }
+  /* 沒分欄的頁（開始頁、選題組、選關卡、存檔）：清單排兩欄 */
+  #host:not(.split) > .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--u) * 70), 1fr)); gap: calc(var(--u) * 1.4); }
+  #host .pkrow .pkt b { font-size: calc(var(--u) * 3.8); }
+  #host .pkrow .pkt small, #host .pkrow .pkt em { font-size: calc(var(--u) * 2.4); }
+  #host .svbar { font-size: calc(var(--u) * 2.8); }
+  #host .svbar b { font-size: calc(var(--u) * 3.8); }
+  #host .svbar button { font-size: calc(var(--u) * 3); }
+  #host .center-col { gap: calc(var(--u) * 3); width: 100%; max-width: calc(var(--u) * 120); margin: 0 auto; }
+  #host .tn input { font-size: calc(var(--u) * 3.6); height: calc(var(--u) * 7); }
+  #host .tn button { height: calc(var(--u) * 7); width: calc(var(--u) * 8); }
+  #host .tn .cs { font-size: calc(var(--u) * 2.4); }
+  #host .count-row button { height: calc(var(--u) * 7); font-size: calc(var(--u) * 3); }
+  .toast { font-size: calc(var(--u) * 3.2); line-height: 1.4; }
+  .sheet { max-width: calc(var(--u) * 130); max-height: 85dvh; }
+  .sheet .hb.s, .jumpi { font-size: calc(var(--u) * 3); min-height: calc(var(--u) * 8); }
+  .adjr > span { font-size: calc(var(--u) * 3); }
+  .adjr button { height: calc(var(--u) * 7); font-size: calc(var(--u) * 4); }
+  .cf-box { max-width: calc(var(--u) * 80); }
+  /* 提示鍵最常用（老大 2026-12-31）：下排加寬、金色 */
+  #host .small:not(.one) { grid-template-columns: 1fr 1fr 2.6fr 1fr 1fr; }
+  #host .small button[data-cmd="tip"] { background: #ffd54a; color: #1a1a1a; font-size: calc(var(--u) * 3.6); font-weight: 900; }
+  #host .small button[data-cmd="tip"]:disabled { background: var(--panel); color: var(--muted); }
+}

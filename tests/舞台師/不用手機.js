@@ -176,6 +176,61 @@ async function install(c) {
     await G.end();
   }
 
+  if (on('E')) {
+    console.log('\n== E 手機橫拿的加分畫面（844×390）');
+    const G = await game('A', null, [844, 390]); await G.start();
+    const look = () => G.host.evaluate(() => {
+      const box = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; };
+      const top = [...document.querySelectorAll('.ls')], cards = document.querySelector('.lcards'), h = document.getElementById('host');
+      return { names: top.map((e) => e.querySelector('b').textContent.replace(/ \d+$/, '')), top: JSON.stringify(top.map(box)), cards: JSON.stringify([...document.querySelectorAll('.lcard button')].map(box)),
+        ratio: cards ? cards.getBoundingClientRect().height / innerHeight : 0, over: h.scrollHeight > h.clientHeight + 1 || h.scrollWidth > h.clientWidth + 1, q: !!document.querySelector('.qbox') };
+    });
+    const first = await look();
+    ok('上排：上一頁最左、下一頁最右，中間素材播放、重播、提示、更多', first.names.join() === '上一頁,素材播放,重播,提示,更多,下一頁', first.names);
+    ok('加分卡片超過畫面 2/3 左右、不用捲動、沒有題目文字', first.ratio > 0.64 && !first.over && !first.q, [first.ratio, first.over, first.q]);
+    for (const name of ['文字搶答公布', '選擇題出題', '選擇題公布']) {
+      await G.press(1300); if (name === '選擇題出題') await G.press(1300);
+      const v = await look();
+      ok(`${name}：按鈕位置、大小跟第一題一樣`, v.top === first.top && v.cards === first.cards && !v.over, [v.top, v.cards]);
+    }
+    const s0 = await G.scores();
+    await G.host.click('.lc-plus[data-score="1"]'); await sleep(600);
+    const s1 = await G.scores();
+    await G.host.click('.lc-minus[data-score="1"]'); await sleep(600);
+    const s2 = await G.scores();
+    ok('點組名加分、按扣回扣掉', s1[1] > s0[1] && s2[1] === s0[1], [s0, s1, s2]);
+    const q0 = await G.qi();
+    await G.host.click('.ltop [data-cmd="prev"]'); await sleep(900);
+    ok('上一頁照原本行為（回上一題）', (await G.qi()) === q0 - 1, [q0, await G.qi()]);
+    await G.host.setViewportSize({ width: 390, height: 844 }); await sleep(600);
+    ok('直拿回到原本版面', !(await G.host.$('.lcards')) && !!(await G.host.$('.small')));
+    await G.end();
+  }
+
+  if (on('F')) {
+    console.log('\n== F 筆電主持人視窗大字版');
+    for (const size of [[1280, 800], [1920, 1080]]) {
+      const G = await game('A', null, size); await G.start();
+      const look = () => G.host.evaluate(() => {
+        const t = (s) => (document.querySelector(s) || {}).innerText || '', h = document.getElementById('host');
+        const over = [h, ...document.querySelectorAll('#host .col')].some((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1);
+        return { a: t('.box.gold b'), q: t('.qbox'), opts: document.querySelectorAll('.qbox .ol').length, over, w: Math.round(h.getBoundingClientRect().width), fs: parseFloat(getComputedStyle(document.querySelector('.box.gold b')).fontSize), tip: (() => { const b = document.querySelector('.small [data-cmd="tip"]'); return b ? !b.disabled : false; })() };
+      });
+      const tag = size.join('×');
+      let v = await look();
+      ok(`${tag} 占滿整個寬度、答案和題目都在、不用捲動`, v.w === size[0] && v.a === '答案' && /世界上最高/.test(v.q) && !v.over && v.fs >= 45, v);
+      await G.host.click('.small [data-cmd="tip"]'); await sleep(900);
+      ok(`${tag} 筆電按提示，投影出現提示`, await G.proj.evaluate(() => !document.getElementById('tipbox').hidden));
+      await G.press(1300); await G.toNext();
+      v = await look();
+      ok(`${tag} 選擇題投影還沒出選項，筆電先看得到 4 個選項和答案`, v.opts === 4 && /機艙低壓/.test(v.a) && !v.over, v);
+      await G.toReveal(); await sleep(500);
+      v = await look();
+      ok(`${tag} 公布後題目、選項、答案照樣留著`, (await G.revealed()) && v.opts === 4 && !!v.q && !v.over, v);
+      await G.end();
+    }
+  }
+
   ok('沒有程式錯誤', !errors.length, errors);
   console.log(`\n通過 ${results.filter(Boolean).length}／失敗 ${results.filter((x) => !x).length}`);
   await browser.close();

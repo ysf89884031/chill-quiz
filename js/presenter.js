@@ -66,8 +66,26 @@
     const changed = setHTML($('#host'), h);
     if (S.screen === 'teams') $('#host').querySelectorAll('.tn-in').forEach((inp) => { const t = S.teams[+inp.dataset.ti]; if (t && document.activeElement !== inp && !inp._dirty) inp.value = t.name; });
     renderSheet();
-    if (changed) fitTexts();
+    if (changed) { splitWide(); fitTexts(); }
   }
+  /* 大螢幕（寬 1000 以上，2026-12-31 老大「把整個畫面占滿，站遠看得到」）：左欄放答案、念題、狀態，右欄放按鈕和組別卡，下排小圖示橫跨整排。
+     手機寬度不動。開始頁、選題組、選關卡、存檔頁沒有「資訊／操作」之分，不分欄 */
+  const wideMq = matchMedia('(min-width: 1000px) and (min-height: 561px)');
+  function splitWide() {
+    const host = $('#host');
+    host.classList.remove('split');
+    if (!wideMq.matches || ['title', 'pick', 'menu', 'saves'].includes(S.screen)) return;
+    const kids = [...host.children].filter((e) => !e.matches('.small'));
+    const info = kids.filter((e) => e.matches('.box, .cur, .rows, .demo-note, .count-row, .tn-list') || (e.matches('.list') && e.querySelector(':scope > .li')));
+    const act = kids.filter((e) => !info.includes(e));
+    if (!info.length || !act.some((e) => !e.matches('.grow'))) return;
+    const col = (cls, list) => { const d = document.createElement('div'); d.className = `col ${cls}`; d.append(...list); return d; };
+    const foot = host.querySelector(':scope > .small');
+    host.prepend(col('col-info', info), col('col-act', act));
+    if (foot) host.append(foot);
+    host.classList.add('split');
+  }
+  wideMq.addEventListener('change', () => { $('#host')._html = null; if (S) render(); });
   /* 手機橫拿（老大 2026-12-31：助手幫忙加分）：上緣一排正方形按鈕（上一頁最左、下一頁最右），下面各組加分卡片。
      不管什麼題目，按鈕位置和大小都固定，用不到的變灰不消失；題目、選項、答案看筆電。直拿照原本版面；開始頁、選題組等不加分的頁也照原本 */
   const landMq = matchMedia('(orientation: landscape) and (max-height: 560px)');
@@ -90,8 +108,8 @@
   function fitTexts() {
     document.querySelectorAll('#host .qbox').forEach((el) => {
       const t = el.firstElementChild; if (!t) return;
-      let f = 64; t.style.fontSize = f + 'px';
-      const min = innerHeight <= 760 ? 16 : 22;   // 矮螢幕：字再小一點也要整題看得到
+      let f = wideMq.matches ? Math.round(innerHeight * 0.085) : 64; t.style.fontSize = f + 'px';
+      const min = innerHeight <= 760 && !wideMq.matches ? 16 : 22;   // 矮螢幕：字再小一點也要整題看得到
       while (f > min && (t.scrollHeight > el.clientHeight - 24)) { f -= 2; t.style.fontSize = f + 'px'; }
       Q.fitLines(el.querySelectorAll('.opts-l .ol'), 14);   // 選項一行一個、放不下縮字
     });
@@ -119,7 +137,8 @@
     if (noBuzz) b = { on: false, conn: b.conn };
     const t0 = '<div class="host-in">', t1 = '</div>';
     const optsVisible = q.options && q.options.length && q.step >= (q.ready || 0);
-    const optText = optsVisible ? q.options.map((o) => `<span class="ol">${o.key} ${esc(o.text)}</span>`).join('') : '';
+    const showOpts = optsVisible || (wideMq.matches && !!(q.options && q.options.length));   // 筆電大字版：主持人一開始就看得到選項（投影照舊按了才出現）
+    const optText = showOpts ? q.options.map((o) => `<span class="ol">${o.key} ${esc(o.text)}</span>`).join('') : '';
     const ans = q.answer ? accept(q.note) : '';
     // ⚙ 倒數、蓋章開關：關掉的東西按鈕和說明不寫
     const goLabel = q.preOn ? '開始倒數' : '開始搶答';
@@ -128,7 +147,7 @@
     const answerBox = `<div class="box gold${q.stage ? (q.stage.race ? ' sg-mark' : ' sg-mark sg-text') : ''}"><span class="cap">${noBuzz ? (q.chase ? '正確答案｜追分關不用手機搶答' : '正確答案｜這題舉手搶答，點組別加分') : '正確答案（只有主持人看得到）'}</span><b>${esc(q.answer)}</b>${ans ? `<span class="acc">也接受：${esc(ans)}</span>` : ''}${q.counted ? '<span class="acc counted">這題已計分，分數不再變動</span>' : ''}</div>`;
     const choice = !!(q.options && q.options.length);
     // 念題框：選擇題選項出現後，下面一起列出選項
-    const qbox = `<div class="box qbox"><div><b>念題：</b>${esc(q.question)}${optsVisible ? `<div class="opts-l">${optText}</div>` : ''}</div></div>`;
+    const qbox = `<div class="box qbox"><div><b>念題：</b>${esc(q.question)}${showOpts ? `<div class="opts-l">${optText}</div>` : ''}</div></div>`;
     let h = '';
     // 兩階段提示的猜台詞：標目前第幾階段，按鈕文字直接寫「給提示（開頭字）」（2026-12-30 改三下）
     const sg = q.stage, nx = sg ? sg.next : stepLeft(q);
@@ -146,7 +165,7 @@
     } else if (q.go === 'busy' && !q.revealed && q.flow !== 'all') {
       h = `${answerBox}${qbox}${box(q.flow === 'material' ? '蓋章「開始搶答！」，接著播放' : '倒數 3、2、1…', 'center')}<div class="grow"></div>${hb('gray tall', 'data-cmd="next"', '跳過動畫', '翻頁器「下一頁」也可以')}`;
     } else if (q.revealed) {
-      h = `${answerBox}${buzzResult(b, !!q.stage)}${(!b.on || q.chase) && S.canScore ? scoreCards() : ''}<div class="grow"></div>${hb('blue tall', 'data-cmd="next" data-guard', q.set && q.set.last ? (q.set.bgm ? '系列小結 →' : '素材小結 →') : q.no >= q.total ? (q.chase ? '追分結算 →' : '本關結算 →') : '下一題 →', '翻頁器「下一頁」也可以')}`;
+      h = `${answerBox}${wideMq.matches ? qbox : ''}${buzzResult(b, !!q.stage)}${(!b.on || q.chase) && S.canScore ? scoreCards() : ''}<div class="grow"></div>${hb('blue tall', 'data-cmd="next" data-guard', q.set && q.set.last ? (q.set.bgm ? '系列小結 →' : '素材小結 →') : q.no >= q.total ? (q.chase ? '追分結算 →' : '本關結算 →') : '下一題 →', '翻頁器「下一頁」也可以')}`;
     } else if (b.on && b.kind === 'open' && b.phase !== 'idle' && b.phase !== 'ans') {
       const locked = (b.locked || []).length ? `<br>這題不能再搶：${b.locked.map(esc).join('、')}` : '';
       const media = q.media ? `<div class="grid2">${hb('gray tall2', 'data-cmd="mediaPlay"', '↻ 重播')}${hb('gray tall2', 'data-cmd="stopMedia"', '■ 暫停')}</div>` : '';
