@@ -177,6 +177,26 @@
     if (shrink() < base * 0.6 && sp) { sp.style.display = 'none'; shrink(); } // 補充說明太擠就先拿掉，讓答案保持大字
   }
 
+  // 公布的名稱太長（整串不換行的詞比可用寬度 avail 寬）：先縮字；縮到原本的 0.62 倍還放不下就改成可換行（公司名優先斷在「股份有限公司」前）。放得下的短名稱完全不動
+  function fitName(b, avail) {
+    if (!b) return;
+    if (b._html != null) b.innerHTML = b._html;
+    b.classList.remove('name-wrap'); b.style.fontSize = '';
+    if (!(avail > 0)) return;
+    const over = () => [...b.querySelectorAll('.w')].some((w) => w.offsetWidth > avail + 1);
+    if (!over()) return;
+    const base = parseFloat(getComputedStyle(b).fontSize);
+    let fs = base;
+    const shrink = (min) => { while (over() && fs > min) { fs = Math.max(min, fs - 2); b.style.fontSize = fs + 'px'; } };
+    shrink(base * 0.62);
+    if (!over()) return;
+    fs = base; b.style.fontSize = '';
+    const m = /^(.{2,}?)((?:股份)?有限公司)$/.exec(b.textContent);
+    if (m) { if (b._html == null) b._html = b.innerHTML; b.innerHTML = `<i class="w">${esc(m[1])}</i><wbr><i class="w">${esc(m[2])}</i>`; }
+    else b.classList.add('name-wrap');
+    shrink(22);
+  }
+
   // 答案框（非文字區）的說明：框的高度不超過圖片框高度減上下各 28px；用目標尺寸計算（圖片框換答案圖時有 .7 秒動畫）
   function fitBanner(el) {
     const fr = el.querySelector('.e-frame, .h-frame'), bn = fr && fr.querySelector(':scope > .e-banner:not(.in-box)');
@@ -184,6 +204,8 @@
     const W = parseFloat(fr.style.width) || fr.clientWidth, H = parseFloat(fr.style.height) || fr.clientHeight;
     if (!W || !H) return;
     bn.style.maxWidth = Math.round(W * 0.92) + 'px';
+    const cs = getComputedStyle(bn), side = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((t, k) => t + parseFloat(cs[k]), 0);
+    fitName(bn.querySelector('b'), Math.round(W * 0.92) - side);
     Q.fitNote(bn.querySelector('span'), () => bn.offsetHeight <= H - 56);
   }
   // 直式照片（乙排法）E：題目、答案卡放不下時依序縮：說明（最小 26px）→ 題目（最小 72%）→ 答案字（最小 70%）→ 說明（最小 22px、限制行數）→ 題目（最小 60%）
@@ -226,9 +248,11 @@
     if (parseFloat(getComputedStyle(el).rowGap) > 32) el.style.gap = '32px';
     Q.fitNote(note, fits, { keep: true });
   }
-  // 品牌題：答案區（品牌名稱＋說明）放不下時縮說明
+  // 品牌題：品牌名稱比答案區寬就縮字／換行；答案區（名稱＋說明）放不下時縮說明
   function fitBrand(el) {
     const ans = el.querySelector('.br-ans'); if (!ans || !ans.clientHeight) return;
+    const pad = getComputedStyle(ans), avail = ans.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight);
+    ans.querySelectorAll(':scope > b').forEach((b) => fitName(b, avail));
     const fits = () => {
       const cs = getComputedStyle(ans);
       const h = [...ans.children].reduce((t, c) => { const s = getComputedStyle(c); return t + c.offsetHeight + parseFloat(s.marginTop) + parseFloat(s.marginBottom); }, 0);
