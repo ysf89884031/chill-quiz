@@ -38,6 +38,7 @@
         "ksong-004",
         "ksong-198",
         "ksong-563",
+        "ksong-621",
         "ksong-360",
         "ksong-459",
         "ksong-458",
@@ -213,13 +214,15 @@
       "date": "2026-12-31",
       "ids": [
         "ksong-608",
-        "ksong-610",
         "ksong-611",
         "ksong-613",
         "ksong-481",
         "ksong-497",
+        "ksong-618",
+        "ksong-619",
         "ksong-609",
-        "ksong-612"
+        "ksong-612",
+        "ksong-620"
       ]
     },
     "mWestern1": {
@@ -415,6 +418,66 @@
         "pic-036-person1",
         "pic-063-person1",
         "pic-026-person1"
+      ]
+    },
+    "free-quote1": {
+      "date": "2026-12-31",
+      "ids": [
+        "pic-113-quote",
+        "pic-110-quote",
+        "pic-115-quote",
+        "pic-106-quote",
+        "pic-114-quote",
+        "pic-118-quote",
+        "pic-108-quote",
+        "pic-107-quote",
+        "pic-109-quote",
+        "pic-120-quote"
+      ]
+    },
+    "FMA": {
+      "date": "2026-12-31",
+      "ids": [
+        "anime-313",
+        "anime-314",
+        "anime-317",
+        "anime-195",
+        "anime-257",
+        "anime-315",
+        "anime-554",
+        "anime-316",
+        "anime-191",
+        "anime-647"
+      ]
+    },
+    "animeOP": {
+      "date": "2026-12-31",
+      "ids": [
+        "anime-674",
+        "ksong-507",
+        "ksong-569",
+        "ksong-572",
+        "anime-282",
+        "anime-283",
+        "anime-069",
+        "anime-300",
+        "anime-301",
+        "anime-676"
+      ]
+    },
+    "m2010s1": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-409",
+        "ksong-182",
+        "ksong-114",
+        "ksong-554",
+        "ksong-520",
+        "ksong-466",
+        "ksong-479",
+        "ksong-494",
+        "ksong-080",
+        "ksong-180"
       ]
     }
   }
