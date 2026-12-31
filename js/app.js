@@ -3590,8 +3590,24 @@
   const buzzReady = (q, p) => (q && q.type === 'fill' && q.image && !picQuote(q) ? Math.max(1, p.ready) : p.ready);
   const teamName = (i) => (G.teams[i] ? G.teams[i].name : '');
   const teamColor = (i) => (G.teams[i] ? G.teams[i].color : '#999');
+  /* 手機中途全部離開／沒有任何組連線（老大 2026-12-31「手機都離開了還是卡在上面」）：收掉這一題的手機搶答，改照沒有手機的方式主持。
+     「開始」的章已經蓋過就算開始了，下一步直接往公布走，不再倒數一次；還在手機的 3、2、1 就照沒手機的流程重新開始 */
+  function buzzDrop() {
+    const stamped = B.phase !== 'cd';
+    if (B.kind === 'open') mediaResume();
+    buzzEnd();
+    if (stamped) { goReset(); GO = { key: bkey(), state: 'done', timers: [] }; }
+  }
+  // 沒有手機了而且還沒收到任何一組的按鍵：不用等主持人，直接收掉
+  const buzzOrphan = () => ['cd', 'wait', 'arm', 'open', 'pick'].includes(B.phase) && !connTeams().length
+    && ![B.presses, B.picks, B.orders || {}].some((x) => Object.keys(x).length);
   // 主持人按「下一步」：回傳 true＝這一下被搶答吃掉了
   function buzzNext(q, p) {
+    if (buzzHere() && B.phase !== 'done' && !connTeams().length) {   // 手機全走了：絕不擋下一步
+      if (B.phase === 'pick' && B.kind === 'choice' && Object.keys(B.picks).length) { buzzFinalChoice(); return true; }   // 離開前已經選的照算
+      if (B.phase === 'pick' && B.kind === 'order' && Object.keys(B.orders).length) { buzzFinalOrder(); return true; }
+      buzzDrop(); return false;
+    }
     if (buzzHere() && B.phase !== 'done' && B.kind === 'open') {
       if (G.step + 1 < p.reveal) return false;   // 放大縮小、馬賽克：照樣可以翻到原圖（不能公布）
       if (B.phase === 'arm' || B.phase === 'open') { if (nowMs() - B.start >= BZ_GUARD) buzzGiveUp(); return true; }   // 沒人搶：公布
@@ -3872,6 +3888,7 @@
     raceAuto();
     orderFoot();
     if (!B) return;
+    if (buzzOrphan()) return buzzDrop();
     const t = nowMs();
     if (B.kind === 'open' && G.step >= planFor(curQ()).reveal && B.phase !== 'done') return buzzFinish({ win: -1 });   // 用 ⏭ 等方式直接公布了
     if (B.phase === 'hold' && t >= B.holdAt + BZ_SAMEWAIT) raceAnswer();
