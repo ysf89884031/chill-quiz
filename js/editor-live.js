@@ -191,7 +191,7 @@
     $('#live-lbar').innerHTML = `<input id="lv-search" type="search" placeholder="搜尋…" value="${esc(L.q)}" autocomplete="off"><div class="lvmode lv3" id="lv-mode" role="tablist" aria-label="檢視方式">${MODES.map(([k, n]) => `<button type="button" role="tab" data-lmode="${k}" class="${k === L.mode ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   }
   const sec = (id, name, cnt, open, body, on) => `<button type="button" class="sec-h lvs${on ? ' on' : ''}" data-sec="${esc(id)}"><span class="ar">${open ? '▾' : '▸'}</span><span class="nm">${esc(name)}</span><span class="cnt">${cnt}</span></button>${open ? body : ''}`;
-  const roundRow = (r, cnt, g) => `<button type="button" class="item lvr${L.sel && L.sel.t === 'round' && L.sel.k === r.key && (!g || L.sel.g === g) ? ' on' : ''}" data-lr="${esc(r.key)}"${g ? ` data-lg="${esc(g)}"` : ''}><span class="lb">${esc(roundName(r))}</span>${apprCap(r)}${cnt ? `<span class="cnt">${cnt}</span>` : ''}</button>`;
+  const roundRow = (r, cnt, g, no) => `<button type="button" class="item lvr${L.sel && L.sel.t === 'round' && L.sel.k === r.key && (!g || L.sel.g === g) ? ' on' : ''}" data-lr="${esc(r.key)}"${g ? ` data-lg="${esc(g)}"` : ''}><span class="lb">${no ? `<small class="lv-no">第 ${no} 關</small>` : ''}${esc(roundName(r))}</span>${apprCap(r)}${cnt ? `<span class="cnt">${cnt}</span>` : ''}</button>`;
   // 分組標題的關卡數：前面加「已核准 N 關」（只算 review.json 已核准且關卡沒改過的；老大 2026-12-31）
   const apprCnt = (rs) => `<span class="cnt-ok">已核准 ${rs.filter((r) => fileAppr(r) === 'ok').length} 關</span>｜${rs.length} 關`;
   // 題數不到 10 題，在題數左邊加提醒圖示（老大 2026-12-31）
@@ -205,8 +205,8 @@
       rs.forEach((r) => used.add(r.key));
       const gm = has(groupName(g)), show = rs.filter((r) => gm || has(roundName(r)));
       if (kw && !gm && !show.length) return;
-      const open = kw ? true : (g.key in L.open ? L.open[g.key] : !!(L.sel && ((L.sel.t === 'group' && L.sel.k === g.key) || (L.sel.t === 'round' && L.sel.g === g.key))));
-      out.push(sec('g:' + g.key, groupName(g), apprCnt(rs), open, show.map((r) => roundRow(r, '', g.key)).join(''), L.sel && L.sel.t === 'group' && L.sel.k === g.key));
+      const open = kw ? true : (g.key in L.open ? L.open[g.key] : true);   // 題組預設展開，方便逐關審查（老大 2026-12-31「放到編輯頁…根據它裡面的內容去做審查」）
+      out.push(sec('g:' + g.key, groupName(g), apprCnt(rs), open, show.map((r) => roundRow(r, qCnt(r), g.key, gRounds(g).indexOf(r.key) + 1)).join(''), L.sel && L.sel.t === 'group' && L.sel.k === g.key));
     });
     const rest = allRounds().filter((r) => !r.demo && !used.has(r.key));
     const show = rest.filter((r) => has('未組成題組') || has(roundName(r)));
