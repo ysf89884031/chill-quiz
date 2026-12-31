@@ -3275,7 +3275,7 @@
   const updEl = document.createElement('div');
   updEl.className = 'upd-badge'; updEl.hidden = true;
   stage.appendChild(updEl);
-  // 下載進度條（開始／選題組畫面上方中央）：網頁模式來自 service worker 的 dl 訊息，連線程式模式來自 updInfo 的 done／total
+  // 下載進度條（開始／選題組／存檔畫面右上角，在版本小標籤下面；2026-12-31 從上方中央移過來，避免蓋到「目前存檔」列）：網頁模式來自 service worker 的 dl 訊息，連線程式模式來自 updInfo 的 done／total
   const dlEl = document.createElement('div');
   dlEl.className = 'dl-bar'; dlEl.hidden = true;
   dlEl.innerHTML = '<b></b><i><u></u></i>';
@@ -3307,8 +3307,11 @@
     let r = updOn() ? updInfo : null;
     if (r && r.kind === 'new' && updateReady) r = { kind: 'ready', text: '✓ 新版本已下載好，點這裡更新', click: 'apply' };
     renderDl();
-    updEl.hidden = !r;
-    if (!r) return;
+    // 進度列已經顯示「下載中」時，右上角不再重複一個下載中標籤（老大 2026-12-31 實測：同一件事出現兩次）；進度列頂到最上面
+    const dup = !!r && r.kind === 'busy' && !dlEl.hidden;
+    dlEl.classList.toggle('solo', !r || dup);
+    updEl.hidden = !r || dup;
+    if (!r || dup) return;
     if (updEl.textContent !== r.text) updEl.textContent = r.text;
     updEl.dataset.kind = r.kind;
     updEl.classList.toggle('clickable', !!r.click);
