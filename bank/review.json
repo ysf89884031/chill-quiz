@@ -126,14 +126,14 @@
       "ids": [
         "cold-155",
         "cold-158",
+        "cold-354",
+        "cold-355",
         "cold-156",
         "cold-161",
         "cold-163",
         "cold-157",
         "cold-159",
-        "cold-160",
-        "cold-354",
-        "cold-355"
+        "cold-160"
       ]
     },
     "zhMondegreen2": {
@@ -280,6 +280,66 @@
         "anime-537",
         "anime-358",
         "anime-359"
+      ]
+    },
+    "anime5": {
+      "date": "2026-12-31",
+      "ids": [
+        "anime-656",
+        "anime-657",
+        "anime-451",
+        "anime-412",
+        "anime-671",
+        "anime-700",
+        "anime-699",
+        "anime-684",
+        "anime-704",
+        "pic-045-person1"
+      ]
+    },
+    "know1": {
+      "date": "2026-12-31",
+      "ids": [
+        "cold-317",
+        "cold-307",
+        "cold-348",
+        "cold-333",
+        "cold-254",
+        "cold-196",
+        "cold-195",
+        "cold-233",
+        "cold-235",
+        "cold-204"
+      ]
+    },
+    "OP": {
+      "date": "2026-12-31",
+      "ids": [
+        "anime-287",
+        "anime-288",
+        "anime-289",
+        "anime-290",
+        "anime-729",
+        "anime-291",
+        "anime-041",
+        "anime-292",
+        "anime-293",
+        "anime-295"
+      ]
+    },
+    "free-quote2": {
+      "date": "2026-12-31",
+      "ids": [
+        "pic-119-quote",
+        "pic-117-quote",
+        "pic-125-quote",
+        "pic-123-quote",
+        "pic-126-quote",
+        "pic-122-quote",
+        "pic-121-quote",
+        "pic-116-quote",
+        "pic-105-quote",
+        "pic-112-quote"
       ]
     }
   }

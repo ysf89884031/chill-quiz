@@ -97,7 +97,7 @@
   "ids": [
    "cold-368",
    "cold-218",
-   "ksong-495",
+   "ksong-617",
    "cold-383",
    "pic-028-quote"
   ]
@@ -2846,8 +2846,11 @@
     "ksong-613",
     "ksong-481",
     "ksong-497",
+    "ksong-618",
+    "ksong-619",
     "ksong-609",
-    "ksong-612"
+    "ksong-612",
+    "ksong-620"
    ]
   },
   {
@@ -2870,6 +2873,7 @@
     "ksong-004",
     "ksong-198",
     "ksong-563",
+    "ksong-621",
     "ksong-360",
     "ksong-459",
     "ksong-458",
@@ -3547,16 +3551,16 @@
    "category": "影視題",
    "topic": "猜台詞",
    "ids": [
-    "pic-106-quote",
-    "pic-110-quote",
     "pic-113-quote",
-    "pic-107-quote",
-    "pic-114-quote",
-    "pic-120-quote",
+    "pic-110-quote",
     "pic-115-quote",
-    "pic-109-quote",
+    "pic-106-quote",
+    "pic-114-quote",
     "pic-118-quote",
-    "pic-108-quote"
+    "pic-108-quote",
+    "pic-107-quote",
+    "pic-109-quote",
+    "pic-120-quote"
    ],
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
@@ -3576,16 +3580,16 @@
    "category": "影視題",
    "topic": "猜台詞",
    "ids": [
+    "pic-126-quote",
     "pic-119-quote",
     "pic-117-quote",
+    "pic-112-quote",
     "pic-125-quote",
     "pic-123-quote",
-    "pic-126-quote",
     "pic-122-quote",
     "pic-121-quote",
     "pic-116-quote",
-    "pic-105-quote",
-    "pic-112-quote"
+    "pic-105-quote"
    ],
    "mode": "搶答",
    "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",

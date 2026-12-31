@@ -1123,6 +1123,8 @@ ROUND_TYPES = {'choice': ('choice', 'order'), 'open': ('open', 'fill'), 'mixed':
 ROUND_SLOTS = ('demo', 'warmup', 'main', 'music')
 # 老大 2026-12-27 指定整組同類：中二之魂（全動漫）、音樂派對（全音樂）、知識王（全知識）；不提醒第 2 關暖場、第 9～10 關音樂（中二命題員提）
 THEMED_GROUPS = {'g02', 'g04', 'g05'}
+# 老大 2026-12-31 指定 1/1 活動 3 組排法（第 1 關最簡單、音樂放最後、中間打散）：闔家歡樂 g03 也不提醒第 2 關暖場（第 9～10 關音樂照常提醒）
+NO_WARMUP_GROUPS = THEMED_GROUPS | {'g03'}
 
 
 def check_free_rounds(data, banks):
@@ -1393,7 +1395,7 @@ def check_rounds(banks):
         if keys and keys[0] != 'demo':
             warnings.append(f'{gw}：第 1 關應為示範關')
         themed = g.get('key') in THEMED_GROUPS   # 整組同類的題組不照一般排法提醒
-        if not themed and len(keys) > 1 and rmap[keys[1]].get('slot') != 'warmup':
+        if g.get('key') not in NO_WARMUP_GROUPS and len(keys) > 1 and rmap[keys[1]].get('slot') != 'warmup':
             warnings.append(f'{gw}：第 2 關應為暖場知識關（warmup）')
         if not themed and len(keys) >= 11 and any(rmap[k].get('slot') != 'music' for k in keys[9:11]):
             warnings.append(f'{gw}：正式第 9～10 關（清單第 10～11 個）應為音樂關卡')

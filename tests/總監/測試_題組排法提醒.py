@@ -1,4 +1,5 @@
 """題組排法提醒（2026-12-27）：第 2 關提醒文字改「暖場知識關」；中二之魂 g02、音樂派對 g04、知識王 g05 整組同類，不提醒第 2 關暖場、第 9～10 關音樂。
+2026-12-31：闔家歡樂 g03 只不提醒第 2 關暖場，第 9～10 關音樂照常提醒。
 做法：暫時改 bank/rounds.json，直接跑 check_rounds，只看提到該題組的排法提醒，跑完還原。
 用法：python3 -I tests/總監/測試_題組排法提醒.py"""
 import importlib.util, json, os, shutil, sys
@@ -30,6 +31,8 @@ try:
     for k in ('g02', 'g04', 'g05'):
         a, b = run(k)
         cases.append((f'{k} 整組同類 → 不提醒第 2 關、第 9～10 關', a == [] and b == []))
+    a, b = run('g03')
+    cases.append(('g03 闔家歡樂 → 不提醒第 2 關，第 9～10 關音樂照常提醒', a == [] and len(b) == 1))
 finally:
     shutil.move(BAK, P)
 bad = 0

@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.12.31-29d26d';
+const VERSION = '2026.12.31-f4bb0f';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -243,6 +243,21 @@ const ASSETS = [
   "assets/audio/ksong/M-0330-02.mp3",
   "assets/audio/ksong/M-0368-03.mp3",
   "assets/audio/ksong/M-0370-01.mp3",
+  "assets/audio/ksong/M-0410-01.mp3",
+  "assets/audio/ksong/M-0410-02.mp3",
+  "assets/audio/ksong/M-0411-01.mp3",
+  "assets/audio/ksong/M-0411-02.mp3",
+  "assets/audio/ksong/M-0412-01.mp3",
+  "assets/audio/ksong/M-0412-02.mp3",
+  "assets/audio/ksong/M-0413-01.mp3",
+  "assets/audio/ksong/M-0413-02.mp3",
+  "assets/audio/ksong/M-0414-01.mp3",
+  "assets/audio/ksong/M-0414-03.mp3",
+  "assets/audio/ksong/M-0415-01.mp3",
+  "assets/audio/ksong/M-0419-01.mp3",
+  "assets/audio/ksong/M-0419-02.mp3",
+  "assets/audio/ksong/M-0421-01.mp3",
+  "assets/audio/ksong/M-0421-02.mp3",
   "assets/audio/ksong/MIX-01_聽海+愛拚才會贏.mp3",
   "assets/audio/ksong/MIX-02_ShapeOfYou+彩虹的微笑.mp3",
   "assets/audio/ksong/s10-3.mp3",
