@@ -28,9 +28,18 @@ const approvedOff = (c) => c.route(/\/js\/core\.js(\?|$)/, (r) => {
   if (!src.includes(APPR_DEFAULT)) throw new Error('js/core.js 找不到 ' + APPR_DEFAULT);
   r.fulfill({ contentType: 'application/javascript; charset=utf-8', body: src.replace(APPR_DEFAULT, 'approvedOnly: { on: false }') });
 });
+/* 倒數、蓋章四個開關（2026-12-31）預設全部關掉；舊測試寫的時候是開著的，測試瀏覽器裡把預設值改回打開（同上，只改預設值）。要照真的預設：require 後設 lib.newDefaults = true。 */
+const CD_DEFAULT = 'answerOn: false, preOn: false, ansRingOn: false, stamp: false';
+const cdOn = (c) => c.route(/\/js\/core\.js(\?|$)/, (r) => {
+  let src = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'core.js'), 'utf8');
+  if (!src.includes(CD_DEFAULT)) throw new Error('js/core.js 找不到 ' + CD_DEFAULT);
+  src = src.replace(CD_DEFAULT, 'answerOn: true, preOn: true, ansRingOn: true, stamp: true');
+  if (!module.exports.approvedOnly) src = src.replace(APPR_DEFAULT, 'approvedOnly: { on: false }');
+  r.fulfill({ contentType: 'application/javascript; charset=utf-8', body: src });
+});
 chromium.launch = async (...a) => {
   const b = await launch(...a), newContext = b.newContext.bind(b);
-  b.newContext = async (...o) => { const c = await newContext(...o); if (Object.keys(PINS).length) await routePins(c); if (!module.exports.approvedOnly) await approvedOff(c); const mode = module.exports.autoSave; if (mode !== false) await c.addInitScript(SEED, mode !== 'seed'); return c; };
+  b.newContext = async (...o) => { const c = await newContext(...o); if (Object.keys(PINS).length) await routePins(c); if (!module.exports.approvedOnly) await approvedOff(c); if (!module.exports.newDefaults) await cdOn(c); const mode = module.exports.autoSave; if (mode !== false) await c.addInitScript(SEED, mode !== 'seed'); return c; };
   return b;
 };
 const ROOT = path.join(__dirname, '..', '..');

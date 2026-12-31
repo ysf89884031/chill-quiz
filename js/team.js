@@ -151,7 +151,7 @@
         if (mine.buzzed && pos < 0 && ph === 'open' && nowT() - (mine.sent || 0) > 1500) mine.buzzed = false;   // 沒被收到（例如剛好重新開放）：可以再按
         const answering = ph === 'ans' && S.teams[cur] ? `${esc(S.teams[cur].name)} 回答中` : '';
         if (locked) { status = '這題鎖住了'; body = qiang(false, '這題不能再搶', S.pen.includes(team) ? '搶到答錯了<br>開放 0.5 秒內就按，扣 1 分' : '搶到答錯了'); }
-        else if (pos >= 0 && ph === 'ans' && cur === team) { status = '輪到你們！'; body = qiang(false, '輪到你們回答！', '5 秒內說出答案'); }
+        else if (pos >= 0 && ph === 'ans' && cur === team) { status = '輪到你們！'; body = qiang(false, '輪到你們回答！', S.noAnsRing ? '請說出答案' : '5 秒內說出答案'); }
         else if (pos >= 0 || mine.buzzed) { status = '已送出'; body = qiang(false, '已按下', pos > S.cur ? `排隊中，前面還有 ${pos - S.cur} 組` : '等一下…'); }
         else if (ph === 'arm') { status = '準備'; body = qiang(false, '素材開始就能搶', ''); }
         else if (ph === 'stuck') { status = '等主持人'; body = qiang(false, '', '等主持人決定'); }
@@ -177,7 +177,7 @@
           status = '已送出'; tip = '送出後不能改';
           body = `<div class="od-done"><div class="big1">已送出</div>${mine.seq.map((k, p) => orderRow(p, k, od.items[k], '')).join('')}<div class="sub">等公布答案</div></div>`;
         } else {
-          status = locked ? '時間到' : !open ? '準備…' : `排順序　剩 ${left} 秒`;
+          status = locked ? '時間到' : !open ? '準備…' : S.untimed ? '排順序' : `排順序　剩 ${left} 秒`;
           tip = locked ? (full ? '按滿 4 個了，算送出' : '沒按滿 4 個，這題 0 分') : !open ? '' : full ? '確認順序再按「送出」' : od.hint || '依先後按 4 個選項';
           body = `<div class="od">${od.items.map((tx, k) => { const n = mine.seq.indexOf(k); return `<button type="button" class="od-btn c${L[k]}${[...String(tx)].length > 12 ? ' lg' : ''}${n >= 0 ? ' used' : ''}${!open ? ' wait' : ''}" data-od="${k}" ${open ? '' : 'disabled'}><b>${L[k]}</b><span>${esc(tx)}</span>${n >= 0 ? `<i>${n + 1}</i>` : ''}</button>`; }).join('')}
             <div class="od-seq">${[0, 1, 2, 3].map((p) => `<span class="${p < mine.seq.length ? 'on' : ''}">${p < mine.seq.length ? L[mine.seq[p]] : ''}</span>`).join('<em>→</em>')}</div>
@@ -190,11 +190,11 @@
         body = `<div class="od-done res"><div class="big1">${head}　${row.counted ? '' : row.chase ? (row.n === 4 ? '記 1 題' : '') : '+' + row.gain}</div>${row.counted ? '<div class="sub">這題已計分，分數不再變動</div>' : ''}${row.seq ? row.seq.map((k, p) => orderRow(p, k, od.items[k], od.answer[p] === k ? 'ok' : 'no')).join('') : ''}<div class="sub">正確順序<br><b>${od.answer.map((k) => L[k]).join(' → ')}</b></div></div>`;
       } else if (S.kind === 'choice' && ph === 'pick') {
         const open = t >= S.endAt && t < S.pickEnd, left = Math.max(0, Math.ceil((S.pickEnd - Math.max(t, S.cdAt)) / 1000)), locked = t >= S.pickEnd;
-        status = !open && !locked ? '準備…' : locked ? (mine.pick >= 0 ? `已鎖定 ${L[mine.pick]}` : '時間到，沒有選') : mine.pick >= 0 ? `剩 ${left} 秒　還可以改` : `選擇題　剩 ${left} 秒`;
+        status = !open && !locked ? '準備…' : locked ? (mine.pick >= 0 ? `已鎖定 ${L[mine.pick]}` : '時間到，沒有選') : S.untimed ? (mine.pick >= 0 ? '還可以改' : '選擇題') : mine.pick >= 0 ? `剩 ${left} 秒　還可以改` : `選擇題　剩 ${left} 秒`;
         const n = S.tf ? 2 : Math.min(4, S.opts || 4);   // 照這一題實際的選項數（最多 4 個，直排）
         if (S.tf && mine.pick >= 0) status = status.replace(`已鎖定 ${L[mine.pick]}`, `已鎖定 ${TF[mine.pick]}`);
         body = `<div class="s4${S.tf ? ' tf2' : n > 4 ? ' g2' : ''}">${Array.from({ length: n }, (_, k) => `<button type="button" class="k c${S.tf ? (k ? 'A' : 'C') : L[k]}${mine.pick >= 0 && mine.pick !== k ? ' dim' : ''}${mine.pick === k ? ' pick' : ''}${!open ? ' wait' : ''}" data-k="${k}" ${open ? '' : 'disabled'}>${S.tf ? TF[k] : L[k]}</button>`).join('')}</div>`;
-        tip = open ? `${Math.round((S.pickEnd - S.cdAt) / 1000)} 秒內可以改；各組都選好就提早公布` : '';
+        tip = !open ? '' : S.untimed ? '公布前可以改；各組都選好就公布' : `${Math.round((S.pickEnd - S.cdAt) / 1000)} 秒內可以改；各組都選好就提早公布`;
       } else {
         let line = '看投影幕上的題目<br>主持人開始後才能按';
         let head = '等主持人開始';
