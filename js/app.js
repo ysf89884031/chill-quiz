@@ -757,8 +757,11 @@
   const MIN_N = 8;
   // 被對象濾掉題目、剩不到 8 題的關卡：不能用
   const unusable = (r) => !r.demo && kidsOn() && roundQsOf(r).length < allQsOf(r).length && fullN(r) < MIN_N;
+  // 老大核准過的關卡（ids 和核准時一樣）：題數不滿也照列（老大 2026-12-31「只要如果我有核准的話，就不用管題數夠不夠」）；至少要有 1 題
+  const isApproved = (r) => { const ids = approved[r.key] && approved[r.key].ids; return Array.isArray(ids) && ids.length === r.ids.length && ids.every((x, i) => x === r.ids[i]); };
   const unfinished = (r) => {
-    if (Q.roundN(r) < MIN_N) return true;
+    const n = Q.roundN(r);
+    if (n < 1 || (n < MIN_N && !isApproved(r))) return true;
     if (!Q.isSeries(r)) return false;
     const f = Q.roundQs(r)[0];
     return f.id !== r.ids[0] || !(Q.blkMedia(f.question).length || f.image || Q.matKind(Q.setMaterial(f)));
