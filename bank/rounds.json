@@ -445,7 +445,7 @@
    "key": "KN",
    "family": "KN",
    "name": "系列・名偵探柯南 黑鐵的魚影",
-   "desc": "一段預告，牽出一連串謎團",
+   "desc": "酒廠怎麼又是你們",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -613,11 +613,12 @@
     "anime-538",
     "anime-484",
     "anime-479",
-    "anime-480",
     "anime-496",
+    "anime-480",
     "anime-481",
     "anime-482",
-    "anime-483"
+    "anime-483",
+    "anime-727"
    ],
    "hidden": true
   },
