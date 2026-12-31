@@ -573,8 +573,9 @@
   #live-list .sec-h .cnt, #live-list .item .cnt { flex: none; background: none; color: var(--muted); font-size: 12px; font-weight: 400; padding: 0; margin-left: auto; }
   #live-list .cnt .cnt-ok { color: #1E8E4E; font-weight: 700; }
   #live-list .cnt .cnt-warn { color: #D97706; margin-right: 4px; font-weight: 700; }
+  #live-list .item .lv-no { display: inline-block; min-width: 4.2em; color: var(--muted); font-size: 12px; font-weight: 400; margin-right: 4px; }
   #live-list .item.lvr { padding: 6px 16px 6px 38px; font-size: 14px; }
-  #live-list .item.lvr .lb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #live-list .item.lvr .lb { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }   /* 名稱完整顯示、可換行，方便逐關審查（2026-12-31） */
   #live-list .item.lvr .lb small { margin-left: 8px; }
   #live-list .item.lvr.done .lb { color: var(--muted); }
   .cap-un, .cap-re, .cap-ok, .cap-no { flex: none; font-size: 11px; font-weight: 400; border-radius: 999px; padding: 0 7px; border: 1px solid; }

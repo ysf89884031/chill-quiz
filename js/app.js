@@ -757,8 +757,11 @@
   const MIN_N = 8;
   // 被對象濾掉題目、剩不到 8 題的關卡：不能用
   const unusable = (r) => !r.demo && kidsOn() && roundQsOf(r).length < allQsOf(r).length && fullN(r) < MIN_N;
+  // 老大核准過的關卡（ids 和核准時一樣）：題數不滿也照列（老大 2026-12-31「只要如果我有核准的話，就不用管題數夠不夠」）；至少要有 1 題
+  const isApproved = (r) => { const ids = approved[r.key] && approved[r.key].ids; return Array.isArray(ids) && ids.length === r.ids.length && ids.every((x, i) => x === r.ids[i]); };
   const unfinished = (r) => {
-    if (Q.roundN(r) < MIN_N) return true;
+    const n = Q.roundN(r);
+    if (n < 1 || (n < MIN_N && !isApproved(r))) return true;
     if (!Q.isSeries(r)) return false;
     const f = Q.roundQs(r)[0];
     return f.id !== r.ids[0] || !(Q.blkMedia(f.question).length || f.image || Q.matKind(Q.setMaterial(f)));
@@ -3275,7 +3278,7 @@
   const updEl = document.createElement('div');
   updEl.className = 'upd-badge'; updEl.hidden = true;
   stage.appendChild(updEl);
-  // 下載進度條（開始／選題組畫面上方中央）：網頁模式來自 service worker 的 dl 訊息，連線程式模式來自 updInfo 的 done／total
+  // 下載進度條（開始／選題組／存檔畫面右上角，在版本小標籤下面；2026-12-31 從上方中央移過來，避免蓋到「目前存檔」列）：網頁模式來自 service worker 的 dl 訊息，連線程式模式來自 updInfo 的 done／total
   const dlEl = document.createElement('div');
   dlEl.className = 'dl-bar'; dlEl.hidden = true;
   dlEl.innerHTML = '<b></b><i><u></u></i>';
@@ -3307,8 +3310,11 @@
     let r = updOn() ? updInfo : null;
     if (r && r.kind === 'new' && updateReady) r = { kind: 'ready', text: '✓ 新版本已下載好，點這裡更新', click: 'apply' };
     renderDl();
-    updEl.hidden = !r;
-    if (!r) return;
+    // 進度列已經顯示「下載中」時，右上角不再重複一個下載中標籤（老大 2026-12-31 實測：同一件事出現兩次）；進度列頂到最上面
+    const dup = !!r && r.kind === 'busy' && !dlEl.hidden;
+    dlEl.classList.toggle('solo', !r || dup);
+    updEl.hidden = !r || dup;
+    if (!r || dup) return;
     if (updEl.textContent !== r.text) updEl.textContent = r.text;
     updEl.dataset.kind = r.kind;
     updEl.classList.toggle('clickable', !!r.click);
