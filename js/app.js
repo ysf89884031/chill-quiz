@@ -387,6 +387,44 @@
   // 測試用：目前背景音樂的狀態
   Q.bgmState = () => (BGM.el ? { key: BGM.key, level: bgmLv(), auto: BGM.want ? BGM.want.level : '', man: BGM.man, on: bgmOn(), loud: bgmLoud(), ducked: bgmDucking(), paused: BGM.el.paused, loop: BGM.el.loop, volume: BGM.el.volume, currentTime: BGM.el.currentTime, src: BGM.el.src } : null);
 
+  /* ---------- 只顯示已核准關卡（老大 2026-12-26 關卡核准；12-31「開關預設打開」「示範關不用核准」） ----------
+     bank/review.json 的 approvedRounds：{ 關卡key: { ids } }。關卡現在的 ids 跟核准時完全一樣（同順序同內容）才算核准。
+     沒有檔案或沒有 approvedRounds＝全部未核准。讀檔失敗（離線、連線中斷）用這台電腦上次讀到的那一份。
+     預覽、整關試播、版型展示頁不過濾。 */
+  const APPR_KEY = 'approved-rounds';
+  let approved = {}, apprLoaded = false;
+  const apprOn = () => !PREVIEW && !GALLERY && settings.global.approvedOnly.on !== false;
+  const approvedOk = (r) => {
+    if (!apprOn() || r.demo) return true;
+    const a = approved[r.key], ids = a && a.ids;
+    return Array.isArray(ids) && ids.length === r.ids.length && ids.every((x, i) => x === r.ids[i]);
+  };
+  // 目前的過濾條件（開關關掉＝空字串）：排好的題組記著它，條件變了就重排
+  let apprHash = '';
+  const apprSig = () => (apprOn() ? apprHash : '');
+  function setApproved(a) {
+    approved = a && typeof a === 'object' && !Array.isArray(a) ? a : {};
+    let h = 5381; const s = JSON.stringify(approved);
+    for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    apprHash = 'a' + h.toString(36);
+  }
+  function loadApproved() {
+    if (PREVIEW || GALLERY) return Promise.resolve();
+    const last = () => Q.load(APPR_KEY, {});
+    const read = fetch('bank/review.json', { cache: 'no-cache' }).then((r) => {
+      if (r.status === 404) return {};
+      if (!r.ok) throw new Error(r.status);
+      return r.json().then((j) => (j && j.approvedRounds) || {});
+    }).then((a) => { Q.save(APPR_KEY, a); return a; });
+    const slow = new Promise((res) => setTimeout(() => res(last()), 6000));
+    return Promise.race([read, slow]).catch(last).then((a) => { setApproved(a); apprLoaded = true; });
+  }
+  setApproved({});
+  const approvedP = loadApproved();
+  const loadRoundsOnly = Q.loadRounds;
+  Q.loadRounds = () => Promise.all([loadRoundsOnly(), approvedP]).then(() => Q.rounds);
+  Q.roundAllowed = approvedOk;
+
   /* ---------- 題組（一場活動＝10 個關卡，開場選一個；選單只列這 10 關） ---------- */
   const playable = () => Q.rounds.filter((r) => Q.roundTheme(r));
   // 可以選的題組：bank/rounds.json 的 groups；還沒有 groups 時自動排一組「預設題組」（存在比賽狀態，重新整理不變）
@@ -619,7 +657,7 @@
     Object.keys(G.plans || {}).forEach((key) => {
       const g = groupList().find((x) => x.key === key); if (!g) return;
       const prev = G.plans[key], locked = {};
-      prev.keys.forEach((k, i) => { const r = Q.findRound(k); if (r && isPlayed(r)) locked[i] = k; });
+      prev.keys.forEach((k, i) => { const r = k && Q.findRound(k); if (r && (isPlayed(r) || (G.set && round() && round().key === k))) locked[i] = k; });   // 打完的、正在打的不動
       const p = buildPlan(g, locked);
       Object.values(locked).forEach((k) => { if (prev.from[k]) p.from[k] = prev.from[k]; if (prev.replay[k]) p.replay[k] = prev.replay[k]; });
       G.plans[key] = p; Object.assign(G.replay, p.replay);
@@ -628,6 +666,10 @@
         if (G.chase && !G.chase.settled && !G.groupRounds.includes(G.chase.key)) chaseClear();
       }
     });
+  }
+  // 排好的題組如果是照別的過濾條件排的（開關切換、核准紀錄更新後重開）：照現在的條件重排
+  function planCheck() {
+    if (apprLoaded && Object.values(G.plans || {}).some((p) => (p.appr || '') !== apprSig())) replan();
   }
   // 這個存檔還沒玩過、素材也沒出現過的題目（沒有存檔＝全部）
   function freshQs(r, save) {
@@ -723,7 +765,7 @@
   };
   // 單玩清單：系列、歌曲類、各類型關卡，再加上沒有同一關的題組專用關卡（同一關只列一次）
   function singlePool() {
-    const usable = (r) => !r.demo && !r.hidden && Q.roundTheme(r) && !unfinished(r) && !unusable(r);   // hidden：素材還沒補齊的關卡先不列（rounds.json，命題員 2026-12-25）
+    const usable = (r) => !r.demo && !r.hidden && approvedOk(r) && Q.roundTheme(r) && !unfinished(r) && !unusable(r);   // hidden：素材還沒補齊的關卡先不列（rounds.json，命題員 2026-12-25）
     const list = Q.rounds.filter((r) => Q.isSeries(r) || r.music || r.topic === '動畫片頭').concat(Q.freeRounds).filter(usable);
     Q.rounds.filter(usable).forEach((r) => { if (!list.some((o) => sameRound(o, r))) list.push(r); });
     return list;
@@ -748,7 +790,7 @@
   }
   const groupOwnRounds = (g) => Q.groupRounds(g).filter((r) => !r.demo);
   function groupOutline(g) {
-    const n = {}; groupOwnRounds(g).forEach((r) => { const c = catOf(r); n[c] = (n[c] || 0) + 1; });
+    const n = {}; (apprOn() ? groupState(g).rounds : groupOwnRounds(g)).forEach((r) => { const c = catOf(r); n[c] = (n[c] || 0) + 1; });
     return CATS.concat(CAT_OTHER).filter((c) => n[c]).map((c) => ({ name: c, n: n[c] }));
   }
   /* ---------- 題組遞補（老大 2026-12-25「玩過的就不要再出現」）----------
@@ -758,7 +800,9 @@
      追分關位置（老大 2026-12-26「限定用所有人一起回答的題型」）：只用整關都是選擇、是非、排順序的沒玩過關卡（不限系列、不限分類；added 新的優先），
      沒有才重玩最久以前玩過的同類關卡；跳過玩過的題目後照實際題數算，一題都沒有才換關。追分關位置先挑，免得同類關卡被別的位置拿走。
      都沒有沒玩過的：重玩最久以前玩過的（依日期由舊到新，同一天再比分類、玩法）。
-     開始題組時定案（G.plans，這一場固定）；還沒開始時展開頁看到的是預排。 */
+     開始題組時定案（G.plans，這一場固定）；還沒開始時展開頁看到的是預排。
+     只顯示已核准關卡（開關打開時）：沒核准的關從題組拿掉，換一關沒玩過的已核准「同分類」關（追分位置還要是所有人一起答的；不重玩玩過的來補）；
+     沒有可以補的就少一關（plan.keys 那一格是 null，位置照留，追分關的位置才不會跑掉）。 */
   const playMemo = new WeakMap();
   const playOf = (r) => {
     if (r.play) return r.play;
@@ -775,20 +819,25 @@
   const allTogether = (r) => { const qs = roundQsOf(r); return qs.length > 0 && qs.every((q) => ALL_TYPES.includes(q.type)); };   // 整關都是所有人一起答
   function buildPlan(g, locked) {   // locked＝{ 位置: 關卡key }：比賽中重排時不動的位置
     const orig = groupOwnRounds(g), save = saveCur(), replaying = !!G.replaySince;
-    const plan = { keys: orig.map((r) => r.key), from: {}, replay: {} };
-    if (!save) return plan;
+    const plan = { keys: orig.map((r) => r.key), from: {}, replay: {}, appr: apprSig() };
+    const okOrig = orig.filter(approvedOk), gated = okOrig.length < orig.length;
+    if (!save && !gated) return plan;
     Object.entries(locked || {}).forEach(([i, k]) => { plan.keys[i] = k; });
     const unplayedOrig = replaying ? [] : orig.filter((r) => !isPlayed(r));
-    if (!replaying && !unplayedOrig.length && !locked) return plan;   // 整組玩過：卡片變灰，不遞補
+    if (!replaying && !locked && okOrig.length && okOrig.every(isPlayed)) {   // 整組玩過：卡片變灰，不遞補
+      orig.forEach((r, i) => { if (!approvedOk(r)) plan.keys[i] = null; });
+      return plan;
+    }
     const first = chaseSlot(g), isLocked = (i) => !!locked && i in locked;
     // 對象不適合的關卡（剩不到 8 題、有長輩的新歌關）跟玩過一樣要換
-    const keep = orig.filter((r, i) => !isLocked(i) && unplayedOrig.includes(r) && !unusable(r) && !(i !== first && elderSkip(r)));
+    const keep = orig.filter((r, i) => !isLocked(i) && unplayedOrig.includes(r) && approvedOk(r) && !unusable(r) && !(i !== first && elderSkip(r)));
     const pool = singlePool();
-    const cands = replaying ? orig.filter((r) => !pool.some((c) => c.key === r.key)).concat(pool) : pool;
+    const cands = replaying ? orig.filter((r) => approvedOk(r) && !pool.some((c) => c.key === r.key)).concat(pool) : pool;
     const taken = new Set([].concat(...keep.map(sameRounds), ...Object.values(locked || {}).map((k) => sameRounds(Q.findRound(k) || { key: k }))));
     const free = (c) => !sameRounds(c).some((k) => taken.has(k));
     const stamp = new Date().toISOString();
-    orig.map((r, i) => [r, i]).sort((a, b) => (b[1] === first ? 1 : 0) - (a[1] === first ? 1 : 0)).forEach(([r, i]) => {
+    const rank = ([r, i]) => (i === first ? 0 : approvedOk(r) ? 1 : 2);   // 追分位置先挑，沒核准的位置最後挑
+    orig.map((r, i) => [r, i]).sort((a, b) => rank(a) - rank(b)).forEach(([r, i]) => {
       if (isLocked(i) || keep.includes(r)) return;
       const chase = i === first, series = Q.isSeries(r), cat = catOf(r), play = playOf(r), ans = Q.roundAnswer(r);
       const tier = (c) => (catOf(c) !== cat ? 2 : playOf(c) !== play ? 1 : 0);
@@ -797,25 +846,29 @@
       const fits = (c) => (chase ? allTogether(c) : Q.isSeries(c) === series && !elderSkip(c));
       const oldFirst = (a, b) => (elderOn() && musicSlot(r) ? (elderOld(b) ? 1 : 0) - (elderOld(a) ? 1 : 0) : 0);   // 有長輩的音樂關：老歌先
       const byAdded = (a, b) => (addedOf(b) > addedOf(a) ? 1 : addedOf(b) < addedOf(a) ? -1 : 0) || tier(a) - tier(b);
-      const open = cands.filter(free);
+      const miss = !approvedOk(r);
+      const open = cands.filter((c) => free(c) && (!miss || catOf(c) === cat));
       let hit = null, again = false;
       if (!replaying) {
         const unplayed = open.filter((c) => !isPlayed(c));
         // 有長輩、這關只是因為是新歌才要換：只換成沒玩過的老歌關，沒有就照原本的出
-        if (!chase && elderSkip(r) && !unusable(r) && !isPlayed(r)) {
+        if (!miss && !chase && elderSkip(r) && !unusable(r) && !isPlayed(r)) {
           hit = unplayed.filter((c) => elderOld(c) && !unusable(c)).sort(near)[0];
           if (!hit) { sameRounds(r).forEach((k) => taken.add(k)); return; }
         }
         if (!hit) hit = unplayed.filter(fits).sort(chase ? byAdded : (a, b) => oldFirst(a, b) || near(a, b))[0];
         if (!hit && series && !chase) hit = unplayed.sort(near)[0];
       }
-      if (!hit) {
+      if (!hit && save && (!miss || replaying)) {
         const day = (c) => lastTs(c, save).slice(0, 10);
         hit = open.filter((c) => fits(c) && !sameRounds(c).some((k) => G.replay[k]))
           .sort((a, b) => (day(a) < day(b) ? -1 : day(a) > day(b) ? 1 : 0) || tier(a) - tier(b) || (a.key === r.key ? -1 : b.key === r.key ? 1 : 0))[0];
         again = !!hit;
       }
-      if (!hit) return;   // 沒有可以補的：原本那關留著（灰色）
+      if (!hit) {   // 沒有可以補的：原本那關留著（灰色）；沒核准的拿掉
+        if (miss) plan.keys[i] = null; else sameRounds(r).forEach((k) => taken.add(k));
+        return;
+      }
       sameRounds(hit).forEach((k) => taken.add(k));
       plan.keys[i] = hit.key;
       if (hit.key !== r.key) plan.from[hit.key] = r.key;
@@ -826,7 +879,7 @@
   const planMemo = { stamp: '', map: new Map() };
   function groupPlan(g) {
     if (G.plans[g.key]) return G.plans[g.key];
-    const stamp = [SID, Saves.rev(), G.replaySince, Object.keys(G.roundPicks || {}).length].join(':');
+    const stamp = [SID, Saves.rev(), G.replaySince, Object.keys(G.roundPicks || {}).length, apprSig()].join(':');
     if (planMemo.stamp !== stamp) { planMemo.stamp = stamp; planMemo.map.clear(); }
     let p = planMemo.map.get(g.key);
     if (!p) planMemo.map.set(g.key, (p = buildPlan(g)));
@@ -835,19 +888,21 @@
   // 題組現在的 10 關與每一關的狀態
   function groupState(g) {
     const fixed = !!G.plans[g.key], p = groupPlan(g), orig = groupOwnRounds(g);
-    const items = p.keys.map((k) => {
+    const items = p.keys.filter(Boolean).map((k) => {
       const r = Q.findRound(k), again = !!p.replay[k];
       return { r, again, from: p.from[k] ? Q.findRound(p.from[k]) : null, done: unusable(r) || (!(again && !fixed) && isPlayed(r)) };
     }).filter((x) => x.r);
-    const left = items.filter((x) => !x.done).length, origLeft = orig.filter((r) => !isPlayed(r)).length;
-    const full = !left || (!fixed && !G.replaySince && !origLeft);
+    const okOrig = orig.filter(approvedOk);
+    const left = items.filter((x) => !x.done).length, origLeft = okOrig.filter((r) => !isPlayed(r)).length;
+    const full = !left || (!fixed && !G.replaySince && okOrig.length > 0 && !origLeft);
     const subs = items.filter((x) => x.from).length;
     let tag = '', isNew = false;
-    if (saveCur()) {
+    if (!items.length) tag = '沒有已核准關卡';
+    else if (saveCur()) {
       if (full) tag = '全部玩過了';
       else if (G.replaySince) tag = '重玩舊關卡';
-      else if (!fixed && origLeft === orig.length) { tag = '這團沒玩過'; isNew = true; }
-      else tag = fixed ? `剩 ${left} 關沒玩` : `剩 ${origLeft} 關沒玩${subs ? `，${subs} 關遞補` : ''}`;
+      else if (!fixed && origLeft === okOrig.length && left === items.length) { tag = '這團沒玩過'; isNew = true; }
+      else tag = fixed || !okOrig.length ? `剩 ${left} 關沒玩` : `剩 ${origLeft} 關沒玩${subs ? `，${subs} 關遞補` : ''}`;
     }
     return { items, rounds: items.map((x) => x.r), left, full, tag, isNew };
   }
@@ -871,6 +926,7 @@
     const g = groupList()[i]; if (!g) return;
     if (!groupOwnRounds(g).length) { flash('這個題組沒有可以玩的關卡'); Q.sound.play('error'); return; }
     const st = groupState(g);
+    if (!st.items.length) { flash('這個題組沒有已核准的關卡'); Q.sound.play('error'); return; }
     const it = key ? st.items.find((x) => x.r.key === key) : st.items.find((x) => !x.done);
     if (st.full || !it || it.done) { flash(key ? '這一關玩過了' : '這個題組的關卡都玩過了'); Q.sound.play('error'); return; }
     const r = it.r;
@@ -883,7 +939,7 @@
   const launch = () => (G.startKey ? startRound(G.startKey) : show('pick'));
   // 單玩一關：照常計分、沿用目前的組別
   function startSingle(key) {
-    const r = Q.findRound(key); if (!r || !Q.roundTheme(r)) return;
+    const r = Q.findRound(key); if (!r || !Q.roundTheme(r) || !approvedOk(r)) return;
     if (isPlayed(r)) { flash('這一關玩過了'); Q.sound.play('error'); return; }
     Q.sound.unlock(); Q.sound.play('start');
     if (!(G.chase && G.chase.settled)) chaseClear();
@@ -910,7 +966,7 @@
     show('pick');
   }
   function openList(view, v) {
-    if (view === 'group') { const g = groupList()[+v]; if (!g) return; if (groupState(g).full) { flash('這個題組的關卡都玩過了'); Q.sound.play('error'); return; } G.pickGroup = +v; G.pickSel = +v; }
+    if (view === 'group') { const g = groupList()[+v]; if (!g) return; const st = groupState(g); if (st.full) { flash(st.items.length ? '這個題組的關卡都玩過了' : '這個題組沒有已核准的關卡'); Q.sound.play('error'); return; } G.pickGroup = +v; G.pickSel = +v; }
     else { const i = catList().findIndex((c) => c.name === v); if (i < 0) return; G.pickCat = v; G.pickSel = groupList().length + i; }
     G.pickView = view; G.listSel = 0; Q.sound.play('option', 1); show('pick');
   }
@@ -1433,6 +1489,7 @@
 
     pick() {
       applyTheme(null);
+      planCheck();
       const groups = groupList(), cats = catList();
       const color = (i) => TEAM_COLORS[i % TEAM_COLORS.length];
       if (G.pickView === 'group' && !groups[G.pickGroup]) G.pickView = 'cards';
@@ -1462,7 +1519,7 @@
             <div class="lv-scroll"><div class="lv-grid">${items.map((it, i) => {
               const r = it.r, done = it.done, on = !done && k++ === G.listSel;
               const tag = done ? `<span class="lv-done">${unusable(r) ? '題數不足' : `${esc(name)}玩過`}</span>` : it.again || G.replaySince ? `<span class="lv-done sub">重玩${save && G.replaySince ? `・上次 ${dayText(lastTs(r, save))}` : ''}</span>` : it.from ? '<span class="lv-done sub">遞補</span>' : '';
-              const was = it.from && !done ? `<small class="lv-was">${isPlayed(it.from) ? `原本那關${esc(name)}玩過` : unusable(it.from) ? '原本那關過濾後題數不足' : elderSkip(it.from) ? '原本那關是新歌' : '原本那關換掉了'}</small>` : '';
+              const was = it.from && !done ? `<small class="lv-was">${!approvedOk(it.from) ? '原本那關未核准' : isPlayed(it.from) ? `原本那關${esc(name)}玩過` : unusable(it.from) ? '原本那關過濾後題數不足' : elderSkip(it.from) ? '原本那關是新歌' : '原本那關換掉了'}</small>` : '';
               const desc = maskNames(r.desc || '', [r]);
               return `<button type="button" class="lv-card${on ? ' on' : ''}" ${isG ? 'data-from' : 'data-single'}="${esc(r.key)}"${done ? ' disabled' : ''}>
                 <span class="lv-no">${isG ? `第 ${i + 1} 關` : i + 1}</span>${tag}
@@ -1483,6 +1540,7 @@
             ${scored ? '<button type="button" class="btn small ghost pk2-rank" data-act="ranking">🏆 最終排名</button>' : ''}
           </header>
           <div class="pk2-body">
+            ${apprOn() && apprLoaded && !cats.length && !groups.some((g) => groupState(g).items.length) ? '<div class="sv-alert"><b>沒有已核准的關卡</b><span>到 ⚙ 設定關掉「只顯示已核准關卡」就會全部出現</span></div>' : ''}
             ${allSpent() ? '<div class="sv-alert"><b>這團全部玩過了</b><span>紀錄不會自動清掉</span><button type="button" class="btn primary" data-act="replayold">重玩最久以前玩過的</button></div>' : G.replaySince ? '<div class="sv-alert"><b>重玩中</b><span>依上次玩的日期，由舊到新遞補</span></div>' : ''}
             ${total ? `<div class="pk2-grid" style="--n:${Math.max(5, groups.length)}">${groups.map((g, i) => {
               const st = groupState(g), none = st.full;
@@ -2458,8 +2516,8 @@
     if (G.chase || !r || r.demo || PREVIEW || GALLERY || G.quick || !endMode()) return;   // 追分關是哪一關只看題組的 chase，不限系列關卡（老大 2026-12-25：追分關固定用選擇題）
     if (!Q.getSettings().global.chase.on) return;
     const g = groupList().find((x) => x.key === G.group), ci = g ? +g.chase : 0;
-    const slot = groupRoundObjs()[ci - 1];   // 示範關不算，chase:6＝第 6 關（遞補過的照這一場實際的第 6 關）
-    if (!(ci >= 1) || !slot || slot.key !== r.key) return;
+    const p = G.plans[G.group], slot = p ? p.keys[ci - 1] : (groupRoundObjs()[ci - 1] || {}).key;   // 示範關不算，chase:6＝第 6 個位置（遞補過的照這一場實際那一關；那一格沒核准也沒得補＝不追分）
+    if (!(ci >= 1) || slot !== r.key) return;
     const s0 = G.teams.map((t) => t.score), plan = Q.chasePlan(s0);
     if (!plan) { G.chase = { kind: 'near', key: r.key, grp: G.group, id: 'c' + Date.now(), pub: false, settled: false, s0 }; return; }
     const n = G.set.ids.length;
@@ -2965,6 +3023,7 @@
     { sec: 'dual', title: '雙螢幕', global: true, fields: [['enabled', 'bool', '使用主持人視窗（按 P 開啟）']] },
     { sec: 'display', title: '畫面', global: true, fields: [['showKeys', 'bool', '投影畫面顯示按鍵提示（按 H 切換）'], ['scorebar', 'select', '主畫面計分板（主持人畫面可以隨時叫出）', [['hide', '一律隱藏'], ['auto', '有第二畫面時隱藏'], ['show', '一律顯示']]]] },
     { sec: 'phoneBuzz', title: '手機搶答', global: true, anyScope: true, fields: [['on', 'bool', '手機搶答（關掉時搶答題改舉手，主持人按組別加分；選擇、是非、排順序照樣用手機）']] },
+    { sec: 'approvedOnly', title: '關卡核准', global: true, anyScope: true, fields: [['on', 'bool', '只顯示已核准關卡（示範關一律出現；關掉＝全部出現）']] },
     { sec: 'chase', title: '第 6 關追分', global: true, anyScope: true, fields: [['on', 'bool', '追分（打開後，第 6 關會照各組分差啟動追分；預設關）']] }
   ];
   const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
@@ -3034,6 +3093,7 @@
     Q.mediaVolume(settings.global.sound.enabled ? settings.global.sound.volume : 0);
     if (sec === 'sound' && key === 'volume') Q.sound.play('plus');
     if (sec === 'chase' && key === 'on' && !v) chaseOff();
+    if (sec === 'approvedOnly') planCheck();
     renderHints(); renderScorebar(); buzzSend(); broadcast();
   }
   function closeOverlay() {
@@ -4436,7 +4496,7 @@
       case 'clearused': Q.save('used', {}); return renderSettings();
       case 'fbdown': return fbDownload();
       case 'fbclear': { const n = fbAll().length; if (!n) { flash('沒有回饋紀錄'); return; } if (b.dataset.armed) { Q.remove(FB_KEY); flash(`已清除回饋紀錄（${n} 筆）`); return overlay && overlay.kind === 'settings' ? renderSettings() : null; } b.dataset.armed = 1; b.textContent = `再按一次確認清除 ${n} 筆`; return; }
-      case 'resetset': if (b.dataset.armed) { Q.setSettings({}); settings = Q.getSettings(); Q.sound.config(settings.global.sound); return renderSettings(); } b.dataset.armed = 1; b.textContent = '再按一次確認恢復預設'; return;
+      case 'resetset': if (b.dataset.armed) { Q.setSettings({}); settings = Q.getSettings(); Q.sound.config(settings.global.sound); planCheck(); return renderSettings(); } b.dataset.armed = 1; b.textContent = '再按一次確認恢復預設'; return;
       case 'update': return applyUpdate(true);
       case 'display': if (overlay) closeOverlay(); return openDock();
       case 'editor': window.open('editor.html', '_blank'); return;

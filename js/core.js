@@ -416,7 +416,7 @@
     const slots = Array.isArray(prog.slots) && prog.slots.length ? prog.slots : Q.DEFAULT_SLOTS;
     const diff = Array.isArray(prog.adjacentDiff) ? prog.adjacentDiff : ['topic', 'type'];
     const val = { topic: Q.roundTopic, type: Q.roundType };
-    const pool = Q.rounds.filter((r) => !r.demo && Q.roundTheme(r) && Q.roundN(r) > 0 && !Q.roundHasMat(r));
+    const pool = Q.rounds.filter((r) => !r.demo && Q.roundTheme(r) && Q.roundN(r) > 0 && !Q.roundHasMat(r) && Q.roundAllowed(r));
     const by = {}; pool.forEach((r) => (by[Q.roundSlot(r)] = by[Q.roundSlot(r)] || []).push(r));
     let best = null, bestS = Infinity;
     for (let k = 0; k < 500 && bestS > 0; k++) {
@@ -440,6 +440,8 @@
     }
     return { key: 'auto', name: '預設題組', desc: '依關卡排法自動組成（示範關→暖場→主關卡→音樂壓軸）', auto: true, rounds: (best || []).map((r) => r.key) };
   };
+  // 能不能自動排進題組（投影頁的「只顯示已核准關卡」由 js/app.js 換掉這個判斷）
+  Q.roundAllowed = () => true;
   // 題組裡找得到的關卡（依順序）
   Q.groupRounds = (g) => ((g && g.rounds) || []).map(Q.findRound).filter((r) => r && (r.demo || Q.roundTheme(r)));
   // 計分規則文字：「答對 +1」「答對 +1，困難題 +2」「答錯扣 1」
@@ -505,6 +507,7 @@
     dual: { enabled: false },
     display: { showKeys: false, scorebar: 'hide' },
     phoneBuzz: { on: true },                    // ⚙「手機搶答」（老大 2026-12-28）：關掉時搶答題改舉手、主持人按組別加分；選擇、是非、排順序照樣用手機
+    approvedOnly: { on: true },                 // ⚙「只顯示已核准關卡」（老大 2026-12-31「開關預設打開」）：活動畫面只出現 bank/review.json 核准過的關卡，示範關不用核准
     chase: { on: false }                        // 第 6 關追分（F-20）：⚙ 開關，預設關（老大 2026-12-27）；關掉＝完全照一般關卡玩。欄位名從 enabled 改 on：舊電腦存過的 enabled:true 不再算數，一律從關開始
   };
   Q.THEME_SECTIONS = ['countdown', 'reveal', 'scoring', 'set'];   // 可依主題自訂的區塊
