@@ -1,8 +1,8 @@
-// 是非／選擇／排順序的蓋章由誰控制（老大 2026-12-31「如果題目是需要主持人念的，則蓋章由主持人控制」「文字8字內(含)判斷為不用念」「選擇排序的選項已所有字總和計算」）。
+// 念題判斷：是非／選擇／排順序的蓋章由誰控制（老大 2026-12-31「如果題目是需要主持人念的，則蓋章由主持人控制」「文字8字內(含)判斷為不用念」「選擇排序的選項已所有字總和計算」）。
 // 題目在 8 字內、且所有選項加起來也在 8 字內（不算標點空白；是非題只看題目；圖片選項不算字）＝出選項 1 秒後自動蓋章；否則停住，主持人按下一步才蓋章。
 // 假題目與假關卡只放在測試瀏覽器裡，不改 bank/。
 // 前置：python3 -I server/chill_server.py --no-browser --ip 127.0.0.1 &
-// 用法：NODE_PATH=/opt/node-tools/node_modules BASE=http://127.0.0.1:8800/ node tests/舞台師/蓋章控制.js
+// 用法：NODE_PATH=/opt/node-tools/node_modules BASE=http://127.0.0.1:8800/ node tests/舞台師/念題判斷.js
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const lib = require('./選關');
