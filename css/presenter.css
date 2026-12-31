@@ -224,8 +224,8 @@ body.land .toast { top: auto; bottom: 8px; }
 .ls i { font-style: normal; font-size: min(36px, 9vh); }
 .ls b { font-size: min(17px, 4.4vh); }
 .ls.nav { background: #2f5fa8; }
-.ls.tip { width: min(180px, 42vh, 24vw); background: #ffd54a; color: #1a1a1a; }
-.ls.tip b { font-size: min(24px, 6vh); }
+.ls.tip { background: #ffd54a; color: #1a1a1a; }
+.ls.tip b { font-size: min(19px, 5vh); }
 .lcards { flex: 1; min-height: 0; display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
 .lcards.n3, .lcards.n5, .lcards.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .lcards.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
