@@ -151,6 +151,8 @@
       const stagger = choice && !ready;
       if (!ready) {
         h = `${answerBox}${stageBox()}${qbox}${stagger ? box('投影目前只有題目，選項還沒出現', 'center') : ''}${playOpen ? openBtn('蓋章「開始搶答！」後各組就能搶') : hb('purple tall', 'data-cmd="next"', earlyLabel, '翻頁器「下一頁」也可以')}`;
+      } else if (b.kind === 'open' && sg && q.step === 0 && q.go !== 'done') {
+        h = `${answerBox}${stageBox()}${qbox}${hb('blue tall', 'data-cmd="next"', '開始倒數', '3、2、1 後蓋章「開始搶答！」；翻頁器也可以')}`;
       } else if (b.kind === 'open') {
         const media = q.media ? `<div class="grid2">${hb('gray tall2', 'data-cmd="mediaPlay"', '↻ 重播')}${hb('gray tall2', 'data-cmd="stopMedia"', '■ 暫停')}</div>` : '';
         const step = sg ? hb('purple tall', 'data-cmd="next"', nxLabel(''), '翻頁器「下一頁」也可以') : '';
@@ -158,7 +160,7 @@
       } else {
         const media = q.media ? `<div class="grid2">${hb('gray tall2', 'data-cmd="mediaPlay"', '↻ 重播')}${hb('gray tall2', 'data-cmd="stopMedia"', '■ 暫停')}</div>` : '';
         // 搶答取消（沒人搶）後已經走過起點：翻頁器「下一頁」改成往下一步，手機也給一顆同樣的按鈕
-        const on = (!!q.orig || (!!sg && !sg.race)) && q.step > (q.ready || 0);
+        const on = (!!q.orig && q.step > (q.ready || 0)) || (!!sg && !sg.race && (q.go === 'done' || q.step > (q.ready || 0)));
         const step = on ? hb('purple tall', 'data-cmd="next"', `下一步：${esc(nx || '公布答案')}`, '翻頁器「下一頁」也可以') : '';
         h = `${answerBox}${stageBox()}${qbox}${media}${step}${hb('blue tall', 'data-cmd="buzzStart"', b.kind === 'choice' || b.kind === 'order' ? '開始作答' : '開始倒數', on ? '' : choice ? '蓋章「開始作答！」後倒數；翻頁器「下一頁」也可以' : q.template === 'J' ? '歌還沒停就按：直接停歌、顯示空格' : '3、2、1 後蓋章「開始搶答！」；翻頁器也可以')}`;
       }

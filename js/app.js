@@ -1769,6 +1769,7 @@
       tipN = 0; tipOut = [];
       if (G.step === 0 && !ptRedraw) { shownAt = Date.now(); warnedKey = ''; }   // 新的一題
       capsuleMount(q, G.step === 0 && !ptRedraw);
+      if (G.step === 0 && !ptRedraw && picQuote(q)) cardHold(body, capAnims.length ? 1650 : 0);
       timerReset(q, false);
       applyStep(null, G.step > 0);
       if (G.step === 0 && !ptRedraw) Q.sound.play('question');
@@ -2079,7 +2080,7 @@
     buzz: '<svg viewBox="0 0 100 100"><path d="M58 6 L20 56 H46 L38 94 L80 40 H54 Z" style="fill:currentColor"/></svg>'
   };
   const capName = (q) => (q.type === 'choice' ? '選擇題' : q.type === 'truefalse' ? '是非題' : q.type === 'order' ? '排順序' : '搶答');
-  const flowOf = (q) => (allAnswer(q) ? 'all' : isRace(q) ? 'material' : 'text');
+  const flowOf = (q) => (allAnswer(q) ? 'all' : isRace(q) && !Q.isStaged(q) ? 'material' : 'text');
   const icon = (tone) => `<span class="at-icon">${CAP_ICON[tone]}</span>`;
   let capAnims = [];
   // 膠囊放在題目列的 .a-slot；anim＝新的一題：中央彈出，再縮到題號旁
@@ -2151,19 +2152,31 @@
   function goReset() { goStop(); GO = { key: '', state: '', timers: [] }; }
   function goFinish() { if (GO.state === 'busy') { goStop(); GO.state = 'done'; } }
   const goLater = (ms, fn) => GO.timers.push(setTimeout(fn, ms));
+  // 有圖片的猜台詞：進題目先只看圖，圖片出現 1 秒後字框才自動出現（老大 2026-12-30「開圖片1秒>放題目」）
+  const CARD_WAIT = 1000;
+  let cardT = 0;
+  function cardShow() { clearTimeout(cardT); const b = $('#qbody'); if (b) b.classList.remove('card-wait'); }
+  function cardHold(body, animMs) {   // animMs：進場動畫多久後圖片才完全淡入
+    clearTimeout(cardT); body.classList.add('card-wait');
+    const t0 = performance.now(); let seen = 0;
+    const tick = () => {
+      if (!body.isConnected || !body.classList.contains('card-wait')) return;
+      const now = performance.now(), fig = body.querySelector('.fig'), im = fig && fig.querySelector('.fig-img');
+      if (!seen && ((fig && fig._g && im && im.complete) || now - t0 > 4000)) seen = Math.max(now, t0 + animMs);
+      if (seen && now >= seen + CARD_WAIT) return cardShow();
+      cardT = setTimeout(tick, 50);
+    };
+    tick();
+  }
+  const picQuote = (q) => Q.isStaged(q) || Q.isThree(q);
   // 下一步（或手機的開始鍵）：回傳 true＝這一下被「開始」流程吃掉了
   function flowNext(q, p) {
     if (G.step >= p.reveal) return false;
-    if (Q.isThree(q) && G.step === 0) {   // 台詞填空、指定空格的第 1 下：出圖＋字框，同一下接著 3、2、1 開始搶答
-      if (Date.now() - shownAt < 1000) return true;
-      G.step = 1; applyStep(0);
-      if (buzzOn()) buzzStart(); else flowNext(q, p);
-      return true;
-    }
-    const fl = flowOf(q), material = fl === 'material';
-    if (material ? G.step >= p.ready : buzzOn() || G.step < buzzReady(q, p) || goState() === 'done') return false;
+    const fl = flowOf(q), material = fl === 'material', staged = Q.isStaged(q);
+    // 整句猜台詞有手機時也由這裡倒數（倒數完才開放搶答）；猜台詞給了短提示之後不再倒數
+    if (material ? G.step >= p.ready : (buzzOn() && !staged) || G.step < buzzReady(q, p) || (picQuote(q) && G.step > p.ready) || goState() === 'done') return false;
     if (Date.now() - shownAt < 1000) return true;   // 剛換到這一題：1 秒內不接受開始（全面實測 S-9）
-    goReset(); GO.key = bkey(); GO.state = 'busy';
+    goReset(); cardShow(); GO.key = bkey(); GO.state = 'busy';
     const done = () => { GO.state = 'done'; broadcast(); };
     if (material) {   // 第 2 下：先蓋章，章淡掉後才播素材（出圖），同時開放搶答
       dismissed = ''; Q.sound.play('whistle'); goStamp('開始搶答！', 'buzz');
@@ -2178,7 +2191,10 @@
           const show1 = () => { cdEl.innerHTML = cdHTML(n); Q.sound.play(n <= 1 ? 'tickFinal' : 'tick'); };
           if (i) goLater(i * 1000, show1); else show1();
         });
-        goLater(BZ_CD, () => { cdEl.innerHTML = ''; Q.sound.play('whistle'); goStamp('開始搶答！', 'buzz'); done(); });
+        goLater(BZ_CD, () => {
+          cdEl.innerHTML = ''; Q.sound.play('whistle'); goStamp('開始搶答！', 'buzz'); done();
+          if (staged && buzzOn() && !buzzHere() && !blackout && !overlay) { dismissed = ''; raceStart(true); }   // 整句猜台詞：蓋章時開放搶答
+        });
       }
     }
     broadcast(); return true;
@@ -2190,6 +2206,7 @@
     const s = Q.types[q.type].step(body, q, ctxFor(q), G.step, prev);
     if (s && !silent) Array.isArray(s) ? Q.sound.play(s[0], s[1]) : Q.sound.play(s);
     const p = planFor(q);
+    if (G.step > 0) cardShow();
     if (G.step < p.reveal) chorusStop(body);
     else if (prev != null && prev < p.reveal) chorusPlay(body, q);   // 公布的當下立刻播副歌
     // 公布過的題又秀出「還沒公布」的樣子＝重出：鎖住自動計分
@@ -2271,10 +2288,10 @@
     if (G.screen === 'q' || G.screen === 'gap' || G.screen === 'material') {
       if (PREVIEW_Q) { if (G.step > 0) { G.step--; show('q'); } return; }
       goReset();
-      // 三下的猜台詞：← 一階一階退回（公布 → 短提示 → 圖片＋字框），退到底才回上一題
-      if (G.screen === 'q' && (Q.isStaged(curQ()) || Q.isThree(curQ())) && G.step > planFor(curQ()).ready) {
+      // 有圖片的猜台詞：← 一階一階退回（公布 → 短提示 → 圖片＋字框），退到底才回上一題
+      if (G.screen === 'q' && picQuote(curQ()) && G.step > planFor(curQ()).ready) {
         const pv = G.step; G.step--;
-        if (Q.isThree(curQ())) GO = { key: bkey(), state: 'done', timers: [] };   // 退回後的下一步直接往下走，不再倒數一次
+        GO = { key: bkey(), state: 'done', timers: [] };   // 退回後的下一步直接往下走，不再倒數一次
         return applyStep(pv);
       }
       if (G.screen === 'q' && matFirst(G.qi)) return show('material');
@@ -3434,12 +3451,12 @@
   const BZ_CD = 3000, BZ_PICK = 8000, BZ_PICK_TF = 5000, BZ_PICKWAIT = 500, BZ_ANS = 5000, BZ_WAIT = 1000, BZ_HOLD = 2000, BZ_GRACE = 350;
   const BZ_ARM = 1500, BZ_SAMEWAIT = 200, BZ_FAST = 0.5, BZ_GUARD = 800;   // 開放搶答：素材最多等多久、同時按收齊、幾秒內按答錯要扣分、剛開放時擋翻頁器連按
   let dismissed = '';   // 主持人按了「取消搶答」的題目：不再自動開放
-  // 兩階段提示的猜台詞（fill.js）比照看圖題 E：圖片一出現就開放搶答
+  // 整句猜台詞（fill.js）的搶答規則比照看圖題 E（開放搶答），但倒數 3、2、1 蓋章後才開放（老大 2026-12-30）
   const raceTpl = (q) => (Q.isStaged(q) ? 'E' : Q.types.open.template(q));
   const isRace = (q) => !!q && (Q.isStaged(q) || (q.type === 'open' && ['G', 'E', 'H'].includes(Q.types.open.template(q))));
   const kindOf = (q) => (!q ? 'rush' : q.type === 'order' ? 'order' : q.type === 'choice' || q.type === 'truefalse' ? 'choice' : isRace(q) ? 'open' : 'rush');
-  // 手機搶答從第幾步開始：有圖片的台詞填空要先顯示空格字卡（第 1 步）
-  const buzzReady = (q, p) => (q && q.type === 'fill' && q.image && !Q.isStaged(q) ? Math.max(1, p.ready) : p.ready);
+  // 手機搶答從第幾步開始：有圖片的填空（猜台詞除外，它第 0 步就有字框）要先顯示空格字卡（第 1 步）
+  const buzzReady = (q, p) => (q && q.type === 'fill' && q.image && !picQuote(q) ? Math.max(1, p.ready) : p.ready);
   const teamName = (i) => (G.teams[i] ? G.teams[i].name : '');
   const teamColor = (i) => (G.teams[i] ? G.teams[i].color : '#999');
   // 主持人按「下一步」：回傳 true＝這一下被搶答吃掉了
@@ -3467,6 +3484,7 @@
     const p = planFor(q);
     if (G.step >= p.reveal) { flash('答案已經公布'); return; }
     if (GO.state === 'busy' && goState()) return;
+    if (Q.isStaged(q) && G.step === p.ready && goState() !== 'done') return flowNext(q, p);   // 整句猜台詞：先倒數蓋章
     if (G.step < buzzReady(q, p)) {
       if (isRace(q)) return flowNext(q, p);   // 素材搶答：蓋章後才播素材
       const pv = G.step; G.step++; return applyStep(pv);
@@ -3475,6 +3493,7 @@
     if (Date.now() - shownAt < 1000) return;   // 剛換到這一題：1 秒內不接受開始（全面實測 S-9，避免連按衝進作答）
     if (isRace(q)) { dismissed = ''; goStamp('開始搶答！', 'buzz'); return raceStart(true); }   // 取消後重新開放：一樣蓋章
     const ty = Q.types[q.type]; if (ty.beforeBuzz) ty.beforeBuzz($('#qbody'), q);   // 歌詞填空：歌還沒唱到停點就先停歌、顯示空格
+    cardShow();
     const t = nowMs();
     const kind = kindOf(q), total = kind === 'order' ? orderSec() * 1000 : pickMs(q);
     B = { id: newId(), key: bkey(), kind, phase: 'cd', start: t, endAt: t + BZ_CD, pickEnd: t + BZ_CD + total, total,
@@ -3517,6 +3536,7 @@
     if (!buzzOn() || G.screen !== 'q' || buzzHere() || blackout || overlay) return;
     const q = curQ(); if (!isRace(q) || bkey() === dismissed) return;
     const p = planFor(q); if (G.step < p.ready || G.step >= p.reveal) return;
+    if (Q.isStaged(q) && G.step === p.ready && goState() !== 'done') return;   // 整句猜台詞：倒數蓋章後才開放
     raceStart();
   }
   function raceStart(quiet) {   // quiet：剛蓋章響過哨，開放時不再叮一聲
@@ -4081,7 +4101,7 @@
     if (q) {
       const ty = Q.types[q.type], ctx = ctxFor(q), p = ty.plan(q, ctx);
       const mi = round() ? modeInfo(q, round()) : null;
-      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(seriesSecret() && G.step < p.reveal ? [] : q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.playName || q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, orig: p.orig || 0, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step), stage: ty.stage ? ty.stage(q, G.step) : null, points: points(q), type: q.type, half: q.type === 'order' ? Q.types.order.part : 0, chase: chaseLive(), hand: noPhoneWhy() === 'off', counted: locked() };
+      qInfo = { mode: mi ? mi.name : '', how: mi ? mi.how : '', demo: isDemo(), id: q.id, no: G.qi + 1, total: G.set.ids.length, level: Q.LEVEL[q.level], category: [q.domain || q.category || ''].concat(seriesSecret() && G.step < p.reveal ? [] : q.tags || []).filter(Boolean).join(' '), question: Q.qText(q), template: Q.types[q.type].template(q), play: q.playName || q.play || '', options: ty.options ? ty.options(q, ctx) : [], answer: ty.answer(q, ctx), note: q.note || '', step: G.step, reveal: p.reveal, orig: p.orig || 0, revealed: G.step >= p.reveal, status: ty.describe(q, ctx, G.step, quoteState()), stage: ty.stage ? ty.stage(q, G.step, quoteState()) : null, points: points(q), type: q.type, half: q.type === 'order' ? Q.types.order.part : 0, chase: chaseLive(), hand: noPhoneWhy() === 'off', counted: locked() };
       const ts = tipState(); qInfo.tipLeft = ts ? ts.left : 0; qInfo.tipUsed = tipN;
       if (ts) {
         const nx = ts.steps[tipN], shown = ts.steps.slice(0, tipN).filter((x) => x.text);
@@ -4158,6 +4178,11 @@
     return { list: list.map((s) => { const st = ready ? saveStats(s) : null; return { id: s.id, name: s.name, last: dayText(s.last), played: st ? st.played : null, left: st ? st.left : null, warn: st ? saveWarn(st) : '' }; }),
       sel: SV.sel, current: SID, undo: Saves.undoInfo(), back: !!(SV.from && SID) };
   };
+  // 猜台詞的搶答狀態（手機主持人的階段文字）：started＝倒數蓋章過，open＝正在開放
+  function quoteState() {
+    const live = buzzHere() && B.phase !== 'done' && B.phase !== 'cd', started = goState() === 'done' || (buzzHere() && B.phase !== 'cd');
+    return { started, open: buzzOn() ? live : started };
+  }
   function broadcast() { if (!PREVIEW) bus.post(snapshot()); }
 
   /* ---------- 指令（鍵盤與主持人視窗共用） ---------- */

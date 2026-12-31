@@ -1651,6 +1651,8 @@ button.sv.new span { font-size: 42px; font-weight: 900; }
 @media (prefers-reduced-motion: reduce) { .stamp { animation: none; transform: rotate(-4deg); } }
 /* 蓋章前不出圖；第 2 下之前是非題、排順序的選項不出現（位置先留著，題目不跳動） */
 .q-body.pic-off .fig, .q-body.pic-off .e-ans { visibility: hidden; }
+/* 有圖片的猜台詞：圖片出現 1 秒後字框才出來 */
+.q-body.card-wait .f-card.glass { opacity: 0; visibility: hidden; }
 .q-body.opts-off .tf, .q-body.opts-off .od-opts, .q-body.opts-off .od-foot { visibility: hidden; }
 
 /* ---------- 對象（團存檔設定）：分組頁選項、「有小朋友」小標示 ---------- */

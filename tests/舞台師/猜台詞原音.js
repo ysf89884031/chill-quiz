@@ -134,7 +134,7 @@ async function open(browser, o) {
   await press(p, 'l', 600); s = await state(p);
   ok('沒原音的題按 L 沒反應', !s.playing.length && s.revealed, s);
   // 退回已公布的題：不自動播，按 L 可播
-  // 沒原音的整句猜台詞現在也是三下（2026-12-30）：← 先一階一階退（短提示、圖片＋字框），第 3 下才回上一題
+  // 沒原音的整句猜台詞現在也是三下（2026-12-30）：← 先一階一階退（短提示、圖片＋字框），第 3 下才回上一題（步數同前）
   await press(p, 'ArrowLeft', 400); await press(p, 'ArrowLeft', 400);
   await press(p, 'ArrowLeft', 1800); s = await state(p);
   ok('← 退回已公布的上一題：不自動播、標記淡著', s.revealed && !s.playing.length && s.mark && !s.mark.on && s.mark.opacity > 0.3, s);
@@ -163,7 +163,8 @@ async function open(browser, o) {
     await v.p.goto(BASE + 'index.html'); await lib.opened(v.p); await v.p.evaluate(() => window.QUIZ.loadRounds());
     await toQ1(v.p);
     await sleep(1500);
-    await next(v.p, 4000);   // 第 1 下：「開始搶答！」章淡掉後出圖＋字框
+    await sleep(2000);   // 進題目：圖片出現 1 秒後字框自動出現
+    await next(v.p, 4500);   // 第 1 下：3、2、1、蓋章「開始搶答！」
     await v.p.screenshot({ path: path.join(SHOTS, '猜台詞原音_1公布前_圖片字框.png') });
     await next(v.p, 2500);   // 第 2 下：短提示
     await v.p.screenshot({ path: path.join(SHOTS, '猜台詞原音_1b短提示.png') });
