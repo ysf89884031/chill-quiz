@@ -1034,6 +1034,8 @@ def asset_list():
     files = ['index.html', 'presenter.html', 'templates.html', 'manifest.webmanifest', 'bank/tags.json', 'bank/rounds.json'] + ([MATERIALS_PATH] if os.path.isfile(MATERIALS_PATH) else [])
     # 各組手機頁（F-12 手機搶答，浮誇舞台師 2026-12-21）：檔案存在才加，避免還沒推送前離線清單列到不存在的檔案
     files += [f for f in ['team.html'] if os.path.isfile(f)]
+    # 老大的審定紀錄（只顯示已核准關卡，浮誇舞台師 2026-12-31 提）：投影端離線也要讀得到；檔案可以不存在，存在才加
+    files += [f for f in ['bank/review.json'] if os.path.isfile(f)]
     for pat in ['css/*.css', 'js/**/*.js', 'themes/*.js', 'bank/*.js', 'samples/**/*', 'assets/**/*']:
         files += [p for p in glob.glob(pat, recursive=True) if os.path.isfile(p)]
     files = [f for f in files if not f.endswith('fonts.json') and f != 'js/version.js']
