@@ -20,9 +20,17 @@ function SEED(pick) {
 }
 const { chromium } = require('playwright');
 const launch = chromium.launch.bind(chromium);
+/* 「只顯示已核准關卡」（2026-12-31）投影頁預設打開；舊測試寫的時候沒有這個開關，測試瀏覽器裡把預設值改成關掉
+   （攔 js/core.js 只改預設值，不動 localStorage，不影響各測試自己放的設定）。要照真的預設：require 後設 lib.approvedOnly = true。 */
+const APPR_DEFAULT = 'approvedOnly: { on: true }';
+const approvedOff = (c) => c.route(/\/js\/core\.js(\?|$)/, (r) => {
+  const src = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'core.js'), 'utf8');
+  if (!src.includes(APPR_DEFAULT)) throw new Error('js/core.js 找不到 ' + APPR_DEFAULT);
+  r.fulfill({ contentType: 'application/javascript; charset=utf-8', body: src.replace(APPR_DEFAULT, 'approvedOnly: { on: false }') });
+});
 chromium.launch = async (...a) => {
   const b = await launch(...a), newContext = b.newContext.bind(b);
-  b.newContext = async (...o) => { const c = await newContext(...o); const mode = module.exports.autoSave; if (mode !== false) await c.addInitScript(SEED, mode !== 'seed'); return c; };
+  b.newContext = async (...o) => { const c = await newContext(...o); if (!module.exports.approvedOnly) await approvedOff(c); const mode = module.exports.autoSave; if (mode !== false) await c.addInitScript(SEED, mode !== 'seed'); return c; };
   return b;
 };
 const ROOT = path.join(__dirname, '..', '..');
@@ -123,4 +131,4 @@ const setPlayed = (p, keys, replace) => p.evaluate(([keys, replace]) => {
   const t = new Date().toISOString(); keys.forEach((k) => { s.rounds[k] = t; });
   localStorage.setItem('chillquiz.saves', JSON.stringify(d));
 }, [keys, !!replace]);
-module.exports = { setPlayed, autoSave: true, opened, takeOver, resolve, data, questions: Q, pick, chaseAt, round, most };
+module.exports = { setPlayed, autoSave: true, approvedOnly: false, opened, takeOver, resolve, data, questions: Q, pick, chaseAt, round, most };
