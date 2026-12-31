@@ -82,9 +82,9 @@ async function session(tag, n) {
   // 退到關卡片頭（「按上一步退到標題頁」）
   s.backToIntro = async () => { for (let i = 0; i < 8 && (await s.scr()) !== 'intro'; i++) await s.prev(); return (await s.scr()) === 'intro'; };
   s.countdown = async () => {
-    for (let i = 0; i < 4 && !(await host.$('[data-cmd="buzzStart"]')); i++) { await host.keyboard.press('PageDown'); await sleep(700); }
+    for (let i = 0; i < 4 && !(await host.$('[data-cmd="buzzStart"]')) && !(await require('./選關').answering(host)); i++) { await host.keyboard.press('PageDown'); await sleep(700); }
     await sleep(400);   // 剛換題 1 秒內不接受開始（S-9）
-    await host.click('[data-cmd="buzzStart"]');
+    await require('./選關').startAns(host);
   };
   const ansIdx = async () => 'ABCDEF'.indexOf((await host.evaluate(() => document.querySelector('.box.gold b').innerText)).trim()[0]);
   // 選擇題：right 裡的組選正解、其他組選錯，等自動公布

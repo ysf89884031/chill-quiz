@@ -103,29 +103,20 @@ const look = (p) => p.evaluate(([sq, sa]) => {
   await start(4);
   /* 第 1 題：題目、答案都有聲音 */
   let a = await look(proj);
-  ok('第 1 下：有音樂圖示、沒有選項、聲音還沒播', a.stage && a.opts === 0 && !a.q && !a.playing, a);
-  ok('第 1 下：主持人按鈕「▶ 顯示選項＋播放音樂」', (await mainBtn()).includes('▶ 顯示選項＋播放音樂'), await mainBtn());
-  await shot(proj, '題目_尚未播放'); await shot(host, '主持人_顯示選項＋播放音樂');
-  await press(1500); a = await look(proj);
-  ok('第 2 下：4 個選項出現、題目聲音播放、狀態「播放中…」、不倒數', a.opts === 4 && a.q === 1 && a.playing && a.status === '播放中…' && !a.timer && a.qt > 1, a);
+  ok('膠囊後：有音樂圖示、沒有選項、聲音還沒播', a.stage && a.opts === 0 && !a.q && !a.playing && !a.stamp && !a.timer, a);
+  ok('主持人按鈕「▶ 開始作答（播放音樂）」', (await mainBtn()).includes('▶ 開始作答（播放音樂）'), await mainBtn());
+  await shot(proj, '題目_尚未播放'); await shot(host, '主持人_開始作答');
+  await press(650); a = await look(proj);
+  ok('第 1 下：蓋章「開始作答！」同時播聲音、出現 4 個選項、開始倒數', a.stamp === '開始作答！' && a.opts === 4 && a.q === 1 && a.playing && a.status === '播放中…' && +a.timer >= 7, a);
   ok('版面沒有超出題目區', a.fit, a.over);
-  await shot(proj, '選項出現_題目播放中'); await shot(host, '主持人_開始作答');
-  await sleep(1500); const t0 = (await look(proj)).qt; await pkey('l', 500); a = await look(proj);
-  ok('L 鍵：題目聲音從頭重播', a.q === 1 && a.qt < t0 && a.qt >= 1, [t0, a.qt]);
-  await host.click('[data-cmd="buzzStart"]'); await sleep(250);
-  if (SHOT) await proj.evaluate(() => {   // 2 倍解析度截圖比章停留的時間久：拍照時先把章定住
-    const l = document.querySelector('.stamp-layer'), d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
-    l.getAnimations({ subtree: true }).forEach((x) => x.pause());
-    Object.defineProperty(l, 'innerHTML', { configurable: true, get: d.get, set(v) { if (v) d.set.call(this, v); } });
-  });
-  a = await look(proj); await shot(proj, '蓋章_開始作答');
-  if (SHOT) await proj.evaluate(() => { const l = document.querySelector('.stamp-layer'); delete l.innerHTML; l.innerHTML = ''; });
-  ok('第 3 下：蓋章「開始作答！」，題目聲音繼續播', a.stamp === '開始作答！' && a.q === 1 && !a.timer, a);
-  await sleep(1200); a = await look(proj);
-  ok('章淡掉後倒數 8 秒、題目聲音繼續播', !a.stamp && +a.timer >= 6 && a.q === 1, a);
+  let s = await st(); ok('各組手機馬上可作答、8 秒從蓋章起算', s.phase === 'pick' && s.cdAt === s.endAt && s.pickEnd - s.cdAt === 8000, [s.phase, s.cdAt - s.endAt]);
+  await shot(proj, '蓋章_開始作答');
+  await sleep(1500); a = await look(proj);
+  ok('章淡掉後倒數繼續、題目聲音繼續播', !a.stamp && +a.timer >= 4 && +a.timer <= 7 && a.q === 1, a);
   await shot(proj, '倒數中_題目播放中'); await shot(host, '主持人_作答中');
+  const t0 = (await look(proj)).qt; await pkey('l', 500); a = await look(proj);
+  ok('L 鍵：題目聲音從頭重播', a.q === 1 && a.qt < t0 && a.qt >= 1, [t0, a.qt]);
   ok('作答中主持人「重播影音」可按', (await replayBtn()) === true);
-  const s = await st(); ok('各組手機可作答', s.phase === 'pick', s.phase);
   ok('時間到自動公布', await until(async () => (await look(proj)).revealed, 12000));
   await sleep(1500); a = await look(proj);
   ok('公布：題目聲音停、答案聲音播放、狀態寫答案片段', a.q === 0 && a.a === 1 && a.playing && /答案片段/.test(a.status), a);
@@ -137,8 +128,7 @@ const look = (p) => p.evaluate(([sq, sa]) => {
 
   /* 第 2 題：只有題目聲音 */
   await press(1500); a = await look(proj);
-  ok('只有題目聲音：第 2 下播放', a.q === 1 && a.opts === 4, a);
-  await host.click('[data-cmd="buzzStart"]'); await sleep(1500);
+  ok('只有題目聲音：第 1 下播放、出選項', a.q === 1 && a.opts === 4, a);
   await host.click('[data-cmd="stopMedia"]').catch(() => {});
   await host.click('[data-cmd="replay"]'); await sleep(700); a = await look(proj);
   ok('倒數中手機「重播影音」：題目聲音重播', a.q === 1 && a.qt < 3, a);
@@ -150,40 +140,37 @@ const look = (p) => p.evaluate(([sq, sa]) => {
   await sleep(500); a = await look(proj);
   ok('一般選擇題：沒有音樂圖示、不播聲音', !a.stage && !a.q && !a.a && !a.playing, a);
   ok('一般選擇題：按鈕照舊「顯示選項」、重播鍵停用', (await mainBtn()).includes('顯示選項') && (await replayBtn()) === false, await mainBtn());
-  await press(1100); await pkey('l', 500); a = await look(proj);
-  ok('一般選擇題：第 2 下顯示 4 個選項，L 沒有聲音', a.opts === 4 && !a.q && !a.a && !a.playing, a);
+  await press(500); await pkey('l', 300); a = await look(proj);
+  ok('一般選擇題：第 1 下顯示 4 個選項，L 沒有聲音', a.opts === 4 && !a.q && !a.a && !a.playing, a);
   await shot(proj, '一般選擇題_不受影響');
-  await host.click('[data-cmd="buzzStart"]'); await until(async () => (await look(proj)).revealed, 14000); await sleep(600); a = await look(proj);
+  await lib.startAns(host); await until(async () => (await look(proj)).revealed, 14000); await sleep(600); a = await look(proj);
   ok('一般選擇題：公布正常、不播聲音', a.revealed && !a.q && !a.a, a);
   await nextQ();
 
   /* 第 4 題：只有答案聲音 */
   await sleep(500);
   ok('只有答案聲音：公布前按鈕「顯示選項」、重播鍵停用', (await mainBtn()).includes('顯示選項') && (await replayBtn()) === false, await mainBtn());
-  await press(1100); a = await look(proj);
+  await press(700); a = await look(proj);
   ok('只有答案聲音：公布前不播', a.opts === 4 && !a.a && !a.stage, a);
-  await host.click('[data-cmd="buzzStart"]'); await until(async () => (await look(proj)).revealed, 14000); await sleep(900); a = await look(proj);
+  await lib.startAns(host); await until(async () => (await look(proj)).revealed, 14000); await sleep(900); a = await look(proj);
   ok('只有答案聲音：公布時播答案聲音', a.a === 1, a);
 
   console.log('\n== 沒有手機（翻頁器／鍵盤）');
   await start(0);
-  a = await look(proj); ok('（沒手機）第 1 下不播', !a.q && a.opts === 0, a);
-  await pkey('PageDown', 1500); a = await look(proj); ok('（沒手機）第 2 下選項＋播放', a.q === 1 && a.opts === 4 && !a.timer, a);
-  await pkey('PageDown', 300); a = await look(proj); ok('（沒手機）第 3 下蓋章、聲音繼續', a.stamp === '開始作答！' && a.q === 1 && !a.revealed, a);
-  await sleep(1200); a = await look(proj); ok('（沒手機）倒數中聲音繼續', +a.timer >= 6 && a.q === 1, a);
-  await pkey('PageDown', 1000); a = await look(proj); ok('（沒手機）第 4 下公布：播答案聲音', a.revealed && a.a === 1 && a.q === 0, a);
+  a = await look(proj); ok('（沒手機）膠囊後不播', !a.q && a.opts === 0, a);
+  await pkey('PageDown', 650); a = await look(proj); ok('（沒手機）第 1 下蓋章＋選項＋播放＋倒數', a.stamp === '開始作答！' && a.q === 1 && a.opts === 4 && +a.timer >= 7 && !a.revealed, a);
+  await sleep(1500); a = await look(proj); ok('（沒手機）倒數中聲音繼續', !a.stamp && +a.timer >= 4 && a.q === 1, a);
+  await pkey('PageDown', 1000); a = await look(proj); ok('（沒手機）第 2 下公布：播答案聲音', a.revealed && a.a === 1 && a.q === 0, a);
   await pkey('PageDown', 300); await pkey('PageDown', 1500); a = await look(proj);
   ok('換到下一題：上一題聲音停止', !a.a && !a.q, a);
 
   for (const [flow, name] of [['direct', '題目和選項一起出現'], ['eliminate', '刪去法']]) {
     console.log(`\n== 流程：${name}`);
     await start(0, flow);
-    const late = flow !== 'eliminate';   // 老大 2026-12-30：聲音開始播 1 秒後才出選項（刪去法照舊）
-    a = await look(proj); ok(`${name}：第 1 下${late ? '只有題目、還沒有選項' : '有選項'}、不播`, a.opts === (late ? 0 : 4) && !a.q, a);
-    await pkey('PageDown', 300); a = await look(proj);
-    if (late) ok(`${name}：第 2 下開始播，選項還沒出現`, a.q === 1 && a.opts === 0, a);
-    await sleep(late ? 2200 : 900); a = await look(proj);
-    ok(`${name}：第 2 下才播放，${late ? '播 1 秒後出現選項，' : ''}不刪選項、不公布`, a.q === 1 && a.opts === 4 && !a.revealed && (await proj.evaluate(() => !document.querySelector('#qbody .opt.out'))), a);
+    const late = flow !== 'eliminate';
+    a = await look(proj); ok(`${name}：第 1 下前${late ? '只有題目、還沒有選項' : '有選項'}、不播`, a.opts === (late ? 0 : 4) && !a.q, a);
+    await pkey('PageDown', 600); a = await look(proj);
+    ok(`${name}：第 1 下蓋章、播放、4 個選項、不刪選項、不公布`, a.stamp === '開始作答！' && a.q === 1 && a.opts === 4 && !a.revealed && (await proj.evaluate(() => !document.querySelector('#qbody .opt.out'))), a);
   }
 
   ok('沒有主控台錯誤', !errors.length, errors.slice(0, 8));

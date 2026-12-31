@@ -119,9 +119,9 @@ async function install(c) {
 
   /* 選擇題：照樣手機作答、自動計分 */
   const pickQ = async (name) => {
-    for (let i = 0; i < 3 && !(await has('[data-cmd="buzzStart"]')); i++) await press(1100);
+    for (let i = 0; i < 3 && !(await has('[data-cmd="buzzStart"]')) && !(await lib.answering(host)); i++) await press(500);
     ok(`${name}：關掉時主持人仍是「開始作答」`, await has('[data-cmd="buzzStart"]'), await hostTxt());
-    await host.click('[data-cmd="buzzStart"]'); await until(async () => (await st()).phase === 'pick', 4000);
+    await lib.startAns(host); await until(async () => (await st()).phase === 'pick', 4000);
     await until(async () => phones[0].$('[data-k="0"]:not([disabled])').then(Boolean), 4000);
     ok(`${name}：各組手機出現選項按鈕`, !!(await phones[0].$('[data-k="0"]:not([disabled])')), await phoneTxt());
   };
@@ -144,8 +144,8 @@ async function install(c) {
   await pickQ('是非題');
   await until(revealed, 12000);
   ok('換到下一題（排順序）', await toNext());
-  for (let i = 0; i < 3 && !(await has('[data-cmd="buzzStart"]')); i++) await press(1100);
-  await host.click('[data-cmd="buzzStart"]');
+  for (let i = 0; i < 3 && !(await has('[data-cmd="buzzStart"]')) && !(await lib.answering(host)); i++) await press(500);
+  await lib.startAns(host);
   ok('排順序：關掉時各組手機照樣按順序', await until(async () => phones[0].$('[data-od="0"]:not([disabled])').then(Boolean), 4000));
   for (const p of phones) { for (let k = 0; k < 4; k++) { await p.click(`[data-od="${k}"]`); await sleep(120); } await p.click('[data-od="send"]'); }
   ok('排順序：收齊自動公布', await until(revealed, 8000));

@@ -111,9 +111,9 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   /* ===== 1 選擇題、2 是非題：公布顯示各組選擇 ===== */
   async function pickQ(n, tag, picks) {
     const s0 = await scores();
-    if (!(await host.$('[data-cmd="buzzStart"]'))) { ok(`${tag}題：「顯示選項」和「開始倒數」分開按`, /顯示選項/.test(await hostTxt())); await host.click('[data-cmd="next"]'); await sleep(900); }
+    if (!(await host.$('[data-cmd="buzzStart"]'))) { ok(`${tag}題：「顯示選項」和「開始倒數」分開按`, /顯示選項/.test(await hostTxt())); await host.click('[data-cmd="next"]'); await sleep(400); }
     await sleep(400);   // 剛換題 1 秒內不接受開始（S-9）
-    await host.click('[data-cmd="buzzStart"]'); await waitPhase('pick', 3000);
+    await require('./選關').startAns(host); await waitPhase('pick', 3000);
     const endAt = (await st(0)).endAt;
     await waitTo(endAt + 200);
     if (tag === '是非') { ok('是非題：各組手機是兩格（○ 對／✕ 錯）', (await phones[0].$$('.k')).length === 2 && /○ 對/.test(await txt(phones[0], '#body')), await txt(phones[0], '#body')); }

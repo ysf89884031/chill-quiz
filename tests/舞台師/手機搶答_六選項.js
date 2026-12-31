@@ -71,9 +71,9 @@ async function until(fn, ms = 8000) { const t0 = Date.now(); while (Date.now() -
     const [q, count] = CASES[n], tf = q.type === 'truefalse', tag = tf ? '是非題' : count + ' 個選項';
     for (let i = 0; i < 6 && !(new RegExp(`第 ${n + 1} 題`).test(await where()) && (await scr()) === 'q'); i++) { await sleep(900); await host.keyboard.press('PageDown'); await sleep(700); }
     ok(`—— 第 ${n + 1} 題（${q.id}，${tag}）`, new RegExp(`第 ${n + 1} 題`).test(await where()), await where());
-    if (!(await host.$('[data-cmd="buzzStart"]'))) { await host.click('[data-cmd="next"]'); await sleep(1200); }
+    if (!(await host.$('[data-cmd="buzzStart"]')) && !(await lib.answering(host))) { await host.click('[data-cmd="next"]'); await sleep(600); }
     await sleep(400);   // 剛換題 1 秒內不接受開始（S-9）
-    await host.click('[data-cmd="buzzStart"]');
+    await lib.startAns(host);
     await until(async () => (await st()).phase === 'pick');
     ok(`${tag}：投影送給手機的選項數＝${count}`, (await st()).opts === count, (await st()).opts);
     const endAt = (await st()).endAt;

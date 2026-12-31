@@ -173,9 +173,9 @@ let checks = 0, fails = 0;
       await audit(`${label}_全部鎖住`);
       await host.click('[data-cmd="buzzGiveUp"]'); await sleep(900);
     } else {
-      if (!(await host.$('[data-cmd="buzzStart"]'))) { await host.click('[data-cmd="next"]'); await sleep(1300); }
+      if (!(await host.$('[data-cmd="buzzStart"]')) && !(await require('./選關').answering(host))) { await host.click('[data-cmd="next"]'); await sleep(600); }
       await sleep(900); const base = await geo();
-      await host.click('[data-cmd="buzzStart"]'); await waitPhase(type === 'choice' ? 'pick' : 'cd', 3000); await sleep(200);
+      await require('./選關').startAns(host); await waitPhase(type === 'choice' ? 'pick' : 'cd', 3000); await sleep(200);
       const endAt = (await st()).endAt;
       if (type !== 'choice') await audit(`${label}_倒數`);   // 選擇題沒有 3、2、1
       await until(async () => (await now()) > endAt + 150, 5000);
