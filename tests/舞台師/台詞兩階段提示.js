@@ -1,4 +1,4 @@
-// 猜台詞兩階段提示（老大 2026-12-24；2026-12-30 改三下）：還沒出圖 →（第 1 下）圖片＋字框（一字一格，開放搶答）→（第 2 下）短提示（開頭字／前一句）→（第 3 下）公布。
+// 整句猜台詞（老大 2026-12-24；2026-12-30 改流程）：圖片 → 1 秒後字框（一字一格）→（第 1 下）3、2、1、蓋章後開放搶答 →（第 2 下）短提示（開頭字／前一句）→（第 3 下）公布。
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &   （埠 8800～8810，看啟動訊息）
 // 用法：PORT=8800 NODE_PATH=/opt/node-tools/node_modules node tests/舞台師/台詞兩階段提示.js   （也可用 BASE=http://localhost:8800/）
 // 截圖（投影 1920×1080、主持人手機 390×844）：設 SHOT=<資料夾> 才存。
@@ -86,7 +86,7 @@ async function session(browser, nPhones, round, tag) {
   await s.click('#host [data-cmd="next"]'); await until(async () => (await s.scr()) === 'pick'); await sleep(500);
   await s.click(`[data-pv="cat"][data-id="${round.category}"]`); await s.click(`[data-single="${round.key}"]`);
   await until(async () => (await s.scr()) === 'intro', 30000);
-  await host.keyboard.press('PageDown'); await until(async () => (await s.scr()) === 'q'); await sleep(1500);
+  await host.keyboard.press('PageDown'); await until(async () => (await s.scr()) === 'q'); await sleep(3000);
   return s;
 }
 
@@ -103,7 +103,8 @@ async function check(s, id, n, label) {
     ok(`${t}：投影看不到答案`, !letters(v.text).includes(ans), v.text);
     if (s.phones.length) ok(`${t}：組手機頁沒有答案`, (await Promise.all(s.phones.map((p) => p.evaluate(() => document.body.innerText)))).every((x) => !letters(x).includes(ans)));
     const tip = c.hint ? '提示（開頭字）' : '提示（前一句）';
-    const now = ['圖片＋字框（字數）', tip][n], nx = ['給' + tip, '公布答案'][n];
+    if (!s.phones.length && n === 0) v.race = true;
+    const now = n === 1 ? tip : v.race ? '搶答中' : '圖片＋題目', nx = n === 1 ? '公布答案' : '給' + tip;
     ok(`${t}：主持人手機階段與按鈕`, h.includes(now) && h.includes(nx), h);
   }
 }
@@ -120,17 +121,18 @@ async function check(s, id, n, label) {
   const judge = async (a) => { await s.click(`[data-cmd="buzzJudge"][data-arg="${a}"]`); };
   const fwd = () => s.click('#host [data-cmd="next"]:not([disabled])');
   const back = () => s.click('#host [data-cmd="prev"]');
-  // 第 2 下：蓋章「開始搶答！」後才出圖
-  const outPic = async (go, label) => {
-    await sleep(600);
+  // 第 1 下：進題目圖片＋字框自動出現、不能搶；按一下倒數 3、2、1、蓋章後才開放
+  const countDown = async (go, label) => {
+    await sleep(1500);
     const v = await s.view(), pic = await s.proj.evaluate(() => !!document.querySelector('.fig-img') && document.querySelector('.fig-img').checkVisibility({ visibilityProperty: true }));
-    ok(`${label}：第 1 下還沒出圖、不能搶`, !pic && !v.race, v);
-    await go(); await sleep(1100);
+    ok(`${label}：按之前圖片＋字框已出現、不能搶`, pic && v.card && !v.race && /開始倒數/.test(await s.hostTxt()), v);
+    await go(); await sleep(600);
+    ok(`${label}：倒數中不能搶`, !(await s.view()).race && /倒數 3、2、1/.test(await s.hostTxt()), await s.hostTxt());
   };
   for (let k = 0; k < ids.length; k++) {
     const id = ids[k], tag = String(k + 1).padStart(2, '0') + '_' + id;
-    await outPic(() => fwd(), `手機 ${id}`);
-    ok(`手機 ${id}：圖片出現就開放搶答`, await until(async () => (await s.view()).race, 4000));
+    await countDown(() => fwd(), `手機 ${id}`);
+    ok(`手機 ${id}：蓋章後開放搶答`, await until(async () => (await s.view()).race, 6000));
     await check(s, id, 0, '手機'); await s.shot(tag + '_1圖片字框');
     await fwd(); await check(s, id, 1, '手機'); await s.shot(tag + '_2短提示');
     await back(); await check(s, id, 0, '手機←');
@@ -163,11 +165,11 @@ async function check(s, id, n, label) {
   const key = async (k) => { await s.proj.keyboard.press(k); await sleep(450); };
   for (let k = 0; k < ids.length; k++) {
     const id = ids[k];
-    await sleep(600); await key('ArrowRight'); await sleep(900);
+    await sleep(1500); await key('ArrowRight'); await sleep(4200);
     await check(s, id, 0, '沒手機');
     let v = await s.view();
     if (k === 0) { await sleep(2500); v = await s.view(); }
-    ok(`沒手機 ${id}：不倒數、不開搶答`, !v.timer && !v.race && !v.rev, v);
+    ok(`沒手機 ${id}：沒有作答倒數圈、不開搶答`, !v.timer && !v.race && !v.rev, v);
     await key('ArrowRight'); await check(s, id, 1, '沒手機'); if (k === 1) await s.shot('沒手機_短提示');
     await key('ArrowLeft'); await check(s, id, 0, '沒手機←');
     const before = await s.scores();
@@ -182,25 +184,26 @@ async function check(s, id, n, label) {
       for (let i = 0; i < 2; i++) await key('ArrowRight');
     } else for (let i = 0; i < 2; i++) await key('ArrowRight');   // 按鍵一路到公布，不被倒數擋住
     await check(s, id, 2, '沒手機');
-    if (k === 0) { for (const n of [1, 0]) { await key('ArrowLeft'); await check(s, id, n, '沒手機公布後←'); } await key('ArrowLeft'); ok('沒手機 第 1 題退到底再按 ← 回關卡標題頁', (await s.scr()) === 'intro', await s.scr()); await key('ArrowRight'); await sleep(900); await key('ArrowRight'); await sleep(900); for (let i = 0; i < 2; i++) await key('ArrowRight'); }
+    if (k === 0) { for (const n of [1, 0]) { await key('ArrowLeft'); await check(s, id, n, '沒手機公布後←'); } await key('ArrowLeft'); ok('沒手機 第 1 題退到底再按 ← 回關卡標題頁', (await s.scr()) === 'intro', await s.scr()); await key('ArrowRight'); await sleep(1500); await key('ArrowRight'); await sleep(4200); for (let i = 0; i < 2; i++) await key('ArrowRight'); }
     if (k < ids.length - 1) { await key('ArrowRight'); if (!(await until(async () => (await s.where()).includes(`第 ${k + 2} 題`), 700))) await key('ArrowRight');   /* 沒加分換題會先提醒一次（S-8） */ ok(`沒手機 到第 ${k + 2} 題`, await until(async () => (await s.where()).includes(`第 ${k + 2} 題`), 4000), await s.where()); await sleep(900); }
   }
   await s.close();
 
-  /* ===== 台詞填空（沒有兩欄）：也是三下（2026-12-30），但作答方式不變、不是圖片搶答；細節見 台詞三下.js ===== */
+  /* ===== 台詞填空（沒有兩欄）：流程相同（2026-12-30），但是文字搶答；細節見 台詞三下.js ===== */
   for (const n of [4, 0]) {
     const label = n ? '一般題(手機)' : '一般題(沒手機)';
     s = await session(browser, n, normal, label);
     let v = await s.view();
-    ok(`${label}：第 1 下前還沒出字框、不自動開放搶答`, !v.card && !v.race && !v.rev, v);
-    ok(`${label}：沒有兩階段的格子與提示`, v.boxes === 0 && !/字數）|開放搶答中/.test(await s.hostTxt()), await s.hostTxt());
+    ok(`${label}：進題目字框自動出現、還沒開放搶答`, v.card && !v.race && !v.rev, v);
+    ok(`${label}：沒有整句的格子`, v.boxes === 0 && !/開放搶答中/.test(await s.hostTxt()), await s.hostTxt());
     ok(`${label}：台詞是文字搶答、沒有作答倒數圈`, !v.timer, v);
-    await s.click('#host [data-cmd="next"]'); v = await s.view();
-    ok(`${label}：下一步顯示台詞`, v.card && !v.rev && !v.race, v);
+    await s.click('#host [data-cmd="next"], #host [data-cmd="buzzStart"]'); v = await s.view();
+    ok(`${label}：第 1 下開始倒數`, /倒數 3、2、1/.test(await s.hostTxt()) && !v.rev, await s.hostTxt());
+    await sleep(4000);
     if (!n) {
       await s.click('#host [data-score="0"][data-sign="1"]'); ok(`${label}：加分不會公布`, !(await s.view()).rev);
-      await s.proj.keyboard.press('ArrowLeft'); await sleep(900); ok(`${label}：← 照舊回上一頁（不逐階退）`, (await s.scr()) === 'intro', await s.scr());
-    } else ok(`${label}：第 1 下同時開始倒數`, /倒數 3、2、1|倒數結束/.test(await s.hostTxt()), await s.hostTxt());
+      await s.proj.keyboard.press('ArrowLeft'); await sleep(900); ok(`${label}：第 0 步按 ← 回上一頁`, (await s.scr()) === 'intro', await s.scr());
+    }
     await s.close();
   }
 

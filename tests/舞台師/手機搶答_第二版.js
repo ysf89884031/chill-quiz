@@ -176,7 +176,7 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await cdQ(5, '台詞填空F', async () => { if (!(await host.$('[data-cmd="buzzStart"]'))) { await host.click('[data-cmd="next"]'); await sleep(700); } });   // 有圖的台詞填空：先顯示字卡
   await nextQ(6);
   await cdQ(6, '圖片台詞填空F', async () => {
-    await host.click('[data-cmd="next"]'); await sleep(700);
+    await sleep(2500);   // 2026-12-30：進題目圖片出現 1 秒後字卡自動出現，不用按
     ok('圖片台詞填空：倒數前先顯示空格字卡', await proj.evaluate(() => document.querySelector('#qbody').classList.contains('card-on')) && !!(await host.$('[data-cmd="buzzStart"]')));
   });
 
