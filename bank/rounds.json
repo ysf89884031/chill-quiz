@@ -1,5 +1,5 @@
 {
- "說明": "關卡與題組（docs/名詞定義.md）。每個 round 是一個關卡（10 題，type：choice＝所有人答、open＝搶答、mixed＝系列關卡依題目）；slot 決定能排在題組的哪一段；groups 是預先排好的題組（一場活動＝示範關＋10 個正式關卡，開場選一個）；program 是題組的固定排法（沒有 groups 時當自動排的備援），相鄰兩關 topic、type 不同。同一張圖、同一首歌在所有關卡之間只出現一次。由 tools/make_rounds.py 產生，命題員維護，tools/build.py 檢查。 freeRounds：各類型關卡用的獨立關卡（與題組分開，每關固定 10 題，同一系列內素材不重複，由 tools/make_free_rounds.py 產生）。",
+ "說明": "關卡與題組（docs/名詞定義.md）。每個 round 是一個關卡（10 題，type：choice＝所有人答、open＝搶答、mixed＝系列關卡依題目）；slot 決定能排在題組的哪一段；groups 是預先排好的題組（一場活動＝示範關＋10 個正式關卡，開場選一個）；program 是題組的固定排法（沒有 groups 時當自動排的備援），相鄰兩關 topic、type 不同。同一張圖、同一首歌在所有關卡之間只出現一次。由 tools/make_rounds.py 產生，命題員維護，tools/build.py 檢查。 freeRounds：各類型關卡用的獨立關卡（與題組分開，每關固定 10 題，同一系列內素材不重複，由 tools/make_free_rounds.py 產生）。 pausedGroups：暫停的題組（老大 2026-12-31：「綜合（大亂鬥）跟知識王可以先暫停」），畫面與檢查都不讀，要恢復時搬回 groups。",
  "program": {
   "slots": [
    "demo",
@@ -21,21 +21,21 @@
  },
  "groups": [
   {
-   "key": "g01",
-   "name": "綜合大亂鬥",
-   "desc": "知識、影視、動漫、歌曲輪番上陣，什麼都考一點",
+   "key": "g03",
+   "name": "闔家歡樂",
+   "desc": "老少咸宜的常識、電影與老歌，全家都能一起搶答",
    "rounds": [
     "demo",
-    "know4",
-    "anime1",
-    "know5",
-    "anime2",
-    "filmHP1",
+    "newyear1",
+    "free-avengers5",
     "logo1",
-    "know14",
-    "OPMF",
-    "anime11",
-    "m2000sMix1"
+    "anime5",
+    "know1",
+    "free-stephen1",
+    "free-quote1",
+    "OP",
+    "zhTheme2",
+    "mClassicMix2"
    ],
    "chase": 6
   },
@@ -45,35 +45,16 @@
    "desc": "動漫迷的主場，角色、劇情、片頭曲一路燒到最後",
    "rounds": [
     "demo",
-    "anime3",
+    "free-quote2",
     "NA",
-    "anime4",
+    "animePic1",
+    "free-stephen2",
     "OPID",
-    "anime7",
+    "anime3",
     "FMA",
-    "anime8",
-    "anime6",
-    "anime9",
+    "filmMarvel1",
+    "filmTheme1",
     "jpThemeMix1"
-   ],
-   "chase": 6
-  },
-  {
-   "key": "g03",
-   "name": "闔家歡樂",
-   "desc": "老少咸宜的常識、電影與老歌，全家都能一起搶答",
-   "rounds": [
-    "demo",
-    "know1",
-    "anime5",
-    "know2",
-    "filmStephen1",
-    "know3",
-    "safety1",
-    "ZH",
-    "newyear1",
-    "anime10",
-    "mClassicMix2"
    ],
    "chase": 6
   },
@@ -83,35 +64,16 @@
    "desc": "前奏一響就開唱，華語、西洋、經典老歌聽到底",
    "rounds": [
     "demo",
-    "mClassic3",
-    "m2000s2",
-    "m2010s1",
     "zhTheme1",
-    "m2000s3",
-    "filmTheme1",
     "m2010s2",
+    "mClassic3",
+    "zhMondegreen2",
+    "m2000s2",
     "animeOP",
+    "mClassic1",
     "mWestern1",
-    "mClassic1"
-   ],
-   "chase": 6
-  },
-  {
-   "key": "g05",
-   "name": "知識王",
-   "desc": "冷知識、數理史地、生活安全與品牌，比誰知道得多",
-   "rounds": [
-    "demo",
-    "know6",
-    "know7",
-    "know8",
-    "know9",
-    "safety2",
-    "know10",
-    "know11",
-    "know15",
-    "know12",
-    "know13"
+    "m2010s1",
+    "jay1"
    ],
    "chase": 6
   }
@@ -1219,8 +1181,7 @@
     "anime-670",
     "anime-035",
     "anime-002",
-    "pic-050-person1",
-    "pic-037-person1"
+    "pic-050-person1"
    ]
   },
   {
@@ -1351,8 +1312,7 @@
     "anime-666",
     "pic-003-person1",
     "pic-049-person1",
-    "anime-211",
-    "pic-098-person1"
+    "anime-211"
    ]
   },
   {
@@ -1482,7 +1442,6 @@
     "anime-007",
     "anime-524",
     "anime-170",
-    "pic-100-person1",
     "pic-065-person1",
     "anime-302"
    ]
@@ -1615,8 +1574,7 @@
     "anime-209",
     "anime-196",
     "pic-062-person1",
-    "anime-104",
-    "pic-104-person1"
+    "anime-104"
    ]
   },
   {
@@ -1647,7 +1605,6 @@
     "anime-006",
     "pic-086-work",
     "anime-270",
-    "pic-084-person1",
     "anime-139",
     "anime-254"
    ]
@@ -1680,7 +1637,6 @@
     "anime-008",
     "anime-133",
     "anime-226",
-    "pic-102-person1",
     "pic-055-person1",
     "anime-252"
    ]
@@ -1714,8 +1670,7 @@
     "anime-158",
     "anime-216",
     "pic-057-person1",
-    "anime-038",
-    "pic-002-person1"
+    "anime-038"
    ]
   },
   {
@@ -1780,8 +1735,7 @@
     "anime-247",
     "anime-237",
     "pic-056-person1",
-    "anime-127",
-    "pic-097-person1"
+    "anime-127"
    ]
   },
   {
@@ -1811,7 +1765,6 @@
     "anime-249",
     "anime-271",
     "anime-126",
-    "pic-001-person1",
     "pic-043-person1",
     "anime-146",
     "anime-189"
@@ -2167,7 +2120,6 @@
     "anime-672",
     "anime-674",
     "anime-676",
-    "anime-076",
     "ksong-507",
     "ksong-569",
     "ksong-572",
@@ -2175,8 +2127,7 @@
     "anime-283",
     "anime-069",
     "anime-300"
-   ],
-   "pick": 10
+   ]
   },
   {
    "key": "filmHP1",
@@ -2703,7 +2654,6 @@
     "ksong-531",
     "ksong-524",
     "ksong-558",
-    "ksong-473",
     "ksong-296",
     "ksong-575",
     "ksong-317"
@@ -2836,6 +2786,7 @@
    "slot": "music",
    "ids": [
     "ksong-377",
+    "ksong-473",
     "ksong-469",
     "ksong-470",
     "ksong-253",
@@ -3500,6 +3451,184 @@
     "cold-396",
     "cold-397"
    ]
+  },
+  {
+   "key": "free-avengers5",
+   "family": "free-avengers",
+   "name": "影視・復仇者聯盟〈末日崛起〉",
+   "desc": "末日來臨前的最後考驗",
+   "category": "影視題",
+   "mode": "所有人答",
+   "modeText": "選擇、排順序所有人答：各組同時寫下答案，主持人喊「亮」一起公布，答對的組都加分",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "topic": "影視",
+   "ids": [
+    "anime-381",
+    "anime-384",
+    "anime-380",
+    "anime-385",
+    "anime-382",
+    "anime-387",
+    "anime-386",
+    "anime-388",
+    "anime-383",
+    "anime-722"
+   ],
+   "slot": "main"
+  },
+  {
+   "key": "free-stephen1",
+   "family": "free-quote",
+   "name": "影視・周星馳電影 2",
+   "desc": "我是周星馳的影迷",
+   "category": "影視題",
+   "topic": "周星馳",
+   "mode": "搶答",
+   "modeText": "選擇、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "ids": [
+    "anime-714",
+    "anime-097",
+    "anime-718",
+    "pic-071-work",
+    "pic-075-work",
+    "pic-067-item",
+    "pic-006-quote",
+    "pic-130-quote",
+    "anime-110",
+    "anime-346"
+   ],
+   "slot": "main"
+  },
+  {
+   "key": "free-stephen2",
+   "family": "free-quote",
+   "name": "影視・周星馳電影 3",
+   "desc": "無厘頭也是一種藝術",
+   "category": "影視題",
+   "topic": "周星馳",
+   "mode": "搶答",
+   "modeText": "選擇、排順序所有人一起答；問答題搶答",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "mixed",
+   "ids": [
+    "anime-709",
+    "anime-344",
+    "anime-715",
+    "pic-081-work",
+    "pic-078-work",
+    "pic-079-work",
+    "pic-128-quote",
+    "pic-111-quote",
+    "anime-725",
+    "anime-347"
+   ],
+   "slot": "main"
+  },
+  {
+   "key": "free-quote1",
+   "family": "free-quote",
+   "name": "影視・看劇照猜台詞",
+   "desc": "這句我會背",
+   "category": "影視題",
+   "topic": "猜台詞",
+   "ids": [
+    "pic-106-quote",
+    "pic-110-quote",
+    "pic-113-quote",
+    "pic-107-quote",
+    "pic-114-quote",
+    "pic-120-quote",
+    "pic-115-quote",
+    "pic-109-quote",
+    "pic-118-quote",
+    "pic-108-quote"
+   ],
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "slot": "main"
+  },
+  {
+   "key": "free-quote2",
+   "family": "free-quote",
+   "name": "影視・後宮甄嬛傳台詞",
+   "desc": "臣妾都記得",
+   "category": "影視題",
+   "topic": "猜台詞",
+   "ids": [
+    "pic-119-quote",
+    "pic-117-quote",
+    "pic-125-quote",
+    "pic-123-quote",
+    "pic-126-quote",
+    "pic-122-quote",
+    "pic-121-quote",
+    "pic-116-quote",
+    "pic-105-quote",
+    "pic-112-quote"
+   ],
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "fixed": 1,
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "slot": "main"
+  },
+  {
+   "key": "animePic1",
+   "family": "animePic1",
+   "name": "動漫・看圖猜人物 1",
+   "desc": "這張臉你一定看過",
+   "category": "動漫題",
+   "mode": "搶答",
+   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
+   "scoring": {
+    "level": {
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "penalty": 0
+   },
+   "music": false,
+   "type": "open",
+   "topic": "看圖猜人物",
+   "slot": "main",
+   "ids": [
+    "pic-084-person1",
+    "pic-100-person1",
+    "pic-002-person1",
+    "pic-001-person1",
+    "pic-104-person1",
+    "pic-097-person1",
+    "pic-037-person1",
+    "pic-098-person1",
+    "pic-031-person1",
+    "pic-102-person1"
+   ]
   }
  ],
  "freeRounds": [
@@ -3531,151 +3660,46 @@
     "brand-012-brand",
     "brand-017-brand"
    ]
-  },
+  }
+ ],
+ "pausedGroups": [
   {
-   "key": "free-avengers5",
-   "family": "free-avengers",
-   "name": "影視・復仇者聯盟〈末日崛起〉",
-   "desc": "末日來臨前的最後考驗",
-   "category": "影視題",
-   "mode": "所有人答",
-   "modeText": "選擇、排順序所有人答：各組同時寫下答案，主持人喊「亮」一起公布，答對的組都加分",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "mixed",
-   "topic": "影視",
-   "free": true,
-   "ids": [
-    "anime-381",
-    "anime-384",
-    "anime-380",
-    "anime-385",
-    "anime-382",
-    "anime-387",
-    "anime-386",
-    "anime-388",
-    "anime-383",
-    "anime-722"
-   ]
-  },
-  {
-   "key": "free-quote1",
-   "family": "free-quote",
-   "name": "影視・看劇照猜台詞",
-   "desc": "這句我會背",
-   "category": "影視題",
-   "topic": "猜台詞",
-   "ids": [
-    "pic-106-quote",
-    "pic-110-quote",
-    "pic-113-quote",
-    "pic-107-quote",
-    "pic-114-quote",
-    "pic-120-quote",
-    "pic-115-quote",
-    "pic-109-quote",
-    "pic-118-quote",
-    "pic-108-quote"
+   "key": "g01",
+   "name": "綜合大亂鬥",
+   "desc": "知識、影視、動漫、歌曲輪番上陣，什麼都考一點",
+   "rounds": [
+    "demo",
+    "know4",
+    "anime1",
+    "know5",
+    "anime2",
+    "filmHP1",
+    "logo1",
+    "know14",
+    "OPMF",
+    "anime11",
+    "m2000sMix1"
    ],
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "free": true
+   "chase": 6
   },
   {
-   "key": "free-quote2",
-   "family": "free-quote",
-   "name": "影視・後宮甄嬛傳台詞",
-   "desc": "臣妾都記得",
-   "category": "影視題",
-   "topic": "猜台詞",
-   "ids": [
-    "pic-119-quote",
-    "pic-117-quote",
-    "pic-125-quote",
-    "pic-123-quote",
-    "pic-126-quote",
-    "pic-122-quote",
-    "pic-121-quote",
-    "pic-116-quote",
-    "pic-105-quote",
-    "pic-112-quote"
+   "key": "g05",
+   "name": "知識王",
+   "desc": "冷知識、數理史地、生活安全與品牌，比誰知道得多",
+   "rounds": [
+    "demo",
+    "know6",
+    "know7",
+    "know8",
+    "know9",
+    "safety2",
+    "know10",
+    "know11",
+    "know15",
+    "know12",
+    "know13"
    ],
-   "mode": "搶答",
-   "modeText": "問答題搶答：先舉手的組先答，答錯換其他組",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "open",
-   "free": true
-  },
-  {
-   "key": "free-stephen1",
-   "family": "free-quote",
-   "name": "影視・周星馳電影 2",
-   "desc": "我是周星馳的影迷",
-   "category": "影視題",
-   "topic": "周星馳",
-   "mode": "搶答",
-   "modeText": "選擇、排順序所有人一起答；問答題搶答",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "mixed",
-   "free": true,
-   "ids": [
-    "anime-714",
-    "anime-097",
-    "anime-718",
-    "pic-071-work",
-    "pic-075-work",
-    "pic-067-item",
-    "pic-006-quote",
-    "pic-130-quote",
-    "anime-110",
-    "anime-346"
-   ]
-  },
-  {
-   "key": "free-stephen2",
-   "family": "free-quote",
-   "name": "影視・周星馳電影 3",
-   "desc": "無厘頭也是一種藝術",
-   "category": "影視題",
-   "topic": "周星馳",
-   "mode": "搶答",
-   "modeText": "選擇、排順序所有人一起答；問答題搶答",
-   "scoring": {
-    "fixed": 1,
-    "penalty": 0
-   },
-   "music": false,
-   "type": "mixed",
-   "free": true,
-   "ids": [
-    "anime-709",
-    "anime-344",
-    "anime-715",
-    "pic-081-work",
-    "pic-078-work",
-    "pic-079-work",
-    "pic-128-quote",
-    "pic-111-quote",
-    "anime-725",
-    "anime-347"
-   ]
+   "chase": 6
   }
  ]
 }
