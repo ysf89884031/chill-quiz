@@ -327,6 +327,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .e-banner span { font-size: calc(26px * var(--fs)); color: var(--t-muted); }
 /* 答案的每個詞不拆開 */
 .w { font-style: normal; white-space: nowrap; }
+/* 公布的名稱太長、縮字也放不下時可換行（js/types/open.js fitName） */
+.br-ans b.name-wrap, .e-banner b.name-wrap { word-break: normal; overflow-wrap: anywhere; text-wrap: balance; }
+.br-ans b.name-wrap .w, .e-banner b.name-wrap .w { white-space: normal; }
 /* 遮罩：色塊逐步掀開 */
 .fig-tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr); z-index: 2; }
 .fig-tiles i { background: color-mix(in srgb, var(--t-bg2) 92%, #000); border: 2px solid color-mix(in srgb, var(--t-accent) 35%, transparent); transition: opacity .5s ease, transform .5s ease; }
@@ -1589,6 +1592,7 @@ button.sv.new span { font-size: 42px; font-weight: 900; }
 .revealed .od-no { order: 0; visibility: visible; animation: odPop .5s cubic-bezier(.3,1.6,.5,1) both; }
 @keyframes odPop { from { transform: scale(.3); opacity: 0; } }
 .od-label { order: 4; flex: none; max-width: 270px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; visibility: hidden; font-family: var(--f-display); font-weight: 800; font-size: calc(42px * var(--od-k, 1)); color: var(--t-ice); }
+.od-label.wrap { white-space: normal; overflow-wrap: anywhere; line-height: 1.15; text-align: right; }   /* 長標籤：js/types/order.js 先縮字，還放不下才換行 */
 .revealed .od-label { visibility: visible; }
 .od-foot { flex: none; height: calc(184px * var(--od-k, 1)); display: flex; flex-direction: column; justify-content: center; gap: calc(18px * var(--od-k, 1)); }
 .od-ask { margin: 0; font-size: calc(34px * var(--fs) * var(--od-k, 1)); font-weight: 700; color: var(--t-ice); }

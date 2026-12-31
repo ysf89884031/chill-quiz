@@ -167,6 +167,10 @@ input { font: inherit; }
   .host:has(.sg-mark) .hb.tall, .host:has(.sg-mark) .hb.tall2 { height: 78px; font-size: 28px; }
 }
 
+/* 聽歌選擇題「▶ 開始作答（播放音樂）」：字多，縮字；窄手機還放不下時按鈕長高，字不超出按鈕 */
+.hb.tall.lbl-long { height: auto; min-height: 150px; font-size: 30px; padding-bottom: 12px; }
+@media (max-height: 760px) { .hb.tall.lbl-long { height: auto; min-height: 78px; font-size: 22px; padding-bottom: 8px; } }
+
 /* 台詞填空、指定空格三下（老大 2026-12-30）：答案是整句、比較長，又多了階段框與給提示按鈕，不分螢幕高度都用精簡版面 */
 .host:has(.sg-text) { gap: 7px; }
 .host:has(.sg-text) .box { padding: 7px 12px; font-size: 18px; }

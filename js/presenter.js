@@ -154,7 +154,7 @@
       const ready = q.step >= (q.ready || 0);
       const stagger = choice && !ready;
       if (!ready) {
-        h = `${answerBox}${stageBox()}${qbox}${stagger ? box('投影目前只有題目，選項還沒出現', 'center') : ''}${playOpen ? openBtn('蓋章「開始搶答！」後各組就能搶') : hb('purple tall', 'data-cmd="next"', earlyLabel, autoSub)}`;
+        h = `${answerBox}${stageBox()}${qbox}${stagger ? box('投影目前只有題目，選項還沒出現', 'center') : ''}${playOpen ? openBtn('蓋章「開始搶答！」後各組就能搶') : hb(`purple tall${q.qAudio && !optsVisible ? ' lbl-long' : ''}`, 'data-cmd="next"', earlyLabel, autoSub)}`;
       } else if (b.kind === 'open' && sg && q.step === 0 && q.go !== 'done') {
         h = `${answerBox}${stageBox()}${qbox}${hb('blue tall', 'data-cmd="next"', '開始倒數', '3、2、1 後蓋章「開始搶答！」；翻頁器也可以')}`;
       } else if (b.kind === 'open') {
@@ -174,7 +174,7 @@
       // 第 2 下（顯示選項／內容／播放）→ 第 3 下（開始作答／開始倒數）→ 公布
       const toStart = q.flow !== 'material' && !early && q.go !== 'done' && q.go !== 'busy';
       const main = playOpen ? openBtn('蓋章「開始搶答！」後播放')
-        : early ? hb('purple tall', 'data-cmd="next"', earlyLabel, autoSub)
+        : early ? hb(`purple tall${q.qAudio && !optsVisible ? ' lbl-long' : ''}`, 'data-cmd="next"', earlyLabel, autoSub)
         : toStart ? hb('blue tall', 'data-cmd="next"', q.flow === 'all' ? startLabel : '開始倒數', q.flow === 'all' ? '蓋章「開始作答！」後倒數' : '3、2、1 後蓋章「開始搶答！」')
         : hb('blue tall', `data-cmd="${nx != null ? 'next' : 'reveal'}"`, nx != null ? nxLabel('') : q.orig ? '下一步：公布答案' : '公布答案', sg && sg.race ? `有人答對：點下面那組，加 ${q.points} 分並直接公布` : `${q.type === 'order' && !q.chase ? `全對 +${q.points}${q.half ? `｜對 2 個 +${q.half}` : ''}` : `答對 ${q.chase ? '記 1 題' : `+${q.points}`}`}｜翻頁器「下一頁」也可以`);
       h = `${answerBox}${stageBox()}${qbox}${media}${main}${S.canScore ? scoreCards() : ''}`;

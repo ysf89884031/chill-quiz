@@ -33,7 +33,14 @@
     qt.style.fontSize = ''; el.style.gap = ''; el.style.removeProperty('--od-k');
     if (note) { note.style.fontSize = ''; note.style.webkitLineClamp = ''; note.classList.remove('note-clamp'); }
     const fs = (e) => parseFloat(getComputedStyle(e).fontSize);
-    const oneLine = () => Q.fitLines(el.querySelectorAll('.od-opts .opt-txt'), Q.OPT_MIN);
+    // 右側標籤比欄寬長：先縮字（最小 30px），還放不下就換行；短標籤不動
+    const labels = () => el.querySelectorAll('.od-label').forEach((l) => {
+      l.classList.remove('wrap'); l.style.fontSize = '';
+      const over = () => l.scrollWidth > l.clientWidth;
+      let s = fs(l); while (over() && s > 30) l.style.fontSize = (--s) + 'px';
+      if (over()) l.classList.add('wrap');
+    });
+    const oneLine = () => { labels(); Q.fitLines(el.querySelectorAll('.od-opts .opt-txt'), Q.OPT_MIN); };
     oneLine();
     const room = Q.bodyRoom(el), fits = () => Q.bodyNeed(el) <= room;
     const base = fs(qt), lhr = (parseFloat(getComputedStyle(qt).lineHeight) || base * 1.32) / base;
