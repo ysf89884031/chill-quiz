@@ -33,13 +33,12 @@
       ]
     },
     "jay1": {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ids": [
         "ksong-004",
         "ksong-198",
         "ksong-563",
         "ksong-360",
-        "ksong-369",
         "ksong-459",
         "ksong-458",
         "ksong-519",
@@ -148,6 +147,51 @@
         "ksong-369",
         "ksong-615",
         "ksong-616"
+      ]
+    },
+    "mClassic1": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-548",
+        "ksong-549",
+        "ksong-551",
+        "ksong-512",
+        "ksong-530",
+        "ksong-545",
+        "ksong-556",
+        "ksong-542",
+        "ksong-510",
+        "ksong-546"
+      ]
+    },
+    "mClassic3": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-159",
+        "ksong-511",
+        "ksong-515",
+        "ksong-537",
+        "ksong-044",
+        "ksong-528",
+        "ksong-539",
+        "ksong-555",
+        "ksong-562",
+        "ksong-541"
+      ]
+    },
+    "mClassicMix2": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-597",
+        "ksong-509",
+        "ksong-107",
+        "ksong-534",
+        "ksong-599",
+        "ksong-600",
+        "ksong-535",
+        "ksong-516",
+        "ksong-598",
+        "ksong-536"
       ]
     }
   }
