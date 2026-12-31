@@ -212,21 +212,33 @@ async function install(c) {
     for (const size of [[1280, 800], [1920, 1080]]) {
       const G = await game('A', null, size); await G.start();
       const look = () => G.host.evaluate(() => {
-        const t = (s) => (document.querySelector(s) || {}).innerText || '', h = document.getElementById('host');
+        const t = (s) => (document.querySelector(s) || {}).textContent || '', h = document.getElementById('host'), card = document.querySelector('.qa');
         const over = [h, ...document.querySelectorAll('#host .col')].some((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1);
-        return { a: t('.box.gold b'), q: t('.qbox'), opts: document.querySelectorAll('.qbox .ol').length, over, w: Math.round(h.getBoundingClientRect().width), fs: parseFloat(getComputedStyle(document.querySelector('.box.gold b')).fontSize), tip: (() => { const b = document.querySelector('.small [data-cmd="tip"]'); return b ? !b.disabled : false; })() };
+        const cr = card && card.getBoundingClientRect(), inner = card ? [...card.querySelectorAll('p, li, .qa-a')] : [];
+        const inCard = inner.every((e) => { const r = e.getBoundingClientRect(); return r.top >= cr.top - 1 && r.bottom <= cr.bottom + 1 && r.right <= cr.right + 1 && e.scrollWidth <= e.clientWidth + 1; });
+        return { a: t('.qa-a'), q: t('.qa-q'), opts: [...document.querySelectorAll('.qa-opts li span')].map((e) => e.textContent), right: [...document.querySelectorAll('.qa-opts li.right span')].map((e) => e.textContent),
+          boxes: document.querySelectorAll('.col-info .qbox, .col-info .gold').length, over, inCard, w: Math.round(h.getBoundingClientRect().width), fs: card ? parseFloat(getComputedStyle(card.firstElementChild).fontSize) : 0 };
       });
       const tag = size.join('×');
       let v = await look();
-      ok(`${tag} 占滿整個寬度、答案和題目都在、不用捲動`, v.w === size[0] && v.a === '答案' && /世界上最高/.test(v.q) && !v.over && v.fs >= 45, v);
+      ok(`${tag} 搶答題：一張卡片，題目在上、答案在下，占滿寬度、不超出`, v.boxes === 1 && /答案/.test(v.a) && /世界上最高/.test(v.q) && v.w === size[0] && !v.over && v.inCard && v.fs >= 45, v);
       await G.host.click('.small [data-cmd="tip"]'); await sleep(900);
       ok(`${tag} 筆電按提示，投影出現提示`, await G.proj.evaluate(() => !document.getElementById('tipbox').hidden));
-      await G.press(1300); await G.toNext();
+      const nextQ = async () => { await G.toReveal(); await G.toNext(); await sleep(400); };
+      await G.press(1300); await G.toNext(); await sleep(400);
+      const choiceOk = (v) => v.boxes === 1 && v.opts.length === 4 && v.right.join() === '機艙低壓又乾燥' && !v.a && !v.over && v.inCard && v.fs >= 30;
       v = await look();
-      ok(`${tag} 選擇題投影還沒出選項，筆電先看得到 4 個選項和答案`, v.opts === 4 && /機艙低壓/.test(v.a) && !v.over, v);
-      await G.toReveal(); await sleep(500);
+      ok(`${tag} 選擇題：投影還沒出選項就看得到 4 個，正確的框起來、不另寫答案`, choiceOk(v), v);
+      await G.toReveal(); await sleep(400);
       v = await look();
-      ok(`${tag} 公布後題目、選項、答案照樣留著`, (await G.revealed()) && v.opts === 4 && !!v.q && !v.over, v);
+      ok(`${tag} 選擇題公布後卡片照樣在`, choiceOk(v), v);
+      await G.toNext(); await nextQ(); await sleep(400);
+      v = await look();
+      ok(`${tag} 是非題：○／✕ 框出正確的`, v.boxes === 1 && v.opts.join() === '對,錯' && v.right.join() === '錯' && !v.a && v.inCard, v);
+      await nextQ();
+      v = await look();
+      ok(`${tag} 排順序：直接照正確順序列出`, v.boxes === 1 && v.opts.join() === '原子小金剛,機動戰士鋼彈,七龍珠,鬼滅之刃' && !v.a && !v.over && v.inCard, v);
+      await G.host.evaluate(() => {});
       await G.end();
     }
   }

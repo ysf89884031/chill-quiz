@@ -313,6 +313,19 @@ body.land .toast { top: auto; bottom: 8px; }
   .adjr > span { font-size: calc(var(--u) * 3); }
   .adjr button { height: calc(var(--u) * 7); font-size: calc(var(--u) * 4); }
   .cf-box { max-width: calc(var(--u) * 80); }
+  /* 題目＋答案合併卡片（js/presenter.js qaCard）。裡面的字都用 em，跟著 fitTexts 一起放大縮小 */
+  #host .qa p { margin: 0; }
+  #host .qa-q { font-size: 1em; overflow-wrap: anywhere; }
+  #host .qa-opts { list-style: none; margin: .35em 0 0; padding: 0; display: grid; gap: .16em; font-size: .9em; line-height: 1.3; }
+  #host .qa-opts li { display: flex; align-items: baseline; gap: .45em; padding: .06em .35em; border: .1em solid transparent; border-radius: .3em; }
+  #host .qa-opts i { font-style: normal; font-weight: 900; color: var(--ice); flex: none; }
+  #host .qa-opts span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  #host .qa-opts em { font-style: normal; font-weight: 900; flex: none; color: var(--ice); }
+  #host .qa-opts li.right { background: #3b2f0a; border-color: var(--warn); color: #fff; font-weight: 900; }
+  #host .qa-opts li.right i, #host .qa-opts li.right em { color: var(--warn); }
+  #host .qa-a { margin-top: .4em; padding: .15em .4em .25em; border: .1em solid var(--warn); border-radius: .3em; background: #3b2f0a; color: #fff; font-size: 1.3em; font-weight: 900; overflow-wrap: anywhere; }
+  #host .qa-a small { display: block; font-size: .4em; color: var(--warn); }
+  #host .qa-sub { font-size: .6em; color: var(--muted); font-weight: 700; margin-top: .3em; }
   /* 提示鍵最常用（老大 2026-12-31）：下排加寬、金色 */
   #host .small:not(.one) { grid-template-columns: 1fr 1fr 2.6fr 1fr 1fr; }
   #host .small button[data-cmd="tip"] { background: #ffd54a; color: #1a1a1a; font-size: calc(var(--u) * 3.6); font-weight: 900; }
