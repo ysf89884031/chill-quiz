@@ -2105,7 +2105,6 @@
    "topic": "動畫片頭",
    "slot": "main",
    "ids": [
-    "anime-672",
     "anime-674",
     "ksong-507",
     "ksong-569",
@@ -2114,6 +2113,7 @@
     "anime-283",
     "anime-069",
     "anime-300",
+    "anime-301",
     "anime-676"
    ]
   },
