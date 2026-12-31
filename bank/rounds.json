@@ -341,11 +341,17 @@
     },
     "penalty": 0
    },
-   "music": false,
+   "music": true,
    "type": "mixed",
    "topic": "鋼之鍊金術師",
    "slot": "main",
    "series": true,
+   "song": {
+    "audio": "assets/audio/anime/op_fma_again.mp3",
+    "caption": "〈again〉",
+    "loop": true,
+    "bgm": true
+   },
    "ids": [
     "anime-313",
     "anime-314",
