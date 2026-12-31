@@ -1261,12 +1261,16 @@ def check_answer_mix(data, qall):
             o = ov.get(i) if isinstance(ov.get(i), dict) else {}
             have.add(o.get('type') or qall.get(i, {}).get('type'))
         miss = [n for n, ts in kinds if not have & set(ts)]
+        if rule.get('關卡') and not rule['要有']:
+            # 單一題材例外列：不要求種類，但同一關只能有一種作答方式（老大 2026-12-31；問答含填空算同一種）
+            used = [n for n, ts in ANSWER_KINDS if have & set(ts)]
+            miss = [f'只能一種作答方式，目前混了 {"、".join(used)}'] if len(used) > 1 else []
         if not miss:
             continue
         fp = hashlib.sha1(json.dumps(sorted(ids), ensure_ascii=False).encode('utf-8')).hexdigest()[:12]   # 只換順序不算重組
         now[k] = fp
         if done.get(k) != fp:
-            warnings.append(f"bank/rounds.json「{r.get('name', k)}」：缺 {'、'.join(miss)}（{rule['名稱']}；這關沒重組前只提醒這一次）")
+            warnings.append(f"bank/rounds.json「{r.get('name', k)}」：{'' if miss[0].startswith('只能') else '缺 '}{'、'.join(miss)}（{rule['名稱']}；這關沒重組前只提醒這一次）")
     answer_mix_now = now
 
 
@@ -1274,11 +1278,12 @@ ANSWER_RULE_FLAGS = {'系列': lambda r: r.get('series') is True, '音樂': lamb
 
 
 def answer_rule_match(rule, r):
-    """規則表的一列符不符合這一關：主題（關卡 topic）或條件（系列、音樂）任一個符合就算；兩個都沒寫的是預設列"""
-    topics, flags = rule.get('主題') or [], rule.get('條件') or []
-    if not topics and not flags:
+    """規則表的一列符不符合這一關：關卡（關卡 key）、主題（關卡 topic）或條件（系列、音樂）任一個符合就算；三個都沒寫的是預設列
+    （「關卡」欄：老大 2026-12-31 卡片「主題關可以例外（建議）」，單一題材知識關只列指定的關卡）"""
+    keys, topics, flags = rule.get('關卡') or [], rule.get('主題') or [], rule.get('條件') or []
+    if not keys and not topics and not flags:
         return True
-    return r.get('topic') in topics or any(ANSWER_RULE_FLAGS[f](r) for f in flags)
+    return r.get('key') in keys or r.get('topic') in topics or any(ANSWER_RULE_FLAGS[f](r) for f in flags)
 
 
 def load_answer_rules():
@@ -1304,24 +1309,26 @@ def load_answer_rules():
         if not isinstance(x, dict):
             bad.append(f'第 {n} 列格式不對')
             continue
-        extra = set(x) - {'名稱', '主題', '條件', '要有', '來源'}
+        extra = set(x) - {'名稱', '關卡', '主題', '條件', '要有', '來源'}
         if extra:
-            bad.append(f'第 {n} 列有不認得的欄位：{"、".join(sorted(extra))}（只能寫 名稱、主題、條件、要有、來源）')
-        if n < len(table) and not (x.get('主題') or x.get('條件')):
-            bad.append(f'第 {n} 列沒寫主題或條件：只有最後一列可以是預設列，不然下面的規則都不會用到')
+            bad.append(f'第 {n} 列有不認得的欄位：{"、".join(sorted(extra))}（只能寫 名稱、關卡、主題、條件、要有、來源）')
+        if n < len(table) and not (x.get('關卡') or x.get('主題') or x.get('條件')):
+            bad.append(f'第 {n} 列沒寫關卡、主題或條件：只有最後一列可以是預設列，不然下面的規則都不會用到')
         if not isinstance(x.get('名稱'), str) or not x['名稱'].strip():
             bad.append(f'第 {n} 列要有「名稱」')
         need = x.get('要有')
-        if not isinstance(need, list) or not need or any(k not in names for k in need):
-            bad.append(f'第 {n} 列「要有」只能寫 {"、".join(names)}，至少一種')
-        for key in ('主題', '條件'):
+        if not isinstance(need, list) or any(k not in names for k in need) or (not need and not x.get('關卡')):
+            bad.append(f'第 {n} 列「要有」只能寫 {"、".join(names)}，至少一種（只有寫了「關卡」的例外列可以空著，表示同一關只能有一種作答方式）')
+        elif not need and (x.get('主題') or x.get('條件')):
+            bad.append(f'第 {n} 列「要有」空著的例外列只能寫「關卡」，不能寫主題或條件（例外只限指定的關卡，老大 2026-12-31）')
+        for key in ('關卡', '主題', '條件'):
             v = x.get(key, [])
             if not isinstance(v, list) or not all(isinstance(t, str) for t in v):
                 bad.append(f'第 {n} 列「{key}」要是文字清單')
         if any(f not in ANSWER_RULE_FLAGS for f in x.get('條件') or [] if isinstance(f, str)):
             bad.append(f'第 {n} 列「條件」只能寫 {"、".join(ANSWER_RULE_FLAGS)}')
-    if table and isinstance(table[-1], dict) and (table[-1].get('主題') or table[-1].get('條件')):
-        bad.append('最後一列要是預設列（不寫主題、條件），其他關卡都照它')
+    if table and isinstance(table[-1], dict) and (table[-1].get('關卡') or table[-1].get('主題') or table[-1].get('條件')):
+        bad.append('最後一列要是預設列（不寫關卡、主題、條件），其他關卡都照它')
     if bad:
         errors.extend(f'{where}：{m}' for m in bad)
         return None

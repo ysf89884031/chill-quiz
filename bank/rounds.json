@@ -221,13 +221,13 @@
    "ids": [
     "anime-333",
     "anime-334",
+    "anime-336",
     "anime-335",
     "anime-337",
-    "anime-730",
-    "anime-336",
     "anime-338",
     "anime-339",
     "anime-340",
+    "anime-730",
     "anime-342"
    ],
    "override": {}
@@ -261,9 +261,9 @@
    "ids": [
     "anime-086",
     "anime-027",
-    "anime-296",
-    "anime-028",
     "anime-087",
+    "anime-028",
+    "anime-296",
     "anime-297",
     "anime-088",
     "anime-298",
@@ -353,13 +353,13 @@
    "ids": [
     "anime-303",
     "anime-304",
-    "anime-646",
     "anime-305",
     "anime-330",
     "anime-309",
     "anime-306",
     "anime-331",
     "anime-312",
+    "anime-734",
     "anime-332"
    ],
    "override": {}
@@ -387,13 +387,13 @@
    "ids": [
     "anime-313",
     "anime-314",
+    "anime-317",
     "anime-195",
     "anime-257",
     "anime-315",
     "anime-554",
     "anime-316",
     "anime-191",
-    "anime-317",
     "anime-647"
    ],
    "override": {
@@ -730,13 +730,13 @@
    "ids": [
     "anime-360",
     "anime-361",
-    "anime-644",
     "anime-362",
     "anime-363",
     "anime-364",
     "anime-366",
     "anime-368",
     "anime-527",
+    "anime-731",
     "anime-369"
    ]
   },
@@ -1349,7 +1349,7 @@
     "anime-446",
     "anime-219",
     "anime-666",
-    "pic-089-person1",
+    "pic-003-person1",
     "pic-049-person1",
     "anime-211",
     "pic-098-person1"
@@ -1428,7 +1428,7 @@
    "desc": "這些角色你都認得嗎",
    "category": "動漫題",
    "mode": "搶答",
-   "modeText": "選擇題所有人一起答；問答題搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
    "scoring": {
     "level": {
      "1": 1,
@@ -1442,11 +1442,11 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
+    "anime-658",
     "anime-396",
     "anime-450",
     "anime-231",
-    "anime-242",
-    "anime-180",
+    "anime-667",
     "anime-175",
     "anime-132",
     "pic-051-person1",
@@ -1461,7 +1461,7 @@
    "desc": "動漫知識大放送",
    "category": "動漫題",
    "mode": "搶答",
-   "modeText": "選擇題所有人一起答；問答題搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
    "scoring": {
     "level": {
      "1": 1,
@@ -1475,15 +1475,15 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
+    "anime-662",
     "anime-413",
-    "anime-244",
     "anime-173",
     "anime-448",
     "anime-007",
+    "anime-524",
     "anime-170",
     "pic-100-person1",
     "pic-065-person1",
-    "anime-265",
     "anime-302"
    ]
   },
@@ -1494,7 +1494,7 @@
    "desc": "名場面還記得嗎",
    "category": "動漫題",
    "mode": "搶答",
-   "modeText": "選擇題所有人一起答；問答題搶答",
+   "modeText": "選擇、是非、排順序所有人一起答；問答題搶答",
    "scoring": {
     "level": {
      "1": 1,
@@ -1508,11 +1508,11 @@
    "topic": "動漫",
    "slot": "main",
    "ids": [
+    "anime-663",
     "anime-264",
     "anime-732",
-    "anime-198",
-    "anime-452",
     "anime-419",
+    "anime-665",
     "anime-108",
     "pic-030-person1",
     "anime-009",
@@ -2154,7 +2154,7 @@
    "desc": "片頭一響就想跟著唱",
    "category": "音樂題",
    "mode": "搶答",
-   "modeText": "選擇、排順序所有人一起答；問答題搶答",
+   "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
     "fixed": 1,
     "penalty": 0
@@ -2164,16 +2164,16 @@
    "topic": "動畫片頭",
    "slot": "main",
    "ids": [
-    "anime-076",
     "anime-672",
     "anime-674",
+    "anime-676",
+    "anime-076",
     "ksong-507",
     "ksong-569",
     "ksong-572",
     "anime-282",
     "anime-283",
     "anime-069",
-    "anime-676",
     "anime-300"
    ],
    "pick": 10
@@ -2330,7 +2330,7 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "anime-713",
+    "anime-733",
     "anime-710",
     "anime-717",
     "pic-077-work",
@@ -2395,13 +2395,13 @@
     "cold-087",
     "cold-091",
     "cold-106",
+    "cold-340",
     "cold-102",
     "cold-105",
     "cold-096",
     "cold-098",
     "cold-109",
-    "cold-089",
-    "cold-340"
+    "cold-089"
    ]
   },
   {
@@ -2426,11 +2426,11 @@
     "cold-100",
     "cold-104",
     "cold-088",
+    "cold-321",
     "cold-111",
     "cold-101",
     "cold-099",
-    "cold-095",
-    "cold-321"
+    "cold-095"
    ]
   },
   {
@@ -2481,14 +2481,14 @@
    "ids": [
     "cold-155",
     "cold-158",
+    "cold-354",
+    "cold-355",
     "cold-156",
     "cold-161",
     "cold-163",
     "cold-157",
     "cold-159",
-    "cold-160",
-    "cold-354",
-    "cold-355"
+    "cold-160"
    ]
   },
   {
@@ -2701,7 +2701,6 @@
     "ksong-518",
     "ksong-531",
     "ksong-524",
-    "ksong-553",
     "ksong-558",
     "ksong-296",
     "ksong-575",
@@ -3029,14 +3028,14 @@
    "ids": [
     "cold-317",
     "cold-307",
+    "cold-348",
+    "cold-333",
     "cold-254",
     "cold-196",
     "cold-195",
-    "cold-348",
     "cold-233",
     "cold-235",
-    "cold-204",
-    "cold-333"
+    "cold-204"
    ]
   },
   {
@@ -3062,14 +3061,14 @@
    "ids": [
     "cold-303",
     "cold-178",
+    "cold-334",
     "cold-220",
+    "cold-077",
     "cold-188",
     "cold-200",
     "cold-326",
-    "cold-334",
     "cold-251",
-    "cold-048",
-    "cold-077"
+    "cold-048"
    ]
   },
   {
@@ -3095,11 +3094,11 @@
    "ids": [
     "cold-316",
     "cold-304",
+    "cold-343",
     "cold-129",
     "cold-232",
     "cold-189",
     "cold-261",
-    "cold-343",
     "cold-007",
     "cold-072",
     "cold-247"
@@ -3130,12 +3129,12 @@
     "cold-311",
     "cold-230",
     "cold-219",
+    "cold-064",
     "cold-190",
     "cold-193",
     "cold-349",
     "cold-250",
-    "cold-051",
-    "cold-064"
+    "cold-051"
    ]
   },
   {
@@ -3167,8 +3166,8 @@
     "cold-191",
     "cold-197",
     "cold-222",
-    "cold-052",
-    "cold-019"
+    "cold-399",
+    "cold-400"
    ]
   },
   {
@@ -3291,7 +3290,7 @@
    "type": "mixed",
    "slot": "main",
    "ids": [
-    "cold-361",
+    "cold-398",
     "cold-281",
     "cold-275",
     "cold-231",
@@ -3426,7 +3425,7 @@
     "cold-282",
     "cold-364",
     "cold-121",
-    "cold-278",
+    "cold-395",
     "cold-215",
     "cold-260",
     "cold-289",
@@ -3459,12 +3458,12 @@
     "cold-172",
     "cold-176",
     "cold-171",
-    "cold-276",
+    "cold-393",
     "cold-223",
-    "cold-283",
     "cold-285",
+    "cold-381",
     "cold-292",
-    "cold-225",
+    "cold-394",
     "cold-208"
    ]
   },
@@ -3497,8 +3496,8 @@
     "cold-371",
     "cold-379",
     "cold-297",
-    "cold-226",
-    "cold-229"
+    "cold-396",
+    "cold-397"
    ]
   }
  ],
