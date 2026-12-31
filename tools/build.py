@@ -1161,7 +1161,20 @@ def check_free_rounds(data, banks):
                 errors.append(f'{where}：{r["family"]} 內素材重複（{i}，已在 {prev} 出現）')
 
 
-def check_unique(data, qall):
+def song_keys(path=None):
+    """音樂素材卡的「同一首歌」比對鍵：{素材編號: (歌名, 歌手)}，去掉空白、標點、大小寫（老大 2026-12-31 卡片「加（建議）」：
+    同歌名同歌手、素材編號不同也提醒；例：Butter-Fly 有 M-0306、M-0370 兩張）。檔案不存在或讀不到就回空的。"""
+    path = path or MUSIC_PATH
+    try:
+        items = json.loads(read(path)) if os.path.isfile(path) else []
+    except Exception:
+        return {}
+    n = lambda x: re.sub(r'[\s〈〉《》「」（）()\[\]【】\-－‐・·.,，、!！?？\'’"“”~～:：/]', '', str(x or '')).lower()
+    return {x['mid']: (n(x.get('title')), n(x.get('singer'))) for x in items
+            if isinstance(x, dict) and x.get('mid') and n(x.get('title'))}
+
+
+def check_unique(data, qall, songs=None):
     """唯一原則（老大 2026-12-30，中二命題員轉：「所有題目(出題素材)具備唯一性，依照規則分類組成關卡，再依照活動要求組成題組，
     所以不應該有重複出現」；卡片「寫進規則＋加檢查」「照計畫全部做」）：
     ① rounds、freeRounds、示範關全部算，同一題號只能在一關 ② 同一關卡只能排進一個題組（示範關除外）——這兩項是錯誤，
@@ -1203,6 +1216,16 @@ def check_unique(data, qall):
     if dup:
         ex = '；'.join(f'{m}（{"、".join(map(str, ks))}）' for m, ks in list(dup.items())[:8])
         warnings.append(f'bank/rounds.json：{len(dup)} 份素材出現在不只一關（唯一原則：同一素材只在一關，只提醒不擋），例如 {ex}')
+    # 同一首歌有兩張以上素材卡（編號不同、同歌名同歌手），排在關卡裡就提醒（只提醒不擋；老大 2026-12-31）
+    songs = song_keys() if songs is None else songs
+    same = {}
+    for m, ks in where_m.items():
+        if m in songs:
+            same.setdefault(songs[m], []).append((m, ks))
+    same = [v for v in same.values() if len(v) > 1]
+    if same:
+        ex = '；'.join('、'.join(f'{m}：{"、".join(map(str, ks))}' for m, ks in v) for v in same[:8])
+        warnings.append(f'bank/rounds.json：{len(same)} 首歌有兩張以上素材卡（編號不同、同歌名同歌手）排在關卡裡（唯一原則：同一首歌只在一關，只提醒不擋），例如 {ex}')
 
 
 def check_answer_mix(data, qall):
