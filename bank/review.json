@@ -3,17 +3,17 @@
   "locked": {},
   "approvedRounds": {
     "NA": {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ids": [
         "anime-303",
         "anime-304",
-        "anime-646",
         "anime-305",
         "anime-330",
         "anime-309",
         "anime-306",
         "anime-331",
         "anime-312",
+        "anime-734",
         "anime-332"
       ]
     },
@@ -330,16 +330,16 @@
     "free-quote2": {
       "date": "2026-12-31",
       "ids": [
+        "pic-126-quote",
         "pic-119-quote",
         "pic-117-quote",
+        "pic-112-quote",
         "pic-125-quote",
         "pic-123-quote",
-        "pic-126-quote",
         "pic-122-quote",
         "pic-121-quote",
         "pic-116-quote",
-        "pic-105-quote",
-        "pic-112-quote"
+        "pic-105-quote"
       ]
     },
     "m2010s2": {
@@ -355,6 +355,66 @@
         "ksong-254",
         "ksong-058",
         "ksong-264"
+      ]
+    },
+    "jpThemeMix1": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-591",
+        "ksong-592",
+        "ksong-573",
+        "ksong-104",
+        "ksong-570",
+        "ksong-499",
+        "ksong-566",
+        "ksong-571",
+        "ksong-565",
+        "ksong-568"
+      ]
+    },
+    "animePic1": {
+      "date": "2026-12-31",
+      "ids": [
+        "pic-084-person1",
+        "pic-100-person1",
+        "pic-002-person1",
+        "pic-001-person1",
+        "pic-104-person1",
+        "pic-097-person1",
+        "pic-037-person1",
+        "pic-098-person1",
+        "pic-031-person1",
+        "pic-102-person1"
+      ]
+    },
+    "OPID": {
+      "date": "2026-12-31",
+      "ids": [
+        "anime-333",
+        "anime-334",
+        "anime-336",
+        "anime-335",
+        "anime-337",
+        "anime-338",
+        "anime-339",
+        "anime-340",
+        "anime-730",
+        "anime-342"
+      ]
+    },
+    "anime3": {
+      "date": "2026-12-31",
+      "ids": [
+        "anime-682",
+        "anime-428",
+        "anime-426",
+        "anime-234",
+        "anime-193",
+        "anime-526",
+        "anime-010",
+        "pic-036-person1",
+        "pic-063-person1",
+        "pic-026-person1"
       ]
     }
   }
