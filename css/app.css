@@ -886,6 +886,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pick-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 18px; }
 .pick-key { display: inline-flex; align-items: center; gap: 10px; font: inherit; font-size: 20px; color: var(--t-muted); background: color-mix(in srgb, var(--t-bg1) 60%, transparent); border: 1px solid var(--t-line); border-radius: 12px; padding: 5px 14px 5px 6px; cursor: pointer; transition: color .15s ease, border-color .15s ease; }
 .pick-key:hover, .pick-key:focus-visible { color: var(--t-text); border-color: var(--t-muted); }
+/* 常用功能（全螢幕、手機連線、設定、音效開關）一律看得到，用滑鼠就能點；其他快速鍵照舊按 H 才顯示（老大 2026-12-31：沒連手機時找不到設定） */
+#stage:not(.show-keys) .pick-key:not([data-pk="all"]):not([data-pk="full"]):not([data-pk="phone"]):not([data-pk="set"]):not([data-pk="mute"]) { display: none; }
+.tools-box { width: min(1000px, 92%); }
+.tools-list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0 8px; }
+.tools-item { display: flex; align-items: center; gap: 16px; font: inherit; font-size: 26px; font-weight: 700; color: var(--t-text); text-align: left; cursor: pointer; padding: 14px 18px; border-radius: 14px; background: var(--t-card); border: 2px solid var(--t-line); }
+.tools-item:hover, .tools-item:focus-visible { border-color: var(--t-l2); }
+.tools-item kbd { font: inherit; font-size: 22px; font-weight: 800; min-width: 72px; text-align: center; padding: 4px 10px; border-radius: 10px; background: color-mix(in srgb, var(--t-bg1) 70%, transparent); border: 1px solid var(--t-line); border-bottom-width: 3px; }
+.title-tools { position: absolute; left: 40px; bottom: 34px; z-index: 5; justify-content: flex-start; }
 .pick-key kbd { font: inherit; font-size: 18px; font-weight: 800; min-width: 34px; text-align: center; padding: 2px 10px; border-radius: 8px; color: var(--t-text); background: var(--t-card); border: 1px solid var(--t-line); border-bottom-width: 3px; }
 .pick-count b { color: var(--t-text); font-size: 34px; }
 .btn:disabled { opacity: .4; cursor: default; transform: none; }
@@ -1509,7 +1517,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- 投影畫面拿掉多餘元素（老大 2026-12-24） ---------- */
 /* 按鍵提示、按鍵列、左上「‹ 選單」、結算底部按鈕：預設隱藏，按 H（或 ⚙ 設定）顯示；用 visibility 保留位置，切換時版面不跳。示範關新規格的「上一頁」（.s2）照舊 */
-#stage:not(.show-keys) .keyhint, #stage:not(.show-keys) .pick-keys, #stage:not(.show-keys) .ea-foot, #stage:not(.show-keys) .exit-btn:not(.s2) { visibility: hidden; }
+#stage:not(.show-keys) .keyhint, #stage:not(.show-keys) .ea-foot, #stage:not(.show-keys) .exit-btn:not(.s2) { visibility: hidden; }
 .ctl-mode[data-mode="single"] { display: none; }   /* 左下角「單螢幕」；雙螢幕、手機控制照舊 */
 #stage.is-revealed .qs .timer { visibility: hidden; }   /* 公布後收起倒數圈 */
 .bgm-chip.now-playing { gap: 12px; padding: 8px 20px 8px 10px; }
