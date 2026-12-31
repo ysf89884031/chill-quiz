@@ -170,9 +170,9 @@
    "ids": [
     "anime-287",
     "anime-288",
-    "anime-642",
     "anime-289",
     "anime-290",
+    "anime-729",
     "anime-291",
     "anime-041",
     "anime-292",
@@ -221,10 +221,10 @@
    "ids": [
     "anime-333",
     "anime-334",
-    "anime-643",
     "anime-335",
-    "anime-336",
     "anime-337",
+    "anime-730",
+    "anime-336",
     "anime-338",
     "anime-339",
     "anime-340",
@@ -445,7 +445,7 @@
    "key": "KN",
    "family": "KN",
    "name": "系列・名偵探柯南 黑鐵的魚影",
-   "desc": "一段預告，牽出一連串謎團",
+   "desc": "酒廠怎麼又是你們",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -470,14 +470,14 @@
    "ids": [
     "anime-319",
     "anime-320",
-    "anime-648",
     "anime-321",
     "anime-322",
     "anime-323",
     "anime-324",
     "anime-325",
     "anime-326",
-    "anime-328"
+    "anime-328",
+    "anime-728"
    ],
    "override": {
     "anime-320": {
@@ -613,11 +613,12 @@
     "anime-538",
     "anime-484",
     "anime-479",
-    "anime-480",
     "anime-496",
+    "anime-480",
     "anime-481",
     "anime-482",
-    "anime-483"
+    "anime-483",
+    "anime-727"
    ],
    "hidden": true
   },
@@ -625,7 +626,7 @@
    "key": "KN2",
    "family": "KN",
    "name": "系列・名偵探柯南 黑衣組織篇",
-   "desc": "這個聲音，你一定聽過",
+   "desc": "黑暗裡的身影，你認得幾個？",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
    "scoring": {
@@ -648,16 +649,16 @@
     "bgm": true
    },
    "ids": [
-    "anime-486",
-    "anime-487",
     "anime-488",
+    "anime-487",
     "anime-490",
-    "anime-550",
-    "anime-551",
+    "anime-491",
     "anime-552",
     "anime-493",
-    "anime-553",
-    "anime-495"
+    "anime-495",
+    "pic-025-person1",
+    "anime-551",
+    "anime-553"
    ],
    "hidden": true
   },
@@ -742,7 +743,7 @@
   {
    "key": "HP4",
    "family": "HP",
-   "name": "系列・哈利波特 火盃的考驗",
+   "name": "系列・哈利波特 青春很貴的一年",
    "desc": "一張畫面，接出整段故事",
    "mode": "搶答",
    "modeText": "選擇題所有人一起答；問答題搶答",
@@ -1283,7 +1284,7 @@
     "anime-156",
     "anime-668",
     "anime-102",
-    "pic-025-person1",
+    "pic-024-person1",
     "pic-027-person1",
     "anime-221"
    ]
@@ -1508,7 +1509,7 @@
    "slot": "main",
    "ids": [
     "anime-264",
-    "anime-239",
+    "anime-732",
     "anime-198",
     "anime-452",
     "anime-419",
@@ -1547,7 +1548,7 @@
     "anime-003",
     "anime-101",
     "pic-101-person1",
-    "pic-018-person1",
+    "pic-038-person1",
     "anime-229",
     "anime-178"
    ]
@@ -1615,7 +1616,7 @@
     "anime-196",
     "pic-062-person1",
     "anime-104",
-    "pic-085-person1"
+    "pic-104-person1"
    ]
   },
   {
@@ -2646,7 +2647,6 @@
     "ksong-583",
     "ksong-472",
     "ksong-491",
-    "ksong-614",
     "ksong-525"
    ]
   },
@@ -2891,7 +2891,6 @@
    "slot": "music",
    "ids": [
     "ksong-608",
-    "ksong-610",
     "ksong-611",
     "ksong-613",
     "ksong-481",
@@ -2968,20 +2967,20 @@
    "ids": [
     "ksong-591",
     "ksong-592",
-    "ksong-593",
     "ksong-573",
+    "ksong-104",
+    "ksong-570",
     "ksong-499",
     "ksong-566",
     "ksong-571",
     "ksong-565",
-    "ksong-568",
-    "ksong-104"
+    "ksong-568"
    ]
   },
   {
    "key": "filmTheme1",
    "family": "filmTheme1",
-   "name": "主題曲・外語電影",
+   "name": "主題曲・歐美電影",
    "desc": "這首歌自帶畫面",
    "category": "音樂題",
    "mode": "搶答",

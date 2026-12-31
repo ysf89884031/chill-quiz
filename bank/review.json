@@ -33,13 +33,12 @@
       ]
     },
     "jay1": {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ids": [
         "ksong-004",
         "ksong-198",
         "ksong-563",
         "ksong-360",
-        "ksong-369",
         "ksong-459",
         "ksong-458",
         "ksong-519",
@@ -135,6 +134,152 @@
         "cold-160",
         "cold-354",
         "cold-355"
+      ]
+    },
+    "zhMondegreen2": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-377",
+        "ksong-473",
+        "ksong-469",
+        "ksong-470",
+        "ksong-253",
+        "ksong-369",
+        "ksong-615",
+        "ksong-616"
+      ]
+    },
+    "mClassic1": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-548",
+        "ksong-549",
+        "ksong-551",
+        "ksong-512",
+        "ksong-530",
+        "ksong-545",
+        "ksong-556",
+        "ksong-542",
+        "ksong-510",
+        "ksong-546"
+      ]
+    },
+    "mClassic3": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-159",
+        "ksong-511",
+        "ksong-515",
+        "ksong-537",
+        "ksong-044",
+        "ksong-528",
+        "ksong-539",
+        "ksong-555",
+        "ksong-562",
+        "ksong-541"
+      ]
+    },
+    "mClassicMix2": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-597",
+        "ksong-509",
+        "ksong-107",
+        "ksong-534",
+        "ksong-599",
+        "ksong-600",
+        "ksong-535",
+        "ksong-516",
+        "ksong-598",
+        "ksong-536"
+      ]
+    },
+    "zhTheme1": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-487",
+        "ksong-037",
+        "ksong-503",
+        "ksong-483",
+        "ksong-484",
+        "ksong-488",
+        "ksong-493",
+        "ksong-482",
+        "ksong-492",
+        "ksong-561"
+      ]
+    },
+    "zhTheme2": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-608",
+        "ksong-610",
+        "ksong-611",
+        "ksong-613",
+        "ksong-481",
+        "ksong-497",
+        "ksong-609",
+        "ksong-612"
+      ]
+    },
+    "mWestern1": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-588",
+        "ksong-605",
+        "ksong-338",
+        "ksong-308",
+        "ksong-320",
+        "ksong-341",
+        "ksong-521",
+        "ksong-544",
+        "ksong-489",
+        "ksong-287"
+      ]
+    },
+    "filmTheme1": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-502",
+        "ksong-576",
+        "ksong-256",
+        "ksong-289",
+        "ksong-501",
+        "ksong-577",
+        "ksong-500",
+        "ksong-267",
+        "ksong-490",
+        "ksong-578"
+      ]
+    },
+    "m2000s2": {
+      "date": "2026-12-31",
+      "ids": [
+        "ksong-128",
+        "ksong-532",
+        "ksong-540",
+        "ksong-023",
+        "ksong-170",
+        "ksong-517",
+        "ksong-543",
+        "ksong-090",
+        "ksong-486",
+        "ksong-538"
+      ]
+    },
+    "NA2": {
+      "date": "2026-12-31",
+      "ids": [
+        "anime-350",
+        "anime-351",
+        "anime-352",
+        "anime-353",
+        "anime-354",
+        "anime-356",
+        "anime-357",
+        "anime-537",
+        "anime-358",
+        "anime-359"
       ]
     }
   }

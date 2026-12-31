@@ -20,9 +20,17 @@ function SEED(pick) {
 }
 const { chromium } = require('playwright');
 const launch = chromium.launch.bind(chromium);
+/* 「只顯示已核准關卡」（2026-12-31）投影頁預設打開；舊測試寫的時候沒有這個開關，測試瀏覽器裡把預設值改成關掉
+   （攔 js/core.js 只改預設值，不動 localStorage，不影響各測試自己放的設定）。要照真的預設：require 後設 lib.approvedOnly = true。 */
+const APPR_DEFAULT = 'approvedOnly: { on: true }';
+const approvedOff = (c) => c.route(/\/js\/core\.js(\?|$)/, (r) => {
+  const src = fs.readFileSync(path.join(__dirname, '..', '..', 'js', 'core.js'), 'utf8');
+  if (!src.includes(APPR_DEFAULT)) throw new Error('js/core.js 找不到 ' + APPR_DEFAULT);
+  r.fulfill({ contentType: 'application/javascript; charset=utf-8', body: src.replace(APPR_DEFAULT, 'approvedOnly: { on: false }') });
+});
 chromium.launch = async (...a) => {
   const b = await launch(...a), newContext = b.newContext.bind(b);
-  b.newContext = async (...o) => { const c = await newContext(...o); if (Object.keys(PINS).length) await routePins(c); const mode = module.exports.autoSave; if (mode !== false) await c.addInitScript(SEED, mode !== 'seed'); return c; };
+  b.newContext = async (...o) => { const c = await newContext(...o); if (Object.keys(PINS).length) await routePins(c); if (!module.exports.approvedOnly) await approvedOff(c); const mode = module.exports.autoSave; if (mode !== false) await c.addInitScript(SEED, mode !== 'seed'); return c; };
   return b;
 };
 const ROOT = path.join(__dirname, '..', '..');
@@ -149,4 +157,4 @@ async function startAns(host) {
   }
   throw new Error('主持人頁沒有「開始作答／開始倒數」，也沒有自動開始');
 }
-module.exports = { answering, startAns, setPlayed, autoSave: true, opened, takeOver, resolve, data, questions: Q, pick, chaseAt, round, most };
+module.exports = { answering, startAns, setPlayed, autoSave: true, approvedOnly: false, opened, takeOver, resolve, data, questions: Q, pick, chaseAt, round, most };

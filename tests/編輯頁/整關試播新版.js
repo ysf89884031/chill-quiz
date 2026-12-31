@@ -30,7 +30,7 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
   const heads = await texts('#live-list .sec-h');
   ok(heads.length === want.groups.length + 1, '題組頁第一層＝題組數＋未組成題組', heads);
   ok(heads.slice(0, want.groups.length).every((h, i) => h.endsWith(`${want.groups[i]} 關`)), '題組右側「N 關」（不含 demo）', heads);
-  ok(heads[heads.length - 1] === `▸ 未組成題組 ${want.rest} 關` || heads[heads.length - 1] === `▾ 未組成題組 ${want.rest} 關`, '最後一組「未組成題組」', heads[heads.length - 1]);
+  ok(/^[▸▾] 未組成題組 已核准 \d+ 關｜/.test(heads[heads.length - 1]) && heads[heads.length - 1].endsWith(`｜${want.rest} 關`), '最後一組「未組成題組」（已核准 N 關｜M 關，12-31）', heads[heads.length - 1]);
   // 第一組展開、第二層照 groups.rounds 順序、沒有 demo、沒有散題
   const g0 = await p.evaluate(() => ED.groups[0].rounds.filter((k) => k !== 'demo'));
   const g0rows = await p.$$eval('#live-list [data-lr]', (a) => a.map((x) => x.dataset.lr));
@@ -60,10 +60,10 @@ const ok = (c, m, x) => { if (c) { pass++; console.log('PASS', m); } else { fail
 
   /* ---- 關卡頁 ---- */
   await click('#live-lbar [data-lmode="round"]');
-  const h2 = await texts('#live-list .sec-h'); const names = h2.map((h) => h.replace(/^[▸▾]\s*/, '').replace(/\s+\d+\s*[關題]$/, ''));
+  const h2 = await texts('#live-list .sec-h'); const names = h2.map((h) => h.replace(/^[▸▾]\s*/, '').replace(/\s+(已核准 \d+ 關｜)?\d+\s*[關題]$/, ''));
   ok(names.join() === '系列關卡,知識題,品牌,動畫,影視,歌曲,未組成關卡', '關卡頁第一層 7 組（冷知識、硬知識合併成知識題）', names);
   const roundTotal = await p.evaluate(() => ED.rounds.length + (ED.freeRounds || []).length);   // 含獨立關卡（12-30）
-  const sum = h2.slice(0, 6).reduce((n, h) => n + (+/(\d+)\s*關/.exec(h)[1]), 0); ok(sum === roundTotal, '六類關卡數相加＝全部關卡（含示範關）', [sum, roundTotal]);
+  const sum = h2.slice(0, 6).reduce((n, h) => n + (+/(\d+)\s*關$/.exec(h)[1]), 0); ok(sum === roundTotal, '六類關卡數相加＝全部關卡（含示範關）', [sum, roundTotal]);
   ok(/關/.test(h2[0]) && h2.slice(0, 6).every((h) => /關$/.test(h)), '關卡組右側「N 關」');
   const looseN = await p.evaluate(() => { const used = new Set(); ED.rounds.concat(ED.freeRounds || []).forEach((r) => r.ids.forEach((i) => used.add(i))); return ED.items.filter((it) => it.src === 'bank' && !it.mat && !it.music && !it.vid && !it.done && it.raw && it.raw.type && (it.raw.status || 'on') !== 'off' && !used.has(it.id)).length; });
   ok(/題$/.test(h2[6]) && +/(\d+)\s*題/.exec(h2[6])[1] >= looseN, '未組成關卡右側「N 題」（至少含一般散題）', [h2[6], looseN]);

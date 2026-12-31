@@ -1,7 +1,7 @@
 /* CHILL 益智問答：離線快取（service worker）
    VERSION 與 ASSETS 由 tools/build.py 自動產生；版本變了，瀏覽器就會在背景下載新版。 */
 /* BUILD:START */
-const VERSION = '2026.12.31-47b70f';
+const VERSION = '2026.12.31-161a48';
 const ASSETS = [
   "./",
   "js/version.js",
@@ -77,6 +77,7 @@ const ASSETS = [
   "assets/audio/ksong/M-0158-02.mp3",
   "assets/audio/ksong/M-0159-01.mp3",
   "assets/audio/ksong/M-0160-01.mp3",
+  "assets/audio/ksong/M-0160-02.mp3",
   "assets/audio/ksong/M-0161-01.mp3",
   "assets/audio/ksong/M-0162-01.mp3",
   "assets/audio/ksong/M-0162-02.mp3",
@@ -616,6 +617,9 @@ const ASSETS = [
   "assets/img/素材/M-0397.jpg",
   "assets/img/素材/M-0404.jpg",
   "assets/img/素材/M-0406.jpg",
+  "assets/img/素材/M-0407.jpg",
+  "assets/img/素材/M-0408.jpg",
+  "assets/img/素材/M-0409.jpg",
   "assets/video/anime-019_leviosa.mp4",
   "assets/video/anime-024_ironman.mp4",
   "assets/video/series/CONAN_kurogane_trailer.mp4",
@@ -655,6 +659,7 @@ const ASSETS = [
   "bank/ksong.js",
   "bank/materials.json",
   "bank/pic.js",
+  "bank/review.json",
   "bank/rounds.json",
   "bank/tags.json",
   "bank/who.js",

@@ -123,7 +123,8 @@
     if (st === 'ok') { const d = L.approved[r.key].date; return d ? `已核准（${d}）` : '已核准'; }
     return st === 'stale' ? '未核准（核准後關卡改過，請重新試播核准）' : '未核准';
   };
-  const apprCap = (r) => { const st = apprState(r); return st === 'stale' ? '<b class="cap-re">需重新核准</b>' : st ? '' : '<b class="cap-un">未核准</b>'; };
+  const apprCap = (r) => { if (r.demo) return '';   // 示範關不用核准，一律出現（老大 2026-12-31 卡片「示範關不用核准」）
+    const st = apprState(r); return st === 'stale' ? '<b class="cap-re">需重新核准</b>' : st ? '' : '<b class="cap-un">未核准</b>'; };
   const roundName = (r) => (lineOf('round:' + r.key) || {}).name || disp(r.name || r.key);
   const groupName = (g) => (lineOf('group:' + g.key) || {}).name || g.name || g.key;
   // 題組的關卡清單：草稿改過就用草稿（老大 2026-12-30：右欄可以新增／刪除／排序關卡；匯出 {"group", "rounds": [...]}，由命題員寫進 rounds.json）
@@ -191,6 +192,10 @@
   }
   const sec = (id, name, cnt, open, body, on) => `<button type="button" class="sec-h lvs${on ? ' on' : ''}" data-sec="${esc(id)}"><span class="ar">${open ? '▾' : '▸'}</span><span class="nm">${esc(name)}</span><span class="cnt">${cnt}</span></button>${open ? body : ''}`;
   const roundRow = (r, cnt, g) => `<button type="button" class="item lvr${L.sel && L.sel.t === 'round' && L.sel.k === r.key && (!g || L.sel.g === g) ? ' on' : ''}" data-lr="${esc(r.key)}"${g ? ` data-lg="${esc(g)}"` : ''}><span class="lb">${esc(roundName(r))}</span>${apprCap(r)}${cnt ? `<span class="cnt">${cnt}</span>` : ''}</button>`;
+  // 分組標題的關卡數：前面加「已核准 N 關」（只算 review.json 已核准且關卡沒改過的；老大 2026-12-31）
+  const apprCnt = (rs) => `<span class="cnt-ok">已核准 ${rs.filter((r) => fileAppr(r) === 'ok').length} 關</span>｜${rs.length} 關`;
+  // 題數不到 10 題，在題數左邊加提醒圖示（老大 2026-12-31）
+  const qCnt = (r) => (nQ(r) < 10 && !r.demo ? `<b class="cnt-warn" title="不到 10 題">⚠</b>` : '') + `${nQ(r)} 題`;
   const looseRow = (q) => `<button type="button" class="item lvr${L.sel && L.sel.t === 'loose' && L.sel.k === q.id ? ' on' : ''}" data-lq="${esc(q.id)}"><span class="lb">${esc(oneLine(q.text).slice(0, 20))}<small>${esc(q.id)}</small></span></button>`;
   function listGroups(kw) {
     const has = (s) => !kw || String(s).toLowerCase().includes(kw);
@@ -201,13 +206,13 @@
       const gm = has(groupName(g)), show = rs.filter((r) => gm || has(roundName(r)));
       if (kw && !gm && !show.length) return;
       const open = kw ? true : (g.key in L.open ? L.open[g.key] : !!(L.sel && ((L.sel.t === 'group' && L.sel.k === g.key) || (L.sel.t === 'round' && L.sel.g === g.key))));
-      out.push(sec('g:' + g.key, groupName(g), `${rs.length} 關`, open, show.map((r) => roundRow(r, '', g.key)).join(''), L.sel && L.sel.t === 'group' && L.sel.k === g.key));
+      out.push(sec('g:' + g.key, groupName(g), apprCnt(rs), open, show.map((r) => roundRow(r, '', g.key)).join(''), L.sel && L.sel.t === 'group' && L.sel.k === g.key));
     });
     const rest = allRounds().filter((r) => !r.demo && !used.has(r.key));
     const show = rest.filter((r) => has('未組成題組') || has(roundName(r)));
     if (!kw || show.length) {
       const open = kw ? true : ('rest' in L.open ? L.open.rest : !!(L.sel && L.sel.t === 'round' && L.sel.g === 'rest'));
-      out.push(sec('rest', '未組成題組', `${rest.length} 關`, open, show.map((r) => roundRow(r, '', 'rest')).join(''), false));
+      out.push(sec('rest', '未組成題組', apprCnt(rest), open, show.map((r) => roundRow(r, '', 'rest')).join(''), false));
     }
     return out.join('') || '<p class="empty" style="padding:12px 16px">沒有符合的題組。</p>';
   }
@@ -222,7 +227,7 @@
       const cm = has(c), show = rs.filter((r) => cm || has(roundName(r)));
       if (kw && !cm && !show.length) return;
       const open = kw ? true : (c in L.open ? L.open[c] : !!(L.sel && L.sel.t === 'round' && L.sel.c === c));
-      out.push(sec('c:' + c, c, `${rs.length} 關`, open, show.map((r) => roundRow(r, `${nQ(r)} 題`)).join(''), false));
+      out.push(sec('c:' + c, c, apprCnt(rs), open, show.map((r) => roundRow(r, qCnt(r))).join(''), false));
     });
     const loose = L.loose || (L.loose = looseQs());
     const show = loose.filter((q) => has('未組成關卡') || has(oneLine(q.text)) || has(q.id));
