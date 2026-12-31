@@ -212,3 +212,35 @@ input { font: inherit; }
 .count-row.aud-row button { height: 40px; }
 .aud-row span { flex: none; font-size: 16px; color: var(--muted); }
 .aud-tag { font-style: normal; font-weight: 900; font-size: 15px; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #ffd54a; color: #1a1a1a; }
+
+/* 手機橫拿的加分畫面（老大 2026-12-31），版面見 js/presenter.js pageLand。顏色固定：上下頁藍、提示金、其他灰、卡片用組色 */
+body.land { max-width: none; border: 0; }
+body.land .bar { display: none; }
+body.land .bar:has(.net.offline) { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; height: 28px; font-size: 14px; background: #000; }
+body.land .host { gap: 8px; overflow: hidden; padding: 6px max(8px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+body.land .toast { top: auto; bottom: 8px; }
+.ltop { display: flex; justify-content: space-between; gap: 8px; flex: none; }
+.ls { width: min(96px, 24vh, 13vw); height: min(96px, 24vh, 13vw); flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 16px; background: #33415c; font-weight: 900; line-height: 1.15; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .25); white-space: nowrap; }
+.ls i { font-style: normal; font-size: min(36px, 9vh); }
+.ls b { font-size: min(17px, 4.4vh); }
+.ls.nav { background: #2f5fa8; }
+.ls.tip { width: min(180px, 42vh, 24vw); background: #ffd54a; color: #1a1a1a; }
+.ls.tip b { font-size: min(24px, 6vh); }
+.lcards { flex: 1; min-height: 0; display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+.lcards.n3, .lcards.n5, .lcards.n6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lcards.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lcard { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-radius: 18px; overflow: hidden; background: var(--c); color: #0A1424; }
+.lcard.watch { opacity: .45; }
+.lc-plus { flex: 1; min-width: 0; min-height: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 4px; font-weight: 900; line-height: 1.1; }
+.lc-plus span { font-size: min(28px, 7vh); max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lc-plus b { font-size: min(60px, 14vh); }
+.lc-foot { display: flex; justify-content: space-between; gap: 14px; padding: 6px; flex: none; }
+.lc-foot button { flex: 1; min-width: 0; height: min(44px, 12vh); border-radius: 10px; background: rgba(0, 0, 0, .18); font-weight: 900; font-size: min(17px, 4.6vh); white-space: nowrap; }
+.lcard button:disabled { opacity: .5; }
+.lc-foot .lc-half:disabled { opacity: .25; }
+/* 5、6 組排兩排：扣分鈕放右邊，加分區保持高 */
+.lcards.n5 .lcard, .lcards.n6 .lcard { flex-direction: row; }
+.lcards:is(.n5, .n6) .lc-foot { flex-direction: column; justify-content: space-between; width: 36%; }
+.lcards:is(.n5, .n6) .lc-foot button { flex: none; height: min(42px, 11vh); font-size: min(14px, 3.8vh); }
+.lcards:is(.n5, .n6) .lc-plus span { font-size: min(22px, 5.6vh); }
+.lcards:is(.n5, .n6) .lc-plus b { font-size: min(46px, 11vh); }

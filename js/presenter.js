@@ -60,11 +60,31 @@
     $('#black-ind').hidden = !S.blackout;
     document.body.dataset.screen = S.screen;
     if (S.screen !== lastScreen) { lastScreen = S.screen; if (S.screen !== 'pick') pv = { v: 'home', id: '' }; sv = { v: 'list', id: '', armed: '' }; window.scrollTo(0, 0); $('#host').scrollTop = 0; setMore(false); }
-    const h = S.q ? pageQ(q, b) : pageOther(b);
+    const land = landMq.matches && LAND_SCREENS.includes(S.screen);
+    document.body.classList.toggle('land', land);
+    const h = land ? pageLand() : S.q ? pageQ(q, b) : pageOther(b);
     const changed = setHTML($('#host'), h);
     if (S.screen === 'teams') $('#host').querySelectorAll('.tn-in').forEach((inp) => { const t = S.teams[+inp.dataset.ti]; if (t && document.activeElement !== inp && !inp._dirty) inp.value = t.name; });
     renderSheet();
     if (changed) fitTexts();
+  }
+  /* 手機橫拿（老大 2026-12-31：助手幫忙加分）：上緣一排正方形按鈕（上一頁最左、下一頁最右），下面各組加分卡片。
+     不管什麼題目，按鈕位置和大小都固定，用不到的變灰不消失；題目、選項、答案看筆電。直拿照原本版面；開始頁、選題組等不加分的頁也照原本 */
+  const landMq = matchMedia('(orientation: landscape) and (max-height: 560px)');
+  const LAND_SCREENS = ['q', 'intro', 'gap', 'material', 'setend', 'chaseend', 'result', 'rest', 'ranking'];
+  landMq.addEventListener('change', () => { $('#host')._html = null; if (S) render(); });
+  function pageLand() {
+    const q = S.q, mat = S.screen === 'material' && S.mat && ['video', 'audio'].includes(S.mat.kind);
+    const sq = (cls, attrs, icon, label, off) => `<button type="button" class="ls ${cls}" ${attrs}${off ? ' disabled' : ''}><i>${icon}</i><b>${label}</b></button>`;
+    const ch = q && q.chase && S.chase && S.chase.kind === 'on' ? S.chase : null;
+    const half = !ch && q && q.revealed && q.half > 0 ? q.half : 0, off = S.canScore ? '' : ' disabled';
+    const cards = S.teams.map((t, i) => {
+      const u = ch && ch.up.find((x) => x.i === i), watch = !!(ch && ch.watch.some((x) => x.i === i));
+      return `<div class="lcard${watch ? ' watch' : ''}" style="${tcolor(t)}"><button type="button" class="lc-plus" data-score="${i}" data-sign="1"${off}><span>${esc(t.name)}</span><b>${ch ? (watch ? '觀戰' : `${u ? u.c : 0}題`) : t.score}</b></button>
+        <div class="lc-foot"><button type="button" class="lc-minus" data-score="${i}" data-sign="-1"${off}>${ch ? '取消' : `扣 −${(S.pts || {}).minus || 1}`}</button><button type="button" class="lc-half" data-score="${i}" data-sign="1" data-half="1"${half && !off ? '' : ' disabled'}>對 2 個${half ? ` +${half}` : ''}</button></div></div>`;
+    }).join('');
+    return `<div class="ltop">${sq('nav', 'data-cmd="prev"', '←', '上一頁')}${sq('', `data-cmd="${mat ? 'matReplay' : 'mediaPlay'}"`, '▶', '素材播放', !(mat || (q && q.media)))}${sq('', 'data-cmd="replay"', '↻', '重播', !(q && q.media))}${sq('tip', 'data-cmd="tip"', '💡', q && q.tipTotal ? `提示 ${q.tipLeft || 0}` : '提示', !(q && !q.revealed && q.tipTotal && q.tipLeft))}${sq('', 'id="btn-more"', '⚙', '更多')}${sq('nav', `data-cmd="next"${q && q.revealed ? ' data-guard' : ''}`, '→', '下一頁')}</div>
+      <div class="lcards n${S.teams.length}">${cards}</div>`;
   }
   // 念題框：字放到最大（框撐滿中間），放不下就縮小
   function fitTexts() {
