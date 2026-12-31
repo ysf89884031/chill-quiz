@@ -91,8 +91,8 @@ const TQ = [
     await host.keyboard.press('PageDown'); await until(async () => (await scr()) === 'q'); await sleep(1500);
   }
   // 作答方式定案（2026-12-26）：第 2 下顯示 4 個選項、第 3 下「開始作答」蓋章，章淡掉後倒數
-  const showOpts = async () => { if (!(await host.$('[data-cmd="buzzStart"]'))) { await host.keyboard.press('PageDown'); await sleep(900); } };
-  const countdown = async () => { await showOpts(); await sleep(300); await host.click('[data-cmd="buzzStart"]'); await until(async () => (await phase()) === 'pick', 6000); await sleep(1100); };
+  const showOpts = async () => { if (!(await host.$('[data-cmd="buzzStart"]')) && !(await require('./選關').answering(host))) { await host.keyboard.press('PageDown'); await sleep(900); } };
+  const countdown = async () => { await showOpts(); await require('./選關').startAns(host); await until(async () => (await phase()) === 'pick', 6000); await sleep(1100); };
 
   /* ================= 有手機（6 組） ================= */
   await start(6);

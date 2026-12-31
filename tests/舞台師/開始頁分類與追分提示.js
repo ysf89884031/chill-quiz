@@ -144,8 +144,8 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
       const pt = await phoneTxt();
       if (!/本關旁觀/.test(pt[0]) || (!all && !pt.slice(1).every((t) => /本關不用 ?手機作答/.test(t))) || (all && pt.slice(1).some((t) => /本關不用 ?手機作答/.test(t)))) phoneBad.push([qi, all, pt]);
       if (!rev && all) {
-        for (let j = 0; j < 8 && !(await host.$('[data-cmd="buzzStart"]')) && !(await revealed()); j++) { await host.keyboard.press('PageDown'); await sleep(600); }
-        if (await host.$('[data-cmd="buzzStart"]')) await host.click('[data-cmd="buzzStart"]'); else choiceBad.push(qi);
+        for (let j = 0; j < 8 && !(await host.$('[data-cmd="buzzStart"]')) && !(await lib.answering(host)) && !(await revealed()); j++) { await host.keyboard.press('PageDown'); await sleep(600); }
+        if (await host.$('[data-cmd="buzzStart"]') || await lib.answering(host)) await lib.startAns(host); else choiceBad.push(qi);
         if (!(await until(revealed, 14000))) choiceBad.push(qi);
         continue;
       }
@@ -183,9 +183,9 @@ const choiceKeys = lib.data.groups[0].rounds.filter((k) => k !== 'demo' && k !==
       await until(async () => new RegExp(`^第 ${qi + 1} 題`).test(await txt(host, '#where')));
       await sleep(250);
       await check('念題'); await fit([key, qi + 1, '念題']);
-      for (let i = 0; i < 3 && !(await host.$('[data-cmd="buzzStart"]')); i++) { await host.keyboard.press('PageDown'); await sleep(500); await check('念題'); await fit([key, qi + 1, '念題（選項）']); }
+      for (let i = 0; i < 3 && !(await host.$('[data-cmd="buzzStart"]')) && !(await lib.answering(host)); i++) { await host.keyboard.press('PageDown'); await sleep(500); await check('念題'); await fit([key, qi + 1, '念題（選項）']); }
       const sc0 = (await G()).teams.map((t) => t.score);
-      await host.click('[data-cmd="buzzStart"]');
+      await lib.startAns(host);
       await until(async () => /作答中/.test(await txt(host, '#host')), 2000);   // 選擇題沒有 3、2、1
       await check('作答中'); await fit([key, qi + 1, '作答中']);
       if (key === 'filmChoice1' && qi === 9) await shot(tiny, '小手機_filmChoice1第10題作答中');

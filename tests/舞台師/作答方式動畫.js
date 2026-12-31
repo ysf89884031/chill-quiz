@@ -18,9 +18,9 @@ async function until(fn, ms = 8000, step = 50) { const t0 = Date.now(); while (D
 /* ---------- 假題目 ---------- */
 const base = (id, o) => Object.assign({ id, level: 1, domain: '生活常識', play: '知識問答', tags: ['#生活'] }, o);
 const QS = [
-  base('cold-901', { type: 'choice', question: '飛機餐吃起來沒味道，主要原因是什麼？', answer: '機艙低壓又乾燥', wrong: ['餐盒密封改變氣味', '廚師刻意少放鹽', '高空輻射破壞調味'] }),
-  base('cold-902', { type: 'truefalse', question: '香蕉是長在「樹」上的水果。', answer: false }),
-  base('cold-903', { type: 'order', question: '這四部動畫，依開播先後排出順序', order: ['原子小金剛', '機動戰士鋼彈', '七龍珠', '鬼滅之刃'], hint: '最早的先按' }),
+  base('cold-901', { type: 'choice', question: '飛機餐為何沒味道？', answer: '低壓', wrong: ['包裝', '少鹽', '輻射'] }),
+  base('cold-902', { type: 'truefalse', question: '香蕉長在「樹」上。', answer: false }),
+  base('cold-903', { type: 'order', question: '依開播先後排序', order: ['金剛', '鋼彈', '龍珠', '鬼滅'], hint: '最早的先按' }),
   base('cold-904', { type: 'open', question: '3 Pin 插頭中，圓形（最粗）的那根端子是接什麼的？', answer: '地線' }),
   base('cold-905', { type: 'open', play: '猜歌名', question: { text: '這是哪一首歌？', audio: 'bzimg/song.wav' }, answer: '測試歌名' }),
   base('cold-906', { type: 'open', question: { text: '這是什麼地方？', image: 'bzimg/wide.svg' }, answer: '測試地點' }),
@@ -124,21 +124,23 @@ const look = (p) => p.evaluate(() => {
   console.log('\n== 有手機（4 組）');
   await start(4, process.env.VIDEO || '');
 
-  /* 一起答三題 */
+  /* 一起答三題（老大 2026-12-31：第 1 下出選項 → 1 秒後自動蓋章倒數 → 第 2 下揭曉） */
   const ALL = [['選擇題', 'choice', 8, 4], ['是非題', 'truefalse', 5, 2], ['排順序', 'order', 10, 4]];
   for (let k = 0; k < 3; k++) {
     const [name, type, sec, nOpt] = ALL[k], no = k + 1;
     const b = await intro(no, name, 'all');
     ok(`${name}：第 1 下還沒有選項`, b.opts === 0, b.opts);
     ok(`${name}：主持人按鈕是「顯示選項」`, (await mainBtn()).includes('顯示選項'), await mainBtn());
-    await press(1100);
+    await press(450);
     const c = await look(proj);
-    ok(`${name}：第 2 下顯示 ${nOpt} 個選項、不蓋章、不倒數`, c.opts === nOpt && !c.stamp && !c.timer, c);
-    ok(`${name}：主持人按鈕是「開始作答」`, (await mainBtn()).includes('開始作答'), await mainBtn());
-    await shot(proj, `${no}3_第${no}題_${name}_選項`); await shot(host, `${no}4_第${no}題_${name}_主持人_開始作答`);
-    await host.click('[data-cmd="buzzStart"]'); await sleep(330);
+    ok(`${name}：第 1 下顯示 ${nOpt} 個選項、還沒蓋章`, c.opts === nOpt && !c.stamp && !c.timer, c);
+    ok(`${name}：主持人按鈕是「馬上開始作答」`, (await mainBtn()).includes('馬上開始作答'), await mainBtn());
+    await shot(proj, `${no}3_第${no}題_${name}_選項`); await shot(host, `${no}4_第${no}題_${name}_主持人_選項`);
+    const t1 = Date.now();
+    ok(`${name}：選項出現 1 秒後自動蓋章（不用按）`, await until(async () => (await look(proj)).stamp === '開始作答！', 2500), Date.now() - t1);
+    await sleep(250);
     const d = await look(proj), s = await st();
-    ok(`${name}：第 3 下蓋章「開始作答！」、沒有 3、2、1、倒數圈還沒出現`, d.stamp === '開始作答！' && !d.cd && !d.timer, d);
+    ok(`${name}：蓋章「開始作答！」、沒有 3、2、1、倒數圈還沒出現`, d.stamp === '開始作答！' && !d.cd && !d.timer, d);
     ok(`${name}：蓋章時各組手機已可按；作答 ${sec} 秒從章淡掉後算`, s.phase === 'pick' && s.cdAt - s.endAt === 900 && s.pickEnd - s.cdAt === sec * 1000, [s.phase, s.cdAt - s.endAt, s.pickEnd - s.cdAt]);
     await shot(proj, `${no}5_第${no}題_${name}_蓋章`); await shot(phones[0], `${no}6_第${no}題_${name}_組手機`);
     await sleep(900);
@@ -219,22 +221,25 @@ const look = (p) => p.evaluate(() => {
   console.log('\n== 沒有手機（翻頁器）');
   await start(0);
   for (let k = 0; k < 3; k++) {
-    const [name, , sec, nOpt] = ALL[k];
+    const [name, type, sec, nOpt] = ALL[k];
     await sleep(1800);
     let a = await look(proj);
-    ok(`${name}（沒手機）：第 1 下膠囊「${name}」、沒有選項`, a.cap.text === name && a.opts === 0, a);
-    await pkey(900); a = await look(proj);
-    ok(`${name}（沒手機）：第 2 下顯示選項、還不倒數`, a.opts === nOpt && !a.timer && !a.revealed, a);
-    ok(`${name}（沒手機）：主持人按鈕「開始作答」`, (await mainBtn()).includes('開始作答'), await mainBtn());
-    if (!k) await shot(host, '91_沒手機_主持人_開始作答');
-    await pkey(300); a = await look(proj);
-    ok(`${name}（沒手機）：第 3 下蓋章「開始作答！」，沒有公布`, a.stamp === '開始作答！' && !a.revealed && !a.timer, a);
-    await pkey(100);
-    ok(`${name}（沒手機）：蓋章中多按不算`, !(await look(proj)).revealed);
-    await sleep(900); a = await look(proj);
-    ok(`${name}（沒手機）：章淡掉後倒數 ${sec} 秒`, !a.stamp && +a.timer >= sec - 1 && +a.timer <= sec, a);
-    if (!k) await shot(proj, '92_沒手機_選擇題_倒數');
-    await pkey(900); ok(`${name}（沒手機）：第 4 下公布`, (await look(proj)).revealed);
+    ok(`${name}（沒手機）：進題目膠囊「${name}」、沒有選項`, a.cap.text === name && a.opts === 0, a);
+    await pkey(450); a = await look(proj);
+    ok(`${name}（沒手機）：第 1 下顯示選項、還沒蓋章`, a.opts === nOpt && !a.timer && !a.stamp && !a.revealed, a);
+    ok(`${name}（沒手機）：主持人按鈕「馬上開始作答」`, (await mainBtn()).includes('馬上開始作答'), await mainBtn());
+    if (!k) await shot(host, '91_沒手機_主持人_選項');
+    ok(`${name}（沒手機）：1 秒後自動蓋章`, await until(async () => (await look(proj)).stamp === '開始作答！', 2500)); a = await look(proj);
+    ok(`${name}（沒手機）：蓋章「開始作答！」，沒有公布`, a.stamp === '開始作答！' && !a.revealed && !a.timer, a);
+    if (type === 'order') {
+      await pkey(250); a = await look(proj);
+      ok(`${name}（沒手機）：蓋章中按下一步＝章收掉、直接公布`, a.revealed && !a.stamp, a);
+    } else {
+      await sleep(1000); a = await look(proj);
+      ok(`${name}（沒手機）：章淡掉後倒數 ${sec} 秒`, !a.stamp && +a.timer >= sec - 1 && +a.timer <= sec, a);
+      if (!k) await shot(proj, '92_沒手機_選擇題_倒數');
+      await pkey(900); ok(`${name}（沒手機）：第 2 下公布`, (await look(proj)).revealed);
+    }
     await pkey(400); if (!(await look(proj)).cap || (await look(proj)).revealed) await pkey(400);   // 沒加分會先提醒一次
   }
   // 文字搶答

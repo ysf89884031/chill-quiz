@@ -49,8 +49,8 @@ const TQ = [1, 2, 3].map((n) => ({ id: 'cold-90' + n, type: 'choice', level: 1, 
   await host.click(`[data-play="round:${KEY}"]`); await until(async () => (await scr()) === 'intro');
   await host.keyboard.press('PageDown'); await until(async () => (await scr()) === 'q'); await sleep(1500);
 
-  const ready = async () => { for (let i = 0; i < 4 && !(await host.$('[data-cmd="buzzStart"]')); i++) { await host.keyboard.press('PageDown'); await sleep(800); } };
-  const start = async (btn = '.k', n = 4) => { await ready(); await host.click('[data-cmd="buzzStart"]'); await until(async () => (await stOf(0)).phase === 'pick', 3000); await until(async () => (await phones[0].$$(btn + ':not([disabled])')).length >= n, 1000); };
+  const ready = async () => { for (let i = 0; i < 4 && !(await host.$('[data-cmd="buzzStart"]')) && !(await require('./選關').answering(host)); i++) { await host.keyboard.press('PageDown'); await sleep(800); } };
+  const start = async (btn = '.k', n = 4) => { await ready(); await require('./選關').startAns(host); await until(async () => (await stOf(0)).phase === 'pick', 3000); await until(async () => (await phones[0].$$(btn + ':not([disabled])')).length >= n, 1000); };
   const tap = (i, k) => phones[i].locator(`[data-k="${k}"]`).dispatchEvent('pointerdown');
   const answer = async () => 'ABCD'.indexOf((await txt(host, '.box.gold b'))[0]);
   const left = () => proj.evaluate(() => +document.getElementById('tr-num').textContent);

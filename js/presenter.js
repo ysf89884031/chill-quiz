@@ -114,9 +114,13 @@
     // 素材搶答第 2 下：蓋章「開始搶答！」後才播素材／出圖（老大 2026-12-26）
     const early = q.step < (q.ready || 0), playOpen = q.flow === 'material' && early;
     const openBtn = (sub) => hb('purple tall', 'data-cmd="next"', q.media ? '播放並開放搶答' : '出圖並開放搶答', sub);
-    const earlyLabel = sg ? esc(sg.next || '下一步') : q.qAudio && !optsVisible ? '▶ 顯示選項＋播放音樂' : q.media ? (q.media === 'video' ? '▶ 播放影片' : '▶ 播放音樂') : choice ? '顯示選項' : q.template === 'F' ? '顯示台詞' : '下一步';
-    if (q.go === 'busy' && !q.revealed) {
-      h = `${answerBox}${qbox}${box(q.flow === 'all' ? '蓋章「開始作答！」…' : q.flow === 'material' ? '蓋章「開始搶答！」，接著播放' : '倒數 3、2、1…', 'center')}<div class="grow"></div>${hb('gray tall dis', 'disabled', '準備中…', '')}`;
+    const earlyLabel = sg ? esc(sg.next || '下一步') : q.qAudio && !optsVisible ? '▶ 開始作答（播放音樂）' : q.media ? (q.media === 'video' ? '▶ 播放影片' : '▶ 播放音樂') : choice ? '顯示選項' : q.template === 'F' ? '顯示台詞' : '下一步';
+    const autoSub = q.qAudio && !optsVisible ? '蓋章「開始作答！」，同時播放音樂、出現選項、開始倒數' : q.auto ? '出現 1 秒後自動蓋章開始作答；翻頁器「下一頁」也可以' : '翻頁器「下一頁」也可以';
+    const startLabel = q.byHost ? '開始作答（蓋章）' : '開始作答';   // 要主持人念的題（超過 8 字）：念完按這顆才蓋章
+    if (q.go === 'wait' && !q.revealed) {
+      h = `${answerBox}${qbox}${box('選項出現 1 秒後自動蓋章「開始作答！」', 'center')}<div class="grow"></div>${hb('blue tall', `data-cmd="${b.on ? 'buzzStart' : 'next'}"`, '馬上開始作答', '翻頁器「下一頁」也可以')}`;
+    } else if (q.go === 'busy' && !q.revealed && q.flow !== 'all') {
+      h = `${answerBox}${qbox}${box(q.flow === 'material' ? '蓋章「開始搶答！」，接著播放' : '倒數 3、2、1…', 'center')}<div class="grow"></div>${hb('gray tall', 'data-cmd="next"', '跳過動畫', '翻頁器「下一頁」也可以')}`;
     } else if (q.revealed) {
       h = `${answerBox}${buzzResult(b, !!q.stage)}${(!b.on || q.chase) && S.canScore ? scoreCards() : ''}<div class="grow"></div>${hb('blue tall', 'data-cmd="next" data-guard', q.set && q.set.last ? (q.set.bgm ? '系列小結 →' : '素材小結 →') : q.no >= q.total ? (q.chase ? '追分結算 →' : '本關結算 →') : '下一題 →', '翻頁器「下一頁」也可以')}`;
     } else if (b.on && b.kind === 'open' && b.phase !== 'idle' && b.phase !== 'ans') {
@@ -130,7 +134,7 @@
     } else if (b.on && b.phase === 'ans') {
       const cur = b.order[b.cur], nextT = b.order[b.cur + 1];
       const seq = b.order.map((x) => `${x.wrong ? '✕' : ''}${esc(x.name)}${x.d < 0 ? '（太早）' : ''}`).join(' → ');
-      const noLabel = nextT ? `答錯　換 ${esc(nextT.name)}` : b.kind === 'open' ? '答錯　繼續搶' : '答錯（沒有人了）';
+      const noLabel = nextT ? `答錯　換 ${esc(nextT.name)}` : b.kind === 'open' || sg ? '答錯　繼續搶' : '答錯（沒有人了）';
       const step = (b.kind === 'open' || sg) && q.step + 1 < q.reveal ? hb('purple', 'data-cmd="next"', nxLabel('看原圖'), '') : '';
       h = `${answerBox}<div class="cur" style="${tcolor(cur)}"><div class="l">目前回答　順序 ${seq}${sg ? `<br>${esc(sg.now)}` : ''}</div><div class="n"><span>${esc(cur.name)}</span> <span>${b.ansLeft > 0 ? `剩 ${b.ansLeft} 秒` : '時間到'}</span></div></div>
         ${hb(sg ? 'green tall2' : 'green grow', 'data-cmd="buzzJudge" data-arg="ok"', `答對 ＋${(S.pts || {}).plus || 1}`, '')}${hb(sg ? 'red tall2' : 'red grow', 'data-cmd="buzzJudge" data-arg="no"', noLabel, b.fast ? '0.5 秒內按的：答錯扣 1 分' : '')}${step}`;
@@ -150,7 +154,7 @@
       const ready = q.step >= (q.ready || 0);
       const stagger = choice && !ready;
       if (!ready) {
-        h = `${answerBox}${stageBox()}${qbox}${stagger ? box('投影目前只有題目，選項還沒出現', 'center') : ''}${playOpen ? openBtn('蓋章「開始搶答！」後各組就能搶') : hb('purple tall', 'data-cmd="next"', earlyLabel, '翻頁器「下一頁」也可以')}`;
+        h = `${answerBox}${stageBox()}${qbox}${stagger ? box('投影目前只有題目，選項還沒出現', 'center') : ''}${playOpen ? openBtn('蓋章「開始搶答！」後各組就能搶') : hb('purple tall', 'data-cmd="next"', earlyLabel, autoSub)}`;
       } else if (b.kind === 'open' && sg && q.step === 0 && q.go !== 'done') {
         h = `${answerBox}${stageBox()}${qbox}${hb('blue tall', 'data-cmd="next"', '開始倒數', '3、2、1 後蓋章「開始搶答！」；翻頁器也可以')}`;
       } else if (b.kind === 'open') {
@@ -162,16 +166,16 @@
         // 搶答取消（沒人搶）後已經走過起點：翻頁器「下一頁」改成往下一步，手機也給一顆同樣的按鈕
         const on = (!!q.orig && q.step > (q.ready || 0)) || (!!sg && !sg.race && (q.go === 'done' || q.step > (q.ready || 0)));
         const step = on ? hb('purple tall', 'data-cmd="next"', `下一步：${esc(nx || '公布答案')}`, '翻頁器「下一頁」也可以') : '';
-        h = `${answerBox}${stageBox()}${qbox}${media}${step}${hb('blue tall', 'data-cmd="buzzStart"', b.kind === 'choice' || b.kind === 'order' ? '開始作答' : '開始倒數', on ? '' : choice ? '蓋章「開始作答！」後倒數；翻頁器「下一頁」也可以' : q.template === 'J' ? '歌還沒停就按：直接停歌、顯示空格' : '3、2、1 後蓋章「開始搶答！」；翻頁器也可以')}`;
+        h = `${answerBox}${stageBox()}${qbox}${media}${step}${hb('blue tall', 'data-cmd="buzzStart"', b.kind === 'choice' || b.kind === 'order' ? startLabel : '開始倒數', on ? '' : choice ? '蓋章「開始作答！」後倒數；翻頁器「下一頁」也可以' : q.template === 'J' ? '歌還沒停就按：直接停歌、顯示空格' : '3、2、1 後蓋章「開始搶答！」；翻頁器也可以')}`;
       }
     } else {
       // 沒有手機連線：原本的主持方式（下一步＝公布答案，組別卡手動加分）
       const media = q.media ? `<div class="grid2">${hb('gray tall2', 'data-cmd="mediaPlay"', q.rvName != null ? '↻ 重播畫面' : q.chorus ? '↻ 副歌重播' : '↻ 重播')}${hb('gray tall2', 'data-cmd="stopMedia"', '■ 停止')}</div>` : '';
       // 第 2 下（顯示選項／內容／播放）→ 第 3 下（開始作答／開始倒數）→ 公布
-      const toStart = q.flow !== 'material' && !early && q.go !== 'done';
+      const toStart = q.flow !== 'material' && !early && q.go !== 'done' && q.go !== 'busy';
       const main = playOpen ? openBtn('蓋章「開始搶答！」後播放')
-        : early ? hb('purple tall', 'data-cmd="next"', earlyLabel, '翻頁器「下一頁」也可以')
-        : toStart ? hb('blue tall', 'data-cmd="next"', q.flow === 'all' ? '開始作答' : '開始倒數', q.flow === 'all' ? '蓋章「開始作答！」後倒數' : '3、2、1 後蓋章「開始搶答！」')
+        : early ? hb('purple tall', 'data-cmd="next"', earlyLabel, autoSub)
+        : toStart ? hb('blue tall', 'data-cmd="next"', q.flow === 'all' ? startLabel : '開始倒數', q.flow === 'all' ? '蓋章「開始作答！」後倒數' : '3、2、1 後蓋章「開始搶答！」')
         : hb('blue tall', `data-cmd="${nx != null ? 'next' : 'reveal'}"`, nx != null ? nxLabel('') : q.orig ? '下一步：公布答案' : '公布答案', sg && sg.race ? `有人答對：點下面那組，加 ${q.points} 分並直接公布` : `${q.type === 'order' && !q.chase ? `全對 +${q.points}${q.half ? `｜對 2 個 +${q.half}` : ''}` : `答對 ${q.chase ? '記 1 題' : `+${q.points}`}`}｜翻頁器「下一頁」也可以`);
       h = `${answerBox}${stageBox()}${qbox}${media}${main}${S.canScore ? scoreCards() : ''}`;
     }

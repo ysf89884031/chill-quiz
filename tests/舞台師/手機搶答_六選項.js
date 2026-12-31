@@ -11,7 +11,7 @@ const lib = require('./選關');
 const sel = lib.pick('選擇題'), HOST_KEY = sel.keys[0];
 const usable = Object.values(lib.questions).filter((q) => q.status !== 'off' && typeof q.question === 'string');
 const withWrong = (f) => usable.find((q) => q.type === 'choice' && f(q.wrong.length) && q.wrong.every((w) => typeof w === 'string'));
-const tfq = Object.values(lib.questions).find((q) => q.type === 'truefalse');
+const tfq = Object.values(lib.questions).find((q) => q.type === 'truefalse' && q.status !== 'off' && typeof q.question === 'string');
 // [題目, 手機應該有幾顆按鈕]
 const CASES = [[withWrong((n) => n >= 5), 4], [withWrong((n) => n === 4), 4], [withWrong((n) => n === 3), 4], [tfq, 2]];
 const IDS = CASES.map((c) => c[0].id);
@@ -28,7 +28,7 @@ async function until(fn, ms = 8000) { const t0 = Date.now(); while (Date.now() -
     const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: 'block', hasTouch: w < 500, isMobile: w < 500 });
     await c.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(JSON.stringify(lib.data)); d.rounds.find((x) => x.key === HOST_KEY).ids = IDS; r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
     await c.route(`**/bank/cold.js*`, (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'bank/cold.js'), 'utf8').replace(new RegExp(`("id": "${tfq.id}".*?)"status": "off"`), '$1"status": "on"') }));
-    await c.route('**/js/core.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'js/core.js'), 'utf8').replace('optionCount: 4', 'optionCount: 6') }));
+    await c.route('**/js/core.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'js/core.js'), 'utf8').replace('optionCount: 4', 'optionCount: 6').replace('approvedOnly: { on: true }', 'approvedOnly: { on: false }') }));
     const p = await c.newPage();
     p.on('console', (m) => { if (m.type() === 'error' && !/favicon|Failed to load resource.*404|ERR_ABORTED/.test(m.text() + m.location().url)) errors.push(`[${tag}] ${m.text()}`); });
     p.on('pageerror', (e) => errors.push(`[${tag}] pageerror ${e.message}`));
@@ -71,9 +71,9 @@ async function until(fn, ms = 8000) { const t0 = Date.now(); while (Date.now() -
     const [q, count] = CASES[n], tf = q.type === 'truefalse', tag = tf ? '是非題' : count + ' 個選項';
     for (let i = 0; i < 6 && !(new RegExp(`第 ${n + 1} 題`).test(await where()) && (await scr()) === 'q'); i++) { await sleep(900); await host.keyboard.press('PageDown'); await sleep(700); }
     ok(`—— 第 ${n + 1} 題（${q.id}，${tag}）`, new RegExp(`第 ${n + 1} 題`).test(await where()), await where());
-    if (!(await host.$('[data-cmd="buzzStart"]'))) { await host.click('[data-cmd="next"]'); await sleep(1200); }
+    if (!(await host.$('[data-cmd="buzzStart"]')) && !(await lib.answering(host))) { await host.click('[data-cmd="next"]'); await sleep(600); }
     await sleep(400);   // 剛換題 1 秒內不接受開始（S-9）
-    await host.click('[data-cmd="buzzStart"]');
+    await lib.startAns(host);
     await until(async () => (await st()).phase === 'pick');
     ok(`${tag}：投影送給手機的選項數＝${count}`, (await st()).opts === count, (await st()).opts);
     const endAt = (await st()).endAt;

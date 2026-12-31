@@ -30,7 +30,7 @@ const approvedOff = (c) => c.route(/\/js\/core\.js(\?|$)/, (r) => {
 });
 chromium.launch = async (...a) => {
   const b = await launch(...a), newContext = b.newContext.bind(b);
-  b.newContext = async (...o) => { const c = await newContext(...o); if (!module.exports.approvedOnly) await approvedOff(c); const mode = module.exports.autoSave; if (mode !== false) await c.addInitScript(SEED, mode !== 'seed'); return c; };
+  b.newContext = async (...o) => { const c = await newContext(...o); if (Object.keys(PINS).length) await routePins(c); if (!module.exports.approvedOnly) await approvedOff(c); const mode = module.exports.autoSave; if (mode !== false) await c.addInitScript(SEED, mode !== 'seed'); return c; };
   return b;
 };
 const ROOT = path.join(__dirname, '..', '..');
@@ -58,26 +58,40 @@ function pick(...kinds) {
     const keys = kinds.map((k) => (rs.find(KINDS[k]) || {}).key);
     if (keys.every(Boolean)) return { group: i, keys, pin: (ctx, n) => pin(ctx, keys[kinds.indexOf('文字問答')], n) };
   }
-  // 2026-12-28 題庫重排後題組裡可能沒有「前幾題都是純文字問答」的關卡：文字問答改挑同題組另一個一般關卡，測試時一律用 pin 換成純文字問答
-  const tw = kinds.indexOf('文字問答');
-  if (tw >= 0) for (let i = 0; i < data.groups.length; i++) {
+  // 題庫重排後題組裡可能沒有「整關都是純文字選擇題」「前幾題都是純文字問答」的關卡：缺的那種挑同題組另一個一般關卡，
+  // 整關換成該種題目（開分身時自動套用；手機搶答.js 另用 pin 指定題數）
+  const WANT = { 選擇題: (q) => q.type === 'choice' && plain(q.question) && q.wrong.every(plain), 文字問答: (q) => q.type === 'open' && plain(q.question) };
+  for (let i = 0; i < data.groups.length; i++) {
     const rs = data.groups[i].rounds.map(round).filter((r) => r && !r.demo);
-    const keys = kinds.map((k) => (k === '文字問答' ? null : (rs.find(KINDS[k]) || {}).key));
-    if (!keys.every((k, j) => j === tw || k)) continue;
-    const other = rs.find((r) => !r.series && !keys.includes(r.key));
-    if (!other) continue;
-    keys[tw] = other.key;
-    return { group: i, keys, pinned: true, pin: (ctx, n) => pin(ctx, keys[tw], n) };
+    const keys = kinds.map((k) => (rs.find(KINDS[k]) || {}).key);
+    let done = true;
+    kinds.forEach((k, j) => {
+      if (keys[j]) return;
+      const other = rs.find((r) => !r.series && !keys.includes(r.key) && r.key !== 'animeOP');
+      if (!other) { done = false; return; }
+      keys[j] = other.key;
+      PINS[other.key] = idsOf(WANT[k], 10);
+    });
+    if (done) return { group: i, keys, pinned: true, pin: (ctx, n) => pin(ctx, keys[kinds.indexOf('文字問答')], n) };
   }
   throw new Error('rounds.json 裡沒有同時含「' + kinds.join('、') + '」關卡的題組');
 }
 // 要用到更多題純文字問答時（例如手機搶答.js 用到第 5 題）：只在測試瀏覽器裡把這個關卡換成 n 題純文字問答（題號取自題組裡的關卡，不改 bank/）
 function pin(ctx, key, n = 10) {
   if (!key) throw new Error('pin 要先 pick 文字問答');
+  PINS[key] = idsOf((q) => q.type === 'open' && plain(q.question), n);
+  return routePins(ctx);
+}
+// 題組裡的一般關卡中挑 n 題符合條件的題號
+function idsOf(f, n) {
   const inG = new Set(data.groups.flatMap((g) => g.rounds)), seen = new Set(), ids = [];
-  for (const r of data.rounds) if (!r.series && inG.has(r.key)) for (const id of r.ids) { const q = Q[id]; if (q && q.status !== 'off' && q.type === 'open' && plain(q.question) && !seen.has(id)) { seen.add(id); ids.push(id); } }
-  if (ids.length < n) throw new Error('題組裡的純文字問答只有 ' + ids.length + ' 題');
-  return ctx.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank/rounds.json'), 'utf8')); d.rounds.find((x) => x.key === key).ids = ids.slice(0, n); r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
+  for (const r of data.rounds) if (!r.series && inG.has(r.key)) for (const id of r.ids) { const q = Q[id]; if (q && q.status !== 'off' && f(q) && !seen.has(id)) { seen.add(id); ids.push(id); } }
+  if (ids.length < n) throw new Error('題組裡符合條件的題目只有 ' + ids.length + ' 題');
+  return ids.slice(0, n);
+}
+const PINS = {};   // 關卡 key → 換成的題號（只在測試瀏覽器裡換，不改 bank/）
+function routePins(ctx) {
+  return ctx.route('**/bank/rounds.json*', (r) => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'bank/rounds.json'), 'utf8')); d.rounds.forEach((x) => { if (PINS[x.key]) x.ids = PINS[x.key]; }); r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }); });
 }
 // 題組裡含某玩法（play，例如「猜歌名」「歌詞填空」）題數最多的一般關卡 key（2026-12-26 起音樂關各玩法混在同一關，舊的 zhSongName1、zhLyrics1 已不在）
 function most(play) {
@@ -131,4 +145,16 @@ const setPlayed = (p, keys, replace) => p.evaluate(([keys, replace]) => {
   const t = new Date().toISOString(); keys.forEach((k) => { s.rounds[k] = t; });
   localStorage.setItem('chillquiz.saves', JSON.stringify(d));
 }, [keys, !!replace]);
-module.exports = { setPlayed, autoSave: true, approvedOnly: false, opened, takeOver, resolve, data, questions: Q, pick, chaseAt, round, most };
+// 一起答的題（2026-12-31）：出選項 1 秒後自動蓋章開始作答。answering＝主持人手機已在作答中；
+// startAns＝還沒開始就按「開始作答／開始倒數」，已經自動開始就不用按
+const answering = (host) => host.evaluate(() => /作答中/.test((document.getElementById('host') || {}).innerText || ''));
+async function startAns(host) {
+  for (let i = 0; i < 100; i++) {
+    const b = await host.$('[data-cmd="buzzStart"]');
+    if (b && await b.click({ timeout: 800 }).then(() => true, () => false)) return;
+    if (await answering(host)) return;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  throw new Error('主持人頁沒有「開始作答／開始倒數」，也沒有自動開始');
+}
+module.exports = { answering, startAns, setPlayed, autoSave: true, approvedOnly: false, opened, takeOver, resolve, data, questions: Q, pick, chaseAt, round, most };

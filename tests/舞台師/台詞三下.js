@@ -1,5 +1,6 @@
 // 有圖片的猜台詞（老大 2026-12-30）：整句、台詞填空、指定空格三種流程相同。
-//   進題目：圖片 → 1 秒後字框自動出現 →（第 1 下）3、2、1、蓋章「開始搶答！」→（第 2 下）短提示（開頭字）→（第 3 下）公布。
+//   進題目：圖片 → 1 秒後字框自動出現 →（第 1 下）3、2、1、蓋章「開始搶答！」→（第 2 下）公布。
+//   短提示（開頭字）是「💡 提示」按鈕的效果（老大 2026-12-31），之後一字一字往下揭（最後一個字不揭），不佔步驟。
 //   整句＝開放搶答（core.js 自動露開頭字），蓋章時才開放；台詞填空、指定空格＝文字搶答。
 // 前置：python3 -I server/chill_server.py --no-browser --ip 192.168.1.50 &   （埠 8800～8810，看啟動訊息）
 // 用法：PORT=8800 NODE_PATH=$(npm root -g) node tests/舞台師/台詞三下.js
@@ -51,6 +52,8 @@ async function session(browser, nPhones, tag) {
   s.click = async (sel) => { await host.click(sel); await sleep(500); };
   s.next = async (ms) => { await host.keyboard.press('PageDown'); await sleep(ms || 900); };   // 翻頁器「下一頁」
   s.back = async () => { await host.click('#host [data-cmd="prev"]'); await sleep(900); };
+  // 按主持人手機的 💡 提示，直到字框多露字（有自訂提示的題，第 1 下是自訂提示）
+  s.tip = async () => { const was = (await s.view()).shown; for (let i = 0; i < 3; i++) { await s.click('#host [data-cmd="tip"]'); if ((await s.view()).shown !== was) break; } };
   s.scores = () => proj.evaluate(() => JSON.parse(localStorage.getItem('chillquiz.game')).teams.map((t) => t.score));
   s.hostTxt = () => host.evaluate(() => document.getElementById('host').innerText.replace(/\s+/g, ' '));
   s.where = () => host.evaluate(() => document.getElementById('where').innerText);
@@ -100,7 +103,7 @@ async function session(browser, nPhones, tag) {
   return s;
 }
 
-const STEP = ['圖片＋字框', '短提示', '公布'];
+const STEP = ['圖片＋字框', '短提示', '公布'];   // 短提示＝按了 💡 提示，不是一個步驟
 const info = {};   // 題型 → { ans: 所有格子的字, k: 短提示露幾個字 }
 const ckEntry = (label, e) => ok(`${label}：圖片出現約 1 秒後字框自動出現（實測 ${e.gap} ms）`, !e.early && e.gap >= 850 && e.gap <= 1400, e);
 // n：0 圖片＋字框、1 短提示、2 公布。st：'wait'＝還沒倒數、'open'＝倒數完搶答中、'back'＝倒數過、這時沒有開著的搶答
@@ -114,9 +117,9 @@ async function check(s, kind, n, label, st) {
   if (n < 2) {
     ok(`${t}：投影看不到答案`, !letters(v.text).includes(ans), v.text);
     if (s.phones.length) ok(`${t}：組手機看不到答案`, (await Promise.all(s.phones.map((p) => p.evaluate(() => document.body.innerText)))).every((x) => !letters(x).includes(ans)));
-    const now = n === 1 ? '提示（開頭字）' : st === 'open' ? '搶答中' : '圖片＋題目';
-    ok(`${t}：主持人手機階段文字`, h.includes('目前：' + now) || (h.includes('目前回答') && h.includes(now)), h);
-    const nx = n === 1 ? '公布' : st === 'wait' ? '開始倒數' : '給提示（開頭字）';
+    const now = st === 'open' ? '搶答中' : '圖片＋題目';
+    ok(`${t}：主持人手機階段文字`, n === 1 || h.includes('目前：' + now) || (h.includes('目前回答') && h.includes(now)), h);
+    const nx = st === 'wait' ? '開始倒數' : '公布';
     ok(`${t}：主持人手機按鈕文字「${nx}」`, h.includes(nx), h);
     if (n === 0 && st === 'wait') ok(`${t}：倒數前沒有給提示、沒有開放搶答鈕`, !/給提示|開放搶答/.test(h), h);
   }
@@ -149,10 +152,8 @@ async function check(s, kind, n, label, st) {
     ok(`手機 ${kind}：蓋章「開始搶答！」`, await until(async () => /開始搶答/.test(await hasStamp(s)), 4000));
     ok(`手機 ${kind}：倒數蓋章後開放搶答`, await waitOpen(s, whole), await s.hostTxt());
     await check(s, kind, 0, L, 'open');
-    await s.next(); await check(s, kind, 1, L);
+    await s.tip(); await check(s, kind, 1, L);
     ok(`手機 ${kind}：短提示時搶答仍開著`, whole ? (await s.view()).race : /倒數結束，等各組按下/.test(await s.hostTxt()), await s.hostTxt());
-    await s.back(); await check(s, kind, 0, '手機←', 'open');
-    await s.next(); await check(s, kind, 1, '手機←→（不重新倒數）');
     if (k === 0) {   // 整句：短提示時有人按、答錯繼續搶、另一組答對公布
       ok(`手機 ${kind}：提示後各組還能搶`, await press(s, 1), await s.hostTxt());
       await s.click('[data-cmd="buzzJudge"][data-arg="no"]');
@@ -165,12 +166,11 @@ async function check(s, kind, n, label, st) {
       await s.click('[data-cmd="buzzJudge"][data-arg="ok"]'); await sleep(500);
       ok(`手機 ${kind}：答對公布並加分`, (await s.view()).rev && (await s.scores())[2] === before[2] + 1, await s.scores());
     } else {
-      await s.next(1200);   // 第 3 下
-      ok(`手機 ${kind}：第 3 下公布`, (await s.view()).rev, await s.hostTxt());
+      await s.next(1200);   // 第 2 下
+      ok(`手機 ${kind}：第 2 下公布`, (await s.view()).rev, await s.hostTxt());
     }
     await check(s, kind, 2, L);
-    await s.back(); await check(s, kind, 1, '手機公布後←');
-    await s.back(); await check(s, kind, 0, '手機公布後←←', 'back');
+    await s.back(); await check(s, kind, 1, '手機公布後←', 'back');
     await s.back();   // 再退一步：離開這一題
     ok(`手機 ${kind}：退到底再按 ← 回上一頁`, k === 0 ? (await s.scr()) === 'intro' : (await s.where()).includes(`第 ${k} 題`), [await s.scr(), await s.where()]);
     await s.next(1200); if (k > 0 && !(await s.where()).includes(`第 ${k + 1} 題`)) await s.next(1200);
@@ -180,7 +180,7 @@ async function check(s, kind, n, label, st) {
     await s.next(5000);
     if (!(await s.view()).rev) {
       const sel = '#host [data-cmd="reveal"], #host [data-cmd="buzzGiveUp"]';
-      if (await s.host.$(sel)) await s.click(sel); else { await s.next(); await s.next(); }
+      if (await s.host.$(sel)) await s.click(sel); else await s.next(1200);
     }
     ok(`手機 ${kind}：可以直接公布`, (await s.view()).rev, await s.hostTxt());
     if (k < ITEMS.length - 1) await nextQ(s, k);
@@ -195,8 +195,46 @@ async function check(s, kind, n, label, st) {
   await s.proj.keyboard.press('ArrowRight'); await sleep(300);
   ok('搶先按：字框立刻出現、開始倒數（不跳到提示）', (await s.view()).card && (await s.view()).shown === '' && /倒數 3、2、1/.test(await s.hostTxt()), await s.hostTxt());
   await s.proj.keyboard.press('ArrowRight'); await sleep(300);
-  ok('倒數中多按不算', (await s.view()).shown === '' && !(await s.view()).rev);
+  ok('倒數中多按＝直接蓋章，不跳到提示、不公布', (await s.view()).shown === '' && !(await s.view()).rev && /開始搶答/.test(await hasStamp(s)), await hasStamp(s));
   await s.close();
+
+  /* ===== 台詞填空、指定空格有人答錯：繼續開放、可給短提示、主持人按公布才公布（老大 2026-12-31「跟整句一樣繼續搶」） ===== */
+  for (const [no, kind, together] of [[2, '台詞填空', false], [3, '指定空格', true]]) {
+    s = await session(browser, 4, '答錯 ' + kind + ' ');
+    await s.proj.keyboard.press('j'); await s.proj.keyboard.press(String(no)); await s.proj.keyboard.press('Enter');
+    await until(async () => (await s.where()).includes(`第 ${no} 題`)); await sleep(2500);
+    await s.next(300); ok(`${kind} 答錯：倒數蓋章後開放`, await waitOpen(s, false), await s.hostTxt());
+    const tap = (i) => s.phones[i].evaluate(() => window.__team.pressAt(performance.now() + window.__team.offset));
+    const judge = async (arg) => { await s.click(`[data-cmd="buzzJudge"][data-arg="${arg}"]`); };
+    const can = (i) => s.phones[i].evaluate(() => !!document.querySelector('#big'));
+    const alive = async (label) => ok(label, !(await s.view()).rev && /開放搶答中/.test(await s.hostTxt()), await s.hostTxt());
+    await sleep(700);
+    if (together) {   // 指定空格：倒數後 4 組都先按了（排隊），一組一組答錯
+      for (let i = 0; i < 4; i++) { await tap(i); await sleep(80); }
+      ok(`${kind} 答錯：第 1 名回答`, await until(async () => /答對 ＋/.test(await s.hostTxt())), await s.hostTxt());
+      for (let i = 0; i < 3; i++) await judge('no');
+      ok(`${kind} 答錯：最後一組回答時按鈕寫「繼續搶」`, /答錯 繼續搶/.test(await s.hostTxt()), await s.hostTxt());
+      await judge('no');
+      ok(`${kind} 答錯：全部組都答錯＝鎖住、不公布，主持人有「開放新一輪搶答」「直接公布」`, !(await s.view()).rev && /開放新一輪搶答/.test(await s.hostTxt()) && /直接公布/.test(await s.hostTxt()), await s.hostTxt());
+      await s.click('[data-cmd="buzzGiveUp"]');
+      ok(`${kind} 答錯：按「直接公布」才公布`, (await s.view()).rev, await s.hostTxt());
+    } else {   // 台詞填空：一組答錯 → 其他組可再搶 → 給短提示 → 全部答錯 → 開放新一輪
+      await press(s, 0); await judge('no');
+      await alive(`${kind} 答錯：第 1 組答錯後不公布、繼續開放`);
+      await sleep(300);
+      ok(`${kind} 答錯：答錯的組鎖住、其他組可以再搶`, !(await can(0)) && (await can(1)), await s.phones[0].evaluate(() => document.body.innerText));
+      await s.tip(); ok(`${kind} 答錯：之後還能給短提示`, (await s.view()).shown.length > 0 && !(await s.view()).rev, await s.view());
+      await alive(`${kind} 答錯：給提示後搶答仍開著`);
+      for (const i of [1, 2, 3]) { ok(`${kind} 答錯：第 ${i + 1} 組搶得到`, await press(s, i), await s.hostTxt()); await judge('no'); }
+      ok(`${kind} 答錯：全部鎖住、不公布`, !(await s.view()).rev && /開放新一輪搶答/.test(await s.hostTxt()), await s.hostTxt());
+      await s.click('[data-cmd="buzzAgain"]'); await sleep(300);
+      ok(`${kind} 答錯：開放新一輪後每組都能按`, (await Promise.all([0, 1, 2, 3].map(can))).every(Boolean));
+      const before = await s.scores();
+      await press(s, 0); await judge('ok');
+      ok(`${kind} 答錯：新一輪答對＝公布並加分`, (await s.view()).rev && (await s.scores())[0] === before[0] + 1, [before, await s.scores()]);
+    }
+    await s.close();
+  }
 
   /* ===== 沒有手機 ===== */
   s = await session(browser, 0, '沒手機 ');
@@ -207,17 +245,17 @@ async function check(s, kind, n, label, st) {
     await sleep(1000);
     await check(s, kind, 0, '沒手機', 'wait');
     await key('ArrowRight', 4500); await check(s, kind, 0, '沒手機倒數後', 'open');
-    await key('ArrowRight'); await check(s, kind, 1, '沒手機');
-    await key('ArrowLeft'); await check(s, kind, 0, '沒手機←', 'open');
-    await key('ArrowRight'); await check(s, kind, 1, '沒手機←→（不重新倒數）');
+    await s.tip(); await check(s, kind, 1, '沒手機');
     const before = await s.scores();
     await s.click('#host [data-score="0"][data-sign="1"]'); await sleep(600);   // 第一次走到這題（還沒公布過，分數才會算）
     ok(`沒手機 ${kind}：短提示時點組加分${whole ? '＝直接公布' : '照舊只加分'}`, (await s.view()).rev === whole && (await s.scores())[0] === before[0] + 1, await s.scores());
     if (!whole) await key('ArrowRight', 1200);
     await check(s, kind, 2, '沒手機');
-    await key('ArrowLeft'); await check(s, kind, 1, '沒手機公布後←');
-    await key('ArrowLeft'); await check(s, kind, 0, '沒手機公布後←←', 'open');
-    await key('ArrowRight'); await key('ArrowRight', 1200);
+    await key('ArrowLeft'); await check(s, kind, 1, '沒手機公布後←', 'open');
+    // 一字一字往下揭，最後一個字不揭
+    for (let i = 0; i < 20 && (await s.host.$('#host [data-cmd="tip"]:not([disabled])')); i++) await s.click('#host [data-cmd="tip"]');
+    ok(`沒手機 ${kind}：提示用完只剩最後一個字沒揭`, (await s.view()).shown === [...info[kind].ans].slice(0, -1).join(''), await s.view());
+    await key('ArrowRight', 1200);
     ok(`沒手機 ${kind}：再走到公布`, (await s.view()).rev);
     if (k < ITEMS.length - 1) { const timing = entryTiming(s.proj); await key('ArrowRight', 300); if (!(await until(async () => (await s.where()).includes(`第 ${k + 2} 題`), 700))) await key('ArrowRight', 300); ok(`沒手機 到第 ${k + 2} 題`, await until(async () => (await s.where()).includes(`第 ${k + 2} 題`), 4000), await s.where()); ckEntry(`沒手機 到第 ${k + 2} 題`, await timing); }
   }

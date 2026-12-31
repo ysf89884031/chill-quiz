@@ -121,7 +121,7 @@ async function tags() {
   await W.proj.evaluate(() => document.activeElement && document.activeElement.blur()); await W.addHost(); await W.toPick();
   for (const [name, key, pickK] of cases) {
     await W.open(key); await W.options();
-    await W.host.click('[data-cmd="buzzStart"]');
+    await lib.startAns(W.host);
     if (!(await until(() => W.phones[0].evaluate(() => window.__team.state.phase === 'pick')))) { ok(name + '：進入作答', false); break; }
     // -1＝各組都選正解（6 組都加分）
     const k = pickK >= 0 ? pickK : await W.proj.evaluate(() => [...document.querySelectorAll('.opt')].findIndex((o) => o.dataset.oi === 'a'));

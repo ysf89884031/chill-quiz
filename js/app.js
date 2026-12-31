@@ -1369,7 +1369,7 @@
     if (overlay && overlay.kind === 'jump') { overlay = null; $('#overlay').hidden = true; $('#overlay').innerHTML = ''; }
     if (GALLERY && (screen === 'title' || screen === 'menu' || screen === 'result')) screen = 'gallery';
     if (screen === 'title' && !PREVIEW && !GALLERY && !(SID && saveCur())) screen = 'saves';   // 沒選存檔：先選存檔
-    if (carryT) { clearTimeout(carryT); carryT = 0; }
+    if (carryT) { clearTimeout(carryT); carryT = 0; carryFn = null; }
     carrySeq++;
     if (screen !== 'q' && carryHand) { carryHand.v._carryKeep = false; carryHand = null; }
     if (screen === 'q' && !carryHand && G.screen === 'q' && carryQi === G.qi) {   // 同一題重畫（例：改設定）：carry 影片照樣接著播
@@ -2038,14 +2038,16 @@
     const ci = carryInfo(sq(G.set.ids[i + 1]));
     return ci && ci.src === q.id ? ci : null;
   }
-  let carryT = 0, carrySeq = 0, carryHand = null, carryQi = -1;
-  // 換題前的收起動畫：cls 加在 .qs 上，ms 後才真的換題（期間 → ← 不動作；中途換到別的畫面就取消）
+  let carryT = 0, carrySeq = 0, carryHand = null, carryQi = -1, carryFn = null;
+  // 換題前的收起動畫：cls 加在 .qs 上，ms 後才真的換題（期間按 → ←＝立刻換完再做下一步；中途換到別的畫面就取消）
   function carryAnim(cls, ms, fn) {
     const qs = $('.qs'); if (!qs) return fn();
     qs.classList.add(cls);
     const seq = ++carrySeq;
-    carryT = setTimeout(() => { carryT = 0; if (seq === carrySeq) fn(); }, ms);
+    carryFn = () => { if (seq === carrySeq) fn(); };
+    carryT = setTimeout(carryDone, ms);
   }
+  function carryDone() { clearTimeout(carryT); carryT = 0; const f = carryFn; carryFn = null; if (f) f(); }
   // 第 1 題 → 第 2 題：答案框與標題收起（影片繼續播），再換題，把影片元素交給第 2 題
   function carryPass(ci, go) {
     const body = $('#qbody');
@@ -2131,7 +2133,10 @@
   }
   /* ---------- 作答方式：進場膠囊、蓋章、開始流程（老大 2026-12-26 定案；樣本 inbox/產出/2026-12-26_浮誇舞台師_作答方式動畫/） ----------
      膠囊只有 4 種字：選擇題、是非題、排順序、搶答。flow：all 一起答｜text 文字搶答（3、2、1 後蓋章）｜material 素材搶答（蓋章、章淡掉後才播素材／出圖）。
-     主持人按的順序：①下一題（進場動畫＋題目）②顯示選項／顯示內容／（素材：蓋章並播放）③開始作答／開始倒數 */
+     主持人按的順序：
+     一起答（老大 2026-12-31「1.進關>答題膠囊>題目or素材 2.給選項1秒>蓋章+倒數 3.揭曉」）：進題目（膠囊＋題目／素材）→ 第 1 下出選項，1 秒後自動蓋章開始作答 → 第 2 下揭曉。
+       要由主持人控制蓋章的題（autoStamps 回傳 false）：第 1 下出選項 → 第 2 下蓋章 → 第 3 下揭曉。聽歌選擇題維持原流程。
+     其他：①下一題（進場動畫＋題目）②顯示內容／（素材：蓋章並播放）③開始倒數 */
   const STAMP_MS = 900;   // 蓋章：彈出、停約 0.8 秒、淡掉
   const CAP_ICON = {
     all: '<svg viewBox="0 0 100 100"><rect x="8" y="8" width="36" height="36" rx="8"/><rect x="56" y="8" width="36" height="36" rx="8"/><rect x="8" y="56" width="36" height="36" rx="8"/><rect x="56" y="56" width="36" height="36" rx="8" style="fill:currentColor"/></svg>',
@@ -2191,6 +2196,7 @@
     const b = c.querySelector('b'); if (b) b.textContent = sec;
     flyLayer.appendChild(c);
   }
+  let flyDone = null;   // 圈正在飛：呼叫＝直接落到右上角
   function flyTimer() {
     if (!flyPending) return; flyPending = false;
     const el = $('#timer'), ring = flyLayer.firstElementChild;
@@ -2201,12 +2207,15 @@
     el.style.opacity = 0; ring.classList.add('go');
     const a = ring.animate([{ transform: 'translate(-50%, -50%) scale(3)' }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1)` }],
       { duration: 650, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
-    a.onfinish = a.oncancel = () => { el.style.opacity = ''; flyLayer.innerHTML = ''; };
+    const land = () => { if (flyDone !== land) return; flyDone = null; el.style.opacity = ''; flyLayer.innerHTML = ''; };
+    flyDone = land; a.onfinish = a.oncancel = land;
   }
-  // GO：這一題「開始」按過沒有。state：busy＝蓋章或 3、2、1 進行中｜done＝開始了
+  // GO：這一題「開始」按過沒有。state：wait＝選項出現了、等 1 秒自動蓋章｜busy＝蓋章或 3、2、1 進行中｜done＝開始了
+  // skip（busy 時）：連按時立刻跳到這段動畫的結束狀態；回傳 true＝這一下就用在這裡，false＝接著做下一步
   let GO = { key: '', state: '', timers: [] };
   const goState = () => (GO.key && GO.key === bkey() ? GO.state : '');
-  function goStop() { GO.timers.forEach(clearTimeout); GO.timers = []; cdEl.innerHTML = ''; clearStamp(); flyPending = false; flyLayer.innerHTML = ''; }
+  function goCut() { GO.timers.forEach(clearTimeout); GO.timers = []; cdEl.innerHTML = ''; clearStamp(); }
+  function goStop() { goCut(); flyPending = false; flyDone = null; flyLayer.innerHTML = ''; const t = $('#timer'); if (t) t.style.opacity = ''; }
   function goReset() { goStop(); GO = { key: '', state: '', timers: [] }; }
   function goFinish() { if (GO.state === 'busy') { goStop(); GO.state = 'done'; } }
   const goLater = (ms, fn) => GO.timers.push(setTimeout(fn, ms));
@@ -2236,26 +2245,79 @@
     if (Date.now() - shownAt < 1000) return true;   // 剛換到這一題：1 秒內不接受開始（全面實測 S-9）
     goReset(); cardShow(); GO.key = bkey(); GO.state = 'busy';
     const done = () => { GO.state = 'done'; broadcast(); };
+    const later = (ms, fn, used) => { goLater(ms, fn); GO.skip = () => { goCut(); fn(); return used; }; };
     if (material) {   // 第 2 下：先蓋章，章淡掉後才播素材（出圖），同時開放搶答
       dismissed = ''; Q.sound.play('whistle'); goStamp('開始搶答！', 'buzz');
-      goLater(STAMP_MS, () => { const pv = G.step; G.step = p.ready; done(); applyStep(pv); });
+      later(STAMP_MS, () => { const pv = G.step; G.step = p.ready; done(); applyStep(pv); }, true);
     } else {
       const ty = Q.types[q.type]; if (ty.beforeBuzz) ty.beforeBuzz($('#qbody'), q);   // 歌詞填空：歌還沒唱到停點就先停歌、顯示空格
-      if (fl === 'all') {
+      if (songQ(q)) {   // 聽歌選擇題：章出現的同時就開始倒數
+        Q.sound.play('whistle'); goStamp('開始作答！', 'all'); done(); timerStart();
+      } else if (fl === 'all') {
         Q.sound.play('whistle'); goStamp('開始作答！', 'all', Math.ceil(T.total || 0) || null);
-        goLater(STAMP_MS, () => { done(); timerStart(); });
+        later(STAMP_MS, () => { done(); timerStart(); }, false);
       } else {   // 文字搶答：3、2、1 → 蓋章「開始搶答！」
         [3, 2, 1].forEach((n, i) => {
           const show1 = () => { cdEl.innerHTML = cdHTML(n); Q.sound.play(n <= 1 ? 'tickFinal' : 'tick'); };
           if (i) goLater(i * 1000, show1); else show1();
         });
-        goLater(BZ_CD, () => {
+        later(BZ_CD, () => {
           cdEl.innerHTML = ''; Q.sound.play('whistle'); goStamp('開始搶答！', 'buzz'); done();
           if (staged && buzzOn() && !buzzHere() && !blackout && !overlay) { dismissed = ''; raceStart(true); }   // 整句猜台詞：蓋章時開放搶答
-        });
+        }, true);
       }
     }
     broadcast(); return true;
+  }
+
+  /* ---------- 一起答：選項出現 1 秒後自動蓋章（老大 2026-12-31） ---------- */
+  const OPT_WAIT = 1000;
+  // 由主持人控制蓋章的題（老大：「如果題目是需要主持人念的，則蓋章由主持人控制」「文字8字內(含)判斷為不用念」）：
+  // 題目超過 8 字，或所有選項加起來超過 8 字（老大「選擇排序的選項已所有字總和計算」；不算標點空白）＝要念。圖片選項沒有文字可念；是非題只看題目
+  const READ_FREE = 8;
+  const hostStamps = (q) => { const ty = Q.types[q.type], opts = ty.readTexts ? ty.readTexts(q) : [];
+    return Q.quoteLen(Q.blk(q.question).text) > READ_FREE || opts.reduce((n, t) => n + Q.quoteLen(t), 0) > READ_FREE; };
+  // 聽歌選擇題（老大 2026-12-31「蓋章後播放聲音+顯示選項，同時開始倒數」）：第 1 下就蓋章，播聲音、出選項、開始倒數同時發生；不套用 8 字判斷
+  const songQ = (q) => !!q && q.type === 'choice' && !!Q.blk(q.question).audio;
+  const autoStamps = (q) => !!q && allAnswer(q) && !songQ(q) && !hostStamps(q);
+  function autoStamp(prev) {   // prev：這一下之前的步驟；剛好走到「選項出現」才排定
+    const q = curQ(); if (G.screen !== 'q' || !(autoStamps(q) || songQ(q)) || buzzHere() || goState()) return;
+    const p = planFor(q); if (!(prev < p.ready && G.step >= p.ready && G.step < p.reveal)) return;
+    goReset(); GO = { key: bkey(), state: 'wait', timers: [] };
+    shownAt = 0;   // 出選項那一下已經算主持人按過，自動蓋章不受「進題 1 秒內不接受開始」限制
+    if (songQ(q)) { goReset(); if (buzzOn()) buzzStart(); else flowNext(q, p); return; }
+    goLater(OPT_WAIT, () => {
+      const here = GO.key === bkey() && !blackout && !overlay;
+      goReset();
+      if (here) { if (buzzOn()) buzzStart(); else flowNext(q, p); }
+      broadcast();
+    });
+    broadcast();
+  }
+
+  /* ---------- 換頁連按（老大 2026-12-31：「要先馬上結束當前動畫再馬上播放下一個動畫，不能同時進行」） ---------- */
+  // 正在跑的進場、轉場、揭曉、章、倒數圈飛行一律跳到結束狀態（無限循環的裝飾、計分提示不動）
+  function settleAnims() {
+    capsuleSettle(); cardShow(); clearStamp();
+    stage.getAnimations({ subtree: true }).forEach((a) => {
+      const e = a.effect, t = e && e.target;
+      if (!t || e.getComputedTiming().endTime === Infinity || t.closest('#scorebar, .flash')) return;
+      try { a.finish(); } catch (x) {}
+    });
+    if (flyDone) flyDone();
+  }
+  // forward＝按的是下一步：回傳 true＝這一下已經用掉（接著播的動畫剛開始，不再往下走）
+  function settle(forward) {
+    if (carryT) carryDone();
+    if (forward && G.screen === 'q') {
+      if (goState() === 'busy' && GO.skip) { settleAnims(); if (GO.skip()) return true; }
+      else if (buzzHere() && B.phase === 'cd') { settleAnims(); B.endAt = nowMs(); buzzTick(); return true; }   // 手機搶答的 3、2、1 → 直接蓋章
+      else if (buzzHere() && B.phase === 'pick' && nowMs() < B.cdAt) {   // 「開始作答！」的章還沒淡掉：直接收掉、開始算秒
+        B.cdAt = nowMs(); B.pickEnd = B.cdAt + B.total; buzzDraw(); settleAnims(); buzzSend(); broadcast(); return true;
+      }
+    }
+    settleAnims();
+    return false;
   }
 
   function applyStep(prev, silent) {
@@ -2282,7 +2344,7 @@
 
   /* ---------- 前進 / 後退 ---------- */
   function next() {
-    if (carryT) return;   // carry 收起動畫中
+    if (settle(true)) return;
     switch (G.screen) {
       case 'title': return startFlow();
       case 'saves': return savesEnter();
@@ -2302,13 +2364,11 @@
         return toResult();
       case 'q': {
         const q = curQ(), p = planFor(q), e = eff().countdown;
-        capsuleSettle();
-        if (GO.state === 'busy' && goState()) return;   // 蓋章、3、2、1 進行中：多按不算
         if (buzzNext(q, p)) return;   // 有手機連線：下一步＝開始作答／開始倒數（搶答中不能公布）
         if (flowNext(q, p)) return;   // 素材搶答的蓋章、沒手機時的開始作答／開始倒數
         if (G.step < p.reveal) {
           if (G.step + 1 === p.reveal && T.running && e.enabled && e.lockReveal) { flash('倒數中，按 T 暫停或 Shift+T 結束倒數後就能公布答案'); Q.sound.play('error'); return; }
-          const prev = G.step; G.step++; return applyStep(prev);
+          const prev = G.step; G.step++; applyStep(prev); return autoStamp(prev);
         }
         if (PREVIEW_Q) return;
         if (noScoreWarn()) return;
@@ -2340,7 +2400,7 @@
     warnedKey = qKey(); flash('這題沒有人加分，確定的話再按一次下一步'); Q.sound.play('error'); return true;
   }
   function prev() {
-    if (carryT) return;   // carry 收起動畫中
+    settle(false);
     G.lock = '';   // 往回看公布過的題不算重出（照舊可以補分）；往回退到還沒公布的樣子，applyStep 會再鎖上
     if (G.screen === 'setend') { G.step = planFor(curQ()).reveal; return show('q'); }
     if (G.screen === 'q' || G.screen === 'gap' || G.screen === 'material') {
@@ -2843,7 +2903,10 @@
   const isCh = (c) => /[\p{L}\p{N}]/u.test(c);
   function tipSteps(q) {
     const steps = q.tip ? [{ text: q.tip }] : [];
-    if (q.type === 'choice') {
+    if (picQuote(q)) {
+      // 圖片台詞題：短提示（開頭字／前一句）是提示按鈕的效果，露在字框裡（老大 2026-12-31）
+      steps.push(...Q.types.fill.tips(q, $('#qbody')));
+    } else if (q.type === 'choice') {
       const body = $('#qbody'), n = body ? body.querySelectorAll('.opt').length : 0;
       for (let i = 0; i < n - 2; i++) steps.push({ elim: true });
     } else if (q.type === 'order') {
@@ -2878,13 +2941,14 @@
     const done = !s || s.revealed;
     btn.hidden = done || dual();
     btn.disabled = !s || !s.left;
-    const shown = s ? s.steps.slice(0, tipN).filter((x) => x.text) : [];
+    const shown = s ? s.steps.slice(0, tipN).filter((x) => x.text && x.quote == null) : [];   // 台詞的露字直接顯示在字框，不在提示框重複
     const elim = tipOut.length;
     const txt = shown.length ? shown[shown.length - 1].text : '';
     const parts = [s && s.q.tip && tipN > 0 ? s.q.tip : '', txt && txt !== (s && s.q.tip) ? txt : '', elim ? `已刪去 ${elim} 個錯誤選項` : ''].filter(Boolean);
     box.hidden = done || !parts.length;
     box.innerHTML = parts.length ? `<b>💡 提示</b>${parts.map((t) => `<span>${esc(t)}</span>`).join('')}` : '';
     const body = $('#qbody'); if (body) body.querySelectorAll('.opt').forEach((o) => o.classList.toggle('tip-out', !done && tipOut.includes(o.dataset.oi)));
+    if (s && body && picQuote(s.q)) { const used = s.steps.slice(0, tipN).filter((x) => x.quote != null); Q.types.fill.showTip(body, s.q, Math.max(0, ...used.map((x) => x.quote)), used.some((x) => x.before)); }
     const nb = s ? Math.max(0, ...s.steps.slice(0, tipN).map((x) => x.boxes || 0)) : 0;
     if (body) body.querySelectorAll('.j-blank .ch').forEach((c, i) => c.classList.toggle('hint', !done && i < nb));
   }
@@ -3528,7 +3592,6 @@
     }
     if (buzzHere() && B.phase !== 'done') {
       if (B.phase === 'wait' && !Object.keys(B.presses).length) {
-        if (Q.isThree(q) && G.step + 1 < p.reveal) return false;   // 台詞填空三下：給短提示，搶答繼續開著
         buzzEnd(); return false;   // 沒人搶：照一般流程公布
       }
       if (B.phase === 'ans' && G.step + 1 < p.reveal) return false;                              // 回答中仍可翻提示步驟（不能公布）
@@ -3547,20 +3610,24 @@
     if (Q.isStaged(q) && G.step === p.ready && goState() !== 'done') return flowNext(q, p);   // 整句猜台詞：先倒數蓋章
     if (G.step < buzzReady(q, p)) {
       if (isRace(q)) return flowNext(q, p);   // 素材搶答：蓋章後才播素材
-      const pv = G.step; G.step++; return applyStep(pv);
+      const pv = G.step; G.step++; applyStep(pv); return autoStamp(pv);
     }
     if (buzzHere() && B.phase !== 'done') return;
     if (Date.now() - shownAt < 1000) return;   // 剛換到這一題：1 秒內不接受開始（全面實測 S-9，避免連按衝進作答）
     if (isRace(q)) { dismissed = ''; goStamp('開始搶答！', 'buzz'); return raceStart(true); }   // 取消後重新開放：一樣蓋章
     const ty = Q.types[q.type]; if (ty.beforeBuzz) ty.beforeBuzz($('#qbody'), q);   // 歌詞填空：歌還沒唱到停點就先停歌、顯示空格
     cardShow();
+    if (goState() === 'wait') goReset();   // 手機按鈕在 1 秒等待中直接開始
     const t = nowMs();
     const kind = kindOf(q), total = kind === 'order' ? orderSec() * 1000 : pickMs(q);
     B = { id: newId(), key: bkey(), kind, phase: 'cd', start: t, endAt: t + BZ_CD, pickEnd: t + BZ_CD + total, total,
       presses: {}, picks: {}, orders: {}, rnd: {}, order: [], list: [], cur: 0, ansEnd: 0, rankAt: 0, last: 4, sec: -1, shown: {}, wrong: [], pen: [], noPen: locked(), cdAt: 0, result: null };
     G.teams.forEach((_, i) => { B.rnd[i] = Math.random(); });
     // 按選項作答沒有 3、2、1：蓋章「開始作答！」各組立刻可以按，章淡掉（cdAt）後倒數圈才開始算
-    if (kind !== 'rush') { Object.assign(B, { phase: 'pick', endAt: t, cdAt: t + STAMP_MS, pickEnd: t + STAMP_MS + total }); Q.sound.play('whistle'); goStamp('開始作答！', 'all', Math.round(total / 1000)); }
+    if (kind !== 'rush') {
+      const cd = songQ(q) ? 0 : STAMP_MS;   // 聽歌選擇題：章出現的同時就開始算秒
+      Object.assign(B, { phase: 'pick', endAt: t, cdAt: t + cd, pickEnd: t + cd + total }); Q.sound.play('whistle'); goStamp('開始作答！', 'all', cd ? Math.round(total / 1000) : null);
+    }
     buzzTick(); buzzSend(); broadcast();
   }
   function buzzEnd() {
@@ -3703,7 +3770,14 @@
     if (B.kind === 'open') return raceWrong(team);
     penFast(team);
     B.wrong.push(team); B.cur++;
-    if (B.cur >= B.order.length) { flash('全部答錯，這題沒有人得分'); return buzzFinish({ win: -1 }); }
+    if (B.cur >= B.order.length) {
+      // 台詞填空、指定空格（老大 2026-12-31「跟整句一樣繼續搶」）：排隊的答完就轉成開放搶答，沒答錯過的組可以再搶；全部鎖住由主持人決定
+      if (Q.isThree(curQ())) {
+        Object.assign(B, { id: newId(), kind: 'open', phase: allLocked() ? 'stuck' : 'open', openAt: B.endAt, start: nowMs(), noPen: true, paused: false });
+        buzzDraw(); buzzSend(); return broadcast();
+      }
+      flash('全部答錯，這題沒有人得分'); return buzzFinish({ win: -1 });
+    }
     B.ansEnd = nowMs() + BZ_ANS; buzzDraw(); buzzSend(); broadcast();
   }
   // 所有人一起答的題收齊後記分；追分關只記上場組的答對（已手動記過的不重複）。
@@ -4184,7 +4258,7 @@
       if (qInfo.media && qInfo.revealed && chorusOf(q)) qInfo.chorus = true;
       // 系列 carry：🎬 卡公布前＝從 from 播到停點，公布後＝從停點播到公布停點（卡片寫「重播畫面：答案」）
       if (ctx.carry) { qInfo.media = 'video'; if (ctx.carry.muted) qInfo.muted = true; else delete qInfo.muted; if (qInfo.revealed) qInfo.rvName = Q.blkText(q.answer) || ''; else delete qInfo.rvName; }
-      qInfo.ready = ctx.carry ? 0 : buzzReady(q, p); qInfo.flow = flowOf(q); qInfo.go = goState(); qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
+      qInfo.ready = ctx.carry ? 0 : buzzReady(q, p); qInfo.flow = flowOf(q); qInfo.go = goState(); qInfo.auto = autoStamps(q) && p.ready > 0 && !ctx.carry; qInfo.byHost = allAnswer(q) && !songQ(q) && hostStamps(q); qInfo.tipTotal = ts ? ts.steps.length : 0;   // 手機主持人：音樂卡「開始播放」、燈泡卡
       const sb = setBlock(G.qi);
       // bgm：手機主持人頁當成「系列」（不顯示素材重播、小結寫「系列」）；背景音樂本身看 bgmInfo()
       if (sb) qInfo.set = { label: sb.label, caption: sb.ser && seriesSecret() && !qInfo.revealed ? '' : sb.mat.caption || '', kind: Q.matKind(sb.mat), bgm: sb.ser, no: sb.no, n: sb.n, last: sb.end === G.qi, open: !matView.hidden };
@@ -4249,7 +4323,7 @@
   function handle(cmd, arg) {
     if (cmd === 'next') return next();
     if (cmd === 'jump') return quickJump(+arg);
-    if (cmd === 'buzzStart') return buzzStart();
+    if (cmd === 'buzzStart') return settle(true) ? undefined : buzzStart();
     if (cmd === 'buzzJudge') return buzzJudge(arg === 'ok');
     if (cmd === 'buzzCancel') return buzzCancel();
     if (cmd === 'buzzAgain') return buzzAgain();
@@ -4277,7 +4351,7 @@
     if (cmd === 'reveal') {
       const q = curQ(); if (G.screen !== 'q' || !q) return;
       const p = planFor(q); if (G.step >= p.reveal) return;
-      goReset(); if (T.running) timerStop();
+      settle(false); goReset(); if (T.running) timerStop();
       if (Q.isThree(q) && buzzHere() && B.kind === 'rush' && !Object.keys(B.presses).length) buzzEnd();   // 沒人搶就直接公布：搶答收掉
       const pv = G.step; G.step = p.reveal; return applyStep(pv);
     }
@@ -4725,6 +4799,7 @@
       return;
     }
     closeJump();
+    settle(false);
     if (chaseOn() && !G.chase.pub) return flash('追分還沒公布，先按下一步公布再跳題');
     Q.sound.unlock();
     gotoPage({ ty: 'q', n });

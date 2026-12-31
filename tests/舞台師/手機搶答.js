@@ -94,9 +94,9 @@ async function until(fn, ms = 6000, step = 60) { const t0 = Date.now(); while (D
   await shot(phones[0], '組手機02_等待_搶答題');
 
   const st = (i) => phones[i].evaluate(() => window.__team.state);
-  const startCount = async () => { for (let i = 0; i < 4 && !(await host.$('[data-cmd="buzzStart"]')); i++) { await host.keyboard.press('PageDown'); await sleep(700); }   // 影音題要先按一下播放
+  const startCount = async () => { for (let i = 0; i < 4 && !(await host.$('[data-cmd="buzzStart"]')) && !(await require('./選關').answering(host)); i++) { await host.keyboard.press('PageDown'); await sleep(700); }   // 影音題要先按一下播放
     await sleep(400);   // 剛換題 1 秒內不接受開始（S-9）
-    await host.click('[data-cmd="buzzStart"]'); await until(async () => ['cd', 'pick'].includes((await st(0)).phase), 3000); return (await st(0)).endAt; };   // 搶答＝cd（3、2、1）；選擇題直接 pick
+    await require('./選關').startAns(host); await until(async () => ['cd', 'pick'].includes((await st(0)).phase), 3000); return (await st(0)).endAt; };   // 搶答＝cd（3、2、1）；選擇題直接 pick
   const waitTo = async (t) => { for (;;) { const n = await phones[0].evaluate(() => performance.now() + window.__team.offset); if (n >= t) return; await sleep(Math.min(40, t - n)); } };   // 等到「投影時鐘」的 t（時間戳不能是未來）
   const pressAll = async (endAt, ds) => { await waitTo(endAt + Math.max(...ds.filter((d) => d != null)) * 1000 + 15); return Promise.all(ds.map((d, i) => d == null ? null : phones[i].evaluate(([a]) => window.__team.pressAt(a), [endAt + d * 1000]))); };
   const rowsOf = () => proj.evaluate(() => [...document.querySelectorAll('.bz-row')].map((r) => ({ n: r.querySelector('.bz-name').firstChild.textContent, t: r.querySelector('.bz-t').textContent, early: r.classList.contains('early'), win: r.classList.contains('win') })));

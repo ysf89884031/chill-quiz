@@ -111,6 +111,7 @@
     answer(q, ctx) { return answerKeys(q, ctx).join(' → '); },
     options(q, ctx) { return optsOf(q, ctx).map((i, k) => ({ key: L[k], text: text(q, i), right: false })); },
     optsOf,
+    readTexts(q) { return (q.order || []).map(String); },
     describe(q, ctx, n) { const p = this.plan(q, ctx); return n >= p.reveal ? '已公布答案' : n < p.ready ? '只顯示題目，下一步出現 4 個選項' : '題目與選項已顯示，下一步公布答案'; },
     leave(el) { if (el._fitRO) { el._fitRO.disconnect(); el._fitRO = null; } }
   };

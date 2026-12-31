@@ -69,11 +69,9 @@ const svg = (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" heig
   for (let n = 0; n < SC.length; n++) {
     const [, label, picks] = SC[n], tag = `${n + 1} ${label}`;
     for (let i = 0; i < 4 && !new RegExp(`第 ${n + 1} 題`).test(await where()); i++) { await sleep(900); await host.keyboard.press('PageDown'); await sleep(900); }
-    if (await proj.evaluate(() => !document.querySelector('#qbody .opt.in'))) { await host.keyboard.press('PageDown'); await sleep(1200); }   // 顯示選項
+    if (await proj.evaluate(() => !document.querySelector('#qbody .opt.in'))) { await host.keyboard.press('PageDown'); await sleep(500); }   // 顯示選項
     await sleep(600);
-    await host.waitForSelector('[data-cmd="buzzStart"]', { timeout: 4000 }).catch(() => {});
-    if (!(await host.$('[data-cmd="buzzStart"]'))) { ok(tag + '：主持人頁沒有「開始倒數」', false, await host.evaluate(() => document.querySelector('#host').innerText)); break; }
-    await host.click('[data-cmd="buzzStart"]');
+    await require('./選關').startAns(host);
     if (!(await until(async () => (await phase()) === 'pick'))) { ok(tag + '：進入作答', false, await phase()); break; }
     for (let i = 0; i < 6; i++) await phones[i].evaluate((k) => window.__team.pickAt(k, performance.now() + window.__team.offset), picks[i]);
     await until(() => proj.evaluate(() => !!document.querySelector('.bz-picks')), 9000); await sleep(1800);

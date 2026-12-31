@@ -73,8 +73,8 @@ async function session(tag, n, init) {
   s.hostTxt = () => host.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   const ansIdx = async () => 'ABCDEF'.indexOf((await host.evaluate(() => document.querySelector('.box.gold b').innerText)).trim()[0]);
   s.countdown = async () => {
-    for (let i = 0; i < 4 && !(await host.$('#host [data-cmd="buzzStart"]')); i++) { await host.keyboard.press('PageDown'); await sleep(700); }
-    await sleep(600); await host.click('#host [data-cmd="buzzStart"]');
+    for (let i = 0; i < 4 && !(await host.$('#host [data-cmd="buzzStart"]')) && !(await lib.answering(host)); i++) { await host.keyboard.press('PageDown'); await sleep(700); }
+    await lib.startAns(host);
   };
   s.choice = async (right) => {
     await s.countdown();
