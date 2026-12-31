@@ -93,17 +93,33 @@
       ]
     },
     "free-stephen1": {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "ids": [
-        "anime-717",
-        "anime-709",
-        "anime-711",
-        "pic-072-work",
-        "anime-110",
+        "anime-714",
+        "anime-097",
+        "anime-718",
+        "pic-071-work",
         "pic-075-work",
         "pic-067-item",
         "pic-006-quote",
+        "pic-130-quote",
+        "anime-110",
         "anime-346"
+      ]
+    },
+    "free-stephen2": {
+      "date": "2026-12-31",
+      "ids": [
+        "anime-709",
+        "anime-344",
+        "anime-715",
+        "pic-081-work",
+        "pic-078-work",
+        "pic-079-work",
+        "pic-128-quote",
+        "pic-111-quote",
+        "anime-725",
+        "anime-347"
       ]
     }
   }
